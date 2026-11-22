@@ -5829,7 +5829,12 @@
         "livestackRgbUnsupported": "Raw data is only available for colour stacks of an OSC camera.",
         "error": "The raw image data could not be loaded.",
         "noSaveHint": "Stars and HFR are only calculated for saved images",
-        "enableSave": "Enable saving"
+        "enableSave": "Enable saving",
+        "regionTitle": "Loupe region",
+        "regionInfo": "{width} × {height} px at {x}, {y}",
+        "regionHint": "Touch the image to measure",
+        "regionError": "Region statistics are not available",
+        "regionPixels": "{count} pixels in the region"
       },
       "zoomableImage": {
         "toggleCrosshair": "Toggle crosshair",

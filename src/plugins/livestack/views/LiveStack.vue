@@ -77,6 +77,7 @@
           @image-error="handleImageError"
           @download="handleDownload"
           @histogram-toggle="showHistogram = !showHistogram"
+          @loupe-change="loupeState = $event"
           class="bg-gray-900"
         >
           <!-- Custom placeholder -->
@@ -100,6 +101,7 @@
         >
           <HistogramChart
             :imageUrl="livestackStore.currentImageUrl"
+            :regionStats="regionStatsPanel"
             height="100px"
             collapsibleStats
             toolbarInChart
@@ -122,6 +124,7 @@ import HistogramChart from '@/components/helpers/HistogramChart.vue';
 import websocketChannelService from '@/services/websocketChannelSocket.js';
 import { useLivestackStore } from '../store/livestackStore.js';
 import { useRawStretch } from '@/composables/useRawStretch';
+import { useRegionStats } from '@/composables/useRegionStats';
 import { useI18n } from 'vue-i18n';
 import { downloadImage as downloadImageHelper } from '@/utils/imageDownloader';
 import { apiStore } from '@/store/store';
@@ -142,19 +145,28 @@ const wsStatus = ref('disconnected');
 const currentZoomLevel = ref(1);
 const pageIsLoading = ref(true);
 const showHistogram = ref(false);
+const livestackRawSource = () =>
+  livestackStore.currentImageTarget && livestackStore.currentImageFilter
+    ? {
+        kind: 'livestack',
+        target: livestackStore.currentImageTarget,
+        filter: livestackStore.currentImageFilter,
+      }
+    : null;
 // Every stack update replaces currentImageUrl; the old entry is released with it.
 const { displayUrl: stretchedImageUrl, rendering: stretchRendering } = useRawStretch(
   () => livestackStore.currentImageUrl,
-  () =>
-    livestackStore.currentImageTarget && livestackStore.currentImageFilter
-      ? {
-          kind: 'livestack',
-          target: livestackStore.currentImageTarget,
-          filter: livestackStore.currentImageFilter,
-        }
-      : null,
+  livestackRawSource,
   showHistogram,
   { releaseOnChange: true, releaseOnUnmount: true }
+);
+// Statistics of the loupe's region, next to the whole-stack statistics.
+const loupeState = ref({ active: false, region: null });
+const { panel: regionStatsPanel } = useRegionStats(
+  () => livestackStore.currentImageUrl,
+  livestackRawSource,
+  loupeState,
+  { enabled: showHistogram }
 );
 const livestackRefs = storeToRefs(livestackStore);
 const imageAltText = computed(() =>

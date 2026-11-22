@@ -29,6 +29,9 @@ function setStoredLoupeZoom(factor) {
 export function useImageLoupe({ containerRef, imageRef, imageRotationRef }) {
   const isLoupeActive = ref(getStoredLoupeActive());
   const loupePreview = ref(null);
+  // Last position the loupe measured, in natural pixels of the displayed image. Unlike the
+  // preview it stays after the finger lifts, so the region statistics remain readable.
+  const loupeRegion = ref(null);
   const loupeZoomFactor = ref(getStoredLoupeZoom());
 
   let attachedElement = null;
@@ -54,6 +57,12 @@ export function useImageLoupe({ containerRef, imageRef, imageRotationRef }) {
     loupePreview.value = {
       clientX: event.clientX,
       clientY: event.clientY,
+      naturalX: point.naturalX,
+      naturalY: point.naturalY,
+      naturalWidth: point.naturalWidth,
+      naturalHeight: point.naturalHeight,
+    };
+    loupeRegion.value = {
       naturalX: point.naturalX,
       naturalY: point.naturalY,
       naturalWidth: point.naturalWidth,
@@ -145,6 +154,7 @@ export function useImageLoupe({ containerRef, imageRef, imageRotationRef }) {
     attachedElement = null;
     activePointerId = null;
     loupePreview.value = null;
+    loupeRegion.value = null;
   };
 
   const setLoupeActive = (active) => {
@@ -152,6 +162,7 @@ export function useImageLoupe({ containerRef, imageRef, imageRotationRef }) {
     setStoredLoupeActive(active);
     if (!active) {
       loupePreview.value = null;
+      loupeRegion.value = null;
       activePointerId = null;
     }
   };
@@ -174,6 +185,7 @@ export function useImageLoupe({ containerRef, imageRef, imageRotationRef }) {
   return {
     isLoupeActive,
     loupePreview,
+    loupeRegion,
     loupeZoomFactor,
     toggleLoupe,
     setLoupeActive,

@@ -12,8 +12,8 @@
 
 <script setup>
 import { computed } from 'vue';
+import { LOUPE_SIZE as SIZE } from '@/utils/rawImage/regionStats';
 
-const SIZE = 160;
 const FINGER_OFFSET = 56;
 const EDGE_PADDING = 8;
 

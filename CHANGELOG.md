@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Camera, Livestack: With the histogram open, the loupe now also measures the area under it on the raw sensor data. The panel shows mean, median, MAD, min, max and clipping for R, G and B (or one row for a mono camera), and how many pixels sit at the minimum and maximum, so a saturated star core shows up as for example 65535 ×17. Needs the updated Touch'N'Stars plugin.
+
 ## [App6.8.0-beta2] - 2026-12-02
 
 ### Fixed

@@ -52,6 +52,30 @@ Errors are JSON `{ success: false, code, error }`. Codes: `no-image`, `file-not-
 `livestack-rgb-unsupported`, `load-failed`, `internal-error`. A 404 without a code means the
 plugin predates this feature (`unsupported` in the app).
 
+### Region statistics (loupe)
+
+Each route has a stats-only companion, `GET raw-image/{prepared|history|livestack}/region-stats`,
+with the route's own source parameters plus `x`, `y`, `w`, `h` in full-resolution pixels. It
+answers JSON `{ imageId, sourceWidth, sourceHeight, bitDepth, isBayered, bayerPattern,
+region: {x, y, w, h}, stats: [{ channel, count, min, max, mean, median, mad, clipLow, clipHigh,
+countAtMin, countAtMax }] }`. `region` is the request clamped to the frame. Color frames are
+measured on the raw CFA samples, so R/G/B are the sensor's own pixels with both green sites
+pooled (G `count` is twice R/B); mono frames get one row. Errors are the same JSON as above, plus
+`invalid-region` and `region-outside-image` (400).
+
+In the app the loupe picks the region (camera page and Livestack, wherever `ZoomableImage`
+shows its loupe next to a `HistogramChart`). `ZoomableImage` emits `loupe-change`
+`{ active, region }`, with the region's center in natural pixels of the image it shows plus the
+zoom factor; the last position stays after the finger lifts. `useRegionStats` maps the loupe's
+square (`LOUPE_SIZE / zoom` natural pixels) to sensor pixels with `sourceWidth / naturalWidth`
+and `sourceHeight / naturalHeight` from the raw-image header (`loupeSourceRegion` in
+`src/utils/rawImage/regionStats.js`), keeping it square and the same size wherever it sits. It
+asks the plugin 150 ms after the loupe last moved and aborts a request that is still running
+when it moves again. A reply whose `imageId` is not the one of the frame on screen is dropped.
+The section is shown only while the histogram has real raw data (not the JPEG fallback of an
+older plugin) and hides for good on a 404/405 without code from the region route (a plugin that
+predates it).
+
 ### Container format (little-endian)
 
 `uint32 headerLength` · UTF-8 JSON header · zero padding to 4 bytes · `uint32[65536]` histogram
@@ -90,10 +114,31 @@ image from the backend; the levels shown match it.
 4. Works for mono and OSC frames, on NINA and PINS, in browser, Android and iOS.
 5. Livestack without "Save stacked lights" shows a clear hint; an older plugin falls back to the
    8-bit histogram and stretch of the preview JPEG with an update hint.
+6. With the histogram open and the loupe on, a "Loupe region" section shows R/G/B rows (color)
+   or one L row (mono) with mean, median, MAD, min, max and clipped fractions of the sensor
+   pixels under the loupe, at any loupe zoom. Min and max carry the pixel count at that value,
+   so "max 65535 ×17" means 17 saturated pixels.
+7. The rows are there (with dashes) as soon as the loupe is on, so the panel does not change
+   size while the loupe is dragged; the last region stays after the finger lifts and is
+   measured again for each new frame.
+8. A reply for another frame than the one on screen is never shown. A plugin without the region
+   route hides the section without an error; the plugin's own errors show a short hint.
 
 ## Verification
 
 - Plugin: `RawImageEncoderTests` (histogram, statistics, superpixel, downsampling, container).
 - App: `src/utils/__tests__/rawImage.test.js` (parser, MTF/auto stretch, LUT, column binning,
   zoom range).
+- App, region statistics: `src/utils/__tests__/regionStats.test.js` (loupe-to-sensor mapping at
+  1×/2×/4× and with different x/y scales, clamping, square size stability, error codes, table
+  rows with ×count) and `src/composables/__tests__/useRegionStats.test.js` (request URL and
+  parameters for all three sources, debounce, abort of a running request, stale imageId dropped,
+  older plugin hidden, plugin error codes, JPEG fallback and loupe off show nothing).
+- Plugin, region statistics: `RawImageEncoderTests` (region stats, CFA phase, pooled greens,
+  clamping).
+- Manual, region statistics: PINS VM with the simulator camera and the synthetic RGGB frame from
+  the plugin PR's test tools (ramp, a fully clipped 20×20 block, one clipped green pixel): the
+  loupe over the block reads max 65535 ×100 for R and B and ×200 for G; at 4× over the single
+  green pixel G reads 65535 ×1 and R/B are unclipped; the numbers equal a numpy computation of
+  the same rectangle. Also checked at phone width.
 - Manual: PINS VM / Pi with a mono and an OSC camera, Livestack with and without saved stacks.

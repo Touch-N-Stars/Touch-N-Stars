@@ -228,6 +228,91 @@
       </div>
     </div>
 
+    <!-- Statistics of the loupe's region, measured by the plugin on the full-resolution raw
+         data. Shown whenever the loupe is on (independent of the Stats toggle); the rows are
+         there before the first touch, so the panel does not grow while the loupe is dragged. -->
+    <div v-if="ready && regionStats" class="mt-2 overflow-x-auto" data-testid="region-stats">
+      <div class="flex h-4 items-center gap-2 text-[10px] text-content-faint whitespace-nowrap">
+        <span class="shrink-0 font-semibold text-content">
+          {{ t('components.helpers.histogram.regionTitle') }}
+        </span>
+        <span
+          v-if="regionStatusText"
+          class="min-w-0 truncate"
+          :class="regionError ? 'text-status-warn' : ''"
+        >
+          {{ regionStatusText }}
+        </span>
+        <span v-else-if="regionStats.region" class="font-mono tabular-nums">
+          {{
+            t('components.helpers.histogram.regionInfo', {
+              width: regionStats.region.w,
+              height: regionStats.region.h,
+              x: regionStats.region.x,
+              y: regionStats.region.y,
+            })
+          }}
+        </span>
+        <Spinner v-if="regionStats.status === 'loading'" size="sm" class="text-accent" />
+      </div>
+      <table
+        class="mt-0.5 w-full text-xs font-mono tabular-nums transition-opacity"
+        :class="regionStats.status === 'loading' && regionRows.length ? 'opacity-60' : ''"
+      >
+        <thead>
+          <tr class="text-content-faint text-left">
+            <th class="font-normal pr-2"></th>
+            <th class="font-normal pr-2">{{ t('components.helpers.histogram.mean') }}</th>
+            <th class="font-normal pr-2">{{ t('components.helpers.histogram.median') }}</th>
+            <th class="font-normal pr-2">{{ t('components.helpers.histogram.mad') }}</th>
+            <th class="font-normal pr-2">{{ t('components.helpers.histogram.min') }}</th>
+            <th class="font-normal pr-2">{{ t('components.helpers.histogram.max') }}</th>
+            <th class="font-normal">{{ t('components.helpers.histogram.clipped') }}</th>
+          </tr>
+        </thead>
+        <tbody v-if="regionRows.length">
+          <tr v-for="(row, c) in regionRows" :key="c">
+            <td
+              class="pr-2 font-bold"
+              :class="row.label === 'L' ? 'text-content' : CHANNEL_TEXT[c]"
+              :title="t('components.helpers.histogram.regionPixels', { count: row.count })"
+            >
+              {{ row.label }}
+            </td>
+            <td class="pr-2">{{ row.mean }}</td>
+            <td class="pr-2">{{ row.median }}</td>
+            <td class="pr-2">{{ row.mad }}</td>
+            <td
+              class="pr-2 whitespace-nowrap"
+              :title="t('components.helpers.histogram.pixelCount', { count: row.minCount })"
+            >
+              {{ row.min }}
+              <span class="text-content-faint">{{ row.minCountText }}</span>
+            </td>
+            <td
+              class="pr-2 whitespace-nowrap"
+              :title="t('components.helpers.histogram.pixelCount', { count: row.maxCount })"
+            >
+              {{ row.max }}
+              <span class="text-content-faint">{{ row.maxCountText }}</span>
+            </td>
+            <td class="whitespace-nowrap">{{ row.clipped }}</td>
+          </tr>
+        </tbody>
+        <tbody v-else class="text-content-faint">
+          <tr v-for="(label, c) in regionChannelLabels(regionStats.channels)" :key="c">
+            <td class="pr-2 font-bold">{{ label }}</td>
+            <td class="pr-2">–</td>
+            <td class="pr-2">–</td>
+            <td class="pr-2">–</td>
+            <td class="pr-2">–</td>
+            <td class="pr-2">–</td>
+            <td>–</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <!-- Star analysis comes from NINA and needs a saved image -->
     <template v-if="showStats">
       <div
@@ -261,6 +346,13 @@ import { useI18n } from 'vue-i18n';
 import { useHistogramStore } from '@/store/histogramStore';
 import { maxAdu, mtf } from '@/utils/rawImage/stretch';
 import { autoViewRange, binColumns, fullViewRange } from '@/utils/rawImage/histogramView';
+import {
+  formatCount,
+  formatPercent as percent,
+  regionChannelLabels,
+  regionStatsRows,
+} from '@/utils/rawImage/regionStats';
+import Spinner from '@/components/helpers/Spinner.vue';
 
 const { t } = useI18n();
 const histogramStore = useHistogramStore();
@@ -301,6 +393,12 @@ const props = defineProps({
   lockFullRange: {
     type: Boolean,
     default: false,
+  },
+  // Loupe region statistics from useRegionStats: { status, channels, stats, region }, or null
+  // to hide the section (loupe off, older plugin, no raw data).
+  regionStats: {
+    type: Object,
+    default: null,
   },
 });
 
@@ -376,15 +474,18 @@ const toAdu = (normalised) => Math.round(normalised * maxAdu(bitDepth.value));
 const fromAdu = (adu) => adu / maxAdu(bitDepth.value);
 // Pixels of one channel that hold exactly this ADU value, from the full-resolution histogram.
 const countAt = (channel, adu) => entry.value?.histograms?.[channel]?.[adu] ?? 0;
-// Compact form for the table; the exact number is in the cell's tooltip.
-const formatCount = (count) =>
-  count >= 1e6
-    ? `${(count / 1e6).toFixed(1)}M`
-    : count >= 1e4
-      ? `${Math.round(count / 1e3)}k`
-      : String(count);
-const percent = (fraction) =>
-  `${(fraction * 100).toFixed(fraction > 0 && fraction < 0.001 ? 3 : 2)}%`;
+
+const regionRows = computed(() => regionStatsRows(props.regionStats?.stats));
+const regionError = computed(() => {
+  const status = props.regionStats?.status;
+  return !!status && !['idle', 'loading', 'ready'].includes(status);
+});
+// Hint in the region header instead of the region's size and position.
+const regionStatusText = computed(() => {
+  if (regionError.value) return t('components.helpers.histogram.regionError');
+  if (props.regionStats?.status === 'idle') return t('components.helpers.histogram.regionHint');
+  return '';
+});
 
 const aduToPct = (adu) => ((adu - view.value.lo) / (view.value.hi - view.value.lo)) * 100;
 
