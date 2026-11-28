@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.7.0-beta5] - 2026-11-28
+
+### Added
+
+- PINS: In the simple mode the Live Stack is in the navigation when its plugin is enabled.
+
+### Fixed
+
+- Guiding (PHD2): When PHD2 rejects a guiding algorithm parameter, the app now shows the reason and reloads the value PHD2 actually uses.
+
 ## [App6.7.0-beta4] - 2026-11-27
 
 ### Added
