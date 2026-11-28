@@ -5923,6 +5923,7 @@
       "filterChange": "Error en canviar de filtre",
       "focuserMove": "Error en moure l'enfocador",
       "focuserStop": "No s'ha pogut aturar l'enfocador",
+      "phd2AlgoParam": "PHD2 ha rebutjat el paràmetre de guiatge",
       "rotatorMove": "Error en moure el rotador",
       "flatLight": "No s'ha pogut commutar la llum del panell de flats",
       "flatCover": "No s'ha pogut moure la tapa del panell de flats",

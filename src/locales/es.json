@@ -5923,6 +5923,7 @@
       "filterChange": "Error al cambiar de filtro",
       "focuserMove": "Error al mover el enfocador",
       "focuserStop": "No se pudo detener el enfocador",
+      "phd2AlgoParam": "PHD2 rechazó el parámetro de guiado",
       "rotatorMove": "Error al mover el rotador",
       "flatLight": "No se pudo conmutar la luz del panel de flats",
       "flatCover": "No se pudo mover la tapa del panel de flats",

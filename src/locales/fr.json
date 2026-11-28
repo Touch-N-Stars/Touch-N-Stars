@@ -5923,6 +5923,7 @@
       "filterChange": "Échec du changement de filtre",
       "focuserMove": "Échec du déplacement du focuser",
       "focuserStop": "Impossible d’arrêter le focuser",
+      "phd2AlgoParam": "PHD2 a refusé le paramètre de guidage",
       "rotatorMove": "Échec du déplacement du rotateur",
       "flatLight": "Impossible d'allumer/éteindre le panneau à flat",
       "flatCover": "Impossible de déplacer le cache du panneau à flat",

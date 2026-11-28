@@ -5923,6 +5923,7 @@
       "filterChange": "필터 변경 실패",
       "focuserMove": "포커서 이동 실패",
       "focuserStop": "포커서를 정지할 수 없습니다",
+      "phd2AlgoParam": "PHD2가 가이딩 파라미터를 거부했습니다",
       "rotatorMove": "로테이터 이동 실패",
       "flatLight": "플랫 패널 조명을 전환할 수 없습니다",
       "flatCover": "플랫 패널 커버를 움직일 수 없습니다",

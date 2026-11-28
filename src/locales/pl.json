@@ -5923,6 +5923,7 @@
       "filterChange": "Zmiana filtra nie powiodła się",
       "focuserMove": "Ruch fokusera nie powiódł się",
       "focuserStop": "Nie udało się zatrzymać fokusera",
+      "phd2AlgoParam": "PHD2 odrzucił parametr guidingu",
       "rotatorMove": "Ruch rotatora nie powiódł się",
       "flatLight": "Nie udało się przełączyć światła panelu flat",
       "flatCover": "Nie udało się poruszyć osłony panelu flat",

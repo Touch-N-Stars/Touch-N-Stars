@@ -5923,6 +5923,7 @@
       "filterChange": "Filterwechsel fehlgeschlagen",
       "focuserMove": "Fokussierer-Bewegung fehlgeschlagen",
       "focuserStop": "Fokussierer konnte nicht gestoppt werden",
+      "phd2AlgoParam": "PHD2 hat den Guiding-Parameter abgelehnt",
       "rotatorMove": "Rotator-Bewegung fehlgeschlagen",
       "flatLight": "Flat-Panel-Licht konnte nicht geschaltet werden",
       "flatCover": "Flat-Panel-Abdeckung konnte nicht bewegt werden",
