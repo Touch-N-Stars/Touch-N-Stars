@@ -125,6 +125,7 @@ import apiPinsService from '@/services/apiPinsService';
 import apiService from '@/services/apiService';
 import { useNumberPicker } from '@/composables/useNumberPicker';
 import { useBackgroundAwarePolling } from '@/utils/appLifecycle';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 
 const store = apiStore();
 const guiderStore = useGuiderStore();
@@ -163,7 +164,8 @@ function displayVal(name, val) {
 function openParamPicker(axis, name, currentVal) {
   const cfg = getConfig(name);
   openPicker(name, cfg.min, cfg.max, cfg.step, currentVal * cfg.scale, async (newVal) => {
-    await apiService.setPHD2AlgoParam(axis, name, newVal / cfg.scale);
+    const response = await apiService.setPHD2AlgoParam(axis, name, newVal / cfg.scale);
+    reportBackendRefusal(response, 'components.backendErrors.phd2AlgoParam');
     await fetchAlgoParams();
   });
 }

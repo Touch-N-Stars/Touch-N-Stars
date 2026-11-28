@@ -5923,6 +5923,7 @@
       "filterChange": "Filter change failed",
       "focuserMove": "Focuser move failed",
       "focuserStop": "Focuser could not be stopped",
+      "phd2AlgoParam": "PHD2 rejected the guiding parameter",
       "rotatorMove": "Rotator move failed",
       "flatLight": "Switching the flat panel light failed",
       "flatCover": "Moving the flat panel cover failed",
