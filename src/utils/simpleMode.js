@@ -20,8 +20,9 @@ import {
 // Targets are picked in the sky atlas (`skyview`), which also slews, centers and hands the
 // target to the plan; the framing page and the monitor stay one tap away from the home page.
 // No camera page: the home page is the camera here - its stage shows every picture (test
-// pictures, focusing, the plan's frames), so there is one place to look at.
-export const SIMPLE_NAV_ITEMS = ['home', 'skyview', 'sequence', 'settings'];
+// pictures, focusing, the plan's frames), so there is one place to look at. The live stack
+// shows up only while its plugin is enabled, like everywhere else.
+export const SIMPLE_NAV_ITEMS = ['home', 'skyview', 'sequence', 'plugin-livestack', 'settings'];
 
 /** Whether a nav entry (core id or `plugin-<id>`) is hidden while the simple mode is active. */
 export function isHiddenInSimpleMode(id) {
