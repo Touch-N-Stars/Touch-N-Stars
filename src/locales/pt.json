@@ -5923,6 +5923,7 @@
       "filterChange": "Falha na troca de filtro",
       "focuserMove": "Falha ao mover o focalizador",
       "focuserStop": "Não foi possível parar o focalizador",
+      "phd2AlgoParam": "O PHD2 rejeitou o parâmetro de guiagem",
       "rotatorMove": "Falha ao mover o rotador",
       "flatLight": "Não foi possível ligar/desligar a luz do painel de flats",
       "flatCover": "Não foi possível mover a tampa do painel de flats",

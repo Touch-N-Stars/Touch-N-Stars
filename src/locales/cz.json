@@ -5923,6 +5923,7 @@
       "filterChange": "Výměna filtru selhala",
       "focuserMove": "Pohyb fokuséru selhal",
       "focuserStop": "Fokusér nelze zastavit",
+      "phd2AlgoParam": "PHD2 odmítl parametr guidingu",
       "rotatorMove": "Pohyb rotátoru selhal",
       "flatLight": "Světlo flat panelu nelze přepnout",
       "flatCover": "Kryt flat panelu nelze posunout",

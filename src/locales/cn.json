@@ -5923,6 +5923,7 @@
       "filterChange": "切换滤镜失败",
       "focuserMove": "调焦器移动失败",
       "focuserStop": "无法停止调焦器",
+      "phd2AlgoParam": "PHD2 拒绝了导星参数",
       "rotatorMove": "旋转器移动失败",
       "flatLight": "无法开关平场板灯光",
       "flatCover": "无法移动平场板盖",

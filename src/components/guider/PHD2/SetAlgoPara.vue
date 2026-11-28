@@ -19,6 +19,7 @@
 import apiService from '@/services/apiService';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import { useGuiderStore } from '@/store/guiderStore';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 const props = defineProps({
@@ -152,9 +153,10 @@ async function setParameter(name) {
     values[name] = validatePositiveInput(values[name]);
     sent = unit === 'percent' ? values[name] / 100 : values[name];
   }
-  try {
-    await apiService.setPHD2AlgoParam(props.axis, name, sent);
-  } catch (error) {
+  const response = await apiService.setPHD2AlgoParam(props.axis, name, sent);
+  // A rejected value can leave PHD2 on a different one (Predictive PEC resets to its default),
+  // so show the reason and reload what PHD2 actually holds.
+  if (reportBackendRefusal(response, 'components.backendErrors.phd2AlgoParam')) {
     fetchParameters();
   }
 }

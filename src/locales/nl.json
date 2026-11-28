@@ -5923,6 +5923,7 @@
       "filterChange": "Filterwissel mislukt",
       "focuserMove": "Focuserbeweging mislukt",
       "focuserStop": "Focuser kon niet worden gestopt",
+      "phd2AlgoParam": "PHD2 heeft de guidingparameter geweigerd",
       "rotatorMove": "Rotatorbeweging mislukt",
       "flatLight": "Licht van het flatpanel kon niet worden geschakeld",
       "flatCover": "Klep van het flatpanel kon niet worden bewogen",

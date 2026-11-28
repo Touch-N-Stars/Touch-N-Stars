@@ -5923,6 +5923,7 @@
       "filterChange": "Cambio filtro non riuscito",
       "focuserMove": "Movimento del focheggiatore non riuscito",
       "focuserStop": "Impossibile fermare il focheggiatore",
+      "phd2AlgoParam": "PHD2 ha rifiutato il parametro di guida",
       "rotatorMove": "Movimento del rotatore non riuscito",
       "flatLight": "Impossibile accendere/spegnere la luce del pannello flat",
       "flatCover": "Impossibile muovere la copertura del pannello flat",
