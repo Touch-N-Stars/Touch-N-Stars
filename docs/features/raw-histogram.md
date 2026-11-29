@@ -76,6 +76,14 @@ The section is shown only while the histogram has real raw data (not the JPEG fa
 older plugin) and hides for good on a 404/405 without code from the region route (a plugin that
 predates it).
 
+The chart stays the histogram of the whole image: its black, midtone and white points stretch
+the whole image, and the route is stats-only, so there is no region histogram (one built from
+the preview planes would average the 2×2 CFA cells and disagree with the region stats).
+Instead `drawRegionMarks` places the region on the whole-image axis: per channel a line from
+the region's min to max with a tick at its median (`regionMarks`), shifted by the same background
+offset as the curves while linked, with an arrow at the edge when the range goes on beyond the
+view. The marks get their own strip above the curve, reserved while the loupe section is shown.
+
 ### Container format (little-endian)
 
 `uint32 headerLength` · UTF-8 JSON header · zero padding to 4 bytes · `uint32[65536]` histogram
@@ -121,7 +129,10 @@ image from the backend; the levels shown match it.
 7. The rows are there (with dashes) as soon as the loupe is on, so the panel does not change
    size while the loupe is dragged; the last region stays after the finger lifts and is
    measured again for each new frame.
-8. A reply for another frame than the one on screen is never shown. A plugin without the region
+8. The chart keeps showing the whole image; the region appears on it as one line per channel
+   from min to max with a tick at the median, above the curve, with an arrow where the range
+   continues beyond the zoomed axis (a saturated max).
+9. A reply for another frame than the one on screen is never shown. A plugin without the region
    route hides the section without an error; the plugin's own errors show a short hint.
 
 ## Verification
@@ -131,7 +142,7 @@ image from the backend; the levels shown match it.
   zoom range).
 - App, region statistics: `src/utils/__tests__/regionStats.test.js` (loupe-to-sensor mapping at
   1×/2×/4× and with different x/y scales, clamping, square size stability, error codes, table
-  rows with ×count) and `src/composables/__tests__/useRegionStats.test.js` (request URL and
+  rows with ×count, chart marks incl. the linked background shift and ranges beyond the view) and `src/composables/__tests__/useRegionStats.test.js` (request URL and
   parameters for all three sources, debounce, abort of a running request, stale imageId dropped,
   older plugin hidden, plugin error codes, JPEG fallback and loupe off show nothing).
 - Plugin, region statistics: `RawImageEncoderTests` (region stats, CFA phase, pooled greens,
@@ -140,5 +151,7 @@ image from the backend; the levels shown match it.
   the plugin PR's test tools (ramp, a fully clipped 20×20 block, one clipped green pixel): the
   loupe over the block reads max 65535 ×100 for R and B and ×200 for G; at 4× over the single
   green pixel G reads 65535 ×1 and R/B are unclipped; the numbers equal a numpy computation of
-  the same rectangle. Also checked at phone width.
+  the same rectangle. The chart marks sit above the curve, with an arrow at the right edge for
+  the saturated block on the zoomed axis, and reach the clipped bins on the full axis. Also
+  checked at phone width.
 - Manual: PINS VM / Pi with a mono and an OSC camera, Livestack with and without saved stacks.

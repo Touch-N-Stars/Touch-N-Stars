@@ -7,6 +7,7 @@ import {
   loupeSourceRegion,
   regionChannelLabels,
   regionStatsErrorCode,
+  regionMarks,
   regionStatsRows,
 } from '../rawImage/regionStats.js';
 
@@ -173,4 +174,66 @@ test('count and percentage formatting', () => {
   assert.equal(formatPercent(0), '0.00%');
   assert.equal(formatPercent(0.0005), '0.050%');
   assert.equal(formatPercent(0.25), '25.00%');
+});
+
+// ----------------------------------------------------------------- marks on the chart
+
+test('region marks sit on the chart axis: min to max with the median between', () => {
+  // View 1000..2000 over 1000 px: one ADU per pixel, bin centers at +0.5.
+  const [mark] = regionMarks(
+    [{ min: 1100, median: 1250, max: 1400 }],
+    { lo: 1000, hi: 2000 },
+    1000
+  );
+  assert.deepEqual(mark, {
+    x0: 100.5,
+    x1: 400.5,
+    xMedian: 250.5,
+    beyondLow: false,
+    beyondHigh: false,
+  });
+});
+
+test('a saturated region max beyond the zoomed view is pinned to the edge and flagged', () => {
+  const [mark] = regionMarks(
+    [{ min: 1500, median: 1600, max: 65535 }],
+    { lo: 1000, hi: 2000 },
+    500
+  );
+  assert.equal(mark.x1, 500);
+  assert.equal(mark.beyondHigh, true);
+  assert.equal(mark.beyondLow, false);
+  assert.equal(mark.xMedian, 300.25);
+});
+
+test('a channel entirely outside the view has no mark; a median outside has no tick', () => {
+  const marks = regionMarks(
+    [
+      { min: 10, median: 20, max: 30 },
+      { min: 500, median: 2500, max: 3000 },
+    ],
+    { lo: 1000, hi: 2000 },
+    1000
+  );
+  assert.equal(marks[0], null);
+  assert.equal(marks[1].xMedian, null);
+  assert.equal(marks[1].beyondLow, true);
+  assert.equal(marks[1].beyondHigh, true);
+});
+
+test('linked color marks move with the background shift the chart applies', () => {
+  // The chart draws channel c over values lo + offset .. hi + offset.
+  const stats = [
+    { min: 1100, median: 1200, max: 1300 },
+    { min: 4100, median: 4200, max: 4300 },
+  ];
+  const [r, g] = regionMarks(stats, { lo: 1000, hi: 2000 }, 1000, [0, 3000]);
+  assert.equal(r.xMedian, 200.5);
+  assert.equal(g.xMedian, 200.5);
+});
+
+test('no marks without stats or a usable view', () => {
+  assert.deepEqual(regionMarks(null, { lo: 0, hi: 10 }, 100), []);
+  assert.deepEqual(regionMarks([{ min: 1, median: 2, max: 3 }], { lo: 5, hi: 5 }, 100), []);
+  assert.deepEqual(regionMarks([{ min: 1, median: 2, max: 3 }], { lo: 0, hi: 10 }, 0), []);
 });

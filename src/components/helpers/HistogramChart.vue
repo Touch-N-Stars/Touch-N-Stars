@@ -230,10 +230,17 @@
 
     <!-- Statistics of the loupe's region, measured by the plugin on the full-resolution raw
          data. Shown whenever the loupe is on (independent of the Stats toggle); the rows are
-         there before the first touch, so the panel does not grow while the loupe is dragged. -->
+         there before the first touch, so the panel does not grow while the loupe is dragged.
+         The chart itself stays the whole image (its levels stretch the whole image); the
+         region only gets marks on it (drawRegionMarks). -->
     <div v-if="ready && regionStats" class="mt-2 overflow-x-auto" data-testid="region-stats">
       <div class="flex h-4 items-center gap-2 text-[10px] text-content-faint whitespace-nowrap">
-        <span class="shrink-0 font-semibold text-content">
+        <span class="flex shrink-0 items-center gap-1 font-semibold text-content">
+          <!-- Same shape as the region's marks in the chart above -->
+          <svg class="h-2 w-4" viewBox="0 0 16 8" aria-hidden="true">
+            <line x1="1" y1="4" x2="15" y2="4" stroke="currentColor" stroke-width="2" />
+            <line x1="9" y1="0.5" x2="9" y2="7.5" stroke="currentColor" stroke-width="2" />
+          </svg>
           {{ t('components.helpers.histogram.regionTitle') }}
         </span>
         <span
@@ -350,6 +357,7 @@ import {
   formatCount,
   formatPercent as percent,
   regionChannelLabels,
+  regionMarks,
   regionStatsRows,
 } from '@/utils/rawImage/regionStats';
 import Spinner from '@/components/helpers/Spinner.vue';
@@ -408,6 +416,12 @@ const CHANNEL_LABELS = ['R', 'G', 'B'];
 const CHANNEL_TEXT = ['text-red-400', 'text-green-400', 'text-blue-400'];
 const CHANNEL_FILL = ['rgba(239,68,68,0.55)', 'rgba(34,197,94,0.55)', 'rgba(59,130,246,0.55)'];
 const MONO_FILL = 'rgba(34,211,238,0.7)';
+// Loupe region marks: opaque, so they read against the translucent curves.
+const CHANNEL_MARK = ['rgb(248,113,113)', 'rgb(74,222,128)', 'rgb(96,165,250)'];
+const MONO_MARK = 'rgb(244,244,245)';
+// CSS pixels: padding above and below the region marks, and the distance between channels.
+const REGION_MARK_PAD = 2;
+const REGION_MARK_STEP = 7;
 const HIT_RADIUS_PX = 24;
 
 const canvasElement = ref(null);
@@ -548,7 +562,13 @@ const draw = () => {
   const top =
     (props.toolbarInChart && toolbarElement.value ? toolbarElement.value.offsetHeight + 8 : 14) *
     dpr;
-  const plotHeight = height - top;
+  // While the loupe section is shown, a strip for the region marks sits between that room and
+  // the curve, so the curve never runs under them. It appears when the loupe is turned on, not
+  // while it is dragged, so the curve does not rescale under the finger.
+  const regionStrip = props.regionStats
+    ? (REGION_MARK_PAD * 2 + REGION_MARK_STEP * (props.regionStats.channels || 1)) * dpr
+    : 0;
+  const plotHeight = height - top - regionStrip;
   const { lo, hi } = view.value;
   const cums = entry.value.cums;
 
@@ -593,6 +613,64 @@ const draw = () => {
     else ctx.lineTo(x, py);
   }
   ctx.stroke();
+
+  drawRegionMarks(ctx, { width, top, dpr, offsets });
+};
+
+// Loupe region on the whole-image axis: per channel a line from min to max with a tick at the
+// median, stacked under the top of the plot, shifted like the curves. An arrow at an edge means
+// the range goes on beyond the view (e.g. a saturated max while the axis is zoomed in).
+const drawRegionMarks = (ctx, { width, top, dpr, offsets }) => {
+  const stats = props.regionStats?.stats;
+  if (!stats?.length) return;
+  const marks = regionMarks(
+    stats,
+    view.value,
+    width,
+    offsets.length === stats.length ? offsets : []
+  );
+  const colors = stats.length > 1 ? CHANNEL_MARK : [MONO_MARK];
+  const tick = 3 * dpr;
+  const arrow = 4 * dpr;
+  ctx.save();
+  ctx.globalAlpha = props.regionStats.status === 'loading' ? 0.5 : 1;
+  ctx.lineCap = 'round';
+  marks.forEach((mark, c) => {
+    if (!mark) return;
+    const y = top + (REGION_MARK_PAD + REGION_MARK_STEP * (c + 0.5)) * dpr;
+    const shape = () => {
+      ctx.beginPath();
+      ctx.moveTo(mark.x0, y);
+      ctx.lineTo(Math.max(mark.x1, mark.x0 + dpr), y);
+      if (mark.xMedian !== null) {
+        ctx.moveTo(mark.xMedian, y - tick);
+        ctx.lineTo(mark.xMedian, y + tick);
+      }
+      ctx.stroke();
+      [
+        [mark.beyondLow, 0, 1],
+        [mark.beyondHigh, width, -1],
+      ].forEach(([beyond, edge, dir]) => {
+        if (!beyond) return;
+        ctx.beginPath();
+        ctx.moveTo(edge, y);
+        ctx.lineTo(edge + dir * arrow, y - arrow);
+        ctx.lineTo(edge + dir * arrow, y + arrow);
+        ctx.closePath();
+        ctx.fill();
+      });
+    };
+    // Dark outline first, so the marks stay readable on top of the curves.
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.lineWidth = 4 * dpr;
+    shape();
+    ctx.strokeStyle = colors[c];
+    ctx.fillStyle = colors[c];
+    ctx.lineWidth = 2 * dpr;
+    shape();
+  });
+  ctx.restore();
 };
 
 let frame = 0;
@@ -605,7 +683,15 @@ const scheduleDraw = () => {
 };
 
 watch(
-  [entry, () => entry.value?.levels, view, logScale, editIndex, () => props.toolbarInChart],
+  [
+    entry,
+    () => entry.value?.levels,
+    view,
+    logScale,
+    editIndex,
+    () => props.toolbarInChart,
+    () => props.regionStats,
+  ],
   scheduleDraw,
   {
     deep: true,

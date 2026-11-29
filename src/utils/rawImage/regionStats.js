@@ -114,3 +114,36 @@ export function regionStatsRows(stats) {
     clipped: `${formatPercent(s.clipLow)} / ${formatPercent(s.clipHigh)}`,
   }));
 }
+
+/**
+ * Where the loupe region's per-channel range sits on the whole-image histogram: a line from
+ * min to max with a tick at the median, in the chart's pixel columns. The chart stays the
+ * whole image (its levels stretch the whole image); the marks only place the region in it.
+ *
+ * @param {Array<{min:number, median:number, max:number}>} stats  region stats, one per channel
+ * @param {{ lo: number, hi: number }} view  ADU range the chart shows (hi exclusive)
+ * @param {number} width   chart width in pixels
+ * @param {number[]} [offsets]  per-channel background shift the chart applies (linked color)
+ * @returns {Array<{ x0:number, x1:number, xMedian:number|null, beyondLow:boolean,
+ *           beyondHigh:boolean }|null>}  null for a channel entirely outside the view
+ */
+export function regionMarks(stats, view, width, offsets = []) {
+  if (!Array.isArray(stats) || !(width > 0) || !(view?.hi > view?.lo)) return [];
+  const scale = width / (view.hi - view.lo);
+  // Center of the value's bin: column i covers [lo + i/scale, lo + (i+1)/scale).
+  const toX = (value, shift) => (value + 0.5 - shift - view.lo) * scale;
+  return stats.map((s, c) => {
+    const shift = offsets[c] ?? 0;
+    const rawX0 = toX(s.min, shift);
+    const rawX1 = toX(s.max, shift);
+    if (rawX1 < 0 || rawX0 > width) return null;
+    const xMedian = toX(s.median, shift);
+    return {
+      x0: Math.max(0, rawX0),
+      x1: Math.min(width, rawX1),
+      xMedian: xMedian >= 0 && xMedian <= width ? xMedian : null,
+      beyondLow: rawX0 < 0,
+      beyondHigh: rawX1 > width,
+    };
+  });
+}
