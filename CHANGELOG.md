@@ -5,6 +5,47 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.7.0] - 2026-11-29
+
+Summary of all changes since 6.6.0 (released in 6.7.0-beta1 to 6.7.0-beta5, see below for the individual beta releases).
+
+### Added
+
+- PINS: New simple mode for getting started. The start page is the camera: the newest picture fills the screen with its histogram, sharpness, stars, guiding and the sharpness trend of the night, and the current step floats on it with a test picture button. It leads through the night step by step (connect, cool, focus, polar alignment, guiding setup, target from the sky atlas, pictures, end of night) with a navigation that has only the pages needed for it. It is offered at the end of the setup assistant and can be switched in Settings, Interface.
+- PINS: While the simple mode plan runs, the start page puts guiding, sharpness and star count first and warns when one of them gets worse.
+- PINS: In the simple mode a target from the sky atlas goes straight into the plan, which slews there, centers it and starts guiding by itself; the guider is calibrated once at the best spot, and after a night of restless guiding the Guiding Coach is suggested.
+- PINS: The simple mode plan waits until it is dark, ends a target at dawn or when it gets too low, focuses again every hour, takes an imaging time instead of a number of pictures if wanted, and parks the mount and warms the camera up when it is done. All limits can be changed or switched off in the plan.
+- PINS: In the simple mode focusing by hand takes live pictures on the start page, the autofocus curve shows in the cockpit and in the focus step, and polar alignment says beforehand what the mount will do, explains how to turn the knobs and ticks the step off below 1′.
+- PINS: In the simple mode the mount panel in the status bar can stop tracking, home and park the mount, the meridian flip setup recommends the middle preset and offers a flip test in daylight, and the Live Stack is in the navigation when its plugin is enabled.
+- PINS: In the simple mode logs can be sent to the team from the start page under More, and after the night has ended a button shuts the rig down and says when the power can be switched off.
+- PINS: The driver finder covers camera, mount, filter wheel, focuser and guide camera: tap the model or brand and it is set, and installed if needed. It is in the setup assistant, the INDI setup and, after a failed connect, on the simple mode start page.
+- PINS: A new PINS profile switches on automatic time sync, so the rig without its own clock starts with the right time.
+- Connection: When PINS or N.I.N.A. does not answer, the app now says what is wrong and what to do: a rig without power or in another Wi-Fi, PINS still starting, N.I.N.A. not running, a missing Advanced API or an outdated plugin. It keeps searching and goes back to a known rig by itself when its address has changed or it runs its own hotspot, and offers other rigs and computers it finds.
+- End night: One button on the equipment page and in the power menu ends the night. The box stops the sequence, running jobs like autofocus or flats, the exposure and guiding, parks the mount, closes the dome and the flat panel cover, warms up the camera and disconnects everything, and keeps going when the phone drops off Wi-Fi. Each step can be switched off, and the dialog shows how far it got. It needs the updated Touch'N'Stars plugin.
+- Sequence: Before the start, the app checks the rig and warns about an unsafe safety monitor, a parked or not tracking mount, a camera that is not at its temperature, a missing guider, a missing image folder or less than 5 GB of free disk space. Start anyway is always possible.
+- System: Restarting or shutting down the box warns first when a sequence runs, the mount is not parked, the camera is cooled or the dome or flat panel cover is open, and offers to end the night first.
+- Focuser: The autofocus setup assistant now measures step size and backlash together on the stars and suggests both.
+- Setup assistant: New optional step for a flat panel, and the OnStepX serial port can be picked right in the mount step.
+- Settings: The plate solver settings now offer a binning for the plate solving exposures.
+
+### Changed
+
+- Setup assistant: On PINS the guider step sets up only the built-in guider, which connects by itself together with the guide camera.
+- Setup assistant: The choice between simple and full mode and the updates step explain more concretely what they mean.
+- Plate solving: The star database settings and the setup assistant always name the database that suits the focal length, also when an installed one already covers it.
+- Sequence editor: The expert view is now called full view.
+
+### Fixed
+
+- Mount, sequence, focuser, flats, 10micron and lens calibration: When N.I.N.A. refuses an action or it fails, the app now shows the reason instead of failing silently, and a flat run cancelled elsewhere is reported as stopped.
+- Guiding (PHD2): When PHD2 rejects a guiding algorithm parameter, the app now shows the reason and reloads the value PHD2 actually uses.
+- Connection (Android): With mobile data on, a rig on its own hotspot is found again even when the app last knew it at another address.
+- Connection (iOS): PINS rigs can be found by their own announcement in the network.
+- PINS: The setup assistant can join a Wi-Fi network while the rig still runs its own hotspot, and in the phone app it explains the rig's hotspot, finds the rig by itself and lists it only once.
+- PINS: A failed star database download now says so in plain words with a button to try again, and a running download shows its progress again after reopening the page.
+- Atlas: The survey download keeps the disk reserve of the rig free and no longer starts when the space would not be enough.
+- Sequence: The tolerance of the polar alignment instruction is labeled in arcminutes, as the TPPA plugin reads it.
+
 ## [App6.7.0-beta5] - 2026-11-28
 
 ### Added
