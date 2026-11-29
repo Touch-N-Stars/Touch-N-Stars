@@ -28,6 +28,12 @@
         <span class="flex flex-col gap-0.5">
           <span class="font-semibold text-content">
             {{ $t(`components.mount.settings.meridian_flip.presets.${option.id}.title`) }}
+            <span
+              v-if="option.id === RECOMMENDED_PRESET_ID"
+              class="ml-1 inline-block rounded-full bg-accent/20 px-2 py-0.5 text-xs font-semibold text-accent"
+            >
+              {{ $t('components.mount.settings.meridian_flip.presets.recommended') }}
+            </span>
           </span>
           <span class="text-sm text-content-muted">
             {{ $t(`components.mount.settings.meridian_flip.presets.${option.id}.description`) }}
@@ -48,18 +54,27 @@ import { useToastStore } from '@/store/toastStore';
 import {
   CUSTOM_PRESET_ID,
   MERIDIAN_FLIP_PRESETS,
+  RECOMMENDED_PRESET_ID,
   isPierSideKnown,
   matchPreset,
   presetProfileChanges,
 } from '@/utils/meridianFlipPresets';
 
-const emit = defineEmits(['custom']);
+const props = defineProps({
+  // The simple mode has no "Advanced" section to send custom values to
+  showCustom: { type: Boolean, default: true },
+});
+// applied: a preset was written to the profile (its id)
+const emit = defineEmits(['custom', 'applied']);
 
 const { t } = useI18n();
 const store = apiStore();
 const toastStore = useToastStore();
 
-const options = [...MERIDIAN_FLIP_PRESETS.map((p) => ({ id: p.id })), { id: CUSTOM_PRESET_ID }];
+const options = [
+  ...MERIDIAN_FLIP_PRESETS.map((p) => ({ id: p.id })),
+  ...(props.showCustom ? [{ id: CUSTOM_PRESET_ID }] : []),
+];
 
 const isApplying = ref(false);
 // Shown while the writes are in flight and until the next profile poll confirms them.
@@ -91,6 +106,7 @@ async function choose(presetId) {
       if (!response?.Success) throw new Error(response?.Error || key);
     }
     await store.fetchProfilInfos();
+    emit('applied', presetId);
   } catch (error) {
     console.error('Error applying meridian flip preset:', error);
     toastStore.showToast({

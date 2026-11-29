@@ -1,18 +1,39 @@
 <template>
+  <!-- Image first, then everything used while turning the focuser right below it, so the HFR and
+       the buttons stay in view together without scrolling. A smaller HFR means sharper stars. -->
   <div class="flex flex-col gap-3">
-    <NumberInputPicker
-      v-model="exposure"
-      :label="L('exposure')"
-      labelKey="components.focuser.hfAssistant.preview.exposure"
-      :min="0.1"
-      :max="600"
-      :step="0.5"
-      :decimalPlaces="1"
-      :useDefaultSentinel="false"
-      inputId="hf-preview-exposure"
-      labelPosition="top"
-      wrapperClass="w-full"
-    />
+    <div class="h-64 sm:h-80 overflow-hidden rounded-control bg-ground">
+      <ZoomableImage
+        :imageData="imageStore.imageData"
+        :loading="cameraStore.loading || cameraStore.isLoadingImage"
+        :showDownload="false"
+        :showFullscreen="false"
+        height="100%"
+        :altText="L('alt')"
+        :placeholderText="L('placeholder')"
+      />
+    </div>
+
+    <div v-if="samples.latest" class="flex flex-col gap-1 rounded-control bg-surface-2 p-3">
+      <p class="text-sm text-content">
+        {{
+          L('current', {
+            hfr: localDecimal(samples.latest.hfr, 2),
+            position: samples.latest.position,
+            stars: samples.latest.stars ?? '–',
+          })
+        }}
+      </p>
+      <p class="flex items-start gap-2 text-sm text-content">
+        <span class="tns-dot bg-status-ok mt-1.5 shrink-0"></span>
+        <span>
+          {{
+            L('best', { hfr: localDecimal(samples.best.hfr, 2), position: samples.best.position })
+          }}
+        </span>
+      </p>
+    </div>
+    <p v-if="error" class="text-sm text-status-danger">{{ error }}</p>
 
     <div class="flex gap-2">
       <template v-if="!looping">
@@ -28,38 +49,22 @@
       </button>
     </div>
 
-    <!-- Above the image so both stay in view while turning the focuser. A smaller HFR means
-         sharper stars. -->
-    <div v-if="samples.latest" class="flex flex-col gap-1 rounded-control bg-surface-2 p-3">
-      <p class="text-sm text-content">
-        {{
-          L('current', {
-            hfr: samples.latest.hfr.toFixed(2),
-            position: samples.latest.position,
-            stars: samples.latest.stars ?? '–',
-          })
-        }}
-      </p>
-      <p class="flex items-start gap-2 text-sm text-content">
-        <span class="tns-dot bg-status-ok mt-1.5 shrink-0"></span>
-        <span>
-          {{ L('best', { hfr: samples.best.hfr.toFixed(2), position: samples.best.position }) }}
-        </span>
-      </p>
-    </div>
+    <!-- Focuser controls of the caller -->
+    <slot />
 
-    <div class="h-64 sm:h-80 overflow-hidden rounded-control bg-ground">
-      <ZoomableImage
-        :imageData="imageStore.imageData"
-        :loading="cameraStore.loading || cameraStore.isLoadingImage"
-        :showDownload="false"
-        :showFullscreen="false"
-        height="100%"
-        :altText="L('alt')"
-        :placeholderText="L('placeholder')"
-      />
-    </div>
-    <p v-if="error" class="text-sm text-status-danger">{{ error }}</p>
+    <NumberInputPicker
+      v-model="exposure"
+      :label="L('exposure')"
+      labelKey="components.focuser.hfAssistant.preview.exposure"
+      :min="0.1"
+      :max="600"
+      :step="0.5"
+      :decimalPlaces="1"
+      :useDefaultSentinel="false"
+      inputId="hf-preview-exposure"
+      labelPosition="top"
+      wrapperClass="w-full"
+    />
   </div>
 </template>
 
@@ -75,6 +80,7 @@ import { useFocusFrame } from '@/composables/useFocusFrame';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import { focusSamples } from '@/utils/hocusFocusAdvisor';
+import { localDecimal } from '@/utils/localeNumber';
 
 // Camera preview for focusing by hand: single frames or a loop, with HFR and star count of the
 // newest frame and the sharpest frame so far. Uses the camera page's capture path, so the image

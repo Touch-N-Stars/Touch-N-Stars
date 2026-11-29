@@ -13,6 +13,7 @@ import signalRDialogService from '@/services/signalRDialogService';
 import signalRMessageboxesService from '@/services/signalRMessageboxesService';
 import { useProgressStore } from '@/store/progressStore';
 import { useSessionTimelineStore } from '@/store/sessionTimelineStore';
+import { useSecureObservatoryStore } from '@/store/secureObservatoryStore';
 import { useLivestackStore } from '@/plugins/livestack/store/livestackStore';
 import { useNightSummaryStore } from '@/plugins/nightsummary/store/nightsummaryStore';
 import { useGuiderStore } from '@/store/guiderStore';
@@ -27,6 +28,7 @@ import websocketMountControlService from '@/services/websocketMountControl';
 import websocketTppaService from '@/services/websocketTppa';
 import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
 import { createPoller } from '@/utils/poller';
+import { isMountLocationSyncError, mountSiteDiffers } from '@/utils/profileLocation';
 import { abortInFlightRequests } from '@/utils/httpLifecycle';
 import { takeProfileStale } from '@/services/api/profileStaleness';
 import { handleFailureEvent } from '@/utils/backendErrors';
@@ -196,6 +198,8 @@ export const apiStore = defineStore('store', {
     weatherInfo: { Connected: false },
     afTimestampLastStart: null,
     afCurveData: [],
+    // The last autofocus was cancelled by the user (the plugin reports that as an error)
+    afCancelled: false,
     attemptsToConnect: 0,
     isBackendReachable: false,
     isWebSocketConnected: false,
@@ -230,7 +234,10 @@ export const apiStore = defineStore('store', {
       currentTab: 'showFocus',
     },
     closeErrorModal: false,
-    errorMessageShown: false,
+    // Why the last connection attempt failed, null while connected or before the first attempt:
+    // { type: 'unreachable' | 'tnsVersion' | 'api' | 'apiVersion' | 'liveUpdates' }, the version
+    // types with { current, minimum }. Survives clearAllStates(), which runs on every failure.
+    connectionIssue: null,
     connectingAttempts: 2,
     setupCheckConnectionDone: false,
     pageReturnedFromBackground: false,
@@ -294,7 +301,13 @@ export const apiStore = defineStore('store', {
       return Object.fromEntries(pending.map(([, key], index) => [key, responses[index]]));
     },
 
-    async fetchAllInfos(t) {
+    // Called on every failed attempt; the same issue again must not re-trigger watchers.
+    setConnectionIssue(type, details = {}) {
+      if (this.connectionIssue?.type === type) return;
+      this.connectionIssue = { type, ...details };
+    },
+
+    async fetchAllInfos() {
       // Staleness guard: if switchBackend() bumps the epoch while this cycle
       // is parked on an await, every result below belongs to the OLD instance.
       // Each checkpoint bails BEFORE the result is inspected, so a stale cycle
@@ -304,22 +317,8 @@ export const apiStore = defineStore('store', {
       const isStale = () => this.connectionEpoch !== startEpoch;
 
       const toastStore = useToastStore();
-      const pinsStore = usePinsStore();
       //const settingsStore = useSettingsStore();
       //this.isPINS = settingsStore.isPinsEnabled;
-
-      const showConnectionErrorToast = (messageKey) => {
-        if (pinsStore.shouldSuppressConnectionToasts || this.errorMessageShown) {
-          return;
-        }
-
-        toastStore.showToast({
-          type: 'error',
-          title: t('app.connection_error_toast.title'),
-          message: t(messageKey),
-          autoClose: false,
-        });
-      };
 
       const tryWithRetry = async (fn, retries = 1, delay = 2000) => {
         let result = null;
@@ -359,7 +358,7 @@ export const apiStore = defineStore('store', {
         if (isStale()) return;
         if (!tnsVersionResponse) {
           console.warn('TNS-Plugin not reachable');
-          showConnectionErrorToast('app.connection_error_toast.message_tns');
+          this.setConnectionIssue('unreachable');
           this.isTnsPluginConnected = false;
           this.clearAllStates();
           return;
@@ -376,7 +375,10 @@ export const apiStore = defineStore('store', {
             );
             if (!this.isTnsPluginVersionNewerOrEqual) {
               console.warn('TNS version incompatible', this.currentTnsPluginVersion);
-              showConnectionErrorToast('app.connection_error_toast.message_tns_version');
+              this.setConnectionIssue('tnsVersion', {
+                current: this.currentTnsPluginVersion,
+                minimum: this.minimumTnsPluginVersion,
+              });
               this.clearAllStates();
               this.isTnsPluginVersionNewerOrEqual = false;
               return;
@@ -397,7 +399,7 @@ export const apiStore = defineStore('store', {
           //console.log('API Port response:', response);
           if (!response) {
             console.error('API not reachable');
-            showConnectionErrorToast('app.connection_error_toast.message_api');
+            this.setConnectionIssue('api');
             this.isApiConnected = false;
             this.apiPort = null;
             this.clearAllStates();
@@ -405,7 +407,7 @@ export const apiStore = defineStore('store', {
           }
           if (response.data === -1) {
             console.error('API not reachable');
-            showConnectionErrorToast('app.connection_error_toast.message_api');
+            this.setConnectionIssue('api');
             this.isApiConnected = false;
             this.apiPort = null;
             this.clearAllStates();
@@ -430,7 +432,7 @@ export const apiStore = defineStore('store', {
           // branch and mark the API as connected.
           if (!responseApiVersion || responseApiVersion.Success === false) {
             console.warn('API-Plugin not reachable');
-            showConnectionErrorToast('app.connection_error_toast.message_api');
+            this.setConnectionIssue('api');
             this.clearAllStates();
             return;
           } else {
@@ -448,7 +450,10 @@ export const apiStore = defineStore('store', {
 
               if (!this.isApiVersionNewerOrEqual) {
                 console.warn('API version incompatible', this.currentApiVersion);
-                showConnectionErrorToast('app.connection_error_toast.message_api_version');
+                this.setConnectionIssue('apiVersion', {
+                  current: this.currentApiVersion,
+                  minimum: this.minimumApiVersion,
+                });
                 this.clearAllStates();
                 return;
               }
@@ -519,10 +524,17 @@ export const apiStore = defineStore('store', {
             console.log('[API Store] SignalR Status:', status);
           });
 
-          signalRNotificationService.setNotificationCallback((notification) => {
+          signalRNotificationService.setNotificationCallback(async (notification) => {
             //console.log('[API Store] SignalR Notification:', notification);
 
             if (notification.message === 'Not a 10u mount. 10u utilities disabled.') {
+              return;
+            }
+
+            // NINA checks the location it sent to the mount to 0.001°, which a mount that
+            // stores its site rounded fails on every connect although the location arrived.
+            if (notification.type === 3 && (await this.isRoundedMountLocation(notification))) {
+              console.info('[API Store] Mount stores the location rounded:', notification.message);
               return;
             }
 
@@ -572,11 +584,13 @@ export const apiStore = defineStore('store', {
             settingsStore.loadAllBackendSettings();
           }
           this.isBackendReachable = true;
+          this.connectionIssue = null;
           this.attemptsToConnect = 0;
           //console.log('Backend is reachable', new Date().toLocaleTimeString());
         } else if (this.attemptsToConnect < 5) {
           // Backend ist NICHT erreichbar - Flag explizit auf false setzen
           this.isBackendReachable = false;
+          this.setConnectionIssue('liveUpdates');
           this.attemptsToConnect += 1;
           // WICHTIG: Bei Backend-Ausfall auch Equipment-Anfragen überspringen!
           console.log(
@@ -587,7 +601,7 @@ export const apiStore = defineStore('store', {
           return; // Equipment-Anfragen überspringen wenn Backend nicht erreichbar
         } else {
           this.clearAllStates();
-          showConnectionErrorToast('app.connection_error_toast.message_api');
+          this.setConnectionIssue('liveUpdates');
           console.warn(
             'Backend not reachable after multiple attempts, clearing states',
             new Date().toLocaleTimeString()
@@ -641,7 +655,6 @@ export const apiStore = defineStore('store', {
         this.closeErrorModal = true;
         console.log('Backend is reachable');
         toastStore.newMessage = false;
-        this.errorMessageShown = false;
       }
     },
 
@@ -661,7 +674,6 @@ export const apiStore = defineStore('store', {
       // the state would stay stuck at the cleared defaults.
       lastWrittenInfoJson = {};
       this.isBackendReachable = false;
-      this.errorMessageShown = true;
       this.isApiConnected = false;
       this.isTnsPluginConnected = false;
       this.isWebSocketConnected = false;
@@ -718,6 +730,7 @@ export const apiStore = defineStore('store', {
       this.imageData = null;
       this.afCurveData = [];
       this.afTimestampLastStart = null;
+      this.afCancelled = false;
       this.currentApiVersion = null;
       this.currentTnsPluginVersion = null;
       this.currentPinsVersion = null;
@@ -740,6 +753,9 @@ export const apiStore = defineStore('store', {
 
       // Session timeline mirrors backend buffers of the previous instance
       useSessionTimelineStore().reset();
+
+      // Ask the next session again whether the plugin has "End night"
+      useSecureObservatoryStore().forgetSupport();
 
       // Clear autofocus data from the previous instance
       const autofocusStore = useAutofocusStore();
@@ -926,6 +942,10 @@ export const apiStore = defineStore('store', {
       }
 
       if (focuserAfResponse?.Success) {
+        // Only a new run: a poll sent before the cancel may still report the old one running
+        if (focuserAfResponse.autofocus_running && !this.focuserAfInfo?.autofocus_running) {
+          this.afCancelled = false;
+        }
         this.setInfoIfChanged('focuserAfInfo', focuserAfResponse);
       } else if (focuserAfResponse) {
         console.error('Error in focuser AF API response:', focuserAfResponse.Error);
@@ -987,6 +1007,8 @@ export const apiStore = defineStore('store', {
       abortInFlightRequests('instance-switch');
       this.clearAllStates();
 
+      this.connectionIssue = null;
+
       // Instance-only resets, deliberately NOT in clearAllStates(): that also
       // runs on transient connection losses, where the profile and the last
       // image still belong to the current instance and should survive.
@@ -1007,17 +1029,16 @@ export const apiStore = defineStore('store', {
       if (tppaWasArmed) websocketTppaService.connect().catch(() => {});
 
       // Startup (App.vue onMounted) and pause/resume own polling otherwise.
-      if (!wasPolling || !this._infoPollerT) return;
-      await this.fetchAllInfos(this._infoPollerT);
+      if (!wasPolling) return;
+      await this.fetchAllInfos();
       // Rapid double-switch: a newer switchBackend() owns the restart.
       if (this.connectionEpoch !== myEpoch) return;
-      this.startFetchingInfo(this._infoPollerT);
+      this.startFetchingInfo();
     },
 
-    startFetchingInfo(t) {
-      this._infoPollerT = t;
+    startFetchingInfo() {
       if (!this._infoPoller) {
-        this._infoPoller = createPoller(() => this.fetchAllInfos(this._infoPollerT), 2000);
+        this._infoPoller = createPoller(() => this.fetchAllInfos(), 2000);
       }
       if (!this._infoPoller.isRunning()) {
         this.attemptsToConnect = 0;
@@ -1045,6 +1066,39 @@ export const apiStore = defineStore('store', {
       } catch (error) {
         console.error('Error fetching guider info:', error);
       }
+    },
+
+    /**
+     * Whether a NINA error notification is "Unable to set mount latitude/longitude" for a
+     * mount that took the location but stores it rounded (see profileLocation.js). Reads the
+     * mount right away: the notification comes in during the connect, before the next poll.
+     */
+    async isRoundedMountLocation(notification) {
+      const profileCoords = () => {
+        const settings = this.profileInfo?.AstrometrySettings;
+        return { latitude: settings?.Latitude, longitude: settings?.Longitude };
+      };
+      if (!isMountLocationSyncError(notification.message, profileCoords())) {
+        // The location may have been saved a moment ago, ahead of the profile poll.
+        await this.fetchProfilInfos();
+        if (!isMountLocationSyncError(notification.message, profileCoords())) return false;
+      }
+      // The mount info may still be from before the connect for a moment.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 1000));
+        try {
+          const info = (await apiService.mountAction('info'))?.Response;
+          if (info?.Connected && info.SiteLatitude != null) {
+            return !mountSiteDiffers(profileCoords(), {
+              latitude: info.SiteLatitude,
+              longitude: info.SiteLongitude,
+            });
+          }
+        } catch {
+          // Unknown: show the notification.
+        }
+      }
+      return false;
     },
 
     async fetchProfilInfos() {

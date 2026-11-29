@@ -25,6 +25,19 @@
             {{ $t('components.settings.system.shutdown') }}
           </button>
         </div>
+        <div v-if="secureObservatory.supported" class="border-t border-line pt-4 space-y-2">
+          <p class="text-content-muted text-sm text-center">
+            {{ $t('components.secureObservatory.powerHint') }}
+          </p>
+          <button
+            class="tns-btn-secondary gap-2"
+            data-testid="power-end-night"
+            @click="openEndNight"
+          >
+            <MoonIcon class="h-5 w-5 shrink-0" />
+            {{ $t('components.secureObservatory.open') }}
+          </button>
+        </div>
       </div>
 
       <!-- Step 2: confirm -->
@@ -36,12 +49,41 @@
               : $t('components.settings.system.confirmRestart')
           }}
         </p>
+
+        <p v-if="shutdownError" class="text-sm text-status-danger wrap-break-word">
+          {{ $t('components.settings.system.shutdownFailed', { reason: shutdownError }) }}
+        </p>
+
+        <!-- What the shutdown would leave as it is -->
+        <div
+          v-if="rigWarnings.length"
+          class="rounded border border-status-warn/50 bg-status-warn/10 p-3 space-y-2"
+          data-testid="power-rig-warnings"
+        >
+          <p class="text-sm font-medium text-status-warn">
+            {{ $t('components.rigChecks.shutdownTitle') }}
+          </p>
+          <ul class="list-disc pl-5 text-sm text-content space-y-1">
+            <li v-for="warning in rigWarnings" :key="warning.key">
+              {{ $t(`components.rigChecks.${warning.key}`, warning.params) }}
+            </li>
+          </ul>
+          <button
+            v-if="secureObservatory.supported"
+            class="tns-btn-secondary gap-2"
+            @click="openEndNight"
+          >
+            <MoonIcon class="h-5 w-5 shrink-0" />
+            {{ $t('components.rigChecks.endNightFirst') }}
+          </button>
+        </div>
+
         <div class="flex justify-end gap-3">
           <button @click="cancel" class="tns-btn-secondary w-auto!">
             {{ $t('common.cancel') }}
           </button>
-          <button @click="execute" class="tns-btn-primary w-auto!">
-            {{ $t('common.confirm') }}
+          <button @click="execute" class="tns-btn-danger w-auto!">
+            {{ confirmLabel }}
           </button>
         </div>
       </div>
@@ -56,6 +98,9 @@
       <div v-else class="text-center space-y-4">
         <PowerIcon class="h-12 w-12 mx-auto text-status-danger" />
         <p class="text-content">{{ $t('components.settings.system.shutdownInfoMessage') }}</p>
+        <p v-if="shutdownConfirmed && isPins" class="text-content">
+          {{ $t('components.settings.system.shutdownPowerHint') }}
+        </p>
         <div class="flex justify-center mt-4">
           <button @click="emit('close')" class="tns-btn-secondary w-auto!">
             {{ $t('common.close') }}
@@ -69,9 +114,13 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ArrowPathIcon, PowerIcon } from '@heroicons/vue/24/outline';
+import { ArrowPathIcon, MoonIcon, PowerIcon } from '@heroicons/vue/24/outline';
 import Modal from '@/components/helpers/Modal.vue';
 import apiService from '@/services/apiService';
+import { apiStore } from '@/store/store';
+import { useSequenceStore } from '@/store/sequenceStore';
+import { useSecureObservatoryStore } from '@/store/secureObservatoryStore';
+import { shutdownRigCheck } from '@/utils/rigChecks';
 
 // Restart / shutdown of the backend host. With `initialAction` the picker is
 // skipped and the dialog opens directly on the confirmation (settings page);
@@ -87,7 +136,45 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 const { t } = useI18n();
 
+const store = apiStore();
+const sequenceStore = useSequenceStore();
+const secureObservatory = useSecureObservatoryStore();
+// The "End night" entries only show once the plugin confirmed it has the endpoint.
+secureObservatory.checkSupport();
+
 const action = ref(props.initialAction);
+
+// Read once: the flag may be gone as soon as the box no longer answers.
+const isPins = store.isPINS;
+// The box has answered that it goes down. Only then may the user be told to cut the power.
+const shutdownConfirmed = ref(false);
+const shutdownError = ref('');
+
+// Shutting the host down under a running sequence, an unparked mount or a cold camera leaves
+// the rig like that until someone gets to it.
+const rigWarnings = computed(() =>
+  shutdownRigCheck(
+    {
+      mountInfo: store.mountInfo,
+      cameraInfo: store.cameraInfo,
+      domeInfo: store.domeInfo,
+      flatdeviceInfo: store.flatdeviceInfo,
+    },
+    sequenceStore.sequenceRunning
+  )
+);
+
+const confirmLabel = computed(() => {
+  if (!rigWarnings.value.length) return t('common.confirm');
+  return action.value === 'shutdown'
+    ? t('components.rigChecks.shutdownAnyway')
+    : t('components.rigChecks.restartAnyway');
+});
+
+function openEndNight() {
+  emit('close');
+  secureObservatory.openDialog();
+}
 const step = ref(props.initialAction ? 'confirm' : 'choose');
 
 const RESTART_RELOAD_DELAY_MS = 10000;
@@ -102,6 +189,7 @@ const title = computed(() => {
 
 function requestAction(next) {
   action.value = next;
+  shutdownError.value = '';
   step.value = 'confirm';
 }
 
@@ -115,16 +203,25 @@ function cancel() {
   step.value = 'choose';
 }
 
-function execute() {
+async function execute() {
   if (action.value === 'restart') {
     apiService.restart();
     console.log('[SystemPowerModal] System restarting...');
     step.value = 'restarting';
     reloadTimer = setTimeout(() => location.reload(), RESTART_RELOAD_DELAY_MS);
   } else {
-    apiService.shutdown();
+    shutdownError.value = '';
+    shutdownConfirmed.value = false;
     console.log('[SystemPowerModal] System shutting down...');
     step.value = 'shutdown';
+    // Without an answer (connection cut off by the shutdown itself) neither flag is set.
+    const response = await apiService.shutdown();
+    if (response?.success === true) {
+      shutdownConfirmed.value = true;
+    } else if (response?.success === false) {
+      shutdownError.value = response.error || t('components.backendErrors.noReason');
+      step.value = 'confirm';
+    }
   }
 }
 
