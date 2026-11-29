@@ -5824,7 +5824,12 @@
         "livestackRgbUnsupported": "Rohdaten gibt es nur für Farb-Stacks einer OSC-Kamera.",
         "error": "Die Rohbilddaten konnten nicht geladen werden.",
         "noSaveHint": "Sterne und HFR werden nur für gespeicherte Bilder berechnet",
-        "enableSave": "Speichern aktivieren"
+        "enableSave": "Speichern aktivieren",
+        "regionTitle": "Lupenbereich",
+        "regionInfo": "{width} × {height} px bei {x}, {y}",
+        "regionHint": "Tippe ins Bild, um zu messen",
+        "regionError": "Statistik des Bereichs nicht verfügbar",
+        "regionPixels": "{count} Pixel im Bereich"
       },
       "zoomableImage": {
         "toggleCrosshair": "Fadenkreuz umschalten",

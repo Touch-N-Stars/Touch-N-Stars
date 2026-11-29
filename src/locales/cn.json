@@ -5783,7 +5783,12 @@
         "livestackRgbUnsupported": "原始数据仅适用于 OSC 相机的彩色叠加。",
         "error": "无法加载原始图像数据。",
         "noSaveHint": "星点数和 HFR 仅针对保存的图像计算",
-        "enableSave": "启用保存"
+        "enableSave": "启用保存",
+        "regionTitle": "放大镜区域",
+        "regionInfo": "{width} × {height} 像素，位于 {x}, {y}",
+        "regionHint": "触摸图像进行测量",
+        "regionError": "区域统计不可用",
+        "regionPixels": "区域内 {count} 个像素"
       },
       "zoomableImage": {
         "toggleCrosshair": "切换十字准线",

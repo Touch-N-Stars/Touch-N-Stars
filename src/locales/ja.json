@@ -5792,7 +5792,12 @@
         "livestackRgbUnsupported": "RAWデータはOSCカメラのカラースタックでのみ利用できます。",
         "error": "RAW画像データを読み込めませんでした。",
         "noSaveHint": "星数とHFRは保存された画像に対してのみ計算されます",
-        "enableSave": "保存を有効にする"
+        "enableSave": "保存を有効にする",
+        "regionTitle": "ルーペ範囲",
+        "regionInfo": "{width} × {height} px（{x}, {y}）",
+        "regionHint": "画像をタッチして測定",
+        "regionError": "範囲の統計を取得できません",
+        "regionPixels": "範囲内 {count} ピクセル"
       },
       "zoomableImage": {
         "toggleCrosshair": "クロスヘアの切り替え",

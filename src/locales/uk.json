@@ -5763,7 +5763,12 @@
         "livestackRgbUnsupported": "Сирі дані доступні лише для кольорових стеків з OSC-камери.",
         "error": "Не вдалося завантажити сирі дані зображення.",
         "noSaveHint": "Зірки та HFR обчислюються лише для збережених зображень",
-        "enableSave": "Увімкнути збереження"
+        "enableSave": "Увімкнути збереження",
+        "regionTitle": "Область лупи",
+        "regionInfo": "{width} × {height} px у {x}, {y}",
+        "regionHint": "Торкніться зображення, щоб виміряти",
+        "regionError": "Статистика області недоступна",
+        "regionPixels": "{count} пікселів в області"
       },
       "zoomableImage": {
         "toggleCrosshair": "Перемикач перехрестя",

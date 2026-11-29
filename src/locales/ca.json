@@ -5829,7 +5829,12 @@
         "livestackRgbUnsupported": "Les dades en brut només estan disponibles per a apilaments en color d'una càmera OSC.",
         "error": "No s'han pogut carregar les dades en brut de la imatge.",
         "noSaveHint": "Les estrelles i l'HFR només es calculen per a imatges desades",
-        "enableSave": "Activa el desament"
+        "enableSave": "Activa el desament",
+        "regionTitle": "Regió de la lupa",
+        "regionInfo": "{width} × {height} px a {x}, {y}",
+        "regionHint": "Toca la imatge per mesurar",
+        "regionError": "Les estadístiques de la regió no estan disponibles",
+        "regionPixels": "{count} píxels a la regió"
       },
       "zoomableImage": {
         "toggleCrosshair": "Activa/desactiva el punt de mira",

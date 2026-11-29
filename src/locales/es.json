@@ -5783,7 +5783,12 @@
         "livestackRgbUnsupported": "Los datos en bruto solo están disponibles para apilados en color de una cámara OSC.",
         "error": "No se pudieron cargar los datos en bruto de la imagen.",
         "noSaveHint": "Las estrellas y el HFR solo se calculan para las imágenes guardadas",
-        "enableSave": "Habilitar guardar"
+        "enableSave": "Habilitar guardar",
+        "regionTitle": "Región de la lupa",
+        "regionInfo": "{width} × {height} px en {x}, {y}",
+        "regionHint": "Toca la imagen para medir",
+        "regionError": "Las estadísticas de la región no están disponibles",
+        "regionPixels": "{count} píxeles en la región"
       },
       "zoomableImage": {
         "toggleCrosshair": "Alternar retícula",
