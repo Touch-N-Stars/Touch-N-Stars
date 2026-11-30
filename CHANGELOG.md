@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.7.1] - 2026-11-30
+
+### Fixed
+
+- Camera: The focal length shown after a plate solve is now correct for binned images instead of being divided by the binning factor.
+
 ## [App6.7.0] - 2026-11-29
 
 Summary of all changes since 6.6.0 (released in 6.7.0-beta1 to 6.7.0-beta5, see below for the individual beta releases).
