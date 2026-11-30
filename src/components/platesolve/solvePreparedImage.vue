@@ -126,6 +126,9 @@ const isSolving = ref(false);
 const showModal = ref(false);
 const solveResult = ref(null);
 const solveError = ref(null);
+// Binning the solved image was taken with. Captured when the solve starts so a
+// later binning change does not alter the displayed result.
+const solveBinning = ref(1);
 
 const pixelSize = computed(() => {
   return store.profileInfo?.CameraSettings?.PixelSize || 5.0;
@@ -135,8 +138,10 @@ const calculatedFocalLength = computed(() => {
   if (!solveResult.value?.Response?.Pixscale || solveResult.value.Response.Pixscale === 0) {
     return null;
   }
-  // Formel: Brennweite (mm) = 206.265 * Pixelgröße (µm) / Pixscale (arcsec/pixel)
-  return (206.265 * pixelSize.value) / solveResult.value.Response.Pixscale;
+  // Focal length (mm) = 206.265 * pixel size (µm) * binning / pixel scale (arcsec/px).
+  // The solver reports the scale of the binned pixel, so the unbinned pixel size
+  // has to be multiplied by the binning factor.
+  return (206.265 * pixelSize.value * solveBinning.value) / solveResult.value.Response.Pixscale;
 });
 
 function openSolveModal() {
@@ -154,6 +159,7 @@ async function solvePreparedImage() {
   try {
     isSolving.value = true;
     solveError.value = null;
+    solveBinning.value = Number(store.cameraInfo?.BinX) || 1;
     const response = await apiService.solvePreparedImage();
     solveResult.value = response;
     cameraStore.plateSolveResult = response.Response;
