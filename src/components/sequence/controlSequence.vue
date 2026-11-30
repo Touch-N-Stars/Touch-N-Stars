@@ -587,7 +587,11 @@ async function saveCurrentFile() {
 }
 
 async function startSequence() {
-  if (!(await confirmPreflight(sequenceStore.sequenceInfo))) return;
+  // sequence/json (sequenceInfo) carries no FullTypeName, so the preflight could not see a
+  // Cool Camera / Unpark / Start Guiding item there. The plugin's V2 tree carries the types.
+  if (!sequenceV2Store.isFetching()) await sequenceV2Store.fetchStatusUpdate().catch(() => {});
+  const preflightTree = sequenceV2Store.loaded ? sequenceV2Store.data : sequenceStore.sequenceInfo;
+  if (!(await confirmPreflight(preflightTree))) return;
   // The simple mode's plan has to slew, guide and park again on a second start
   if (simpleModeActive.value && !(await sequenceV2Store.rearmPlan())) {
     toastBackendError(null, 'components.backendErrors.sequenceStart');
