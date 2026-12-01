@@ -333,6 +333,8 @@ const secondaryFovCanvas = ref(null);
 const ready = ref(false);
 const errorMessage = ref('');
 const landscapeErrorMessage = ref('');
+const ninaHorizonPoints = ref([]);
+let ninaHorizonRequest = 0;
 const searchQuery = ref('');
 const searchResults = ref([]);
 const selectedTarget = ref(null);
@@ -793,13 +795,37 @@ function synchronizeCatalogFilterSettings() {
   }
 }
 
+// A horizon drawn or imported in the Horizon Creator wins; otherwise the active NINA profile's
+// horizon file is shown. The NINA points stay local to this view on purpose: writing them into
+// the Horizon Creator store would persist them and hide later changes made in NINA.
+function activeHorizonPoints() {
+  return horizonStore.points.length >= 2 ? horizonStore.points : ninaHorizonPoints.value;
+}
+
+async function loadNinaHorizon() {
+  const request = ++ninaHorizonRequest;
+  if (horizonStore.points.length >= 2) return;
+  try {
+    const points = await apiService.getProfileHorizon();
+    if (disposed || request !== ninaHorizonRequest) return;
+    ninaHorizonPoints.value = points;
+  } catch (error) {
+    if (disposed || request !== ninaHorizonRequest) return;
+    // No backend or no horizon endpoint: fall back to the flat horizon.
+    console.warn('[Celestia Atlas] NINA horizon unavailable:', error?.message ?? error);
+    ninaHorizonPoints.value = [];
+  }
+  updateHorizon();
+}
+
 function updateHorizon() {
   if (!viewer) return;
-  if (horizonStore.points.length < 2) {
+  const source = activeHorizonPoints();
+  if (source.length < 2) {
     viewer.setHorizon([]);
     return;
   }
-  const points = interpolateHorizon(horizonStore.points, 2).map(({ az, alt }) => ({
+  const points = interpolateHorizon(source, 2).map(({ az, alt }) => ({
     azimuthDeg: az,
     altitudeDeg: alt,
   }));
@@ -1018,7 +1044,20 @@ watch(clockSpeedPower, (value) => {
   if (!clockPaused.value) viewer?.setTimeRate(Math.pow(2, Number(value)));
 });
 watch(() => store.mountInfo, updateMount, { deep: true });
-watch(() => horizonStore.points, updateHorizon, { deep: true });
+watch(
+  () => horizonStore.points,
+  () => {
+    updateHorizon();
+    // Clearing the Horizon Creator falls back to the NINA profile horizon.
+    if (horizonStore.points.length < 2) void loadNinaHorizon();
+  },
+  { deep: true }
+);
+// Another profile or a new horizon file path in the settings means another horizon.
+watch(
+  () => [store.profileInfo?.Id, store.profileInfo?.AstrometrySettings?.HorizonFilePath],
+  () => void loadNinaHorizon()
+);
 watch(
   () => [
     settingsStore.celestiaAtlas.landscapesVisible,
@@ -1034,6 +1073,7 @@ watch(
     for (const id of SKY_SURVEY_IDS) useCelestiaAtlasSurveyStore(id).reset();
     updateLandscape();
     void updateSkySurveySource();
+    void loadNinaHorizon();
   }
 );
 // A finished download, a delete or another survey choice changes what is served; re-read
@@ -1157,6 +1197,7 @@ onMounted(async () => {
     updateMount();
     updateDisplayOptions();
     updateHorizon();
+    void loadNinaHorizon();
     updateLandscape();
     void updateSkySurveySource();
     updateVisibility();

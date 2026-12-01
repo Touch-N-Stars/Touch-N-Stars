@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.8.0-beta1] - 2026-12-01
+
+### Added
+
+- Atlas: The horizon file of the active N.I.N.A. profile is now shown in the sky atlas without importing it first. A horizon drawn or loaded in the Horizon Creator still takes precedence, and the atlas follows a profile switch or a new horizon file set in the settings.
+
 ## [App6.7.2] - 2026-11-30
 
 ### Fixed
