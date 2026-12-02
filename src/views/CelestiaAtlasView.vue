@@ -1423,6 +1423,9 @@ onBeforeUnmount(() => {
 }
 .celestia-atlas-search {
   position: relative;
+  /* The "tonight" toggle below is positioned too and comes later in the DOM, so without
+     this it paints over the result list and swallows the taps meant for it. */
+  z-index: 1;
 }
 .celestia-atlas-search-icon {
   position: absolute;
