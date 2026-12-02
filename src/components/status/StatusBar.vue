@@ -161,10 +161,9 @@
     >
       <span class="chip-value">{{ t('components.statusBar.labels.log') }}</span>
     </button>
-    <!-- Power: restart / shutdown of the PINS host. NINA on Windows is left to the
-         settings page - the bar is for the headless box that has no other UI. -->
+    <!-- Power: restart / shutdown of the backend host (PINS box or NINA PC). -->
     <button
-      v-if="store.isPINS && !isStatusItemHidden('power')"
+      v-if="!isStatusItemHidden('power')"
       class="tns-status-seg"
       :style="{ order: getStatusOrder('power') }"
       @click.stop.prevent="statusBarStore.openPowerDialog()"
