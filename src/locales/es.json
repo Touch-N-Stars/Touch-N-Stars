@@ -5786,9 +5786,7 @@
         "enableSave": "Habilitar guardar",
         "regionTitle": "Región de la lupa",
         "regionInfo": "{width} × {height} px en {x}, {y}",
-        "regionHint": "Toca la imagen para medir",
-        "regionError": "Las estadísticas de la región no están disponibles",
-        "regionPixels": "{count} píxeles en la región"
+        "regionError": "Las estadísticas de la región no están disponibles"
       },
       "zoomableImage": {
         "toggleCrosshair": "Alternar retícula",

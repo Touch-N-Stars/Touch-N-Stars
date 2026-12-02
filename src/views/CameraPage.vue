@@ -39,6 +39,7 @@
             @download="handleDownload"
             @histogram-toggle="showHistogram = !showHistogram"
             @loupe-change="loupeState = $event"
+            :loupeStats="regionStatsPanel"
             class="bg-surface-1"
           >
             <!-- Custom placeholder -->
@@ -513,13 +514,12 @@ const { displayUrl: stretchedImageUrl, rendering: stretchRendering } = useRawStr
   () => ({ kind: 'prepared' }),
   showHistogram
 );
-// Statistics of the loupe's region, next to the whole-image statistics.
+// Statistics of the loupe's region, shown next to the loupe (and marked on the histogram).
 const loupeState = ref({ active: false, region: null });
 const { panel: regionStatsPanel } = useRegionStats(
   () => imageStore.imageData,
   () => ({ kind: 'prepared' }),
-  loupeState,
-  { enabled: showHistogram }
+  loupeState
 );
 const showCaptureStats = ref(false);
 const statsLoading = ref(false);

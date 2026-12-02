@@ -5786,9 +5786,7 @@
         "enableSave": "启用保存",
         "regionTitle": "放大镜区域",
         "regionInfo": "{width} × {height} 像素，位于 {x}, {y}",
-        "regionHint": "触摸图像进行测量",
-        "regionError": "区域统计不可用",
-        "regionPixels": "区域内 {count} 个像素"
+        "regionError": "区域统计不可用"
       },
       "zoomableImage": {
         "toggleCrosshair": "切换十字准线",

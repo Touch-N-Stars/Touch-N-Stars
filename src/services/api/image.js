@@ -170,14 +170,16 @@ export default {
   },
 
   /**
-   * Statistics of a rectangle of the full-resolution raw data (x, y, w, h in sensor pixels),
-   * for the same sources as the raw-image routes. JSON reply with imageId, clamped region and
-   * per-channel stats. Rejects on any failure; a backend without the route (404/405, or a page
-   * instead of JSON) is reported through regionStatsErrorCode() as 'unsupported'.
+   * Statistics of a rectangle of the full-resolution raw data, for the same sources as the
+   * raw-image routes. The rectangle is fx, fy, fw, fh: left, top, width and height as fractions
+   * (0..1) of the frame; the plugin maps them to pixels. JSON reply with imageId, the measured
+   * pixel region and per-channel stats. Rejects on any failure; a backend without the route
+   * (404/405, a page instead of JSON, or plugin 1.6.4.0's pixel-only route) is reported through
+   * regionStatsErrorCode() as 'unsupported'.
    */
-  async getRawRegionStats(source, { x, y, w, h }, signal) {
+  async getRawRegionStats(source, { fx, fy, fw, fh }, signal) {
     const { API_URL } = getUrls();
-    const region = { x, y, w, h };
+    const region = { fx, fy, fw, fh };
     let path;
     let params;
     switch (source?.kind) {

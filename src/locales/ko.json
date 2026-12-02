@@ -5832,9 +5832,7 @@
         "enableSave": "저장 활성화",
         "regionTitle": "루페 영역",
         "regionInfo": "{width} × {height} px, 위치 {x}, {y}",
-        "regionHint": "이미지를 터치해 측정",
-        "regionError": "영역 통계를 사용할 수 없습니다",
-        "regionPixels": "영역 내 {count}개 픽셀"
+        "regionError": "영역 통계를 사용할 수 없습니다"
       },
       "zoomableImage": {
         "toggleCrosshair": "십자선 표시 전환",

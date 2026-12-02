@@ -1,8 +1,9 @@
 /**
  * Region statistics for the loupe: the plugin's
- * GET /api/raw-image/{prepared|history|livestack}/region-stats?x=&y=&w=&h= routes measure a
- * rectangle of the full-resolution raw data. The loupe works in the displayed image's natural
- * pixels, which are the JPEG's or the stretched preview's and smaller than the sensor frame.
+ * GET /api/raw-image/{prepared|history|livestack}/region-stats?fx=&fy=&fw=&fh= routes measure a
+ * rectangle of the full-resolution raw data. The region goes out as fractions of the frame, so
+ * the app needs no sensor size: the plugin maps them to pixels and answers with the pixel
+ * rectangle it measured.
  */
 
 // Edge length of the loupe window in CSS pixels (ImageLoupePreview.vue). At zoom factor z the
@@ -13,48 +14,40 @@ export const LOUPE_SIZE = 160;
 export const REGION_STATS_DEBOUNCE_MS = 150;
 
 /**
- * Maps the square under the loupe to full-resolution pixels.
+ * The square under the loupe as fractions of the displayed image: left, top, width, height.
+ * The displayed image (JPEG or stretched preview) is the whole frame scaled, so the same
+ * fractions describe the sensor frame. The plugin rounds size first and position second, so
+ * the square keeps its pixel size wherever it sits, and clamps it to the frame.
  *
  * Image rotation in the view does not matter: it turns in steps of 90°, so the loupe still
  * covers an axis-aligned square of the unrotated image around its center.
  *
  * @param {{ naturalX: number, naturalY: number, naturalWidth: number, naturalHeight: number,
  *           zoomFactor?: number }} loupe  center and size in the displayed image's pixels
- * @param {number} sourceWidth   full-resolution width from the raw-image header
- * @param {number} sourceHeight  full-resolution height from the raw-image header
- * @returns {{ x: number, y: number, w: number, h: number } | null}  clamped to the frame;
- *          null when nothing of it lies inside
+ * @returns {{ fx: number, fy: number, fw: number, fh: number } | null}  null without a usable
+ *          position
  */
-export function loupeSourceRegion(loupe, sourceWidth, sourceHeight) {
-  if (!loupe || !(sourceWidth > 0) || !(sourceHeight > 0)) return null;
+export function loupeFractionRegion(loupe) {
+  if (!loupe) return null;
   const { naturalX, naturalY, naturalWidth, naturalHeight } = loupe;
   if (!(naturalWidth > 0) || !(naturalHeight > 0)) return null;
   if (!Number.isFinite(naturalX) || !Number.isFinite(naturalY)) return null;
 
   const zoom = loupe.zoomFactor > 0 ? loupe.zoomFactor : 1;
-  const half = LOUPE_SIZE / zoom / 2;
-  const scaleX = sourceWidth / naturalWidth;
-  const scaleY = sourceHeight / naturalHeight;
-
-  // Size first, then position, so the loupe's square stays a square of the same size
-  // wherever it sits (rounding both edges separately makes it jitter by a pixel).
-  const span = (scale) => Math.max(1, Math.round(2 * half * scale));
-  const start = (center, scale, size) => Math.round(center * scale - size / 2);
-  const w = span(scaleX);
-  const h = span(scaleY);
-  const x0 = start(naturalX, scaleX, w);
-  const y0 = start(naturalY, scaleY, h);
-  const x = Math.max(0, x0);
-  const y = Math.max(0, y0);
-  const x1 = Math.min(sourceWidth, x0 + w);
-  const y1 = Math.min(sourceHeight, y0 + h);
-  if (x1 <= x || y1 <= y) return null;
-  return { x, y, w: x1 - x, h: y1 - y };
+  const side = LOUPE_SIZE / zoom;
+  return {
+    fx: (naturalX - side / 2) / naturalWidth,
+    fy: (naturalY - side / 2) / naturalHeight,
+    fw: side / naturalWidth,
+    fh: side / naturalHeight,
+  };
 }
 
 /**
- * What a failed region-stats request means for the panel. The plugin's own errors carry a
- * `code` in their JSON body; a 404/405 without one means the plugin predates the route.
+ * What a failed region-stats request means for the overlay. The plugin's own errors carry a
+ * `code` in their JSON body; a 404/405 without one means the plugin predates the route, and
+ * `invalid-region` comes from plugin 1.6.4.0, whose route only took pixel coordinates. Both
+ * are 'unsupported'.
  */
 export function regionStatsErrorCode(error) {
   if (error?.regionStatsCode) return error.regionStatsCode;
@@ -69,6 +62,7 @@ export function regionStatsErrorCode(error) {
       code = null;
     }
   }
+  if (code === 'invalid-region') return 'unsupported';
   if (code) return code;
   const status = error?.response?.status;
   if (status === 404 || status === 405) return 'unsupported';
@@ -93,7 +87,7 @@ export function formatPercent(fraction) {
 }
 
 /**
- * Display rows for the region table, one per channel of the reply. `minCount`/`maxCount` are
+ * Display rows for the loupe's statistics overlay, one per channel of the reply. `minCount`/`maxCount` are
  * the exact pixel counts at min and max ("max 65535 ×17" = 17 saturated pixels).
  */
 export function regionStatsRows(stats) {
@@ -112,6 +106,7 @@ export function regionStatsRows(stats) {
     minCountText: `×${formatCount(s.countAtMin)}`,
     maxCountText: `×${formatCount(s.countAtMax)}`,
     clipped: `${formatPercent(s.clipLow)} / ${formatPercent(s.clipHigh)}`,
+    clipHigh: formatPercent(s.clipHigh),
   }));
 }
 

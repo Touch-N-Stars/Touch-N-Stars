@@ -5827,9 +5827,7 @@
         "enableSave": "Speichern aktivieren",
         "regionTitle": "Lupenbereich",
         "regionInfo": "{width} × {height} px bei {x}, {y}",
-        "regionHint": "Tippe ins Bild, um zu messen",
-        "regionError": "Statistik des Bereichs nicht verfügbar",
-        "regionPixels": "{count} Pixel im Bereich"
+        "regionError": "Statistik des Bereichs nicht verfügbar"
       },
       "zoomableImage": {
         "toggleCrosshair": "Fadenkreuz umschalten",

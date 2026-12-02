@@ -5786,9 +5786,7 @@
         "enableSave": "Włącz zapisywanie",
         "regionTitle": "Obszar lupy",
         "regionInfo": "{width} × {height} px w {x}, {y}",
-        "regionHint": "Dotknij obrazu, aby zmierzyć",
-        "regionError": "Statystyki obszaru są niedostępne",
-        "regionPixels": "{count} pikseli w obszarze"
+        "regionError": "Statystyki obszaru są niedostępne"
       },
       "zoomableImage": {
         "toggleCrosshair": "Przełącz krzyż celowniczy",

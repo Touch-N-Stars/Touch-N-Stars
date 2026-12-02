@@ -13,9 +13,7 @@
 <script setup>
 import { computed } from 'vue';
 import { LOUPE_SIZE as SIZE } from '@/utils/rawImage/regionStats';
-
-const FINGER_OFFSET = 56;
-const EDGE_PADDING = 8;
+import { loupePreviewRect } from '@/utils/loupeLayout';
 
 const props = defineProps({
   imageData: { type: String, default: null },
@@ -30,22 +28,14 @@ const props = defineProps({
 });
 
 const wrapperStyle = computed(() => {
-  const half = SIZE / 2;
-  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : SIZE;
-  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : SIZE;
-
-  let left = props.clientX - half;
-  let top = props.clientY - FINGER_OFFSET - SIZE;
-
-  if (top < EDGE_PADDING) {
-    top = props.clientY + FINGER_OFFSET;
-  }
-
-  const maxLeft = Math.max(EDGE_PADDING, viewportWidth - SIZE - EDGE_PADDING);
-  const maxTop = Math.max(EDGE_PADDING, viewportHeight - SIZE - EDGE_PADDING);
-  left = Math.min(Math.max(left, EDGE_PADDING), maxLeft);
-  top = Math.min(Math.max(top, EDGE_PADDING), maxTop);
-
+  const viewport =
+    typeof window !== 'undefined'
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: SIZE, height: SIZE };
+  const { left, top } = loupePreviewRect(
+    { clientX: props.clientX, clientY: props.clientY },
+    viewport
+  );
   return {
     width: `${SIZE}px`,
     height: `${SIZE}px`,

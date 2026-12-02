@@ -5786,9 +5786,7 @@
         "enableSave": "Schakel opslaan in",
         "regionTitle": "Loepgebied",
         "regionInfo": "{width} × {height} px op {x}, {y}",
-        "regionHint": "Tik op het beeld om te meten",
-        "regionError": "Statistieken van het gebied niet beschikbaar",
-        "regionPixels": "{count} pixels in het gebied"
+        "regionError": "Statistieken van het gebied niet beschikbaar"
       },
       "zoomableImage": {
         "toggleCrosshair": "Richtkruis schakelen",

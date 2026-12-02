@@ -5786,9 +5786,7 @@
         "enableSave": "Povolit ukládání",
         "regionTitle": "Oblast lupy",
         "regionInfo": "{width} × {height} px na {x}, {y}",
-        "regionHint": "Klepnutím na snímek změříte",
-        "regionError": "Statistika oblasti není k dispozici",
-        "regionPixels": "{count} pixelů v oblasti"
+        "regionError": "Statistika oblasti není k dispozici"
       },
       "zoomableImage": {
         "toggleCrosshair": "Přepnout zaměřovací kříž",

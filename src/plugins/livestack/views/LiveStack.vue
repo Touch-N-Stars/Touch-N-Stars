@@ -78,6 +78,7 @@
           @download="handleDownload"
           @histogram-toggle="showHistogram = !showHistogram"
           @loupe-change="loupeState = $event"
+          :loupeStats="regionStatsPanel"
           class="bg-gray-900"
         >
           <!-- Custom placeholder -->
@@ -160,13 +161,12 @@ const { displayUrl: stretchedImageUrl, rendering: stretchRendering } = useRawStr
   showHistogram,
   { releaseOnChange: true, releaseOnUnmount: true }
 );
-// Statistics of the loupe's region, next to the whole-stack statistics.
+// Statistics of the loupe's region, shown next to the loupe (and marked on the histogram).
 const loupeState = ref({ active: false, region: null });
 const { panel: regionStatsPanel } = useRegionStats(
   () => livestackStore.currentImageUrl,
   livestackRawSource,
-  loupeState,
-  { enabled: showHistogram }
+  loupeState
 );
 const livestackRefs = storeToRefs(livestackStore);
 const imageAltText = computed(() =>

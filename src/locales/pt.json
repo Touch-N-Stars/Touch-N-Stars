@@ -5786,9 +5786,7 @@
         "enableSave": "Ativar salvamento",
         "regionTitle": "Região da lupa",
         "regionInfo": "{width} × {height} px em {x}, {y}",
-        "regionHint": "Toque na imagem para medir",
-        "regionError": "As estatísticas da região não estão disponíveis",
-        "regionPixels": "{count} pixels na região"
+        "regionError": "As estatísticas da região não estão disponíveis"
       },
       "zoomableImage": {
         "toggleCrosshair": "Alternar mira",

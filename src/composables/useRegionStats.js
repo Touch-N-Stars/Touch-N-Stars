@@ -1,44 +1,47 @@
 import { computed, onScopeDispose, ref, shallowRef, toValue, watch } from 'vue';
 import apiService from '@/services/apiService';
-import { useHistogramStore } from '@/store/histogramStore';
 import {
   REGION_STATS_DEBOUNCE_MS,
-  loupeSourceRegion,
+  loupeFractionRegion,
   regionStatsErrorCode,
 } from '@/utils/rawImage/regionStats';
 
 /**
  * Statistics of the loupe's region, measured by the plugin on the full-resolution raw data.
  *
- * Needs the raw-image entry of the image on screen (histogramStore): its header gives the
- * frame size for the coordinate mapping and the imageId a reply must match. So it only runs
- * while the histogram panel has loaded real raw data, never for the JPEG fallback of an older
- * plugin. A 404/405 from the region route hides the feature for the rest of the page's life.
+ * The region goes out as fractions of the frame, so nothing else (histogram panel, raw header)
+ * has to be loaded first: the loupe alone asks for the numbers. A reply cannot be checked
+ * against the frame on screen directly, so the first reply after a new image is bound to that
+ * image (its imageId), and replies with another imageId are dropped until the next image. A
+ * 404/405 or plugin 1.6.4.0's pixel-only route hides the feature for the page's lifetime.
  *
- * @param {() => string|null} imageUrl  URL of the image on screen (histogramStore key)
+ * @param {() => string|null} imageUrl  URL of the image on screen; a new URL is a new image
  * @param {() => object|null} source    raw-data source, same as for useRawStretch
  * @param {() => { active: boolean, region: object|null }} loupe  state emitted by ZoomableImage
- * @param {{ enabled?: () => boolean, debounceMs?: number }} options  enabled: whether the
- *        panel that shows the numbers is open; nothing is requested while it is not
- * @returns {{ panel: import('vue').ComputedRef<object|null> }} what HistogramChart shows;
- *          null hides the region section
+ * @param {{ enabled?: () => boolean, debounceMs?: number }} options  enabled: nothing is
+ *        requested while it is false
+ * @returns {{ panel: import('vue').ComputedRef<object|null> }} what the loupe overlay shows:
+ *          { status, stats, region }; null hides it (loupe off or not yet placed, older plugin)
  */
 export function useRegionStats(imageUrl, source, loupe, options = {}) {
-  const histogramStore = useHistogramStore();
   const debounceMs = options.debounceMs ?? REGION_STATS_DEBOUNCE_MS;
   const enabled = options.enabled ?? (() => true);
 
   const unsupported = ref(false);
   const loading = ref(false);
   const errorCode = ref(null);
-  // Last accepted reply; shown only while its imageId is the one on screen.
+  // Last accepted reply for the image on screen, and the imageId that image is bound to.
   const result = shallowRef(null);
+  let boundImageId = null;
 
-  const entry = computed(() => histogramStore.getEntry(toValue(imageUrl)));
-  const rawMeta = computed(() => {
-    const e = entry.value;
-    return e?.status === 'ready' && e.meta && !e.meta.displayImage ? e.meta : null;
-  });
+  // A new image starts unbound and without numbers; its loupe position is measured again.
+  watch(
+    () => toValue(imageUrl),
+    () => {
+      boundImageId = null;
+      result.value = null;
+    }
+  );
 
   const available = computed(
     () =>
@@ -46,15 +49,14 @@ export function useRegionStats(imageUrl, source, loupe, options = {}) {
       !!toValue(enabled) &&
       !!toValue(loupe)?.active &&
       !!toValue(source) &&
-      !!rawMeta.value
+      !!toValue(imageUrl)
   );
 
   const request = computed(() => {
     if (!available.value) return null;
-    const meta = rawMeta.value;
-    const rect = loupeSourceRegion(toValue(loupe).region, meta.sourceWidth, meta.sourceHeight);
-    if (!rect) return null;
-    return { url: toValue(imageUrl), imageId: meta.imageId, source: toValue(source), rect };
+    const region = loupeFractionRegion(toValue(loupe).region);
+    if (!region) return null;
+    return { url: toValue(imageUrl), source: toValue(source), region };
   });
 
   let timer = null;
@@ -75,11 +77,17 @@ export function useRegionStats(imageUrl, source, loupe, options = {}) {
     const { signal } = controller;
     loading.value = true;
     try {
-      const reply = await apiService.getRawRegionStats(req.source, req.rect, signal);
-      if (id !== sequence || signal.aborted) return;
-      // A newer frame may have replaced the one this request was made for, on the backend or
-      // on screen. Only a reply for the frame on screen is shown.
-      if (reply?.imageId !== rawMeta.value?.imageId || reply?.imageId !== req.imageId) return;
+      const reply = await apiService.getRawRegionStats(req.source, req.region, signal);
+      if (id !== sequence || signal.aborted || req.url !== toValue(imageUrl)) return;
+      // The backend may already hold a newer frame than the one on screen; once the image is
+      // bound, replies for another frame are not shown. The numbers of the previous position
+      // go too, since they no longer match where the loupe is; the new image follows shortly
+      // and is measured then.
+      if (boundImageId === null) boundImageId = reply?.imageId ?? null;
+      else if (reply?.imageId !== boundImageId) {
+        result.value = null;
+        return;
+      }
       result.value = reply;
       errorCode.value = null;
     } catch (error) {
@@ -121,19 +129,16 @@ export function useRegionStats(imageUrl, source, loupe, options = {}) {
   onScopeDispose(cancel);
 
   const panel = computed(() => {
-    if (!available.value) return null;
-    const meta = rawMeta.value;
-    const current = result.value?.imageId === meta.imageId ? result.value : null;
+    if (!request.value) return null;
     let status = 'idle';
     if (errorCode.value) status = errorCode.value;
     else if (loading.value) status = 'loading';
-    else if (current) status = 'ready';
+    else if (result.value) status = 'ready';
     return {
       status,
-      channels: meta.channels,
       // Kept while the next request runs, so the numbers do not flicker during a drag.
-      stats: current?.stats ?? null,
-      region: current?.region ?? null,
+      stats: result.value?.stats ?? null,
+      region: result.value?.region ?? null,
     };
   });
 

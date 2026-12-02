@@ -5766,9 +5766,7 @@
         "enableSave": "Увімкнути збереження",
         "regionTitle": "Область лупи",
         "regionInfo": "{width} × {height} px у {x}, {y}",
-        "regionHint": "Торкніться зображення, щоб виміряти",
-        "regionError": "Статистика області недоступна",
-        "regionPixels": "{count} пікселів в області"
+        "regionError": "Статистика області недоступна"
       },
       "zoomableImage": {
         "toggleCrosshair": "Перемикач перехрестя",

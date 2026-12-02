@@ -5786,9 +5786,7 @@
         "enableSave": "Activer l'enregistrement",
         "regionTitle": "Zone de la loupe",
         "regionInfo": "{width} × {height} px à {x}, {y}",
-        "regionHint": "Touchez l'image pour mesurer",
-        "regionError": "Statistiques de la zone indisponibles",
-        "regionPixels": "{count} pixels dans la zone"
+        "regionError": "Statistiques de la zone indisponibles"
       },
       "zoomableImage": {
         "toggleCrosshair": "Afficher le réticule",

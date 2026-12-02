@@ -5786,9 +5786,7 @@
         "enableSave": "Abilita il salvataggio",
         "regionTitle": "Area della lente",
         "regionInfo": "{width} × {height} px a {x}, {y}",
-        "regionHint": "Tocca l'immagine per misurare",
-        "regionError": "Statistiche dell'area non disponibili",
-        "regionPixels": "{count} pixel nell'area"
+        "regionError": "Statistiche dell'area non disponibili"
       },
       "zoomableImage": {
         "toggleCrosshair": "Attiva il reticolo",
