@@ -5,11 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [App6.8.0-beta3] - 2026-12-03
 
 ### Added
 
-- Camera, Livestack: The loupe now also measures the area under it on the raw sensor data. A small box next to the loupe shows the median, the maximum with how many pixels sit at it (a saturated star core shows up as for example 65535 ×17) and the clipped share for R, G and B (or one row for a mono camera), plus mean and MAD where there is room. It stays after you lift your finger, with a thin square marking the measured spot, and the histogram marks the area's range while it is open. Needs the updated Touch'N'Stars plugin.
+- Camera, Livestack: The loupe now shows median, maximum and clipped share of the area under it, measured on the raw data (needs the updated Touch'N'Stars plugin). Thanks @mjm1138
 
 ## [App6.8.0-beta2] - 2026-12-02
 
