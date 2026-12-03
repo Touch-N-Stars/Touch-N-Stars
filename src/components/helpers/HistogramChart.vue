@@ -261,6 +261,7 @@ import { useI18n } from 'vue-i18n';
 import { useHistogramStore } from '@/store/histogramStore';
 import { maxAdu, mtf } from '@/utils/rawImage/stretch';
 import { autoViewRange, binColumns, fullViewRange } from '@/utils/rawImage/histogramView';
+import { formatCount, formatPercent as percent, regionMarks } from '@/utils/rawImage/regionStats';
 
 const { t } = useI18n();
 const histogramStore = useHistogramStore();
@@ -302,6 +303,12 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Loupe region statistics from useRegionStats ({ status, stats, region }) or null: their
+  // min..max range and median are marked over the curve.
+  regionStats: {
+    type: Object,
+    default: null,
+  },
 });
 
 const emit = defineEmits(['toggle-save']);
@@ -310,6 +317,12 @@ const CHANNEL_LABELS = ['R', 'G', 'B'];
 const CHANNEL_TEXT = ['text-red-400', 'text-green-400', 'text-blue-400'];
 const CHANNEL_FILL = ['rgba(239,68,68,0.55)', 'rgba(34,197,94,0.55)', 'rgba(59,130,246,0.55)'];
 const MONO_FILL = 'rgba(34,211,238,0.7)';
+// Loupe region marks: opaque, so they read against the translucent curves.
+const CHANNEL_MARK = ['rgb(248,113,113)', 'rgb(74,222,128)', 'rgb(96,165,250)'];
+const MONO_MARK = 'rgb(244,244,245)';
+// CSS pixels: distance of the first region mark below the top of the plot, and between channels.
+const REGION_MARK_PAD = 4;
+const REGION_MARK_STEP = 7;
 const HIT_RADIUS_PX = 24;
 
 const canvasElement = ref(null);
@@ -376,15 +389,6 @@ const toAdu = (normalised) => Math.round(normalised * maxAdu(bitDepth.value));
 const fromAdu = (adu) => adu / maxAdu(bitDepth.value);
 // Pixels of one channel that hold exactly this ADU value, from the full-resolution histogram.
 const countAt = (channel, adu) => entry.value?.histograms?.[channel]?.[adu] ?? 0;
-// Compact form for the table; the exact number is in the cell's tooltip.
-const formatCount = (count) =>
-  count >= 1e6
-    ? `${(count / 1e6).toFixed(1)}M`
-    : count >= 1e4
-      ? `${Math.round(count / 1e3)}k`
-      : String(count);
-const percent = (fraction) =>
-  `${(fraction * 100).toFixed(fraction > 0 && fraction < 0.001 ? 3 : 2)}%`;
 
 const aduToPct = (adu) => ((adu - view.value.lo) / (view.value.hi - view.value.lo)) * 100;
 
@@ -492,6 +496,65 @@ const draw = () => {
     else ctx.lineTo(x, py);
   }
   ctx.stroke();
+
+  drawRegionMarks(ctx, { width, top, dpr, offsets });
+};
+
+// Loupe region on the whole-image axis: per channel a line from min to max with a tick at the
+// median, stacked at the top of the plot over the curves (with a dark outline, so they read on
+// top of them), shifted like the curves. An arrow at an edge means the range goes on beyond
+// the view (e.g. a saturated max while the axis is zoomed in).
+const drawRegionMarks = (ctx, { width, top, dpr, offsets }) => {
+  const stats = props.regionStats?.stats;
+  if (!stats?.length) return;
+  const marks = regionMarks(
+    stats,
+    view.value,
+    width,
+    offsets.length === stats.length ? offsets : []
+  );
+  const colors = stats.length > 1 ? CHANNEL_MARK : [MONO_MARK];
+  const tick = 3 * dpr;
+  const arrow = 4 * dpr;
+  ctx.save();
+  ctx.globalAlpha = props.regionStats.status === 'loading' ? 0.5 : 1;
+  ctx.lineCap = 'round';
+  marks.forEach((mark, c) => {
+    if (!mark) return;
+    const y = top + (REGION_MARK_PAD + REGION_MARK_STEP * (c + 0.5)) * dpr;
+    const shape = () => {
+      ctx.beginPath();
+      ctx.moveTo(mark.x0, y);
+      ctx.lineTo(Math.max(mark.x1, mark.x0 + dpr), y);
+      if (mark.xMedian !== null) {
+        ctx.moveTo(mark.xMedian, y - tick);
+        ctx.lineTo(mark.xMedian, y + tick);
+      }
+      ctx.stroke();
+      [
+        [mark.beyondLow, 0, 1],
+        [mark.beyondHigh, width, -1],
+      ].forEach(([beyond, edge, dir]) => {
+        if (!beyond) return;
+        ctx.beginPath();
+        ctx.moveTo(edge, y);
+        ctx.lineTo(edge + dir * arrow, y - arrow);
+        ctx.lineTo(edge + dir * arrow, y + arrow);
+        ctx.closePath();
+        ctx.fill();
+      });
+    };
+    // Dark outline first, so the marks stay readable on top of the curves.
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.lineWidth = 4 * dpr;
+    shape();
+    ctx.strokeStyle = colors[c];
+    ctx.fillStyle = colors[c];
+    ctx.lineWidth = 2 * dpr;
+    shape();
+  });
+  ctx.restore();
 };
 
 let frame = 0;
@@ -504,7 +567,15 @@ const scheduleDraw = () => {
 };
 
 watch(
-  [entry, () => entry.value?.levels, view, logScale, editIndex, () => props.toolbarInChart],
+  [
+    entry,
+    () => entry.value?.levels,
+    view,
+    logScale,
+    editIndex,
+    () => props.toolbarInChart,
+    () => props.regionStats,
+  ],
   scheduleDraw,
   {
     deep: true,

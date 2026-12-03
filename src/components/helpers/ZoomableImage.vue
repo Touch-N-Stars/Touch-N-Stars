@@ -128,6 +128,27 @@
       :zoom-factor="loupeZoomFactor"
     />
 
+    <!-- The square the loupe measured, once the preview is gone, so the statistics overlay
+         still says where its numbers come from. -->
+    <div
+      v-if="loupeOutline"
+      class="image-loupe-outline absolute z-20 pointer-events-none"
+      :style="{
+        left: `${loupeOutline.left}px`,
+        top: `${loupeOutline.top}px`,
+        width: `${loupeOutline.width}px`,
+        height: `${loupeOutline.height}px`,
+      }"
+      aria-hidden="true"
+    />
+
+    <ImageLoupeStats
+      v-if="showLoupe && isLoupeActive && loupeStats && statsAnchor"
+      :panel="loupeStats"
+      :anchor="statsAnchor.rect"
+      :finger="statsAnchor.finger"
+    />
+
     <!-- Loading Spinner -->
     <div
       v-if="loading && imageData"
@@ -155,7 +176,7 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick, onBeforeUnmount, computed, toRef } from 'vue';
+import { ref, watch, nextTick, onBeforeUnmount, onMounted, computed, toRef } from 'vue';
 import Panzoom from '@panzoom/panzoom';
 import { ArrowDownTrayIcon, MagnifyingGlassPlusIcon, PhotoIcon } from '@heroicons/vue/24/outline';
 import SolvePreparedImage from '@/components/platesolve/solvePreparedImage.vue';
@@ -163,9 +184,12 @@ import ImageCrosshairButton from '@/components/helpers/ImageCrosshairButton.vue'
 import ImageCrosshairOverlay from '@/components/helpers/ImageCrosshairOverlay.vue';
 import ImageLoupeButton from '@/components/helpers/ImageLoupeButton.vue';
 import ImageLoupePreview from '@/components/helpers/ImageLoupePreview.vue';
+import ImageLoupeStats from '@/components/helpers/ImageLoupeStats.vue';
 import { useImageCrosshair } from '@/composables/useImageCrosshair';
 import { useImageLoupe } from '@/composables/useImageLoupe';
 import { useSettingsStore } from '@/store/settingsStore';
+import { calculateContainedImageBounds } from '@/utils/imageGeometry';
+import { loupePreviewRect, loupeRegionOutline } from '@/utils/loupeLayout';
 
 const props = defineProps({
   imageData: {
@@ -225,6 +249,12 @@ const props = defineProps({
     type: String,
     default: '60vh',
   },
+  // Statistics of the loupe's region from useRegionStats ({ status, stats, region }), shown
+  // next to the loupe; null hides them.
+  loupeStats: {
+    type: Object,
+    default: null,
+  },
 });
 
 const emits = defineEmits([
@@ -235,6 +265,9 @@ const emits = defineEmits([
   'image-load',
   'image-error',
   'click',
+  // { active, region }: region is the loupe's last position (natural pixels of the shown
+  // image plus zoomFactor) or null; feeds the region statistics (useRegionStats).
+  'loupe-change',
 ]);
 
 const settingsStore = useSettingsStore();
@@ -273,6 +306,7 @@ const {
 const {
   isLoupeActive: isLoupeToggled,
   loupePreview,
+  loupeRegion,
   loupeZoomFactor,
   toggleLoupe,
   cycleLoupeZoom,
@@ -287,12 +321,94 @@ const {
 // loupe left on elsewhere (camera page) disables zoom here with no way to switch it off.
 const isLoupeActive = computed(() => props.showLoupe && isLoupeToggled.value);
 
+watch(
+  [isLoupeActive, loupeRegion, loupeZoomFactor],
+  ([active, region, zoomFactor]) => {
+    emits('loupe-change', {
+      active,
+      region: active && region ? { ...region, zoomFactor } : null,
+    });
+  },
+  { immediate: true }
+);
+
+// Where the statistics overlay sits: next to the preview window while dragging; after release
+// it stays where it was, so it does not jump. On a resize the image moves, so it then moves
+// next to the region outline.
+const statsAnchor = ref(null);
+const loupeImageBounds = ref(null);
+const viewportSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+const updateLoupeImageBounds = () => {
+  loupeImageBounds.value = calculateContainedImageBounds(
+    image.value,
+    container.value,
+    imageRotation.value
+  );
+};
+
+const loupeOutlineBox = computed(() =>
+  isLoupeActive.value && loupeRegion.value
+    ? loupeRegionOutline(
+        { ...loupeRegion.value, zoomFactor: loupeZoomFactor.value },
+        loupeImageBounds.value,
+        imageRotation.value
+      )
+    : null
+);
+// Shown only with statistics on screen and while no preview covers the finger.
+const loupeOutline = computed(() =>
+  props.loupeStats && !loupePreview.value ? loupeOutlineBox.value : null
+);
+
+// On release the anchor keeps the last touch point, so the box stays exactly where it was.
+watch(loupePreview, (preview) => {
+  if (!preview) return;
+  updateLoupeImageBounds();
+  statsAnchor.value = {
+    rect: loupePreviewRect(preview, viewportSize()),
+    finger: { x: preview.clientX, y: preview.clientY },
+  };
+});
+
+watch(isLoupeActive, (active) => {
+  if (!active) statsAnchor.value = null;
+});
+
+const onLoupeResize = () => {
+  if (!isLoupeActive.value || !loupeRegion.value) return;
+  updateLoupeImageBounds();
+  if (loupePreview.value || !loupeOutlineBox.value || !container.value) return;
+  const origin = container.value.getBoundingClientRect();
+  const box = loupeOutlineBox.value;
+  statsAnchor.value = {
+    rect: { ...box, left: origin.left + box.left, top: origin.top + box.top },
+    finger: null,
+  };
+};
+
+// The image area also changes size without a window resize, e.g. when a docked panel opens.
+let loupeResizeObserver = null;
+onMounted(() => {
+  window.addEventListener('resize', onLoupeResize);
+  if (typeof ResizeObserver !== 'undefined' && container.value) {
+    loupeResizeObserver = new ResizeObserver(() => onLoupeResize());
+    loupeResizeObserver.observe(container.value);
+  }
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', onLoupeResize);
+  loupeResizeObserver?.disconnect();
+});
+watch(imageRotation, () => nextTick(onLoupeResize));
+
 // Initialize Panzoom when image loads
 const onImageLoad = () => {
   imageLoadError.value = false;
   nextTick(() => {
     if (isLoupeActive.value) {
       if (image.value) attachLoupePointerHandlers(image.value);
+      updateLoupeImageBounds();
     } else {
       initPanzoom();
     }
@@ -472,6 +588,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.image-loupe-outline {
+  box-sizing: border-box;
+  border: 1px solid rgba(34, 211, 214, 0.9);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
 .zoomable-image-container {
   position: relative;
   background-color: transparent;

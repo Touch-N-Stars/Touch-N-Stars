@@ -5783,7 +5783,10 @@
         "livestackRgbUnsupported": "Ruwe data is alleen beschikbaar voor kleurstacks van een OSC-camera.",
         "error": "De ruwe beelddata konden niet worden geladen.",
         "noSaveHint": "Sterren en HFR worden alleen berekend voor opgeslagen afbeeldingen",
-        "enableSave": "Schakel opslaan in"
+        "enableSave": "Schakel opslaan in",
+        "regionTitle": "Loepgebied",
+        "regionInfo": "{width} × {height} px op {x}, {y}",
+        "regionError": "Statistieken van het gebied niet beschikbaar"
       },
       "zoomableImage": {
         "toggleCrosshair": "Richtkruis schakelen",

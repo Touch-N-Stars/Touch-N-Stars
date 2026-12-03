@@ -5783,7 +5783,10 @@
         "livestackRgbUnsupported": "Surová data jsou k dispozici jen pro barevné stacky z OSC kamery.",
         "error": "Surová data snímku se nepodařilo načíst.",
         "noSaveHint": "Hvězdy a HFR se počítají pouze pro uložené snímky",
-        "enableSave": "Povolit ukládání"
+        "enableSave": "Povolit ukládání",
+        "regionTitle": "Oblast lupy",
+        "regionInfo": "{width} × {height} px na {x}, {y}",
+        "regionError": "Statistika oblasti není k dispozici"
       },
       "zoomableImage": {
         "toggleCrosshair": "Přepnout zaměřovací kříž",

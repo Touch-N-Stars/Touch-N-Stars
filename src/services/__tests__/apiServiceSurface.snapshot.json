@@ -172,6 +172,7 @@
   "getRawHistoryImage": "function",
   "getRawLivestackImage": "function",
   "getRawPreparedImage": "function",
+  "getRawRegionStats": "function",
   "getRotatorBacklash": "function",
   "getSequenceImage": "function",
   "getSequenceImageFilterd": "function",

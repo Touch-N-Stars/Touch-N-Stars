@@ -5783,7 +5783,10 @@
         "livestackRgbUnsupported": "I dati grezzi sono disponibili solo per gli stack a colori di una camera OSC.",
         "error": "Impossibile caricare i dati grezzi dell'immagine.",
         "noSaveHint": "Stelle e HFR vengono calcolati solo per le immagini salvate",
-        "enableSave": "Abilita il salvataggio"
+        "enableSave": "Abilita il salvataggio",
+        "regionTitle": "Area della lente",
+        "regionInfo": "{width} × {height} px a {x}, {y}",
+        "regionError": "Statistiche dell'area non disponibili"
       },
       "zoomableImage": {
         "toggleCrosshair": "Attiva il reticolo",

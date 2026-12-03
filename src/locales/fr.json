@@ -5783,7 +5783,10 @@
         "livestackRgbUnsupported": "Les données brutes ne sont disponibles que pour les empilements couleur d'une caméra OSC.",
         "error": "Les données brutes de l'image n'ont pas pu être chargées.",
         "noSaveHint": "Les étoiles et la HFR ne sont calculées que pour les images enregistrées",
-        "enableSave": "Activer l'enregistrement"
+        "enableSave": "Activer l'enregistrement",
+        "regionTitle": "Zone de la loupe",
+        "regionInfo": "{width} × {height} px à {x}, {y}",
+        "regionError": "Statistiques de la zone indisponibles"
       },
       "zoomableImage": {
         "toggleCrosshair": "Afficher le réticule",

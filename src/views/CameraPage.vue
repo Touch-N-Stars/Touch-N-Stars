@@ -38,6 +38,8 @@
             placeholderText="No image captured yet"
             @download="handleDownload"
             @histogram-toggle="showHistogram = !showHistogram"
+            @loupe-change="loupeState = $event"
+            :loupeStats="regionStatsPanel"
             class="bg-surface-1"
           >
             <!-- Custom placeholder -->
@@ -274,6 +276,7 @@
             collapsibleStats
             toolbarInChart
             class="rounded-none! border-0!"
+            :regionStats="regionStatsPanel"
             :extraStats="isSaveEnabled || store.isPINS ? captureStats : null"
             :saveEnabled="isSaveEnabled || store.isPINS"
             @toggle-save="onToggleSave"
@@ -485,6 +488,7 @@ import { ChartBarIcon } from '@heroicons/vue/24/outline';
 
 // Stores
 import { useRawStretch } from '@/composables/useRawStretch';
+import { useRegionStats } from '@/composables/useRegionStats';
 import { useSettingsStore } from '@/store/settingsStore';
 
 const store = apiStore();
@@ -509,6 +513,13 @@ const { displayUrl: stretchedImageUrl, rendering: stretchRendering } = useRawStr
   () => imageStore.imageData,
   () => ({ kind: 'prepared' }),
   showHistogram
+);
+// Statistics of the loupe's region, shown next to the loupe (and marked on the histogram).
+const loupeState = ref({ active: false, region: null });
+const { panel: regionStatsPanel } = useRegionStats(
+  () => imageStore.imageData,
+  () => ({ kind: 'prepared' }),
+  loupeState
 );
 const showCaptureStats = ref(false);
 const statsLoading = ref(false);
