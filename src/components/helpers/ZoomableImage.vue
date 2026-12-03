@@ -361,16 +361,14 @@ const loupeOutline = computed(() =>
   props.loupeStats && !loupePreview.value ? loupeOutlineBox.value : null
 );
 
+// On release the anchor keeps the last touch point, so the box stays exactly where it was.
 watch(loupePreview, (preview) => {
-  if (preview) {
-    updateLoupeImageBounds();
-    statsAnchor.value = {
-      rect: loupePreviewRect(preview, viewportSize()),
-      finger: { x: preview.clientX, y: preview.clientY },
-    };
-  } else if (statsAnchor.value) {
-    statsAnchor.value = { ...statsAnchor.value, finger: null };
-  }
+  if (!preview) return;
+  updateLoupeImageBounds();
+  statsAnchor.value = {
+    rect: loupePreviewRect(preview, viewportSize()),
+    finger: { x: preview.clientX, y: preview.clientY },
+  };
 });
 
 watch(isLoupeActive, (active) => {

@@ -79,7 +79,7 @@ const props = defineProps({
   // What the box sits next to, in viewport pixels: the preview window while dragging, the
   // region outline after a resize.
   anchor: { type: Object, required: true },
-  // Touch point while dragging, which the box must not cover; null after release.
+  // Last touch point, which the box must not cover; null once re-anchored to the outline.
   finger: { type: Object, default: null },
 });
 
@@ -109,8 +109,27 @@ const headerWidths = computed(() => {
 const viewport = ref(readViewport());
 function readViewport() {
   return typeof window !== 'undefined'
-    ? { width: window.innerWidth, height: window.innerHeight }
+    ? { width: window.innerWidth, height: window.innerHeight, insets: readSafeArea() }
     : { width: 0, height: 0 };
+}
+// The page uses viewport-fit=cover, so the notch, the rounded corners and the home indicator
+// lie inside innerWidth/innerHeight; the box keeps out of them.
+function readSafeArea() {
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none;' +
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) ' +
+    'env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(probe);
+  const style = getComputedStyle(probe);
+  const insets = {
+    top: parseFloat(style.paddingTop) || 0,
+    right: parseFloat(style.paddingRight) || 0,
+    bottom: parseFloat(style.paddingBottom) || 0,
+    left: parseFloat(style.paddingLeft) || 0,
+  };
+  probe.remove();
+  return insets;
 }
 const onResize = () => {
   viewport.value = readViewport();

@@ -83,10 +83,15 @@ for good on a 404/405 without code or on 1.6.4.0's `invalid-region`.
 
 `ImageLoupeStats` shows the numbers in a small box next to the loupe's preview window:
 per channel the median, the max with its pixel count, and the clipped fraction, plus mean and
-MAD where it fits (`loupeStatsPlacement` in `src/utils/loupeLayout.js`). It sits beside the
-preview on the side with more room (wide, or compact when only the compact box fits), and above
-or below it when no side has room (a phone in portrait), never over the finger. It stays where
-it was when the finger lifts, and a thin square on the image (`loupeRegionOutline`) then marks
+MAD on screens wide enough for that box beside the preview wherever the finger is
+(`loupeStatsVariant`; phones get the three columns, so they do not change while dragging). It
+sits beside the preview on the side with more room, above or below it when no side has room (a
+phone in portrait), or above the finger when the preview sits below it
+(`loupeStatsPlacement` in `src/utils/loupeLayout.js`). It never covers the preview, keeps out
+of the safe-area insets (notch, rounded corners, home indicator), and avoids the finger and
+the hand below it; only where no place is free (a phone in portrait, finger high on the image)
+does it sit right under the preview, where the finger may cover it until it lifts. It stays
+exactly where it was when the finger lifts, and a thin square on the image (`loupeRegionOutline`) then marks
 the measured region; after a resize the box moves next to that square. Turning the loupe off
 hides both. The box has a fixed size so it can be placed before it renders: column widths fit
 the numbers and the English headers, and a column grows where the current language's header is
@@ -142,8 +147,9 @@ image from the backend; the levels shown match it.
    loupe with R/G/B rows (color) or one L row (mono): median, max with the pixel count at that
    value ("65535 ×17" means 17 saturated pixels) and the clipped fraction of the sensor pixels
    under the loupe, plus mean and MAD where there is room, at any loupe zoom.
-7. The box sits next to the preview window without covering it or the finger, and fits on a
-   phone in portrait and landscape. After the finger lifts it stays in place and a thin square
+7. The box sits next to the preview window without covering it, and fits on a phone in
+   portrait and landscape, clear of the notch and the screen corners. It avoids the finger;
+   only where no place is free it sits right under the preview. After the finger lifts it stays in place and a thin square
    marks the measured region on the image; each new frame is measured again at that spot.
 8. With the histogram open, the chart keeps showing the whole image; the region appears on it
    as one line per channel from min to max with a tick at the median, over the curve, with an
@@ -164,8 +170,9 @@ image from the backend; the levels shown match it.
   linked background shift and ranges beyond the view), `src/utils/__tests__/loupeLayout.test.js`
   (preview position, region outline incl. rotation and clipping, overlay size incl. columns
   widened for long translations, and placement on
-  wide screens, narrow sides, phones in portrait with the preview above or below the finger, and
-  tiny viewports) and `src/composables/__tests__/useRegionStats.test.js` (request URL and
+  wide screens, narrow sides, one column set per screen size, phones in portrait with the preview
+  above or below the finger, the finger high on the image, safe-area insets, and tiny
+  viewports) and `src/composables/__tests__/useRegionStats.test.js` (request URL and
   fraction parameters for all three sources without raw data loaded, debounce, abort of a
   running request, image binding and stale replies, a new image, older plugins incl. 1.6.4.0,
   plugin error codes, loupe off).

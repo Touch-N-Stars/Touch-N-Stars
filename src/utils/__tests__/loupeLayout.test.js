@@ -8,6 +8,7 @@ import {
   loupeRegionOutline,
   loupeStatsColumns,
   loupeStatsPlacement,
+  loupeStatsVariant,
   loupeStatsSize,
 } from '../loupeLayout.js';
 
@@ -134,8 +135,25 @@ test('on a wide screen it sits wide beside the preview, on the side with more ro
   assert.deepEqual(toTheLeft, { left: 900 - 8 - 278, top: 300, variant: 'wide' });
 });
 
-test('a narrow side gets the compact box', () => {
-  // Room on the right for 190 px but not for 278 px.
+test('one set of columns per screen: wide only where it fits beside any preview', () => {
+  assert.equal(loupeStatsVariant(sizes(), { width: 1280, height: 800 }), 'wide');
+  // A centered preview leaves (W - 160) / 2 per side; wide needs 8 + 278 + 8.
+  assert.equal(loupeStatsVariant(sizes(), { width: 748, height: 800 }), 'wide');
+  assert.equal(loupeStatsVariant(sizes(), { width: 747, height: 800 }), 'compact');
+  assert.equal(loupeStatsVariant(sizes(), { width: 393, height: 852 }), 'compact');
+  // Safe-area insets count against the room.
+  const landscape = { width: 852, height: 393, insets: { left: 59, right: 59 } };
+  assert.equal(loupeStatsVariant(sizes(), landscape), 'compact');
+  // The same variant wherever the finger is.
+  const viewport = { width: 400, height: 800 };
+  for (const x of [20, 200, 380]) {
+    const anchor = loupePreviewRect({ clientX: x, clientY: 500 }, viewport);
+    const placement = loupeStatsPlacement(anchor, sizes(), viewport, { x, y: 500 });
+    assert.equal(placement.variant, 'compact', `finger at ${x}`);
+  }
+});
+
+test('beside the preview where the side has room', () => {
   const placement = loupeStatsPlacement(
     { left: 8, top: 300, width: 160, height: 160 },
     sizes(),
@@ -150,21 +168,86 @@ test('on a phone in portrait it goes above the preview, never over the finger', 
   const finger = { x: 187, y: 500 };
   const anchor = loupePreviewRect({ clientX: finger.x, clientY: finger.y }, viewport);
   const placement = loupeStatsPlacement(anchor, sizes(), viewport, finger);
-  assert.deepEqual(placement, { left: 48, top: anchor.top - 8 - 78, variant: 'wide' });
+  assert.deepEqual(placement, { left: 92, top: anchor.top - 8 - 78, variant: 'compact' });
 });
 
-test('with the preview flipped below the finger, it goes under the preview', () => {
+// The finger and the hand below it, as loupeStatsPlacement keeps clear of them.
+const fingerZone = (finger, viewport) => ({
+  left: finger.x - 40,
+  top: finger.y - 28,
+  width: 80,
+  height: viewport.height - (finger.y - 28),
+});
+const boxOf = (placement, rows = 3) => ({
+  ...placement,
+  ...loupeStatsSize(placement.variant, rows),
+});
+
+test('with the preview flipped below the finger, it goes beside it or above the finger', () => {
   const viewport = { width: 375, height: 812 };
-  const finger = { x: 187, y: 150 };
+  // Finger near the top-left of the image (the test frame's clipped block): beside the preview.
+  const left = { x: 90, y: 183 };
+  const leftAnchor = loupePreviewRect({ clientX: left.x, clientY: left.y }, viewport);
+  assert.ok(leftAnchor.top > left.y, 'the preview is below the finger');
+  const beside = loupeStatsPlacement(leftAnchor, sizes(), viewport, left);
+  assert.deepEqual(beside, { left: 375 - 8 - 190, top: leftAnchor.top, variant: 'compact' });
+  assert.equal(overlaps(boxOf(beside), fingerZone(left, viewport)), false);
+  assert.equal(overlaps(boxOf(beside), leftAnchor), false);
+
+  // Finger centered: no room beside the preview, so above the finger.
+  const middle = { x: 187, y: 183 };
+  const middleAnchor = loupePreviewRect({ clientX: middle.x, clientY: middle.y }, viewport);
+  const above = loupeStatsPlacement(middleAnchor, sizes(), viewport, middle);
+  assert.deepEqual(above, { left: 92, top: 183 - 28 - 8 - 78, variant: 'compact' });
+  assert.equal(overlaps(boxOf(above), fingerZone(middle, viewport)), false);
+  assert.equal(overlaps(boxOf(above), middleAnchor), false);
+});
+
+test('it never covers the preview; the finger only from right under the preview', () => {
+  const viewport = { width: 375, height: 812 };
+  for (const x of [40, 120, 187, 260, 335]) {
+    for (const y of [120, 183, 260, 400, 600, 760]) {
+      const finger = { x, y };
+      const anchor = loupePreviewRect({ clientX: x, clientY: y }, viewport);
+      const box = boxOf(loupeStatsPlacement(anchor, sizes(), viewport, finger));
+      assert.ok(box.left >= 8 && box.left + box.width <= 375 - 8, `inside at ${x},${y}`);
+      assert.ok(box.top >= 8 && box.top + box.height <= 812 - 8, `inside at ${x},${y}`);
+      assert.equal(overlaps(box, anchor), false, `preview at ${x},${y}`);
+      if (overlaps(box, fingerZone(finger, viewport))) {
+        assert.equal(box.top, anchor.top + anchor.height + 8, `under the preview at ${x},${y}`);
+      }
+    }
+  }
+});
+
+test('an iPhone in portrait, finger high on the image: right under the preview', () => {
+  // Reported on the phone: the box landed over the preview. 393 x 852, 59 px status bar,
+  // 34 px home indicator; above the preview is no room, beside it neither.
+  const viewport = { width: 393, height: 852, insets: { top: 59, bottom: 34 } };
+  const finger = { x: 139, y: 348 };
   const anchor = loupePreviewRect({ clientX: finger.x, clientY: finger.y }, viewport);
   const placement = loupeStatsPlacement(anchor, sizes(), viewport, finger);
-  assert.equal(placement.top, anchor.top + anchor.height + 8);
-  const box = { ...placement, ...loupeStatsSize(placement.variant, 3) };
-  assert.equal(
-    overlaps(box, { left: finger.x - 24, top: finger.y - 24, width: 48, height: 48 }),
-    false
-  );
-  assert.equal(overlaps(box, anchor), false);
+  assert.deepEqual(placement, {
+    left: anchor.left + (160 - 190) / 2,
+    top: anchor.top + anchor.height + 8,
+    variant: 'compact',
+  });
+  assert.equal(overlaps(boxOf(placement), anchor), false);
+});
+
+test('it keeps out of the safe-area insets (notch, rounded corners, home indicator)', () => {
+  // An iPhone in landscape: 59 px notch insets left and right, 21 px home indicator.
+  const viewport = { width: 852, height: 393, insets: { top: 0, right: 59, bottom: 21, left: 59 } };
+  for (const x of [80, 200, 426, 650, 780]) {
+    for (const y of [40, 200, 360]) {
+      const finger = { x, y };
+      const anchor = loupePreviewRect({ clientX: x, clientY: y }, viewport);
+      const box = boxOf(loupeStatsPlacement(anchor, sizes(), viewport, finger));
+      assert.ok(box.left >= 59 + 8, `left inset at ${x},${y}`);
+      assert.ok(box.left + box.width <= 852 - 59 - 8, `right inset at ${x},${y}`);
+      assert.ok(box.top + box.height <= 393 - 21 - 8, `bottom inset at ${x},${y}`);
+    }
+  }
 });
 
 test('without a finger (after release) the box may sit on either side', () => {
@@ -174,15 +257,24 @@ test('without a finger (after release) the box may sit on either side', () => {
   assert.equal(placement.top, 206 - 8 - 78);
 });
 
-test('when nothing fits, the compact box is kept inside the viewport', () => {
+test('on a tiny screen the box is still kept inside the viewport', () => {
   const viewport = { width: 300, height: 250 };
-  const placement = loupeStatsPlacement(
-    { left: 70, top: 45, width: 160, height: 160 },
-    sizes(),
-    viewport,
-    { x: 150, y: 125 }
+  const box = boxOf(
+    loupeStatsPlacement({ left: 70, top: 45, width: 160, height: 160 }, sizes(), viewport, {
+      x: 150,
+      y: 125,
+    })
   );
-  assert.equal(placement.variant, 'compact');
-  assert.ok(placement.left >= 8 && placement.left + 190 <= 300 - 8);
-  assert.ok(placement.top >= 8 && placement.top + 78 <= 250 - 8);
+  assert.ok(box.left >= 8 && box.left + box.width <= 300 - 8);
+  assert.ok(box.top >= 8 && box.top + box.height <= 250 - 8);
+
+  // Narrower than the compact box: it falls back to the compact one at the left edge.
+  const tiny = loupeStatsPlacement(
+    { left: 20, top: 45, width: 160, height: 160 },
+    sizes(),
+    { width: 200, height: 250 },
+    { x: 100, y: 125 }
+  );
+  assert.equal(tiny.variant, 'compact');
+  assert.equal(tiny.left, 8);
 });

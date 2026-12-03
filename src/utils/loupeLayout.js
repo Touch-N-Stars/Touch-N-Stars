@@ -82,39 +82,66 @@ export function loupeRegionOutline(region, bounds, rotation = 0) {
   return { left, top, width: right - left, height: bottom - top };
 }
 
-const overlaps = (a, b) =>
-  a.left < b.left + b.width &&
-  b.left < a.left + a.width &&
-  a.top < b.top + b.height &&
-  b.top < a.top + a.height;
+const overlapArea = (a, b) =>
+  Math.max(0, Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)) *
+  Math.max(0, Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top));
+
+// What a touching finger covers: a band around the touch point that runs from just above it to
+// the bottom of the screen, since the finger and the hand come from below.
+export const LOUPE_FINGER_HALF_WIDTH = 40;
+export const LOUPE_FINGER_REACH = 28;
+
+/**
+ * Whether the screen is wide enough for the wide overlay beside the preview wherever the finger
+ * is: true when it fits beside a preview in the middle of the screen, since one side of the
+ * preview always has at least that much room. The box keeps one set of columns per screen size,
+ * so they do not change while the finger moves.
+ */
+export function loupeStatsVariant(sizes, viewport) {
+  const insets = viewport.insets ?? {};
+  const usable = viewport.width - (insets.left ?? 0) - (insets.right ?? 0);
+  const side = (usable - LOUPE_SIZE) / 2;
+  return side >= LOUPE_STATS_GAP + sizes.wide.width + LOUPE_EDGE_PADDING ? 'wide' : 'compact';
+}
 
 /**
  * Where the statistics overlay goes next to the loupe: beside the anchor (the preview window,
- * or the region outline after a resize) on the side with more room, wide if it fits and
- * compact otherwise; above or below when neither side has room (a phone in portrait), again
- * wide before compact. It never covers the finger, which sits under the preview.
+ * or the region outline after a resize) on the side with more room; above or below the anchor
+ * when neither side has room (a phone in portrait); above the finger when the preview sits
+ * below it (near the top of the screen). It never covers the anchor, and covers the finger or
+ * the hand below it only where no place is free: then it sits right under the preview. It stays
+ * clear of the safe-area insets (notch, rounded corners, home indicator). The variant comes from
+ * loupeStatsVariant.
  *
  * @param {{ left: number, top: number, width: number, height: number }} anchor  viewport pixels
  * @param {{ wide: {width:number,height:number}, compact: {width:number,height:number} }} sizes
- * @param {{ width: number, height: number }} viewport
- * @param {{ x: number, y: number } | null} [finger]  touch point while dragging
+ * @param {{ width: number, height: number,
+ *           insets?: { top?: number, right?: number, bottom?: number, left?: number } }} viewport
+ * @param {{ x: number, y: number } | null} [finger]  last touch point, null after a resize
  * @returns {{ left: number, top: number, variant: 'wide'|'compact' }}
  */
 export function loupeStatsPlacement(anchor, sizes, viewport, finger = null) {
   const pad = LOUPE_EDGE_PADDING;
   const gap = LOUPE_STATS_GAP;
-  const clampLeft = (left, width) =>
-    Math.min(Math.max(left, pad), Math.max(pad, viewport.width - width - pad));
-  const clampTop = (top, height) =>
-    Math.min(Math.max(top, pad), Math.max(pad, viewport.height - height - pad));
+  const insets = viewport.insets ?? {};
+  const minX = (insets.left ?? 0) + pad;
+  const minY = (insets.top ?? 0) + pad;
+  const maxX = viewport.width - (insets.right ?? 0) - pad;
+  const maxY = viewport.height - (insets.bottom ?? 0) - pad;
+  const clampLeft = (left, width) => Math.min(Math.max(left, minX), Math.max(minX, maxX - width));
+  const clampTop = (top, height) => Math.min(Math.max(top, minY), Math.max(minY, maxY - height));
   const fits = (box) =>
-    box.left >= pad &&
-    box.top >= pad &&
-    box.left + box.width <= viewport.width - pad &&
-    box.top + box.height <= viewport.height - pad;
-  // The finger with a margin, so the box does not sit right against the fingertip either.
-  const fingerBox = finger
-    ? { left: finger.x - 24, top: finger.y - 24, width: 48, height: 48 }
+    box.left >= minX &&
+    box.top >= minY &&
+    box.left + box.width <= maxX &&
+    box.top + box.height <= maxY;
+  const fingerZone = finger
+    ? {
+        left: finger.x - LOUPE_FINGER_HALF_WIDTH,
+        top: finger.y - LOUPE_FINGER_REACH,
+        width: 2 * LOUPE_FINGER_HALF_WIDTH,
+        height: Math.max(0, viewport.height - (finger.y - LOUPE_FINGER_REACH)),
+      }
     : null;
 
   // Left or right, whichever has more room, before the other.
@@ -123,8 +150,8 @@ export function loupeStatsPlacement(anchor, sizes, viewport, finger = null) {
     const { width, height } = sizes[variant];
     const top = clampTop(anchor.top, height);
     const sides = [
-      { left: anchor.left + anchor.width + gap, top },
-      { left: anchor.left - gap - width, top },
+      { left: clampLeft(anchor.left + anchor.width + gap, width), top },
+      { left: clampLeft(anchor.left - gap - width, width), top },
     ];
     if (anchor.left > roomRight) sides.reverse();
     return sides.map((pos) => ({ ...pos, width, height, variant }));
@@ -133,35 +160,46 @@ export function loupeStatsPlacement(anchor, sizes, viewport, finger = null) {
     const { width, height } = sizes[variant];
     const left = clampLeft(anchor.left + (anchor.width - width) / 2, width);
     return [
-      { left, top: anchor.top - gap - height, width, height, variant },
-      { left, top: anchor.top + anchor.height + gap, width, height, variant },
+      { left, top: clampTop(anchor.top - gap - height, height), width, height, variant },
+      { left, top: clampTop(anchor.top + anchor.height + gap, height), width, height, variant },
+    ];
+  };
+  const aboveFinger = (variant) => {
+    if (!finger) return [];
+    const { width, height } = sizes[variant];
+    return [
+      {
+        left: clampLeft(finger.x - width / 2, width),
+        top: clampTop(finger.y - LOUPE_FINGER_REACH - gap - height, height),
+        width,
+        height,
+        variant,
+      },
     ];
   };
 
-  const order = [
-    ...beside('wide'),
-    ...beside('compact'),
-    ...aboveOrBelow('wide'),
-    ...aboveOrBelow('compact'),
-  ];
-  for (const box of order) {
-    if (fits(box) && !(fingerBox && overlaps(box, fingerBox))) {
-      return { left: box.left, top: box.top, variant: box.variant };
-    }
-  }
-  // Nothing fits cleanly (a very small screen): compact, inside the viewport, under the anchor.
-  const { width, height } = sizes.compact;
+  const variant = loupeStatsVariant(sizes, viewport);
+  const order = [...beside(variant), ...aboveOrBelow(variant), ...aboveFinger(variant)];
+  const inside = order.filter(fits);
+  const covers = (box) =>
+    overlapArea(box, anchor) > 0 || (fingerZone && overlapArea(box, fingerZone) > 0);
+  const clear = inside.find((box) => !covers(box));
+  if (clear) return { left: clear.left, top: clear.top, variant };
+
+  // No free place (a phone in portrait with the finger high on the image): right under the
+  // preview, which keeps the preview whole; the finger may cover it until it lifts.
+  const { width, height } = sizes[variant];
   return {
-    left: clampLeft(anchor.left, width),
+    left: clampLeft(anchor.left + (anchor.width - width) / 2, width),
     top: clampTop(anchor.top + anchor.height + gap, height),
-    variant: 'compact',
+    variant,
   };
 }
 
 // Columns of the statistics overlay (ImageLoupeStats.vue), widths in CSS pixels at 11px
-// monospace, enough for the numbers and the English column headers. The compact box fits above
-// or below the preview on a phone in portrait; the wide one adds mean and MAD where a side of
-// the preview has room.
+// monospace, enough for the numbers and the English column headers. The compact box is for
+// phones; the wide one adds mean and MAD where the screen has room for it beside the preview
+// (loupeStatsVariant).
 export const LOUPE_STATS_LABEL_WIDTH = 12;
 const MEDIAN = { key: 'median', label: 'components.helpers.histogram.median', width: 44 };
 const MEAN = { key: 'mean', label: 'components.helpers.histogram.mean', width: 52 };
