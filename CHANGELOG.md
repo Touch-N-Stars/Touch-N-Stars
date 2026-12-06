@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.8.0-beta4] - 2026-12-06
+
+### Fixed
+
+- Slew and Center: A centering that cannot find its target, for example behind a house or tree, can now be cancelled with the slew button or by closing the centering window. Tracking stays on.
+
 ## [App6.8.0-beta3] - 2026-12-03
 
 ### Added
