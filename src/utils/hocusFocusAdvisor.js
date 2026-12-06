@@ -492,10 +492,12 @@ export function probeLimits(position, maxStep) {
 // backlash away from where the hand left it, so the scan cannot take the start as focus: it walks
 // out from the start until it has passed the sharpest frame, then runs nextProbe() from there.
 
-// Preload as a share of the focuser's travel; it has to exceed the backlash. Without a known
-// MaxStep a fixed number of steps.
+// Preload as a share of the focuser's travel; it has to exceed the backlash. Capped in steps:
+// backlash does not grow with the travel, and focusers with a huge MaxStep (an EAF set to
+// several 100000) would otherwise drive thousands of steps back, up to position 0. Without a
+// known MaxStep the cap alone.
 export const SCAN_PRELOAD_TRAVEL_FRACTION = 0.02;
-export const SCAN_PRELOAD_FALLBACK = 2000;
+export const SCAN_PRELOAD_MAX = 1500;
 // Frame budget of the whole scan: finding focus plus the probes beyond it.
 export const SCAN_MAX_COUNT = 24;
 // A frame within this share of the arm's length from the fitted focus counts as taken at focus.
@@ -506,7 +508,10 @@ export function scanPreload(position, maxStep, direction) {
   const pos = Number(position) || 0;
   const max = Number(maxStep);
   const behind = direction > 0 ? pos : max > 0 ? max - pos : Infinity;
-  const wanted = max > 0 ? Math.round(max * SCAN_PRELOAD_TRAVEL_FRACTION) : SCAN_PRELOAD_FALLBACK;
+  const wanted =
+    max > 0
+      ? Math.min(Math.round(max * SCAN_PRELOAD_TRAVEL_FRACTION), SCAN_PRELOAD_MAX)
+      : SCAN_PRELOAD_MAX;
   return Math.max(0, Math.min(wanted, behind));
 }
 

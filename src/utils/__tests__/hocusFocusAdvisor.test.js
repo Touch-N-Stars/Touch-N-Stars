@@ -795,6 +795,17 @@ test('the focus scan fails cleanly without stars', () => {
   assert.equal(result.frames, 10);
 });
 
+test('the scan preload follows the travel, capped in steps and by the room behind', () => {
+  const { scanPreload, SCAN_PRELOAD_MAX } = advisor;
+  assert.equal(scanPreload(30000, 65535, 1), 1311);
+  // An EAF with a huge MaxStep: not 2 % of it, which drove from 4500 all the way back to 0.
+  assert.equal(scanPreload(4500, 300000, 1), SCAN_PRELOAD_MAX);
+  assert.equal(scanPreload(4500, 0, 1), SCAN_PRELOAD_MAX);
+  // Never behind position 0 or beyond MaxStep.
+  assert.equal(scanPreload(300, 300000, 1), 300);
+  assert.equal(scanPreload(299800, 300000, -1), 200);
+});
+
 test('the blind part of the focus scan stops at blindOffset', () => {
   const blind = (n) =>
     Array.from({ length: n }, (_, i) => ({ offset: i ? 2 ** (i + 1) : 0, hfr: 0, stars: 0 }));
