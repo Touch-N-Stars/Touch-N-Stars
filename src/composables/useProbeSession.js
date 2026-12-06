@@ -4,6 +4,7 @@ import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { POSITION_TOLERANCE, readFocuser, useFocusFrame } from '@/composables/useFocusFrame';
+import { probeBinning } from '@/utils/hocusFocusAdvisor';
 
 // The focuser-and-camera loop the assistant's measurements share: move, wait until the focuser
 // has settled, take a frame there. run() drives one bounded measurement and always brings the
@@ -93,6 +94,26 @@ export function useProbeSession(logTag) {
     throw new Error('timeout');
   }
 
+  // Bins the camera for the measurement where that helps (see probeBinning()); the capture takes
+  // the camera's current binning, so the profile stays untouched. Returns the mode to restore, or
+  // null when nothing changed. A camera that refuses keeps its binning and the measurement runs
+  // unbinned.
+  async function binForMeasurement() {
+    try {
+      const camera = (await apiService.cameraAction('info'))?.Response || {};
+      const current = Math.max(1, Number(camera.BinX) || 1);
+      const target = probeBinning(camera, store.profileInfo?.FocuserSettings?.AutoFocusBinning);
+      if (!(target > current)) return null;
+      const result = await apiService.setBinningMode(`${target}x${target}`);
+      if (!result?.Success) return null;
+      console.log(`[${logTag}] Measuring binned ${target}x${target}`);
+      return `${current}x${Math.max(1, Number(camera.BinY) || 1)}`;
+    } catch (err) {
+      console.warn(`[${logTag}] Could not bin the camera, measuring unbinned:`, err);
+      return null;
+    }
+  }
+
   // Runs `measure(focuser)` with the focuser as read at the start. `measure` reports an expected
   // outcome by setting `failure` itself; thrown errors become 'timeout' or 'error'.
   async function run(measure) {
@@ -114,6 +135,7 @@ export function useProbeSession(logTag) {
       running.value = false;
       return;
     }
+    const restoreBinning = await binForMeasurement();
     try {
       await measure({ ...focuser, Position: startPosition });
     } catch (err) {
@@ -129,6 +151,13 @@ export function useProbeSession(logTag) {
       } catch (err) {
         console.error(`[${logTag}] Error returning to the start position:`, err);
         failure.value = failure.value || 'returnFailed';
+      }
+      if (restoreBinning) {
+        try {
+          await apiService.setBinningMode(restoreBinning);
+        } catch (err) {
+          console.error(`[${logTag}] Error restoring the binning ${restoreBinning}:`, err);
+        }
       }
       phase.value = '';
       running.value = false;

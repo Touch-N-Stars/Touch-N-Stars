@@ -795,6 +795,23 @@ test('the focus scan fails cleanly without stars', () => {
   assert.equal(result.frames, 10);
 });
 
+test('measurement frames are binned where the camera and the sensor allow it', () => {
+  const { probeBinning } = advisor;
+  const modes = (...n) => n.map((b) => ({ Name: `${b}x${b}`, X: b, Y: b }));
+  // The ASI2600MC Air from the field: 26 MP, 1x1 to 4x4.
+  const big = { XSize: 6248, BinningModes: modes(1, 2, 3, 4) };
+  assert.equal(probeBinning(big, 1), 2);
+  assert.equal(probeBinning(big, undefined), 2);
+  // The autofocus binning wins, so the frames match the autofocus.
+  assert.equal(probeBinning(big, 3), 3);
+  assert.equal(probeBinning({ ...big, BinningModes: modes(1, 2) }, 3), 1);
+  // Small sensors and cameras without binning stay at 1x1.
+  assert.equal(probeBinning({ XSize: 1280, BinningModes: modes(1, 2) }, 1), 1);
+  assert.equal(probeBinning({ XSize: 6248, BinningModes: modes(1) }, 1), 1);
+  assert.equal(probeBinning({}, 1), 1);
+  assert.equal(probeBinning(undefined, 2), 1);
+});
+
 test('the scan preload follows the travel, capped in steps and by the room behind', () => {
   const { scanPreload, SCAN_PRELOAD_MAX } = advisor;
   assert.equal(scanPreload(30000, 65535, 1), 1311);

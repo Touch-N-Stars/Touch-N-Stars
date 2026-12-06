@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [App6.8.0-beta4] - 2026-12-06
 
+### Changed
+
+- Autofocus setup assistant: On large camera sensors the measurement frames are taken binned (2x2, or the autofocus binning of the profile), which makes each frame much faster on a Raspberry Pi. The binning is restored afterwards.
+
 ### Fixed
 
 - Slew and Center: A centering that cannot find its target, for example behind a house or tree, can now be cancelled with the slew button or by closing the centering window. Tracking stays on.

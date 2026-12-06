@@ -483,6 +483,26 @@ export function probeLimits(position, maxStep) {
   return { direction, maxOffset: Math.min(room, max * PROBE_MAX_TRAVEL_FRACTION) };
 }
 
+// --- Binning for the measurement frames ------------------------------------------------------
+//
+// Every reading of the measurement is a ratio of HFRs, so binning does not change its results,
+// only its speed: a 26 MP frame takes half a minute per star detection on a Raspberry Pi. Binning
+// coarsens small stars, so it is only used where the sensor has pixels to spare.
+
+// Sensor width from which 2x2 binning is used when the profile asks for none.
+export const PROBE_BINNING_MIN_WIDTH = 3000;
+
+// Square binning factor for the measurement frames: the autofocus binning of the profile when it
+// bins (so the frames match the autofocus), otherwise 2 on a large sensor, and 1 when the camera
+// does not offer the mode.
+export function probeBinning(camera, autoFocusBinning) {
+  const modes = Array.isArray(camera?.BinningModes) ? camera.BinningModes : [];
+  const offers = (n) => modes.some((m) => Number(m?.X) === n && Number(m?.Y) === n);
+  const af = Math.round(Number(autoFocusBinning));
+  if (af > 1) return offers(af) ? af : 1;
+  return Number(camera?.XSize) >= PROBE_BINNING_MIN_WIDTH && offers(2) ? 2 : 1;
+}
+
 // --- Focus scan ------------------------------------------------------------------------------
 //
 // The step-size measurement and the backlash measurement share one rule: every frame is reached
