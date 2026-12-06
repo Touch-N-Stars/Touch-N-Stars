@@ -512,13 +512,16 @@ export function scanPreload(position, maxStep, direction) {
 
 // Next frame of the focus scan.
 //   frames  [{ offset, hfr, stars }] taken so far, offsets from the start in the scan direction
-//   limits  { maxOffset, maxCount }
+//   limits  { maxOffset, maxCount, blindOffset }
+//           blindOffset bounds the search while no frame has shown stars yet; pass the preload
+//           (see scanPreload()), which exceeds the backlash the scan can have shifted focus by.
 // Returns { action: 'probe', offset }, { action: 'done', best, probes } with the sharpest frame
 // and the other usable frames (offsets from it), ready for suggestStepSize(), or { action: 'fail',
 // reason } with the reasons of nextProbe().
 export function nextScanProbe(frames, limits = {}, firstOffset = PROBE_FIRST_OFFSET) {
   const maxOffset = Number(limits.maxOffset) > 0 ? Math.floor(limits.maxOffset) : Infinity;
   const maxCount = limits.maxCount || SCAN_MAX_COUNT;
+  const blindOffset = Number(limits.blindOffset) > 0 ? limits.blindOffset : Infinity;
   if (!frames.length) return { action: 'probe', offset: 0 };
   const isLost = starLoss(frames);
   const good = frames.filter((f) => !isLost(f));
@@ -530,8 +533,16 @@ export function nextScanProbe(frames, limits = {}, firstOffset = PROBE_FIRST_OFF
     }
     return { action: 'probe', offset };
   };
-  // No stars yet: focus may still lie ahead, up to the backlash beyond the start.
-  if (!good.length) return outwards();
+  // No stars yet: focus may still lie ahead, up to the backlash beyond the start. Further out
+  // than that the stars were not missing for focus reasons (clouds, an obstacle, a closed cover),
+  // so doubling on to the end of the travel would only waste minutes of frames.
+  if (!good.length) {
+    const next = outwards();
+    if (next.action === 'probe' && next.offset > blindOffset) {
+      return { action: 'fail', reason: 'noReference' };
+    }
+    return next;
+  }
 
   const best = good.reduce((b, f) => (f.hfr < b.hfr ? f : b));
   const probes = frames

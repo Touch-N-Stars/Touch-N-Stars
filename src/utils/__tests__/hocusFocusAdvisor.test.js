@@ -703,8 +703,8 @@ function measureFocuser(
   const scan = [];
   let done;
   for (;;) {
-    const next = advisor.nextScanProbe(scan, { maxOffset }, 4);
-    if (next.action === 'fail') return { failure: next.reason };
+    const next = advisor.nextScanProbe(scan, { maxOffset, blindOffset: preload }, 4);
+    if (next.action === 'fail') return { failure: next.reason, frames: scan.length };
     if (next.action === 'done') {
       done = next;
       break;
@@ -788,7 +788,27 @@ test('the focus scan copes with a missed rough focus and stars that fade right a
 });
 
 test('the focus scan fails cleanly without stars', () => {
-  assert.equal(measureFocuser({ backlash: 0 }, { lostAt: -1 }).failure, 'noReference');
+  const result = measureFocuser({ backlash: 0 }, { lostAt: -1 });
+  assert.equal(result.failure, 'noReference');
+  // It gives up once it is past the preload instead of doubling to the end of the travel
+  // (24 frames): 0, 4, 8, ... 1024 with a preload of 1311.
+  assert.equal(result.frames, 10);
+});
+
+test('the blind part of the focus scan stops at blindOffset', () => {
+  const blind = (n) =>
+    Array.from({ length: n }, (_, i) => ({ offset: i ? 2 ** (i + 1) : 0, hfr: 0, stars: 0 }));
+  // 0, 4, 8, 16: the next probe at 32 lies within the bound, the one after at 64 does not.
+  assert.deepEqual(advisor.nextScanProbe(blind(4), { blindOffset: 40 }, 4), {
+    action: 'probe',
+    offset: 32,
+  });
+  assert.deepEqual(advisor.nextScanProbe(blind(5), { blindOffset: 40 }, 4), {
+    action: 'fail',
+    reason: 'noReference',
+  });
+  // Without the bound only maxOffset limits it.
+  assert.equal(advisor.nextScanProbe(blind(5), { maxOffset: 1000 }, 4).action, 'probe');
 });
 
 test('ABSOLUTE compensation with In and Out apart blocks the measurement', () => {

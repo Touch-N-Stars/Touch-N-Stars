@@ -76,7 +76,7 @@ export function useFocuserProbe() {
       const firstOffset = initialProbeOffset(handSamples);
       let done = null;
       for (;;) {
-        const next = nextScanProbe(scan.value, { maxOffset }, firstOffset);
+        const next = nextScanProbe(scan.value, { maxOffset, blindOffset: preload }, firstOffset);
         if (next.action === 'fail') {
           failure.value = next.reason;
           return;
