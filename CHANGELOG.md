@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Slew and Center: A centering that cannot find its target, for example behind a house or tree, can now be cancelled with the slew button or by closing the centering window. Tracking stays on.
+- Autofocus setup assistant: Without stars at the start position the scan now stops after a short search instead of driving the focuser far out, and it no longer drives thousands of steps back before the first frame.
 
 ## [App6.8.0-beta3] - 2026-12-03
 
