@@ -4,7 +4,7 @@
       <button
         @click="handleMainAction"
         :disabled="
-          (!store.mountIsSlewing &&
+          (!canStop &&
             (framingStore.isSlewing ||
               framingStore.isSlewingAndCentering ||
               framingStore.isRotating ||
@@ -13,7 +13,7 @@
         "
         :class="[
           'px-5 flex-1 w-full rounded-none border-0',
-          store.mountIsSlewing ? 'tns-btn-danger' : 'tns-btn-primary',
+          canStop ? 'tns-btn-danger' : 'tns-btn-primary',
         ]"
       >
         <span
@@ -23,6 +23,7 @@
           class="loader mr-2"
         ></span>
         <StopCircleIcon v-if="store.mountIsSlewing" class="w-6 h-6" />
+        <p v-else-if="isCentering">{{ $t('general.cancel') }}</p>
         <p v-else-if="label">{{ label }}</p>
         <p
           v-else-if="
@@ -122,7 +123,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
@@ -143,11 +144,21 @@ const toastStore = useToastStore();
 const { t } = useI18n();
 const showSettingsModal = ref(false);
 
+const isCentering = computed(() => framingStore.isSlewingAndCentering && !store.mountIsSlewing);
+const canStop = computed(() => store.mountIsSlewing || isCentering.value);
+
 // While slewing this button turns into the stop action. Stopping a moving mount
 // stays a single tap on purpose — no confirmation in front of an emergency stop.
+// While the mount stands still for exposing, solving or the wait before the next centering
+// attempt, it turns into a cancel - an unreachable target (house, tree) would otherwise keep
+// NINA retrying for many minutes.
 function handleMainAction() {
   if (store.mountIsSlewing) {
     framingStore.slewStop();
+    return;
+  }
+  if (isCentering.value) {
+    framingStore.cancelSlewAndCenter();
     return;
   }
   slew();
@@ -219,6 +230,7 @@ async function slew() {
     }
     // A failed centering (no star database, wrong focal length) used to end without a word,
     // and a successful one too - the user could not tell the two apart.
+    if (framingStore.slewCancelled) return;
     if (reportBackendRefusal(response, 'components.slewAndCenter.failed')) return;
     if (center && response?.Success === true) {
       toastStore.showToast({

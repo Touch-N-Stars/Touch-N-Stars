@@ -318,11 +318,9 @@ export const useDialogStore = defineStore('dialogStore', {
 
       // Clear related data based on dialog type
       if (contentType === 'NINA.WPF.Base.ViewModel.PlateSolvingStatusVM') {
+        // NINA also clears this dialog when centering ends normally, so nothing is cancelled
+        // here - the waiting slew request returns on its own.
         this.slewAndCenterData = null;
-        // Cancel the in-flight API request and reset state
-        const framingStore = useFramingStore();
-        framingStore.cancelSlewAndCenter();
-        console.log('[dialogStore] Cancelled slew and center operation');
       } else if (contentType === 'NINA.WPF.Base.ViewModel.MeridianFlipVM') {
         this.meridianFlipData = null;
       }
@@ -356,8 +354,16 @@ export const useDialogStore = defineStore('dialogStore', {
         this.dialogs = this.dialogs.filter((d) => d.ContentType !== contentType);
         console.log('[dialogStore] Plate Solving dialog closed and removed');
 
-        // 1. Send stop commands. Only while slewing: an INDI abort also ends tracking, so
-        // closing the dialog during a solve or a sequence would stop the mount for good.
+        // 1. A slew-and-center from the app keeps running when NINA's window closes; only
+        // slew/stop cancels it, and the framing store brings tracking back afterwards.
+        const framingStore = useFramingStore();
+        if (framingStore.isSlewingAndCentering || framingStore.isSlewing) {
+          await framingStore.cancelSlewAndCenter();
+          return;
+        }
+
+        // Otherwise only while slewing: an INDI abort also ends tracking, so closing the
+        // dialog during a solve of a sequence would stop the mount for good.
         if (!store.mountIsSlewing) return;
         try {
           await apiService.slewStop();

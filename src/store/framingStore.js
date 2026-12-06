@@ -1,5 +1,21 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
+import { apiStore } from '@/store/store';
+import { wait } from '@/utils/utils';
+
+// Advanced API ids for /equipment/mount/tracking. Custom cannot be set there, so a mount
+// tracking at a custom rate falls back to sidereal.
+const TRACKING_MODE_IDS = { Sidereal: 0, Lunar: 1, Solar: 2, King: 3 };
+// Time for the mount to report the effect of the abort before tracking is checked.
+const TRACKING_SETTLE_MS = 1500;
+
+async function restoreTracking(mode) {
+  await wait(TRACKING_SETTLE_MS);
+  const info = await apiService.mountAction('info');
+  if (!info?.Response?.Connected || info.Response.AtPark || info.Response.TrackingEnabled) return;
+  console.log('Tracking ended by the slew abort, switching it back on');
+  await apiService.setTrackingMode(mode);
+}
 
 export const useFramingStore = defineStore('FramingStore', {
   state: () => ({
@@ -45,6 +61,9 @@ export const useFramingStore = defineStore('FramingStore', {
     width: 200,
     height: 200,
     slewIsStopt: false,
+    // Set by cancelSlewAndCenter until the next slew starts, so the answer of the cancelled
+    // request ("Slew cancelled") is not reported as a failure.
+    slewCancelled: false,
     isMosaicMode: false,
     mosaicCols: 2,
     mosaicRows: 2,
@@ -88,6 +107,7 @@ export const useFramingStore = defineStore('FramingStore', {
 
     async slew(RAangle, DECangle) {
       this.slewIsStopt = false;
+      this.slewCancelled = false;
       console.log('SlewAndCenter', RAangle, DECangle);
       this.isSlewing = true;
       try {
@@ -115,6 +135,7 @@ export const useFramingStore = defineStore('FramingStore', {
     // result, so Success says whether the slew - and the centering, if asked for - worked.
     async slewAndCenterRotate(RAangle, DECangle, center, rotate, name = '') {
       this.slewIsStopt = false;
+      this.slewCancelled = false;
       console.log('SlewAndCenterRotate', RAangle, DECangle);
       this.isSlewingAndCentering = true;
       this.lastTarget = { name: name || '', ra: RAangle, dec: DECangle, atMs: Date.now() };
@@ -148,6 +169,29 @@ export const useFramingStore = defineStore('FramingStore', {
         console.log('slewStop', response);
       } catch (error) {
         console.error('SlewAndCenter Error', error);
+      } finally {
+        this.isSlewing = false;
+        this.isSlewingAndCentering = false;
+        this.isRotating = false;
+        this.slewIsStopt = false;
+      }
+    },
+    // Aborts a slew or slew-and-center started from the app, also while the mount stands still
+    // and NINA is exposing, solving or waiting for the next attempt. Only the Advanced API's
+    // slew/stop cancels that centering - closing NINA's plate solving window does not. slew/stop
+    // also aborts the mount, which ends tracking on INDI mounts, so tracking is switched back
+    // on when it was running before.
+    async cancelSlewAndCenter() {
+      const store = apiStore();
+      const wasTracking = Boolean(store.mountInfo.TrackingEnabled);
+      const trackingMode = TRACKING_MODE_IDS[store.mountInfo.TrackingMode] ?? 0;
+      this.slewIsStopt = true;
+      this.slewCancelled = true;
+      try {
+        await apiService.slewStop();
+        if (wasTracking) await restoreTracking(trackingMode);
+      } catch (error) {
+        console.error('Cancel SlewAndCenter Error', error);
       } finally {
         this.isSlewing = false;
         this.isSlewingAndCentering = false;
