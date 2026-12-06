@@ -822,6 +822,20 @@ test('the blind part of the focus scan stops at blindOffset', () => {
   assert.equal(advisor.nextScanProbe(blind(5), { maxOffset: 1000 }, 4).action, 'probe');
 });
 
+test('a walk only blames the compensation when one is set', () => {
+  const { backlashWalkFailure } = advisor;
+  // The field case: no compensation, the sky cleared during the walk and the stars got sharper
+  // than the calibration line allows.
+  const none = { BacklashCompensationModel: 'OVERSHOOT', BacklashIn: 0, BacklashOut: 0 };
+  assert.equal(backlashWalkFailure('overcompensated', none), 'unsteady');
+  assert.equal(backlashWalkFailure('overcompensated', undefined), 'unsteady');
+  assert.equal(
+    backlashWalkFailure('overcompensated', { ...none, BacklashOut: 120 }),
+    'overcompensated'
+  );
+  assert.equal(backlashWalkFailure('tooLarge', none), 'tooLarge');
+});
+
 test('ABSOLUTE compensation with In and Out apart blocks the measurement', () => {
   const { compensationBlocksMeasurement } = advisor;
   const absolute = (backlashIn, backlashOut) => ({

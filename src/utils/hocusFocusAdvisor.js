@@ -772,6 +772,16 @@ export function backlashWalk(plan, calibration, start, frames, sign) {
   return { action: 'step' };
 }
 
+// The failure to show for a walk. 'overcompensated' blames NINA's compensation, which only holds
+// when one is set: without any, a frame that jumped past the readable range can only come from
+// the sky (haze clearing, seeing) and reads as 'unsteady'.
+export function backlashWalkFailure(reason, focuserSettings) {
+  if (reason !== 'overcompensated') return reason;
+  const settings = focuserSettings || {};
+  const compensated = Number(settings.BacklashIn) > 0 || Number(settings.BacklashOut) > 0;
+  return compensated ? reason : 'unsteady';
+}
+
 // Whether NINA's current compensation rules out the measurement. ABSOLUTE with different In and
 // Out values moves NINA's own position scale by the difference on every back-and-forth (the
 // offset in AbsoluteBacklashCompensationDecorator), so frames taken after a re-approach no longer

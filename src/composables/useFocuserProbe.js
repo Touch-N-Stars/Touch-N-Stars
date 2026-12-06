@@ -6,6 +6,7 @@ import {
   backlashPlan,
   backlashReader,
   backlashWalk,
+  backlashWalkFailure,
   initialProbeOffset,
   nextScanProbe,
   probeLimits,
@@ -152,13 +153,13 @@ export function useFocuserProbe() {
         -1
       );
       if (towards.action === 'fail') {
-        backlashFailure.value = towards.reason;
+        backlashFailure.value = backlashWalkFailure(towards.reason, settings);
         return;
       }
       phase.value = 'walkOut';
       const away = await walkFrom(towards.offset, towards.end, 1);
       if (away.action === 'fail') {
-        backlashFailure.value = away.reason;
+        backlashFailure.value = backlashWalkFailure(away.reason, settings);
         return;
       }
       backlashResult.value = suggestBacklash(
