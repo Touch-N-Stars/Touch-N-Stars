@@ -1217,16 +1217,12 @@
       "targetNotFound": "Cíl nebyl v sekvenci nalezen. Zkuste to znovu.",
       "flow": {
         "global": "Platí všude:",
-        "inherited": "zděděno: {name}",
-        "root": "Sekvence",
-        "levels": "Úrovně sekvence",
-        "openLevel": "Otevřít {name}",
         "running": "Běží",
         "parallel": "Běží současně",
         "steps": "žádné kroky | 1 krok | Kroky: {n}",
-        "triggers": "žádné spouštěče | 1 spouštěč | Spouštěče: {n}",
-        "conditions": "žádné podmínky | 1 podmínka | Podmínky: {n}",
         "moreSteps": "+{n} dalších",
+        "collapse": "Sbalit",
+        "expand": "Zobrazit podrobnosti",
         "emptyPanel": "Klepněte na krok, kontejner, spouštěč nebo podmínku a uvidíte, co dělá a na které kroky působí – a můžete to změnit.",
         "kind": {
           "step": "Krok",
@@ -1248,7 +1244,6 @@
           "global": "Může proběhnout před těmito kroky nebo po nich"
         },
         "edit": {
-          "insertMode": "Vložit",
           "into": "Do: {name}",
           "add": {
             "item": "Přidat krok",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Hledat…",
         "noResults": "Žádné výsledky",
+        "recent": "Naposledy použité",
+        "recommended": "Doporučené",
         "addItem": "Přidat položku",
         "addTrigger": "Přidat spouštěč",
         "addCondition": "Přidat podmínku",

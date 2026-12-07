@@ -1217,16 +1217,12 @@
       "targetNotFound": "Doel niet gevonden in de sequentie. Probeer het opnieuw.",
       "flow": {
         "global": "Geldt overal:",
-        "inherited": "geërfd: {name}",
-        "root": "Sequentie",
-        "levels": "Sequentieniveaus",
-        "openLevel": "{name} openen",
         "running": "Actief",
         "parallel": "Loopt tegelijk",
         "steps": "geen stappen | 1 stap | {n} stappen",
-        "triggers": "geen triggers | 1 trigger | {n} triggers",
-        "conditions": "geen condities | 1 conditie | {n} condities",
         "moreSteps": "+{n} meer",
+        "collapse": "Inklappen",
+        "expand": "Details tonen",
         "emptyPanel": "Tik op een stap, container, trigger of conditie om te zien wat die doet en op welke stappen die werkt – en om die te wijzigen.",
         "kind": {
           "step": "Stap",
@@ -1248,7 +1244,6 @@
           "global": "Kan voor of na deze stappen lopen"
         },
         "edit": {
-          "insertMode": "Invoegen",
           "into": "In: {name}",
           "add": {
             "item": "Stap toevoegen",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Zoeken…",
         "noResults": "Geen resultaten",
+        "recent": "Recent gebruikt",
+        "recommended": "Aanbevolen",
         "addItem": "Item toevoegen",
         "addTrigger": "Trigger toevoegen",
         "addCondition": "Voorwaarde toevoegen",

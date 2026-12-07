@@ -1261,16 +1261,12 @@
       "targetNotFound": "No s'ha trobat l'objectiu a la seqüència. Torna-ho a provar.",
       "flow": {
         "global": "S’aplica a tot arreu:",
-        "inherited": "heretat: {name}",
-        "root": "Seqüència",
-        "levels": "Nivells de la seqüència",
-        "openLevel": "Obre {name}",
         "running": "En curs",
         "parallel": "S’executa alhora",
         "steps": "cap pas | 1 pas | {n} passos",
-        "triggers": "cap activador | 1 activador | {n} activadors",
-        "conditions": "cap condició | 1 condició | {n} condicions",
         "moreSteps": "+{n} més",
+        "collapse": "Replega",
+        "expand": "Mostra els detalls",
         "emptyPanel": "Toca un pas, contenidor, activador o condició per veure què fa i sobre quins passos actua, i per canviar-lo.",
         "kind": {
           "step": "Pas",
@@ -1292,7 +1288,6 @@
           "global": "Es pot executar abans o després d’aquests passos"
         },
         "edit": {
-          "insertMode": "Insereix",
           "into": "A: {name}",
           "add": {
             "item": "Afegeix un pas",
@@ -1316,6 +1311,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Cerca…",
         "noResults": "Sense resultats",
+        "recent": "Usats recentment",
+        "recommended": "Recomanats",
         "addItem": "Afegeix element",
         "addTrigger": "Afegeix activador",
         "addCondition": "Afegeix condició",

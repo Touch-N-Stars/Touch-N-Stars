@@ -1261,16 +1261,12 @@
       "targetNotFound": "Ziel in der Sequenz nicht gefunden. Bitte erneut versuchen.",
       "flow": {
         "global": "Gilt überall:",
-        "inherited": "geerbt: {name}",
-        "root": "Sequenz",
-        "levels": "Sequenzebenen",
-        "openLevel": "{name} öffnen",
         "running": "Läuft",
         "parallel": "Läuft gleichzeitig",
         "steps": "keine Schritte | 1 Schritt | {n} Schritte",
-        "triggers": "keine Trigger | 1 Trigger | {n} Trigger",
-        "conditions": "keine Bedingungen | 1 Bedingung | {n} Bedingungen",
         "moreSteps": "+{n} weitere",
+        "collapse": "Einklappen",
+        "expand": "Details anzeigen",
         "emptyPanel": "Tippe auf einen Schritt, Container, Trigger oder eine Bedingung, um zu sehen, was er tut und auf welche Schritte er wirkt – und um ihn zu ändern.",
         "kind": {
           "step": "Schritt",
@@ -1292,7 +1288,6 @@
           "global": "Kann vor oder nach diesen Schritten laufen"
         },
         "edit": {
-          "insertMode": "Einfügen",
           "into": "In: {name}",
           "add": {
             "item": "Schritt hinzufügen",
@@ -1316,6 +1311,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Suchen…",
         "noResults": "Keine Ergebnisse",
+        "recent": "Zuletzt verwendet",
+        "recommended": "Empfohlen",
         "addItem": "Item hinzufügen",
         "addTrigger": "Trigger hinzufügen",
         "addCondition": "Bedingung hinzufügen",

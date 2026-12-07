@@ -1217,16 +1217,12 @@
       "targetNotFound": "Nie znaleziono celu w sekwencji. Spróbuj ponownie.",
       "flow": {
         "global": "Obowiązuje wszędzie:",
-        "inherited": "dziedziczony: {name}",
-        "root": "Sekwencja",
-        "levels": "Poziomy sekwencji",
-        "openLevel": "Otwórz {name}",
         "running": "Trwa",
         "parallel": "Działa równocześnie",
         "steps": "brak kroków | 1 krok | Kroki: {n}",
-        "triggers": "brak wyzwalaczy | 1 wyzwalacz | Wyzwalacze: {n}",
-        "conditions": "brak warunków | 1 warunek | Warunki: {n}",
         "moreSteps": "+{n} więcej",
+        "collapse": "Zwiń",
+        "expand": "Pokaż szczegóły",
         "emptyPanel": "Dotknij kroku, kontenera, wyzwalacza lub warunku, aby zobaczyć, co robi i na które kroki działa – oraz aby go zmienić.",
         "kind": {
           "step": "Krok",
@@ -1248,7 +1244,6 @@
           "global": "Może uruchomić się przed tymi krokami lub po nich"
         },
         "edit": {
-          "insertMode": "Wstaw",
           "into": "Do: {name}",
           "add": {
             "item": "Dodaj krok",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Szukaj…",
         "noResults": "Brak wyników",
+        "recent": "Ostatnio używane",
+        "recommended": "Zalecane",
         "addItem": "Dodaj element",
         "addTrigger": "Dodaj wyzwalacz",
         "addCondition": "Dodaj warunek",

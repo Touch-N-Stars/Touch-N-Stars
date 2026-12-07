@@ -1217,16 +1217,12 @@
       "targetNotFound": "Cible introuvable dans la séquence. Veuillez réessayer.",
       "flow": {
         "global": "S’applique partout :",
-        "inherited": "hérité : {name}",
-        "root": "Séquence",
-        "levels": "Niveaux de la séquence",
-        "openLevel": "Ouvrir {name}",
         "running": "En cours",
         "parallel": "S’exécute en même temps",
         "steps": "aucune étape | 1 étape | {n} étapes",
-        "triggers": "aucun déclencheur | 1 déclencheur | {n} déclencheurs",
-        "conditions": "aucune condition | 1 condition | {n} conditions",
         "moreSteps": "+{n} de plus",
+        "collapse": "Replier",
+        "expand": "Afficher les détails",
         "emptyPanel": "Touchez une étape, un conteneur, un déclencheur ou une condition pour voir ce qu’il fait et sur quelles étapes il agit – et pour le modifier.",
         "kind": {
           "step": "Étape",
@@ -1248,7 +1244,6 @@
           "global": "Peut s’exécuter avant ou après ces étapes"
         },
         "edit": {
-          "insertMode": "Insérer",
           "into": "Dans : {name}",
           "add": {
             "item": "Ajouter une étape",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Rechercher…",
         "noResults": "Aucun résultat",
+        "recent": "Utilisés récemment",
+        "recommended": "Recommandés",
         "addItem": "Ajouter un élément",
         "addTrigger": "Ajouter un déclencheur",
         "addCondition": "Ajouter une condition",

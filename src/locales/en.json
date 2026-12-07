@@ -1261,16 +1261,13 @@
       "targetNotFound": "Target not found in the sequence. Please try again.",
       "flow": {
         "global": "Applies everywhere:",
-        "inherited": "inherited: {name}",
-        "root": "Sequence",
-        "levels": "Sequence levels",
-        "openLevel": "Open {name}",
         "running": "Running",
         "parallel": "Runs at the same time",
+        "repeatsWhile": "Repeats while:",
         "steps": "no steps | 1 step | {n} steps",
-        "triggers": "no triggers | 1 trigger | {n} triggers",
-        "conditions": "no conditions | 1 condition | {n} conditions",
         "moreSteps": "+{n} more",
+        "collapse": "Fold down",
+        "expand": "Show details",
         "emptyPanel": "Tap a step, container, trigger or condition to see what it does and which steps it acts on - and to change it.",
         "kind": {
           "step": "Step",
@@ -1292,7 +1289,6 @@
           "global": "Can run before or after these steps"
         },
         "edit": {
-          "insertMode": "Insert",
           "into": "Into: {name}",
           "add": {
             "item": "Add step",
@@ -1435,6 +1431,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Search…",
         "noResults": "No results",
+        "recent": "Recently used",
+        "recommended": "Recommended",
         "addItem": "Add item",
         "addTrigger": "Add trigger",
         "addCondition": "Add condition",

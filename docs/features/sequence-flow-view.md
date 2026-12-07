@@ -47,16 +47,17 @@ Prototyp (Handy und Tablet): https://claude.ai/artifact/NXj8rsPHYHSrKH1mcSotAt
    den ganzen Flow. Deaktivierte Items sind sichtbar abgeschwächt. Die Items eines parallelen
    Containers stehen nicht auf einer gemeinsamen Linie, sondern als eigene Spuren unter
    „Läuft gleichzeitig“: ab 640 px nebeneinander, darunter in getrennten Rahmen untereinander.
-   Auch als Karte zeigt ein paralleler Container, dass er gleichzeitig läuft.
-3. Unter 768 px Breite ist pro Ansicht eine Container-Ebene aufgeklappt. Tiefere Container
-   erscheinen als Karte mit der Zahl ihrer Schritte, Trigger und Bedingungen. Ein Tipp öffnet
-   den Container als eigene Ebene mit Brotkrumen-Navigation zurück. Geerbte Trigger der
-   umgebenden Container sind dort als „geerbt“ markiert. Ab 768 px ist eine Ebene mehr
-   aufgeklappt. Bei 360 px Breite entsteht kein horizontales Scrollen.
+3. Alle Container sind aufgeklappt, egal wie tief sie liegen; es gibt keine Karten und keine
+   eigenen Ebenen. Ein Container der ersten Ebene ist ein Block mit Rahmen, tiefere Container
+   zeichnet der Flow nur mit einer farbigen Linie links, damit auch tief verschachtelte
+   Sequenzen bei 360 px Breite ohne horizontales Scrollen passen. Bedingungen eines Containers
+   stehen unter „Wiederholt sich, solange:“ am Blockende, ein Rückpfeil rechts führt von ihnen
+   zum Anfang des Blocks. (Geändert nach Rückmeldung: Karten versteckten den laufenden Schritt,
+   und die Wirkung der Bedingungen war nicht erkennbar.)
 4. Läuft die Sequenz, zeigt der Flow innerhalb eines Poll-Zyklus (2 s) erledigte, laufende und
    kommende Schritte unterscheidbar an (`Status` aus `sequenceV2Store`). Belichtungs-Items zeigen
-   erledigt/gesamt. Ein gerade auslösender Trigger ist an seinem Chip hervorgehoben. Liegt der
-   laufende Schritt in einer nicht geöffneten Ebene, zeigt die Karte darüber den Laufzustand.
+   erledigt/gesamt. Ein gerade auslösender Trigger ist an seinem Chip hervorgehoben. Der laufende Schritt ist
+   immer im Flow sichtbar.
 5. Ein Tipp auf Schritt, Trigger oder Bedingung zeigt Name, Kurzbeschreibung mit den wichtigen
    Werten, Status und Probleme so wie im vollständigen Editor (ohne dessen Bearbeiten), dazu
    einen Satz in Alltagssprache, was diese Art Element tut. Eine Liste der Rohwerte gibt es nicht. Auf dem Handy als Bottom Sheet
@@ -66,23 +67,23 @@ Prototyp (Handy und Tablet): https://claude.ai/artifact/NXj8rsPHYHSrKH1mcSotAt
    Panel wie im vollständigen Editor, ohne Fehler.
 7. Ohne geladene Sequenz und ohne Verbindung zeigt der Flow dieselben Zustände wie die anderen
    Ansichten.
-8. Die Umwandlung Sequenzbaum → Ansichtsmodell (Ebenen, Karten, geerbte Trigger, Liste des
-   Gültigkeitsbereichs, Laufzustand von Karten) liegt als reine Funktion in `src/utils/` und hat
+8. Die Umwandlung Sequenzbaum → Ansichtsmodell (Blöcke mit Tiefe, Liste des
+   Gültigkeitsbereichs, Laufzustand von Blöcken) liegt als reine Funktion in `src/utils/` und hat
    Unit-Tests.
 
 ## Dimensions considered
 
-| Dimension        | Applies | Note                                                                                                                 |
-| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| Runtime modes    | yes     | NINA und PINS nutzen denselben Store und dieselben Endpoints; kein Branch auf `store.isPINS`                         |
-| Polling          | yes     | Nur Lesen aus dem bestehenden Polling von `sequenceV2Store`, kein neuer Poller, keine Socket-Events                  |
-| Mobile           | yes     | Kriterium 3 (Ebenen, 360 px ohne Überlauf), 48 px Touch-Ziele für Knoten, Chips und Karten                           |
-| i18n             | yes     | Alle Texte als Keys in `en.json`; die anderen 13 Locales in einem Batch vor dem Commit                               |
-| Equipment safety | no      | Reine Anzeige, löst keine Befehle aus                                                                                |
-| Error paths      | yes     | Kriterien 6 und 7; fehlende Felder im Item zeigen den Knoten ohne diese Angabe                                       |
-| Native           | no      | Keine Capacitor-Besonderheiten erwartet; Android, iOS und Browser verhalten sich gleich                              |
-| Persistence      | yes     | Ansichtswahl in `settingsStore` wie heute; Ebene und Auswahl im Flow dürfen beim Instanzwechsel zurückgesetzt werden |
-| Tests            | yes     | Kriterium 8                                                                                                          |
+| Dimension        | Applies | Note                                                                                                         |
+| ---------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| Runtime modes    | yes     | NINA und PINS nutzen denselben Store und dieselben Endpoints; kein Branch auf `store.isPINS`                 |
+| Polling          | yes     | Nur Lesen aus dem bestehenden Polling von `sequenceV2Store`, kein neuer Poller, keine Socket-Events          |
+| Mobile           | yes     | Kriterium 3 (schlanke tiefe Blöcke, 360 px ohne Überlauf), 48 px Touch-Ziele für Knoten und Chips            |
+| i18n             | yes     | Alle Texte als Keys in `en.json`; die anderen 13 Locales in einem Batch vor dem Commit                       |
+| Equipment safety | no      | Reine Anzeige, löst keine Befehle aus                                                                        |
+| Error paths      | yes     | Kriterien 6 und 7; fehlende Felder im Item zeigen den Knoten ohne diese Angabe                               |
+| Native           | no      | Keine Capacitor-Besonderheiten erwartet; Android, iOS und Browser verhalten sich gleich                      |
+| Persistence      | yes     | Ansichtswahl in `settingsStore` wie heute; die Auswahl im Flow darf beim Instanzwechsel zurückgesetzt werden |
+| Tests            | yes     | Kriterium 8                                                                                                  |
 
 ## Open questions
 
@@ -100,7 +101,7 @@ committet (`feat(sequence): add a read-only flow view of the sequence`).
 Umgesetzt:
 
 - Ansichtsmodell als reine Funktionen in `src/utils/sequenceFlow.js` mit Tests in
-  `src/utils/__tests__/sequenceFlow.test.js` (Ebenen, Karten, geerbte Trigger,
+  `src/utils/__tests__/sequenceFlow.test.js` (Blöcke,
   Gültigkeitsbereich, laufender Schritt, parallele Container).
 - Komponenten unter `src/components/sequence/flow/`: `SequenceFlowView` (Brotkrumen, globale
   Trigger, Panel), `FlowBlock` (rekursiv, Spuren für parallele Container), `FlowRow` (Schritt
@@ -120,7 +121,7 @@ Offen:
 
 - Branch noch nicht gepusht: `git push -u origin sequence-flow-view`.
 - Test auf Gerät gegen NINA und PINS mit laufender Sequenz: Live-Status, auslösende Trigger,
-  Karten mit laufendem Schritt, Bottom Sheet am Handy, Seitenpanel am Tablet.
+  Bottom Sheet am Handy, Seitenpanel am Tablet.
 - Fachliche Prüfung der Erklärtexte `components.sequence.flow.explain.*` (Wann prüft NINA
   Trigger und Bedingungen genau?).
 - Review mit `tns-review` gegen die Kriterien oben.

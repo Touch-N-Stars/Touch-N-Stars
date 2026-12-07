@@ -1,7 +1,7 @@
-// View model of the sequence flow view: the /sequence/current tree turned into blocks, step
-// nodes and collapsed cards, plus the helpers its detail panel needs. Pure functions over the
-// store's tree, so the rules (how deep a level opens, what a trigger reaches) are testable
-// without rendering.
+// View model of the sequence flow view: the /sequence/current tree turned into blocks and step
+// nodes, plus the helpers its detail panel and its edits need. Pure functions over the store's
+// tree, so the rules (what a trigger reaches, where an insert lands) are testable without
+// rendering.
 //
 // The tree as the store holds it: data[0] carries the GlobalTriggers, data[1..] are the areas
 // (Start, Targets, End). Each area is a container like any other: Items, Triggers, Conditions.
@@ -46,90 +46,37 @@ export function hasRunningDescendant(container) {
   return container?.Status === 'RUNNING' || walk(container?.Items);
 }
 
-// The containers from an area down to the one with `id`, both ends included; null if `id`
-// is not a container in the tree (any more).
-export function findChain(areas, id) {
-  if (id == null) return null;
-  const walk = (items, chain) => {
-    for (const item of items ?? []) {
-      if (!isFlowContainer(item)) continue;
-      const next = [...chain, item];
-      if (item.Id === id) return next;
-      const found = walk(item.Items, next);
-      if (found) return found;
-    }
-    return null;
-  };
-  return walk(areas, []);
-}
-
-function block(container, depth, inlineDepth, phase) {
+function block(container, depth, phase) {
   return {
     kind: 'container',
     id: container.Id,
     item: container,
     name: container.Name ?? '',
     phase,
+    depth,
     parallel: isParallelContainer(container),
     triggers: container.Triggers ?? [],
     conditions: container.Conditions ?? [],
-    children: buildNodes(container.Items, depth + 1, inlineDepth),
+    children: buildNodes(container.Items, depth + 1),
   };
 }
 
 /**
- * Nodes for the items of one container. Containers at a depth up to `inlineDepth` open in
- * place; deeper ones become cards the user steps into. Depth counts from the level shown:
- * the area (or the focused container) is 0, its children 1.
+ * Nodes for the items of one container, every nested container open in place - nothing is
+ * folded away, so what runs is always in view. `depth` is the nesting of these items: the
+ * children of an area are 1. The view draws deeper blocks slimmer so they fit a phone.
  */
-export function buildNodes(items, depth, inlineDepth) {
-  return (items ?? []).map((item) => {
-    if (!isFlowContainer(item)) return { kind: 'item', id: item.Id, item };
-    if (depth <= inlineDepth) return block(item, depth, inlineDepth, false);
-    return {
-      kind: 'card',
-      id: item.Id,
-      item,
-      name: item.Name ?? '',
-      parallel: isParallelContainer(item),
-      stepCount: leafSteps(item).length,
-      triggerCount: (item.Triggers ?? []).length,
-      conditionCount: (item.Conditions ?? []).length,
-      running: hasRunningDescendant(item),
-    };
-  });
+export function buildNodes(items, depth) {
+  return (items ?? []).map((item) =>
+    isFlowContainer(item) ? block(item, depth, false) : { kind: 'item', id: item.Id, item }
+  );
 }
 
-/**
- * The whole level the flow view shows.
- *
- * Without `focusId` (or when that container is gone, e.g. after another sequence was loaded)
- * it is the root: one phase block per area. With it, the focused container is the only block,
- * `breadcrumb` leads back up and `inheritedTriggers` holds the triggers of every container
- * around it, each with the id of the container it belongs to - they reach its steps as well. Global triggers apply on every level.
- */
-export function buildFlowModel(data, { focusId = null, inlineDepth = 1 } = {}) {
-  const globalTriggers = data?.[0]?.GlobalTriggers ?? [];
-  const areas = (data ?? []).slice(1);
-  const chain = findChain(areas, focusId);
-  if (!chain) {
-    return {
-      focused: false,
-      globalTriggers,
-      breadcrumb: [],
-      inheritedTriggers: [],
-      blocks: areas.map((area) => block(area, 0, inlineDepth, true)),
-    };
-  }
-  const target = chain.at(-1);
+// The whole flow: one phase block per area (Start, Targets, End) and the global triggers.
+export function buildFlowModel(data) {
   return {
-    focused: true,
-    globalTriggers,
-    breadcrumb: chain.map((c) => ({ id: c.Id, name: c.Name ?? '' })),
-    inheritedTriggers: chain
-      .slice(0, -1)
-      .flatMap((c) => (c.Triggers ?? []).map((trigger) => ({ trigger, ownerId: c.Id }))),
-    blocks: [block(target, 0, inlineDepth, false)],
+    globalTriggers: data?.[0]?.GlobalTriggers ?? [],
+    blocks: (data ?? []).slice(1).map((area) => block(area, 0, true)),
   };
 }
 
@@ -214,11 +161,6 @@ export function flowKindOf(location) {
     default:
       return null;
   }
-}
-
-// The area containers (Start, Targets, End) hold the flow but are no entity the user edits.
-export function isArea(data, id) {
-  return (data ?? []).slice(1).some((area) => area?.Id === id);
 }
 
 /**
@@ -322,22 +264,4 @@ export function findCreated(data, knownIds) {
     walk(root);
   }
   return found;
-}
-
-// Whether the level the model shows draws `id` as a node, block or condition - not hidden in a
-// card. After a move the view opens the level that shows the moved entity again.
-export function isShown(model, id) {
-  const inNodes = (nodes) =>
-    (nodes ?? []).some(
-      (node) =>
-        (node.kind !== 'card' && node.id === id) || (node.kind === 'container' && inBlock(node))
-    );
-  const inBlock = (block) =>
-    block.triggers.some((t) => t.Id === id) ||
-    block.conditions.some((c) => c.Id === id) ||
-    inNodes(block.children);
-  return (
-    model.globalTriggers.some((t) => t.Id === id) ||
-    model.blocks.some((block) => block.id === id || inBlock(block))
-  );
 }

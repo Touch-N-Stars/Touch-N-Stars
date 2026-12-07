@@ -1217,16 +1217,12 @@
       "targetNotFound": "Alvo não encontrado na sequência. Tente novamente.",
       "flow": {
         "global": "Aplica-se em todo o lado:",
-        "inherited": "herdado: {name}",
-        "root": "Sequência",
-        "levels": "Níveis da sequência",
-        "openLevel": "Abrir {name}",
         "running": "Em execução",
         "parallel": "Executa ao mesmo tempo",
         "steps": "nenhum passo | 1 passo | {n} passos",
-        "triggers": "nenhum gatilho | 1 gatilho | {n} gatilhos",
-        "conditions": "nenhuma condição | 1 condição | {n} condições",
         "moreSteps": "+{n} mais",
+        "collapse": "Recolher",
+        "expand": "Mostrar detalhes",
         "emptyPanel": "Toque num passo, contentor, gatilho ou condição para ver o que faz e sobre que passos atua, e para o alterar.",
         "kind": {
           "step": "Passo",
@@ -1248,7 +1244,6 @@
           "global": "Pode ser executado antes ou depois destes passos"
         },
         "edit": {
-          "insertMode": "Inserir",
           "into": "Em: {name}",
           "add": {
             "item": "Adicionar passo",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Pesquisar…",
         "noResults": "Sem resultados",
+        "recent": "Usados recentemente",
+        "recommended": "Recomendados",
         "addItem": "Adicionar item",
         "addTrigger": "Adicionar gatilho",
         "addCondition": "Adicionar condição",

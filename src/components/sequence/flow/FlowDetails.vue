@@ -1,13 +1,9 @@
 <template>
   <!-- focusin: an editor field that a phone keyboard would cover scrolls back into view once
        the keyboard has opened and the sheet got smaller. -->
-  <div class="flex flex-col gap-3 w-full" @focusin="keepVisible">
-    <span
-      class="self-start text-xs font-semibold px-2 py-0.5 rounded-full"
-      :class="KIND_BADGE[kind]"
-    >
-      {{ $t(`components.sequence.flow.kind.${kind}`) }}
-    </span>
+  <div class="flex flex-col gap-2.5 w-full" @focusin="keepVisible">
+    <!-- The phone sheet shows the kind in its title row -->
+    <FlowKindBadge v-if="showKind" :kind="kind" class="self-start" />
 
     <!-- The same component the full editor shows: name, summary with the values that matter,
          status and issues - and its editor, open right away, unless the controls are locked.
@@ -16,7 +12,7 @@
       <component :is="typeComponent" :key="entity.Id" :item="entity" />
     </div>
 
-    <p class="text-sm text-content-muted">
+    <p class="text-xs text-content-muted">
       {{ $t(`components.sequence.flow.explain.${kind}`) }}
     </p>
 
@@ -49,18 +45,11 @@ import { computed, provide } from 'vue';
 import { ITEM_COMPONENTS, GenericItem } from '../items/index.js';
 import { entityName } from '@/utils/sequenceFlow';
 import FlowActions from './FlowActions.vue';
+import FlowKindBadge from './FlowKindBadge.vue';
 import { useFlowContext } from './flowContext';
 
 // A long sequence reaches hundreds of steps; the list stays readable on a phone.
 const MAX_SCOPE_STEPS = 40;
-
-const KIND_BADGE = {
-  step: 'bg-accent/15 text-accent',
-  container: 'bg-surface-3 text-content',
-  trigger: 'bg-seq-trigger/15 text-seq-trigger',
-  condition: 'bg-seq-condition/15 text-seq-condition',
-  global: 'bg-seq-global/20 text-seq-global',
-};
 
 const props = defineProps({
   entity: { type: Object, required: true },
@@ -69,6 +58,7 @@ const props = defineProps({
   scopeSteps: { type: Array, default: () => [] },
   // Phone: pickers opened from here dock to the bottom as well.
   sheet: { type: Boolean, default: false },
+  showKind: { type: Boolean, default: true },
 });
 
 const ctx = useFlowContext();

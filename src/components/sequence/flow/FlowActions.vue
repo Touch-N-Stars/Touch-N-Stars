@@ -4,52 +4,21 @@
       {{ $t('components.sequence.runningLocked') }}
     </p>
 
-    <button
-      type="button"
-      class="tns-btn-secondary flex items-center justify-center gap-2"
-      :disabled="ctx.busy.value || running"
-      @click="run(() => store.enable(entity.Id, disabled))"
-    >
-      <component :is="disabled ? PlayCircleIcon : PauseCircleIcon" class="w-5 h-5" />
-      {{ disabled ? $t('components.sequence.enable') : $t('components.sequence.disable') }}
-    </button>
-
-    <div v-if="kind !== 'global'" class="grid grid-cols-2 gap-2">
+    <!-- Two compact rows, icon over label: the phone sheet has to leave room for the editor
+         above. tns-btn's px-4/text-sm are overridden so three fit side by side at 360px. -->
+    <div class="grid grid-cols-3 gap-2">
       <button
         type="button"
-        class="tns-btn-secondary flex items-center justify-center gap-2"
-        :disabled="ctx.busy.value || running || !moves.up"
-        @click="moveTo(moves.up)"
+        :class="[ACTION, 'tns-btn-secondary']"
+        :disabled="ctx.busy.value || running"
+        @click="run(() => store.enable(entity.Id, disabled))"
       >
-        <ArrowUpIcon class="w-5 h-5" />
-        {{ $t('components.sequence.flow.edit.moveUp') }}
+        <component :is="disabled ? PlayCircleIcon : PauseCircleIcon" class="w-5 h-5" />
+        {{ disabled ? $t('components.sequence.enable') : $t('components.sequence.disable') }}
       </button>
       <button
         type="button"
-        class="tns-btn-secondary flex items-center justify-center gap-2"
-        :disabled="ctx.busy.value || running || !moves.down"
-        @click="moveTo(moves.down)"
-      >
-        <ArrowDownIcon class="w-5 h-5" />
-        {{ $t('components.sequence.flow.edit.moveDown') }}
-      </button>
-    </div>
-
-    <button
-      v-if="targets.length"
-      type="button"
-      class="tns-btn-secondary flex items-center justify-center gap-2"
-      :disabled="ctx.busy.value || running"
-      @click="moveOpen = true"
-    >
-      <ArrowsRightLeftIcon class="w-5 h-5" />
-      {{ $t('components.sequence.flow.edit.moveInto') }}
-    </button>
-
-    <div class="grid grid-cols-2 gap-2">
-      <button
-        type="button"
-        class="tns-btn-secondary flex items-center justify-center gap-2"
+        :class="[ACTION, 'tns-btn-secondary']"
         :disabled="ctx.busy.value"
         @click="duplicate"
       >
@@ -58,12 +27,47 @@
       </button>
       <button
         type="button"
-        class="tns-btn-danger flex items-center justify-center gap-2"
+        :class="[ACTION, 'tns-btn-danger']"
         :disabled="ctx.busy.value || running"
         @click="remove"
       >
         <TrashIcon class="w-5 h-5" />
         {{ $t('components.sequence.delete') }}
+      </button>
+    </div>
+
+    <div
+      v-if="kind !== 'global'"
+      class="grid gap-2"
+      :class="targets.length ? 'grid-cols-3' : 'grid-cols-2'"
+    >
+      <button
+        type="button"
+        :class="[ACTION, 'tns-btn-secondary']"
+        :disabled="ctx.busy.value || running || !moves.up"
+        @click="moveTo(moves.up)"
+      >
+        <ArrowUpIcon class="w-5 h-5" />
+        {{ $t('components.sequence.flow.edit.moveUp') }}
+      </button>
+      <button
+        type="button"
+        :class="[ACTION, 'tns-btn-secondary']"
+        :disabled="ctx.busy.value || running || !moves.down"
+        @click="moveTo(moves.down)"
+      >
+        <ArrowDownIcon class="w-5 h-5" />
+        {{ $t('components.sequence.flow.edit.moveDown') }}
+      </button>
+      <button
+        v-if="targets.length"
+        type="button"
+        :class="[ACTION, 'tns-btn-secondary']"
+        :disabled="ctx.busy.value || running"
+        @click="moveOpen = true"
+      >
+        <ArrowsRightLeftIcon class="w-5 h-5" />
+        {{ $t('components.sequence.flow.edit.moveInto') }}
       </button>
     </div>
 
@@ -144,6 +148,9 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+
+// Shared look of the action buttons.
+const ACTION = 'flex flex-col items-center justify-center gap-0.5 px-1! py-1 text-xs!';
 const store = useSequenceV2Store();
 const toastStore = useToastStore();
 const ctx = useFlowContext();

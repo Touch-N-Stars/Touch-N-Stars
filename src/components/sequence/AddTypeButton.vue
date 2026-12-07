@@ -35,38 +35,7 @@
 
         <!-- Type list -->
         <div class="max-h-64 overflow-y-auto py-1">
-          <template v-if="filteredTypes.length">
-            <template v-for="(group, cat) in grouped" :key="cat">
-              <button
-                class="flex items-center gap-1.5 w-full px-3 py-1.5 text-xs font-semibold text-content-muted uppercase tracking-wide hover:bg-surface-2 transition-colors text-left"
-                @click="toggleCategory(cat)"
-              >
-                <ChevronDownIcon v-if="isExpanded(cat)" class="w-3 h-3 shrink-0" />
-                <ChevronRightIcon v-else class="w-3 h-3 shrink-0" />
-                <span class="truncate">{{ cat }}</span>
-                <span class="ml-auto font-normal text-content-faint">{{ group.length }}</span>
-              </button>
-              <template v-if="isExpanded(cat)">
-                <button
-                  v-for="t in group"
-                  :key="t.FullTypeName"
-                  class="flex items-center w-full pl-7 pr-4 py-1.5 text-xs text-content hover:bg-surface-2 transition-colors text-left"
-                  @click="select(t)"
-                >
-                  <span class="truncate">{{ t.Name }}</span>
-                  <span
-                    v-if="mode === 'item' && !hasOwnEditor(t)"
-                    class="ml-auto pl-2 shrink-0 text-[10px] text-content-faint"
-                  >
-                    {{ $t('components.sequence.items.generic') }}
-                  </span>
-                </button>
-              </template>
-            </template>
-          </template>
-          <div v-else class="px-3 py-3 text-xs text-content-faint text-center">
-            {{ t('components.sequence.addTypeButton.noResults') }}
-          </div>
+          <TypePickerList :types="types" :mode="mode" :search="search" compact @pick="select" />
         </div>
       </div>
     </Teleport>
@@ -76,12 +45,11 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { PlusIcon, ChevronDownIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
+import { PlusIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
-import { ITEM_COMPONENTS } from './items/index.js';
+import TypePickerList from './TypePickerList.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
-import { filterTypes, groupTypes } from '@/utils/sequenceTypes';
 
 const { t } = useI18n();
 
@@ -141,33 +109,6 @@ const types = computed(
     })[props.mode] ?? []
 );
 
-// Types without a dedicated component (mostly third-party plugin items) can still be added;
-// they are edited through GenericItem and marked as such in the list.
-function hasOwnEditor(type) {
-  return ITEM_COMPONENTS[type.FullTypeName] !== undefined;
-}
-
-const filteredTypes = computed(() => filterTypes(types.value, search.value));
-const grouped = computed(() => groupTypes(filteredTypes.value));
-
-const expandedCategories = ref(new Set());
-
-function isExpanded(cat) {
-  if (search.value.trim()) return true;
-  if (Object.keys(grouped.value).length === 1) return true;
-  return expandedCategories.value.has(cat);
-}
-
-function toggleCategory(cat) {
-  const next = new Set(expandedCategories.value);
-  if (next.has(cat)) {
-    next.delete(cat);
-  } else {
-    next.add(cat);
-  }
-  expandedCategories.value = next;
-}
-
 function updateDropdownPosition() {
   if (!rootRef.value) return;
   const rect = rootRef.value.getBoundingClientRect();
@@ -200,7 +141,6 @@ async function toggle() {
   if (props.mode === 'condition') await store.fetchAvailableConditions();
   loading.value = false;
   search.value = '';
-  expandedCategories.value = new Set();
   updateDropdownPosition();
   open.value = true;
   emit('open-change', true);

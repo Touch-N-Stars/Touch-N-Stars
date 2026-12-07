@@ -1217,16 +1217,12 @@
       "targetNotFound": "在序列中未找到目标，请重试。",
       "flow": {
         "global": "全局生效：",
-        "inherited": "继承：{name}",
-        "root": "序列",
-        "levels": "序列层级",
-        "openLevel": "打开 {name}",
         "running": "运行中",
         "parallel": "同时运行",
         "steps": "无步骤 | 1 个步骤 | {n} 个步骤",
-        "triggers": "无触发器 | 1 个触发器 | {n} 个触发器",
-        "conditions": "无条件 | 1 个条件 | {n} 个条件",
         "moreSteps": "另有 {n} 个",
+        "collapse": "收起",
+        "expand": "显示详情",
         "emptyPanel": "点按步骤、容器、触发器或条件，查看它的作用和影响的步骤，并进行修改。",
         "kind": {
           "step": "步骤",
@@ -1248,7 +1244,6 @@
           "global": "可能在这些步骤之前或之后执行"
         },
         "edit": {
-          "insertMode": "插入",
           "into": "放入：{name}",
           "add": {
             "item": "添加步骤",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "搜索…",
         "noResults": "无结果",
+        "recent": "最近使用",
+        "recommended": "推荐",
         "addItem": "添加项目",
         "addTrigger": "添加触发器",
         "addCondition": "添加条件",

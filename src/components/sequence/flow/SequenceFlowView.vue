@@ -1,63 +1,23 @@
 <template>
   <div class="flex gap-4 items-start">
     <div class="flex-1 min-w-0 flex flex-col gap-3">
-      <!-- The "+" slots double the height of the flow, so they only show on request -->
-      <button
-        v-if="editable"
-        type="button"
-        class="tns-btn-secondary w-auto! self-end flex items-center gap-1.5"
-        :class="inserting ? 'border-accent! text-accent!' : ''"
-        :aria-pressed="inserting"
-        @click="inserting = !inserting"
-      >
-        <PlusIcon class="w-5 h-5" aria-hidden="true" />
-        {{ $t('components.sequence.flow.edit.insertMode') }}
-      </button>
-
-      <!-- Breadcrumb when a nested container is open as its own level -->
-      <nav
-        v-if="model.focused"
-        class="flex flex-wrap items-center gap-1.5 text-sm text-content-muted"
-        :aria-label="$t('components.sequence.flow.levels')"
-      >
-        <button
-          type="button"
-          class="tns-btn-secondary w-auto! min-h-touch px-3! flex items-center gap-1"
-          @click="enter(null)"
-        >
-          <ChevronLeftIcon class="w-4 h-4" aria-hidden="true" />
-          {{ $t('components.sequence.flow.root') }}
-        </button>
-        <template v-for="(crumb, idx) in model.breadcrumb" :key="crumb.id">
-          <span aria-hidden="true">›</span>
-          <span v-if="idx === model.breadcrumb.length - 1" class="font-semibold text-content">
-            {{ crumb.name }}
-          </span>
-          <!-- The areas (Start / Targets / End) are no level of their own -->
-          <span v-else-if="idx === 0">{{ crumb.name }}</span>
-          <button
-            v-else
-            type="button"
-            class="min-h-touch px-1 underline-offset-2 hover:underline"
-            @click="enter(crumb.id)"
-          >
-            {{ crumb.name }}
-          </button>
-        </template>
-      </nav>
-
-      <!-- Global triggers apply on every level -->
+      <!-- Global triggers apply to the whole sequence -->
       <div
         v-if="model.globalTriggers.length || addGlobal"
         class="flex flex-wrap items-center gap-1.5"
       >
         <span class="text-xs text-seq-global">{{ $t('components.sequence.flow.global') }}</span>
-        <FlowTriggerChip
-          v-for="trigger in model.globalTriggers"
-          :key="trigger.Id"
-          :trigger="trigger"
-          variant="global"
-        />
+        <template v-for="(trigger, idx) in model.globalTriggers" :key="trigger.Id">
+          <FlowTriggerChip :trigger="trigger" variant="global" />
+          <FlowInsertSlot
+            v-if="editable && selectedId === trigger.Id"
+            mode="global"
+            compact
+            :list="model.globalTriggers"
+            :ownerId="store.data[0].Id"
+            :position="idx + 1"
+          />
+        </template>
         <FlowInsertSlot
           v-if="addGlobal"
           mode="global"
@@ -76,14 +36,11 @@
           :class="selection?.kind === 'global' ? 'bg-seq-global' : 'bg-seq-global/50'"
         />
         <div class="flex-1 min-w-0 flex flex-col gap-2">
-          <FlowBlock
-            v-for="block in model.blocks"
-            :key="block.id"
-            :block="block"
-            :inherited="model.focused ? model.inheritedTriggers : []"
-          />
+          <FlowBlock v-for="block in model.blocks" :key="block.id" :block="block" />
         </div>
       </div>
+      <!-- Room to scroll the last steps out from under the folded-down sheet -->
+      <div v-if="showBar" class="h-20" aria-hidden="true" />
     </div>
 
     <!-- Tablet: the detail panel stays beside the flow -->
@@ -104,17 +61,31 @@
 
     <!-- Phone: the same details as a sheet from the bottom -->
     <Modal
-      :show="!wide && !!selection"
+      :show="!wide && sheetOpen && !!selection && !sheetCollapsed"
       sheet
       maxWidth="max-w-none"
-      bodyMaxHeight="max-h-[60vh]"
+      bodyMaxHeight="max-h-[50vh]"
       :title="selection ? entityName(selection.entity) : ''"
       @close="clearSelection"
     >
       <template #header>
-        <h2 class="text-lg font-bold truncate">
-          {{ selection ? entityName(selection.entity) : '' }}
-        </h2>
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <FlowKindBadge v-if="selection" :kind="selection.kind" />
+          <h2 class="flex-1 min-w-0 text-lg font-bold truncate">
+            {{ selection ? entityName(selection.entity) : '' }}
+          </h2>
+          <!-- Folds the sheet down to its title bar: the flow is free again for the steps and
+               their "+". Remembered on this device. -->
+          <button
+            type="button"
+            class="w-8 h-8 shrink-0 flex items-center justify-center rounded text-content-muted hover:text-content hover:bg-surface-3"
+            :aria-label="$t('components.sequence.flow.collapse')"
+            :title="$t('components.sequence.flow.collapse')"
+            @click="settingsStore.setFlowSheetCollapsed(true)"
+          >
+            <ChevronDownIcon class="w-5 h-5" />
+          </button>
+        </div>
       </template>
       <template #body>
         <FlowDetails
@@ -123,9 +94,18 @@
           :kind="selection.kind"
           :scopeSteps="selection.scopeSteps"
           sheet
+          :showKind="false"
         />
       </template>
     </Modal>
+
+    <FlowSheetBar
+      v-if="showBar"
+      :kind="selection.kind"
+      :name="entityName(selection.entity)"
+      @expand="settingsStore.setFlowSheetCollapsed(false)"
+      @close="clearSelection"
+    />
 
     <FlowTypePicker
       :show="!!picker"
@@ -139,20 +119,18 @@
 </template>
 
 <script setup>
-import { computed, provide, ref, watch, onMounted, onBeforeUnmount } from 'vue';
-import { ChevronLeftIcon, PlusIcon } from '@heroicons/vue/24/outline';
+import { computed, nextTick, provide, ref, onMounted, onBeforeUnmount } from 'vue';
+import { ChevronDownIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import {
   allSteps,
   buildFlowModel,
   collectIds,
   entityName,
   findCreated,
-  isArea,
-  isShown,
   leafSteps,
-  locateEntity,
   runningStep,
 } from '@/utils/sequenceFlow';
 import { DSO_CONTAINER_TYPE } from '@/utils/sequenceTargets';
@@ -160,6 +138,8 @@ import Modal from '@/components/helpers/Modal.vue';
 import FlowBlock from './FlowBlock.vue';
 import FlowDetails from './FlowDetails.vue';
 import FlowInsertSlot from './FlowInsertSlot.vue';
+import FlowKindBadge from './FlowKindBadge.vue';
+import FlowSheetBar from './FlowSheetBar.vue';
 import FlowTriggerChip from './FlowTriggerChip.vue';
 import FlowTypePicker from './FlowTypePicker.vue';
 import { FLOW_CONTEXT } from './flowContext';
@@ -167,7 +147,7 @@ import { FLOW_CONTEXT } from './flowContext';
 const store = useSequenceV2Store();
 const sequenceStore = useSequenceStore();
 
-// A tablet opens one more nesting level in place and keeps the details beside the flow.
+// A tablet keeps the details beside the flow; a phone shows them as a sheet.
 const wide = ref(false);
 let wideQuery = null;
 const onWideChange = (e) => (wide.value = e.matches);
@@ -178,16 +158,13 @@ onMounted(() => {
 });
 onBeforeUnmount(() => wideQuery?.removeEventListener('change', onWideChange));
 
-// Local view state only: a focus or selection that no longer exists after a reload of the
-// sequence (or an instance switch) simply falls back to the root and to no selection.
-const focusId = ref(null);
+// Local view state only: a selection that no longer exists after a reload of the sequence
+// (or an instance switch) simply falls back to no selection.
 const selectedId = ref(null);
 const selectedKind = ref(null);
 const selectedOwnerId = ref(null);
 
-const model = computed(() =>
-  buildFlowModel(store.data, { focusId: focusId.value, inlineDepth: wide.value ? 2 : 1 })
-);
+const model = computed(() => buildFlowModel(store.data));
 
 function scopeFor(kind, ownerId) {
   if (kind === 'global') return allSteps(store.data);
@@ -214,43 +191,43 @@ const panelSelection = computed(() => {
   return step ? { entity: step, kind: 'step', scopeSteps: [] } : null;
 });
 
+// Phone: the open sheet covers the flow with its backdrop. Folded down it is only its title
+// bar, without one, so steps and their "+" stay tappable while the bar follows the selection;
+// the choice is kept on this device. Closing either drops the selection.
+const settingsStore = useSettingsStore();
+const sheetCollapsed = computed(() => !!settingsStore.sequence?.flowSheetCollapsed);
+const showBar = computed(
+  () => !wide.value && sheetOpen.value && !!selection.value && sheetCollapsed.value
+);
+const sheetOpen = ref(false);
+
 function select(id, kind, ownerId = null) {
   selectedId.value = id;
   selectedKind.value = kind;
   selectedOwnerId.value = ownerId;
+  sheetOpen.value = true;
 }
 
 function clearSelection() {
   selectedId.value = null;
+  sheetOpen.value = false;
 }
 
-function enter(id) {
-  focusId.value = id;
-  selectedId.value = null;
-}
-
-// After an edit moved or created `id`: if the level shown hides it in a card (or it moved out
-// of the focused container), open the level that shows it, keeping the selection.
-function reveal(id) {
-  if (isShown(model.value, id)) return;
-  const owner = locateEntity(store.data, id)?.owner;
-  focusId.value = owner && !isArea(store.data, owner.Id) ? owner.Id : null;
+// After an edit moved or created `id`: scroll it into view, where the user sees it land.
+async function reveal(id) {
+  await nextTick();
+  const el = document.querySelector(`[data-flow-id="${CSS.escape(id)}"]`);
+  el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // Editing follows the control lock of the floating bar, like the full editor.
 const editable = computed(() => !sequenceStore.sequenceControlsLocked);
 const busy = ref(false);
-// An empty sequence has nothing to tap, so the "+" slots show by themselves - after
-// "Clear all" the flow is where the new sequence is built.
-const inserting = ref(false);
-watch(
-  () => store.loaded && allSteps(store.data).length === 0,
-  (empty) => {
-    if (empty) inserting.value = true;
-  },
-  { immediate: true }
+// Like an empty container, a sequence without global triggers has nothing to select for an
+// insert; with one or more, the selected global trigger takes the next behind it.
+const addGlobal = computed(
+  () => editable.value && !!store.data[0]?.Id && !model.value.globalTriggers.length
 );
-const addGlobal = computed(() => editable.value && inserting.value && !!store.data[0]?.Id);
 
 // The insert waiting for its type: { mode, targetId, insertAfter, ownerName }.
 const picker = ref(null);
@@ -297,10 +274,8 @@ provide(FLOW_CONTEXT, {
   selectedId,
   select,
   clearSelection,
-  enter,
   reveal,
   editable,
-  inserting,
   busy,
   openPicker,
 });

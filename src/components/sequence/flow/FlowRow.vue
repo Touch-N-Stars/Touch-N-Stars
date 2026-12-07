@@ -4,6 +4,7 @@
   <div
     role="button"
     tabindex="0"
+    :data-flow-id="entity.Id"
     class="relative flex items-center gap-2 rounded-control min-h-touch py-1.5 pr-2 cursor-pointer transition-colors"
     :class="[rowClass, kind === 'step' ? 'pl-8' : 'pl-3']"
     :aria-pressed="selected"

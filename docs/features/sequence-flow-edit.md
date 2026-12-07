@@ -43,16 +43,19 @@ im Ablauf steht und worauf Trigger und Bedingungen wirken. Baut auf Etappe 1 auf
    deaktiviertes Element erscheint im Flow innerhalb eines Poll-Zyklus abgeschwächt.
 4. **Löschen/Duplizieren:** Das Panel bietet Löschen und Duplizieren. Das Duplikat steht direkt
    hinter dem Original. Das Löschen eines Containers mit Inhalt fragt nach und nennt die Zahl
-   seiner Schritte. Nach dem Löschen schließt das Panel, die Ebene bleibt offen.
+   seiner Schritte. Nach dem Löschen schließt das Panel.
 5. **Verschieben:** Das Panel bietet „Nach oben“ und „Nach unten“; am Listenanfang bzw. -ende ist
    der jeweilige Knopf nicht verfügbar. „In Container verschieben…“ listet die möglichen
    Container, nur wenn `canMoveAcrossContainers` gilt. Trigger und Bedingungen verschieben sich nur
    innerhalb ihrer Liste. Danach bleibt das Element ausgewählt und sichtbar.
-6. **Einfügen:** Ein „+“ zwischen zwei Knoten und am Ende jeder Liste – auch in leeren Containern
-   und parallelen Spuren – öffnet die Typauswahl mit Suche und Kategorien wie beim
-   `AddTypeButton`. Trigger kommen über den Blockkopf dazu, Bedingungen über das Blockende,
-   globale Trigger über die Leiste oben, ein neues Ziel über `addDsoTarget`. Das neue Element
-   steht an der gewählten Stelle, und das Panel öffnet es zum Bearbeiten.
+6. **Einfügen:** Der Flow zeigt „+“ nur am ausgewählten Element: über und unter einem
+   ausgewählten Schritt oder Container, hinter einem ausgewählten Trigger, einer Bedingung oder
+   einem globalen Trigger; ein ausgewählter Container bietet dazu „+ Trigger“ und „+ Bedingung“
+   für seine eigenen Listen. Ohne Auswahl gibt es nur das „+“ leerer Listen (auch ohne globale
+   Trigger) und „+ Target hinzufügen“ am Ende des Ziele-Bereichs. Ein „+“ öffnet die Typauswahl
+   mit Suche und Kategorien wie beim `AddTypeButton`; das neue Element steht an der gewählten
+   Stelle, und das Panel öffnet es zum Bearbeiten. Auf dem Handy bleibt das Element nach dem
+   Schließen des Bottom Sheets ausgewählt, damit seine „+“ erreichbar sind.
 7. **Neue Sequenz:** Nach „Sequenz leeren“ (bestehender Knopf) zeigt der Flow die Bereiche Start,
    Ziele und Ende leer, jeweils mit „+“. Eine Sequenz aus Ziel, Belichtung, Trigger und Bedingung
    lässt sich allein im Flow aufbauen, über die bestehende Speichern-Funktion speichern und zeigt
@@ -69,17 +72,17 @@ im Ablauf steht und worauf Trigger und Bedingungen wirken. Baut auf Etappe 1 auf
 
 ## Dimensions considered
 
-| Dimension        | Applies | Note                                                                                                   |
-| ---------------- | ------- | ------------------------------------------------------------------------------------------------------ |
-| Runtime modes    | yes     | NINA und PINS nutzen dieselben Store-Aktionen und Endpoints; kein Branch auf `store.isPINS`            |
-| Polling          | yes     | Ergebnis jeder Aktion kommt aus dem bestehenden Polling von `sequenceV2Store`, kein neuer Poller       |
-| Mobile           | yes     | Kriterium 9                                                                                            |
-| i18n             | yes     | Neue Keys nur in `en.json`; die anderen 13 Locales in einem Batch vor dem Commit                       |
-| Equipment safety | yes     | Bearbeiten bewegt keine Hardware; die laufende Sequenz schützen Sperre und Kriterium 1                 |
-| Error paths      | yes     | Kriterium 8                                                                                            |
-| Native           | yes     | Nur Tastatur im Bottom Sheet (Kriterium 9); sonst verhalten sich Android, iOS und Browser gleich       |
-| Persistence      | no      | Ausgewähltes Element und Ebene dürfen beim Instanzwechsel zurückgesetzt werden; Sequenz liegt bei NINA |
-| Tests            | yes     | Kriterium 10                                                                                           |
+| Dimension        | Applies | Note                                                                                                                                                                       |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime modes    | yes     | NINA und PINS nutzen dieselben Store-Aktionen und Endpoints; kein Branch auf `store.isPINS`                                                                                |
+| Polling          | yes     | Ergebnis jeder Aktion kommt aus dem bestehenden Polling von `sequenceV2Store`, kein neuer Poller                                                                           |
+| Mobile           | yes     | Kriterium 9                                                                                                                                                                |
+| i18n             | yes     | Neue Keys nur in `en.json`; die anderen 13 Locales in einem Batch vor dem Commit                                                                                           |
+| Equipment safety | yes     | Bearbeiten bewegt keine Hardware; die laufende Sequenz schützen Sperre und Kriterium 1                                                                                     |
+| Error paths      | yes     | Kriterium 8                                                                                                                                                                |
+| Native           | yes     | Nur Tastatur im Bottom Sheet (Kriterium 9); sonst verhalten sich Android, iOS und Browser gleich                                                                           |
+| Persistence      | no      | Das ausgewählte Element darf beim Instanzwechsel zurückgesetzt werden; die Sequenz liegt bei NINA. Ob das Detail-Sheet am Handy eingeklappt ist, bleibt im `settingsStore` |
+| Tests            | yes     | Kriterium 10                                                                                                                                                               |
 
 ## Open questions
 
@@ -94,18 +97,25 @@ im Ablauf steht und worauf Trigger und Bedingungen wirken. Baut auf Etappe 1 auf
 Umgesetzt auf Branch `sequence-flow-view`, nicht committet.
 
 - Reine Funktionen in `src/utils/sequenceFlow.js` (`locateEntity`, `flowKindOf`, `insertPoint`,
-  `stepMoves`, `moveTargets`, `collectIds`, `findCreated`, `isShown`, `canReceiveItems`) mit
+  `stepMoves`, `moveTargets`, `collectIds`, `findCreated`, `canReceiveItems`) mit
   Tests; Typsuche und -gruppierung als `src/utils/sequenceTypes.js`, auch von `AddTypeButton`
   genutzt.
 - Neue Komponenten unter `src/components/sequence/flow/`: `FlowActions` (An/Aus, Hoch/Runter,
   In Container verschieben, Duplizieren, Löschen), `FlowInsertSlot`, `FlowTypePicker`.
-- Der Container-Kopf ist antippbar (Art `container`). Die „+“-Slots erscheinen über den Schalter
-  „Einfügen“ über dem Flow, bei einer Sequenz ohne Schritte von selbst. Ein neues Ziel wird mit
-  `addItem` und dem DSO-Container-Typ angelegt, nicht über `addDsoTarget`.
+- Der Container-Kopf ist antippbar (Art `container`). Einfügen geht kontextbezogen über die „+“
+  am ausgewählten Element (Kriterium 6); ein erster Entwurf mit „+“ zwischen allen Knoten war zu
+  unübersichtlich. Ein neues Ziel wird mit `addItem` und dem DSO-Container-Typ angelegt, nicht
+  über `addDsoTarget`.
 - `ItemShell` nimmt `sequenceReadOnly` jetzt auch als Ref und öffnet seinen Editor bei
   `sequenceEditorOpen` sofort. `addItem`/`addTrigger`/`addCondition`, `remove`, `duplicate`,
   `enable` und `move` in `sequenceV2Store` melden zurück, ob NINA die Änderung angenommen hat;
   Add-Fehler durch Exceptions zeigen jetzt ebenfalls einen Toast.
+
+- Am Handy lässt sich das Detail-Sheet mit einem Pfeil nach unten auf seine Titelleiste
+  einklappen (`FlowSheetBar`, über der schwebenden Steuerleiste); der Zustand bleibt in
+  `settingsStore.sequence.flowSheetCollapsed`. Eingeklappt bleibt der Flow für Antippen und „+“
+  frei.
+- Nach einem Einfügen oder Verschieben scrollt der Flow das Element in den sichtbaren Bereich.
 
 Geprüft: lint, format:check, ratchet:check, test:run, build, i18n:check (Übersetzungen für
 Etappe 1 und 2+3 in allen 13 Locales). `test:browser` nicht gelaufen.

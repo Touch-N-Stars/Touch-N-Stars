@@ -17,14 +17,18 @@
         :aria-label="title || undefined"
         :aria-labelledby="title ? undefined : headerId"
         :class="[
-          'p-6 bg-surface-1 border border-line rounded-card shadow-lg w-full relative',
-          props.sheet ? 'rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))]' : '',
+          'bg-surface-1 border border-line rounded-card shadow-lg w-full relative',
+          // A sheet shares the phone screen with the page above it, so it keeps its frame tight.
+          props.sheet ? 'p-4 rounded-b-none pb-[max(1rem,env(safe-area-inset-bottom))]' : 'p-6',
           props.maxWidth,
         ]"
         @click.stop
       >
         <!-- Header (relative + z-index so it paints above fixed descendants like SubNav) -->
-        <div class="relative z-20 mb-4 border-b border-line pb-2 flex justify-between items-center">
+        <div
+          class="relative z-20 border-b border-line pb-2 flex justify-between items-center"
+          :class="props.sheet ? 'mb-3' : 'mb-4'"
+        >
           <!-- contents: names the dialog without changing the flex layout of the slot -->
           <div :id="headerId" class="contents">
             <slot name="header">
@@ -52,7 +56,8 @@
              bordered card ends at the visible edge while its rows spill out below it. -->
         <div
           :class="[
-            'flex items-start justify-center-safe *:min-w-0 mb-4 overflow-y-auto scrollbar-thin',
+            'flex items-start justify-center-safe *:min-w-0 overflow-y-auto scrollbar-thin',
+            props.sheet ? '' : 'mb-4',
             props.bodyMaxHeight,
           ]"
         >

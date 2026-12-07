@@ -7,13 +7,7 @@
     @click="ctx.select(trigger.Id, variant === 'global' ? 'global' : 'trigger', ownerId)"
   >
     <BoltIcon class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-    <span class="truncate max-w-56">
-      {{
-        variant === 'inherited'
-          ? $t('components.sequence.flow.inherited', { name: entityName(trigger) })
-          : entityName(trigger)
-      }}
-    </span>
+    <span class="truncate max-w-56">{{ entityName(trigger) }}</span>
   </button>
 </template>
 
@@ -25,7 +19,7 @@ import { useFlowContext } from './flowContext';
 
 const props = defineProps({
   trigger: { type: Object, required: true },
-  // 'trigger' of the block itself, 'inherited' from a block around it, 'global' of the sequence.
+  // 'trigger' of a block, or 'global' of the whole sequence.
   variant: { type: String, default: 'trigger' },
   ownerId: { type: String, default: null },
 });
@@ -35,10 +29,7 @@ const selected = computed(() => ctx.selectedId.value === props.trigger.Id);
 
 const chipClass = computed(() => {
   const global = props.variant === 'global';
-  const classes = [
-    global ? 'text-seq-global' : 'text-seq-trigger',
-    props.variant === 'inherited' ? 'border-dashed' : '',
-  ];
+  const classes = [global ? 'text-seq-global' : 'text-seq-trigger'];
   if (selected.value) {
     classes.push(
       global ? 'border-seq-global bg-seq-global/25' : 'border-seq-trigger bg-seq-trigger/25'

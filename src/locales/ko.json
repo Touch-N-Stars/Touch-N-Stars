@@ -1261,16 +1261,12 @@
       "targetNotFound": "시퀀스에서 대상을 찾을 수 없습니다. 다시 시도하세요.",
       "flow": {
         "global": "전체 적용:",
-        "inherited": "상속됨: {name}",
-        "root": "시퀀스",
-        "levels": "시퀀스 단계",
-        "openLevel": "{name} 열기",
         "running": "실행 중",
         "parallel": "동시에 실행",
         "steps": "단계 없음 | 1단계 | {n}단계",
-        "triggers": "트리거 없음 | 트리거 1개 | 트리거 {n}개",
-        "conditions": "조건 없음 | 조건 1개 | 조건 {n}개",
         "moreSteps": "+{n}개 더",
+        "collapse": "접기",
+        "expand": "세부 정보 표시",
         "emptyPanel": "단계, 컨테이너, 트리거 또는 조건을 탭하면 하는 일과 작용하는 단계를 볼 수 있고 변경할 수도 있습니다.",
         "kind": {
           "step": "단계",
@@ -1292,7 +1288,6 @@
           "global": "이 단계들의 전후에 실행될 수 있음"
         },
         "edit": {
-          "insertMode": "삽입",
           "into": "위치: {name}",
           "add": {
             "item": "단계 추가",
@@ -1316,6 +1311,8 @@
       "addTypeButton": {
         "searchPlaceholder": "검색…",
         "noResults": "결과 없음",
+        "recent": "최근 사용",
+        "recommended": "추천",
         "addItem": "항목 추가",
         "addTrigger": "트리거 추가",
         "addCondition": "조건 추가",

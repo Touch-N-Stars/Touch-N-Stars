@@ -1226,16 +1226,12 @@
       "targetNotFound": "シーケンス内にターゲットが見つかりません。もう一度お試しください。",
       "flow": {
         "global": "全体に適用：",
-        "inherited": "継承：{name}",
-        "root": "シーケンス",
-        "levels": "シーケンスの階層",
-        "openLevel": "{name} を開く",
         "running": "実行中",
         "parallel": "同時に実行",
         "steps": "ステップなし | 1 ステップ | {n} ステップ",
-        "triggers": "トリガーなし | 1 トリガー | {n} トリガー",
-        "conditions": "条件なし | 1 条件 | {n} 条件",
         "moreSteps": "ほか {n} 件",
+        "collapse": "折りたたむ",
+        "expand": "詳細を表示",
         "emptyPanel": "ステップ、コンテナ、トリガー、条件をタップすると、その働きと作用するステップが表示され、変更もできます。",
         "kind": {
           "step": "ステップ",
@@ -1257,7 +1253,6 @@
           "global": "これらのステップの前後に実行される場合があります"
         },
         "edit": {
-          "insertMode": "挿入",
           "into": "追加先：{name}",
           "add": {
             "item": "ステップを追加",
@@ -1281,6 +1276,8 @@
       "addTypeButton": {
         "searchPlaceholder": "検索…",
         "noResults": "結果なし",
+        "recent": "最近使用",
+        "recommended": "おすすめ",
         "addItem": "アイテムを追加",
         "addTrigger": "トリガーを追加",
         "addCondition": "条件を追加",

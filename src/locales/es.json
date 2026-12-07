@@ -1217,16 +1217,12 @@
       "targetNotFound": "No se encontró el objetivo en la secuencia. Inténtalo de nuevo.",
       "flow": {
         "global": "Se aplica en todas partes:",
-        "inherited": "heredado: {name}",
-        "root": "Secuencia",
-        "levels": "Niveles de la secuencia",
-        "openLevel": "Abrir {name}",
         "running": "En curso",
         "parallel": "Se ejecuta al mismo tiempo",
         "steps": "ningún paso | 1 paso | {n} pasos",
-        "triggers": "ningún desencadenante | 1 desencadenante | {n} desencadenantes",
-        "conditions": "ninguna condición | 1 condición | {n} condiciones",
         "moreSteps": "+{n} más",
+        "collapse": "Contraer",
+        "expand": "Mostrar detalles",
         "emptyPanel": "Toca un paso, contenedor, desencadenante o condición para ver qué hace y sobre qué pasos actúa, y para cambiarlo.",
         "kind": {
           "step": "Paso",
@@ -1248,7 +1244,6 @@
           "global": "Puede ejecutarse antes o después de estos pasos"
         },
         "edit": {
-          "insertMode": "Insertar",
           "into": "En: {name}",
           "add": {
             "item": "Añadir paso",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Buscar…",
         "noResults": "Sin resultados",
+        "recent": "Usados recientemente",
+        "recommended": "Recomendados",
         "addItem": "Añadir elemento",
         "addTrigger": "Añadir disparador",
         "addCondition": "Añadir condición",

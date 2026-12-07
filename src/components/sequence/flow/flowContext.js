@@ -4,11 +4,11 @@
 //
 // The context holds:
 // - selectedId, select(id, kind, ownerId), clearSelection()
-// - enter(containerId | null) and reveal(id): open a level, or the level that shows `id`
+// - reveal(id): scroll an entity an edit moved or created into view
 // - editable: the controls are unlocked, so the flow offers its edits
-// - inserting: the "+" slots are shown
 // - busy: an edit is in flight; every edit control waits for it
-// - openPicker({ mode, targetId, insertAfter, ownerName }): the type picker for an insert
+// - openPicker({ mode, targetId, insertAfter, ownerName }): the type picker for an insert -
+//   from the detail panel, or from the "+" of an empty list
 import { inject } from 'vue';
 
 export const FLOW_CONTEXT = Symbol('sequenceFlowContext');

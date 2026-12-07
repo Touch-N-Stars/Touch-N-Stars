@@ -1217,16 +1217,12 @@
       "targetNotFound": "Target non trovato nella sequenza. Riprova.",
       "flow": {
         "global": "Vale ovunque:",
-        "inherited": "ereditato: {name}",
-        "root": "Sequenza",
-        "levels": "Livelli della sequenza",
-        "openLevel": "Apri {name}",
         "running": "In corso",
         "parallel": "Eseguito contemporaneamente",
         "steps": "nessun passo | 1 passo | {n} passi",
-        "triggers": "nessun trigger | 1 trigger | {n} trigger",
-        "conditions": "nessuna condizione | 1 condizione | {n} condizioni",
         "moreSteps": "+{n} altri",
+        "collapse": "Comprimi",
+        "expand": "Mostra dettagli",
         "emptyPanel": "Tocca un passo, un contenitore, un trigger o una condizione per vedere cosa fa e su quali passi agisce, e per modificarlo.",
         "kind": {
           "step": "Passo",
@@ -1248,7 +1244,6 @@
           "global": "Può essere eseguito prima o dopo questi passi"
         },
         "edit": {
-          "insertMode": "Inserisci",
           "into": "In: {name}",
           "add": {
             "item": "Aggiungi passo",
@@ -1272,6 +1267,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Cerca…",
         "noResults": "Nessun risultato",
+        "recent": "Usati di recente",
+        "recommended": "Consigliati",
         "addItem": "Aggiungi elemento",
         "addTrigger": "Aggiungi trigger",
         "addCondition": "Aggiungi condizione",
