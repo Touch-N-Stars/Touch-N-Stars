@@ -118,7 +118,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, useSlots, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, useSlots, inject, onMounted, onUnmounted } from 'vue';
 import {
   ExclamationTriangleIcon,
   PencilSquareIcon,
@@ -189,7 +189,10 @@ function onOutsideClick(e) {
 onMounted(() => document.addEventListener('click', onOutsideClick));
 onUnmounted(() => document.removeEventListener('click', onOutsideClick));
 
-const hasEditor = computed(() => !!slots.editor);
+// The flow view shows the item components for their summaries only; it provides
+// `sequenceReadOnly` so none of them offers its editor there.
+const readOnly = inject('sequenceReadOnly', false);
+const hasEditor = computed(() => !!slots.editor && !readOnly);
 
 // An item the sequencer is executing must not be edited. This also covers the composite
 // items (SmartExposure, the flat items, TakeManyExposures), whose editors write to the

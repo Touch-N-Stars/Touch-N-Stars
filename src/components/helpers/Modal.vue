@@ -5,7 +5,8 @@
       v-if="show && !isMinimized"
       ref="overlayElement"
       :class="[
-        'fixed inset-0 flex items-center justify-center text-content p-2 bg-black/30',
+        'fixed inset-0 flex justify-center text-content bg-black/30',
+        props.sheet ? 'items-end' : 'items-center p-2',
         zIndexClass,
       ]"
       @click="handleBackdropClick"
@@ -17,6 +18,7 @@
         :aria-labelledby="title ? undefined : headerId"
         :class="[
           'p-6 bg-surface-1 border border-line rounded-card shadow-lg w-full relative',
+          props.sheet ? 'rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))]' : '',
           props.maxWidth,
         ]"
         @click.stop
@@ -127,6 +129,12 @@ const props = defineProps({
   title: {
     type: String,
     default: '',
+  },
+  // Docks the dialog to the bottom edge as a sheet (phone detail panels) instead of
+  // centering it.
+  sheet: {
+    type: Boolean,
+    default: false,
   },
 });
 

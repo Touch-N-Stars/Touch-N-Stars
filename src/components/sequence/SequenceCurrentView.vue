@@ -31,6 +31,20 @@
         <ChevronRightIcon class="w-4 h-4" />
       </button>
 
+      <!-- The flow only shows the sequence, so the control lock does not grey it out: tapping
+           for details stays possible while the sequence runs locked. -->
+      <template v-if="viewMode === 'flow'">
+        <button
+          type="button"
+          class="w-full min-h-touch flex items-center justify-center gap-1 text-sm text-content-faint hover:text-content-muted"
+          @click="settingsStore.setSequenceViewMode('full')"
+        >
+          {{ $t('components.sequence.simple.openFull') }}
+          <ChevronRightIcon class="w-4 h-4" />
+        </button>
+        <SequenceFlowView />
+      </template>
+
       <!-- v-show: keeps the expand/collapse state of the full tree across a switch. -->
       <div
         v-show="viewMode === 'full'"
@@ -180,6 +194,7 @@ import SequenceItem from './SequenceItem.vue';
 import AddTypeButton from './AddTypeButton.vue';
 import ControlSequence from './controlSequence.vue';
 import SequenceSimpleView from './simple/SequenceSimpleView.vue';
+import SequenceFlowView from './flow/SequenceFlowView.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 
 const { seqT } = usePlanTerms();
@@ -188,9 +203,10 @@ const sequenceStore = useSequenceStore();
 const settingsStore = useSettingsStore();
 
 // Older persisted settings have no `sequence` block yet; they get the full view.
-const viewMode = computed(() =>
-  settingsStore.sequence?.viewMode === 'simple' ? 'simple' : 'full'
-);
+const viewMode = computed(() => {
+  const mode = settingsStore.sequence?.viewMode;
+  return mode === 'simple' || mode === 'flow' ? mode : 'full';
+});
 const backendStore = apiStore();
 const collapsed = reactive({});
 const activeGlobal = ref(false);

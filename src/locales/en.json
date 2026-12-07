@@ -1259,11 +1259,43 @@
       "error_loading_sequence": "Error loading sequence",
       "editFailed": "@:{'general.backendName'} did not accept the change",
       "targetNotFound": "Target not found in the sequence. Please try again.",
+      "flow": {
+        "global": "Applies everywhere:",
+        "inherited": "inherited: {name}",
+        "root": "Sequence",
+        "levels": "Sequence levels",
+        "openLevel": "Open {name}",
+        "running": "Running",
+        "parallel": "Runs at the same time",
+        "steps": "no steps | 1 step | {n} steps",
+        "triggers": "no triggers | 1 trigger | {n} triggers",
+        "conditions": "no conditions | 1 condition | {n} conditions",
+        "moreSteps": "+{n} more",
+        "emptyPanel": "Tap a step, trigger or condition to see what it does and which steps it acts on.",
+        "kind": {
+          "step": "Step",
+          "trigger": "Trigger",
+          "condition": "Condition",
+          "global": "Global trigger"
+        },
+        "explain": {
+          "step": "A step runs once, at this point of the flow.",
+          "trigger": "A trigger is checked before and after every step of its block, nested blocks included, and runs when its rule applies. The rail beside the block shows how far it reaches.",
+          "condition": "A condition decides how long its block runs. While it holds, the block keeps going or starts over; once it no longer holds, the block ends and the flow moves on.",
+          "global": "A global trigger is checked before and after every step of the whole sequence and runs when its rule applies."
+        },
+        "scope": {
+          "trigger": "Can run before or after these steps",
+          "condition": "Applies while these steps run",
+          "global": "Can run before or after these steps"
+        }
+      },
       "simple": {
         "viewMode": "Sequence view",
-        "viewModeHint": "Simple shows one card per target with the most common options. Full shows the complete sequence tree.",
+        "viewModeHint": "Simple shows one card per target with the most common options. Flow shows the sequence as a read-only flow: which step comes when, and which triggers and conditions act on which steps. Full shows the complete sequence tree.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flow",
           "full": "Full"
         },
         "openFull": "Edit in full editor",
