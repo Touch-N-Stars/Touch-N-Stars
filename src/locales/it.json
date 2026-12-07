@@ -1220,6 +1220,7 @@
         "running": "In corso",
         "parallel": "Eseguito contemporaneamente",
         "repeatsWhile": "Si ripete finché:",
+        "checksEach": "Controllato prima e dopo ogni passo:",
         "steps": "nessun passo | 1 passo | {n} passi",
         "moreSteps": "+{n} altri",
         "collapse": "Comprimi",

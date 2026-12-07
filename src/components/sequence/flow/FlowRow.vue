@@ -66,15 +66,25 @@ const dotClass = computed(() => {
   }
 });
 
+// While a trigger is selected, the steps it reaches light up in its color and the others
+// fade, so its reach reads straight off the flow. null when no trigger is selected.
+const SCOPE_BG = { trigger: 'bg-seq-trigger/15', global: 'bg-seq-global/15' };
+const reach = computed(() => {
+  const scope = ctx.scope.value;
+  if (!scope || props.kind !== 'step') return null;
+  return scope.ids.has(props.entity.Id) ? 'in' : 'out';
+});
+
 const rowClass = computed(() => {
   const classes = [];
   if (props.kind === 'condition') {
     classes.push('border', selected.value ? 'border-seq-condition' : 'border-seq-condition/40');
     classes.push(selected.value ? 'bg-seq-condition/15' : 'bg-seq-condition/5');
   } else if (selected.value) classes.push('bg-accent/15');
+  else if (reach.value === 'in') classes.push(SCOPE_BG[ctx.scope.value.kind]);
   else if (status.value === 'RUNNING') classes.push('bg-accent/5');
   else classes.push('hover:bg-surface-3/40');
-  if (status.value === 'DISABLED') classes.push('opacity-50');
+  if (status.value === 'DISABLED' || reach.value === 'out') classes.push('opacity-50');
   return classes;
 });
 

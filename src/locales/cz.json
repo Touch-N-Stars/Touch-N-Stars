@@ -1220,6 +1220,7 @@
         "running": "Běží",
         "parallel": "Běží současně",
         "repeatsWhile": "Opakuje se, dokud:",
+        "checksEach": "Kontroluje se před každým krokem a po něm:",
         "steps": "žádné kroky | 1 krok | Kroky: {n}",
         "moreSteps": "+{n} dalších",
         "collapse": "Sbalit",

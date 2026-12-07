@@ -1229,6 +1229,7 @@
         "running": "実行中",
         "parallel": "同時に実行",
         "repeatsWhile": "次の間くり返す：",
+        "checksEach": "各ステップの前後で確認：",
         "steps": "ステップなし | 1 ステップ | {n} ステップ",
         "moreSteps": "ほか {n} 件",
         "collapse": "折りたたむ",

@@ -38,7 +38,15 @@
       </span>
     </div>
 
-    <!-- Triggers: chips name them, the rail beside the content shows how far they reach -->
+    <!-- Triggers: the sentence says when they are checked, the chips name them, the rail beside
+         the content shows how far they reach - and a selected one lights up its steps. -->
+    <span
+      v-if="block.triggers.length"
+      class="flex items-center gap-1.5 text-xs font-semibold text-seq-trigger"
+    >
+      <BoltIcon class="w-4 h-4" aria-hidden="true" />
+      {{ $t('components.sequence.flow.checksEach') }}
+    </span>
     <div v-if="block.triggers.length || addTrigger" class="flex flex-wrap gap-1.5">
       <template v-for="(trigger, idx) in block.triggers" :key="trigger.Id">
         <FlowTriggerChip :trigger="trigger" :ownerId="block.id" />
@@ -199,7 +207,12 @@
 
 <script setup>
 import { computed } from 'vue';
-import { ArrowPathIcon, ChevronLeftIcon, ViewColumnsIcon } from '@heroicons/vue/24/outline';
+import {
+  ArrowPathIcon,
+  BoltIcon,
+  ChevronLeftIcon,
+  ViewColumnsIcon,
+} from '@heroicons/vue/24/outline';
 import { canReceiveItems, hasRunningDescendant } from '@/utils/sequenceFlow';
 import { TARGET_AREA_CONTAINER_TYPE } from '@/utils/sequenceTargets';
 import FlowArrow from './FlowArrow.vue';

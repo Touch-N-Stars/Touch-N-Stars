@@ -1220,6 +1220,7 @@
         "running": "Trwa",
         "parallel": "Działa równocześnie",
         "repeatsWhile": "Powtarza się, dopóki:",
+        "checksEach": "Sprawdzany przed każdym krokiem i po nim:",
         "steps": "brak kroków | 1 krok | Kroki: {n}",
         "moreSteps": "+{n} więcej",
         "collapse": "Zwiń",

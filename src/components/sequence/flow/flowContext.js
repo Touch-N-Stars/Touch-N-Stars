@@ -4,6 +4,7 @@
 //
 // The context holds:
 // - selectedId, select(id, kind, ownerId), clearSelection()
+// - scope: { kind, ids } of the steps the selected trigger reaches, or null
 // - reveal(id): scroll an entity an edit moved or created into view
 // - editable: the controls are unlocked, so the flow offers its edits
 // - busy: an edit is in flight; every edit control waits for it

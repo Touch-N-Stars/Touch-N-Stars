@@ -292,8 +292,16 @@ async function add(type, request = picker.value) {
   }
 }
 
+// The steps the selected trigger (or global trigger) reaches, for the rows to light up.
+const scope = computed(() => {
+  const current = selection.value;
+  if (!current || (current.kind !== 'trigger' && current.kind !== 'global')) return null;
+  return { kind: current.kind, ids: new Set(current.scopeSteps.map((step) => step.Id)) };
+});
+
 provide(FLOW_CONTEXT, {
   selectedId,
+  scope,
   select,
   clearSelection,
   reveal,

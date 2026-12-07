@@ -1264,6 +1264,7 @@
         "running": "Running",
         "parallel": "Runs at the same time",
         "repeatsWhile": "Repeats while:",
+        "checksEach": "Checked before and after every step:",
         "steps": "no steps | 1 step | {n} steps",
         "moreSteps": "+{n} more",
         "collapse": "Fold down",

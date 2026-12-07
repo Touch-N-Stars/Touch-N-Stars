@@ -1220,6 +1220,7 @@
         "running": "Actief",
         "parallel": "Loopt tegelijk",
         "repeatsWhile": "Herhaalt zolang:",
+        "checksEach": "Gecontroleerd voor en na elke stap:",
         "steps": "geen stappen | 1 stap | {n} stappen",
         "moreSteps": "+{n} meer",
         "collapse": "Inklappen",

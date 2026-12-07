@@ -1264,6 +1264,7 @@
         "running": "Läuft",
         "parallel": "Läuft gleichzeitig",
         "repeatsWhile": "Wiederholt sich, solange:",
+        "checksEach": "Wird vor und nach jedem Schritt geprüft:",
         "steps": "keine Schritte | 1 Schritt | {n} Schritte",
         "moreSteps": "+{n} weitere",
         "collapse": "Einklappen",

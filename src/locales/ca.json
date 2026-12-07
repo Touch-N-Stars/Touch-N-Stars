@@ -1264,6 +1264,7 @@
         "running": "En curs",
         "parallel": "S’executa alhora",
         "repeatsWhile": "Es repeteix mentre:",
+        "checksEach": "Es comprova abans i després de cada pas:",
         "steps": "cap pas | 1 pas | {n} passos",
         "moreSteps": "+{n} més",
         "collapse": "Replega",
