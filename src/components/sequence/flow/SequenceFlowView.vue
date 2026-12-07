@@ -1,6 +1,19 @@
 <template>
   <div class="flex gap-4 items-start">
     <div class="flex-1 min-w-0 flex flex-col gap-3">
+      <!-- The "+" slots double the height of the flow, so they only show on request -->
+      <button
+        v-if="editable"
+        type="button"
+        class="tns-btn-secondary w-auto! self-end flex items-center gap-1.5"
+        :class="inserting ? 'border-accent! text-accent!' : ''"
+        :aria-pressed="inserting"
+        @click="inserting = !inserting"
+      >
+        <PlusIcon class="w-5 h-5" aria-hidden="true" />
+        {{ $t('components.sequence.flow.edit.insertMode') }}
+      </button>
+
       <!-- Breadcrumb when a nested container is open as its own level -->
       <nav
         v-if="model.focused"
@@ -34,13 +47,24 @@
       </nav>
 
       <!-- Global triggers apply on every level -->
-      <div v-if="model.globalTriggers.length" class="flex flex-wrap items-center gap-1.5">
+      <div
+        v-if="model.globalTriggers.length || addGlobal"
+        class="flex flex-wrap items-center gap-1.5"
+      >
         <span class="text-xs text-seq-global">{{ $t('components.sequence.flow.global') }}</span>
         <FlowTriggerChip
           v-for="trigger in model.globalTriggers"
           :key="trigger.Id"
           :trigger="trigger"
           variant="global"
+        />
+        <FlowInsertSlot
+          v-if="addGlobal"
+          mode="global"
+          compact
+          :list="model.globalTriggers"
+          :ownerId="store.data[0].Id"
+          :position="model.globalTriggers.length"
         />
       </div>
 
@@ -85,7 +109,7 @@
       maxWidth="max-w-none"
       bodyMaxHeight="max-h-[60vh]"
       :title="selection ? entityName(selection.entity) : ''"
-      @close="selectedId = null"
+      @close="clearSelection"
     >
       <template #header>
         <h2 class="text-lg font-bold truncate">
@@ -98,24 +122,50 @@
           :entity="selection.entity"
           :kind="selection.kind"
           :scopeSteps="selection.scopeSteps"
+          sheet
         />
       </template>
     </Modal>
+
+    <FlowTypePicker
+      :show="!!picker"
+      :mode="picker?.mode ?? 'item'"
+      :ownerName="picker?.ownerName ?? ''"
+      :sheet="!wide"
+      @close="picker = null"
+      @pick="add"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed, provide, ref, onMounted, onBeforeUnmount } from 'vue';
-import { ChevronLeftIcon } from '@heroicons/vue/24/outline';
+import { computed, provide, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ChevronLeftIcon, PlusIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
-import { allSteps, buildFlowModel, entityName, leafSteps, runningStep } from '@/utils/sequenceFlow';
+import { useSequenceStore } from '@/store/sequenceStore';
+import {
+  allSteps,
+  buildFlowModel,
+  collectIds,
+  entityName,
+  findCreated,
+  isArea,
+  isShown,
+  leafSteps,
+  locateEntity,
+  runningStep,
+} from '@/utils/sequenceFlow';
+import { DSO_CONTAINER_TYPE } from '@/utils/sequenceTargets';
 import Modal from '@/components/helpers/Modal.vue';
 import FlowBlock from './FlowBlock.vue';
 import FlowDetails from './FlowDetails.vue';
+import FlowInsertSlot from './FlowInsertSlot.vue';
 import FlowTriggerChip from './FlowTriggerChip.vue';
+import FlowTypePicker from './FlowTypePicker.vue';
 import { FLOW_CONTEXT } from './flowContext';
 
 const store = useSequenceV2Store();
+const sequenceStore = useSequenceStore();
 
 // A tablet opens one more nesting level in place and keeps the details beside the flow.
 const wide = ref(false);
@@ -170,12 +220,91 @@ function select(id, kind, ownerId = null) {
   selectedOwnerId.value = ownerId;
 }
 
+function clearSelection() {
+  selectedId.value = null;
+}
+
 function enter(id) {
   focusId.value = id;
   selectedId.value = null;
 }
 
-provide(FLOW_CONTEXT, { selectedId, select, enter });
-// The flow only shows: the item components inside it offer no editor (see ItemShell).
+// After an edit moved or created `id`: if the level shown hides it in a card (or it moved out
+// of the focused container), open the level that shows it, keeping the selection.
+function reveal(id) {
+  if (isShown(model.value, id)) return;
+  const owner = locateEntity(store.data, id)?.owner;
+  focusId.value = owner && !isArea(store.data, owner.Id) ? owner.Id : null;
+}
+
+// Editing follows the control lock of the floating bar, like the full editor.
+const editable = computed(() => !sequenceStore.sequenceControlsLocked);
+const busy = ref(false);
+// An empty sequence has nothing to tap, so the "+" slots show by themselves - after
+// "Clear all" the flow is where the new sequence is built.
+const inserting = ref(false);
+watch(
+  () => store.loaded && allSteps(store.data).length === 0,
+  (empty) => {
+    if (empty) inserting.value = true;
+  },
+  { immediate: true }
+);
+const addGlobal = computed(() => editable.value && inserting.value && !!store.data[0]?.Id);
+
+// The insert waiting for its type: { mode, targetId, insertAfter, ownerName }.
+const picker = ref(null);
+
+function openPicker(request) {
+  if (busy.value || !editable.value) return;
+  // A target is always the same container type; it needs no picker.
+  if (request.mode === 'target') {
+    add({ FullTypeName: DSO_CONTAINER_TYPE }, request);
+    return;
+  }
+  picker.value = request;
+}
+
+const ADD_ACTIONS = {
+  item: 'addItem',
+  target: 'addItem',
+  trigger: 'addTrigger',
+  global: 'addTrigger',
+  condition: 'addCondition',
+};
+
+// Adds the type at the waiting insert and opens the new entity in the panel. A rejected or
+// failed add was reported by the store; the flow then shows the tree NINA has.
+async function add(type, request = picker.value) {
+  picker.value = null;
+  if (!request || busy.value) return;
+  busy.value = true;
+  try {
+    const known = collectIds(store.data);
+    const action = ADD_ACTIONS[request.mode];
+    const ok = await store[action](request.targetId, type.FullTypeName, request.insertAfter);
+    if (!ok) return;
+    const created = findCreated(store.data, known);
+    if (!created) return;
+    select(created.entity.Id, created.kind, created.ownerId);
+    reveal(created.entity.Id);
+  } finally {
+    busy.value = false;
+  }
+}
+
+provide(FLOW_CONTEXT, {
+  selectedId,
+  select,
+  clearSelection,
+  enter,
+  reveal,
+  editable,
+  inserting,
+  busy,
+  openPicker,
+});
+// The rows only show: the item components inside them offer no editor (see ItemShell). The
+// detail panel provides its own value and offers the editor there.
 provide('sequenceReadOnly', true);
 </script>

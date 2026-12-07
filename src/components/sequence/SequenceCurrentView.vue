@@ -31,8 +31,8 @@
         <ChevronRightIcon class="w-4 h-4" />
       </button>
 
-      <!-- The flow only shows the sequence, so the control lock does not grey it out: tapping
-           for details stays possible while the sequence runs locked. -->
+      <!-- The control lock does not grey the flow out: tapping for details stays possible while
+           the sequence runs locked; the flow drops its edit controls by itself then. -->
       <template v-if="viewMode === 'flow'">
         <button
           type="button"

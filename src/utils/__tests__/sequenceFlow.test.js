@@ -186,3 +186,129 @@ test('parallel containers are marked on blocks and cards', () => {
   assert.equal(card.kind, 'card');
   assert.equal(card.parallel, true);
 });
+
+// ---------------------------------------------------------------------------------------------
+// Editing
+
+test('locateEntity: list, index, owner and list kind; areas and root are no entity', async () => {
+  const { locateEntity, flowKindOf } = await import('@/utils/sequenceFlow');
+  const data = tree();
+  const lrgb = locateEntity(data, 'lrgb');
+  assert.equal(lrgb.owner.Id, 'm31');
+  assert.equal(lrgb.listKey, 'Items');
+  assert.equal(lrgb.index, 2);
+  assert.equal(flowKindOf(lrgb), 'container');
+  assert.equal(flowKindOf(locateEntity(data, 'R')), 'step');
+  assert.equal(flowKindOf(locateEntity(data, 'af60')), 'trigger');
+  assert.equal(flowKindOf(locateEntity(data, 'loop3')), 'condition');
+  assert.equal(flowKindOf(locateEntity(data, 'flip')), 'global');
+  assert.equal(locateEntity(data, 'targets'), null);
+  assert.equal(locateEntity(data, 'root'), null);
+  assert.equal(locateEntity(data, 'nope'), null);
+});
+
+test('insertPoint: before the first, after the one before, into an empty owner', async () => {
+  const { insertPoint } = await import('@/utils/sequenceFlow');
+  const list = [step('a'), step('b')];
+  assert.deepEqual(insertPoint(list, 'c', 0), { targetId: 'a', insertAfter: false });
+  assert.deepEqual(insertPoint(list, 'c', 1), { targetId: 'a', insertAfter: true });
+  assert.deepEqual(insertPoint(list, 'c', 2), { targetId: 'b', insertAfter: true });
+  assert.deepEqual(insertPoint(list, 'c', 9), { targetId: 'b', insertAfter: true });
+  assert.deepEqual(insertPoint([], 'c', 0), { targetId: 'c', insertAfter: null });
+  assert.deepEqual(insertPoint(undefined, 'c', 0), { targetId: 'c', insertAfter: null });
+});
+
+test('stepMoves: up/down within the own list, none at the ends or for global triggers', async () => {
+  const { stepMoves } = await import('@/utils/sequenceFlow');
+  const data = tree();
+  assert.deepEqual(stepMoves(data, 'lum'), {
+    up: { targetId: 'slew', insertAfter: false },
+    down: { targetId: 'lrgb', insertAfter: true },
+  });
+  assert.deepEqual(stepMoves(data, 'slew').up, null);
+  assert.deepEqual(stepMoves(data, 'lrgb').down, null);
+  // A single condition has nowhere to go.
+  assert.deepEqual(stepMoves(data, 'loop3'), { up: null, down: null });
+  assert.deepEqual(stepMoves(data, 'flip'), { up: null, down: null });
+  assert.deepEqual(stepMoves(data, 'nope'), { up: null, down: null });
+});
+
+test('moveTargets: other containers that take steps, never itself or its insides', async () => {
+  const { moveTargets, TARGET_SCHEDULER_CONTAINER } = await import('@/utils/sequenceFlow');
+  const data = tree();
+  data[2].Items.push(container('ts', [], { FullTypeName: TARGET_SCHEDULER_CONTAINER }));
+
+  // 'L' sits in lrgb: everything else that takes steps, appended at its end.
+  const forL = moveTargets(data, 'L');
+  assert.deepEqual(
+    forL.map((t) => t.id),
+    ['start', 'targets', 'm31', 'deep', 'end']
+  );
+  assert.deepEqual(forL.find((t) => t.id === 'deep').path, ['targets', 'm31', 'lrgb', 'deep']);
+  assert.deepEqual(forL.find((t) => t.id === 'end').position, {
+    targetId: 'park',
+    insertAfter: true,
+  });
+
+  // lrgb cannot move into itself or into 'deep' inside it.
+  assert.deepEqual(
+    moveTargets(data, 'lrgb').map((t) => t.id),
+    ['start', 'targets', 'end']
+  );
+  // An empty container is entered.
+  data[3].Items = [];
+  assert.deepEqual(moveTargets(data, 'L').find((t) => t.id === 'end').position, {
+    targetId: 'end',
+    insertAfter: null,
+  });
+  // Triggers and conditions stay in their list.
+  assert.deepEqual(moveTargets(data, 'af60'), []);
+  assert.deepEqual(moveTargets(data, 'loop3'), []);
+});
+
+test('findCreated: the first new entity in tree order, with its kind and owner', async () => {
+  const { collectIds, findCreated } = await import('@/utils/sequenceFlow');
+  const data = tree();
+  const known = collectIds(data);
+  assert.equal(known.has('flip'), true);
+  assert.equal(known.has('loop3'), true);
+  assert.equal(findCreated(data, known), null);
+
+  // A new container brings its own step; the container is what was created.
+  data[2].Items[0].Items.splice(1, 0, container('copy', [step('copyStep')]));
+  assert.deepEqual(
+    (({ entity, kind, ownerId }) => [entity.Id, kind, ownerId])(findCreated(data, known)),
+    ['copy', 'container', 'm31']
+  );
+
+  const fresh = tree();
+  fresh[0].GlobalTriggers.push(step('dither'));
+  const created = findCreated(fresh, collectIds(tree()));
+  assert.equal(created.kind, 'global');
+  assert.equal(created.ownerId, 'root');
+});
+
+test('isShown: nodes, blocks, triggers and conditions of the level - not inside cards', async () => {
+  const { isShown } = await import('@/utils/sequenceFlow');
+  const phone = buildFlowModel(tree(), { inlineDepth: 1 });
+  assert.equal(isShown(phone, 'm31'), true);
+  assert.equal(isShown(phone, 'af60'), true);
+  assert.equal(isShown(phone, 'alt30'), true);
+  assert.equal(isShown(phone, 'flip'), true);
+  // lrgb is a card on a phone: the card shows, its steps do not.
+  assert.equal(isShown(phone, 'lrgb'), false);
+  assert.equal(isShown(phone, 'L'), false);
+  assert.equal(isShown(phone, 'loop3'), false);
+  assert.equal(isShown(buildFlowModel(tree(), { inlineDepth: 2 }), 'L'), true);
+});
+
+test('canReceiveItems: containers except Target Scheduler, never steps', async () => {
+  const { canReceiveItems, TARGET_SCHEDULER_CONTAINER } = await import('@/utils/sequenceFlow');
+  assert.equal(canReceiveItems(container('c', [])), true);
+  assert.equal(
+    canReceiveItems(container('ts', [], { FullTypeName: TARGET_SCHEDULER_CONTAINER })),
+    false
+  );
+  assert.equal(canReceiveItems(step('s')), false);
+  assert.equal(canReceiveItems({ FullTypeName: SMART, Items: [] }), false);
+});

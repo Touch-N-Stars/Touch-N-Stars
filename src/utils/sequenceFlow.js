@@ -154,3 +154,190 @@ export function entityName(item) {
   const short = item?.FullTypeName?.split('.')?.at(-1) ?? '';
   return short.replace(/([A-Z])/g, ' $1').trim();
 }
+
+// ---------------------------------------------------------------------------------------------
+// Editing in the flow: where an insert lands, what a step can move to, which entity an edit
+// created. The plugin's positioning rules (sequence/add and sequence/move): a sibling target
+// with insertAfter true/false places after/before it; a container target without insertAfter
+// places inside the container, at position 0.
+
+export const TARGET_SCHEDULER_CONTAINER =
+  'NINA.Plugin.TargetScheduler.Sequencer.TargetSchedulerContainer';
+
+// Target Scheduler fills its container with the planned instructions itself at runtime, so no
+// step is added or moved into it. Its triggers and conditions stay user-defined.
+export function canReceiveItems(container) {
+  return isFlowContainer(container) && container.FullTypeName !== TARGET_SCHEDULER_CONTAINER;
+}
+
+const LIST_KEYS = ['Items', 'Triggers', 'Conditions', 'GlobalTriggers'];
+
+/**
+ * Where `id` sits in the tree: the list holding it, its index there, the owner of that list and
+ * which of the owner's lists it is ('Items', 'Triggers', 'Conditions', 'GlobalTriggers').
+ * null if the id is not in the tree.
+ */
+export function locateEntity(data, id) {
+  if (id == null) return null;
+  const walk = (owner) => {
+    for (const listKey of LIST_KEYS) {
+      const list = owner?.[listKey];
+      if (!Array.isArray(list)) continue;
+      const index = list.findIndex((entry) => entry?.Id === id);
+      if (index >= 0) return { list, index, owner, listKey };
+      for (const entry of list) {
+        const found = walk(entry);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  for (const root of data ?? []) {
+    if (root?.Id === id) return null; // the root and the areas are no entity of their own
+    const found = walk(root);
+    if (found) return found;
+  }
+  return null;
+}
+
+// What a tap on this entity selects: the kind the detail panel and the actions work with.
+export function flowKindOf(location) {
+  switch (location?.listKey) {
+    case 'GlobalTriggers':
+      return 'global';
+    case 'Triggers':
+      return 'trigger';
+    case 'Conditions':
+      return 'condition';
+    case 'Items':
+      return isFlowContainer(location.list[location.index]) ? 'container' : 'step';
+    default:
+      return null;
+  }
+}
+
+// The area containers (Start, Targets, End) hold the flow but are no entity the user edits.
+export function isArea(data, id) {
+  return (data ?? []).slice(1).some((area) => area?.Id === id);
+}
+
+/**
+ * The position for an insert at `position` (0..list.length) of `list`, owned by `ownerId`.
+ * 0 goes before the first entry, everything else after the entry before it, and an empty list
+ * into its owner.
+ */
+export function insertPoint(list, ownerId, position) {
+  const entries = list ?? [];
+  if (!entries.length) return { targetId: ownerId, insertAfter: null };
+  if (position <= 0) return { targetId: entries[0].Id, insertAfter: false };
+  const before = entries[Math.min(position, entries.length) - 1];
+  return { targetId: before.Id, insertAfter: true };
+}
+
+/**
+ * The moves "up" and "down" for `id` within its own list, each as the { targetId, insertAfter }
+ * sequence/move expects, or null where the list ends. Global triggers do not move: the full
+ * editor offers no order for them either.
+ */
+export function stepMoves(data, id) {
+  const location = locateEntity(data, id);
+  if (!location || location.listKey === 'GlobalTriggers') return { up: null, down: null };
+  const { list, index } = location;
+  return {
+    up: index > 0 ? { targetId: list[index - 1].Id, insertAfter: false } : null,
+    down: index < list.length - 1 ? { targetId: list[index + 1].Id, insertAfter: true } : null,
+  };
+}
+
+/**
+ * The containers a step or container `id` can move into, in sequence order, each with the path
+ * of names that leads to it and the position that appends it there. Left out: the container
+ * the entity is in already, the entity itself with everything inside it, and containers that
+ * take no steps. Only for entries of an Items list; triggers and conditions stay in their list.
+ */
+export function moveTargets(data, id) {
+  const location = locateEntity(data, id);
+  if (!location || location.listKey !== 'Items') return [];
+  const result = [];
+  const walk = (container, path) => {
+    if (container.Id === id) return;
+    const names = [...path, container.Name ?? ''];
+    if (container.Id !== location.owner.Id && canReceiveItems(container)) {
+      const last = container.Items.at(-1);
+      result.push({
+        id: container.Id,
+        name: container.Name ?? '',
+        path: names,
+        position: last
+          ? { targetId: last.Id, insertAfter: true }
+          : { targetId: container.Id, insertAfter: null },
+      });
+    }
+    for (const item of container.Items ?? []) {
+      if (isFlowContainer(item)) walk(item, names);
+    }
+  };
+  for (const area of (data ?? []).slice(1)) walk(area, []);
+  return result;
+}
+
+// Every Id in the tree, to tell afterwards which entity an add or a duplicate created.
+export function collectIds(data) {
+  const ids = new Set();
+  const walk = (entries) => {
+    for (const entry of entries ?? []) {
+      if (entry?.Id) ids.add(entry.Id);
+      for (const key of LIST_KEYS) walk(entry?.[key]);
+    }
+  };
+  walk(data);
+  return ids;
+}
+
+/**
+ * The entity an edit created: the first one, in tree order, whose Id was not in `knownIds`,
+ * with its kind and owner - or null. The children a new container brings along come after it
+ * in tree order, so the container itself is the one found.
+ */
+export function findCreated(data, knownIds) {
+  let found = null;
+  const walk = (owner) => {
+    for (const listKey of LIST_KEYS) {
+      const list = owner?.[listKey];
+      if (!Array.isArray(list)) continue;
+      for (let index = 0; index < list.length && !found; index++) {
+        const entry = list[index];
+        if (entry?.Id && !knownIds.has(entry.Id)) {
+          const location = { list, index, owner, listKey };
+          found = { entity: entry, kind: flowKindOf(location), ownerId: owner.Id };
+          return;
+        }
+        walk(entry);
+      }
+      if (found) return;
+    }
+  };
+  for (const root of data ?? []) {
+    if (found) break;
+    walk(root);
+  }
+  return found;
+}
+
+// Whether the level the model shows draws `id` as a node, block or condition - not hidden in a
+// card. After a move the view opens the level that shows the moved entity again.
+export function isShown(model, id) {
+  const inNodes = (nodes) =>
+    (nodes ?? []).some(
+      (node) =>
+        (node.kind !== 'card' && node.id === id) || (node.kind === 'container' && inBlock(node))
+    );
+  const inBlock = (block) =>
+    block.triggers.some((t) => t.Id === id) ||
+    block.conditions.some((c) => c.Id === id) ||
+    inNodes(block.children);
+  return (
+    model.globalTriggers.some((t) => t.Id === id) ||
+    model.blocks.some((block) => block.id === id || inBlock(block))
+  );
+}

@@ -81,6 +81,7 @@ import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { ITEM_COMPONENTS } from './items/index.js';
 import Spinner from '@/components/helpers/Spinner.vue';
+import { filterTypes, groupTypes } from '@/utils/sequenceTypes';
 
 const { t } = useI18n();
 
@@ -146,24 +147,8 @@ function hasOwnEditor(type) {
   return ITEM_COMPONENTS[type.FullTypeName] !== undefined;
 }
 
-const filteredTypes = computed(() => {
-  const q = search.value.trim().toLowerCase();
-  const list = types.value;
-  if (!q) return list;
-  return list.filter(
-    (t) => t.Name?.toLowerCase().includes(q) || t.Category?.toLowerCase().includes(q)
-  );
-});
-
-const grouped = computed(() => {
-  const groups = {};
-  for (const t of filteredTypes.value) {
-    const cat = t.Category ?? 'Sonstige';
-    if (!groups[cat]) groups[cat] = [];
-    groups[cat].push(t);
-  }
-  return groups;
-});
+const filteredTypes = computed(() => filterTypes(types.value, search.value));
+const grouped = computed(() => groupTypes(filteredTypes.value));
 
 const expandedCategories = ref(new Set());
 

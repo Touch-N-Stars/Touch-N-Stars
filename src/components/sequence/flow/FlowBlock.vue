@@ -15,7 +15,18 @@
         $t('components.sequence.flow.running')
       }}</span>
     </div>
-    <div v-else class="flex items-center gap-2 min-w-0">
+    <!-- Tapping the head selects the container itself: its values, switch, order, removal -->
+    <div
+      v-else
+      role="button"
+      tabindex="0"
+      class="flex items-center gap-2 min-w-0 min-h-touch -mx-1 px-1 rounded-control cursor-pointer transition-colors"
+      :class="containerSelected ? 'bg-accent/15' : 'hover:bg-surface-3/40'"
+      :aria-pressed="containerSelected"
+      @click="selectContainer"
+      @keydown.enter.prevent="selectContainer"
+      @keydown.space.prevent="selectContainer"
+    >
       <h3 class="flex-1 min-w-0 text-base font-bold text-content truncate">{{ block.name }}</h3>
       <span v-if="running" class="shrink-0 text-xs text-accent">
         {{ $t('components.sequence.flow.running') }}
@@ -23,7 +34,10 @@
     </div>
 
     <!-- Triggers: chips name them, the rail beside the content shows how far they reach -->
-    <div v-if="inherited.length || block.triggers.length" class="flex flex-wrap gap-1.5">
+    <div
+      v-if="inherited.length || block.triggers.length || addTriggers"
+      class="flex flex-wrap gap-1.5"
+    >
       <FlowTriggerChip
         v-for="entry in inherited"
         :key="entry.trigger.Id"
@@ -36,6 +50,15 @@
         :key="trigger.Id"
         :trigger="trigger"
         :ownerId="block.id"
+      />
+      <FlowInsertSlot
+        v-if="addTriggers"
+        mode="trigger"
+        compact
+        :list="block.triggers"
+        :ownerId="block.id"
+        :ownerName="block.name"
+        :position="block.triggers.length"
       />
     </div>
 
@@ -72,6 +95,15 @@
             "
           >
             <template v-for="node in lane" :key="node.id">
+              <!-- Sequential: a slot before every node; the one after the last follows below -->
+              <FlowInsertSlot
+                v-if="addItems && !block.parallel"
+                mode="item"
+                :list="block.item.Items"
+                :ownerId="block.id"
+                :ownerName="block.name"
+                :position="indexOf(node)"
+              />
               <FlowRow v-if="node.kind === 'item'" :entity="node.item" :line="!block.parallel" />
               <FlowBlock v-else-if="node.kind === 'container'" :block="node" />
               <button
@@ -101,9 +133,29 @@
             </template>
           </div>
         </div>
-        <p v-if="!block.children.length" class="py-2 text-center text-xs text-content-faint">
+        <p
+          v-if="!block.children.length && !addItems"
+          class="py-2 text-center text-xs text-content-faint"
+        >
           {{ $t('components.sequence.emptyContainer') }}
         </p>
+        <!-- The end of the list - for a parallel block the only slot: its lanes have no order -->
+        <FlowInsertSlot
+          v-if="addItems"
+          mode="item"
+          :list="block.item.Items"
+          :ownerId="block.id"
+          :ownerName="block.name"
+          :position="block.item.Items.length"
+        />
+        <FlowInsertSlot
+          v-if="addItems && isTargetArea"
+          mode="target"
+          :list="block.item.Items"
+          :ownerId="block.id"
+          :ownerName="block.name"
+          :position="block.item.Items.length"
+        />
       </div>
     </div>
 
@@ -115,6 +167,14 @@
       kind="condition"
       :ownerId="block.id"
     />
+    <FlowInsertSlot
+      v-if="addConditions"
+      mode="condition"
+      :list="block.conditions"
+      :ownerId="block.id"
+      :ownerName="block.name"
+      :position="block.conditions.length"
+    />
   </section>
 </template>
 
@@ -122,7 +182,9 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronRightIcon, RectangleStackIcon, ViewColumnsIcon } from '@heroicons/vue/24/outline';
-import { hasRunningDescendant } from '@/utils/sequenceFlow';
+import { canReceiveItems, hasRunningDescendant } from '@/utils/sequenceFlow';
+import { TARGET_AREA_CONTAINER_TYPE } from '@/utils/sequenceTargets';
+import FlowInsertSlot from './FlowInsertSlot.vue';
 import FlowRow from './FlowRow.vue';
 import FlowTriggerChip from './FlowTriggerChip.vue';
 import { useFlowContext } from './flowContext';
@@ -150,7 +212,31 @@ const conditionSelected = computed(() =>
   props.block.conditions.some((condition) => condition.Id === ctx.selectedId.value)
 );
 
+const containerSelected = computed(() => ctx.selectedId.value === props.block.id);
+
+// The "+" slots, while the flow shows them. The areas (Start / Targets / End) take steps
+// only, like in the full editor.
+const inserting = computed(() => ctx.editable.value && ctx.inserting.value);
+const addItems = computed(() => inserting.value && canReceiveItems(props.block.item));
+const addTriggers = computed(
+  () => inserting.value && !props.block.phase && Array.isArray(props.block.item.Triggers)
+);
+const addConditions = computed(
+  () => inserting.value && !props.block.phase && Array.isArray(props.block.item.Conditions)
+);
+const isTargetArea = computed(() => props.block.item.FullTypeName === TARGET_AREA_CONTAINER_TYPE);
+
+// A node's position in the container's own list (the nodes mirror it one to one).
+function indexOf(node) {
+  return props.block.item.Items.findIndex((item) => item.Id === node.id);
+}
+
+function selectContainer() {
+  ctx.select(props.block.id, 'container');
+}
+
 const frameClass = computed(() => {
+  if (containerSelected.value) return 'border-accent ring-2 ring-accent/20';
   if (triggerSelected.value) return 'border-seq-trigger ring-2 ring-seq-trigger/20';
   if (conditionSelected.value) return 'border-seq-condition';
   if (props.block.item.Status === 'DISABLED') return 'border-line opacity-50';

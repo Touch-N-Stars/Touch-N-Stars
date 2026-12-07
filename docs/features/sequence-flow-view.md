@@ -72,22 +72,59 @@ Prototyp (Handy und Tablet): https://claude.ai/artifact/NXj8rsPHYHSrKH1mcSotAt
 
 ## Dimensions considered
 
-| Dimension | Applies | Note |
-| --- | --- | --- |
-| Runtime modes | yes | NINA und PINS nutzen denselben Store und dieselben Endpoints; kein Branch auf `store.isPINS` |
-| Polling | yes | Nur Lesen aus dem bestehenden Polling von `sequenceV2Store`, kein neuer Poller, keine Socket-Events |
-| Mobile | yes | Kriterium 3 (Ebenen, 360 px ohne Überlauf), 48 px Touch-Ziele für Knoten, Chips und Karten |
-| i18n | yes | Alle Texte als Keys in `en.json`; die anderen 13 Locales in einem Batch vor dem Commit |
-| Equipment safety | no | Reine Anzeige, löst keine Befehle aus |
-| Error paths | yes | Kriterien 6 und 7; fehlende Felder im Item zeigen den Knoten ohne diese Angabe |
-| Native | no | Keine Capacitor-Besonderheiten erwartet; Android, iOS und Browser verhalten sich gleich |
-| Persistence | yes | Ansichtswahl in `settingsStore` wie heute; Ebene und Auswahl im Flow dürfen beim Instanzwechsel zurückgesetzt werden |
-| Tests | yes | Kriterium 8 |
+| Dimension        | Applies | Note                                                                                                                 |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Runtime modes    | yes     | NINA und PINS nutzen denselben Store und dieselben Endpoints; kein Branch auf `store.isPINS`                         |
+| Polling          | yes     | Nur Lesen aus dem bestehenden Polling von `sequenceV2Store`, kein neuer Poller, keine Socket-Events                  |
+| Mobile           | yes     | Kriterium 3 (Ebenen, 360 px ohne Überlauf), 48 px Touch-Ziele für Knoten, Chips und Karten                           |
+| i18n             | yes     | Alle Texte als Keys in `en.json`; die anderen 13 Locales in einem Batch vor dem Commit                               |
+| Equipment safety | no      | Reine Anzeige, löst keine Befehle aus                                                                                |
+| Error paths      | yes     | Kriterien 6 und 7; fehlende Felder im Item zeigen den Knoten ohne diese Angabe                                       |
+| Native           | no      | Keine Capacitor-Besonderheiten erwartet; Android, iOS und Browser verhalten sich gleich                              |
+| Persistence      | yes     | Ansichtswahl in `settingsStore` wie heute; Ebene und Auswahl im Flow dürfen beim Instanzwechsel zurückgesetzt werden |
+| Tests            | yes     | Kriterium 8                                                                                                          |
 
 ## Open questions
 
 - Uhrzeiten pro Schritt und eine Nachtleiste (Prototyp, Tablet) kommen erst, wenn die Schätzung
   verlässlich genug ist. Entscheidung: Nutzer (Projekt-Owner), nach Etappe 1.
 - Etappe 2 (Werte bearbeiten im Detailpanel) und Etappe 3 (Struktur bearbeiten, „+“ zwischen
-  Knoten) bekommen eigene Kickoffs.
+  Knoten) sind zusammen spezifiziert in [sequence-flow-edit.md](sequence-flow-edit.md).
 - Ersetzt der Flow später den vollständigen Editor? Entscheidung nach Rückmeldungen zu Etappe 1.
+
+## Stand (2026-12-07)
+
+Branch `sequence-flow-view`, abgezweigt von `origin/develop`. Etappe 1 ist umgesetzt und
+committet (`feat(sequence): add a read-only flow view of the sequence`).
+
+Umgesetzt:
+
+- Ansichtsmodell als reine Funktionen in `src/utils/sequenceFlow.js` mit Tests in
+  `src/utils/__tests__/sequenceFlow.test.js` (Ebenen, Karten, geerbte Trigger,
+  Gültigkeitsbereich, laufender Schritt, parallele Container).
+- Komponenten unter `src/components/sequence/flow/`: `SequenceFlowView` (Brotkrumen, globale
+  Trigger, Panel), `FlowBlock` (rekursiv, Spuren für parallele Container), `FlowRow` (Schritt
+  oder Bedingung), `FlowTriggerChip`, `FlowDetails`, `flowContext.js`.
+- Eingebunden über `viewMode: 'flow'` in `SequenceSettings.vue` und `SequenceCurrentView.vue`.
+- Gemeinsame Bausteine: `ItemShell` blendet den Editor aus, wenn `sequenceReadOnly` per
+  provide gesetzt ist; `Modal` hat die Option `sheet` (unten angedockt); Farbtokens
+  `seq-trigger`, `seq-condition`, `seq-global` in `src/assets/tailwind.css`.
+- Entscheidungen nach dem Kickoff: Das Detailpanel zeigt keine Rohwerte, sondern die
+  Item-Komponente des vollständigen Editors (Name, Kurzbeschreibung, Status, Probleme).
+  Parallele Container erscheinen als eigene Spuren statt auf einer gemeinsamen Linie.
+
+Geprüft: lint, format:check, ratchet:check, test:run, build. `typecheck` bricht lokal mit
+Speichermangel ab. `test:browser` nicht gelaufen (nur zum Release).
+
+Offen:
+
+- Branch noch nicht gepusht: `git push -u origin sequence-flow-view`.
+- Übersetzungen der 24 neuen Keys (`components.sequence.flow.*`,
+  `components.sequence.simple.mode.flow`) in die 13 anderen Locales; `viewModeHint` hat sich in
+  `en.json` ebenfalls geändert.
+- Test auf Gerät gegen NINA und PINS mit laufender Sequenz: Live-Status, auslösende Trigger,
+  Karten mit laufendem Schritt, Bottom Sheet am Handy, Seitenpanel am Tablet.
+- Fachliche Prüfung der Erklärtexte `components.sequence.flow.explain.*` (Wann prüft NINA
+  Trigger und Bedingungen genau?).
+- Review mit `tns-review` gegen die Kriterien oben.
+- CHANGELOG-Eintrag und `Status: done`, wenn Etappe 1 abgeschlossen ist.
