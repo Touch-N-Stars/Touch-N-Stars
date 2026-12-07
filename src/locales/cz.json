@@ -1215,6 +1215,55 @@
       "error_loading_sequence": "Chyba při načítání sekvence",
       "editFailed": "@:{'general.backendName'} změnu nepřijala",
       "targetNotFound": "Cíl nebyl v sekvenci nalezen. Zkuste to znovu.",
+      "flow": {
+        "global": "Platí všude:",
+        "inherited": "zděděno: {name}",
+        "root": "Sekvence",
+        "levels": "Úrovně sekvence",
+        "openLevel": "Otevřít {name}",
+        "running": "Běží",
+        "parallel": "Běží současně",
+        "steps": "žádné kroky | 1 krok | Kroky: {n}",
+        "triggers": "žádné spouštěče | 1 spouštěč | Spouštěče: {n}",
+        "conditions": "žádné podmínky | 1 podmínka | Podmínky: {n}",
+        "moreSteps": "+{n} dalších",
+        "emptyPanel": "Klepněte na krok, kontejner, spouštěč nebo podmínku a uvidíte, co dělá a na které kroky působí – a můžete to změnit.",
+        "kind": {
+          "step": "Krok",
+          "container": "Kontejner",
+          "trigger": "Spouštěč",
+          "condition": "Podmínka",
+          "global": "Globální spouštěč"
+        },
+        "explain": {
+          "step": "Krok proběhne jednou, v tomto místě průběhu.",
+          "container": "Kontejner provádí své kroky jeden po druhém – nebo všechny najednou, pokud je paralelní. Jeho spouštěče působí na každý krok v něm, jeho podmínky určují, jak dlouho běží.",
+          "trigger": "Spouštěč se kontroluje před a po každém kroku svého bloku, včetně vnořených bloků, a spustí se, když platí jeho pravidlo. Lišta vedle bloku ukazuje, kam až sahá.",
+          "condition": "Podmínka určuje, jak dlouho její blok běží. Dokud platí, blok pokračuje nebo začne znovu; jakmile přestane platit, blok skončí a průběh pokračuje.",
+          "global": "Globální spouštěč se kontroluje před a po každém kroku celé sekvence a spustí se, když platí jeho pravidlo."
+        },
+        "scope": {
+          "trigger": "Může proběhnout před těmito kroky nebo po nich",
+          "condition": "Platí, dokud tyto kroky běží",
+          "global": "Může proběhnout před těmito kroky nebo po nich"
+        },
+        "edit": {
+          "insertMode": "Vložit",
+          "into": "Do: {name}",
+          "add": {
+            "item": "Přidat krok",
+            "target": "Přidat cíl",
+            "trigger": "Přidat spouštěč",
+            "global": "Přidat globální spouštěč",
+            "condition": "Přidat podmínku"
+          },
+          "moveUp": "Nahoru",
+          "moveDown": "Dolů",
+          "moveInto": "Přesunout do kontejneru…",
+          "deleteContainerTitle": "Smazat kontejner",
+          "deleteContainerMessage": "Smazat {name} i s veškerým obsahem ({steps})? Tuto akci nelze vrátit."
+        }
+      },
       "filter": "Filtr",
       "triggers": "Spouštěče:",
       "globalTriggers": "Globální spouštěče",
@@ -1646,9 +1695,10 @@
       "unlockControls": "Odemknout",
       "simple": {
         "viewMode": "Zobrazení sekvence",
-        "viewModeHint": "Jednoduché zobrazí jednu kartu na cíl s nejběžnějšími volbami. Úplné zobrazí celý strom sekvence.",
+        "viewModeHint": "Jednoduché zobrazí jednu kartu na cíl s nejběžnějšími volbami. Tok zobrazí sekvenci jako průběh – který krok přijde kdy a na které kroky působí spouštěče a podmínky – a umožní ji rovnou upravit. Úplné zobrazí celý strom sekvence.",
         "mode": {
           "simple": "Jednoduché",
+          "flow": "Tok",
           "full": "Úplné"
         },
         "openFull": "Upravit v úplném editoru",

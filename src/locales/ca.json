@@ -1259,6 +1259,55 @@
       "error_loading_sequence": "Error en carregar la seqüència",
       "editFailed": "@:{'general.backendName'} no ha acceptat el canvi",
       "targetNotFound": "No s'ha trobat l'objectiu a la seqüència. Torna-ho a provar.",
+      "flow": {
+        "global": "S’aplica a tot arreu:",
+        "inherited": "heretat: {name}",
+        "root": "Seqüència",
+        "levels": "Nivells de la seqüència",
+        "openLevel": "Obre {name}",
+        "running": "En curs",
+        "parallel": "S’executa alhora",
+        "steps": "cap pas | 1 pas | {n} passos",
+        "triggers": "cap activador | 1 activador | {n} activadors",
+        "conditions": "cap condició | 1 condició | {n} condicions",
+        "moreSteps": "+{n} més",
+        "emptyPanel": "Toca un pas, contenidor, activador o condició per veure què fa i sobre quins passos actua, i per canviar-lo.",
+        "kind": {
+          "step": "Pas",
+          "container": "Contenidor",
+          "trigger": "Activador",
+          "condition": "Condició",
+          "global": "Activador global"
+        },
+        "explain": {
+          "step": "Un pas s’executa una vegada, en aquest punt del recorregut.",
+          "container": "Un contenidor executa els seus passos un darrere l’altre, o tots alhora si és paral·lel. Els seus activadors actuen sobre cada pas que conté i les seves condicions decideixen quant de temps s’executa.",
+          "trigger": "Un activador es comprova abans i després de cada pas del seu bloc, inclosos els blocs imbricats, i s’executa quan es compleix la seva regla. La barra al costat del bloc mostra fins on arriba.",
+          "condition": "Una condició decideix quant de temps s’executa el seu bloc. Mentre es compleix, el bloc continua o torna a començar; quan deixa de complir-se, el bloc acaba i el recorregut continua.",
+          "global": "Un activador global es comprova abans i després de cada pas de tota la seqüència i s’executa quan es compleix la seva regla."
+        },
+        "scope": {
+          "trigger": "Es pot executar abans o després d’aquests passos",
+          "condition": "S’aplica mentre s’executen aquests passos",
+          "global": "Es pot executar abans o després d’aquests passos"
+        },
+        "edit": {
+          "insertMode": "Insereix",
+          "into": "A: {name}",
+          "add": {
+            "item": "Afegeix un pas",
+            "target": "Afegeix un objectiu",
+            "trigger": "Afegeix un activador",
+            "global": "Afegeix un activador global",
+            "condition": "Afegeix una condició"
+          },
+          "moveUp": "Amunt",
+          "moveDown": "Avall",
+          "moveInto": "Mou a un contenidor…",
+          "deleteContainerTitle": "Elimina el contenidor",
+          "deleteContainerMessage": "Vols eliminar {name} i tot el que conté ({steps})? No es pot desfer."
+        }
+      },
       "filter": "Filtre",
       "triggers": "Activadors",
       "globalTriggers": "Activadors globals",
@@ -1687,9 +1736,10 @@
       },
       "simple": {
         "viewMode": "Vista de la seqüència",
-        "viewModeHint": "Simple mostra una targeta per objectiu amb les opcions més habituals. Completa mostra tot l'arbre de la seqüència.",
+        "viewModeHint": "Simple mostra una targeta per objectiu amb les opcions més habituals. Flux mostra la seqüència com un recorregut – quin pas ve quan i sobre quins passos actuen els activadors i les condicions – i permet canviar-la allà mateix. Completa mostra tot l'arbre de la seqüència.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flux",
           "full": "Completa"
         },
         "openFull": "Edita a l'editor complet",

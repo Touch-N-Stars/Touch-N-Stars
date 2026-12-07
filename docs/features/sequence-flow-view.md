@@ -119,9 +119,6 @@ Speichermangel ab. `test:browser` nicht gelaufen (nur zum Release).
 Offen:
 
 - Branch noch nicht gepusht: `git push -u origin sequence-flow-view`.
-- Übersetzungen der 24 neuen Keys (`components.sequence.flow.*`,
-  `components.sequence.simple.mode.flow`) in die 13 anderen Locales; `viewModeHint` hat sich in
-  `en.json` ebenfalls geändert.
 - Test auf Gerät gegen NINA und PINS mit laufender Sequenz: Live-Status, auslösende Trigger,
   Karten mit laufendem Schritt, Bottom Sheet am Handy, Seitenpanel am Tablet.
 - Fachliche Prüfung der Erklärtexte `components.sequence.flow.explain.*` (Wann prüft NINA

@@ -1215,6 +1215,55 @@
       "error_loading_sequence": "Fout tijdens laden sequentie",
       "editFailed": "@:{'general.backendName'} heeft de wijziging niet overgenomen",
       "targetNotFound": "Doel niet gevonden in de sequentie. Probeer het opnieuw.",
+      "flow": {
+        "global": "Geldt overal:",
+        "inherited": "geërfd: {name}",
+        "root": "Sequentie",
+        "levels": "Sequentieniveaus",
+        "openLevel": "{name} openen",
+        "running": "Actief",
+        "parallel": "Loopt tegelijk",
+        "steps": "geen stappen | 1 stap | {n} stappen",
+        "triggers": "geen triggers | 1 trigger | {n} triggers",
+        "conditions": "geen condities | 1 conditie | {n} condities",
+        "moreSteps": "+{n} meer",
+        "emptyPanel": "Tik op een stap, container, trigger of conditie om te zien wat die doet en op welke stappen die werkt – en om die te wijzigen.",
+        "kind": {
+          "step": "Stap",
+          "container": "Container",
+          "trigger": "Trigger",
+          "condition": "Conditie",
+          "global": "Globale trigger"
+        },
+        "explain": {
+          "step": "Een stap wordt één keer uitgevoerd, op dit punt van het verloop.",
+          "container": "Een container voert zijn stappen na elkaar uit – of allemaal tegelijk als hij parallel is. Zijn triggers werken op elke stap erin, zijn condities bepalen hoe lang hij loopt.",
+          "trigger": "Een trigger wordt voor en na elke stap van zijn blok gecontroleerd, geneste blokken inbegrepen, en wordt uitgevoerd als zijn regel geldt. De balk naast het blok toont hoe ver hij reikt.",
+          "condition": "Een conditie bepaalt hoe lang haar blok loopt. Zolang ze geldt, gaat het blok door of begint opnieuw; geldt ze niet meer, dan eindigt het blok en gaat het verloop verder.",
+          "global": "Een globale trigger wordt voor en na elke stap van de hele sequentie gecontroleerd en wordt uitgevoerd als zijn regel geldt."
+        },
+        "scope": {
+          "trigger": "Kan voor of na deze stappen lopen",
+          "condition": "Geldt terwijl deze stappen lopen",
+          "global": "Kan voor of na deze stappen lopen"
+        },
+        "edit": {
+          "insertMode": "Invoegen",
+          "into": "In: {name}",
+          "add": {
+            "item": "Stap toevoegen",
+            "target": "Doel toevoegen",
+            "trigger": "Trigger toevoegen",
+            "global": "Globale trigger toevoegen",
+            "condition": "Conditie toevoegen"
+          },
+          "moveUp": "Omhoog",
+          "moveDown": "Omlaag",
+          "moveInto": "Naar container verplaatsen…",
+          "deleteContainerTitle": "Container verwijderen",
+          "deleteContainerMessage": "{name} met alles erin ({steps}) verwijderen? Dit kan niet ongedaan worden gemaakt."
+        }
+      },
       "filter": "Filter",
       "triggers": "Triggers",
       "globalTriggers": "Globale triggers",
@@ -1646,9 +1695,10 @@
       "unlockControls": "Ontgrendelen",
       "simple": {
         "viewMode": "Sequentieweergave",
-        "viewModeHint": "Eenvoudig toont één kaart per target met de meest gebruikte opties. Volledig toont de hele sequentieboom.",
+        "viewModeHint": "Eenvoudig toont één kaart per doel met de meest gebruikte opties. Flow toont de sequentie als verloop – welke stap wanneer komt en op welke stappen triggers en condities werken – en laat je die daar direct aanpassen. Volledig toont de hele sequentieboom.",
         "mode": {
           "simple": "Eenvoudig",
+          "flow": "Flow",
           "full": "Volledig"
         },
         "openFull": "Bewerken in volledige editor",

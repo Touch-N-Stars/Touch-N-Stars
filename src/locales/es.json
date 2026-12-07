@@ -1215,6 +1215,55 @@
       "error_loading_sequence": "Error al cargar la secuencia",
       "editFailed": "@:{'general.backendName'} no ha aceptado el cambio",
       "targetNotFound": "No se encontró el objetivo en la secuencia. Inténtalo de nuevo.",
+      "flow": {
+        "global": "Se aplica en todas partes:",
+        "inherited": "heredado: {name}",
+        "root": "Secuencia",
+        "levels": "Niveles de la secuencia",
+        "openLevel": "Abrir {name}",
+        "running": "En curso",
+        "parallel": "Se ejecuta al mismo tiempo",
+        "steps": "ningún paso | 1 paso | {n} pasos",
+        "triggers": "ningún desencadenante | 1 desencadenante | {n} desencadenantes",
+        "conditions": "ninguna condición | 1 condición | {n} condiciones",
+        "moreSteps": "+{n} más",
+        "emptyPanel": "Toca un paso, contenedor, desencadenante o condición para ver qué hace y sobre qué pasos actúa, y para cambiarlo.",
+        "kind": {
+          "step": "Paso",
+          "container": "Contenedor",
+          "trigger": "Desencadenante",
+          "condition": "Condición",
+          "global": "Desencadenante global"
+        },
+        "explain": {
+          "step": "Un paso se ejecuta una vez, en este punto del recorrido.",
+          "container": "Un contenedor ejecuta sus pasos uno tras otro, o todos a la vez si es paralelo. Sus desencadenantes actúan sobre cada paso que contiene y sus condiciones deciden cuánto tiempo se ejecuta.",
+          "trigger": "Un desencadenante se comprueba antes y después de cada paso de su bloque, incluidos los bloques anidados, y se ejecuta cuando se cumple su regla. La barra junto al bloque muestra hasta dónde llega.",
+          "condition": "Una condición decide cuánto tiempo se ejecuta su bloque. Mientras se cumple, el bloque continúa o vuelve a empezar; cuando deja de cumplirse, el bloque termina y el recorrido sigue.",
+          "global": "Un desencadenante global se comprueba antes y después de cada paso de toda la secuencia y se ejecuta cuando se cumple su regla."
+        },
+        "scope": {
+          "trigger": "Puede ejecutarse antes o después de estos pasos",
+          "condition": "Se aplica mientras se ejecutan estos pasos",
+          "global": "Puede ejecutarse antes o después de estos pasos"
+        },
+        "edit": {
+          "insertMode": "Insertar",
+          "into": "En: {name}",
+          "add": {
+            "item": "Añadir paso",
+            "target": "Añadir objetivo",
+            "trigger": "Añadir desencadenante",
+            "global": "Añadir desencadenante global",
+            "condition": "Añadir condición"
+          },
+          "moveUp": "Subir",
+          "moveDown": "Bajar",
+          "moveInto": "Mover a contenedor…",
+          "deleteContainerTitle": "Eliminar contenedor",
+          "deleteContainerMessage": "¿Eliminar {name} y todo su contenido ({steps})? No se puede deshacer."
+        }
+      },
       "filter": "Filtro",
       "triggers": "Desencadenantes",
       "globalTriggers": "Desencadenantes globales",
@@ -1646,9 +1695,10 @@
       "unlockControls": "Desbloquear",
       "simple": {
         "viewMode": "Vista de la secuencia",
-        "viewModeHint": "Simple muestra una tarjeta por objetivo con las opciones más comunes. Completa muestra todo el árbol de la secuencia.",
+        "viewModeHint": "Simple muestra una tarjeta por objetivo con las opciones más comunes. Flujo muestra la secuencia como un recorrido – qué paso viene cuándo y sobre qué pasos actúan los desencadenantes y las condiciones – y permite cambiarla allí mismo. Completa muestra todo el árbol de la secuencia.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flujo",
           "full": "Completa"
         },
         "openFull": "Editar en el editor completo",

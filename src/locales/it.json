@@ -1215,6 +1215,55 @@
       "error_loading_sequence": "Errore nel caricamento della sequenza",
       "editFailed": "@:{'general.backendName'} non ha accettato la modifica",
       "targetNotFound": "Target non trovato nella sequenza. Riprova.",
+      "flow": {
+        "global": "Vale ovunque:",
+        "inherited": "ereditato: {name}",
+        "root": "Sequenza",
+        "levels": "Livelli della sequenza",
+        "openLevel": "Apri {name}",
+        "running": "In corso",
+        "parallel": "Eseguito contemporaneamente",
+        "steps": "nessun passo | 1 passo | {n} passi",
+        "triggers": "nessun trigger | 1 trigger | {n} trigger",
+        "conditions": "nessuna condizione | 1 condizione | {n} condizioni",
+        "moreSteps": "+{n} altri",
+        "emptyPanel": "Tocca un passo, un contenitore, un trigger o una condizione per vedere cosa fa e su quali passi agisce, e per modificarlo.",
+        "kind": {
+          "step": "Passo",
+          "container": "Contenitore",
+          "trigger": "Trigger",
+          "condition": "Condizione",
+          "global": "Trigger globale"
+        },
+        "explain": {
+          "step": "Un passo viene eseguito una volta, in questo punto del percorso.",
+          "container": "Un contenitore esegue i suoi passi uno dopo l’altro, oppure tutti insieme se è parallelo. I suoi trigger agiscono su ogni passo al suo interno, le sue condizioni decidono quanto dura.",
+          "trigger": "Un trigger viene controllato prima e dopo ogni passo del suo blocco, blocchi annidati compresi, e si esegue quando la sua regola è soddisfatta. La barra accanto al blocco mostra fin dove arriva.",
+          "condition": "Una condizione decide quanto dura il suo blocco. Finché è valida, il blocco continua o ricomincia; quando non lo è più, il blocco termina e il percorso prosegue.",
+          "global": "Un trigger globale viene controllato prima e dopo ogni passo dell’intera sequenza e si esegue quando la sua regola è soddisfatta."
+        },
+        "scope": {
+          "trigger": "Può essere eseguito prima o dopo questi passi",
+          "condition": "Vale mentre questi passi sono in esecuzione",
+          "global": "Può essere eseguito prima o dopo questi passi"
+        },
+        "edit": {
+          "insertMode": "Inserisci",
+          "into": "In: {name}",
+          "add": {
+            "item": "Aggiungi passo",
+            "target": "Aggiungi target",
+            "trigger": "Aggiungi trigger",
+            "global": "Aggiungi trigger globale",
+            "condition": "Aggiungi condizione"
+          },
+          "moveUp": "Su",
+          "moveDown": "Giù",
+          "moveInto": "Sposta in un contenitore…",
+          "deleteContainerTitle": "Elimina contenitore",
+          "deleteContainerMessage": "Eliminare {name} e tutto il suo contenuto ({steps})? Non si può annullare."
+        }
+      },
       "filter": "Filtro",
       "triggers": "Trigger",
       "globalTriggers": "Trigger globali",
@@ -1646,9 +1695,10 @@
       "unlockControls": "Sbloccare",
       "simple": {
         "viewMode": "Vista della sequenza",
-        "viewModeHint": "Semplice mostra una scheda per target con le opzioni più comuni. Completa mostra tutto l'albero della sequenza.",
+        "viewModeHint": "Semplice mostra una scheda per target con le opzioni più comuni. Flusso mostra la sequenza come un percorso – quale passo viene quando e su quali passi agiscono trigger e condizioni – e permette di modificarla direttamente. Completa mostra l'intero albero della sequenza.",
         "mode": {
           "simple": "Semplice",
+          "flow": "Flusso",
           "full": "Completa"
         },
         "openFull": "Modifica nell'editor completo",

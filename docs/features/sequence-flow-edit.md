@@ -107,8 +107,8 @@ Umgesetzt auf Branch `sequence-flow-view`, nicht committet.
   `enable` und `move` in `sequenceV2Store` melden zurück, ob NINA die Änderung angenommen hat;
   Add-Fehler durch Exceptions zeigen jetzt ebenfalls einen Toast.
 
-Geprüft: lint, format:check, ratchet:check, test:run, build. `i18n:check` meldet die fehlenden
-Übersetzungen (Etappe 1 und 2+3 zusammen), `test:browser` nicht gelaufen.
+Geprüft: lint, format:check, ratchet:check, test:run, build, i18n:check (Übersetzungen für
+Etappe 1 und 2+3 in allen 13 Locales). `test:browser` nicht gelaufen.
 
 Offen: Test am Gerät gegen NINA und PINS (vor allem Kriterium 7 nach „Sequenz leeren“ und die
-Tastatur im Bottom Sheet auf iOS/Android), Übersetzungen, Review mit `tns-review`.
+Tastatur im Bottom Sheet auf iOS/Android), Review mit `tns-review`.

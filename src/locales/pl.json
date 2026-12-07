@@ -1215,6 +1215,55 @@
       "error_loading_sequence": "Błąd ładowania sekwencji",
       "editFailed": "@:{'general.backendName'} nie przyjęła zmiany",
       "targetNotFound": "Nie znaleziono celu w sekwencji. Spróbuj ponownie.",
+      "flow": {
+        "global": "Obowiązuje wszędzie:",
+        "inherited": "dziedziczony: {name}",
+        "root": "Sekwencja",
+        "levels": "Poziomy sekwencji",
+        "openLevel": "Otwórz {name}",
+        "running": "Trwa",
+        "parallel": "Działa równocześnie",
+        "steps": "brak kroków | 1 krok | Kroki: {n}",
+        "triggers": "brak wyzwalaczy | 1 wyzwalacz | Wyzwalacze: {n}",
+        "conditions": "brak warunków | 1 warunek | Warunki: {n}",
+        "moreSteps": "+{n} więcej",
+        "emptyPanel": "Dotknij kroku, kontenera, wyzwalacza lub warunku, aby zobaczyć, co robi i na które kroki działa – oraz aby go zmienić.",
+        "kind": {
+          "step": "Krok",
+          "container": "Kontener",
+          "trigger": "Wyzwalacz",
+          "condition": "Warunek",
+          "global": "Wyzwalacz globalny"
+        },
+        "explain": {
+          "step": "Krok wykonuje się raz, w tym miejscu przebiegu.",
+          "container": "Kontener wykonuje swoje kroki jeden po drugim – albo wszystkie naraz, jeśli jest równoległy. Jego wyzwalacze działają na każdy krok w nim, a warunki decydują, jak długo działa.",
+          "trigger": "Wyzwalacz jest sprawdzany przed i po każdym kroku swojego bloku, łącznie z blokami zagnieżdżonymi, i uruchamia się, gdy jego reguła jest spełniona. Pasek obok bloku pokazuje jego zasięg.",
+          "condition": "Warunek decyduje, jak długo działa jego blok. Dopóki jest spełniony, blok trwa dalej lub zaczyna od nowa; gdy przestaje być spełniony, blok się kończy i przebieg idzie dalej.",
+          "global": "Wyzwalacz globalny jest sprawdzany przed i po każdym kroku całej sekwencji i uruchamia się, gdy jego reguła jest spełniona."
+        },
+        "scope": {
+          "trigger": "Może uruchomić się przed tymi krokami lub po nich",
+          "condition": "Obowiązuje podczas tych kroków",
+          "global": "Może uruchomić się przed tymi krokami lub po nich"
+        },
+        "edit": {
+          "insertMode": "Wstaw",
+          "into": "Do: {name}",
+          "add": {
+            "item": "Dodaj krok",
+            "target": "Dodaj cel",
+            "trigger": "Dodaj wyzwalacz",
+            "global": "Dodaj wyzwalacz globalny",
+            "condition": "Dodaj warunek"
+          },
+          "moveUp": "W górę",
+          "moveDown": "W dół",
+          "moveInto": "Przenieś do kontenera…",
+          "deleteContainerTitle": "Usuń kontener",
+          "deleteContainerMessage": "Usunąć {name} wraz z całą zawartością ({steps})? Tej operacji nie można cofnąć."
+        }
+      },
       "filter": "Filtr",
       "triggers": "Wyzwalacze",
       "globalTriggers": "Wyzwalacze globalne",
@@ -1646,9 +1695,10 @@
       "unlockControls": "Odblokować",
       "simple": {
         "viewMode": "Widok sekwencji",
-        "viewModeHint": "Prosty pokazuje jedną kartę na cel z najczęstszymi opcjami. Pełny pokazuje całe drzewo sekwencji.",
+        "viewModeHint": "Prosty pokazuje jedną kartę na cel z najczęstszymi opcjami. Przepływ pokazuje sekwencję jako przebieg – który krok następuje kiedy i na które kroki działają wyzwalacze i warunki – i pozwala ją od razu zmienić. Pełny pokazuje całe drzewo sekwencji.",
         "mode": {
           "simple": "Prosty",
+          "flow": "Przepływ",
           "full": "Pełny"
         },
         "openFull": "Edytuj w pełnym edytorze",
