@@ -1263,6 +1263,7 @@
         "global": "S’aplica a tot arreu:",
         "running": "En curs",
         "parallel": "S’executa alhora",
+        "repeatsWhile": "Es repeteix mentre:",
         "steps": "cap pas | 1 pas | {n} passos",
         "moreSteps": "+{n} més",
         "collapse": "Replega",

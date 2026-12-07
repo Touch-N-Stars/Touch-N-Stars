@@ -35,8 +35,12 @@
           class="w-1 shrink-0 rounded-full transition-colors"
           :class="selection?.kind === 'global' ? 'bg-seq-global' : 'bg-seq-global/50'"
         />
-        <div class="flex-1 min-w-0 flex flex-col gap-2">
-          <FlowBlock v-for="block in model.blocks" :key="block.id" :block="block" />
+        <div class="flex-1 min-w-0 flex flex-col">
+          <template v-for="(block, idx) in model.blocks" :key="block.id">
+            <!-- Start, then the targets, then the end -->
+            <FlowArrow v-if="idx > 0" class="mt-1" />
+            <FlowBlock :block="block" />
+          </template>
         </div>
       </div>
       <!-- Room to scroll the last steps out from under the folded-down sheet -->
@@ -48,6 +52,17 @@
       v-if="wide"
       class="w-80 shrink-0 sticky top-4 max-h-[calc(100vh-8rem)] overflow-y-auto rounded-card border border-line bg-surface-1 p-4"
     >
+      <!-- Drops the selection; the panel then falls back to the running step or the hint -->
+      <button
+        v-if="selection"
+        type="button"
+        class="float-right -mt-2 -mr-2 ml-2 w-touch h-touch flex items-center justify-center rounded text-content-muted hover:text-content"
+        :aria-label="$t('common.close')"
+        :title="$t('common.close')"
+        @click="clearSelection"
+      >
+        <XMarkIcon class="w-5 h-5" />
+      </button>
       <FlowDetails
         v-if="panelSelection"
         :entity="panelSelection.entity"
@@ -120,7 +135,7 @@
 
 <script setup>
 import { computed, nextTick, provide, ref, onMounted, onBeforeUnmount } from 'vue';
-import { ChevronDownIcon } from '@heroicons/vue/24/outline';
+import { ChevronDownIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -135,6 +150,7 @@ import {
 } from '@/utils/sequenceFlow';
 import { DSO_CONTAINER_TYPE } from '@/utils/sequenceTargets';
 import Modal from '@/components/helpers/Modal.vue';
+import FlowArrow from './FlowArrow.vue';
 import FlowBlock from './FlowBlock.vue';
 import FlowDetails from './FlowDetails.vue';
 import FlowInsertSlot from './FlowInsertSlot.vue';
@@ -202,6 +218,12 @@ const showBar = computed(
 const sheetOpen = ref(false);
 
 function select(id, kind, ownerId = null) {
+  // Tablet: a second tap on the selected entity drops the selection. The phone keeps it -
+  // there the tap brings the folded or closed sheet back.
+  if (wide.value && selectedId.value === id) {
+    clearSelection();
+    return;
+  }
   selectedId.value = id;
   selectedKind.value = kind;
   selectedOwnerId.value = ownerId;

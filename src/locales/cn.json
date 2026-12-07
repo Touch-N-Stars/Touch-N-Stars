@@ -1219,6 +1219,7 @@
         "global": "全局生效：",
         "running": "运行中",
         "parallel": "同时运行",
+        "repeatsWhile": "满足以下条件时重复：",
         "steps": "无步骤 | 1 个步骤 | {n} 个步骤",
         "moreSteps": "另有 {n} 个",
         "collapse": "收起",

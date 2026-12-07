@@ -85,16 +85,18 @@
           <ViewColumnsIcon class="w-4 h-4" aria-hidden="true" />
           {{ $t('components.sequence.flow.parallel') }}
         </span>
-        <div :class="block.parallel ? 'grid gap-2 sm:grid-cols-2' : 'flex flex-col gap-1'">
+        <div :class="block.parallel ? 'grid gap-2 sm:grid-cols-2' : 'flex flex-col'">
           <div
             v-for="(lane, laneIdx) in lanes"
             :key="laneIdx"
-            class="min-w-0 flex flex-col gap-1"
+            class="min-w-0 flex flex-col"
             :class="
               block.parallel ? 'rounded-control border border-line-strong bg-surface-2/40 p-1' : ''
             "
           >
-            <template v-for="node in lane" :key="node.id">
+            <template v-for="(node, nodeIdx) in lane" :key="node.id">
+              <!-- One after another: an arrow from the previous entry to this one -->
+              <FlowArrow v-if="!block.parallel && nodeIdx > 0" />
               <!-- The selected step or container gets an insert marker above and below it -
                    the only "+" the flow shows next to existing steps. -->
               <FlowInsertSlot
@@ -200,6 +202,7 @@ import { computed } from 'vue';
 import { ArrowPathIcon, ChevronLeftIcon, ViewColumnsIcon } from '@heroicons/vue/24/outline';
 import { canReceiveItems, hasRunningDescendant } from '@/utils/sequenceFlow';
 import { TARGET_AREA_CONTAINER_TYPE } from '@/utils/sequenceTargets';
+import FlowArrow from './FlowArrow.vue';
 import FlowInsertSlot from './FlowInsertSlot.vue';
 import FlowRow from './FlowRow.vue';
 import FlowTriggerChip from './FlowTriggerChip.vue';

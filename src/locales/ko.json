@@ -1263,6 +1263,7 @@
         "global": "전체 적용:",
         "running": "실행 중",
         "parallel": "동시에 실행",
+        "repeatsWhile": "다음 동안 반복:",
         "steps": "단계 없음 | 1단계 | {n}단계",
         "moreSteps": "+{n}개 더",
         "collapse": "접기",

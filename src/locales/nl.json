@@ -1219,6 +1219,7 @@
         "global": "Geldt overal:",
         "running": "Actief",
         "parallel": "Loopt tegelijk",
+        "repeatsWhile": "Herhaalt zolang:",
         "steps": "geen stappen | 1 stap | {n} stappen",
         "moreSteps": "+{n} meer",
         "collapse": "Inklappen",

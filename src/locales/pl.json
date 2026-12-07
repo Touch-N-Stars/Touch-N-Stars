@@ -1219,6 +1219,7 @@
         "global": "Obowiązuje wszędzie:",
         "running": "Trwa",
         "parallel": "Działa równocześnie",
+        "repeatsWhile": "Powtarza się, dopóki:",
         "steps": "brak kroków | 1 krok | Kroki: {n}",
         "moreSteps": "+{n} więcej",
         "collapse": "Zwiń",

@@ -1219,6 +1219,7 @@
         "global": "Vale ovunque:",
         "running": "In corso",
         "parallel": "Eseguito contemporaneamente",
+        "repeatsWhile": "Si ripete finché:",
         "steps": "nessun passo | 1 passo | {n} passi",
         "moreSteps": "+{n} altri",
         "collapse": "Comprimi",

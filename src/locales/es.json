@@ -1219,6 +1219,7 @@
         "global": "Se aplica en todas partes:",
         "running": "En curso",
         "parallel": "Se ejecuta al mismo tiempo",
+        "repeatsWhile": "Se repite mientras:",
         "steps": "ningún paso | 1 paso | {n} pasos",
         "moreSteps": "+{n} más",
         "collapse": "Contraer",

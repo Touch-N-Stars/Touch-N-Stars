@@ -1263,6 +1263,7 @@
         "global": "Gilt überall:",
         "running": "Läuft",
         "parallel": "Läuft gleichzeitig",
+        "repeatsWhile": "Wiederholt sich, solange:",
         "steps": "keine Schritte | 1 Schritt | {n} Schritte",
         "moreSteps": "+{n} weitere",
         "collapse": "Einklappen",
