@@ -1,10 +1,12 @@
 <template>
-  <!-- The detail sheet folded down: only its title bar is left, docked above the floating
-       sequence controls so Start/Stop stay reachable. No backdrop - the flow above stays
-       tappable. A tap on the bar unfolds the sheet again. -->
+  <!-- The detail sheet folded down or closed: only its title bar is left, docked above the
+       floating sequence controls so Start/Stop stay reachable. No backdrop - the flow above
+       stays tappable. A tap on the bar opens the sheet again, its X drops the selection.
+       z-10 like the control strip, not a modal layer: the strip's own dialogs (files, reset,
+       overwrite) must cover the bar. -->
   <Teleport to="body">
     <div
-      class="fixed z-modal flex items-center gap-1 rounded-card border border-line bg-surface-1 shadow-lg pl-3 pr-1"
+      class="fixed z-10 flex items-center gap-1 rounded-card border border-line bg-surface-1 shadow-lg pl-3 pr-1"
       :class="isLandscape ? 'left-(--nav-offset) right-3' : 'left-3 right-3'"
       :style="{ bottom: BAR_BOTTOM }"
     >
@@ -35,9 +37,11 @@ import { ChevronUpIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { useOrientation } from '@/composables/useOrientation';
 import FlowKindBadge from './FlowKindBadge.vue';
 
-// Above the sequence controls (controlSequence.vue): they sit at the same anchor and are
-// 64px buttons in a 6px padded strip; the bar keeps a small gap on top of that.
-const BAR_BOTTOM = 'calc(var(--above-statusbar) + var(--status-panel-height) + 5.25rem)';
+// Above the sequence controls (controlSequence.vue): they sit at the same anchor and publish
+// their real height, which grows when the strip wraps to two rows on a narrow phone. The
+// fallback is one row: 64px buttons in a 6px padded strip. The bar keeps a small gap on top.
+const BAR_BOTTOM =
+  'calc(var(--above-statusbar) + var(--status-panel-height) + var(--seq-controls-height, 4.75rem) + 0.5rem)';
 
 defineProps({
   kind: { type: String, required: true },

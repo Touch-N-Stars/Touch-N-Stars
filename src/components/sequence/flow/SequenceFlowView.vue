@@ -43,8 +43,10 @@
           </template>
         </div>
       </div>
-      <!-- Room to scroll the last steps out from under the folded-down sheet -->
+      <!-- Room to scroll the last steps out from under the folded-down sheet bar, and up
+           above the open sheet, which covers the lower part of the screen -->
       <div v-if="showBar" class="h-20" aria-hidden="true" />
+      <div v-if="sheetVisible" class="h-[60vh]" aria-hidden="true" />
     </div>
 
     <!-- Tablet: the detail panel stays beside the flow -->
@@ -76,12 +78,12 @@
 
     <!-- Phone: the same details as a sheet from the bottom -->
     <Modal
-      :show="!wide && sheetOpen && !!selection && !sheetCollapsed"
+      :show="sheetVisible"
       sheet
       maxWidth="max-w-none"
       bodyMaxHeight="max-h-[50vh]"
       :title="selection ? entityName(selection.entity) : ''"
-      @close="clearSelection"
+      @close="sheetOpen = false"
     >
       <template #header>
         <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -118,12 +120,12 @@
       v-if="showBar"
       :kind="selection.kind"
       :name="entityName(selection.entity)"
-      @expand="settingsStore.setFlowSheetCollapsed(false)"
+      @expand="expandSheet"
       @close="clearSelection"
     />
 
     <FlowTypePicker
-      :show="!!picker"
+      :show="!!picker && onSequenceTab"
       :mode="picker?.mode ?? 'item'"
       :ownerName="picker?.ownerName ?? ''"
       :sheet="!wide"
@@ -207,15 +209,32 @@ const panelSelection = computed(() => {
   return step ? { entity: step, kind: 'step', scopeSteps: [] } : null;
 });
 
-// Phone: the open sheet covers the flow with its backdrop. Folded down it is only its title
-// bar, without one, so steps and their "+" stay tappable while the bar follows the selection;
-// the choice is kept on this device. Closing either drops the selection.
+// Phone: the open sheet covers the flow with its backdrop. Folded down (kept on this device)
+// or closed, only its title bar is left, without a backdrop: the selection stays, so the steps
+// and the selected element's "+" stay tappable while the bar follows it. The bar's X drops
+// the selection.
 const settingsStore = useSettingsStore();
 const sheetCollapsed = computed(() => !!settingsStore.sequence?.flowSheetCollapsed);
-const showBar = computed(
-  () => !wide.value && sheetOpen.value && !!selection.value && sheetCollapsed.value
-);
 const sheetOpen = ref(false);
+// The page hides this view with v-show on its settings tab, which does not reach the sheet,
+// the bar and the picker: they are teleported to body.
+const onSequenceTab = computed(() => sequenceStore.currentTab === 'showSequence');
+const sheetVisible = computed(
+  () =>
+    !wide.value &&
+    onSequenceTab.value &&
+    sheetOpen.value &&
+    !!selection.value &&
+    !sheetCollapsed.value
+);
+const showBar = computed(
+  () => !wide.value && onSequenceTab.value && !!selection.value && !sheetVisible.value
+);
+
+function expandSheet() {
+  settingsStore.setFlowSheetCollapsed(false);
+  sheetOpen.value = true;
+}
 
 function select(id, kind, ownerId = null) {
   // Tablet: a second tap on the selected entity drops the selection. The phone keeps it -
@@ -228,6 +247,7 @@ function select(id, kind, ownerId = null) {
   selectedKind.value = kind;
   selectedOwnerId.value = ownerId;
   sheetOpen.value = true;
+  if (!wide.value) reveal(id);
 }
 
 function clearSelection() {
@@ -235,11 +255,25 @@ function clearSelection() {
   sheetOpen.value = false;
 }
 
-// After an edit moved or created `id`: scroll it into view, where the user sees it land.
+// Share of the screen height that stays clear above the open phone sheet; an element whose
+// bottom edge lies lower is hidden behind it.
+const ABOVE_SHEET = 0.35;
+
+// After a selection, or an edit that moved or created `id`: scroll it into view where the
+// user sees it land. The open sheet covers the lower part of the phone screen, so there the
+// element goes to the top; otherwise the scroll margins (style below) keep it clear of the
+// navigation, the control strip and the folded sheet bar.
 async function reveal(id) {
   await nextTick();
   const el = document.querySelector(`[data-flow-id="${CSS.escape(id)}"]`);
-  el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (!el) return;
+  if (sheetVisible.value) {
+    if (el.getBoundingClientRect().bottom > window.innerHeight * ABOVE_SHEET) {
+      el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    return;
+  }
+  el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 // Editing follows the control lock of the floating bar, like the full editor.
@@ -313,3 +347,14 @@ provide(FLOW_CONTEXT, {
 // detail panel provides its own value and offers the editor there.
 provide('sequenceReadOnly', true);
 </script>
+
+<style scoped>
+/* Where reveal() lands an element: below the fixed navbar and SubNav, and above the control
+   strip plus the folded sheet bar (48px and its gap). */
+:deep([data-flow-id]) {
+  scroll-margin-top: calc(82px + var(--subnav-offset) + 0.5rem);
+  scroll-margin-bottom: calc(
+    var(--above-statusbar) + var(--status-panel-height) + var(--seq-controls-height, 4.75rem) + 4rem
+  );
+}
+</style>

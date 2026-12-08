@@ -4,6 +4,7 @@
     class="min-h-9 px-3 rounded-full border text-xs flex items-center gap-1.5 transition-colors"
     :class="chipClass"
     :aria-pressed="selected"
+    :data-flow-id="trigger.Id"
     @click="ctx.select(trigger.Id, variant === 'global' ? 'global' : 'trigger', ownerId)"
   >
     <BoltIcon class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
