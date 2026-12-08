@@ -33,17 +33,7 @@
 
       <!-- The control lock does not grey the flow out: tapping for details stays possible while
            the sequence runs locked; the flow drops its edit controls by itself then. -->
-      <template v-if="viewMode === 'flow'">
-        <button
-          type="button"
-          class="w-full min-h-touch flex items-center justify-center gap-1 text-sm text-content-faint hover:text-content-muted"
-          @click="settingsStore.setSequenceViewMode('full')"
-        >
-          {{ $t('components.sequence.simple.openFull') }}
-          <ChevronRightIcon class="w-4 h-4" />
-        </button>
-        <SequenceFlowView />
-      </template>
+      <SequenceFlowView v-if="viewMode === 'flow'" />
 
       <!-- v-show: keeps the expand/collapse state of the full tree across a switch. -->
       <div
