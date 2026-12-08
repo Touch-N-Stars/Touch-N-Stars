@@ -1861,6 +1861,8 @@
               "description": "Define tu os minutos em Avançado."
             },
             "recommended": "Recomendado",
+            "mountLimit": "Limite do meridiano da montagem: pelo menos {limit}° ({minutes} min) depois do meridiano",
+            "mountLimitAny": "Limite do meridiano da montagem: qualquer, mesmo 0° – como com o ASIAIR, que também para o seguimento antes do meridiano",
             "sideOfPierNoMount": "Liga a montagem antes de escolher, para a app verificar se ela indica o seu lado do pilar.",
             "sideOfPierUnknown": "A tua montagem não indica o lado do pilar, por isso «Usar lado do pilar» fica desligado. O @:{'general.backendName'} decide então o flip pela hora.",
             "applyFailed": "A predefinição não foi guardada por completo. Verifica os valores em Avançado."
@@ -1979,6 +1981,14 @@
       "indi": {
         "settings": "Configurações da montagem"
       },
+      "meridianLimits": {
+        "title": "Os limites da tua montagem",
+        "pierSide": "Com «Melhor» como lado do pilar preferido, a montagem fica no seu lado até ao limite do meridiano, por isso só faz o flip se este começar depois desse limite – como com uma pausa antes do meridiano e um limite de 0°. Se a montagem continua a seguir para lá do meridiano, define o lado do pilar preferido para o lado para onde faz o flip – Este no hemisfério norte.",
+        "onstepxCurrent": "A tua montagem OnStepX: Este {east}°, Oeste {west}°, lado do pilar preferido {side}.",
+        "openOnStepX": "Abrir definições OnStepX",
+        "tooSmall": "A montagem para o seguimento {limit} min depois do meridiano, mas @:{'general.backendName'} pode esperar até {max} min antes do flip. Define os dois limites do meridiano para pelo menos {suggested}°.",
+        "pierSideBest": "O lado do pilar preferido é «Melhor»: no flip a montagem fica no seu lado até ao limite do meridiano, por isso não faz o flip. Define-o para o lado para onde deve fazer o flip – Este no hemisfério norte."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Aplicar",
@@ -1994,7 +2004,7 @@
           "title": "Limites do meridiano",
           "east": "Este (°)",
           "west": "Oeste (°)",
-          "hint": "Até onde a montagem pode seguir para lá do meridiano em cada lado do pilar, −360 a 360° em passos de 0,25°. Guardado no controlador da montagem."
+          "hint": "Até onde a montagem continua a seguir para lá do meridiano em cada lado do pilar antes de parar (1° = 4 min). Deixa margem para o flip do meridiano em @:{'general.backendName'} e verifica que nada toca no tripé nesse ângulo. −360 a 360° em passos de 0,25°, guardado no controlador da montagem."
         },
         "pierSide": {
           "title": "Lado do pilar preferido",
@@ -2002,7 +2012,8 @@
           "east": "Este",
           "west": "Oeste",
           "best": "Melhor",
-          "current": "A montagem usa agora: {side}"
+          "current": "A montagem usa agora: {side}",
+          "hint": "O lado que a montagem escolhe para alvos perto do meridiano. O flip em @:{'general.backendName'} é um apontamento para o mesmo alvo: com «Melhor» a montagem só muda de lado se o alvo já tiver passado o limite do meridiano. Se continua a seguir para lá do meridiano, escolhe o lado para onde deve fazer o flip – Este no hemisfério norte."
         },
         "home": {
           "title": "Posição home",

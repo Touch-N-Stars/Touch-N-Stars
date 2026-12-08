@@ -1861,6 +1861,8 @@
               "description": "Ajusta tú mismo los minutos en Avanzado."
             },
             "recommended": "Recomendado",
+            "mountLimit": "Límite del meridiano de la montura: al menos {limit}° ({minutes} min) pasado el meridiano",
+            "mountLimitAny": "Límite del meridiano de la montura: cualquiera, incluso 0° – como con ASIAIR, que también detiene el seguimiento antes del meridiano",
             "sideOfPierNoMount": "Conecta la montura antes de elegir, para que la app compruebe si informa de su lado del pilar.",
             "sideOfPierUnknown": "Tu montura no informa de su lado del pilar, así que «Usar lado del pilar» queda desactivado. @:{'general.backendName'} decide entonces el giro por la hora.",
             "applyFailed": "El ajuste predefinido no se pudo guardar por completo. Revisa los valores en Avanzado."
@@ -1979,6 +1981,14 @@
       "indi": {
         "settings": "Configuración de la montura"
       },
+      "meridianLimits": {
+        "title": "Los límites de tu montura",
+        "pierSide": "Con «El mejor» como lado del pilar preferido, la montura se queda en su lado hasta su límite del meridiano, así que solo gira si el giro empieza pasado ese límite – como con una pausa antes del meridiano y un límite de 0°. Si la montura sigue más allá del meridiano, pon el lado del pilar preferido en el lado al que gira – Este en el hemisferio norte.",
+        "onstepxCurrent": "Tu montura OnStepX: Este {east}°, Oeste {west}°, lado del pilar preferido {side}.",
+        "openOnStepX": "Abrir ajustes de OnStepX",
+        "tooSmall": "La montura detiene el seguimiento {limit} min después del meridiano, pero @:{'general.backendName'} puede esperar hasta {max} min antes de girar. Pon ambos límites del meridiano en al menos {suggested}°.",
+        "pierSideBest": "El lado del pilar preferido es «El mejor»: en el giro la montura se queda en su lado hasta su límite del meridiano, así que no gira. Ponlo en el lado al que debe girar – Este en el hemisferio norte."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Aplicar",
@@ -1994,7 +2004,7 @@
           "title": "Límites del meridiano",
           "east": "Este (°)",
           "west": "Oeste (°)",
-          "hint": "Cuánto puede seguir la montura más allá del meridiano en cada lado del pilar, −360 a 360° en pasos de 0,25°. Se guarda en el controlador de la montura."
+          "hint": "Cuánto sigue la montura más allá del meridiano en cada lado del pilar antes de detenerse (1° = 4 min). Deja margen para el giro de meridiano en @:{'general.backendName'} y comprueba que nada toque el trípode en ese ángulo. −360 a 360° en pasos de 0,25°, se guarda en el controlador de la montura."
         },
         "pierSide": {
           "title": "Lado del pilar preferido",
@@ -2002,7 +2012,8 @@
           "east": "Este",
           "west": "Oeste",
           "best": "El mejor",
-          "current": "La montura usa ahora: {side}"
+          "current": "La montura usa ahora: {side}",
+          "hint": "El lado que toma la montura para objetivos cerca del meridiano. El giro en @:{'general.backendName'} es un apuntado al mismo objetivo: con «El mejor» la montura solo cambia de lado si el objetivo ya ha pasado el límite del meridiano. Si sigue más allá del meridiano, elige el lado al que debe girar – Este en el hemisferio norte."
         },
         "home": {
           "title": "Posición home",

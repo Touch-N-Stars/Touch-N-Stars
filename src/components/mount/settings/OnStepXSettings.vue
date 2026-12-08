@@ -61,7 +61,7 @@
             inputId="onstepx-mer-east"
             :min="-MERIDIAN_RANGE"
             :max="MERIDIAN_RANGE"
-            :step="0.25"
+            :step="MERIDIAN_STEP"
             :useDefaultSentinel="false"
           />
           <NumberInputPicker
@@ -73,13 +73,19 @@
             inputId="onstepx-mer-west"
             :min="-MERIDIAN_RANGE"
             :max="MERIDIAN_RANGE"
-            :step="0.25"
+            :step="MERIDIAN_STEP"
             :useDefaultSentinel="false"
           />
         </div>
         <p class="text-xs text-content-faint">
           {{ t('components.mount.onstepx.meridian.hint') }}
         </p>
+        <MeridianLimitWarnings
+          v-if="merEastValid && merWestValid"
+          :east="merEast"
+          :west="merWest"
+          show="limits"
+        />
         <button
           class="tns-btn-primary"
           :disabled="busy || !merEastValid || !merWestValid || !merChanged"
@@ -107,6 +113,15 @@
             })
           }}
         </p>
+        <p class="text-xs text-content-faint">
+          {{ t('components.mount.onstepx.pierSide.hint') }}
+        </p>
+        <MeridianLimitWarnings
+          :east="settings.MeridianLimitEast"
+          :west="settings.MeridianLimitWest"
+          :pierSide="settings.PreferredPierSide"
+          show="pierSide"
+        />
       </section>
 
       <!-- Set home -->
@@ -148,6 +163,8 @@ import { useToastStore } from '@/store/toastStore';
 import AsyncLoadState from '@/components/helpers/AsyncLoadState.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import ProxiskySettings from '@/components/mount/settings/ProxiskySettings.vue';
+import MeridianLimitWarnings from '@/components/mount/settings/MeridianLimitWarnings.vue';
+import { MERIDIAN_LIMIT_STEP as MERIDIAN_STEP } from '@/utils/meridianLimits';
 
 // Ranges the OnStepXController accepts (it answers 400 outside them)
 const ALT_MIN_RANGE = [-30, 30];

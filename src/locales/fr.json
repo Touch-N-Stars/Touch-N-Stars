@@ -1861,6 +1861,8 @@
               "description": "Règle toi-même les minutes sous « Avancé »."
             },
             "recommended": "Recommandé",
+            "mountLimit": "Limite du méridien de la monture : au moins {limit}° ({minutes} min) après le méridien",
+            "mountLimitAny": "Limite du méridien de la monture : quelconque, même 0° – comme avec ASIAIR, qui arrête aussi le suivi avant le méridien",
             "sideOfPierNoMount": "Connecte la monture avant de choisir, pour que l'application vérifie si elle indique son côté du pilier.",
             "sideOfPierUnknown": "Ta monture n'indique pas son côté du pilier, « Utiliser le côté du pilier » reste donc désactivé. @:{'general.backendName'} décide alors du retournement selon l'heure.",
             "applyFailed": "Le préréglage n'a pas pu être entièrement enregistré. Vérifie les valeurs sous « Avancé »."
@@ -1979,6 +1981,14 @@
       "indi": {
         "settings": "Paramètres de la monture"
       },
+      "meridianLimits": {
+        "title": "Les limites de ta monture",
+        "pierSide": "Avec « Optimal » comme côté du pilier préféré, la monture reste de son côté jusqu'à sa limite du méridien : elle ne se retourne donc que si le retournement commence après cette limite – comme avec une pause avant le méridien et une limite de 0°. Si la monture continue de suivre après le méridien, règle le côté du pilier préféré sur le côté vers lequel elle se retourne – Est dans l'hémisphère nord.",
+        "onstepxCurrent": "Ta monture OnStepX : Est {east}°, Ouest {west}°, côté du pilier préféré {side}.",
+        "openOnStepX": "Ouvrir les réglages OnStepX",
+        "tooSmall": "La monture arrête le suivi {limit} min après le méridien, mais @:{'general.backendName'} peut attendre jusqu'à {max} min avant le retournement. Règle les deux limites du méridien sur au moins {suggested}°.",
+        "pierSideBest": "Le côté du pilier préféré est « Optimal » : au retournement, la monture reste de son côté jusqu'à sa limite du méridien et ne se retourne donc pas. Règle-le sur le côté vers lequel elle doit se retourner – Est dans l'hémisphère nord."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Appliquer",
@@ -1994,7 +2004,7 @@
           "title": "Limites du méridien",
           "east": "Est (°)",
           "west": "Ouest (°)",
-          "hint": "Jusqu'où la monture peut suivre au-delà du méridien de chaque côté du pilier, −360 à 360° par pas de 0,25°. Enregistré dans le contrôleur de la monture."
+          "hint": "Jusqu'où la monture continue de suivre au-delà du méridien de chaque côté du pilier avant de s'arrêter (1° = 4 min). Laisse de la place pour le retournement au méridien dans @:{'general.backendName'} et vérifie que rien ne touche le trépied à cet angle. −360 à 360° par pas de 0,25°, enregistré dans le contrôleur de la monture."
         },
         "pierSide": {
           "title": "Côté du pilier préféré",
@@ -2002,7 +2012,8 @@
           "east": "Est",
           "west": "Ouest",
           "best": "Optimal",
-          "current": "La monture utilise actuellement : {side}"
+          "current": "La monture utilise actuellement : {side}",
+          "hint": "Le côté que prend la monture pour les cibles proches du méridien. Le retournement dans @:{'general.backendName'} est un pointage vers la même cible : avec « Optimal », la monture ne change de côté que si la cible a déjà dépassé la limite du méridien. Si elle continue de suivre après le méridien, choisis le côté vers lequel elle doit se retourner – Est dans l'hémisphère nord."
         },
         "home": {
           "title": "Position home",

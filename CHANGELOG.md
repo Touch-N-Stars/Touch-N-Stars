@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [App6.8.0-beta4] - 2026-12-06
 
+### Added
+
+- Meridian flip: Each flip choice shows the meridian limit the mount needs, and with OnStepX on PINS the app warns when the mount's limits or preferred pier side would keep it from flipping.
+
 ### Changed
 
 - Autofocus setup assistant: On large camera sensors the measurement frames are taken binned (2x2, or the autofocus binning of the profile), which makes each frame much faster on a Raspberry Pi. The binning is restored afterwards.

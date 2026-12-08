@@ -1861,6 +1861,8 @@
               "description": "Stel de minuten zelf in onder Geavanceerd."
             },
             "recommended": "Aanbevolen",
+            "mountLimit": "Meridiaangrens van de montering: minstens {limit}° ({minutes} min) na de meridiaan",
+            "mountLimitAny": "Meridiaangrens van de montering: willekeurig, ook 0° – zoals bij ASIAIR, dat het volgen ook vóór de meridiaan stopt",
             "sideOfPierNoMount": "Verbind de montering voordat je kiest, zodat de app kan controleren of hij zijn pierkant doorgeeft.",
             "sideOfPierUnknown": "Je montering geeft zijn pierkant niet door, dus „Pierzijde gebruiken” blijft uit. @:{'general.backendName'} bepaalt de flip dan op tijd.",
             "applyFailed": "De voorinstelling kon niet volledig worden opgeslagen. Controleer de waarden onder Geavanceerd."
@@ -1979,6 +1981,14 @@
       "indi": {
         "settings": "Montage-instellingen"
       },
+      "meridianLimits": {
+        "title": "Grenzen van je montering",
+        "pierSide": "Met „Beste” als voorkeur pierzijde blijft de montering aan zijn zijde tot zijn meridiaangrens, dus hij flipt alleen als de flip pas na die grens begint – zoals bij een pauze vóór de meridiaan en een grens van 0°. Blijft de montering voorbij de meridiaan volgen, zet de voorkeur pierzijde dan op de zijde waarnaar hij flipt – Oost op het noordelijk halfrond.",
+        "onstepxCurrent": "Je OnStepX-montering: Oost {east}°, West {west}°, voorkeur pierzijde {side}.",
+        "openOnStepX": "OnStepX-instellingen openen",
+        "tooSmall": "De montering stopt met volgen {limit} min na de meridiaan, maar @:{'general.backendName'} kan tot {max} min wachten met de flip. Zet beide meridiaangrenzen op minstens {suggested}°.",
+        "pierSideBest": "De voorkeur pierzijde is „Beste”: bij de flip blijft de montering aan zijn zijde tot zijn meridiaangrens, dus flipt hij niet. Zet hem op de zijde waarnaar hij moet flippen – Oost op het noordelijk halfrond."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Toepassen",
@@ -1994,7 +2004,7 @@
           "title": "Meridiaangrenzen",
           "east": "Oost (°)",
           "west": "West (°)",
-          "hint": "Hoe ver de montering aan elke pierzijde voorbij de meridiaan mag volgen, −360 tot 360° in stappen van 0,25°. Opgeslagen in de montering-controller."
+          "hint": "Hoe ver de montering aan elke pierzijde voorbij de meridiaan blijft volgen voordat hij stopt (1° = 4 min). Laat ruimte voor de meridian flip in @:{'general.backendName'} en controleer dat bij die hoek niets het statief raakt. −360 tot 360° in stappen van 0,25°, opgeslagen in de montering-controller."
         },
         "pierSide": {
           "title": "Voorkeur pierzijde",
@@ -2002,7 +2012,8 @@
           "east": "Oost",
           "west": "West",
           "best": "Beste",
-          "current": "De montering gebruikt nu: {side}"
+          "current": "De montering gebruikt nu: {side}",
+          "hint": "De zijde die de montering kiest voor doelen dicht bij de meridiaan. De flip in @:{'general.backendName'} is een slew naar hetzelfde doel: met „Beste” wisselt de montering alleen van zijde als het doel al voorbij de meridiaangrens is. Blijft hij voorbij de meridiaan volgen, kies dan de zijde waarnaar hij moet flippen – Oost op het noordelijk halfrond."
         },
         "home": {
           "title": "Home-positie",

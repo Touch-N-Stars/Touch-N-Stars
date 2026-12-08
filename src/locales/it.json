@@ -1861,6 +1861,8 @@
               "description": "Imposta tu i minuti in Avanzate."
             },
             "recommended": "Consigliato",
+            "mountLimit": "Limite del meridiano della montatura: almeno {limit}° ({minutes} min) dopo il meridiano",
+            "mountLimitAny": "Limite del meridiano della montatura: qualsiasi, anche 0° – come con ASIAIR, che ferma anch'esso l'inseguimento prima del meridiano",
             "sideOfPierNoMount": "Collega la montatura prima di scegliere, così l'app può verificare se comunica il suo lato del pilastro.",
             "sideOfPierUnknown": "La tua montatura non comunica il lato del pilastro, quindi «Usa lato del pilastro» resta disattivato. @:{'general.backendName'} decide allora l'inversione in base all'ora.",
             "applyFailed": "Il preset non è stato salvato completamente. Controlla i valori in Avanzate."
@@ -1979,6 +1981,14 @@
       "indi": {
         "settings": "Impostazioni montatura"
       },
+      "meridianLimits": {
+        "title": "I limiti della tua montatura",
+        "pierSide": "Con «Migliore» come lato del pilastro preferito, la montatura resta sul suo lato fino al limite del meridiano, quindi si inverte solo se l'inversione inizia oltre quel limite – come con una pausa prima del meridiano e un limite di 0°. Se la montatura continua a inseguire oltre il meridiano, imposta il lato del pilastro preferito sul lato su cui si inverte – Est nell'emisfero nord.",
+        "onstepxCurrent": "La tua montatura OnStepX: Est {east}°, Ovest {west}°, lato del pilastro preferito {side}.",
+        "openOnStepX": "Apri impostazioni OnStepX",
+        "tooSmall": "La montatura ferma l'inseguimento {limit} min dopo il meridiano, ma @:{'general.backendName'} può attendere fino a {max} min prima dell'inversione. Imposta entrambi i limiti del meridiano ad almeno {suggested}°.",
+        "pierSideBest": "Il lato del pilastro preferito è «Migliore»: all'inversione la montatura resta sul suo lato fino al limite del meridiano, quindi non si inverte. Impostalo sul lato su cui deve invertirsi – Est nell'emisfero nord."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Applica",
@@ -1994,7 +2004,7 @@
           "title": "Limiti del meridiano",
           "east": "Est (°)",
           "west": "Ovest (°)",
-          "hint": "Quanto la montatura può inseguire oltre il meridiano su ciascun lato del pilastro, da −360 a 360° a passi di 0,25°. Salvato nel controller della montatura."
+          "hint": "Quanto la montatura continua a inseguire oltre il meridiano su ciascun lato del pilastro prima di fermarsi (1° = 4 min). Lascia spazio per l'inversione al meridiano in @:{'general.backendName'} e controlla che a quell'angolo nulla urti il treppiede. Da −360 a 360° a passi di 0,25°, salvato nel controller della montatura."
         },
         "pierSide": {
           "title": "Lato del pilastro preferito",
@@ -2002,7 +2012,8 @@
           "east": "Est",
           "west": "Ovest",
           "best": "Migliore",
-          "current": "La montatura usa ora: {side}"
+          "current": "La montatura usa ora: {side}",
+          "hint": "Il lato che la montatura sceglie per i target vicini al meridiano. L'inversione in @:{'general.backendName'} è un puntamento allo stesso target: con «Migliore» la montatura cambia lato solo se il target ha già superato il limite del meridiano. Se continua a inseguire oltre il meridiano, scegli il lato su cui deve invertirsi – Est nell'emisfero nord."
         },
         "home": {
           "title": "Posizione home",

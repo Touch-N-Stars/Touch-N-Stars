@@ -1902,6 +1902,8 @@
               "description": "Ajusta tu mateix els minuts a Avançat."
             },
             "recommended": "Recomanat",
+            "mountLimit": "Límit del meridià de la muntura: com a mínim {limit}° ({minutes} min) després del meridià",
+            "mountLimitAny": "Límit del meridià de la muntura: qualsevol, fins i tot 0° – com amb ASIAIR, que també atura el seguiment abans del meridià",
             "sideOfPierNoMount": "Connecta la muntura abans de triar, perquè l'app comprovi si informa del seu costat del pilar.",
             "sideOfPierUnknown": "La teva muntura no informa del costat del pilar, així que «Usa el costat del pilar» queda desactivat. @:{'general.backendName'} decideix llavors el gir per l'hora.",
             "applyFailed": "El valor predefinit no s'ha pogut desar del tot. Revisa els valors a Avançat."
@@ -2020,6 +2022,14 @@
       "indi": {
         "settings": "Configuració de la muntura"
       },
+      "meridianLimits": {
+        "title": "Els límits de la teva muntura",
+        "pierSide": "Amb «El millor» com a costat del pilar preferit, la muntura es queda al seu costat fins al seu límit del meridià, així que només gira si el gir comença passat aquest límit – com amb una pausa abans del meridià i un límit de 0°. Si la muntura segueix més enllà del meridià, posa el costat del pilar preferit al costat cap al qual gira – Est a l'hemisferi nord.",
+        "onstepxCurrent": "La teva muntura OnStepX: Est {east}°, Oest {west}°, costat del pilar preferit {side}.",
+        "openOnStepX": "Obre els ajustos d'OnStepX",
+        "tooSmall": "La muntura atura el seguiment {limit} min després del meridià, però @:{'general.backendName'} pot esperar fins a {max} min abans de girar. Posa tots dos límits del meridià a com a mínim {suggested}°.",
+        "pierSideBest": "El costat del pilar preferit és «El millor»: en el gir la muntura es queda al seu costat fins al seu límit del meridià, així que no gira. Posa'l al costat cap al qual ha de girar – Est a l'hemisferi nord."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Aplica",
@@ -2035,7 +2045,7 @@
           "title": "Límits del meridià",
           "east": "Est (°)",
           "west": "Oest (°)",
-          "hint": "Fins on pot seguir la muntura més enllà del meridià a cada costat del pilar, −360 a 360° en passos de 0,25°. Es desa al controlador de la muntura."
+          "hint": "Fins on segueix la muntura més enllà del meridià a cada costat del pilar abans d'aturar-se (1° = 4 min). Deixa marge per al gir de meridià a @:{'general.backendName'} i comprova que res no toqui el trípode en aquest angle. −360 a 360° en passos de 0,25°, es desa al controlador de la muntura."
         },
         "pierSide": {
           "title": "Costat del pilar preferit",
@@ -2043,7 +2053,8 @@
           "east": "Est",
           "west": "Oest",
           "best": "El millor",
-          "current": "La muntura fa servir ara: {side}"
+          "current": "La muntura fa servir ara: {side}",
+          "hint": "El costat que pren la muntura per a objectius a prop del meridià. El gir a @:{'general.backendName'} és un apuntament al mateix objectiu: amb «El millor» la muntura només canvia de costat si l'objectiu ja ha passat el límit del meridià. Si segueix més enllà del meridià, tria el costat cap al qual ha de girar – Est a l'hemisferi nord."
         },
         "home": {
           "title": "Posició home",

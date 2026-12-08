@@ -1902,6 +1902,8 @@
               "description": "Stell die Minuten selbst unter „Erweitert“ ein."
             },
             "recommended": "Empfohlen",
+            "mountLimit": "Meridiangrenze der Montierung: mindestens {limit}° ({minutes} min) nach dem Meridian",
+            "mountLimitAny": "Meridiangrenze der Montierung: beliebig, auch 0° – wie bei ASIAIR, das die Nachführung ebenfalls vor dem Meridian stoppt",
             "sideOfPierNoMount": "Verbinde vor der Auswahl die Montierung, damit die App prüfen kann, ob sie ihre Pierseite meldet.",
             "sideOfPierUnknown": "Deine Montierung meldet ihre Pierseite nicht, daher bleibt „Pierseite verwenden“ aus. @:{'general.backendName'} entscheidet den Flip dann nach der Uhrzeit.",
             "applyFailed": "Die Voreinstellung konnte nicht vollständig gespeichert werden. Prüfe die Werte unter „Erweitert“."
@@ -2020,6 +2022,14 @@
       "indi": {
         "settings": "Montierungseinstellungen"
       },
+      "meridianLimits": {
+        "title": "Grenzen deiner Montierung",
+        "pierSide": "Mit „Beste“ als bevorzugter Pierseite bleibt die Montierung bis zu ihrer Meridiangrenze auf ihrer Seite. Sie flippt also nur, wenn der Flip erst hinter dieser Grenze beginnt – wie bei einer Pause vor dem Meridian und einer Grenze von 0°. Führt die Montierung über den Meridian hinaus nach, stell die bevorzugte Pierseite auf die Seite, auf die sie flippt – auf der Nordhalbkugel Ost.",
+        "onstepxCurrent": "Deine OnStepX-Montierung: Ost {east}°, West {west}°, bevorzugte Pierseite {side}.",
+        "openOnStepX": "OnStepX-Einstellungen öffnen",
+        "tooSmall": "Die Montierung stoppt die Nachführung {limit} min nach dem Meridian, @:{'general.backendName'} wartet aber bis zu {max} min mit dem Flip. Stell beide Meridiangrenzen auf mindestens {suggested}°.",
+        "pierSideBest": "Die bevorzugte Pierseite ist „Beste“: Beim Flip bleibt die Montierung bis zu ihrer Meridiangrenze auf ihrer Seite und flippt nicht. Stell sie auf die Seite, auf die sie flippen soll – auf der Nordhalbkugel Ost."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Übernehmen",
@@ -2035,7 +2045,7 @@
           "title": "Meridiangrenzen",
           "east": "Ost (°)",
           "west": "West (°)",
-          "hint": "Wie weit die Montierung auf jeder Pierseite über den Meridian hinaus nachführen darf, −360 bis 360° in 0,25°-Schritten. Wird im Montierungs-Controller gespeichert."
+          "hint": "Wie weit die Montierung auf jeder Pierseite über den Meridian hinaus nachführt, bevor sie stoppt (1° = 4 min). Lass Platz für den Meridian-Flip in @:{'general.backendName'} und prüfe, dass bei diesem Winkel nichts ans Stativ stößt. −360 bis 360° in 0,25°-Schritten, im Montierungs-Controller gespeichert."
         },
         "pierSide": {
           "title": "Bevorzugte Pierseite",
@@ -2043,7 +2053,8 @@
           "east": "Ost",
           "west": "West",
           "best": "Beste",
-          "current": "Die Montierung verwendet aktuell: {side}"
+          "current": "Die Montierung verwendet aktuell: {side}",
+          "hint": "Die Seite, die die Montierung bei Zielen nahe am Meridian nimmt. Der Meridian-Flip in @:{'general.backendName'} ist ein Schwenk zum selben Ziel: Mit „Beste“ wechselt die Montierung die Seite nur, wenn das Ziel schon hinter der Meridiangrenze liegt. Führt sie über den Meridian hinaus nach, wähle die Seite, auf die sie flippen soll – auf der Nordhalbkugel Ost."
         },
         "home": {
           "title": "Home-Position",
