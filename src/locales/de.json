@@ -1259,6 +1259,52 @@
       "error_loading_sequence": "Fehler beim Laden der Sequenz",
       "editFailed": "@:{'general.backendName'} hat die Änderung nicht übernommen",
       "targetNotFound": "Ziel in der Sequenz nicht gefunden. Bitte erneut versuchen.",
+      "flow": {
+        "global": "Gilt überall:",
+        "running": "Läuft",
+        "parallel": "Läuft gleichzeitig",
+        "repeatsWhile": "Wiederholt sich, solange:",
+        "checksEach": "Wird vor und nach jedem Schritt geprüft:",
+        "steps": "keine Schritte | 1 Schritt | {n} Schritte",
+        "moreSteps": "+{n} weitere",
+        "collapse": "Einklappen",
+        "expand": "Details anzeigen",
+        "emptyPanel": "Tippe auf einen Schritt, Container, Trigger oder eine Bedingung, um zu sehen, was er tut und auf welche Schritte er wirkt – und um ihn zu ändern.",
+        "kind": {
+          "step": "Schritt",
+          "container": "Container",
+          "trigger": "Trigger",
+          "condition": "Bedingung",
+          "global": "Globaler Trigger"
+        },
+        "explain": {
+          "step": "Ein Schritt läuft einmal, an dieser Stelle des Ablaufs.",
+          "container": "Ein Container führt seine Schritte nacheinander aus – oder alle gleichzeitig, wenn er parallel ist. Seine Trigger wirken auf jeden Schritt darin, seine Bedingungen bestimmen, wie lange er läuft.",
+          "trigger": "Ein Trigger wird vor und nach jedem Schritt seines Blocks geprüft, verschachtelte Blöcke eingeschlossen, und läuft, wenn seine Regel zutrifft. Die Leiste neben dem Block zeigt, wie weit er reicht.",
+          "condition": "Eine Bedingung bestimmt, wie lange ihr Block läuft. Solange sie gilt, läuft der Block weiter oder beginnt von vorn; gilt sie nicht mehr, endet der Block und der Ablauf geht weiter.",
+          "global": "Ein globaler Trigger wird vor und nach jedem Schritt der ganzen Sequenz geprüft und läuft, wenn seine Regel zutrifft."
+        },
+        "scope": {
+          "trigger": "Kann vor oder nach diesen Schritten laufen",
+          "condition": "Gilt, während diese Schritte laufen",
+          "global": "Kann vor oder nach diesen Schritten laufen"
+        },
+        "edit": {
+          "into": "In: {name}",
+          "add": {
+            "item": "Schritt hinzufügen",
+            "target": "Target hinzufügen",
+            "trigger": "Trigger hinzufügen",
+            "global": "Globalen Trigger hinzufügen",
+            "condition": "Bedingung hinzufügen"
+          },
+          "moveUp": "Hoch",
+          "moveDown": "Runter",
+          "moveInto": "In Container verschieben…",
+          "deleteContainerTitle": "Container löschen",
+          "deleteContainerMessage": "{name} mit allem darin ({steps}) löschen? Das lässt sich nicht rückgängig machen."
+        }
+      },
       "filter": "Filter",
       "triggers": "Trigger",
       "globalTriggers": "Globale Trigger",
@@ -1267,6 +1313,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Suchen…",
         "noResults": "Keine Ergebnisse",
+        "recent": "Zuletzt verwendet",
+        "recommended": "Empfohlen",
         "addItem": "Item hinzufügen",
         "addTrigger": "Trigger hinzufügen",
         "addCondition": "Bedingung hinzufügen",
@@ -1687,9 +1735,10 @@
       },
       "simple": {
         "viewMode": "Sequenzansicht",
-        "viewModeHint": "Einfach zeigt eine Karte pro Target mit den wichtigsten Optionen. Vollständig zeigt den ganzen Sequenzbaum.",
+        "viewModeHint": "Einfach zeigt eine Karte pro Target mit den wichtigsten Optionen. Flow zeigt die Sequenz als Ablauf – welcher Schritt wann kommt und auf welche Schritte Trigger und Bedingungen wirken – und du kannst sie direkt dort ändern. Vollständig zeigt den ganzen Sequenzbaum.",
         "mode": {
           "simple": "Einfach",
+          "flow": "Flow",
           "full": "Vollständig"
         },
         "openFull": "Im vollständigen Editor bearbeiten",

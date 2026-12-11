@@ -1259,11 +1259,58 @@
       "error_loading_sequence": "Error loading sequence",
       "editFailed": "@:{'general.backendName'} did not accept the change",
       "targetNotFound": "Target not found in the sequence. Please try again.",
+      "flow": {
+        "global": "Applies everywhere:",
+        "running": "Running",
+        "parallel": "Runs at the same time",
+        "repeatsWhile": "Repeats while:",
+        "checksEach": "Checked before and after every step:",
+        "steps": "no steps | 1 step | {n} steps",
+        "moreSteps": "+{n} more",
+        "collapse": "Fold down",
+        "expand": "Show details",
+        "emptyPanel": "Tap a step, container, trigger or condition to see what it does and which steps it acts on - and to change it.",
+        "kind": {
+          "step": "Step",
+          "container": "Container",
+          "trigger": "Trigger",
+          "condition": "Condition",
+          "global": "Global trigger"
+        },
+        "explain": {
+          "step": "A step runs once, at this point of the flow.",
+          "container": "A container runs its steps one after another - or all at once, if it is a parallel one. Its triggers act on every step inside it, its conditions decide how long it runs.",
+          "trigger": "A trigger is checked before and after every step of its block, nested blocks included, and runs when its rule applies. The rail beside the block shows how far it reaches.",
+          "condition": "A condition decides how long its block runs. While it holds, the block keeps going or starts over; once it no longer holds, the block ends and the flow moves on.",
+          "global": "A global trigger is checked before and after every step of the whole sequence and runs when its rule applies."
+        },
+        "scope": {
+          "trigger": "Can run before or after these steps",
+          "condition": "Applies while these steps run",
+          "global": "Can run before or after these steps"
+        },
+        "edit": {
+          "into": "Into: {name}",
+          "add": {
+            "item": "Add step",
+            "target": "Add target",
+            "trigger": "Add trigger",
+            "global": "Add global trigger",
+            "condition": "Add condition"
+          },
+          "moveUp": "Up",
+          "moveDown": "Down",
+          "moveInto": "Move to container…",
+          "deleteContainerTitle": "Delete container",
+          "deleteContainerMessage": "Delete {name} and everything in it ({steps})? This cannot be undone."
+        }
+      },
       "simple": {
         "viewMode": "Sequence view",
-        "viewModeHint": "Simple shows one card per target with the most common options. Full shows the complete sequence tree.",
+        "viewModeHint": "Simple shows one card per target with the most common options. Flow shows the sequence as a flow - which step comes when, and which triggers and conditions act on which steps - and lets you change it right there. Full shows the complete sequence tree.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flow",
           "full": "Full"
         },
         "openFull": "Edit in full editor",
@@ -1385,6 +1432,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Search…",
         "noResults": "No results",
+        "recent": "Recently used",
+        "recommended": "Recommended",
         "addItem": "Add item",
         "addTrigger": "Add trigger",
         "addCondition": "Add condition",

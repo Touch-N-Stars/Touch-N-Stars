@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Erreur lors du chargement de la séquence",
       "editFailed": "@:{'general.backendName'} n'a pas accepté la modification",
       "targetNotFound": "Cible introuvable dans la séquence. Veuillez réessayer.",
+      "flow": {
+        "global": "S’applique partout :",
+        "running": "En cours",
+        "parallel": "S’exécute en même temps",
+        "repeatsWhile": "Se répète tant que :",
+        "checksEach": "Vérifié avant et après chaque étape :",
+        "steps": "aucune étape | 1 étape | {n} étapes",
+        "moreSteps": "+{n} de plus",
+        "collapse": "Replier",
+        "expand": "Afficher les détails",
+        "emptyPanel": "Touchez une étape, un conteneur, un déclencheur ou une condition pour voir ce qu’il fait et sur quelles étapes il agit – et pour le modifier.",
+        "kind": {
+          "step": "Étape",
+          "container": "Conteneur",
+          "trigger": "Déclencheur",
+          "condition": "Condition",
+          "global": "Déclencheur global"
+        },
+        "explain": {
+          "step": "Une étape s’exécute une fois, à cet endroit du déroulement.",
+          "container": "Un conteneur exécute ses étapes l’une après l’autre – ou toutes en même temps s’il est parallèle. Ses déclencheurs agissent sur chaque étape qu’il contient, ses conditions décident de sa durée.",
+          "trigger": "Un déclencheur est vérifié avant et après chaque étape de son bloc, blocs imbriqués compris, et s’exécute quand sa règle s’applique. La barre à côté du bloc montre sa portée.",
+          "condition": "Une condition décide combien de temps son bloc s’exécute. Tant qu’elle est remplie, le bloc continue ou recommence ; dès qu’elle ne l’est plus, le bloc se termine et le déroulement continue.",
+          "global": "Un déclencheur global est vérifié avant et après chaque étape de toute la séquence et s’exécute quand sa règle s’applique."
+        },
+        "scope": {
+          "trigger": "Peut s’exécuter avant ou après ces étapes",
+          "condition": "S’applique pendant ces étapes",
+          "global": "Peut s’exécuter avant ou après ces étapes"
+        },
+        "edit": {
+          "into": "Dans : {name}",
+          "add": {
+            "item": "Ajouter une étape",
+            "target": "Ajouter une cible",
+            "trigger": "Ajouter un déclencheur",
+            "global": "Ajouter un déclencheur global",
+            "condition": "Ajouter une condition"
+          },
+          "moveUp": "Monter",
+          "moveDown": "Descendre",
+          "moveInto": "Déplacer vers un conteneur…",
+          "deleteContainerTitle": "Supprimer le conteneur",
+          "deleteContainerMessage": "Supprimer {name} et tout son contenu ({steps}) ? Cette action est irréversible."
+        }
+      },
       "filter": "Filtre",
       "triggers": "Déclencheurs",
       "globalTriggers": "Déclencheurs globaux",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Rechercher…",
         "noResults": "Aucun résultat",
+        "recent": "Utilisés récemment",
+        "recommended": "Recommandés",
         "addItem": "Ajouter un élément",
         "addTrigger": "Ajouter un déclencheur",
         "addCondition": "Ajouter une condition",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Déverrouiller",
       "simple": {
         "viewMode": "Vue de la séquence",
-        "viewModeHint": "Simple affiche une carte par cible avec les options courantes. Complète affiche tout l'arbre de la séquence.",
+        "viewModeHint": "Simple affiche une carte par cible avec les options les plus courantes. Flux affiche la séquence sous forme de déroulement – quelle étape vient quand, et sur quelles étapes agissent les déclencheurs et les conditions – et permet de la modifier directement. Complète affiche toute l'arborescence de la séquence.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flux",
           "full": "Complète"
         },
         "openFull": "Modifier dans l'éditeur complet",

@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "加载序列时出错",
       "editFailed": "@:{'general.backendName'} 未接受此更改",
       "targetNotFound": "在序列中未找到目标，请重试。",
+      "flow": {
+        "global": "全局生效：",
+        "running": "运行中",
+        "parallel": "同时运行",
+        "repeatsWhile": "满足以下条件时重复：",
+        "checksEach": "在每个步骤前后检查：",
+        "steps": "无步骤 | 1 个步骤 | {n} 个步骤",
+        "moreSteps": "另有 {n} 个",
+        "collapse": "收起",
+        "expand": "显示详情",
+        "emptyPanel": "点按步骤、容器、触发器或条件，查看它的作用和影响的步骤，并进行修改。",
+        "kind": {
+          "step": "步骤",
+          "container": "容器",
+          "trigger": "触发器",
+          "condition": "条件",
+          "global": "全局触发器"
+        },
+        "explain": {
+          "step": "步骤在流程中的此位置执行一次。",
+          "container": "容器依次执行其中的步骤；如果是并行容器，则同时执行所有步骤。它的触发器作用于其中的每个步骤，它的条件决定它运行多久。",
+          "trigger": "触发器在其所属块（包括嵌套块）的每个步骤前后都会被检查，规则满足时执行。块旁边的竖条显示其作用范围。",
+          "condition": "条件决定其所属块运行多久。条件成立时，块继续运行或重新开始；条件不再成立时，块结束，流程继续。",
+          "global": "全局触发器在整个序列的每个步骤前后都会被检查，规则满足时执行。"
+        },
+        "scope": {
+          "trigger": "可能在这些步骤之前或之后执行",
+          "condition": "在这些步骤运行期间生效",
+          "global": "可能在这些步骤之前或之后执行"
+        },
+        "edit": {
+          "into": "放入：{name}",
+          "add": {
+            "item": "添加步骤",
+            "target": "添加目标",
+            "trigger": "添加触发器",
+            "global": "添加全局触发器",
+            "condition": "添加条件"
+          },
+          "moveUp": "上移",
+          "moveDown": "下移",
+          "moveInto": "移动到容器…",
+          "deleteContainerTitle": "删除容器",
+          "deleteContainerMessage": "删除 {name} 及其中所有内容（{steps}）？此操作无法撤销。"
+        }
+      },
       "filter": "滤镜",
       "triggers": "触发器",
       "globalTriggers": "全局触发器",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "搜索…",
         "noResults": "无结果",
+        "recent": "最近使用",
+        "recommended": "推荐",
         "addItem": "添加项目",
         "addTrigger": "添加触发器",
         "addCondition": "添加条件",
@@ -1646,9 +1694,10 @@
       "unlockControls": "解锁",
       "simple": {
         "viewMode": "序列视图",
-        "viewModeHint": "简单视图为每个目标显示一张卡片，包含最常用的选项。完整视图显示整个序列树。",
+        "viewModeHint": "简单视图为每个目标显示一张卡片，包含最常用的选项。流程视图将序列显示为执行流程——哪个步骤何时执行，以及触发器和条件作用于哪些步骤——并可直接在其中修改。完整视图显示整个序列树。",
         "mode": {
           "simple": "简单",
+          "flow": "流程",
           "full": "完整"
         },
         "openFull": "在完整编辑器中编辑",

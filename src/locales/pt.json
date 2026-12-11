@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Erro ao carregar sequência",
       "editFailed": "O @:{'general.backendName'} não aceitou a alteração",
       "targetNotFound": "Alvo não encontrado na sequência. Tente novamente.",
+      "flow": {
+        "global": "Aplica-se em todo o lado:",
+        "running": "Em execução",
+        "parallel": "Executa ao mesmo tempo",
+        "repeatsWhile": "Repete-se enquanto:",
+        "checksEach": "Verificado antes e depois de cada passo:",
+        "steps": "nenhum passo | 1 passo | {n} passos",
+        "moreSteps": "+{n} mais",
+        "collapse": "Recolher",
+        "expand": "Mostrar detalhes",
+        "emptyPanel": "Toque num passo, contentor, gatilho ou condição para ver o que faz e sobre que passos atua, e para o alterar.",
+        "kind": {
+          "step": "Passo",
+          "container": "Contentor",
+          "trigger": "Gatilho",
+          "condition": "Condição",
+          "global": "Gatilho global"
+        },
+        "explain": {
+          "step": "Um passo é executado uma vez, neste ponto do percurso.",
+          "container": "Um contentor executa os seus passos um após o outro, ou todos ao mesmo tempo se for paralelo. Os seus gatilhos atuam sobre cada passo que contém e as suas condições decidem quanto tempo é executado.",
+          "trigger": "Um gatilho é verificado antes e depois de cada passo do seu bloco, incluindo blocos aninhados, e é executado quando a sua regra se aplica. A barra ao lado do bloco mostra até onde chega.",
+          "condition": "Uma condição decide quanto tempo o seu bloco é executado. Enquanto se cumpre, o bloco continua ou recomeça; quando deixa de se cumprir, o bloco termina e o percurso segue.",
+          "global": "Um gatilho global é verificado antes e depois de cada passo de toda a sequência e é executado quando a sua regra se aplica."
+        },
+        "scope": {
+          "trigger": "Pode ser executado antes ou depois destes passos",
+          "condition": "Aplica-se enquanto estes passos são executados",
+          "global": "Pode ser executado antes ou depois destes passos"
+        },
+        "edit": {
+          "into": "Em: {name}",
+          "add": {
+            "item": "Adicionar passo",
+            "target": "Adicionar alvo",
+            "trigger": "Adicionar gatilho",
+            "global": "Adicionar gatilho global",
+            "condition": "Adicionar condição"
+          },
+          "moveUp": "Subir",
+          "moveDown": "Descer",
+          "moveInto": "Mover para contentor…",
+          "deleteContainerTitle": "Excluir contentor",
+          "deleteContainerMessage": "Excluir {name} e tudo o que contém ({steps})? Não é possível desfazer."
+        }
+      },
       "filter": "Filtro",
       "triggers": "Gatilhos",
       "globalTriggers": "Gatilhos globais",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Pesquisar…",
         "noResults": "Sem resultados",
+        "recent": "Usados recentemente",
+        "recommended": "Recomendados",
         "addItem": "Adicionar item",
         "addTrigger": "Adicionar gatilho",
         "addCondition": "Adicionar condição",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Desbloquear",
       "simple": {
         "viewMode": "Vista da sequência",
-        "viewModeHint": "Simples mostra um cartão por alvo com as opções mais comuns. Completa mostra toda a árvore da sequência.",
+        "viewModeHint": "Simples mostra um cartão por alvo com as opções mais comuns. Fluxo mostra a sequência como um percurso – que passo vem quando e sobre que passos atuam os gatilhos e as condições – e permite alterá-la ali mesmo. Completa mostra toda a árvore da sequência.",
         "mode": {
           "simple": "Simples",
+          "flow": "Fluxo",
           "full": "Completa"
         },
         "openFull": "Editar no editor completo",
