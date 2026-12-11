@@ -6336,6 +6336,7 @@
         "histogramHint": "Nenatažená data senzoru celého snímku. Zobrazen je jen rozsah kolem pozadí oblohy; hvězdy a saturované pixely leží dále vpravo a počítají se pod Max.",
         "firstPlanPicture": "První snímek vašeho plánu se objeví zde.",
         "noCamera": "Připoj kameru, pak tu uvidíš její snímek.",
+        "firstPicture": "Tady se objeví tvůj první snímek.",
         "loop": "Snímat nepřetržitě",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} hvězda | {stars} hvězd"

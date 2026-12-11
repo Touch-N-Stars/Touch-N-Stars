@@ -6336,6 +6336,7 @@
         "histogramHint": "Ungestreckte Sensordaten des ganzen Bildes. Gezeigt wird nur der Bereich um den Himmelshintergrund; Sterne und gesättigte Pixel liegen weiter rechts und werden unter Max gezählt.",
         "firstPlanPicture": "Das erste Bild deines Plans erscheint hier.",
         "noCamera": "Verbinde die Kamera, dann siehst du hier ihr Bild.",
+        "firstPicture": "Hier erscheint dein erstes Bild.",
         "loop": "Fortlaufend aufnehmen",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} Stern | {stars} Sterne"

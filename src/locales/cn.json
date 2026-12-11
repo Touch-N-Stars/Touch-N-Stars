@@ -6336,6 +6336,7 @@
         "histogramHint": "整张照片未拉伸的传感器数据。只显示天空背景附近的范围；星点和饱和像素位于更右侧，计入“最大”。",
         "firstPlanPicture": "你的计划的第一张照片会显示在这里。",
         "noCamera": "连接相机后即可在此看到图像。",
+        "firstPicture": "你的第一张照片会显示在这里。",
         "loop": "持续拍摄",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} 颗星 | {stars} 颗星"

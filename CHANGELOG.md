@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Simple mode: The start page now shows clearly, with a frame and a note, where your first picture will appear.
 - Autofocus setup assistant: On large camera sensors the measurement frames are taken binned (2x2, or the autofocus binning of the profile), which makes each frame much faster on a Raspberry Pi. The binning is restored afterwards.
 
 ### Fixed

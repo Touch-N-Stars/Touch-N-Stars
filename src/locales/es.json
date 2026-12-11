@@ -6336,6 +6336,7 @@
         "histogramHint": "Datos del sensor sin estirar de toda la imagen. Solo se muestra el rango alrededor del fondo del cielo; las estrellas y los píxeles saturados quedan más a la derecha y se cuentan en Máx.",
         "firstPlanPicture": "La primera imagen de tu plan aparece aquí.",
         "noCamera": "Conecta la cámara para ver aquí su imagen.",
+        "firstPicture": "Aquí aparecerá tu primera imagen.",
         "loop": "Seguir tomando imágenes",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} estrella | {stars} estrellas"

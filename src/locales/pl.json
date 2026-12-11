@@ -6336,6 +6336,7 @@
         "histogramHint": "Nierozciągnięte dane z matrycy dla całego zdjęcia. Pokazany jest tylko zakres wokół tła nieba; gwiazdy i przesycone piksele leżą dalej w prawo i są liczone w Max.",
         "firstPlanPicture": "Pierwsze zdjęcie Twojego planu pojawi się tutaj.",
         "noCamera": "Podłącz kamerę, aby zobaczyć tu jej obraz.",
+        "firstPicture": "Tutaj pojawi się Twoje pierwsze zdjęcie.",
         "loop": "Rób zdjęcia w pętli",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} gwiazda | {stars} gwiazd"

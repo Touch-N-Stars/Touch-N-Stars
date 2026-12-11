@@ -6336,6 +6336,7 @@
         "histogramHint": "Dades del sensor sense estirar de tota la imatge. Només es mostra el rang al voltant del fons del cel; els estels i els píxels saturats són més a la dreta i es compten a Màx.",
         "firstPlanPicture": "La primera imatge del teu pla apareix aquí.",
         "noCamera": "Connecta la càmera per veure'n la imatge aquí.",
+        "firstPicture": "Aquí apareixerà la teva primera imatge.",
         "loop": "Continua fent imatges",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} estrella | {stars} estrelles"

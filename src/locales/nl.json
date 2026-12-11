@@ -6336,6 +6336,7 @@
         "histogramHint": "Ongestrekte sensordata van de hele foto. Alleen het bereik rond de hemelachtergrond wordt getoond; sterren en verzadigde pixels liggen verder rechts en worden onder Max geteld.",
         "firstPlanPicture": "De eerste foto van je plan verschijnt hier.",
         "noCamera": "Verbind de camera om hier het beeld te zien.",
+        "firstPicture": "Hier verschijnt je eerste foto.",
         "loop": "Doorlopend opnemen",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} ster | {stars} sterren"

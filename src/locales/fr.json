@@ -6336,6 +6336,7 @@
         "histogramHint": "Données brutes du capteur sur toute l'image. Seule la plage autour du fond de ciel est affichée ; les étoiles et pixels saturés se trouvent plus à droite et sont comptés sous Max.",
         "firstPlanPicture": "La première image de votre plan apparaît ici.",
         "noCamera": "Connecte la caméra pour voir son image ici.",
+        "firstPicture": "Ta première image apparaîtra ici.",
         "loop": "Prendre des images en continu",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} étoile | {stars} étoiles"

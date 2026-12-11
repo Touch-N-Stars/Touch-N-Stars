@@ -6336,6 +6336,7 @@
         "histogramHint": "Dados brutos do sensor da imagem inteira, sem stretch. Só é mostrada a faixa em torno do fundo do céu; estrelas e pixels saturados ficam mais à direita e são contados em Máx.",
         "firstPlanPicture": "A primeira imagem do seu plano aparece aqui.",
         "noCamera": "Liga a câmara para ver aqui a sua imagem.",
+        "firstPicture": "A tua primeira imagem aparece aqui.",
         "loop": "Continuar a fazer imagens",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} estrela | {stars} estrelas"

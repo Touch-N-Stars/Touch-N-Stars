@@ -6336,6 +6336,7 @@
         "histogramHint": "이미지 전체의 스트레치되지 않은 센서 데이터입니다. 하늘 배경 주변 범위만 표시되며, 별과 포화 픽셀은 더 오른쪽에 있고 최대에 집계됩니다.",
         "firstPlanPicture": "플랜의 첫 이미지가 여기에 표시됩니다.",
         "noCamera": "카메라를 연결하면 여기에 이미지가 표시됩니다.",
+        "firstPicture": "첫 이미지가 여기에 표시됩니다.",
         "loop": "연속 촬영",
         "hfrValue": "HFR {hfr}",
         "starsValue": "별 {stars}개 | 별 {stars}개"

@@ -26,13 +26,27 @@
         :altText="$t('components.simpleMode.live.lastPicture')"
       >
         <template #placeholder>
-          <div class="flex flex-col items-center gap-2 p-4 text-center text-content-muted">
-            <Spinner v-if="loadingPicture" size="lg" class="text-accent" />
-            <!-- The app's logo on the empty stage, as on the camera page -->
-            <img v-else :src="logoUrl" alt="Touch'N'Stars" class="w-44 h-44 opacity-50" />
-            <span v-if="!loadingPicture && placeholderKey" class="text-sm">
-              {{ $t(placeholderKey) }}
-            </span>
+          <Spinner v-if="loadingPicture" size="lg" class="text-accent" />
+          <!-- The logo in a picture frame, so the empty stage reads as the place of the first
+               picture. The logo shrinks with the free space, the text always stays readable;
+               above an opened panel on a phone there is no room for either. -->
+          <div v-else class="w-full h-full p-2" :class="tall ? 'hidden md:block' : ''">
+            <div
+              class="flex flex-col items-center justify-center gap-2 w-full h-full overflow-hidden rounded-card border-2 border-dashed border-line-strong p-3 text-center text-content-muted"
+            >
+              <img
+                :src="logoUrl"
+                alt="Touch'N'Stars"
+                class="w-44 max-h-44 min-h-0 flex-1 object-contain opacity-50"
+              />
+              <span class="shrink-0 flex items-center gap-2 text-sm font-semibold text-content">
+                <CameraIcon class="w-5 h-5 shrink-0 text-accent" />
+                {{ $t(placeholderKey) }}
+              </span>
+              <span v-if="placeholderHintKey" class="shrink-0 text-xs">
+                {{ $t(placeholderHintKey) }}
+              </span>
+            </div>
           </div>
         </template>
       </ZoomableImage>
@@ -247,8 +261,10 @@ const props = defineProps({
   details: { type: Boolean, default: false },
   // Let the panel take more of the stage, for a panel that was opened
   tall: { type: Boolean, default: false },
-  // What the empty stage says under the logo; '' for the logo alone
+  // What the empty stage says in its frame
   placeholderKey: { type: String, default: 'components.simpleMode.live.firstPlanPicture' },
+  // A second line below it, e.g. what is missing before a picture can come
+  placeholderHintKey: { type: String, default: '' },
 });
 const { stageWindowStyle } = useStageWindow();
 
@@ -284,11 +300,16 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect();
   wideQuery?.removeEventListener('change', onWideChange);
 });
-const pictureBox = computed(() =>
-  wide.value
-    ? { top: '0px', bottom: '0px' }
-    : { top: `${topHeight.value}px`, bottom: `${panelHeight.value + 2 * GAP_PX}px` }
-);
+const pictureBox = computed(() => {
+  if (!wide.value) {
+    return { top: `${topHeight.value}px`, bottom: `${panelHeight.value + 2 * GAP_PX}px` };
+  }
+  // The empty frame stays clear of the chip and the panel (md:w-96), a picture goes under them
+  if (!pictureUrl.value) {
+    return { top: `${topHeight.value}px`, bottom: '0px', right: `calc(24rem + ${GAP_PX}px)` };
+  }
+  return { top: '0px', bottom: '0px' };
+});
 
 /** Shows the top of the panel, e.g. when another step comes to lead it. */
 function scrollPanelToTop() {

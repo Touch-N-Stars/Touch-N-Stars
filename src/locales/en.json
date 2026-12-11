@@ -6336,6 +6336,7 @@
         "histogramHint": "Unstretched sensor data of the whole picture. Only the range around the sky background is shown; stars and saturated pixels lie further right and are counted under Max.",
         "firstPlanPicture": "The first picture of your plan appears here.",
         "noCamera": "Connect the camera to see its picture here.",
+        "firstPicture": "Your first picture appears here.",
         "loop": "Keep taking pictures",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} star | {stars} stars"
