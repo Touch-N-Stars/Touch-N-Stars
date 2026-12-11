@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Błąd ładowania sekwencji",
       "editFailed": "@:{'general.backendName'} nie przyjęła zmiany",
       "targetNotFound": "Nie znaleziono celu w sekwencji. Spróbuj ponownie.",
+      "flow": {
+        "global": "Obowiązuje wszędzie:",
+        "running": "Trwa",
+        "parallel": "Działa równocześnie",
+        "repeatsWhile": "Powtarza się, dopóki:",
+        "checksEach": "Sprawdzany przed każdym krokiem i po nim:",
+        "steps": "brak kroków | 1 krok | Kroki: {n}",
+        "moreSteps": "+{n} więcej",
+        "collapse": "Zwiń",
+        "expand": "Pokaż szczegóły",
+        "emptyPanel": "Dotknij kroku, kontenera, wyzwalacza lub warunku, aby zobaczyć, co robi i na które kroki działa – oraz aby go zmienić.",
+        "kind": {
+          "step": "Krok",
+          "container": "Kontener",
+          "trigger": "Wyzwalacz",
+          "condition": "Warunek",
+          "global": "Wyzwalacz globalny"
+        },
+        "explain": {
+          "step": "Krok wykonuje się raz, w tym miejscu przebiegu.",
+          "container": "Kontener wykonuje swoje kroki jeden po drugim – albo wszystkie naraz, jeśli jest równoległy. Jego wyzwalacze działają na każdy krok w nim, a warunki decydują, jak długo działa.",
+          "trigger": "Wyzwalacz jest sprawdzany przed i po każdym kroku swojego bloku, łącznie z blokami zagnieżdżonymi, i uruchamia się, gdy jego reguła jest spełniona. Pasek obok bloku pokazuje jego zasięg.",
+          "condition": "Warunek decyduje, jak długo działa jego blok. Dopóki jest spełniony, blok trwa dalej lub zaczyna od nowa; gdy przestaje być spełniony, blok się kończy i przebieg idzie dalej.",
+          "global": "Wyzwalacz globalny jest sprawdzany przed i po każdym kroku całej sekwencji i uruchamia się, gdy jego reguła jest spełniona."
+        },
+        "scope": {
+          "trigger": "Może uruchomić się przed tymi krokami lub po nich",
+          "condition": "Obowiązuje podczas tych kroków",
+          "global": "Może uruchomić się przed tymi krokami lub po nich"
+        },
+        "edit": {
+          "into": "Do: {name}",
+          "add": {
+            "item": "Dodaj krok",
+            "target": "Dodaj cel",
+            "trigger": "Dodaj wyzwalacz",
+            "global": "Dodaj wyzwalacz globalny",
+            "condition": "Dodaj warunek"
+          },
+          "moveUp": "W górę",
+          "moveDown": "W dół",
+          "moveInto": "Przenieś do kontenera…",
+          "deleteContainerTitle": "Usuń kontener",
+          "deleteContainerMessage": "Usunąć {name} wraz z całą zawartością ({steps})? Tej operacji nie można cofnąć."
+        }
+      },
       "filter": "Filtr",
       "triggers": "Wyzwalacze",
       "globalTriggers": "Wyzwalacze globalne",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Szukaj…",
         "noResults": "Brak wyników",
+        "recent": "Ostatnio używane",
+        "recommended": "Zalecane",
         "addItem": "Dodaj element",
         "addTrigger": "Dodaj wyzwalacz",
         "addCondition": "Dodaj warunek",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Odblokować",
       "simple": {
         "viewMode": "Widok sekwencji",
-        "viewModeHint": "Prosty pokazuje jedną kartę na cel z najczęstszymi opcjami. Pełny pokazuje całe drzewo sekwencji.",
+        "viewModeHint": "Prosty pokazuje jedną kartę na cel z najczęstszymi opcjami. Przepływ pokazuje sekwencję jako przebieg – który krok następuje kiedy i na które kroki działają wyzwalacze i warunki – i pozwala ją od razu zmienić. Pełny pokazuje całe drzewo sekwencji.",
         "mode": {
           "simple": "Prosty",
+          "flow": "Przepływ",
           "full": "Pełny"
         },
         "openFull": "Edytuj w pełnym edytorze",
@@ -1861,6 +1910,8 @@
               "description": "Ustaw minuty samodzielnie w sekcji Zaawansowane."
             },
             "recommended": "Zalecane",
+            "mountLimit": "Limit południka montażu: co najmniej {limit}° ({minutes} min) za południkiem",
+            "mountLimitAny": "Limit południka montażu: dowolny, nawet 0° – jak w ASIAIR, który też zatrzymuje prowadzenie przed południkiem",
             "sideOfPierNoMount": "Połącz montaż przed wyborem, aby aplikacja sprawdziła, czy podaje swoją stronę kolumny.",
             "sideOfPierUnknown": "Twój montaż nie podaje strony kolumny, więc „Użyj strony kolumny” pozostaje wyłączone. @:{'general.backendName'} decyduje wtedy o przewrocie według czasu.",
             "applyFailed": "Nie udało się w pełni zapisać ustawienia. Sprawdź wartości w sekcji Zaawansowane."
@@ -1979,6 +2030,14 @@
       "indi": {
         "settings": "Ustawienia montażu"
       },
+      "meridianLimits": {
+        "title": "Limity twojego montażu",
+        "pierSide": "Przy „Najlepsza” jako preferowanej stronie kolumny montaż zostaje po swojej stronie aż do limitu południka, więc przewraca się tylko wtedy, gdy przewrót zaczyna się za tym limitem – jak przy pauzie przed południkiem i limicie 0°. Jeśli montaż prowadzi dalej za południk, ustaw preferowaną stronę kolumny na stronę, na którą się przewraca – na półkuli północnej Wschód.",
+        "onstepxCurrent": "Twój montaż OnStepX: Wschód {east}°, Zachód {west}°, preferowana strona kolumny {side}.",
+        "openOnStepX": "Otwórz ustawienia OnStepX",
+        "tooSmall": "Montaż zatrzymuje prowadzenie {limit} min po południku, ale @:{'general.backendName'} może czekać z przewrotem do {max} min. Ustaw oba limity południka na co najmniej {suggested}°.",
+        "pierSideBest": "Preferowana strona kolumny to „Najlepsza”: przy przewrocie montaż zostaje po swojej stronie aż do limitu południka, więc się nie przewraca. Ustaw stronę, na którą ma się przewrócić – na półkuli północnej Wschód."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Zastosuj",
@@ -1994,7 +2053,7 @@
           "title": "Limity południka",
           "east": "Wschód (°)",
           "west": "Zachód (°)",
-          "hint": "Jak daleko za południk montaż może prowadzić po każdej stronie kolumny, od −360 do 360° w krokach 0,25°. Zapisywane w kontrolerze montażu."
+          "hint": "Jak daleko za południk montaż prowadzi po każdej stronie kolumny, zanim się zatrzyma (1° = 4 min). Zostaw miejsce na przewrót południkowy w @:{'general.backendName'} i sprawdź, czy przy tym kącie nic nie uderza w statyw. Od −360 do 360° w krokach 0,25°, zapisywane w kontrolerze montażu."
         },
         "pierSide": {
           "title": "Preferowana strona kolumny",
@@ -2002,7 +2061,8 @@
           "east": "Wschód",
           "west": "Zachód",
           "best": "Najlepsza",
-          "current": "Montaż używa teraz: {side}"
+          "current": "Montaż używa teraz: {side}",
+          "hint": "Strona, którą montaż wybiera dla celów blisko południka. Przewrót w @:{'general.backendName'} to najazd na ten sam cel: przy „Najlepsza” montaż zmienia stronę tylko wtedy, gdy cel jest już za limitem południka. Jeśli prowadzi dalej za południk, wybierz stronę, na którą ma się przewrócić – na półkuli północnej Wschód."
         },
         "home": {
           "title": "Pozycja domowa",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Nierozciągnięte dane z matrycy dla całego zdjęcia. Pokazany jest tylko zakres wokół tła nieba; gwiazdy i przesycone piksele leżą dalej w prawo i są liczone w Max.",
         "firstPlanPicture": "Pierwsze zdjęcie Twojego planu pojawi się tutaj.",
         "noCamera": "Podłącz kamerę, aby zobaczyć tu jej obraz.",
+        "firstPicture": "Tutaj pojawi się Twoje pierwsze zdjęcie.",
         "loop": "Rób zdjęcia w pętli",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} gwiazda | {stars} gwiazd"

@@ -1259,6 +1259,52 @@
       "error_loading_sequence": "Error en carregar la seqüència",
       "editFailed": "@:{'general.backendName'} no ha acceptat el canvi",
       "targetNotFound": "No s'ha trobat l'objectiu a la seqüència. Torna-ho a provar.",
+      "flow": {
+        "global": "S’aplica a tot arreu:",
+        "running": "En curs",
+        "parallel": "S’executa alhora",
+        "repeatsWhile": "Es repeteix mentre:",
+        "checksEach": "Es comprova abans i després de cada pas:",
+        "steps": "cap pas | 1 pas | {n} passos",
+        "moreSteps": "+{n} més",
+        "collapse": "Replega",
+        "expand": "Mostra els detalls",
+        "emptyPanel": "Toca un pas, contenidor, activador o condició per veure què fa i sobre quins passos actua, i per canviar-lo.",
+        "kind": {
+          "step": "Pas",
+          "container": "Contenidor",
+          "trigger": "Activador",
+          "condition": "Condició",
+          "global": "Activador global"
+        },
+        "explain": {
+          "step": "Un pas s’executa una vegada, en aquest punt del recorregut.",
+          "container": "Un contenidor executa els seus passos un darrere l’altre, o tots alhora si és paral·lel. Els seus activadors actuen sobre cada pas que conté i les seves condicions decideixen quant de temps s’executa.",
+          "trigger": "Un activador es comprova abans i després de cada pas del seu bloc, inclosos els blocs imbricats, i s’executa quan es compleix la seva regla. La barra al costat del bloc mostra fins on arriba.",
+          "condition": "Una condició decideix quant de temps s’executa el seu bloc. Mentre es compleix, el bloc continua o torna a començar; quan deixa de complir-se, el bloc acaba i el recorregut continua.",
+          "global": "Un activador global es comprova abans i després de cada pas de tota la seqüència i s’executa quan es compleix la seva regla."
+        },
+        "scope": {
+          "trigger": "Es pot executar abans o després d’aquests passos",
+          "condition": "S’aplica mentre s’executen aquests passos",
+          "global": "Es pot executar abans o després d’aquests passos"
+        },
+        "edit": {
+          "into": "A: {name}",
+          "add": {
+            "item": "Afegeix un pas",
+            "target": "Afegeix un objectiu",
+            "trigger": "Afegeix un activador",
+            "global": "Afegeix un activador global",
+            "condition": "Afegeix una condició"
+          },
+          "moveUp": "Amunt",
+          "moveDown": "Avall",
+          "moveInto": "Mou a un contenidor…",
+          "deleteContainerTitle": "Elimina el contenidor",
+          "deleteContainerMessage": "Vols eliminar {name} i tot el que conté ({steps})? No es pot desfer."
+        }
+      },
       "filter": "Filtre",
       "triggers": "Activadors",
       "globalTriggers": "Activadors globals",
@@ -1267,6 +1313,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Cerca…",
         "noResults": "Sense resultats",
+        "recent": "Usats recentment",
+        "recommended": "Recomanats",
         "addItem": "Afegeix element",
         "addTrigger": "Afegeix activador",
         "addCondition": "Afegeix condició",
@@ -1687,9 +1735,10 @@
       },
       "simple": {
         "viewMode": "Vista de la seqüència",
-        "viewModeHint": "Simple mostra una targeta per objectiu amb les opcions més habituals. Completa mostra tot l'arbre de la seqüència.",
+        "viewModeHint": "Simple mostra una targeta per objectiu amb les opcions més habituals. Flux mostra la seqüència com un recorregut – quin pas ve quan i sobre quins passos actuen els activadors i les condicions – i permet canviar-la allà mateix. Completa mostra tot l'arbre de la seqüència.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flux",
           "full": "Completa"
         },
         "openFull": "Edita a l'editor complet",
@@ -1902,6 +1951,8 @@
               "description": "Ajusta tu mateix els minuts a Avançat."
             },
             "recommended": "Recomanat",
+            "mountLimit": "Límit del meridià de la muntura: com a mínim {limit}° ({minutes} min) després del meridià",
+            "mountLimitAny": "Límit del meridià de la muntura: qualsevol, fins i tot 0° – com amb ASIAIR, que també atura el seguiment abans del meridià",
             "sideOfPierNoMount": "Connecta la muntura abans de triar, perquè l'app comprovi si informa del seu costat del pilar.",
             "sideOfPierUnknown": "La teva muntura no informa del costat del pilar, així que «Usa el costat del pilar» queda desactivat. @:{'general.backendName'} decideix llavors el gir per l'hora.",
             "applyFailed": "El valor predefinit no s'ha pogut desar del tot. Revisa els valors a Avançat."
@@ -2020,6 +2071,14 @@
       "indi": {
         "settings": "Configuració de la muntura"
       },
+      "meridianLimits": {
+        "title": "Els límits de la teva muntura",
+        "pierSide": "Amb «El millor» com a costat del pilar preferit, la muntura es queda al seu costat fins al seu límit del meridià, així que només gira si el gir comença passat aquest límit – com amb una pausa abans del meridià i un límit de 0°. Si la muntura segueix més enllà del meridià, posa el costat del pilar preferit al costat cap al qual gira – Est a l'hemisferi nord.",
+        "onstepxCurrent": "La teva muntura OnStepX: Est {east}°, Oest {west}°, costat del pilar preferit {side}.",
+        "openOnStepX": "Obre els ajustos d'OnStepX",
+        "tooSmall": "La muntura atura el seguiment {limit} min després del meridià, però @:{'general.backendName'} pot esperar fins a {max} min abans de girar. Posa tots dos límits del meridià a com a mínim {suggested}°.",
+        "pierSideBest": "El costat del pilar preferit és «El millor»: en el gir la muntura es queda al seu costat fins al seu límit del meridià, així que no gira. Posa'l al costat cap al qual ha de girar – Est a l'hemisferi nord."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Aplica",
@@ -2035,7 +2094,7 @@
           "title": "Límits del meridià",
           "east": "Est (°)",
           "west": "Oest (°)",
-          "hint": "Fins on pot seguir la muntura més enllà del meridià a cada costat del pilar, −360 a 360° en passos de 0,25°. Es desa al controlador de la muntura."
+          "hint": "Fins on segueix la muntura més enllà del meridià a cada costat del pilar abans d'aturar-se (1° = 4 min). Deixa marge per al gir de meridià a @:{'general.backendName'} i comprova que res no toqui el trípode en aquest angle. −360 a 360° en passos de 0,25°, es desa al controlador de la muntura."
         },
         "pierSide": {
           "title": "Costat del pilar preferit",
@@ -2043,7 +2102,8 @@
           "east": "Est",
           "west": "Oest",
           "best": "El millor",
-          "current": "La muntura fa servir ara: {side}"
+          "current": "La muntura fa servir ara: {side}",
+          "hint": "El costat que pren la muntura per a objectius a prop del meridià. El gir a @:{'general.backendName'} és un apuntament al mateix objectiu: amb «El millor» la muntura només canvia de costat si l'objectiu ja ha passat el límit del meridià. Si segueix més enllà del meridià, tria el costat cap al qual ha de girar – Est a l'hemisferi nord."
         },
         "home": {
           "title": "Posició home",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Dades del sensor sense estirar de tota la imatge. Només es mostra el rang al voltant del fons del cel; els estels i els píxels saturats són més a la dreta i es compten a Màx.",
         "firstPlanPicture": "La primera imatge del teu pla apareix aquí.",
         "noCamera": "Connecta la càmera per veure'n la imatge aquí.",
+        "firstPicture": "Aquí apareixerà la teva primera imatge.",
         "loop": "Continua fent imatges",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} estrella | {stars} estrelles"

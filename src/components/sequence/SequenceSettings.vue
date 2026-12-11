@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <!-- Layout of the sequence tab: simple cards or the full tree -->
+    <!-- Layout of the sequence tab: simple cards, the read-only flow or the full tree -->
     <div class="flex flex-col gap-2 sm:gap-3">
       <h3 class="tns-section-title">
         {{ $t('components.sequence.simple.viewMode') }}
@@ -56,12 +56,13 @@ import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import ToggleButton from '@/components/helpers/toggleButton.vue';
 
-const VIEW_MODES = ['simple', 'full'];
+const VIEW_MODES = ['simple', 'flow', 'full'];
 
 const sequenceStore = useSequenceStore();
 const settingsStore = useSettingsStore();
 // Older persisted settings have no `sequence` block yet; they get the full view.
-const viewMode = computed(() =>
-  settingsStore.sequence?.viewMode === 'simple' ? 'simple' : 'full'
-);
+const viewMode = computed(() => {
+  const mode = settingsStore.sequence?.viewMode;
+  return VIEW_MODES.includes(mode) ? mode : 'full';
+});
 </script>

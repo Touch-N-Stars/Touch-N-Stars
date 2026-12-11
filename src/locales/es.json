@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Error al cargar la secuencia",
       "editFailed": "@:{'general.backendName'} no ha aceptado el cambio",
       "targetNotFound": "No se encontró el objetivo en la secuencia. Inténtalo de nuevo.",
+      "flow": {
+        "global": "Se aplica en todas partes:",
+        "running": "En curso",
+        "parallel": "Se ejecuta al mismo tiempo",
+        "repeatsWhile": "Se repite mientras:",
+        "checksEach": "Se comprueba antes y después de cada paso:",
+        "steps": "ningún paso | 1 paso | {n} pasos",
+        "moreSteps": "+{n} más",
+        "collapse": "Contraer",
+        "expand": "Mostrar detalles",
+        "emptyPanel": "Toca un paso, contenedor, desencadenante o condición para ver qué hace y sobre qué pasos actúa, y para cambiarlo.",
+        "kind": {
+          "step": "Paso",
+          "container": "Contenedor",
+          "trigger": "Desencadenante",
+          "condition": "Condición",
+          "global": "Desencadenante global"
+        },
+        "explain": {
+          "step": "Un paso se ejecuta una vez, en este punto del recorrido.",
+          "container": "Un contenedor ejecuta sus pasos uno tras otro, o todos a la vez si es paralelo. Sus desencadenantes actúan sobre cada paso que contiene y sus condiciones deciden cuánto tiempo se ejecuta.",
+          "trigger": "Un desencadenante se comprueba antes y después de cada paso de su bloque, incluidos los bloques anidados, y se ejecuta cuando se cumple su regla. La barra junto al bloque muestra hasta dónde llega.",
+          "condition": "Una condición decide cuánto tiempo se ejecuta su bloque. Mientras se cumple, el bloque continúa o vuelve a empezar; cuando deja de cumplirse, el bloque termina y el recorrido sigue.",
+          "global": "Un desencadenante global se comprueba antes y después de cada paso de toda la secuencia y se ejecuta cuando se cumple su regla."
+        },
+        "scope": {
+          "trigger": "Puede ejecutarse antes o después de estos pasos",
+          "condition": "Se aplica mientras se ejecutan estos pasos",
+          "global": "Puede ejecutarse antes o después de estos pasos"
+        },
+        "edit": {
+          "into": "En: {name}",
+          "add": {
+            "item": "Añadir paso",
+            "target": "Añadir objetivo",
+            "trigger": "Añadir desencadenante",
+            "global": "Añadir desencadenante global",
+            "condition": "Añadir condición"
+          },
+          "moveUp": "Subir",
+          "moveDown": "Bajar",
+          "moveInto": "Mover a contenedor…",
+          "deleteContainerTitle": "Eliminar contenedor",
+          "deleteContainerMessage": "¿Eliminar {name} y todo su contenido ({steps})? No se puede deshacer."
+        }
+      },
       "filter": "Filtro",
       "triggers": "Desencadenantes",
       "globalTriggers": "Desencadenantes globales",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Buscar…",
         "noResults": "Sin resultados",
+        "recent": "Usados recientemente",
+        "recommended": "Recomendados",
         "addItem": "Añadir elemento",
         "addTrigger": "Añadir disparador",
         "addCondition": "Añadir condición",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Desbloquear",
       "simple": {
         "viewMode": "Vista de la secuencia",
-        "viewModeHint": "Simple muestra una tarjeta por objetivo con las opciones más comunes. Completa muestra todo el árbol de la secuencia.",
+        "viewModeHint": "Simple muestra una tarjeta por objetivo con las opciones más comunes. Flujo muestra la secuencia como un recorrido – qué paso viene cuándo y sobre qué pasos actúan los desencadenantes y las condiciones – y permite cambiarla allí mismo. Completa muestra todo el árbol de la secuencia.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flujo",
           "full": "Completa"
         },
         "openFull": "Editar en el editor completo",
@@ -1861,6 +1910,8 @@
               "description": "Ajusta tú mismo los minutos en Avanzado."
             },
             "recommended": "Recomendado",
+            "mountLimit": "Límite del meridiano de la montura: al menos {limit}° ({minutes} min) pasado el meridiano",
+            "mountLimitAny": "Límite del meridiano de la montura: cualquiera, incluso 0° – como con ASIAIR, que también detiene el seguimiento antes del meridiano",
             "sideOfPierNoMount": "Conecta la montura antes de elegir, para que la app compruebe si informa de su lado del pilar.",
             "sideOfPierUnknown": "Tu montura no informa de su lado del pilar, así que «Usar lado del pilar» queda desactivado. @:{'general.backendName'} decide entonces el giro por la hora.",
             "applyFailed": "El ajuste predefinido no se pudo guardar por completo. Revisa los valores en Avanzado."
@@ -1979,6 +2030,14 @@
       "indi": {
         "settings": "Configuración de la montura"
       },
+      "meridianLimits": {
+        "title": "Los límites de tu montura",
+        "pierSide": "Con «El mejor» como lado del pilar preferido, la montura se queda en su lado hasta su límite del meridiano, así que solo gira si el giro empieza pasado ese límite – como con una pausa antes del meridiano y un límite de 0°. Si la montura sigue más allá del meridiano, pon el lado del pilar preferido en el lado al que gira – Este en el hemisferio norte.",
+        "onstepxCurrent": "Tu montura OnStepX: Este {east}°, Oeste {west}°, lado del pilar preferido {side}.",
+        "openOnStepX": "Abrir ajustes de OnStepX",
+        "tooSmall": "La montura detiene el seguimiento {limit} min después del meridiano, pero @:{'general.backendName'} puede esperar hasta {max} min antes de girar. Pon ambos límites del meridiano en al menos {suggested}°.",
+        "pierSideBest": "El lado del pilar preferido es «El mejor»: en el giro la montura se queda en su lado hasta su límite del meridiano, así que no gira. Ponlo en el lado al que debe girar – Este en el hemisferio norte."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Aplicar",
@@ -1994,7 +2053,7 @@
           "title": "Límites del meridiano",
           "east": "Este (°)",
           "west": "Oeste (°)",
-          "hint": "Cuánto puede seguir la montura más allá del meridiano en cada lado del pilar, −360 a 360° en pasos de 0,25°. Se guarda en el controlador de la montura."
+          "hint": "Cuánto sigue la montura más allá del meridiano en cada lado del pilar antes de detenerse (1° = 4 min). Deja margen para el giro de meridiano en @:{'general.backendName'} y comprueba que nada toque el trípode en ese ángulo. −360 a 360° en pasos de 0,25°, se guarda en el controlador de la montura."
         },
         "pierSide": {
           "title": "Lado del pilar preferido",
@@ -2002,7 +2061,8 @@
           "east": "Este",
           "west": "Oeste",
           "best": "El mejor",
-          "current": "La montura usa ahora: {side}"
+          "current": "La montura usa ahora: {side}",
+          "hint": "El lado que toma la montura para objetivos cerca del meridiano. El giro en @:{'general.backendName'} es un apuntado al mismo objetivo: con «El mejor» la montura solo cambia de lado si el objetivo ya ha pasado el límite del meridiano. Si sigue más allá del meridiano, elige el lado al que debe girar – Este en el hemisferio norte."
         },
         "home": {
           "title": "Posición home",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Datos del sensor sin estirar de toda la imagen. Solo se muestra el rango alrededor del fondo del cielo; las estrellas y los píxeles saturados quedan más a la derecha y se cuentan en Máx.",
         "firstPlanPicture": "La primera imagen de tu plan aparece aquí.",
         "noCamera": "Conecta la cámara para ver aquí su imagen.",
+        "firstPicture": "Aquí aparecerá tu primera imagen.",
         "loop": "Seguir tomando imágenes",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} estrella | {stars} estrellas"

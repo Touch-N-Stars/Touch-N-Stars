@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Erro ao carregar sequência",
       "editFailed": "O @:{'general.backendName'} não aceitou a alteração",
       "targetNotFound": "Alvo não encontrado na sequência. Tente novamente.",
+      "flow": {
+        "global": "Aplica-se em todo o lado:",
+        "running": "Em execução",
+        "parallel": "Executa ao mesmo tempo",
+        "repeatsWhile": "Repete-se enquanto:",
+        "checksEach": "Verificado antes e depois de cada passo:",
+        "steps": "nenhum passo | 1 passo | {n} passos",
+        "moreSteps": "+{n} mais",
+        "collapse": "Recolher",
+        "expand": "Mostrar detalhes",
+        "emptyPanel": "Toque num passo, contentor, gatilho ou condição para ver o que faz e sobre que passos atua, e para o alterar.",
+        "kind": {
+          "step": "Passo",
+          "container": "Contentor",
+          "trigger": "Gatilho",
+          "condition": "Condição",
+          "global": "Gatilho global"
+        },
+        "explain": {
+          "step": "Um passo é executado uma vez, neste ponto do percurso.",
+          "container": "Um contentor executa os seus passos um após o outro, ou todos ao mesmo tempo se for paralelo. Os seus gatilhos atuam sobre cada passo que contém e as suas condições decidem quanto tempo é executado.",
+          "trigger": "Um gatilho é verificado antes e depois de cada passo do seu bloco, incluindo blocos aninhados, e é executado quando a sua regra se aplica. A barra ao lado do bloco mostra até onde chega.",
+          "condition": "Uma condição decide quanto tempo o seu bloco é executado. Enquanto se cumpre, o bloco continua ou recomeça; quando deixa de se cumprir, o bloco termina e o percurso segue.",
+          "global": "Um gatilho global é verificado antes e depois de cada passo de toda a sequência e é executado quando a sua regra se aplica."
+        },
+        "scope": {
+          "trigger": "Pode ser executado antes ou depois destes passos",
+          "condition": "Aplica-se enquanto estes passos são executados",
+          "global": "Pode ser executado antes ou depois destes passos"
+        },
+        "edit": {
+          "into": "Em: {name}",
+          "add": {
+            "item": "Adicionar passo",
+            "target": "Adicionar alvo",
+            "trigger": "Adicionar gatilho",
+            "global": "Adicionar gatilho global",
+            "condition": "Adicionar condição"
+          },
+          "moveUp": "Subir",
+          "moveDown": "Descer",
+          "moveInto": "Mover para contentor…",
+          "deleteContainerTitle": "Excluir contentor",
+          "deleteContainerMessage": "Excluir {name} e tudo o que contém ({steps})? Não é possível desfazer."
+        }
+      },
       "filter": "Filtro",
       "triggers": "Gatilhos",
       "globalTriggers": "Gatilhos globais",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Pesquisar…",
         "noResults": "Sem resultados",
+        "recent": "Usados recentemente",
+        "recommended": "Recomendados",
         "addItem": "Adicionar item",
         "addTrigger": "Adicionar gatilho",
         "addCondition": "Adicionar condição",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Desbloquear",
       "simple": {
         "viewMode": "Vista da sequência",
-        "viewModeHint": "Simples mostra um cartão por alvo com as opções mais comuns. Completa mostra toda a árvore da sequência.",
+        "viewModeHint": "Simples mostra um cartão por alvo com as opções mais comuns. Fluxo mostra a sequência como um percurso – que passo vem quando e sobre que passos atuam os gatilhos e as condições – e permite alterá-la ali mesmo. Completa mostra toda a árvore da sequência.",
         "mode": {
           "simple": "Simples",
+          "flow": "Fluxo",
           "full": "Completa"
         },
         "openFull": "Editar no editor completo",
@@ -1861,6 +1910,8 @@
               "description": "Define tu os minutos em Avançado."
             },
             "recommended": "Recomendado",
+            "mountLimit": "Limite do meridiano da montagem: pelo menos {limit}° ({minutes} min) depois do meridiano",
+            "mountLimitAny": "Limite do meridiano da montagem: qualquer, mesmo 0° – como com o ASIAIR, que também para o seguimento antes do meridiano",
             "sideOfPierNoMount": "Liga a montagem antes de escolher, para a app verificar se ela indica o seu lado do pilar.",
             "sideOfPierUnknown": "A tua montagem não indica o lado do pilar, por isso «Usar lado do pilar» fica desligado. O @:{'general.backendName'} decide então o flip pela hora.",
             "applyFailed": "A predefinição não foi guardada por completo. Verifica os valores em Avançado."
@@ -1979,6 +2030,14 @@
       "indi": {
         "settings": "Configurações da montagem"
       },
+      "meridianLimits": {
+        "title": "Os limites da tua montagem",
+        "pierSide": "Com «Melhor» como lado do pilar preferido, a montagem fica no seu lado até ao limite do meridiano, por isso só faz o flip se este começar depois desse limite – como com uma pausa antes do meridiano e um limite de 0°. Se a montagem continua a seguir para lá do meridiano, define o lado do pilar preferido para o lado para onde faz o flip – Este no hemisfério norte.",
+        "onstepxCurrent": "A tua montagem OnStepX: Este {east}°, Oeste {west}°, lado do pilar preferido {side}.",
+        "openOnStepX": "Abrir definições OnStepX",
+        "tooSmall": "A montagem para o seguimento {limit} min depois do meridiano, mas @:{'general.backendName'} pode esperar até {max} min antes do flip. Define os dois limites do meridiano para pelo menos {suggested}°.",
+        "pierSideBest": "O lado do pilar preferido é «Melhor»: no flip a montagem fica no seu lado até ao limite do meridiano, por isso não faz o flip. Define-o para o lado para onde deve fazer o flip – Este no hemisfério norte."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Aplicar",
@@ -1994,7 +2053,7 @@
           "title": "Limites do meridiano",
           "east": "Este (°)",
           "west": "Oeste (°)",
-          "hint": "Até onde a montagem pode seguir para lá do meridiano em cada lado do pilar, −360 a 360° em passos de 0,25°. Guardado no controlador da montagem."
+          "hint": "Até onde a montagem continua a seguir para lá do meridiano em cada lado do pilar antes de parar (1° = 4 min). Deixa margem para o flip do meridiano em @:{'general.backendName'} e verifica que nada toca no tripé nesse ângulo. −360 a 360° em passos de 0,25°, guardado no controlador da montagem."
         },
         "pierSide": {
           "title": "Lado do pilar preferido",
@@ -2002,7 +2061,8 @@
           "east": "Este",
           "west": "Oeste",
           "best": "Melhor",
-          "current": "A montagem usa agora: {side}"
+          "current": "A montagem usa agora: {side}",
+          "hint": "O lado que a montagem escolhe para alvos perto do meridiano. O flip em @:{'general.backendName'} é um apontamento para o mesmo alvo: com «Melhor» a montagem só muda de lado se o alvo já tiver passado o limite do meridiano. Se continua a seguir para lá do meridiano, escolhe o lado para onde deve fazer o flip – Este no hemisfério norte."
         },
         "home": {
           "title": "Posição home",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Dados brutos do sensor da imagem inteira, sem stretch. Só é mostrada a faixa em torno do fundo do céu; estrelas e pixels saturados ficam mais à direita e são contados em Máx.",
         "firstPlanPicture": "A primeira imagem do seu plano aparece aqui.",
         "noCamera": "Liga a câmara para ver aqui a sua imagem.",
+        "firstPicture": "A tua primeira imagem aparece aqui.",
         "loop": "Continuar a fazer imagens",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} estrela | {stars} estrelas"

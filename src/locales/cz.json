@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Chyba při načítání sekvence",
       "editFailed": "@:{'general.backendName'} změnu nepřijala",
       "targetNotFound": "Cíl nebyl v sekvenci nalezen. Zkuste to znovu.",
+      "flow": {
+        "global": "Platí všude:",
+        "running": "Běží",
+        "parallel": "Běží současně",
+        "repeatsWhile": "Opakuje se, dokud:",
+        "checksEach": "Kontroluje se před každým krokem a po něm:",
+        "steps": "žádné kroky | 1 krok | Kroky: {n}",
+        "moreSteps": "+{n} dalších",
+        "collapse": "Sbalit",
+        "expand": "Zobrazit podrobnosti",
+        "emptyPanel": "Klepněte na krok, kontejner, spouštěč nebo podmínku a uvidíte, co dělá a na které kroky působí – a můžete to změnit.",
+        "kind": {
+          "step": "Krok",
+          "container": "Kontejner",
+          "trigger": "Spouštěč",
+          "condition": "Podmínka",
+          "global": "Globální spouštěč"
+        },
+        "explain": {
+          "step": "Krok proběhne jednou, v tomto místě průběhu.",
+          "container": "Kontejner provádí své kroky jeden po druhém – nebo všechny najednou, pokud je paralelní. Jeho spouštěče působí na každý krok v něm, jeho podmínky určují, jak dlouho běží.",
+          "trigger": "Spouštěč se kontroluje před a po každém kroku svého bloku, včetně vnořených bloků, a spustí se, když platí jeho pravidlo. Lišta vedle bloku ukazuje, kam až sahá.",
+          "condition": "Podmínka určuje, jak dlouho její blok běží. Dokud platí, blok pokračuje nebo začne znovu; jakmile přestane platit, blok skončí a průběh pokračuje.",
+          "global": "Globální spouštěč se kontroluje před a po každém kroku celé sekvence a spustí se, když platí jeho pravidlo."
+        },
+        "scope": {
+          "trigger": "Může proběhnout před těmito kroky nebo po nich",
+          "condition": "Platí, dokud tyto kroky běží",
+          "global": "Může proběhnout před těmito kroky nebo po nich"
+        },
+        "edit": {
+          "into": "Do: {name}",
+          "add": {
+            "item": "Přidat krok",
+            "target": "Přidat cíl",
+            "trigger": "Přidat spouštěč",
+            "global": "Přidat globální spouštěč",
+            "condition": "Přidat podmínku"
+          },
+          "moveUp": "Nahoru",
+          "moveDown": "Dolů",
+          "moveInto": "Přesunout do kontejneru…",
+          "deleteContainerTitle": "Smazat kontejner",
+          "deleteContainerMessage": "Smazat {name} i s veškerým obsahem ({steps})? Tuto akci nelze vrátit."
+        }
+      },
       "filter": "Filtr",
       "triggers": "Spouštěče:",
       "globalTriggers": "Globální spouštěče",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Hledat…",
         "noResults": "Žádné výsledky",
+        "recent": "Naposledy použité",
+        "recommended": "Doporučené",
         "addItem": "Přidat položku",
         "addTrigger": "Přidat spouštěč",
         "addCondition": "Přidat podmínku",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Odemknout",
       "simple": {
         "viewMode": "Zobrazení sekvence",
-        "viewModeHint": "Jednoduché zobrazí jednu kartu na cíl s nejběžnějšími volbami. Úplné zobrazí celý strom sekvence.",
+        "viewModeHint": "Jednoduché zobrazí jednu kartu na cíl s nejběžnějšími volbami. Tok zobrazí sekvenci jako průběh – který krok přijde kdy a na které kroky působí spouštěče a podmínky – a umožní ji rovnou upravit. Úplné zobrazí celý strom sekvence.",
         "mode": {
           "simple": "Jednoduché",
+          "flow": "Tok",
           "full": "Úplné"
         },
         "openFull": "Upravit v úplném editoru",
@@ -1861,6 +1910,8 @@
               "description": "Minuty nastav sám v části Pokročilé."
             },
             "recommended": "Doporučeno",
+            "mountLimit": "Limit poledníku montáže: alespoň {limit}° ({minutes} min) za poledníkem",
+            "mountLimitAny": "Limit poledníku montáže: libovolný, i 0° – jako u ASIAIR, který také zastaví sledování před poledníkem",
             "sideOfPierNoMount": "Před výběrem připoj montáž, aby aplikace mohla ověřit, zda hlásí svou stranu sloupu.",
             "sideOfPierUnknown": "Tvoje montáž nehlásí stranu sloupu, proto zůstane „Použít stranu sloupu“ vypnuté. @:{'general.backendName'} pak o flipu rozhoduje podle času.",
             "applyFailed": "Předvolbu se nepodařilo uložit celou. Zkontroluj hodnoty v části Pokročilé."
@@ -1979,6 +2030,14 @@
       "indi": {
         "settings": "Nastavení montáže"
       },
+      "meridianLimits": {
+        "title": "Limity tvé montáže",
+        "pierSide": "S „Nejlepší“ jako preferovanou stranou sloupu zůstane montáž na své straně až do svého limitu poledníku, takže flipne jen tehdy, když flip začne až za tímto limitem – jako při pauze před poledníkem a limitu 0°. Pokud montáž sleduje i za poledník, nastav preferovanou stranu sloupu na stranu, na kterou flipuje – na severní polokouli Východ.",
+        "onstepxCurrent": "Tvoje montáž OnStepX: Východ {east}°, Západ {west}°, preferovaná strana sloupu {side}.",
+        "openOnStepX": "Otevřít nastavení OnStepX",
+        "tooSmall": "Montáž zastaví sledování {limit} min po poledníku, ale @:{'general.backendName'} může s flipem čekat až {max} min. Nastav oba limity poledníku alespoň na {suggested}°.",
+        "pierSideBest": "Preferovaná strana sloupu je „Nejlepší“: při flipu montáž zůstane na své straně až do svého limitu poledníku, takže neflipne. Nastav ji na stranu, na kterou má flipnout – na severní polokouli Východ."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Použít",
@@ -1994,7 +2053,7 @@
           "title": "Limity poledníku",
           "east": "Východ (°)",
           "west": "Západ (°)",
-          "hint": "Jak daleko za poledník smí montáž na každé straně sloupu sledovat, −360 až 360° v krocích 0,25°. Ukládá se v řadiči montáže."
+          "hint": "Jak daleko za poledník montáž na každé straně sloupu sleduje, než se zastaví (1° = 4 min). Nech prostor pro meridian flip v @:{'general.backendName'} a zkontroluj, že při tomto úhlu nic nenarazí do stativu. −360 až 360° v krocích 0,25°, ukládá se v řadiči montáže."
         },
         "pierSide": {
           "title": "Preferovaná strana sloupu",
@@ -2002,7 +2061,8 @@
           "east": "Východ",
           "west": "Západ",
           "best": "Nejlepší",
-          "current": "Montáž nyní používá: {side}"
+          "current": "Montáž nyní používá: {side}",
+          "hint": "Strana, kterou montáž volí pro cíle blízko poledníku. Flip v @:{'general.backendName'} je najetí na stejný cíl: s „Nejlepší“ montáž změní stranu jen tehdy, když je cíl už za limitem poledníku. Pokud sleduje i za poledník, vyber stranu, na kterou má flipnout – na severní polokouli Východ."
         },
         "home": {
           "title": "Výchozí pozice",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Nenatažená data senzoru celého snímku. Zobrazen je jen rozsah kolem pozadí oblohy; hvězdy a saturované pixely leží dále vpravo a počítají se pod Max.",
         "firstPlanPicture": "První snímek vašeho plánu se objeví zde.",
         "noCamera": "Připoj kameru, pak tu uvidíš její snímek.",
+        "firstPicture": "Tady se objeví tvůj první snímek.",
         "loop": "Snímat nepřetržitě",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} hvězda | {stars} hvězd"

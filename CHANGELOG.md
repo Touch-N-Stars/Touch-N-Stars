@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.8.0-beta5] - 2026-12-11
+
+### Added
+
+- Sequence: New flow view next to Simple and Full. It shows which step comes when and which triggers and conditions act on which steps, and lets you add, move, change and delete steps right there.
+- Meridian flip: Each flip choice shows the meridian limit the mount needs, and with OnStepX on PINS the app warns when the mount's limits or preferred pier side would keep it from flipping.
+
+### Changed
+
+- Simple mode: The start page now shows clearly, with a frame and a note, where your first picture will appear.
+- Autofocus setup assistant: On large camera sensors the measurement frames are taken binned (2x2, or the autofocus binning of the profile), which makes each frame much faster on a Raspberry Pi. The binning is restored afterwards.
+
+### Fixed
+
+- Sequence: The Set Tracking step now shows its current mode in the selection.
+- Autofocus setup assistant: Without stars at the start position the scan now stops after a short search instead of driving the focuser far out, and it no longer drives thousands of steps back before the first frame.
+- Autofocus setup assistant: Without any backlash compensation set, a jump in star size during the backlash measurement no longer asks to lower the compensation, it points to unsteady conditions instead.
+
 ## [App6.8.0-beta4] - 2026-12-06
 
 ### Fixed

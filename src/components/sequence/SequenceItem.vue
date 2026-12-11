@@ -275,8 +275,7 @@ import {
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { ITEM_COMPONENTS, GenericItem } from './items/index.js';
 import { displayStatus, isCompositeItem } from '@/utils/sequenceStatus';
-
-const TARGET_SCHEDULER_CONTAINER = 'NINA.Plugin.TargetScheduler.Sequencer.TargetSchedulerContainer';
+import { TARGET_SCHEDULER_CONTAINER } from '@/utils/sequenceFlow';
 
 const NO_ADD_TYPES = new Set(['NINA.Sequencer.SequenceItem.Imaging.SmartExposure']);
 // Target Scheduler fills its container with the planned instructions itself at runtime;

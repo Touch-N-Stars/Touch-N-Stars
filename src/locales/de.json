@@ -1259,6 +1259,52 @@
       "error_loading_sequence": "Fehler beim Laden der Sequenz",
       "editFailed": "@:{'general.backendName'} hat die Änderung nicht übernommen",
       "targetNotFound": "Ziel in der Sequenz nicht gefunden. Bitte erneut versuchen.",
+      "flow": {
+        "global": "Gilt überall:",
+        "running": "Läuft",
+        "parallel": "Läuft gleichzeitig",
+        "repeatsWhile": "Wiederholt sich, solange:",
+        "checksEach": "Wird vor und nach jedem Schritt geprüft:",
+        "steps": "keine Schritte | 1 Schritt | {n} Schritte",
+        "moreSteps": "+{n} weitere",
+        "collapse": "Einklappen",
+        "expand": "Details anzeigen",
+        "emptyPanel": "Tippe auf einen Schritt, Container, Trigger oder eine Bedingung, um zu sehen, was er tut und auf welche Schritte er wirkt – und um ihn zu ändern.",
+        "kind": {
+          "step": "Schritt",
+          "container": "Container",
+          "trigger": "Trigger",
+          "condition": "Bedingung",
+          "global": "Globaler Trigger"
+        },
+        "explain": {
+          "step": "Ein Schritt läuft einmal, an dieser Stelle des Ablaufs.",
+          "container": "Ein Container führt seine Schritte nacheinander aus – oder alle gleichzeitig, wenn er parallel ist. Seine Trigger wirken auf jeden Schritt darin, seine Bedingungen bestimmen, wie lange er läuft.",
+          "trigger": "Ein Trigger wird vor und nach jedem Schritt seines Blocks geprüft, verschachtelte Blöcke eingeschlossen, und läuft, wenn seine Regel zutrifft. Die Leiste neben dem Block zeigt, wie weit er reicht.",
+          "condition": "Eine Bedingung bestimmt, wie lange ihr Block läuft. Solange sie gilt, läuft der Block weiter oder beginnt von vorn; gilt sie nicht mehr, endet der Block und der Ablauf geht weiter.",
+          "global": "Ein globaler Trigger wird vor und nach jedem Schritt der ganzen Sequenz geprüft und läuft, wenn seine Regel zutrifft."
+        },
+        "scope": {
+          "trigger": "Kann vor oder nach diesen Schritten laufen",
+          "condition": "Gilt, während diese Schritte laufen",
+          "global": "Kann vor oder nach diesen Schritten laufen"
+        },
+        "edit": {
+          "into": "In: {name}",
+          "add": {
+            "item": "Schritt hinzufügen",
+            "target": "Target hinzufügen",
+            "trigger": "Trigger hinzufügen",
+            "global": "Globalen Trigger hinzufügen",
+            "condition": "Bedingung hinzufügen"
+          },
+          "moveUp": "Hoch",
+          "moveDown": "Runter",
+          "moveInto": "In Container verschieben…",
+          "deleteContainerTitle": "Container löschen",
+          "deleteContainerMessage": "{name} mit allem darin ({steps}) löschen? Das lässt sich nicht rückgängig machen."
+        }
+      },
       "filter": "Filter",
       "triggers": "Trigger",
       "globalTriggers": "Globale Trigger",
@@ -1267,6 +1313,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Suchen…",
         "noResults": "Keine Ergebnisse",
+        "recent": "Zuletzt verwendet",
+        "recommended": "Empfohlen",
         "addItem": "Item hinzufügen",
         "addTrigger": "Trigger hinzufügen",
         "addCondition": "Bedingung hinzufügen",
@@ -1687,9 +1735,10 @@
       },
       "simple": {
         "viewMode": "Sequenzansicht",
-        "viewModeHint": "Einfach zeigt eine Karte pro Target mit den wichtigsten Optionen. Vollständig zeigt den ganzen Sequenzbaum.",
+        "viewModeHint": "Einfach zeigt eine Karte pro Target mit den wichtigsten Optionen. Flow zeigt die Sequenz als Ablauf – welcher Schritt wann kommt und auf welche Schritte Trigger und Bedingungen wirken – und du kannst sie direkt dort ändern. Vollständig zeigt den ganzen Sequenzbaum.",
         "mode": {
           "simple": "Einfach",
+          "flow": "Flow",
           "full": "Vollständig"
         },
         "openFull": "Im vollständigen Editor bearbeiten",
@@ -1902,6 +1951,8 @@
               "description": "Stell die Minuten selbst unter „Erweitert“ ein."
             },
             "recommended": "Empfohlen",
+            "mountLimit": "Meridiangrenze der Montierung: mindestens {limit}° ({minutes} min) nach dem Meridian",
+            "mountLimitAny": "Meridiangrenze der Montierung: beliebig, auch 0° – wie bei ASIAIR, das die Nachführung ebenfalls vor dem Meridian stoppt",
             "sideOfPierNoMount": "Verbinde vor der Auswahl die Montierung, damit die App prüfen kann, ob sie ihre Pierseite meldet.",
             "sideOfPierUnknown": "Deine Montierung meldet ihre Pierseite nicht, daher bleibt „Pierseite verwenden“ aus. @:{'general.backendName'} entscheidet den Flip dann nach der Uhrzeit.",
             "applyFailed": "Die Voreinstellung konnte nicht vollständig gespeichert werden. Prüfe die Werte unter „Erweitert“."
@@ -2020,6 +2071,14 @@
       "indi": {
         "settings": "Montierungseinstellungen"
       },
+      "meridianLimits": {
+        "title": "Grenzen deiner Montierung",
+        "pierSide": "Mit „Beste“ als bevorzugter Pierseite bleibt die Montierung bis zu ihrer Meridiangrenze auf ihrer Seite. Sie flippt also nur, wenn der Flip erst hinter dieser Grenze beginnt – wie bei einer Pause vor dem Meridian und einer Grenze von 0°. Führt die Montierung über den Meridian hinaus nach, stell die bevorzugte Pierseite auf die Seite, auf die sie flippt – auf der Nordhalbkugel Ost.",
+        "onstepxCurrent": "Deine OnStepX-Montierung: Ost {east}°, West {west}°, bevorzugte Pierseite {side}.",
+        "openOnStepX": "OnStepX-Einstellungen öffnen",
+        "tooSmall": "Die Montierung stoppt die Nachführung {limit} min nach dem Meridian, @:{'general.backendName'} wartet aber bis zu {max} min mit dem Flip. Stell beide Meridiangrenzen auf mindestens {suggested}°.",
+        "pierSideBest": "Die bevorzugte Pierseite ist „Beste“: Beim Flip bleibt die Montierung bis zu ihrer Meridiangrenze auf ihrer Seite und flippt nicht. Stell sie auf die Seite, auf die sie flippen soll – auf der Nordhalbkugel Ost."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Übernehmen",
@@ -2035,7 +2094,7 @@
           "title": "Meridiangrenzen",
           "east": "Ost (°)",
           "west": "West (°)",
-          "hint": "Wie weit die Montierung auf jeder Pierseite über den Meridian hinaus nachführen darf, −360 bis 360° in 0,25°-Schritten. Wird im Montierungs-Controller gespeichert."
+          "hint": "Wie weit die Montierung auf jeder Pierseite über den Meridian hinaus nachführt, bevor sie stoppt (1° = 4 min). Lass Platz für den Meridian-Flip in @:{'general.backendName'} und prüfe, dass bei diesem Winkel nichts ans Stativ stößt. −360 bis 360° in 0,25°-Schritten, im Montierungs-Controller gespeichert."
         },
         "pierSide": {
           "title": "Bevorzugte Pierseite",
@@ -2043,7 +2102,8 @@
           "east": "Ost",
           "west": "West",
           "best": "Beste",
-          "current": "Die Montierung verwendet aktuell: {side}"
+          "current": "Die Montierung verwendet aktuell: {side}",
+          "hint": "Die Seite, die die Montierung bei Zielen nahe am Meridian nimmt. Der Meridian-Flip in @:{'general.backendName'} ist ein Schwenk zum selben Ziel: Mit „Beste“ wechselt die Montierung die Seite nur, wenn das Ziel schon hinter der Meridiangrenze liegt. Führt sie über den Meridian hinaus nach, wähle die Seite, auf die sie flippen soll – auf der Nordhalbkugel Ost."
         },
         "home": {
           "title": "Home-Position",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Ungestreckte Sensordaten des ganzen Bildes. Gezeigt wird nur der Bereich um den Himmelshintergrund; Sterne und gesättigte Pixel liegen weiter rechts und werden unter Max gezählt.",
         "firstPlanPicture": "Das erste Bild deines Plans erscheint hier.",
         "noCamera": "Verbinde die Kamera, dann siehst du hier ihr Bild.",
+        "firstPicture": "Hier erscheint dein erstes Bild.",
         "loop": "Fortlaufend aufnehmen",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} Stern | {stars} Sterne"

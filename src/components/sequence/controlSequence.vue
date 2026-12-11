@@ -2,6 +2,7 @@
   <!-- A solid strip behind the buttons: without it the plan scrolled through the gaps between
        them and half-covered lines ("This sequence has no targets yet") were hard to read. -->
   <div
+    ref="stripRef"
     :class="[
       'fixed flex flex-wrap gap-2 z-10 transition-[bottom] duration-300 p-1.5 rounded-card bg-ground/90 backdrop-blur-sm shadow-lg',
       isLandscape
@@ -350,7 +351,8 @@
 
 <script setup>
 import { usePlanTerms } from '@/composables/usePlanTerms';
-import { ref, computed } from 'vue';
+import { ref, computed, watchEffect, onBeforeUnmount } from 'vue';
+import { useElementSize } from '@vueuse/core';
 import apiService from '@/services/apiService';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
@@ -382,6 +384,16 @@ const { active: simpleModeActive } = useSimpleMode();
 const sequenceStore = useSequenceStore();
 const sequenceV2Store = useSequenceV2Store();
 const store = apiStore();
+
+// The strip wraps to a second row on narrow phones (six or seven buttons do not fit 360px).
+// Publish its real height so overlays docked above it (the flow view's folded sheet bar)
+// never cover the buttons.
+const stripRef = ref(null);
+const { height: stripHeight } = useElementSize(stripRef, undefined, { box: 'border-box' });
+watchEffect(() => {
+  document.documentElement.style.setProperty('--seq-controls-height', `${stripHeight.value}px`);
+});
+onBeforeUnmount(() => document.documentElement.style.removeProperty('--seq-controls-height'));
 const toastStore = useToastStore();
 const { t } = useI18n();
 const showResetConfirmation = ref(false);
