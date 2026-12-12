@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Errore nel caricamento della sequenza",
       "editFailed": "@:{'general.backendName'} non ha accettato la modifica",
       "targetNotFound": "Target non trovato nella sequenza. Riprova.",
+      "flow": {
+        "global": "Vale ovunque:",
+        "running": "In corso",
+        "parallel": "Eseguito contemporaneamente",
+        "repeatsWhile": "Si ripete finché:",
+        "checksEach": "Controllato prima e dopo ogni passo:",
+        "steps": "nessun passo | 1 passo | {n} passi",
+        "moreSteps": "+{n} altri",
+        "collapse": "Comprimi",
+        "expand": "Mostra dettagli",
+        "emptyPanel": "Tocca un passo, un contenitore, un trigger o una condizione per vedere cosa fa e su quali passi agisce, e per modificarlo.",
+        "kind": {
+          "step": "Passo",
+          "container": "Contenitore",
+          "trigger": "Trigger",
+          "condition": "Condizione",
+          "global": "Trigger globale"
+        },
+        "explain": {
+          "step": "Un passo viene eseguito una volta, in questo punto del percorso.",
+          "container": "Un contenitore esegue i suoi passi uno dopo l’altro, oppure tutti insieme se è parallelo. I suoi trigger agiscono su ogni passo al suo interno, le sue condizioni decidono quanto dura.",
+          "trigger": "Un trigger viene controllato prima e dopo ogni passo del suo blocco, blocchi annidati compresi, e si esegue quando la sua regola è soddisfatta. La barra accanto al blocco mostra fin dove arriva.",
+          "condition": "Una condizione decide quanto dura il suo blocco. Finché è valida, il blocco continua o ricomincia; quando non lo è più, il blocco termina e il percorso prosegue.",
+          "global": "Un trigger globale viene controllato prima e dopo ogni passo dell’intera sequenza e si esegue quando la sua regola è soddisfatta."
+        },
+        "scope": {
+          "trigger": "Può essere eseguito prima o dopo questi passi",
+          "condition": "Vale mentre questi passi sono in esecuzione",
+          "global": "Può essere eseguito prima o dopo questi passi"
+        },
+        "edit": {
+          "into": "In: {name}",
+          "add": {
+            "item": "Aggiungi passo",
+            "target": "Aggiungi target",
+            "trigger": "Aggiungi trigger",
+            "global": "Aggiungi trigger globale",
+            "condition": "Aggiungi condizione"
+          },
+          "moveUp": "Su",
+          "moveDown": "Giù",
+          "moveInto": "Sposta in un contenitore…",
+          "deleteContainerTitle": "Elimina contenitore",
+          "deleteContainerMessage": "Eliminare {name} e tutto il suo contenuto ({steps})? Non si può annullare."
+        }
+      },
       "filter": "Filtro",
       "triggers": "Trigger",
       "globalTriggers": "Trigger globali",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Cerca…",
         "noResults": "Nessun risultato",
+        "recent": "Usati di recente",
+        "recommended": "Consigliati",
         "addItem": "Aggiungi elemento",
         "addTrigger": "Aggiungi trigger",
         "addCondition": "Aggiungi condizione",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Sbloccare",
       "simple": {
         "viewMode": "Vista della sequenza",
-        "viewModeHint": "Semplice mostra una scheda per target con le opzioni più comuni. Completa mostra tutto l'albero della sequenza.",
+        "viewModeHint": "Semplice mostra una scheda per target con le opzioni più comuni. Flusso mostra la sequenza come un percorso – quale passo viene quando e su quali passi agiscono trigger e condizioni – e permette di modificarla direttamente. Completa mostra l'intero albero della sequenza.",
         "mode": {
           "simple": "Semplice",
+          "flow": "Flusso",
           "full": "Completa"
         },
         "openFull": "Modifica nell'editor completo",
@@ -1861,6 +1910,8 @@
               "description": "Imposta tu i minuti in Avanzate."
             },
             "recommended": "Consigliato",
+            "mountLimit": "Limite del meridiano della montatura: almeno {limit}° ({minutes} min) dopo il meridiano",
+            "mountLimitAny": "Limite del meridiano della montatura: qualsiasi, anche 0° – come con ASIAIR, che ferma anch'esso l'inseguimento prima del meridiano",
             "sideOfPierNoMount": "Collega la montatura prima di scegliere, così l'app può verificare se comunica il suo lato del pilastro.",
             "sideOfPierUnknown": "La tua montatura non comunica il lato del pilastro, quindi «Usa lato del pilastro» resta disattivato. @:{'general.backendName'} decide allora l'inversione in base all'ora.",
             "applyFailed": "Il preset non è stato salvato completamente. Controlla i valori in Avanzate."
@@ -1979,6 +2030,14 @@
       "indi": {
         "settings": "Impostazioni montatura"
       },
+      "meridianLimits": {
+        "title": "I limiti della tua montatura",
+        "pierSide": "Con «Migliore» come lato del pilastro preferito, la montatura resta sul suo lato fino al limite del meridiano, quindi si inverte solo se l'inversione inizia oltre quel limite – come con una pausa prima del meridiano e un limite di 0°. Se la montatura continua a inseguire oltre il meridiano, imposta il lato del pilastro preferito sul lato su cui si inverte – Est nell'emisfero nord.",
+        "onstepxCurrent": "La tua montatura OnStepX: Est {east}°, Ovest {west}°, lato del pilastro preferito {side}.",
+        "openOnStepX": "Apri impostazioni OnStepX",
+        "tooSmall": "La montatura ferma l'inseguimento {limit} min dopo il meridiano, ma @:{'general.backendName'} può attendere fino a {max} min prima dell'inversione. Imposta entrambi i limiti del meridiano ad almeno {suggested}°.",
+        "pierSideBest": "Il lato del pilastro preferito è «Migliore»: all'inversione la montatura resta sul suo lato fino al limite del meridiano, quindi non si inverte. Impostalo sul lato su cui deve invertirsi – Est nell'emisfero nord."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Applica",
@@ -1994,7 +2053,7 @@
           "title": "Limiti del meridiano",
           "east": "Est (°)",
           "west": "Ovest (°)",
-          "hint": "Quanto la montatura può inseguire oltre il meridiano su ciascun lato del pilastro, da −360 a 360° a passi di 0,25°. Salvato nel controller della montatura."
+          "hint": "Quanto la montatura continua a inseguire oltre il meridiano su ciascun lato del pilastro prima di fermarsi (1° = 4 min). Lascia spazio per l'inversione al meridiano in @:{'general.backendName'} e controlla che a quell'angolo nulla urti il treppiede. Da −360 a 360° a passi di 0,25°, salvato nel controller della montatura."
         },
         "pierSide": {
           "title": "Lato del pilastro preferito",
@@ -2002,7 +2061,8 @@
           "east": "Est",
           "west": "Ovest",
           "best": "Migliore",
-          "current": "La montatura usa ora: {side}"
+          "current": "La montatura usa ora: {side}",
+          "hint": "Il lato che la montatura sceglie per i target vicini al meridiano. L'inversione in @:{'general.backendName'} è un puntamento allo stesso target: con «Migliore» la montatura cambia lato solo se il target ha già superato il limite del meridiano. Se continua a inseguire oltre il meridiano, scegli il lato su cui deve invertirsi – Est nell'emisfero nord."
         },
         "home": {
           "title": "Posizione home",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Dati del sensore non stirati dell'intera immagine. Viene mostrato solo l'intervallo intorno al fondo cielo; stelle e pixel saturi stanno più a destra e sono contati sotto Max.",
         "firstPlanPicture": "La prima immagine del piano compare qui.",
         "noCamera": "Collega la camera per vederne qui l'immagine.",
+        "firstPicture": "Qui comparirà la tua prima immagine.",
         "loop": "Continua a scattare",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} stella | {stars} stelle"

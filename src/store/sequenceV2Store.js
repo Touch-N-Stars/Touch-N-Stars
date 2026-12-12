@@ -342,10 +342,10 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       return this.intervalId?.isRunning() === true;
     },
 
-    // insertAfter null moves into the container targetId
+    // insertAfter null moves into the container targetId. Returns whether NINA accepted it.
     async move(id, targetId, insertAfter) {
-      if (this._isControlsLocked()) return;
-      if (this._isItemRunning(id)) return;
+      if (this._isControlsLocked()) return false;
+      if (this._isItemRunning(id)) return false;
 
       let error = null;
       try {
@@ -358,6 +358,7 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       // A rejected move is reported; the refresh below puts the dragged row back.
       if (error) this._showError(error);
       await this.refresh();
+      return !error;
     },
 
     // Handles vuedraggable's change event. vuedraggable has already moved the element in the
@@ -388,30 +389,36 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     },
 
     async remove(id) {
-      if (this._isControlsLocked()) return;
-      if (this._isItemRunning(id)) return;
+      if (this._isControlsLocked()) return false;
+      if (this._isItemRunning(id)) return false;
 
+      let error = null;
       try {
         const res = await apiService.sequenceRemove(id);
-        if (res?.Success === false) this._showError(res.Error);
+        if (res?.Success === false) error = res.Error;
       } catch (e) {
         console.error('sequenceRemove:', e);
-        this._showError(e?.response?.data?.Error ?? e?.message ?? String(e));
+        error = e?.response?.data?.Error ?? e?.message ?? String(e);
       }
+      if (error) this._showError(error);
       await this.refresh();
+      return !error;
     },
 
     async duplicate(id) {
-      if (this._isControlsLocked()) return;
+      if (this._isControlsLocked()) return false;
 
+      let error = null;
       try {
         const res = await apiService.sequenceDuplicate(id);
-        if (res?.Success === false) this._showError(res.Error);
+        if (res?.Success === false) error = res.Error;
       } catch (e) {
         console.error('sequenceDuplicate:', e);
-        this._showError(e?.response?.data?.Error ?? e?.message ?? String(e));
+        error = e?.response?.data?.Error ?? e?.message ?? String(e);
       }
+      if (error) this._showError(error);
       await this.refresh();
+      return !error;
     },
 
     // Returns whether NINA accepted the value. A rejected value (invalid choice, a property
@@ -445,17 +452,20 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     },
 
     async enable(id, enabled) {
-      if (this._isControlsLocked()) return;
-      if (this._isItemRunning(id)) return;
+      if (this._isControlsLocked()) return false;
+      if (this._isItemRunning(id)) return false;
 
+      let error = null;
       try {
         const res = await apiService.sequenceEnable(id, enabled);
-        if (res?.Success === false) this._showError(res.Error);
+        if (res?.Success === false) error = res.Error;
       } catch (e) {
         console.error('sequenceEnable:', e);
-        this._showError(e?.response?.data?.Error ?? e?.message ?? String(e));
+        error = e?.response?.data?.Error ?? e?.message ?? String(e);
       }
+      if (error) this._showError(error);
       await this.refresh();
+      return !error;
     },
 
     async resetStatus(id) {
@@ -552,16 +562,19 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     },
 
     async addItem(targetId, itemType, insertAfter = true) {
-      if (this._isControlsLocked()) return;
+      if (this._isControlsLocked()) return false;
 
       try {
         const res = await apiService.sequenceAddItem(targetId, itemType, insertAfter);
         if (res?.Success === false) {
           this._showError(res.Error);
-          return;
+          return false;
         }
       } catch (e) {
         console.error('sequenceAddItem:', e);
+        this._showError(e?.response?.data?.Error ?? e?.message ?? String(e));
+        await this.refresh();
+        return false;
       }
       await this.refresh();
       // A new Smart Exposure comes with its own dither trigger; with the global one on it
@@ -569,36 +582,45 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       if (itemType === SMART_EXPOSURE_TYPE && this._globalDitherActive()) {
         await this._zeroSmartExposureDithers();
       }
+      return true;
     },
 
     async addTrigger(itemId, triggerType, insertAfter = true) {
-      if (this._isControlsLocked()) return;
+      if (this._isControlsLocked()) return false;
 
       try {
         const res = await apiService.sequenceAddTrigger(itemId, triggerType, insertAfter);
         if (res?.Success === false) {
           this._showError(res.Error);
-          return;
+          return false;
         }
       } catch (e) {
         console.error('sequenceAddTrigger:', e);
+        this._showError(e?.response?.data?.Error ?? e?.message ?? String(e));
+        await this.refresh();
+        return false;
       }
       await this.refresh();
+      return true;
     },
 
     async addCondition(itemId, conditionType, insertAfter = true) {
-      if (this._isControlsLocked()) return;
+      if (this._isControlsLocked()) return false;
 
       try {
         const res = await apiService.sequenceAddCondition(itemId, conditionType, insertAfter);
         if (res?.Success === false) {
           this._showError(res.Error);
-          return;
+          return false;
         }
       } catch (e) {
         console.error('sequenceAddCondition:', e);
+        this._showError(e?.response?.data?.Error ?? e?.message ?? String(e));
+        await this.refresh();
+        return false;
       }
       await this.refresh();
+      return true;
     },
 
     // Returns { ok, locked, error } so callers outside the sequence editor -- the framing

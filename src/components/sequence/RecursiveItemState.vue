@@ -231,14 +231,18 @@
                     >
                       <select
                         class="w-full bg-slate-700/50 border border-slate-600/50 rounded px-2 py-1 text-slate-200 text-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400/20 transition-colors"
-                        v-model.number="trigger[key]"
-                        @change="updateValue($event, trigger._path, trigger[key], key)"
+                        :value="normalizeTrackingMode(trigger[key])"
+                        @change="
+                          updateValue($event, trigger._path, Number($event.target.value), key)
+                        "
                       >
-                        <option :value="0">Siderial</option>
-                        <option :value="1">Lunar</option>
-                        <option :value="2">Solar</option>
-                        <option :value="3">King</option>
-                        <option :value="5">Stopped</option>
+                        <option
+                          v-for="(modeKey, index) in TRACKING_MODE_KEYS"
+                          :key="modeKey"
+                          :value="index"
+                        >
+                          {{ $t(`components.sequence.items.setTracking.${modeKey}`) }}
+                        </option>
                       </select>
                     </template>
                     <template
@@ -875,14 +879,16 @@
                 >
                   <select
                     class="w-full bg-slate-700/50 border border-slate-600/50 rounded px-2 py-1 text-slate-200 text-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400/20 transition-colors"
-                    v-model.number="item[key]"
-                    @change="updateValue($event, item._path, item[key], key)"
+                    :value="normalizeTrackingMode(item[key])"
+                    @change="updateValue($event, item._path, Number($event.target.value), key)"
                   >
-                    <option :value="0">Siderial</option>
-                    <option :value="1">Lunar</option>
-                    <option :value="2">Solar</option>
-                    <option :value="3">King</option>
-                    <option :value="5">Stopped</option>
+                    <option
+                      v-for="(modeKey, index) in TRACKING_MODE_KEYS"
+                      :key="modeKey"
+                      :value="index"
+                    >
+                      {{ $t(`components.sequence.items.setTracking.${modeKey}`) }}
+                    </option>
                   </select>
                 </template>
                 <template v-else-if="key === 'ImageType' && sequenceStore.sequenceEdit">
@@ -1002,6 +1008,8 @@ import {
   formatRA,
   formatDec,
   sequenceEditPath,
+  TRACKING_MODE_KEYS,
+  normalizeTrackingMode,
 } from '@/utils/sequenceUtils.js';
 import { excludedKeys, excludedKeysConditions, updateKeys } from '@/utils/sequenceConfig.js';
 
@@ -1050,14 +1058,8 @@ function formatValue(value, key) {
   }
   // Format TrackingMode
   if (key === 'TrackingMode') {
-    const trackingModes = {
-      0: 'Siderial',
-      1: 'Lunar',
-      2: 'Solar',
-      3: 'King',
-      5: 'Stopped',
-    };
-    return trackingModes[value] ?? value;
+    const modeKey = TRACKING_MODE_KEYS[normalizeTrackingMode(value)];
+    return modeKey ? t(`components.sequence.items.setTracking.${modeKey}`) : value;
   }
   // Multiply by 100 if key contains 'Percentage'
   if (key.includes('Percentage') && typeof value === 'number') {

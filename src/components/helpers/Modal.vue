@@ -5,7 +5,8 @@
       v-if="show && !isMinimized"
       ref="overlayElement"
       :class="[
-        'fixed inset-0 flex items-center justify-center text-content p-2 bg-black/30',
+        'fixed inset-0 flex justify-center text-content bg-black/30',
+        props.sheet ? 'items-end' : 'items-center p-2',
         zIndexClass,
       ]"
       @click="handleBackdropClick"
@@ -16,13 +17,18 @@
         :aria-label="title || undefined"
         :aria-labelledby="title ? undefined : headerId"
         :class="[
-          'p-6 bg-surface-1 border border-line rounded-card shadow-lg w-full relative',
+          'bg-surface-1 border border-line rounded-card shadow-lg w-full relative',
+          // A sheet shares the phone screen with the page above it, so it keeps its frame tight.
+          props.sheet ? 'p-4 rounded-b-none pb-[max(1rem,env(safe-area-inset-bottom))]' : 'p-6',
           props.maxWidth,
         ]"
         @click.stop
       >
         <!-- Header (relative + z-index so it paints above fixed descendants like SubNav) -->
-        <div class="relative z-20 mb-4 border-b border-line pb-2 flex justify-between items-center">
+        <div
+          class="relative z-20 border-b border-line pb-2 flex justify-between items-center"
+          :class="props.sheet ? 'mb-3' : 'mb-4'"
+        >
           <!-- contents: names the dialog without changing the flex layout of the slot -->
           <div :id="headerId" class="contents">
             <slot name="header">
@@ -50,7 +56,8 @@
              bordered card ends at the visible edge while its rows spill out below it. -->
         <div
           :class="[
-            'flex items-start justify-center-safe *:min-w-0 mb-4 overflow-y-auto scrollbar-thin',
+            'flex items-start justify-center-safe *:min-w-0 overflow-y-auto scrollbar-thin',
+            props.sheet ? '' : 'mb-4',
             props.bodyMaxHeight,
           ]"
         >
@@ -127,6 +134,12 @@ const props = defineProps({
   title: {
     type: String,
     default: '',
+  },
+  // Docks the dialog to the bottom edge as a sheet (phone detail panels) instead of
+  // centering it.
+  sheet: {
+    type: Boolean,
+    default: false,
   },
 });
 

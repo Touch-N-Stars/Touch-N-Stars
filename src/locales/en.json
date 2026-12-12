@@ -1259,11 +1259,58 @@
       "error_loading_sequence": "Error loading sequence",
       "editFailed": "@:{'general.backendName'} did not accept the change",
       "targetNotFound": "Target not found in the sequence. Please try again.",
+      "flow": {
+        "global": "Applies everywhere:",
+        "running": "Running",
+        "parallel": "Runs at the same time",
+        "repeatsWhile": "Repeats while:",
+        "checksEach": "Checked before and after every step:",
+        "steps": "no steps | 1 step | {n} steps",
+        "moreSteps": "+{n} more",
+        "collapse": "Fold down",
+        "expand": "Show details",
+        "emptyPanel": "Tap a step, container, trigger or condition to see what it does and which steps it acts on - and to change it.",
+        "kind": {
+          "step": "Step",
+          "container": "Container",
+          "trigger": "Trigger",
+          "condition": "Condition",
+          "global": "Global trigger"
+        },
+        "explain": {
+          "step": "A step runs once, at this point of the flow.",
+          "container": "A container runs its steps one after another - or all at once, if it is a parallel one. Its triggers act on every step inside it, its conditions decide how long it runs.",
+          "trigger": "A trigger is checked before and after every step of its block, nested blocks included, and runs when its rule applies. The rail beside the block shows how far it reaches.",
+          "condition": "A condition decides how long its block runs. While it holds, the block keeps going or starts over; once it no longer holds, the block ends and the flow moves on.",
+          "global": "A global trigger is checked before and after every step of the whole sequence and runs when its rule applies."
+        },
+        "scope": {
+          "trigger": "Can run before or after these steps",
+          "condition": "Applies while these steps run",
+          "global": "Can run before or after these steps"
+        },
+        "edit": {
+          "into": "Into: {name}",
+          "add": {
+            "item": "Add step",
+            "target": "Add target",
+            "trigger": "Add trigger",
+            "global": "Add global trigger",
+            "condition": "Add condition"
+          },
+          "moveUp": "Up",
+          "moveDown": "Down",
+          "moveInto": "Move to container…",
+          "deleteContainerTitle": "Delete container",
+          "deleteContainerMessage": "Delete {name} and everything in it ({steps})? This cannot be undone."
+        }
+      },
       "simple": {
         "viewMode": "Sequence view",
-        "viewModeHint": "Simple shows one card per target with the most common options. Full shows the complete sequence tree.",
+        "viewModeHint": "Simple shows one card per target with the most common options. Flow shows the sequence as a flow - which step comes when, and which triggers and conditions act on which steps - and lets you change it right there. Full shows the complete sequence tree.",
         "mode": {
           "simple": "Simple",
+          "flow": "Flow",
           "full": "Full"
         },
         "openFull": "Edit in full editor",
@@ -1385,6 +1432,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Search…",
         "noResults": "No results",
+        "recent": "Recently used",
+        "recommended": "Recommended",
         "addItem": "Add item",
         "addTrigger": "Add trigger",
         "addCondition": "Add condition",
@@ -1902,6 +1951,8 @@
               "description": "Set the minutes yourself under Advanced."
             },
             "recommended": "Recommended",
+            "mountLimit": "Mount meridian limit: at least {limit}° ({minutes} min) past the meridian",
+            "mountLimitAny": "Mount meridian limit: any, even 0° – as with ASIAIR, which also stops tracking before the meridian",
             "sideOfPierNoMount": "Connect the mount before choosing, so the app can check whether it reports its side of pier.",
             "sideOfPierUnknown": "Your mount does not report its side of pier, so “Use side of pier” stays off. @:{'general.backendName'} then decides the flip by time.",
             "applyFailed": "The preset could not be saved completely. Check the values under Advanced."
@@ -2020,6 +2071,14 @@
       "indi": {
         "settings": "Mount Settings"
       },
+      "meridianLimits": {
+        "title": "Your mount's own limits",
+        "pierSide": "With “Best” as preferred pier side the mount stays on its side until its meridian limit, so it only flips when the flip starts past that limit – as with a pause before the meridian and a 0° limit. If the mount keeps tracking past the meridian, set the preferred pier side to the side it flips to – East in the northern hemisphere.",
+        "onstepxCurrent": "Your OnStepX mount: East {east}°, West {west}°, preferred pier side {side}.",
+        "openOnStepX": "Open OnStepX settings",
+        "tooSmall": "The mount stops tracking {limit} min after the meridian, but @:{'general.backendName'} may wait up to {max} min before it flips. Set both meridian limits to at least {suggested}°.",
+        "pierSideBest": "The preferred pier side is “Best”: at the flip the mount stays on its side until its meridian limit, so it does not flip. Set it to the side it should flip to – East in the northern hemisphere."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Apply",
@@ -2035,7 +2094,7 @@
           "title": "Meridian limits",
           "east": "East (°)",
           "west": "West (°)",
-          "hint": "How far past the meridian the mount may track on each pier side, −360 to 360° in 0.25° steps. Stored in the mount controller."
+          "hint": "How far past the meridian the mount keeps tracking on each pier side before it stops (1° = 4 min). Leave room for the meridian flip in @:{'general.backendName'} and check that nothing hits the tripod at that angle. −360 to 360° in 0.25° steps, stored in the mount controller."
         },
         "pierSide": {
           "title": "Preferred pier side",
@@ -2043,7 +2102,8 @@
           "east": "East",
           "west": "West",
           "best": "Best",
-          "current": "Mount currently uses: {side}"
+          "current": "Mount currently uses: {side}",
+          "hint": "The side the mount takes for targets near the meridian. The meridian flip in @:{'general.backendName'} is a slew to the same target: with “Best” the mount only changes sides when the target is already past the meridian limit. If it keeps tracking past the meridian, choose the side it should flip to – East in the northern hemisphere."
         },
         "home": {
           "title": "Home position",
@@ -6247,9 +6307,9 @@
         "title": "How do you want to use the app?",
         "simpleTitle": "Simple (recommended to get started)",
         "fullTitle": "All functions",
-        "simpleDescription": "The start page \u201cTonight\u201d takes you through the night step by step, from connecting the devices to ending the night. The menu shows only Start, Target, Plan and Settings.",
+        "simpleDescription": "The start page “Tonight” takes you through the night step by step, from connecting the devices to ending the night. The menu shows only Start, Target, Plan and Settings.",
         "fullDescription": "A page for every device (camera, mount, focuser, guiding, filter wheel …) plus sequence, flats and every setting, as in N.I.N.A. For experienced users who want to adjust things themselves.",
-        "switchHint": "You can switch at any time: on the start page with \u201cShow all functions\u201d, or under Settings → Interface."
+        "switchHint": "You can switch at any time: on the start page with “Show all functions”, or under Settings → Interface."
       },
       "mountActions": {
         "stopTracking": "Stop tracking",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Unstretched sensor data of the whole picture. Only the range around the sky background is shown; stars and saturated pixels lie further right and are counted under Max.",
         "firstPlanPicture": "The first picture of your plan appears here.",
         "noCamera": "Connect the camera to see its picture here.",
+        "firstPicture": "Your first picture appears here.",
         "loop": "Keep taking pictures",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} star | {stars} stars"

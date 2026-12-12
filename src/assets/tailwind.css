@@ -27,6 +27,12 @@
   --color-status-warn: #fbbf24;
   --color-status-danger: #f87171;
 
+  /* Sequence element kinds in the flow view: what a trigger, a condition and a global
+     trigger reach is drawn in these colors. Same hues as the full editor's lists. */
+  --color-seq-trigger: #22d3ee;
+  --color-seq-condition: #fbbf24;
+  --color-seq-global: #a78bfa;
+
   /* Radii */
   --radius-card: 14px;
   --radius-control: 12px;

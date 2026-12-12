@@ -13,6 +13,9 @@
       />
     </div>
 
+    <!-- The mount's own meridian limit and pier side, which must leave room for the flip -->
+    <MeridianMountLimits />
+
     <!-- Daylight test of the flip mechanics -->
     <div class="tns-card flex flex-col gap-3">
       <h3 class="font-bold text-base text-content">
@@ -125,6 +128,7 @@ import SettingInput from '@/components/helpers/settings/UpdateProfileNumber.vue'
 import ProfileToggle from '@/components/helpers/settings/ProfileToggle.vue';
 import MeridianFlipPresetPicker from '@/components/mount/settings/MeridianFlipPresetPicker.vue';
 import MeridianFlipTimeline from '@/components/mount/settings/MeridianFlipTimeline.vue';
+import MeridianMountLimits from '@/components/mount/settings/MeridianMountLimits.vue';
 import { useMeridianFlipTestStore } from '@/store/meridianFlipTestStore';
 
 const store = apiStore();

@@ -703,8 +703,8 @@ function measureFocuser(
   const scan = [];
   let done;
   for (;;) {
-    const next = advisor.nextScanProbe(scan, { maxOffset }, 4);
-    if (next.action === 'fail') return { failure: next.reason };
+    const next = advisor.nextScanProbe(scan, { maxOffset, blindOffset: preload }, 4);
+    if (next.action === 'fail') return { failure: next.reason, frames: scan.length };
     if (next.action === 'done') {
       done = next;
       break;
@@ -788,7 +788,69 @@ test('the focus scan copes with a missed rough focus and stars that fade right a
 });
 
 test('the focus scan fails cleanly without stars', () => {
-  assert.equal(measureFocuser({ backlash: 0 }, { lostAt: -1 }).failure, 'noReference');
+  const result = measureFocuser({ backlash: 0 }, { lostAt: -1 });
+  assert.equal(result.failure, 'noReference');
+  // It gives up once it is past the preload instead of doubling to the end of the travel
+  // (24 frames): 0, 4, 8, ... 1024 with a preload of 1311.
+  assert.equal(result.frames, 10);
+});
+
+test('measurement frames are binned where the camera and the sensor allow it', () => {
+  const { probeBinning } = advisor;
+  const modes = (...n) => n.map((b) => ({ Name: `${b}x${b}`, X: b, Y: b }));
+  // The ASI2600MC Air from the field: 26 MP, 1x1 to 4x4.
+  const big = { XSize: 6248, BinningModes: modes(1, 2, 3, 4) };
+  assert.equal(probeBinning(big, 1), 2);
+  assert.equal(probeBinning(big, undefined), 2);
+  // The autofocus binning wins, so the frames match the autofocus.
+  assert.equal(probeBinning(big, 3), 3);
+  assert.equal(probeBinning({ ...big, BinningModes: modes(1, 2) }, 3), 1);
+  // Small sensors and cameras without binning stay at 1x1.
+  assert.equal(probeBinning({ XSize: 1280, BinningModes: modes(1, 2) }, 1), 1);
+  assert.equal(probeBinning({ XSize: 6248, BinningModes: modes(1) }, 1), 1);
+  assert.equal(probeBinning({}, 1), 1);
+  assert.equal(probeBinning(undefined, 2), 1);
+});
+
+test('the scan preload follows the travel, capped in steps and by the room behind', () => {
+  const { scanPreload, SCAN_PRELOAD_MAX } = advisor;
+  assert.equal(scanPreload(30000, 65535, 1), 1311);
+  // An EAF with a huge MaxStep: not 2 % of it, which drove from 4500 all the way back to 0.
+  assert.equal(scanPreload(4500, 300000, 1), SCAN_PRELOAD_MAX);
+  assert.equal(scanPreload(4500, 0, 1), SCAN_PRELOAD_MAX);
+  // Never behind position 0 or beyond MaxStep.
+  assert.equal(scanPreload(300, 300000, 1), 300);
+  assert.equal(scanPreload(299800, 300000, -1), 200);
+});
+
+test('the blind part of the focus scan stops at blindOffset', () => {
+  const blind = (n) =>
+    Array.from({ length: n }, (_, i) => ({ offset: i ? 2 ** (i + 1) : 0, hfr: 0, stars: 0 }));
+  // 0, 4, 8, 16: the next probe at 32 lies within the bound, the one after at 64 does not.
+  assert.deepEqual(advisor.nextScanProbe(blind(4), { blindOffset: 40 }, 4), {
+    action: 'probe',
+    offset: 32,
+  });
+  assert.deepEqual(advisor.nextScanProbe(blind(5), { blindOffset: 40 }, 4), {
+    action: 'fail',
+    reason: 'noReference',
+  });
+  // Without the bound only maxOffset limits it.
+  assert.equal(advisor.nextScanProbe(blind(5), { maxOffset: 1000 }, 4).action, 'probe');
+});
+
+test('a walk only blames the compensation when one is set', () => {
+  const { backlashWalkFailure } = advisor;
+  // The field case: no compensation, the sky cleared during the walk and the stars got sharper
+  // than the calibration line allows.
+  const none = { BacklashCompensationModel: 'OVERSHOOT', BacklashIn: 0, BacklashOut: 0 };
+  assert.equal(backlashWalkFailure('overcompensated', none), 'unsteady');
+  assert.equal(backlashWalkFailure('overcompensated', undefined), 'unsteady');
+  assert.equal(
+    backlashWalkFailure('overcompensated', { ...none, BacklashOut: 120 }),
+    'overcompensated'
+  );
+  assert.equal(backlashWalkFailure('tooLarge', none), 'tooLarge');
 });
 
 test('ABSOLUTE compensation with In and Out apart blocks the measurement', () => {

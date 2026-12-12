@@ -32,7 +32,8 @@
       testPicture
       :details="panelOpen"
       :tall="panelOpen"
-      :placeholderKey="store.cameraInfo.Connected ? '' : 'components.simpleMode.live.noCamera'"
+      placeholderKey="components.simpleMode.live.firstPicture"
+      :placeholderHintKey="store.cameraInfo.Connected ? '' : 'components.simpleMode.live.noCamera'"
     >
       <template #overlay-top="{ caption, ago, numbers }">
         <div class="min-w-0">

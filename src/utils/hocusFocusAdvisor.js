@@ -483,6 +483,26 @@ export function probeLimits(position, maxStep) {
   return { direction, maxOffset: Math.min(room, max * PROBE_MAX_TRAVEL_FRACTION) };
 }
 
+// --- Binning for the measurement frames ------------------------------------------------------
+//
+// Every reading of the measurement is a ratio of HFRs, so binning does not change its results,
+// only its speed: a 26 MP frame takes half a minute per star detection on a Raspberry Pi. Binning
+// coarsens small stars, so it is only used where the sensor has pixels to spare.
+
+// Sensor width from which 2x2 binning is used when the profile asks for none.
+export const PROBE_BINNING_MIN_WIDTH = 3000;
+
+// Square binning factor for the measurement frames: the autofocus binning of the profile when it
+// bins (so the frames match the autofocus), otherwise 2 on a large sensor, and 1 when the camera
+// does not offer the mode.
+export function probeBinning(camera, autoFocusBinning) {
+  const modes = Array.isArray(camera?.BinningModes) ? camera.BinningModes : [];
+  const offers = (n) => modes.some((m) => Number(m?.X) === n && Number(m?.Y) === n);
+  const af = Math.round(Number(autoFocusBinning));
+  if (af > 1) return offers(af) ? af : 1;
+  return Number(camera?.XSize) >= PROBE_BINNING_MIN_WIDTH && offers(2) ? 2 : 1;
+}
+
 // --- Focus scan ------------------------------------------------------------------------------
 //
 // The step-size measurement and the backlash measurement share one rule: every frame is reached
@@ -492,10 +512,12 @@ export function probeLimits(position, maxStep) {
 // backlash away from where the hand left it, so the scan cannot take the start as focus: it walks
 // out from the start until it has passed the sharpest frame, then runs nextProbe() from there.
 
-// Preload as a share of the focuser's travel; it has to exceed the backlash. Without a known
-// MaxStep a fixed number of steps.
+// Preload as a share of the focuser's travel; it has to exceed the backlash. Capped in steps:
+// backlash does not grow with the travel, and focusers with a huge MaxStep (an EAF set to
+// several 100000) would otherwise drive thousands of steps back, up to position 0. Without a
+// known MaxStep the cap alone.
 export const SCAN_PRELOAD_TRAVEL_FRACTION = 0.02;
-export const SCAN_PRELOAD_FALLBACK = 2000;
+export const SCAN_PRELOAD_MAX = 1500;
 // Frame budget of the whole scan: finding focus plus the probes beyond it.
 export const SCAN_MAX_COUNT = 24;
 // A frame within this share of the arm's length from the fitted focus counts as taken at focus.
@@ -506,19 +528,25 @@ export function scanPreload(position, maxStep, direction) {
   const pos = Number(position) || 0;
   const max = Number(maxStep);
   const behind = direction > 0 ? pos : max > 0 ? max - pos : Infinity;
-  const wanted = max > 0 ? Math.round(max * SCAN_PRELOAD_TRAVEL_FRACTION) : SCAN_PRELOAD_FALLBACK;
+  const wanted =
+    max > 0
+      ? Math.min(Math.round(max * SCAN_PRELOAD_TRAVEL_FRACTION), SCAN_PRELOAD_MAX)
+      : SCAN_PRELOAD_MAX;
   return Math.max(0, Math.min(wanted, behind));
 }
 
 // Next frame of the focus scan.
 //   frames  [{ offset, hfr, stars }] taken so far, offsets from the start in the scan direction
-//   limits  { maxOffset, maxCount }
+//   limits  { maxOffset, maxCount, blindOffset }
+//           blindOffset bounds the search while no frame has shown stars yet; pass the preload
+//           (see scanPreload()), which exceeds the backlash the scan can have shifted focus by.
 // Returns { action: 'probe', offset }, { action: 'done', best, probes } with the sharpest frame
 // and the other usable frames (offsets from it), ready for suggestStepSize(), or { action: 'fail',
 // reason } with the reasons of nextProbe().
 export function nextScanProbe(frames, limits = {}, firstOffset = PROBE_FIRST_OFFSET) {
   const maxOffset = Number(limits.maxOffset) > 0 ? Math.floor(limits.maxOffset) : Infinity;
   const maxCount = limits.maxCount || SCAN_MAX_COUNT;
+  const blindOffset = Number(limits.blindOffset) > 0 ? limits.blindOffset : Infinity;
   if (!frames.length) return { action: 'probe', offset: 0 };
   const isLost = starLoss(frames);
   const good = frames.filter((f) => !isLost(f));
@@ -530,8 +558,16 @@ export function nextScanProbe(frames, limits = {}, firstOffset = PROBE_FIRST_OFF
     }
     return { action: 'probe', offset };
   };
-  // No stars yet: focus may still lie ahead, up to the backlash beyond the start.
-  if (!good.length) return outwards();
+  // No stars yet: focus may still lie ahead, up to the backlash beyond the start. Further out
+  // than that the stars were not missing for focus reasons (clouds, an obstacle, a closed cover),
+  // so doubling on to the end of the travel would only waste minutes of frames.
+  if (!good.length) {
+    const next = outwards();
+    if (next.action === 'probe' && next.offset > blindOffset) {
+      return { action: 'fail', reason: 'noReference' };
+    }
+    return next;
+  }
 
   const best = good.reduce((b, f) => (f.hfr < b.hfr ? f : b));
   const probes = frames
@@ -754,6 +790,16 @@ export function backlashWalk(plan, calibration, start, frames, sign) {
   }
   if (k >= plan.maxSteps) return { action: 'fail', reason: 'tooLarge' };
   return { action: 'step' };
+}
+
+// The failure to show for a walk. 'overcompensated' blames NINA's compensation, which only holds
+// when one is set: without any, a frame that jumped past the readable range can only come from
+// the sky (haze clearing, seeing) and reads as 'unsteady'.
+export function backlashWalkFailure(reason, focuserSettings) {
+  if (reason !== 'overcompensated') return reason;
+  const settings = focuserSettings || {};
+  const compensated = Number(settings.BacklashIn) > 0 || Number(settings.BacklashOut) > 0;
+  return compensated ? reason : 'unsteady';
 }
 
 // Whether NINA's current compensation rules out the measurement. ABSOLUTE with different In and

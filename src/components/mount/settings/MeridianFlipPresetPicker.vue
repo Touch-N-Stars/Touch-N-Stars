@@ -38,6 +38,9 @@
           <span class="text-sm text-content-muted">
             {{ $t(`components.mount.settings.meridian_flip.presets.${option.id}.description`) }}
           </span>
+          <span v-if="mountLimitText(option.id)" class="text-xs font-medium text-content">
+            {{ mountLimitText(option.id) }}
+          </span>
         </span>
       </button>
     </div>
@@ -59,6 +62,7 @@ import {
   matchPreset,
   presetProfileChanges,
 } from '@/utils/meridianFlipPresets';
+import { MINUTES_PER_DEGREE, suggestedMeridianLimit } from '@/utils/meridianLimits';
 
 const props = defineProps({
   // The simple mode has no "Advanced" section to send custom values to
@@ -91,6 +95,30 @@ const sideOfPierHint = computed(() => {
     ? ''
     : t('components.mount.settings.meridian_flip.presets.sideOfPierUnknown');
 });
+
+// The mount's own meridian limit each choice needs. Custom shows it only while custom values
+// are stored, computed from them.
+function flipSettingsFor(presetId) {
+  if (presetId === CUSTOM_PRESET_ID) {
+    return storedPreset.value === CUSTOM_PRESET_ID ? store.profileInfo?.MeridianFlipSettings : null;
+  }
+  const preset = MERIDIAN_FLIP_PRESETS.find((p) => p.id === presetId);
+  return preset && { PauseTimeBeforeMeridian: preset.pause, MaxMinutesAfterMeridian: preset.max };
+}
+
+function mountLimitText(presetId) {
+  const settings = flipSettingsFor(presetId);
+  if (!settings) return '';
+  // With a pause before the meridian tracking is off before the mount's limit matters
+  if ((Number(settings.PauseTimeBeforeMeridian) || 0) > 0) {
+    return t('components.mount.settings.meridian_flip.presets.mountLimitAny');
+  }
+  const limit = suggestedMeridianLimit(settings);
+  return t('components.mount.settings.meridian_flip.presets.mountLimit', {
+    limit,
+    minutes: limit * MINUTES_PER_DEGREE,
+  });
+}
 
 async function choose(presetId) {
   if (presetId === CUSTOM_PRESET_ID) {

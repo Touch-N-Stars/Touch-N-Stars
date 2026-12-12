@@ -1215,6 +1215,52 @@
       "error_loading_sequence": "Fout tijdens laden sequentie",
       "editFailed": "@:{'general.backendName'} heeft de wijziging niet overgenomen",
       "targetNotFound": "Doel niet gevonden in de sequentie. Probeer het opnieuw.",
+      "flow": {
+        "global": "Geldt overal:",
+        "running": "Actief",
+        "parallel": "Loopt tegelijk",
+        "repeatsWhile": "Herhaalt zolang:",
+        "checksEach": "Gecontroleerd voor en na elke stap:",
+        "steps": "geen stappen | 1 stap | {n} stappen",
+        "moreSteps": "+{n} meer",
+        "collapse": "Inklappen",
+        "expand": "Details tonen",
+        "emptyPanel": "Tik op een stap, container, trigger of conditie om te zien wat die doet en op welke stappen die werkt – en om die te wijzigen.",
+        "kind": {
+          "step": "Stap",
+          "container": "Container",
+          "trigger": "Trigger",
+          "condition": "Conditie",
+          "global": "Globale trigger"
+        },
+        "explain": {
+          "step": "Een stap wordt één keer uitgevoerd, op dit punt van het verloop.",
+          "container": "Een container voert zijn stappen na elkaar uit – of allemaal tegelijk als hij parallel is. Zijn triggers werken op elke stap erin, zijn condities bepalen hoe lang hij loopt.",
+          "trigger": "Een trigger wordt voor en na elke stap van zijn blok gecontroleerd, geneste blokken inbegrepen, en wordt uitgevoerd als zijn regel geldt. De balk naast het blok toont hoe ver hij reikt.",
+          "condition": "Een conditie bepaalt hoe lang haar blok loopt. Zolang ze geldt, gaat het blok door of begint opnieuw; geldt ze niet meer, dan eindigt het blok en gaat het verloop verder.",
+          "global": "Een globale trigger wordt voor en na elke stap van de hele sequentie gecontroleerd en wordt uitgevoerd als zijn regel geldt."
+        },
+        "scope": {
+          "trigger": "Kan voor of na deze stappen lopen",
+          "condition": "Geldt terwijl deze stappen lopen",
+          "global": "Kan voor of na deze stappen lopen"
+        },
+        "edit": {
+          "into": "In: {name}",
+          "add": {
+            "item": "Stap toevoegen",
+            "target": "Doel toevoegen",
+            "trigger": "Trigger toevoegen",
+            "global": "Globale trigger toevoegen",
+            "condition": "Conditie toevoegen"
+          },
+          "moveUp": "Omhoog",
+          "moveDown": "Omlaag",
+          "moveInto": "Naar container verplaatsen…",
+          "deleteContainerTitle": "Container verwijderen",
+          "deleteContainerMessage": "{name} met alles erin ({steps}) verwijderen? Dit kan niet ongedaan worden gemaakt."
+        }
+      },
       "filter": "Filter",
       "triggers": "Triggers",
       "globalTriggers": "Globale triggers",
@@ -1223,6 +1269,8 @@
       "addTypeButton": {
         "searchPlaceholder": "Zoeken…",
         "noResults": "Geen resultaten",
+        "recent": "Recent gebruikt",
+        "recommended": "Aanbevolen",
         "addItem": "Item toevoegen",
         "addTrigger": "Trigger toevoegen",
         "addCondition": "Voorwaarde toevoegen",
@@ -1646,9 +1694,10 @@
       "unlockControls": "Ontgrendelen",
       "simple": {
         "viewMode": "Sequentieweergave",
-        "viewModeHint": "Eenvoudig toont één kaart per target met de meest gebruikte opties. Volledig toont de hele sequentieboom.",
+        "viewModeHint": "Eenvoudig toont één kaart per doel met de meest gebruikte opties. Flow toont de sequentie als verloop – welke stap wanneer komt en op welke stappen triggers en condities werken – en laat je die daar direct aanpassen. Volledig toont de hele sequentieboom.",
         "mode": {
           "simple": "Eenvoudig",
+          "flow": "Flow",
           "full": "Volledig"
         },
         "openFull": "Bewerken in volledige editor",
@@ -1861,6 +1910,8 @@
               "description": "Stel de minuten zelf in onder Geavanceerd."
             },
             "recommended": "Aanbevolen",
+            "mountLimit": "Meridiaangrens van de montering: minstens {limit}° ({minutes} min) na de meridiaan",
+            "mountLimitAny": "Meridiaangrens van de montering: willekeurig, ook 0° – zoals bij ASIAIR, dat het volgen ook vóór de meridiaan stopt",
             "sideOfPierNoMount": "Verbind de montering voordat je kiest, zodat de app kan controleren of hij zijn pierkant doorgeeft.",
             "sideOfPierUnknown": "Je montering geeft zijn pierkant niet door, dus „Pierzijde gebruiken” blijft uit. @:{'general.backendName'} bepaalt de flip dan op tijd.",
             "applyFailed": "De voorinstelling kon niet volledig worden opgeslagen. Controleer de waarden onder Geavanceerd."
@@ -1979,6 +2030,14 @@
       "indi": {
         "settings": "Montage-instellingen"
       },
+      "meridianLimits": {
+        "title": "Grenzen van je montering",
+        "pierSide": "Met „Beste” als voorkeur pierzijde blijft de montering aan zijn zijde tot zijn meridiaangrens, dus hij flipt alleen als de flip pas na die grens begint – zoals bij een pauze vóór de meridiaan en een grens van 0°. Blijft de montering voorbij de meridiaan volgen, zet de voorkeur pierzijde dan op de zijde waarnaar hij flipt – Oost op het noordelijk halfrond.",
+        "onstepxCurrent": "Je OnStepX-montering: Oost {east}°, West {west}°, voorkeur pierzijde {side}.",
+        "openOnStepX": "OnStepX-instellingen openen",
+        "tooSmall": "De montering stopt met volgen {limit} min na de meridiaan, maar @:{'general.backendName'} kan tot {max} min wachten met de flip. Zet beide meridiaangrenzen op minstens {suggested}°.",
+        "pierSideBest": "De voorkeur pierzijde is „Beste”: bij de flip blijft de montering aan zijn zijde tot zijn meridiaangrens, dus flipt hij niet. Zet hem op de zijde waarnaar hij moet flippen – Oost op het noordelijk halfrond."
+      },
       "onstepx": {
         "title": "OnStepX",
         "apply": "Toepassen",
@@ -1994,7 +2053,7 @@
           "title": "Meridiaangrenzen",
           "east": "Oost (°)",
           "west": "West (°)",
-          "hint": "Hoe ver de montering aan elke pierzijde voorbij de meridiaan mag volgen, −360 tot 360° in stappen van 0,25°. Opgeslagen in de montering-controller."
+          "hint": "Hoe ver de montering aan elke pierzijde voorbij de meridiaan blijft volgen voordat hij stopt (1° = 4 min). Laat ruimte voor de meridian flip in @:{'general.backendName'} en controleer dat bij die hoek niets het statief raakt. −360 tot 360° in stappen van 0,25°, opgeslagen in de montering-controller."
         },
         "pierSide": {
           "title": "Voorkeur pierzijde",
@@ -2002,7 +2061,8 @@
           "east": "Oost",
           "west": "West",
           "best": "Beste",
-          "current": "De montering gebruikt nu: {side}"
+          "current": "De montering gebruikt nu: {side}",
+          "hint": "De zijde die de montering kiest voor doelen dicht bij de meridiaan. De flip in @:{'general.backendName'} is een slew naar hetzelfde doel: met „Beste” wisselt de montering alleen van zijde als het doel al voorbij de meridiaangrens is. Blijft hij voorbij de meridiaan volgen, kies dan de zijde waarnaar hij moet flippen – Oost op het noordelijk halfrond."
         },
         "home": {
           "title": "Home-positie",
@@ -6276,6 +6336,7 @@
         "histogramHint": "Ongestrekte sensordata van de hele foto. Alleen het bereik rond de hemelachtergrond wordt getoond; sterren en verzadigde pixels liggen verder rechts en worden onder Max geteld.",
         "firstPlanPicture": "De eerste foto van je plan verschijnt hier.",
         "noCamera": "Verbind de camera om hier het beeld te zien.",
+        "firstPicture": "Hier verschijnt je eerste foto.",
         "loop": "Doorlopend opnemen",
         "hfrValue": "HFR {hfr}",
         "starsValue": "{stars} ster | {stars} sterren"

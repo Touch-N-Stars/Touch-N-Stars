@@ -31,6 +31,10 @@
         <ChevronRightIcon class="w-4 h-4" />
       </button>
 
+      <!-- The control lock does not grey the flow out: tapping for details stays possible while
+           the sequence runs locked; the flow drops its edit controls by itself then. -->
+      <SequenceFlowView v-if="viewMode === 'flow'" />
+
       <!-- v-show: keeps the expand/collapse state of the full tree across a switch. -->
       <div
         v-show="viewMode === 'full'"
@@ -180,6 +184,7 @@ import SequenceItem from './SequenceItem.vue';
 import AddTypeButton from './AddTypeButton.vue';
 import ControlSequence from './controlSequence.vue';
 import SequenceSimpleView from './simple/SequenceSimpleView.vue';
+import SequenceFlowView from './flow/SequenceFlowView.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 
 const { seqT } = usePlanTerms();
@@ -188,9 +193,10 @@ const sequenceStore = useSequenceStore();
 const settingsStore = useSettingsStore();
 
 // Older persisted settings have no `sequence` block yet; they get the full view.
-const viewMode = computed(() =>
-  settingsStore.sequence?.viewMode === 'simple' ? 'simple' : 'full'
-);
+const viewMode = computed(() => {
+  const mode = settingsStore.sequence?.viewMode;
+  return mode === 'simple' || mode === 'flow' ? mode : 'full';
+});
 const backendStore = apiStore();
 const collapsed = reactive({});
 const activeGlobal = ref(false);

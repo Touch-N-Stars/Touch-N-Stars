@@ -118,7 +118,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, useSlots, onMounted, onUnmounted } from 'vue';
+import { ref, computed, watch, useSlots, inject, unref, onMounted, onUnmounted } from 'vue';
 import {
   ExclamationTriangleIcon,
   PencilSquareIcon,
@@ -189,12 +189,19 @@ function onOutsideClick(e) {
 onMounted(() => document.addEventListener('click', onOutsideClick));
 onUnmounted(() => document.removeEventListener('click', onOutsideClick));
 
-const hasEditor = computed(() => !!slots.editor);
+// The flow view draws the item components in its rows for their summaries only and provides
+// `sequenceReadOnly` there, so none of them offers its editor. Its detail panel provides a
+// ref instead - read-only while the controls are locked - and `sequenceEditorOpen`, so the
+// editor is open as soon as the panel shows the item.
+const readOnly = inject('sequenceReadOnly', false);
+const hasEditor = computed(() => !!slots.editor && !unref(readOnly));
+const openByDefault = inject('sequenceEditorOpen', false);
 
 // An item the sequencer is executing must not be edited. This also covers the composite
 // items (SmartExposure, the flat items, TakeManyExposures), whose editors write to the
 // ids of their hidden children rather than to this item's own id.
 const isRunning = computed(() => props.item.Status === 'RUNNING');
+if (openByDefault && !isRunning.value) editing.value = true;
 watch(isRunning, (running) => {
   if (running) editing.value = false;
 });
