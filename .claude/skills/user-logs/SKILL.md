@@ -156,7 +156,20 @@ together usually mean crashes or a restart loop - worth noting on its own.
 3. Diagnosis with the decisive log lines quoted (file + timestamp) and, for a code
    bug, the code location as a clickable link.
 4. Suggested next step (fix, question to the user, or "known issue").
-5. Optional: a short reply draft for the user in the language of `app.locale`,
-   ready to paste into Discord/GitHub. No internal paths or code details in it.
+5. Always: a short reply draft for the user, ready to paste into Discord/GitHub,
+   given twice - an **English** version (the one that gets sent) and a **German**
+   version with the same content, so the maintainer can review and correct it. If
+   `app.locale` is neither `en` nor `de`, add a third version in that language. No
+   internal paths or code details in it. Every version ends with a one-line note that
+   the reply was written with the help of AI (English: "_This reply was written with
+   the help of AI._", German: "_Diese Antwort wurde mit Hilfe von KI erstellt._").
+   Each version goes into its own ` ```markdown ` fenced block holding the raw
+   Markdown source, because the maintainer copies it straight into Discord and the
+   terminal would otherwise render the formatting away. Inside the block use only
+   Discord-compatible Markdown: `**bold**`, `_italic_`, `` `code` ``, plain `1.`/`-`
+   lists; no `>` quote prefixes, no tables, no headings. Keep each version under
+   Discord's 2000-character message limit. The draft continues a conversation that
+   is already running in Discord: no greeting, no "thanks for the logs" or similar
+   opener - start directly with the finding.
 
 Do not start fixing code in the same turn unless the maintainer asks for it.
