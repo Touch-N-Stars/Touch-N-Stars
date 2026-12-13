@@ -144,8 +144,12 @@ Befunde dabei:
   so. Zur INDI-Gruppe zählt ein OFFLINE-Eintrag nur mit „(INDI)“ im Namen (`isIndiDevice`).
 - Nach „No INDI driver“ steht das alte INDI-Gerät noch ~3 s in der Liste, bis der nachgelagerte
   `rescan` der offenen Dropdowns zurück ist.
-- Bestehend, nicht geändert: Verbinden eines OFFLINE-Alpaca-Geräts startet einen gesetzten
-  INDI-Treiber desselben Typs neu (Reload-Pfad prüft nicht, ob das Gerät INDI ist).
+- Verbinden eines OFFLINE-Alpaca-Geräts startete einen gesetzten INDI-Treiber desselben Typs
+  neu. Behoben: Nur INDI-Platzhalter starten ihren Treiber neu (auch in „Alle verbinden“),
+  andere OFFLINE-Geräte (außer dem Guider) werden per `rescan` neu gesucht - `list-devices`
+  allein meldet sie weiter OFFLINE. Am lokalen PINS geprüft: Alpaca-Fokussierer des
+  Sky-Simulators OFFLINE, INDI-Fokussierer-Treiber gesetzt, Simulator gestartet → Kettenknopf
+  ruft `rescan`, `list-devices`, `connect` und verbindet, ohne Profilschreibzugriff.
 
 ## Open questions
 

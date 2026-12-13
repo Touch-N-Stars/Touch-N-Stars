@@ -106,8 +106,12 @@
           </button>
         </div>
       </div>
-      <span v-if="isReloadingDriver" class="text-xs text-content-faint">
-        {{ $t('components.selectDevices.reloadingDriver') }}
+      <span v-if="recovering" class="text-xs text-content-faint">
+        {{
+          recovering === 'indi'
+            ? $t('components.selectDevices.reloadingDriver')
+            : $t('components.selectDevices.searchingDevice')
+        }}
       </span>
     </div>
 
@@ -200,7 +204,8 @@ const selectedDevice = ref('');
 const error = ref(false);
 const isScanning = ref(false);
 const isToggleCon = ref(false);
-const isReloadingDriver = ref(false);
+// 'indi' while an OFFLINE device's INDI driver restarts, 'rescan' while it is searched again
+const recovering = ref(null);
 const borderClass = ref('border-line-strong');
 const showDisableModal = ref(false);
 
@@ -459,15 +464,18 @@ async function toggleConnection() {
           await getDevices();
           return devices.value;
         },
-        onReloading: (reloading) => (isReloadingDriver.value = reloading),
+        onRecovering: (kind) => (recovering.value = kind),
       });
       if (result.status === 'notFound') {
         useToastStore().showToast({
           type: 'error',
           title: t('components.selectDevices.deviceNotFound'),
-          message: t('components.selectDevices.deviceNotFoundMessage', {
-            device: result.device.DisplayName,
-          }),
+          message: t(
+            result.indi
+              ? 'components.selectDevices.deviceNotFoundMessage'
+              : 'components.selectDevices.deviceUnreachableMessage',
+            { device: result.device.DisplayName }
+          ),
         });
         error.value = true;
         return;

@@ -1084,7 +1084,9 @@
     "selectDevices": {
       "deviceNotFound": "Device not found",
       "deviceNotFoundMessage": "The INDI driver was reloaded, but '{device}' did not appear. Check the power supply and select the device again.",
+      "deviceUnreachableMessage": "'{device}' is still not reachable after a new search. Check that the device - or its Alpaca server - is switched on and in the same network, then try again.",
       "reloadingDriver": "Reloading INDI driver…",
+      "searchingDevice": "Searching for the device again…",
       "configure": "Device settings",
       "rescan": "Search for devices again",
       "connect": "Connect",

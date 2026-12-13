@@ -87,19 +87,20 @@ test('connectDevice restarts the driver of an OFFLINE device and connects what c
       rotatorAction: () => ({ Success: true, Response: [] }),
     },
     async (calls) => {
-      const reloading = [];
+      const recovering = [];
       const result = await connectDevice(
         'rotatorAction',
         { Id: 'CAA', DisplayName: 'ASI CAA (INDI) (OFFLINE)', Category: 'OFFLINE' },
         {
           t,
           refreshDevices: async () => [back],
-          onReloading: (value) => reloading.push(value),
+          onRecovering: (kind) => recovering.push(kind),
         }
       );
       assert.equal(result.status, 'connected');
       assert.equal(result.device, back);
-      assert.deepEqual(reloading, [true, false]);
+      assert.deepEqual(recovering, ['indi', null]);
+      assert.ok(calls.includes('profileChangeValue:RotatorSettings-IndiDriver,None'));
       // The new Id goes into the profile, then the connect uses it.
       assert.ok(calls.includes('profileChangeValue:RotatorSettings-Id,ASI CAA'));
       assert.equal(calls.at(-1), 'rotatorAction:connect?to=ASI%20CAA');
@@ -121,9 +122,75 @@ test('connectDevice stops when an OFFLINE device does not come back', async () =
         refreshDevices: async () => [offline],
       });
       assert.equal(result.status, 'notFound');
+      assert.equal(result.indi, true);
       assert.ok(!calls.some((c) => c.startsWith('rotatorAction:connect')));
     }
   );
+});
+
+// The Alpaca sky simulator as PINS lists it while its server is down - with an INDI driver of
+// the same type still set in the profile, as found on the local PINS 2026-12.
+const ALPACA_OFFLINE = {
+  Id: 'focuser_sky_simulator_unique-id',
+  DisplayName: 'Focuser Sky Simulator for ALPACA @ 127.0.0.1 #0 (OFFLINE)',
+  Category: 'OFFLINE',
+};
+const ALPACA_BACK = {
+  ...ALPACA_OFFLINE,
+  DisplayName: 'Focuser Sky Simulator for ALPACA @ 127.0.0.1 #0',
+  Category: 'ASCOM Alpaca',
+};
+
+test('connectDevice searches an OFFLINE Alpaca device again instead of restarting INDI', async () => {
+  setupStore({ FocuserSettings: { IndiDriver: 'indi_simulator_focus' } });
+  await withApi(
+    {
+      profileChangeValue: () => ({ Success: true }),
+      focusAction: () => ({ Success: true, Response: [] }),
+    },
+    async (calls) => {
+      const recovering = [];
+      const result = await connectDevice('focusAction', ALPACA_OFFLINE, {
+        t,
+        refreshDevices: async () => [ALPACA_BACK],
+        onRecovering: (kind) => recovering.push(kind),
+      });
+      assert.equal(result.status, 'connected');
+      assert.equal(result.device, ALPACA_BACK);
+      assert.deepEqual(recovering, ['rescan', null]);
+      assert.ok(!calls.some((c) => c.startsWith('profileChangeValue')), 'no INDI driver restart');
+      assert.deepEqual(calls, [
+        'focusAction:rescan',
+        'focusAction:connect?to=focuser_sky_simulator_unique-id',
+      ]);
+    }
+  );
+});
+
+test('connectDevice reports an Alpaca device that stays away as not found', async () => {
+  setupStore({ FocuserSettings: { IndiDriver: 'indi_simulator_focus' } });
+  await withApi({ focusAction: () => ({ Success: true, Response: [] }) }, async (calls) => {
+    const result = await connectDevice('focusAction', ALPACA_OFFLINE, {
+      t,
+      refreshDevices: async () => [ALPACA_OFFLINE],
+    });
+    assert.equal(result.status, 'notFound');
+    assert.equal(result.indi, false);
+    assert.deepEqual(calls, ['focusAction:rescan']);
+  });
+});
+
+test('connectDevice leaves an OFFLINE guider to its own connect', async () => {
+  setupStore();
+  await withApi({ guiderAction: () => ({ Success: true }) }, async (calls) => {
+    const result = await connectDevice(
+      'guiderAction',
+      { Id: 'PHD2', DisplayName: 'PHD2 (OFFLINE)', Category: 'OFFLINE' },
+      { t, refreshDevices: noRefresh }
+    );
+    assert.equal(result.status, 'connected');
+    assert.deepEqual(calls, ['guiderAction:connect?to=PHD2']);
+  });
 });
 
 test('cancelDeviceConnect calls the matching cancel endpoint', async () => {

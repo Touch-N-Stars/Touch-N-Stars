@@ -215,7 +215,7 @@
           <div class="flex items-center gap-2 py-4 text-sm text-content-muted">
             <Spinner size="sm" />
             {{
-              isReloadingDriver
+              recovering === 'indi'
                 ? t('components.selectDevices.reloadingDriver')
                 : t('components.indiSetup.connecting', { device: chosenDevice?.DisplayName })
             }}
@@ -310,7 +310,7 @@ const scan = ref({ status: 'none', candidates: [] });
 const chosenDevice = ref(null);
 const connectError = ref('');
 const errorText = ref('');
-const isReloadingDriver = ref(false);
+const recovering = ref(null);
 
 const busy = computed(
   () => phase.value === 'applying' || phase.value === 'connecting' || finderBusy.value
@@ -475,7 +475,7 @@ async function connect() {
     const result = await connectDevice(props.apiAction, chosenDevice.value, {
       t,
       refreshDevices: listDevices,
-      onReloading: (reloading) => (isReloadingDriver.value = reloading),
+      onRecovering: (kind) => (recovering.value = kind),
     });
     if (result.status === 'cancelled') {
       phase.value = 'result';
@@ -494,7 +494,7 @@ async function connect() {
     connectError.value = t('components.indiSetup.connectFailed', { message: error.message });
     phase.value = 'result';
   } finally {
-    isReloadingDriver.value = false;
+    recovering.value = null;
   }
 }
 
