@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Gerätesteuerung",
-      "indiSetup": "INDI-Setup"
+      "title": "Gerätesteuerung"
     }
   },
   "app": {

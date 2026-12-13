@@ -42,9 +42,8 @@ import {
 } from '@/utils/equipmentDevices';
 
 /**
- * Single-device INDI driver picker. Mirrors the per-device blocks of
- * components/equipment/selectIndi.vue, but parameterized so the wizard can reuse
- * it for camera/focuser/filterwheel in later steps.
+ * Single-device INDI driver picker for the setup wizard and the simple mode card. The device
+ * dropdown offers the same through its INDI setup dialog (IndiSetupDialog.vue).
  */
 const props = defineProps({
   // INDI device type for getINDIDeviceList (e.g. 'telescope', 'filterwheel')
@@ -76,7 +75,7 @@ const unlistedDriver = computed(() => {
   return isUnlistedIndiDriver(props.deviceType, name, drivers.value) ? name : '';
 });
 
-// selectIndi.vue renames this one driver because its INDI label is unhelpful.
+// The INDI label of this one driver is unhelpful, so the dropdowns rename it.
 function driverLabel(driver) {
   return driver.Name === 'indi_myfocuserpro2_focus' ? 'Gemini / MyFocuserPro2' : driver.Label;
 }

@@ -26,6 +26,9 @@
       @update:selected-asset="selectedAsset = $event"
     />
 
+    <p v-if="open && noInternet" class="text-sm text-status-warn break-words">
+      {{ t('components.mountDriverFinder.noInternet') }}
+    </p>
     <p v-if="installStatus" class="text-sm text-content-muted break-words">{{ installStatus }}</p>
 
     <!-- zIndex must clear the wizard overlay (z-overlay) but stay under the PINS
@@ -62,6 +65,7 @@ import {
   parseIndiInstallJobId,
 } from '@/components/pins/composables/indiInstallUtils';
 import { pollJobUntilFinished } from '@/components/pins/composables/pinsJobPolling';
+import { isNoInternet } from '@/components/pins/composables/installIndiDriver';
 
 /**
  * Search, confirm and install a 3rd party INDI driver package.
@@ -91,6 +95,7 @@ const showRegistryModal = ref(false);
 const isInstalling = ref(false);
 const installError = ref('');
 const installStatus = ref('');
+const noInternet = ref(false);
 
 const selectedDriver = computed(
   () => drivers.value.find((pkg) => pkg.assetName === selectedAsset.value) || null
@@ -104,6 +109,12 @@ async function loadDrivers() {
       onlyNotInstalled: true,
       q: searchQuery.value?.trim() || undefined,
     });
+    // Without internet the list would just look empty, as if no driver existed.
+    noInternet.value = isNoInternet(response);
+    if (noInternet.value) {
+      drivers.value = [];
+      return;
+    }
     const packages = response?.packages || [];
     drivers.value = packages;
     if (!packages.some((pkg) => pkg.assetName === selectedAsset.value)) {

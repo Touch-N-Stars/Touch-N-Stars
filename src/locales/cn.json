@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "设备控制",
-      "indiSetup": "INDI 设置"
+      "title": "设备控制"
     }
   },
   "app": {

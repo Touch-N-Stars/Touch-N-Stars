@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Contrôle des Équipements",
-      "indiSetup": "Configuration INDI"
+      "title": "Contrôle des Équipements"
     }
   },
   "app": {

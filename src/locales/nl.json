@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Apparaatuur Beheer",
-      "indiSetup": "INDI-opstelling"
+      "title": "Apparaatuur Beheer"
     }
   },
   "app": {

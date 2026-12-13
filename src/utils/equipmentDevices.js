@@ -10,31 +10,88 @@ import { useEquipmentStore } from '@/store/equipmentStore';
  */
 
 // apiAction -> profile section, equipmentStore.rescanTrigger key, profile field holding the
-// selected device, and whether the device can run through an INDI driver.
+// selected device, whether the device can run through an INDI driver and, if so, its device
+// type for apiPinsService.getINDIDeviceList().
 // The guider is the only one whose selection is not stored under `Id`.
 export const DEVICE_MAP = {
-  cameraAction: { section: 'CameraSettings', rescanKey: 'camera', idKey: 'Id', indi: true },
+  cameraAction: {
+    section: 'CameraSettings',
+    rescanKey: 'camera',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'camera',
+  },
   // PINS only: the profile of official NINA has no GuideCameraSettings.
   guideCameraAction: {
     section: 'GuideCameraSettings',
     rescanKey: 'guideCamera',
     idKey: 'Id',
     indi: true,
+    indiType: 'camera',
   },
-  mountAction: { section: 'TelescopeSettings', rescanKey: 'mount', idKey: 'Id', indi: true },
-  focusAction: { section: 'FocuserSettings', rescanKey: 'focus', idKey: 'Id', indi: true },
-  filterAction: { section: 'FilterWheelSettings', rescanKey: 'filter', idKey: 'Id', indi: true },
-  rotatorAction: { section: 'RotatorSettings', rescanKey: 'rotator', idKey: 'Id', indi: true },
-  switchAction: { section: 'SwitchSettings', rescanKey: 'switch', idKey: 'Id', indi: true },
-  weatherAction: { section: 'WeatherDataSettings', rescanKey: 'weather', idKey: 'Id', indi: true },
+  mountAction: {
+    section: 'TelescopeSettings',
+    rescanKey: 'mount',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'telescope',
+  },
+  focusAction: {
+    section: 'FocuserSettings',
+    rescanKey: 'focus',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'focuser',
+  },
+  filterAction: {
+    section: 'FilterWheelSettings',
+    rescanKey: 'filter',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'filterwheel',
+  },
+  rotatorAction: {
+    section: 'RotatorSettings',
+    rescanKey: 'rotator',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'rotator',
+  },
+  switchAction: {
+    section: 'SwitchSettings',
+    rescanKey: 'switch',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'switches',
+  },
+  weatherAction: {
+    section: 'WeatherDataSettings',
+    rescanKey: 'weather',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'weather',
+  },
   flatdeviceAction: {
     section: 'FlatDeviceSettings',
     rescanKey: 'flatdevice',
     idKey: 'Id',
     indi: true,
+    indiType: 'flatpanel',
   },
-  domeAction: { section: 'DomeSettings', rescanKey: 'dome', idKey: 'Id', indi: true },
-  safetyAction: { section: 'SafetyMonitorSettings', rescanKey: 'safety', idKey: 'Id', indi: true },
+  domeAction: {
+    section: 'DomeSettings',
+    rescanKey: 'dome',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'dome',
+  },
+  safetyAction: {
+    section: 'SafetyMonitorSettings',
+    rescanKey: 'safety',
+    idKey: 'Id',
+    indi: true,
+    indiType: 'safetymonitor',
+  },
   guiderAction: {
     section: 'GuiderSettings',
     rescanKey: 'guider',
@@ -100,6 +157,20 @@ export function isOfflineDevice(device) {
 const OFFLINE_SUFFIX = /\s*\(OFFLINE\)\s*$/;
 
 /**
+ * A device served by an INDI driver, live or as OFFLINE placeholder. OFFLINE alone says nothing:
+ * PINS marks every profile device it cannot see that way, an Alpaca device whose server is down
+ * as well. Only the '(INDI)' in the name tells an INDI placeholder apart.
+ */
+export function isIndiDevice(device) {
+  if (!device) return false;
+  if (device.Category === 'INDI') return true;
+  return isOfflineDevice(device) && /\(INDI\)/.test(String(device.DisplayName ?? ''));
+}
+
+// Id of the "No device" entry every device list but the guider's carries.
+export const NO_DEVICE_ID = 'No_Device';
+
+/**
  * Finds the real device that replaced an OFFLINE placeholder after a driver reload.
  *
  * The placeholder is synthesized by PINS from the profile, so its Id is whatever the profile
@@ -146,7 +217,7 @@ export function getIndiDriver(apiAction) {
 
 /**
  * Restarts the INDI driver of a device by unloading it and loading it again — the same
- * sequence selectIndi.vue runs when the user picks a driver, just applied twice.
+ * sequence a driver change runs, just applied twice.
  *
  * Deliberately does not call equipmentStore.triggerRescan(): that would push the calling
  * selectDevices instance into a concurrent rescan and clash with its fetch generation.
@@ -172,6 +243,65 @@ export async function reloadIndiDriver(apiAction) {
   return true;
 }
 
+// PINS has two camera slots, and both pick from the same camera drivers. A driver serving two
+// cameras (two ZWO cameras on indi_asi_ccd) lists both in either slot.
+const OTHER_CAMERA_SLOT = {
+  cameraAction: 'guideCameraAction',
+  guideCameraAction: 'cameraAction',
+};
+
+export function otherCameraSlot(apiAction) {
+  return OTHER_CAMERA_SLOT[apiAction] || null;
+}
+
+/**
+ * Device Ids this slot must never get automatically: the device the other camera slot has in
+ * the profile. Empty for every device type but the two cameras.
+ */
+export function excludedDeviceIds(apiAction) {
+  const other = otherCameraSlot(apiAction);
+  if (!other) return [];
+  const { section, idKey } = DEVICE_MAP[other];
+  const id = apiStore().profileInfo?.[section]?.[idKey];
+  return id ? [String(id)] : [];
+}
+
+/**
+ * What a driver rescan brought, for the next step of the dialog.
+ *
+ * - `one`: exactly one live INDI device that is free to use - it can be selected and connected.
+ * - `several`: more than one - the user picks.
+ * - `taken`: the only live device(s) are already used by the other camera slot; they are listed
+ *   in `taken`.
+ * - `offline`: only the profile's OFFLINE placeholder - the hardware was not seen by the driver.
+ * - `none`: nothing at all.
+ *
+ * @param {Array} devices the device list of the rescan
+ * @param {{ excludeIds?: Array<string> }} [options] Ids that must never be picked for this slot
+ * @returns {{ status: string, candidates: Array, taken?: Array }}
+ */
+export function evaluateIndiScan(devices, { excludeIds = [] } = {}) {
+  const list = Array.isArray(devices) ? devices : [];
+  const excluded = new Set(excludeIds.filter(Boolean).map(String));
+  const live = list.filter((d) => d?.Category === 'INDI' && !isOfflineDevice(d));
+  const candidates = live.filter((d) => !excluded.has(String(d.Id)));
+
+  if (candidates.length === 1) return { status: 'one', candidates };
+  if (candidates.length > 1) return { status: 'several', candidates };
+  if (live.length > 0) return { status: 'taken', candidates, taken: live };
+  if (list.some((d) => isOfflineDevice(d) && isIndiDevice(d))) {
+    return { status: 'offline', candidates };
+  }
+  return { status: 'none', candidates };
+}
+
+function profileDeviceEntry(apiAction, devices) {
+  const { section, idKey } = DEVICE_MAP[apiAction];
+  const id = apiStore().profileInfo?.[section]?.[idKey];
+  if (!id) return null;
+  return devices.find((d) => String(d.Id) === String(id)) ?? null;
+}
+
 /**
  * Switches a device to another INDI driver and selects the device that driver brings.
  *
@@ -180,13 +310,17 @@ export async function reloadIndiDriver(apiAction) {
  * old driver's device, which PINS then lists as OFFLINE; so the new driver's device is
  * written into the profile here. Only when exactly one live INDI device shows up: PINS runs
  * one INDI driver per device type, so that one is the new driver's. With several, guessing
- * could pick something the user never chose, so the selection is left to them.
+ * could pick something the user never chose, so the selection is left to them. The device of
+ * the other camera slot never counts (see excludedDeviceIds).
+ *
+ * Removing the driver ('None') moves a selection of its device to "No device".
  *
  * Unlike reloadIndiDriver this does trigger the rescan signal: the caller is not a
  * selectDevices instance, and any open device list has to show the new device.
  *
- * @returns {Promise<{ deviceId: string|null, deviceCount: number }>} the device written into the
- *   profile, if any, and how many live INDI devices the rescan found
+ * @returns {Promise<{ deviceId: string|null, deviceCount: number, scan: { status: string,
+ *   candidates: Array } }>} the device written into the profile, if any, how many usable INDI
+ *   devices the rescan found, and the full evaluation (see evaluateIndiScan)
  */
 export async function applyIndiDriver(apiAction, driverName) {
   const mapping = DEVICE_MAP[apiAction];
@@ -199,19 +333,22 @@ export async function applyIndiDriver(apiAction, driverName) {
 
   const scan = await apiService[apiAction]('rescan');
   const devices = Array.isArray(scan?.Response) ? scan.Response : [];
-  const indiDevices = devices.filter((d) => d?.Category === 'INDI' && !isOfflineDevice(d));
+  const result = evaluateIndiScan(devices, { excludeIds: excludedDeviceIds(apiAction) });
 
   let deviceId = null;
-  if (indiDevices.length === 1) {
-    deviceId = String(indiDevices[0].Id);
+  if (driverName !== 'None' && result.status === 'one') {
+    deviceId = String(result.candidates[0].Id);
     // setProfileDevice also refreshes the profile.
     await setProfileDevice(apiAction, deviceId);
+  } else if (driverName === 'None' && isIndiDevice(profileDeviceEntry(apiAction, devices))) {
+    // Without a driver its device can only turn OFFLINE; a native or Alpaca pick stays.
+    await setProfileDevice(apiAction, NO_DEVICE_ID);
   } else {
     await apiStore().fetchProfilInfos();
   }
 
   useEquipmentStore().triggerRescan(mapping.rescanKey);
-  return { deviceId, deviceCount: indiDevices.length };
+  return { deviceId, deviceCount: result.candidates.length, scan: result };
 }
 
 // NINA's built-in manual filter wheel. It prompts through MyMessageBox, which PINS forwards

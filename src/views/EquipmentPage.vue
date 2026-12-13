@@ -6,40 +6,18 @@
         <div class="tns-card flex items-center justify-center mb-4 w-full">
           <profilSelect />
         </div>
-        <div v-if="store.isPINS" class="tns-card flex items-center justify-center mb-4 w-full">
-          <button @click="showIndiModal = true" class="tns-btn-secondary">
-            <Cog6ToothIcon class="w-5 h-5" />
-            {{ $t('pages.equipment.indiSetup') }}
-          </button>
-        </div>
+        <!-- INDI drivers are set up from each device's own dropdown (PINS) -->
         <div class="tns-card mb-24 w-full">
           <connectEquipment />
         </div>
       </div>
     </div>
   </div>
-
-  <!-- INDI Setup Modal -->
-  <Modal :show="showIndiModal" @close="showIndiModal = false">
-    <template #header>
-      <h2 class="text-xl font-bold">{{ $t('pages.equipment.indiSetup') }}</h2>
-    </template>
-    <template #body>
-      <selectIndi v-if="store.isPINS" />
-    </template>
-  </Modal>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { Cog6ToothIcon } from '@heroicons/vue/24/outline';
 import profilSelect from '@/components/profil/profilSelect.vue';
 import connectEquipment from '@/components/equipment/connectEquipment.vue';
-import selectIndi from '@/components/equipment/selectIndi.vue';
-import Modal from '@/components/helpers/Modal.vue';
-import { apiStore } from '@/store/store';
-const store = apiStore();
-const showIndiModal = ref(false);
 </script>
 
 <style scoped></style>

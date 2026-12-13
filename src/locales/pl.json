@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Sterowanie sprzętem",
-      "indiSetup": "Konfiguracja INDI"
+      "title": "Sterowanie sprzętem"
     }
   },
   "app": {

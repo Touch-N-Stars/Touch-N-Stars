@@ -8,25 +8,58 @@
       <!-- With a spelled-out connect button the row is too narrow on a phone: the device name
            shrank to a few letters. The buttons then wrap below the select. -->
       <div class="flex gap-2 items-center w-full" :class="{ 'flex-wrap': labeledConnect }">
+        <!-- Not v-model: the INDI setup entry must open its dialog without ever becoming the
+             selection, so the change handler decides what to keep. -->
         <select
           id="deviceSelect"
+          ref="selectEl"
           class="w-full tns-select min-w-0"
           :class="{ 'basis-full': labeledConnect }"
-          v-model="selectedDevice"
+          :value="selectedDevice"
           :disabled="isConnected"
-          @change="onDeviceSelected"
+          @change="onSelectChange"
         >
           <!-- Placeholder for a selection that is not (yet) in the fetched list, e.g. while
              the list is still empty after a backend restart. Hidden once the list contains
              it, otherwise the device would show up twice. -->
           <option v-if="!isSelectedDeviceInList" disabled>{{ selectedDevice }}</option>
-          <option
-            v-for="device in displayDevices"
-            :key="device.DisplayName"
-            :value="String(device.DisplayName)"
-          >
-            {{ device.displayLabel }}
-          </option>
+          <!-- PINS: native devices and INDI devices in groups of their own, so it is visible
+               which is which, and the INDI setup as the last entry. -->
+          <template v-if="offerIndiSetup">
+            <optgroup
+              v-if="groupedDevices.devices.length"
+              :label="$t('components.indiSetup.groupDevices')"
+            >
+              <option
+                v-for="device in groupedDevices.devices"
+                :key="device.DisplayName"
+                :value="String(device.DisplayName)"
+              >
+                {{ device.displayLabel }}
+              </option>
+            </optgroup>
+            <optgroup v-if="groupedDevices.indi.length" label="INDI">
+              <option
+                v-for="device in groupedDevices.indi"
+                :key="device.DisplayName"
+                :value="String(device.DisplayName)"
+              >
+                {{ device.displayLabel }}
+              </option>
+            </optgroup>
+            <optgroup :label="$t('components.indiSetup.groupSetup')">
+              <option :value="INDI_SETUP_OPTION">{{ $t('components.indiSetup.option') }}</option>
+            </optgroup>
+          </template>
+          <template v-else>
+            <option
+              v-for="device in displayDevices"
+              :key="device.DisplayName"
+              :value="String(device.DisplayName)"
+            >
+              {{ device.displayLabel }}
+            </option>
+          </template>
         </select>
         <div class="flex shrink-0 gap-1">
           <button
@@ -78,6 +111,18 @@
       </span>
     </div>
 
+    <IndiSetupDialog
+      v-if="offerIndiSetup"
+      :show="showIndiSetup"
+      :apiAction="apiAction"
+      :deviceName="deviceName"
+      :isConnected="isConnected"
+      :alwaysEnableConfig="alwaysEnableConfig"
+      :configDeviceIds="configDeviceIds"
+      @close="showIndiSetup = false"
+      @open-config="onIndiSetupOpenConfig"
+    />
+
     <!-- Disable Info Modal: also opens from the setup wizard, hence the raised layer -->
     <Modal
       :show="showDisableModal"
@@ -107,16 +152,12 @@ import {
   InformationCircleIcon,
   XCircleIcon,
 } from '@heroicons/vue/24/outline';
+import IndiSetupDialog from '@/components/equipment/IndiSetupDialog.vue';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import { useI18n } from 'vue-i18n';
-import { checkMountConnectionPermission } from '@/utils/locationSyncUtils';
-import {
-  isOfflineDevice,
-  redirectManualFilterWheel,
-  reloadIndiDriver,
-  resolveReloadedDevice,
-  setProfileDevice,
-} from '@/utils/equipmentDevices';
+import { DEVICE_MAP, setProfileDevice } from '@/utils/equipmentDevices';
+import { cancelDeviceConnect, connectDevice } from '@/utils/deviceConnection';
+import { INDI_SETUP_OPTION, groupDeviceOptions } from '@/utils/indiSetup';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
@@ -223,6 +264,25 @@ const displayDevices = computed(() => {
       d.DisplayName === 'MyFocuserPro2 (INDI)' ? 'Gemini / MyFocuserPro2' : d.DisplayName,
   }));
 });
+
+// INDI drivers only exist on PINS, and the guider is never INDI-driven.
+const offerIndiSetup = computed(() => store.isPINS && Boolean(DEVICE_MAP[props.apiAction]?.indi));
+const groupedDevices = computed(() => groupDeviceOptions(displayDevices.value));
+const showIndiSetup = ref(false);
+const selectEl = ref(null);
+
+// Without v-model the browser alone decides what the select shows when its options are
+// replaced (the placeholder going away, a refetched list) - usually the first entry. Put it
+// back on the selection after every such render.
+watch(
+  [selectedDevice, displayDevices, offerIndiSetup],
+  () => {
+    if (selectEl.value && selectEl.value.value !== selectedDevice.value) {
+      selectEl.value.value = selectedDevice.value;
+    }
+  },
+  { flush: 'post' }
+);
 
 // Compared against the rendered option values, not the raw device objects.
 const isSelectedDeviceInList = computed(() =>
@@ -376,9 +436,7 @@ async function toggleConnection() {
   error.value = false;
   isToggleCon.value = true;
 
-  // Not const: an OFFLINE device resolves to a different Id after its driver was reloaded.
-  let deviceId = getDeviceId(selectedDevice.value);
-  console.log('props.apiAction', props.apiAction);
+  const deviceId = getDeviceId(selectedDevice.value);
 
   try {
     if (props.isConnected) {
@@ -395,84 +453,28 @@ async function toggleConnection() {
       }
       console.log('response', response);
     } else {
-      // Prüfung vor dem Verbinden der Montierung
-      if (props.apiAction === 'mountAction') {
-        const canConnect = await checkMountConnectionPermission(t);
-        if (!canConnect) {
-          // Benutzer hat abgebrochen
-          return;
-        }
+      const result = await connectDevice(props.apiAction, selectedDeviceObj.value, {
+        t,
+        refreshDevices: async () => {
+          await getDevices();
+          return devices.value;
+        },
+        onReloading: (reloading) => (isReloadingDriver.value = reloading),
+      });
+      if (result.status === 'notFound') {
+        useToastStore().showToast({
+          type: 'error',
+          title: t('components.selectDevices.deviceNotFound'),
+          message: t('components.selectDevices.deviceNotFoundMessage', {
+            device: result.device.DisplayName,
+          }),
+        });
+        error.value = true;
+        return;
       }
-      // The INDI manual wheel never shows the filter change prompt (see equipmentDevices.js),
-      // so a selection of it is swapped for NINA's built-in manual wheel before connecting.
-      if (props.apiAction === 'filterAction') {
-        try {
-          const redirected = await redirectManualFilterWheel(selectedDeviceObj.value);
-          if (redirected) {
-            await getDevices();
-            deviceId = redirected;
-            const entry = devices.value.find((d) => String(d.Id) === redirected);
-            if (entry) selectedDevice.value = entry.DisplayName;
-          }
-        } catch (err) {
-          // Fall through to the connect attempt; its error handling reports the failure.
-          console.warn('[selectDevices] manual filter wheel redirect failed:', err);
-        }
-      }
-      // A device PINS reports as OFFLINE can never be connected: its INDI driver was started
-      // before the hardware had power (typically a power box port) and therefore never saw
-      // it. Restarting the driver is what makes it appear — until now users had to do that
-      // by hand in the INDI setup dialog.
-      if (isOfflineDevice(selectedDeviceObj.value)) {
-        // Hold on to the placeholder: selectedDeviceObj is a computed over devices and
-        // changes as soon as the list is refetched below.
-        const offlineEntry = selectedDeviceObj.value;
-        isReloadingDriver.value = true;
-        try {
-          if (await reloadIndiDriver(props.apiAction)) {
-            await getDevices();
-            const resolved = resolveReloadedDevice(offlineEntry, devices.value);
-            if (!resolved) {
-              // Connecting with the placeholder's Id would just reproduce the original
-              // failure, so stop here and say why.
-              useToastStore().showToast({
-                type: 'error',
-                title: t('components.selectDevices.deviceNotFound'),
-                message: t('components.selectDevices.deviceNotFoundMessage', {
-                  device: offlineEntry.DisplayName,
-                }),
-              });
-              error.value = true;
-              return;
-            }
-            selectedDevice.value = resolved.DisplayName;
-            if (String(resolved.Id) !== deviceId) {
-              // The restarted driver derives the Id from the INDI device name, so it can
-              // differ from what the profile stored. Write it back, otherwise connectAll -
-              // which connects without ?to= - would keep using the dead Id.
-              deviceId = String(resolved.Id);
-              await setProfileDevice(props.apiAction, deviceId);
-            }
-          }
-        } catch (err) {
-          // Fall through to the connect attempt; its error handling reports the failure.
-          console.warn('[selectDevices] INDI driver reload failed:', err);
-        } finally {
-          isReloadingDriver.value = false;
-        }
-      }
-
-      console.log('connect to', selectedDevice.value, 'ID:', deviceId);
-      const response = await apiService[props.apiAction](
-        'connect?to=' + encodeURIComponent(deviceId)
-      );
-      console.log('response', response);
-      if (deviceId == 'PHD2_Single') {
-        await apiService.connectPHD2();
-      }
-
-      if (!response.Success) {
-        throw new Error(response.Error || 'Unbekannter Verbindungsfehler');
+      // The filter wheel redirect and the OFFLINE reload can swap the device for another entry.
+      if (devices.value.some((d) => d.DisplayName === result.device?.DisplayName)) {
+        selectedDevice.value = result.device.DisplayName;
       }
     }
   } catch (err) {
@@ -485,12 +487,8 @@ async function toggleConnection() {
 }
 
 async function cancelConnect() {
-  const cancelAction = props.apiAction.replace('Action', 'CancelConnect');
   try {
-    if (!apiService[cancelAction]) {
-      throw new Error(`Invalid API method: ${cancelAction}`);
-    }
-    await apiService[cancelAction]();
+    await cancelDeviceConnect(props.apiAction);
   } catch (err) {
     console.error('Error cancelling connect: ', err);
   }
@@ -514,6 +512,30 @@ function getDeviceName(deviceId) {
 function getDeviceId(deviceName) {
   const device = devices.value.find((d) => d.DisplayName === deviceName);
   return device ? String(device.Id) : '';
+}
+
+function onSelectChange(event) {
+  const value = event.target.value;
+  if (value === INDI_SETUP_OPTION) {
+    // Put the select back on the device it showed: the entry is an action, not a device.
+    event.target.value = selectedDevice.value;
+    showIndiSetup.value = true;
+    return;
+  }
+  selectedDevice.value = value;
+  onDeviceSelected();
+}
+
+// A failed connect in the INDI dialog offers the device settings behind the cog; the host page
+// opens them for the device the dialog found, which the select may not show yet.
+function onIndiSetupOpenConfig(device) {
+  showIndiSetup.value = false;
+  emit('openConfig', {
+    deviceName: props.deviceName,
+    apiAction: props.apiAction,
+    selectedDeviceDisplayName: device?.DisplayName ?? selectedDevice.value,
+    selectedDeviceObj: device ?? selectedDeviceObj.value,
+  });
 }
 
 // Bound to the select's change event rather than a watcher on selectedDevice: that watcher

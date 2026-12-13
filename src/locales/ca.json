@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Control d'equip",
-      "indiSetup": "Configuració INDI"
+      "title": "Control d'equip"
     }
   },
   "app": {

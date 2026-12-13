@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "機器制御",
-      "indiSetup": "INDI セットアップ"
+      "title": "機器制御"
     }
   },
   "app": {
