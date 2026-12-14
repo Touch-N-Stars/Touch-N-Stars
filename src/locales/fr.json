@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Contrôle des Équipements",
-      "indiSetup": "Configuration INDI"
+      "title": "Contrôle des Équipements"
     }
   },
   "app": {
@@ -1044,12 +1043,42 @@
     "selectDevices": {
       "deviceNotFound": "Appareil introuvable",
       "deviceNotFoundMessage": "Le pilote INDI a été rechargé, mais « {device} » n'est pas apparu. Vérifiez l'alimentation et sélectionnez à nouveau l'appareil.",
+      "deviceUnreachableMessage": "« {device} » reste injoignable après une nouvelle recherche. Vérifie que l’appareil – ou son serveur Alpaca – est allumé et sur le même réseau, puis réessaie.",
       "reloadingDriver": "Rechargement du pilote INDI…",
+      "searchingDevice": "Nouvelle recherche de l’appareil…",
       "configure": "Paramètres de l'appareil",
       "rescan": "Rechercher à nouveau les appareils",
       "connect": "Connecter",
       "disconnect": "Déconnecter",
       "whyNotConnect": "Pourquoi la connexion est-elle impossible ?"
+    },
+    "indiSetup": {
+      "option": "Configurer l’appareil via INDI…",
+      "groupDevices": "Appareils",
+      "groupSetup": "Configuration",
+      "title": "Configuration INDI : {device}",
+      "intro": "Utile seulement si ton appareil n’apparaît pas dans la liste. Choisis son pilote INDI : l’application recherche alors l’appareil et tu peux le connecter tout de suite.",
+      "replaces": "Actuellement défini : {driver}. Choisir un autre pilote le remplace.",
+      "searchLabel": "Pilote INDI",
+      "searchPlaceholder": "Rechercher, p. ex. ZWO ou EQMod",
+      "retryList": "Recharger",
+      "noDriver": "Aucun pilote INDI",
+      "current": "Actuellement défini",
+      "noMatch": "Aucun pilote ne correspond à la recherche.",
+      "searching": "Démarrage de {driver} et recherche de l’appareil…",
+      "found": "Prêt à connecter : {device}",
+      "connectAgain": "Reconnecter",
+      "connectFailed": "Connexion impossible : {message}",
+      "openSettings": "Ouvrir les paramètres de l’appareil",
+      "several": "Le pilote a trouvé plusieurs appareils. Lequel est le tien ?",
+      "taken": "Le pilote n’a trouvé que {device}, déjà utilisé comme {slot}.",
+      "notFound": "Aucun appareil trouvé. Est-il branché et allumé ? Relance alors la recherche.",
+      "searchAgain": "Rechercher à nouveau",
+      "otherDriver": "Choisir un autre pilote",
+      "connecting": "Connexion de {device}…",
+      "installing": "Installation de {label}…",
+      "installSuccess": "{label} est installé et figure maintenant dans la liste des pilotes ci-dessus.",
+      "installFailed": "Échec de l’installation : {message}"
     },
     "connectEquipment": {
       "camera": {

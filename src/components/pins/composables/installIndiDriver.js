@@ -7,7 +7,7 @@ import { pollJobUntilFinished } from './pinsJobPolling';
 // The pinsdaemon answers 502 when it cannot reach the release server - in practice: PINS has
 // no internet. The global axios interceptor turns errors into { Success: false } responses
 // instead of throwing.
-function isNoInternet(response) {
+export function isNoInternet(response) {
   return response?.Success === false && Number(response?.StatusCode) === 502;
 }
 

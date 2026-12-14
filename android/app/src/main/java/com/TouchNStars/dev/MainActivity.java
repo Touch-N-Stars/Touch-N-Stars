@@ -1,7 +1,11 @@
 package com.TouchNStars.dev;
 
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -18,6 +22,35 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WifiNetworkBinderPlugin.class);
 
         super.onCreate(savedInstanceState);
+
+        shrinkWebViewAboveKeyboard();
+    }
+
+    /**
+     * From Android 15 on (targetSdk 35+) edge-to-edge is enforced and the system no longer
+     * resizes the window for the soft keyboard, so the keyboard covers the lower part of the
+     * WebView: search results, the bottom of dialogs, focused fields. None of the installed
+     * pieces takes this over - the edge-to-edge plugin drops the bottom margin while the
+     * keyboard is up, the Keyboard plugin skips its resize once Capacitor's SystemBars exists,
+     * and SystemBars has insetsHandling "disable". Padding the WebView's parent by the keyboard
+     * height shrinks the WebView, so the page sees a smaller viewport as in a browser.
+     */
+    private void shrinkWebViewAboveKeyboard() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        View container = (View) getBridge().getWebView().getParent();
+        if (container == null) return;
+
+        ViewCompat.setOnApplyWindowInsetsListener(container, (view, insets) -> {
+            boolean keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            int bottom = keyboardVisible ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+            if (view.getPaddingBottom() != bottom) {
+                view.setPadding(0, 0, 0, bottom);
+            }
+            // Not consumed: the edge-to-edge plugin on the WebView still needs the insets.
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(container);
     }
 
     @Override

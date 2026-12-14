@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "장비 제어",
-      "indiSetup": "INDI 설정"
+      "title": "장비 제어"
     }
   },
   "app": {
@@ -1085,12 +1084,42 @@
     "selectDevices": {
       "deviceNotFound": "장치를 찾을 수 없음",
       "deviceNotFoundMessage": "INDI 드라이버를 다시 불러왔지만 \"{device}\"이(가) 나타나지 않았습니다. 전원을 확인하고 장치를 다시 선택하세요.",
+      "deviceUnreachableMessage": "다시 검색해도 '{device}'에 연결할 수 없습니다. 장치(또는 그 Alpaca 서버)가 켜져 있고 같은 네트워크에 있는지 확인한 뒤 다시 시도하세요.",
       "reloadingDriver": "INDI 드라이버를 다시 불러오는 중…",
+      "searchingDevice": "장치를 다시 검색하는 중…",
       "configure": "장치 설정",
       "rescan": "장치 다시 검색",
       "connect": "연결",
       "disconnect": "연결 해제",
       "whyNotConnect": "아직 연결할 수 없는 이유는?"
+    },
+    "indiSetup": {
+      "option": "INDI로 장치 설정…",
+      "groupDevices": "장치",
+      "groupSetup": "설정",
+      "title": "INDI 설정: {device}",
+      "intro": "장치가 장치 목록에 나타나지 않을 때만 필요합니다. INDI 드라이버를 선택하면 앱이 장치를 검색하고 바로 연결할 수 있습니다.",
+      "replaces": "현재 설정: {driver}. 다른 드라이버를 선택하면 대체됩니다.",
+      "searchLabel": "INDI 드라이버",
+      "searchPlaceholder": "검색, 예: ZWO 또는 EQMod",
+      "retryList": "다시 불러오기",
+      "noDriver": "INDI 드라이버 없음",
+      "current": "현재 설정",
+      "noMatch": "검색과 일치하는 드라이버가 없습니다.",
+      "searching": "{driver}을(를) 시작하고 장치를 검색하는 중…",
+      "found": "연결 준비됨: {device}",
+      "connectAgain": "다시 연결",
+      "connectFailed": "연결하지 못했습니다: {message}",
+      "openSettings": "장치 설정 열기",
+      "several": "드라이버가 여러 장치를 찾았습니다. 어느 것이 당신의 장치인가요?",
+      "taken": "드라이버가 {device}만 찾았으며, 이미 {slot}(으)로 사용 중입니다.",
+      "notFound": "장치를 찾지 못했습니다. 연결되어 있고 켜져 있나요? 그렇다면 다시 검색하세요.",
+      "searchAgain": "다시 검색",
+      "otherDriver": "다른 드라이버 선택",
+      "connecting": "{device} 연결 중…",
+      "installing": "{label} 설치 중…",
+      "installSuccess": "{label}이(가) 설치되었습니다. 이제 위의 드라이버 목록에 있습니다.",
+      "installFailed": "설치 실패: {message}"
     },
     "connectEquipment": {
       "camera": {

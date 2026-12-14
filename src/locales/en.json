@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Equipment Control",
-      "indiSetup": "INDI Setup"
+      "title": "Equipment Control"
     }
   },
   "app": {
@@ -1085,12 +1084,42 @@
     "selectDevices": {
       "deviceNotFound": "Device not found",
       "deviceNotFoundMessage": "The INDI driver was reloaded, but '{device}' did not appear. Check the power supply and select the device again.",
+      "deviceUnreachableMessage": "'{device}' is still not reachable after a new search. Check that the device - or its Alpaca server - is switched on and in the same network, then try again.",
       "reloadingDriver": "Reloading INDI driver…",
+      "searchingDevice": "Searching for the device again…",
       "configure": "Device settings",
       "rescan": "Search for devices again",
       "connect": "Connect",
       "disconnect": "Disconnect",
       "whyNotConnect": "Why can it not connect yet?"
+    },
+    "indiSetup": {
+      "option": "Set up device via INDI…",
+      "groupDevices": "Devices",
+      "groupSetup": "Setup",
+      "title": "INDI setup: {device}",
+      "intro": "Only needed when your device does not show up in the device list. Pick the INDI driver for it - the app then searches for the device and you can connect it right away.",
+      "replaces": "Currently set: {driver}. Choosing another driver replaces it.",
+      "searchLabel": "INDI driver",
+      "searchPlaceholder": "Search, e.g. ZWO or EQMod",
+      "retryList": "Load again",
+      "noDriver": "No INDI driver",
+      "current": "Currently set",
+      "noMatch": "No driver matches the search.",
+      "searching": "Starting {driver} and searching for the device…",
+      "found": "Ready to connect: {device}",
+      "connectAgain": "Connect again",
+      "connectFailed": "Could not connect: {message}",
+      "openSettings": "Open device settings",
+      "several": "The driver found several devices. Which one is yours?",
+      "taken": "The driver only found {device}, which is already used as {slot}.",
+      "notFound": "No device found. Is it plugged in and switched on? Then search again.",
+      "searchAgain": "Search again",
+      "otherDriver": "Choose another driver",
+      "connecting": "Connecting {device}…",
+      "installing": "Installing {label}…",
+      "installSuccess": "{label} installed. It is now in the driver list above.",
+      "installFailed": "Installation failed: {message}"
     },
     "connectEquipment": {
       "camera": {

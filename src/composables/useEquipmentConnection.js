@@ -11,6 +11,7 @@ import { checkMountConnectionPermission } from '@/utils/locationSyncUtils';
 import {
   apiActionForApiName,
   getIndiDriver,
+  isIndiDevice,
   isOfflineDevice,
   redirectManualFilterWheel,
   reloadIndiDriver,
@@ -127,7 +128,9 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
         const response = await apiService[apiAction]('list-devices');
         const list = Array.isArray(response?.Response) ? response.Response : [];
         const entry = list.find((d) => String(d.Id) === String(device.id));
-        if (!isOfflineDevice(entry)) continue;
+        // OFFLINE alone is not enough: an Alpaca device whose server is down is OFFLINE too,
+        // and restarting an INDI driver of the same type would not bring it back.
+        if (!isOfflineDevice(entry) || !isIndiDevice(entry)) continue;
         if (!(await reloadIndiDriver(apiAction))) continue;
         reloaded = true;
 

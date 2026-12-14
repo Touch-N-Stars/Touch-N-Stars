@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Control de equipo",
-      "indiSetup": "Configuración INDI"
+      "title": "Control de equipo"
     }
   },
   "app": {
@@ -1044,12 +1043,42 @@
     "selectDevices": {
       "deviceNotFound": "Dispositivo no encontrado",
       "deviceNotFoundMessage": "Se recargó el controlador INDI, pero «{device}» no apareció. Comprueba la alimentación y vuelve a seleccionar el dispositivo.",
+      "deviceUnreachableMessage": "«{device}» sigue sin estar accesible tras una nueva búsqueda. Comprueba que el dispositivo, o su servidor Alpaca, esté encendido y en la misma red, y vuelve a intentarlo.",
       "reloadingDriver": "Recargando el controlador INDI…",
+      "searchingDevice": "Buscando el dispositivo de nuevo…",
       "configure": "Ajustes del dispositivo",
       "rescan": "Buscar dispositivos de nuevo",
       "connect": "Conectar",
       "disconnect": "Desconectar",
       "whyNotConnect": "¿Por qué aún no puede conectarse?"
+    },
+    "indiSetup": {
+      "option": "Configurar dispositivo con INDI…",
+      "groupDevices": "Dispositivos",
+      "groupSetup": "Configuración",
+      "title": "Configuración INDI: {device}",
+      "intro": "Solo hace falta si tu dispositivo no aparece en la lista. Elige su driver INDI: la app buscará el dispositivo y podrás conectarlo enseguida.",
+      "replaces": "Configurado ahora: {driver}. Elegir otro driver lo sustituye.",
+      "searchLabel": "Driver INDI",
+      "searchPlaceholder": "Buscar, p. ej. ZWO o EQMod",
+      "retryList": "Cargar de nuevo",
+      "noDriver": "Sin driver INDI",
+      "current": "Configurado ahora",
+      "noMatch": "Ningún driver coincide con la búsqueda.",
+      "searching": "Iniciando {driver} y buscando el dispositivo…",
+      "found": "Listo para conectar: {device}",
+      "connectAgain": "Conectar de nuevo",
+      "connectFailed": "No se pudo conectar: {message}",
+      "openSettings": "Abrir ajustes del dispositivo",
+      "several": "El driver ha encontrado varios dispositivos. ¿Cuál es el tuyo?",
+      "taken": "El driver solo ha encontrado {device}, que ya se usa como {slot}.",
+      "notFound": "No se encontró ningún dispositivo. ¿Está conectado y encendido? Entonces busca de nuevo.",
+      "searchAgain": "Buscar de nuevo",
+      "otherDriver": "Elegir otro driver",
+      "connecting": "Conectando {device}…",
+      "installing": "Instalando {label}…",
+      "installSuccess": "{label} instalado. Ya aparece en la lista de drivers de arriba.",
+      "installFailed": "Error en la instalación: {message}"
     },
     "connectEquipment": {
       "camera": {

@@ -5,7 +5,8 @@
       v-if="show && !isMinimized"
       ref="overlayElement"
       :class="[
-        'fixed inset-0 flex justify-center text-content bg-black/30',
+        // bottom-(--keyboard-inset): end above the on-screen keyboard (services/keyboardInset.js)
+        'fixed inset-0 bottom-(--keyboard-inset) flex justify-center text-content bg-black/30',
         props.sheet ? 'items-end' : 'items-center p-2',
         zIndexClass,
       ]"
@@ -17,7 +18,9 @@
         :aria-label="title || undefined"
         :aria-labelledby="title ? undefined : headerId"
         :class="[
-          'bg-surface-1 border border-line rounded-card shadow-lg w-full relative',
+          // max-h-full + flex-col: never taller than the space left (an open keyboard shrinks
+          // it); the body is the scroll container and gives up the height, not the header.
+          'bg-surface-1 border border-line rounded-card shadow-lg w-full relative flex flex-col max-h-full',
           // A sheet shares the phone screen with the page above it, so it keeps its frame tight.
           props.sheet ? 'p-4 rounded-b-none pb-[max(1rem,env(safe-area-inset-bottom))]' : 'p-6',
           props.maxWidth,
@@ -56,7 +59,7 @@
              bordered card ends at the visible edge while its rows spill out below it. -->
         <div
           :class="[
-            'flex items-start justify-center-safe *:min-w-0 overflow-y-auto scrollbar-thin',
+            'flex items-start justify-center-safe *:min-w-0 min-h-0 overflow-y-auto scrollbar-thin',
             props.sheet ? '' : 'mb-4',
             props.bodyMaxHeight,
           ]"

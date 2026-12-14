@@ -36,8 +36,7 @@
   },
   "pages": {
     "equipment": {
-      "title": "Apparaatuur Beheer",
-      "indiSetup": "INDI-opstelling"
+      "title": "Apparaatuur Beheer"
     }
   },
   "app": {
@@ -1044,12 +1043,42 @@
     "selectDevices": {
       "deviceNotFound": "Apparaat niet gevonden",
       "deviceNotFoundMessage": "Het INDI-stuurprogramma is opnieuw geladen, maar '{device}' is niet verschenen. Controleer de voeding en selecteer het apparaat opnieuw.",
+      "deviceUnreachableMessage": "'{device}' is ook na opnieuw zoeken niet bereikbaar. Controleer of het apparaat, of de Alpaca-server ervan, aan staat en in hetzelfde netwerk zit, en probeer het dan opnieuw.",
       "reloadingDriver": "INDI-stuurprogramma wordt opnieuw geladen…",
+      "searchingDevice": "Apparaat wordt opnieuw gezocht…",
       "configure": "Apparaatinstellingen",
       "rescan": "Opnieuw naar apparaten zoeken",
       "connect": "Verbinden",
       "disconnect": "Verbinding verbreken",
       "whyNotConnect": "Waarom kan het nog niet verbinden?"
+    },
+    "indiSetup": {
+      "option": "Apparaat instellen via INDI…",
+      "groupDevices": "Apparaten",
+      "groupSetup": "Instellen",
+      "title": "INDI-instelling: {device}",
+      "intro": "Alleen nodig als je apparaat niet in de lijst staat. Kies de INDI-driver ervoor: de app zoekt dan naar het apparaat en je kunt het meteen verbinden.",
+      "replaces": "Nu ingesteld: {driver}. Een andere driver kiezen vervangt deze.",
+      "searchLabel": "INDI-driver",
+      "searchPlaceholder": "Zoeken, bijv. ZWO of EQMod",
+      "retryList": "Opnieuw laden",
+      "noDriver": "Geen INDI-driver",
+      "current": "Nu ingesteld",
+      "noMatch": "Geen driver past bij de zoekopdracht.",
+      "searching": "{driver} wordt gestart en zoekt naar het apparaat…",
+      "found": "Klaar om te verbinden: {device}",
+      "connectAgain": "Opnieuw verbinden",
+      "connectFailed": "Verbinden mislukt: {message}",
+      "openSettings": "Apparaatinstellingen openen",
+      "several": "De driver heeft meerdere apparaten gevonden. Welke is van jou?",
+      "taken": "De driver vond alleen {device}, en dat wordt al gebruikt als {slot}.",
+      "notFound": "Geen apparaat gevonden. Is het aangesloten en ingeschakeld? Zoek dan opnieuw.",
+      "searchAgain": "Opnieuw zoeken",
+      "otherDriver": "Andere driver kiezen",
+      "connecting": "{device} wordt verbonden…",
+      "installing": "{label} wordt geïnstalleerd…",
+      "installSuccess": "{label} is geïnstalleerd en staat nu in de driverlijst hierboven.",
+      "installFailed": "Installatie mislukt: {message}"
     },
     "connectEquipment": {
       "camera": {
