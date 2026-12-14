@@ -85,15 +85,13 @@ export const usePinsStore = defineStore('pins', {
       this.terminalStatus = 'Idle';
     },
   },
+  // pinia-plugin-persistedstate v4: the key defaults to the store id ('pins'), where the
+  // user's values have always been stored. Only the settings are kept. Run state
+  // (upgrade, Wi-Fi scan, terminal) must not survive a restart: a restored 'Running'
+  // brought back the blocking upgrade overlay and a restored scan locked the rescan
+  // button. An upgrade that outlives a restart is resumed by the upgrade tracker from
+  // its own saved job instead (App.vue).
   persist: {
-    enabled: true,
-    strategies: [
-      {
-        // Legacy key name kept so persisted values survive the move out of the plugin.
-        key: 'pins-plugin-store',
-        storage: localStorage,
-        paths: ['timeSyncEnabled', 'timeSyncChosen', 'suppressTimeWarning'],
-      },
-    ],
+    pick: ['timeSyncEnabled', 'timeSyncChosen', 'suppressTimeWarning'],
   },
 });
