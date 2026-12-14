@@ -1170,6 +1170,8 @@
       "assignPlaceholder": "Gerät wählen…",
       "assign": "Speichern",
       "assignHint": "Das speichert nur die Einstellung. Sie wirkt beim nächsten Verbinden des Geräts.",
+      "otherDevice": "Steckt hier ein anderes Gerät?",
+      "reassignHint": "Das bisher hier eingestellte Gerät behält diesen Anschluss, bis du ihm seinen richtigen wählst.",
       "saved": "Gespeichert. Verbinde das Gerät, um es zu nutzen.",
       "assignFailed": "Die Einstellung konnte nicht gespeichert werden.",
       "noAssignable": "Um hier ein Gerät zu wählen, richte es zuerst in seiner Geräteliste mit „Gerät über INDI einrichten…“ ein. Ein verbundenes Gerät musst du vorher trennen.",

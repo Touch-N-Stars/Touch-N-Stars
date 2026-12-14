@@ -1,6 +1,6 @@
 # Schnittstellen-Übersicht (serielle Ports unter PINS/INDI)
 
-Status: done (released in App6.8.0-beta6)
+Status: done (released in App6.8.0-beta6), field-test follow-up pending
 Date: 2026-12-14
 
 ## Goal
@@ -159,3 +159,25 @@ Aus Sicht eines Nutzers ohne Computerkenntnisse geändert:
   Hersteller in der Beschreibung oder an der Herstellerkennung im by-id-Namen (`usb-1a86_…`); der
   Plugin-Server schickt keine Vendor-ID. Geräte, die sich selbst benennen (Pegasus Astro, ZWO),
   behalten ihren Namen. Der Chip sagt nur die Sorte Gerät, nicht welches; der Abzieh-Tipp bleibt.
+
+## Nachtrag: Feldtest am Rig (2026-12-14, Profil „Skywatcher 560“)
+
+Zwei gleiche CH340-Adapter (`ttyUSB0`, `ttyUSB1`), OnStepX-Montierung über pins' eigenen Treiber,
+MyFocuserPro2 über INDI. Der Fokussierer verband nicht und sein Anschluss ließ sich nirgends
+einstellen. Gefunden:
+
+- pins' eigener OnStepX-Treiber liest `TelescopeSettings.SerialPort`, nicht die `Indi*`-Felder. Die
+  Übersicht setzte die Montierung deshalb auf `ttyUSB0` (alter `IndiPort`) statt auf `ttyUSB1` und
+  bot für den Anschluss des Fokussierers keine Auswahl an. Jetzt gilt für die Montierung mit der
+  Id `OnStepX` deren `SerialPort`, und das Zuweisen schreibt nur diesen Wert.
+- Ein OFFLINE-Gerät meldet kein Einstellungsfenster, das Zahnrad war gesperrt. Es ist jetzt für
+  OFFLINE-Geräte mit INDI-Treiber im Profil frei, damit sich der Anschluss ändern lässt.
+- Auch ein schon zugeordneter Anschluss lässt sich über „Different device plugged in here?“ einem
+  anderen Gerät geben; das Profil kann sich beim Kabel irren.
+- Gleiche Adapter teilen sich einen by-id-Link; der Zwilling mit gleicher Beschreibung übernimmt
+  jetzt den erkannten Chip.
+- Ursache des gescheiterten Verbindens liegt in pins: `/tmp/indiFIFO` fehlte bei laufendem
+  `indiserver` (NINA lief seit 2026-10-30), jedes `start <driver>` scheiterte mit „Could not find
+  file“. Die Wiederherstellung von Ende Oktober greift nur bei abgestürztem Server; im aktuellen
+  `upstream/unstable` (2026-12-08) ist der Fall nicht behandelt. Abhilfe bis dahin: pins neu
+  starten.

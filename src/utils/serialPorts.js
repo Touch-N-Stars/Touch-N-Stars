@@ -35,6 +35,15 @@ export function isNumberedPortName(path) {
   return NUMBERED_PORT.test(path || '');
 }
 
+// pins drives OnStepX mounts itself, without INDI. That driver reads TelescopeSettings.SerialPort
+// and never the Indi* fields, which keep their defaults (or an old INDI setup) and would put
+// the mount on the wrong port.
+export const NATIVE_ONSTEPX_ID = 'OnStepX';
+
+export function isNativeOnStepX(apiAction, settings) {
+  return apiAction === 'mountAction' && settings?.Id === NATIVE_ONSTEPX_ID;
+}
+
 // Simulators need no cable. Their driver still publishes a serial port, so without this the
 // telescope simulator of a test profile would show up as a mount searching for its port.
 export function isSimulatorDriver(driver) {
@@ -122,6 +131,13 @@ export function serialPortIndex(inventory) {
 
   const ports = [...entries.values()].sort(byPortName);
   for (const entry of ports) entry.chip = serialAdapterChip(entry);
+  // Identical adapters without a serial number share one by-id link, which names only one of
+  // them; the twin with the same description is the same chip.
+  for (const entry of ports) {
+    if (entry.chip || !entry.description) continue;
+    const twin = ports.find((other) => other.chip && other.description === entry.description);
+    if (twin) entry.chip = twin.chip;
+  }
   return { ports, links };
 }
 
@@ -179,6 +195,17 @@ export function liveSerialState(snapshot) {
  *   INDI name is the profile Id), `connected` the device state NINA reports.
  */
 export function describeSerialDevice({ apiAction, settings, live, connected }) {
+  if (isNativeOnStepX(apiAction, settings)) {
+    return {
+      apiAction,
+      driver: NATIVE_ONSTEPX_ID,
+      deviceId: NATIVE_ONSTEPX_ID,
+      configuredPort: settings.SerialPort || '',
+      autoSearch: false,
+      livePort: '',
+      connected: Boolean(connected),
+    };
+  }
   const driver = settings?.IndiDriver;
   if (!driver || driver === 'None' || isSimulatorDriver(driver)) return null;
   if (!settings.Id || settings.Id === NO_DEVICE_ID) return null;
@@ -205,7 +232,8 @@ export function describeSerialDevice({ apiAction, settings, live, connected }) {
  * driver only reads the port on connect) and it is not a direct-USB device.
  */
 export function assignableSerialDevices(slots) {
-  return (slots || []).filter(({ settings, live, connected }) => {
+  return (slots || []).filter(({ apiAction, settings, live, connected }) => {
+    if (isNativeOnStepX(apiAction, settings)) return !connected;
     const driver = settings?.IndiDriver;
     if (!driver || driver === 'None' || isSimulatorDriver(driver)) return false;
     if (!settings.Id || settings.Id === NO_DEVICE_ID) return false;

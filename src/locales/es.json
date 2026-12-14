@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Elegir dispositivo…",
       "assign": "Guardar",
       "assignHint": "Esto solo guarda el ajuste. Se aplica la próxima vez que conectes el dispositivo.",
+      "otherDevice": "¿Hay otro dispositivo enchufado aquí?",
+      "reassignHint": "El dispositivo configurado hasta ahora en esta conexión la conserva hasta que le elijas la correcta.",
       "saved": "Guardado. Conecta el dispositivo para usarlo.",
       "assignFailed": "No se pudo guardar el ajuste.",
       "noAssignable": "Para elegir un dispositivo aquí, configúralo primero en su lista de dispositivos con «Configurar dispositivo con INDI…». Un dispositivo conectado debe desconectarse antes.",

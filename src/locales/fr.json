@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Choisir l’appareil…",
       "assign": "Enregistrer",
       "assignHint": "Cela enregistre seulement le réglage. Il prend effet à la prochaine connexion de l’appareil.",
+      "otherDevice": "Un autre appareil est branché ici ?",
+      "reassignHint": "L’appareil réglé jusqu’ici sur cette connexion la garde jusqu’à ce que tu lui choisisses la bonne.",
       "saved": "Enregistré. Connecte l’appareil pour l’utiliser.",
       "assignFailed": "Le réglage n’a pas pu être enregistré.",
       "noAssignable": "Pour choisir un appareil ici, configure-le d’abord dans sa liste d’appareils avec « Configurer l’appareil via INDI… ». Un appareil connecté doit d’abord être déconnecté.",

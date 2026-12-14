@@ -1170,6 +1170,8 @@
       "assignPlaceholder": "Choose device…",
       "assign": "Save",
       "assignHint": "This only saves the setting. It takes effect the next time you connect the device.",
+      "otherDevice": "Different device plugged in here?",
+      "reassignHint": "The device set to this connection so far keeps it until you choose its right connection.",
       "saved": "Saved. Connect the device to use it.",
       "assignFailed": "The setting could not be saved.",
       "noAssignable": "To choose a device here, first set it up in its device list with \"Set up device via INDI…\". A connected device has to be disconnected first.",

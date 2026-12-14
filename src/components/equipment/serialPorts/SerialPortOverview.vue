@@ -120,53 +120,61 @@
             {{ $t('components.serialPorts.shared') }}
           </p>
 
-          <p
-            v-if="row.devices.length && assignErrors[row.port]"
-            class="text-xs text-status-danger"
-            role="alert"
-          >
-            {{ $t('components.serialPorts.assignFailed') }}
-          </p>
-
           <p v-if="saved[row.port]" class="text-xs text-status-ok" role="status">
             {{ $t('components.serialPorts.saved') }}
           </p>
 
-          <template v-if="!row.devices.length">
-            <div v-if="assignable.length" class="flex flex-wrap items-center gap-2">
-              <label :for="selectId(row.port)" class="tns-label w-full">
-                {{ $t('components.serialPorts.assignLabel') }}
-              </label>
-              <!-- Not v-model: the key does not exist before the first pick, and the select
-                   would then show no option at all instead of the placeholder. -->
-              <select
-                :id="selectId(row.port)"
-                :value="choices[row.port] || ''"
-                class="tns-select min-w-0 flex-1"
-                :disabled="assigning === row.port"
-                @change="choices[row.port] = $event.target.value"
-              >
-                <option value="">{{ $t('components.serialPorts.assignPlaceholder') }}</option>
-                <option v-for="apiAction in assignable" :key="apiAction" :value="apiAction">
-                  {{ $t(serialSlotNameKey(apiAction)) }}
-                </option>
-              </select>
-              <button
-                class="tns-btn-primary w-auto! min-h-touch"
-                :disabled="!choices[row.port] || assigning === row.port"
-                @click="assignPort(row.port)"
-              >
-                <Spinner v-if="assigning === row.port" size="sm" />
-                <span>{{ $t('components.serialPorts.assign') }}</span>
-              </button>
-              <p class="w-full text-xs text-content-muted">
-                {{ $t('components.serialPorts.assignHint') }}
-              </p>
-            </div>
-            <p v-if="assignErrors[row.port]" class="text-xs text-status-danger" role="alert">
-              {{ $t('components.serialPorts.assignFailed') }}
+          <!-- The profile can be wrong about which cable this is, so an assigned port can be
+               given to another device as well - behind a button, not to crowd every row. -->
+          <button
+            v-if="row.devices.length && candidates(row).length && !reassigning[row.port]"
+            class="tns-btn-ghost self-start min-h-touch text-sm"
+            data-testid="serial-port-reassign"
+            @click="reassigning[row.port] = true"
+          >
+            {{ $t('components.serialPorts.otherDevice') }}
+          </button>
+
+          <div
+            v-if="candidates(row).length && (!row.devices.length || reassigning[row.port])"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <label :for="selectId(row.port)" class="tns-label w-full">
+              {{ $t('components.serialPorts.assignLabel') }}
+            </label>
+            <!-- Not v-model: the key does not exist before the first pick, and the select
+                 would then show no option at all instead of the placeholder. -->
+            <select
+              :id="selectId(row.port)"
+              :value="choices[row.port] || ''"
+              class="tns-select min-w-0 flex-1"
+              :disabled="assigning === row.port"
+              @change="choices[row.port] = $event.target.value"
+            >
+              <option value="">{{ $t('components.serialPorts.assignPlaceholder') }}</option>
+              <option v-for="apiAction in candidates(row)" :key="apiAction" :value="apiAction">
+                {{ $t(serialSlotNameKey(apiAction)) }}
+              </option>
+            </select>
+            <button
+              class="tns-btn-primary w-auto! min-h-touch"
+              :disabled="!choices[row.port] || assigning === row.port"
+              @click="assignPort(row.port)"
+            >
+              <Spinner v-if="assigning === row.port" size="sm" />
+              <span>{{ $t('components.serialPorts.assign') }}</span>
+            </button>
+            <p class="w-full text-xs text-content-muted">
+              {{ $t('components.serialPorts.assignHint') }}
+              <template v-if="row.devices.length">
+                {{ $t('components.serialPorts.reassignHint') }}
+              </template>
             </p>
-          </template>
+          </div>
+
+          <p v-if="assignErrors[row.port]" class="text-xs text-status-danger" role="alert">
+            {{ $t('components.serialPorts.assignFailed') }}
+          </p>
         </li>
       </ul>
 
@@ -243,7 +251,16 @@ const choices = reactive({});
 const assignErrors = reactive({});
 // Ports whose last save went through, for the 'takes effect on the next connect' note.
 const saved = reactive({});
+// Assigned ports whose picker the user opened to put another device there.
+const reassigning = reactive({});
 const assigning = ref('');
+
+// Devices that can be put on this port: the ones already there are left out.
+function candidates(row) {
+  return assignable.value.filter(
+    (apiAction) => !row.devices.some((device) => device.apiAction === apiAction)
+  );
+}
 
 function adapterName(row) {
   if (row.chip) return t(`components.serialPorts.chips.${row.chip}.name`);
@@ -266,7 +283,10 @@ async function assignPort(port, deviceAction = '') {
   try {
     assignErrors[port] = !(await assign(apiAction, port));
     saved[port] = !assignErrors[port];
-    if (saved[port]) choices[port] = '';
+    if (saved[port]) {
+      choices[port] = '';
+      reassigning[port] = false;
+    }
   } catch (error) {
     console.error('[serialPorts] Error assigning the port:', error);
     assignErrors[port] = true;

@@ -2,6 +2,7 @@
 import { apiStore } from '@/store/store';
 import apiService from '@/services/apiService';
 import { useEquipmentStore } from '@/store/equipmentStore';
+import { isNativeOnStepX } from '@/utils/serialPorts';
 
 /**
  * Everything that maps an equipment apiAction onto the device behind it: where its
@@ -148,18 +149,22 @@ export async function assignSerialPort(apiAction, portPath) {
   const mapping = DEVICE_MAP[apiAction];
   if (!mapping?.indi || !portPath) return false;
 
-  const writes = [
-    ['IndiConnectionMode', 'CONNECTION_SERIAL'],
-    ['IndiPort', portPath],
-    ['IndiAutoSearch', false],
-  ];
+  const store = apiStore();
+  // pins' own OnStepX driver has a single port setting of its own and no auto search.
+  const writes = isNativeOnStepX(apiAction, store.profileInfo?.[mapping.section])
+    ? [['SerialPort', portPath]]
+    : [
+        ['IndiConnectionMode', 'CONNECTION_SERIAL'],
+        ['IndiPort', portPath],
+        ['IndiAutoSearch', false],
+      ];
   let ok = true;
   // One after the other: NINA saves the profile on every change.
   for (const [key, value] of writes) {
     const response = await apiService.profileChangeValue(`${mapping.section}-${key}`, value);
     if (response?.Success !== true) ok = false;
   }
-  await apiStore().fetchProfilInfos();
+  await store.fetchProfilInfos();
   return ok;
 }
 

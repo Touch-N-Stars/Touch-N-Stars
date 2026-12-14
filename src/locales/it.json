@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Scegli dispositivo…",
       "assign": "Salva",
       "assignHint": "Salva soltanto l’impostazione. Ha effetto la prossima volta che colleghi il dispositivo.",
+      "otherDevice": "Qui è collegato un altro dispositivo?",
+      "reassignHint": "Il dispositivo impostato finora su questa connessione la mantiene finché non gli scegli quella giusta.",
       "saved": "Salvato. Collega il dispositivo per usarlo.",
       "assignFailed": "Impossibile salvare l’impostazione.",
       "noAssignable": "Per scegliere un dispositivo qui, configuralo prima nel suo elenco dispositivi con «Configura dispositivo tramite INDI…». Un dispositivo connesso va prima disconnesso.",

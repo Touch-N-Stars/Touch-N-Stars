@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Escolher dispositivo…",
       "assign": "Guardar",
       "assignHint": "Isto só guarda a definição. Tem efeito na próxima vez que ligares o dispositivo.",
+      "otherDevice": "Está aqui ligado outro dispositivo?",
+      "reassignHint": "O dispositivo definido até agora nesta ligação mantém-na até lhe escolheres a ligação certa.",
       "saved": "Guardado. Liga o dispositivo para o usar.",
       "assignFailed": "Não foi possível guardar a definição.",
       "noAssignable": "Para escolher aqui um dispositivo, configura-o primeiro na sua lista de dispositivos com «Configurar dispositivo via INDI…». Um dispositivo ligado tem de ser desligado antes.",

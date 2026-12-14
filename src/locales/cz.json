@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Vyber zařízení…",
       "assign": "Uložit",
       "assignHint": "Tím se jen uloží nastavení. Projeví se při příštím připojení zařízení.",
+      "otherDevice": "Je zde zapojené jiné zařízení?",
+      "reassignHint": "Zařízení dosud nastavené na toto připojení si ho ponechá, dokud mu nevybereš správné.",
       "saved": "Uloženo. Připoj zařízení, abys ho mohl použít.",
       "assignFailed": "Nastavení se nepodařilo uložit.",
       "noAssignable": "Chceš-li zde vybrat zařízení, nejprve ho nastav v jeho seznamu zařízení pomocí „Nastavit zařízení přes INDI…“. Připojené zařízení je třeba nejprve odpojit.",

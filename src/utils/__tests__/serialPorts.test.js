@@ -142,6 +142,24 @@ test('generic USB-serial chips are recognised, self-named devices keep their nam
   });
   assert.equal(pi.ports[0].chip, 'ch34x');
 
+  // Two identical CH340s: udev gives them one by-id link, which names only the second.
+  const twins = serialPortIndex({
+    Ports: [
+      { Port: '/dev/ttyUSB0', Description: 'USB Serial' },
+      { Port: '/dev/ttyUSB1', Description: 'USB Serial' },
+    ],
+    ByIdLinks: [
+      {
+        Path: '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0',
+        ResolvedPort: '/dev/ttyUSB1',
+      },
+    ],
+  });
+  assert.deepEqual(
+    twins.ports.map((entry) => entry.chip),
+    ['ch34x', 'ch34x']
+  );
+
   const index = serialPortIndex(INVENTORY);
   const chipOf = (port) => index.ports.find((entry) => entry.port === port).chip;
   assert.equal(chipOf('/dev/ttyUSB0'), 'ftdi');
@@ -166,6 +184,50 @@ test('generic USB-serial chips are recognised, self-named devices keep their nam
   // Product strings alone are not enough: 'USB Serial' is also what other adapters report.
   assert.equal(serialAdapterChip({ description: 'USB Serial' }), '');
   assert.equal(serialAdapterChip(undefined), '');
+});
+
+test("pins' own OnStepX driver sits on its SerialPort, not on the INDI port", () => {
+  // The test Pi on 2026-12-14: OnStepX connected on ttyUSB1, while the leftover INDI fields
+  // still said ttyUSB0 - where the focuser really was.
+  const settings = {
+    Id: 'OnStepX',
+    IndiDriver: 'indi_lx200_OnStep',
+    IndiConnectionMode: 'CONNECTION_SERIAL',
+    IndiPort: '/dev/ttyUSB0',
+    IndiAutoSearch: false,
+    SerialPort: '/dev/ttyUSB1',
+  };
+  const mount = describeSerialDevice({
+    apiAction: 'mountAction',
+    settings,
+    live: null,
+    connected: true,
+  });
+  assert.equal(mount.configuredPort, '/dev/ttyUSB1');
+  assert.equal(mount.autoSearch, false);
+
+  const index = serialPortIndex({
+    Ports: [
+      { Port: '/dev/ttyUSB0', Description: 'USB Serial' },
+      { Port: '/dev/ttyUSB1', Description: 'USB Serial' },
+    ],
+  });
+  const result = analyzeSerialSetup(index, [mount]);
+  assert.deepEqual(
+    result.ports.map((row) => [row.port, row.devices.map((device) => device.apiAction)]),
+    [
+      ['/dev/ttyUSB0', []],
+      ['/dev/ttyUSB1', ['mountAction']],
+    ]
+  );
+
+  // Offered for a port only while disconnected, like every other device.
+  const slot = { apiAction: 'mountAction', settings, live: null };
+  assert.equal(assignableSerialDevices([{ ...slot, connected: true }]).length, 0);
+  assert.equal(assignableSerialDevices([{ ...slot, connected: false }]).length, 1);
+  // Another mount driver still goes by the INDI fields.
+  const indiMount = describe({ Id: 'LX200 OnStep', SerialPort: '/dev/ttyUSB1' });
+  assert.equal(indiMount.configuredPort, '/dev/ttyUSB0');
 });
 
 test('only numbered kernel names count as unstable', () => {

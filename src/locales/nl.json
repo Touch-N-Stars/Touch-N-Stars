@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Kies apparaat…",
       "assign": "Opslaan",
       "assignHint": "Dit slaat alleen de instelling op. Die werkt de volgende keer dat je het apparaat verbindt.",
+      "otherDevice": "Zit hier een ander apparaat aangesloten?",
+      "reassignHint": "Het apparaat dat tot nu toe op deze aansluiting staat, houdt die tot je de juiste aansluiting ervoor kiest.",
       "saved": "Opgeslagen. Verbind het apparaat om het te gebruiken.",
       "assignFailed": "De instelling kon niet worden opgeslagen.",
       "noAssignable": "Om hier een apparaat te kiezen, stel je het eerst in zijn apparatenlijst in met ‘Apparaat instellen via INDI…’. Een verbonden apparaat moet je eerst loskoppelen.",

@@ -180,7 +180,12 @@ import SerialPortOverviewDialog from '@/components/equipment/serialPorts/SerialP
 import { useSerialPortCheck } from '@/composables/useSerialPortOverview';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import { useI18n } from 'vue-i18n';
-import { DEVICE_MAP, setProfileDevice } from '@/utils/equipmentDevices';
+import {
+  DEVICE_MAP,
+  getIndiDriver,
+  isOfflineDevice,
+  setProfileDevice,
+} from '@/utils/equipmentDevices';
 import { cancelDeviceConnect, connectDevice } from '@/utils/deviceConnection';
 import { INDI_SETUP_OPTION, groupDeviceOptions } from '@/utils/indiSetup';
 import { apiStore } from '@/store/store';
@@ -273,6 +278,12 @@ const selectedDeviceObj = computed(() =>
   devices.value.find((d) => d.DisplayName === selectedDevice.value)
 );
 
+// An OFFLINE INDI entry reports no setup dialog, yet its port lives in the profile and is often
+// the very reason it cannot connect: without the cog the port could not be changed anywhere.
+const offlineIndiDevice = computed(() => {
+  return isOfflineDevice(selectedDeviceObj.value) && Boolean(getIndiDriver(props.apiAction));
+});
+
 const configDisabled = computed(
   () =>
     isScanning.value ||
@@ -280,6 +291,7 @@ const configDisabled = computed(
     !(
       props.alwaysEnableConfig ||
       selectedDeviceObj.value?.HasSetupDialog ||
+      offlineIndiDevice.value ||
       props.configDeviceIds.includes(selectedDeviceObj.value?.Id)
     )
 );

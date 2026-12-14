@@ -8,6 +8,7 @@ import {
   analyzeSerialSetup,
   assignableSerialDevices,
   describeSerialDevice,
+  isNativeOnStepX,
   isSimulatorDriver,
   preferredPortPath,
   serialPortIndex,
@@ -61,10 +62,12 @@ export function useSerialPortSupport() {
  * or native device never uses the profile's port.
  */
 export function useSerialPortCheck(apiAction) {
+  const store = apiStore();
   const support = useSerialPortSupport();
   return computed(() => {
     const action = toValue(apiAction);
     if (!support.value || !SLOT_BY_ACTION[action]) return false;
+    if (isNativeOnStepX(action, profileSection(store, action))) return true;
     const driver = getIndiDriver(action);
     return Boolean(driver) && !isSimulatorDriver(driver);
   });
@@ -89,6 +92,7 @@ export function useSerialPortOverview(activeRef) {
     const ids = new Set();
     for (const slot of SERIAL_SLOTS) {
       const settings = profileSection(store, slot.apiAction);
+      if (isNativeOnStepX(slot.apiAction, settings)) continue;
       if (settings?.IndiDriver && settings.IndiDriver !== 'None' && settings.Id) {
         ids.add(String(settings.Id));
       }

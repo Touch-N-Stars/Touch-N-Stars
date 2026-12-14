@@ -1170,6 +1170,8 @@
       "assignPlaceholder": "Tria el dispositiu…",
       "assign": "Desa",
       "assignHint": "Això només desa el paràmetre. S’aplica la propera vegada que connectis el dispositiu.",
+      "otherDevice": "Hi ha un altre dispositiu endollat aquí?",
+      "reassignHint": "El dispositiu configurat fins ara en aquesta connexió la manté fins que li triïs la correcta.",
       "saved": "Desat. Connecta el dispositiu per fer-lo servir.",
       "assignFailed": "No s’ha pogut desar el paràmetre.",
       "noAssignable": "Per triar aquí un dispositiu, configura’l primer a la seva llista de dispositius amb «Configura el dispositiu amb INDI…». Un dispositiu connectat s’ha de desconnectar abans.",

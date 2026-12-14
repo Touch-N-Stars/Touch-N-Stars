@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "Wybierz urządzenie…",
       "assign": "Zapisz",
       "assignHint": "To tylko zapisuje ustawienie. Zadziała przy następnym połączeniu urządzenia.",
+      "otherDevice": "Podłączone jest tu inne urządzenie?",
+      "reassignHint": "Urządzenie dotąd ustawione na to połączenie zachowa je, dopóki nie wybierzesz dla niego właściwego.",
       "saved": "Zapisano. Połącz urządzenie, aby z niego korzystać.",
       "assignFailed": "Nie udało się zapisać ustawienia.",
       "noAssignable": "Aby wybrać tu urządzenie, najpierw skonfiguruj je na jego liście urządzeń przez „Skonfiguruj urządzenie przez INDI…”. Połączone urządzenie trzeba najpierw rozłączyć.",

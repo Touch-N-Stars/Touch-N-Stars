@@ -1129,6 +1129,8 @@
       "assignPlaceholder": "选择设备…",
       "assign": "保存",
       "assignHint": "这只会保存设置，下次连接该设备时生效。",
+      "otherDevice": "这里插的是其他设备？",
+      "reassignHint": "此前设置在此连接上的设备会保留该设置，直到你为它选择正确的连接。",
       "saved": "已保存。连接设备即可使用。",
       "assignFailed": "无法保存设置。",
       "noAssignable": "要在此选择设备，请先在其设备列表中通过“通过 INDI 设置设备…”进行设置。已连接的设备需先断开。",
