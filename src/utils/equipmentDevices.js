@@ -137,6 +137,33 @@ export async function setProfileDevice(apiAction, deviceId) {
 }
 
 /**
+ * Puts an INDI device on a fixed serial port: serial mode, the port, auto search off. Auto
+ * search would make the driver ignore the port and probe every adapter itself. The driver reads
+ * these values on its next connect only, so callers offer this for disconnected devices.
+ * Sends no command to the hardware.
+ *
+ * @returns {Promise<boolean>} true when NINA took all three values.
+ */
+export async function assignSerialPort(apiAction, portPath) {
+  const mapping = DEVICE_MAP[apiAction];
+  if (!mapping?.indi || !portPath) return false;
+
+  const writes = [
+    ['IndiConnectionMode', 'CONNECTION_SERIAL'],
+    ['IndiPort', portPath],
+    ['IndiAutoSearch', false],
+  ];
+  let ok = true;
+  // One after the other: NINA saves the profile on every change.
+  for (const [key, value] of writes) {
+    const response = await apiService.profileChangeValue(`${mapping.section}-${key}`, value);
+    if (response?.Success !== true) ok = false;
+  }
+  await apiStore().fetchProfilInfos();
+  return ok;
+}
+
+/**
  * INDI drivers enumerate their hardware only once, at driver start. A device that gets
  * powered up afterwards (the usual case when a power box switches its ports) is therefore
  * invisible to the already running driver, and PINS lists it from the profile cache with

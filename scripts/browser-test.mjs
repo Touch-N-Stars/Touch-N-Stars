@@ -184,6 +184,15 @@ const RIG_PROFILE = {
     IndiBaudRate: 9600,
     IndiAutoSearch: true,
   },
+  // A flat panel on the numbered name of a port that also has a by-id link: the serial port
+  // overview flags it. The mount above is left to the driver's auto search.
+  FlatDeviceSettings: {
+    Id: 'flat-1',
+    IndiDriver: 'indi_deepskydad_fp',
+    IndiConnectionMode: 'CONNECTION_SERIAL',
+    IndiPort: '/dev/ttyUSB0',
+    IndiAutoSearch: false,
+  },
 };
 const RIG_PROFILES = [
   { Id: 'profile-1', Name: 'Main rig', IsActive: true },
@@ -322,11 +331,18 @@ const BACKEND_ROUTES = {
       rigRoute([{ Name: `indi_${type}_a`, Label: `${type} A` }]),
     ])
   ),
+  // ttyUSB0 carries the flat panel of RIG_PROFILE, ttyACM0 is free for the mount.
   '/api/indi/serialports': rigRoute({
-    Ports: [{ Port: '/dev/ttyUSB0', Description: 'FT232R' }],
-    ByIdLinks: [],
+    Ports: [
+      { Port: '/dev/ttyACM0', Description: 'Pegasus Astro - PPBA' },
+      { Port: '/dev/ttyUSB0', Description: 'FT232R' },
+    ],
+    ByIdLinks: [
+      { Path: '/dev/serial/by-id/usb-FTDI_FT232R_A10K-if00-port0', ResolvedPort: '/dev/ttyUSB0' },
+    ],
     ByPathLinks: [],
   }),
+  '/api/indi/properties': rigRoute({ Success: true, Response: [] }),
   '/v2/api/version/pins': () => pinsVersion,
   '/v2/api/profile/show': (query) =>
     equipmentFixtures ? (query.get('active') === 'true' ? RIG_PROFILE : RIG_PROFILES) : undefined,
@@ -932,6 +948,72 @@ async function checkEquipment(page, viewportName) {
       );
     }
   );
+
+  // Serial port overview: the flat panel on ttyUSB0 is flagged for its numbered port name,
+  // ttyACM0 is free and offers the mount, which is left to the driver's auto search.
+  const portCard = `document.querySelector('[data-testid="serial-port-overview"]')`;
+  await page.evaluate(`document.querySelector('[data-testid="serial-port-card-toggle"]').click()`);
+  await page.waitFor(
+    `!!${portCard} && ${portCard}.innerText.includes('/dev/ttyACM0')`,
+    'the serial port overview'
+  );
+  await page.evaluate(WAIT_FOR_QUIET_DOM);
+  await page.evaluate(`${portCard}.scrollIntoView({ block: 'start' })`);
+  await page.evaluate(SETTLE);
+  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'equipment-serial-ports.png'));
+  const overview = await page.evaluate(`({
+    text: ${portCard}.innerText,
+    assignOptions: [...${portCard}.querySelectorAll('select option')].map((o) => o.value),
+    assignSelectShows: ${portCard}.querySelector('select').selectedOptions[0]?.value === '',
+    fixNameButton: !!${portCard}.querySelector('[data-testid="serial-port-fix-name"]'),
+    scrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  })`);
+  expect(overview.text.includes('1 problem found'), 'the overview counts the unstable port name');
+  expect(overview.text.includes('flat-1'), 'the flat panel sits on its port');
+  expect(
+    overview.text.includes('USB-serial adapter (FTDI chip)') &&
+      overview.text.includes('Pegasus Astro - PPBA'),
+    'a generic chip is named as such, a self-named device keeps its name'
+  );
+  expect(
+    overview.text.includes('Finds its connection by itself'),
+    'the mount is listed as searching'
+  );
+  expect(overview.assignOptions.includes('mountAction'), 'the free port can be given to the mount');
+  expect(!overview.assignOptions.includes('cameraAction'), 'cameras are not offered for a port');
+  expect(overview.assignSelectShows, 'the assign select starts on its placeholder');
+  expect(overview.fixNameButton, 'the flat panel can be switched to the fixed name');
+  expect(overview.scrollWidth <= overview.viewportWidth, 'the overview does not overflow');
+
+  // The fake backend takes no profile writes, so saving shows the failure instead of a
+  // silent nothing.
+  await page.evaluate(`(() => {
+    const select = ${portCard}.querySelector('select');
+    select.value = 'mountAction';
+    select.dispatchEvent(new Event('change'));
+  })()`);
+  await page.evaluate(
+    `[...${portCard}.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Save').click()`
+  );
+  await page.waitFor(
+    `${portCard}.innerText.includes('The setting could not be saved.')`,
+    'the failed save message'
+  );
+  expect(true, 'a rejected save says so');
+
+  // A failed mount connect (the fake backend has no connect route) offers the USB check.
+  await page.evaluate(`${deviceRow('Mount')}.scrollIntoView({ block: 'center' })`);
+  await page.evaluate(
+    `[...${deviceRow('Mount')}.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Connect').click()`
+  );
+  const portCheck = `document.querySelector('[data-testid="serial-port-check"]')`;
+  await page.waitFor(`!!${portCheck}`, 'the USB check after a failed connect');
+  expect(
+    await page.evaluate(`${deviceRow('Mount')}.innerText.includes('Could not connect.')`),
+    'the failed connect is explained next to the link'
+  );
+  await openDialog(portCheck, 'USB connections dialog', 'equipment-serial-ports-dialog');
 
   await setPins(page, false);
   equipmentFixtures = false;

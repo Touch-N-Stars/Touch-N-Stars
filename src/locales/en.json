@@ -1121,6 +1121,65 @@
       "installSuccess": "{label} installed. It is now in the driver list above.",
       "installFailed": "Installation failed: {message}"
     },
+    "serialPorts": {
+      "title": "USB connections",
+      "subtitle": "Which cables the rig sees and which device uses them",
+      "intro": "Mount, focuser, power box, flat panel and other devices that the rig sees as a USB connection. Cameras and some focusers and filter wheels (e.g. ZWO) connect in another way and do not appear here.",
+      "refresh": "Check again",
+      "check": "Check USB connections",
+      "loadFailed": "The USB connections could not be read. Is the rig reachable?",
+      "noPorts": "No USB connection found. Check that the cable is plugged in and the device has power, then tap \"Check again\".",
+      "warningSummary": "1 problem found - see below | {n} problems found - see below",
+      "allGood": "No problems found.",
+      "unknownAdapter": "Unknown USB adapter",
+      "chips": {
+        "ch34x": {
+          "name": "USB-serial adapter (CH340 chip)",
+          "hint": "This chip is in many devices, often in self-built controllers (e.g. OnStep, MyFocuserPro2), Arduino clones and low-cost adapter cables."
+        },
+        "ftdi": {
+          "name": "USB-serial adapter (FTDI chip)",
+          "hint": "This chip is in many devices, often in mount cables (e.g. EQDIR) and in commercial focusers and power boxes."
+        },
+        "prolific": {
+          "name": "USB-serial adapter (Prolific chip)",
+          "hint": "This chip is in many devices, often in USB-to-serial cables, e.g. for a mount's hand controller."
+        },
+        "cp210x": {
+          "name": "USB-serial adapter (Silicon Labs chip)",
+          "hint": "This chip is in many devices, often in mount cables, ESP32 boards and commercial controllers."
+        },
+        "arduino": {
+          "name": "Arduino board",
+          "hint": "Usually a self-built controller, e.g. a focuser or a dew heater control."
+        },
+        "esp32": {
+          "name": "ESP32 board",
+          "hint": "Usually a self-built controller, e.g. for a mount or a focuser."
+        }
+      },
+      "assigned": "assigned",
+      "notAssigned": "not assigned",
+      "connected": "connected",
+      "notConnected": "not connected",
+      "unstableName": "This device is set to the numbered name {port}. After replugging or a restart the number can change, and the device is then not found.",
+      "useFixedName": "Assign permanently",
+      "disconnectToFix": "Disconnect the device first, then assign it permanently here.",
+      "shared": "Several devices are set to this connection, but only one can use it. Choose the right connection for the others.",
+      "assignLabel": "Which device is plugged in here?",
+      "assignPlaceholder": "Choose device…",
+      "assign": "Save",
+      "assignHint": "This only saves the setting. It takes effect the next time you connect the device.",
+      "saved": "Saved. Connect the device to use it.",
+      "assignFailed": "The setting could not be saved.",
+      "noAssignable": "To choose a device here, first set it up in its device list with \"Set up device via INDI…\". A connected device has to be disconnected first.",
+      "unplugTip": "Not sure which device this is? Unplug its USB cable for a moment - the entry disappears within a few seconds.",
+      "missingTitle": "Device not found at its connection",
+      "missingPort": "Set to {port}, but the rig sees nothing there. Check the cable, or choose the right connection above.",
+      "searchingTitle": "Finds its connection by itself",
+      "searchingHint": "These devices try every USB connection when connecting. With several USB devices this can hit the wrong one - choosing the connection above is more reliable.",
+      "connectFailedHint": "Could not connect. Is the USB cable plugged in and the device switched on?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Camera"

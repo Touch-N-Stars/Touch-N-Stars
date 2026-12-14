@@ -170,6 +170,20 @@
               <Cog6ToothIcon class="h-5 w-5" />
               {{ t('components.indiSetup.openSettings') }}
             </button>
+            <button
+              v-if="connectError && offerPortCheck"
+              type="button"
+              class="tns-btn-secondary"
+              data-testid="indi-setup-port-check"
+              @click="showPortOverview = true"
+            >
+              {{ t('components.serialPorts.check') }}
+            </button>
+            <SerialPortOverviewDialog
+              v-if="offerPortCheck"
+              :show="showPortOverview"
+              @close="showPortOverview = false"
+            />
           </template>
 
           <template v-else-if="scan.status === 'several'">
@@ -250,6 +264,8 @@ import BrandDriverFinder from '@/components/equipment/BrandDriverFinder.vue';
 import DriverFinderToggle from '@/components/equipment/DriverFinderToggle.vue';
 import MountDriverFinder from '@/components/equipment/MountDriverFinder.vue';
 import Indi3rdpartyInstallPanel from '@/components/setupWizard/Indi3rdpartyInstallPanel.vue';
+import SerialPortOverviewDialog from '@/components/equipment/serialPorts/SerialPortOverviewDialog.vue';
+import { useSerialPortCheck } from '@/composables/useSerialPortOverview';
 import apiService from '@/services/apiService';
 import apiPinsService from '@/services/apiPinsService';
 import { apiStore } from '@/store/store';
@@ -311,6 +327,9 @@ const chosenDevice = ref(null);
 const connectError = ref('');
 const errorText = ref('');
 const recovering = ref(null);
+const showPortOverview = ref(false);
+// Cameras connect over USB; for them a port overview has nothing to say.
+const offerPortCheck = useSerialPortCheck(() => props.apiAction);
 
 const busy = computed(
   () => phase.value === 'applying' || phase.value === 'connecting' || finderBusy.value

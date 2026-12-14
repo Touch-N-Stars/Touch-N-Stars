@@ -1080,6 +1080,65 @@
       "installSuccess": "{label} 已安装，现在位于上方的驱动列表中。",
       "installFailed": "安装失败：{message}"
     },
+    "serialPorts": {
+      "title": "USB 连接",
+      "subtitle": "设备识别到哪些线缆，以及由哪个设备使用",
+      "intro": "赤道仪、调焦器、电源盒、平场板等被设备识别为 USB 连接的设备。相机以及部分调焦器和滤镜轮（如 ZWO）以其他方式连接，不会在此显示。",
+      "refresh": "重新检查",
+      "check": "检查 USB 连接",
+      "loadFailed": "无法读取 USB 连接。设备是否可以访问？",
+      "noPorts": "未找到 USB 连接。请检查线缆是否插好、设备是否通电，然后点击“重新检查”。",
+      "warningSummary": "发现 1 个问题，见下方 | 发现 {n} 个问题，见下方",
+      "allGood": "未发现问题。",
+      "unknownAdapter": "未知 USB 适配器",
+      "chips": {
+        "ch34x": {
+          "name": "USB 转串口适配器（CH340 芯片）",
+          "hint": "许多设备都使用这款芯片，常见于自制控制器（如 OnStep、MyFocuserPro2）、Arduino 兼容板和廉价转接线。"
+        },
+        "ftdi": {
+          "name": "USB 转串口适配器（FTDI 芯片）",
+          "hint": "许多设备都使用这款芯片，常见于赤道仪连接线（如 EQDIR）以及商用调焦器和电源盒。"
+        },
+        "prolific": {
+          "name": "USB 转串口适配器（Prolific 芯片）",
+          "hint": "许多设备都使用这款芯片，常见于 USB 转串口线，例如用于赤道仪手控器。"
+        },
+        "cp210x": {
+          "name": "USB 转串口适配器（Silicon Labs 芯片）",
+          "hint": "许多设备都使用这款芯片，常见于赤道仪连接线、ESP32 开发板和商用控制器。"
+        },
+        "arduino": {
+          "name": "Arduino 开发板",
+          "hint": "通常是自制控制器，例如用于调焦器或除露加热。"
+        },
+        "esp32": {
+          "name": "ESP32 开发板",
+          "hint": "通常是自制控制器，例如用于赤道仪或调焦器。"
+        }
+      },
+      "assigned": "已分配",
+      "notAssigned": "未分配",
+      "connected": "已连接",
+      "notConnected": "未连接",
+      "unstableName": "此设备设置为带编号的名称 {port}。重新插拔或重启后编号可能改变，届时将找不到该设备。",
+      "useFixedName": "固定分配",
+      "disconnectToFix": "请先断开设备，然后在此固定分配。",
+      "shared": "多个设备设置为此连接，但只有一个能使用它。请为其他设备选择正确的连接。",
+      "assignLabel": "这里插的是哪个设备？",
+      "assignPlaceholder": "选择设备…",
+      "assign": "保存",
+      "assignHint": "这只会保存设置，下次连接该设备时生效。",
+      "saved": "已保存。连接设备即可使用。",
+      "assignFailed": "无法保存设置。",
+      "noAssignable": "要在此选择设备，请先在其设备列表中通过“通过 INDI 设置设备…”进行设置。已连接的设备需先断开。",
+      "unplugTip": "不确定是哪个设备？暂时拔下它的 USB 线，几秒钟内该条目就会消失。",
+      "missingTitle": "在其连接上未找到设备",
+      "missingPort": "已设置为 {port}，但设备在那里没有识别到任何东西。请检查线缆，或在上方选择正确的连接。",
+      "searchingTitle": "自行查找连接",
+      "searchingHint": "这些设备在连接时会逐个尝试 USB 连接。有多个 USB 设备时可能连到错误的设备，在上方选择连接更可靠。",
+      "connectFailedHint": "无法连接。USB 线是否插好，设备是否已开机？"
+    },
     "connectEquipment": {
       "camera": {
         "name": "相机"

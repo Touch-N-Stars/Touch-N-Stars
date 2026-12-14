@@ -1121,6 +1121,65 @@
       "installSuccess": "{label} instal·lat. Ara és a la llista de controladors de dalt.",
       "installFailed": "La instal·lació ha fallat: {message}"
     },
+    "serialPorts": {
+      "title": "Connexions USB",
+      "subtitle": "Quins cables veu l’equip i quin dispositiu els fa servir",
+      "intro": "Muntura, enfocador, caixa d’alimentació, panell de flats i altres dispositius que l’equip veu com a connexió USB. Les càmeres i alguns enfocadors i rodes de filtres (p. ex. ZWO) es connecten d’una altra manera i no apareixen aquí.",
+      "refresh": "Torna a comprovar",
+      "check": "Comprova les connexions USB",
+      "loadFailed": "No s’han pogut llegir les connexions USB. L’equip és accessible?",
+      "noPorts": "No s’ha trobat cap connexió USB. Comprova que el cable està endollat i que el dispositiu té corrent, i després toca «Torna a comprovar».",
+      "warningSummary": "S’ha trobat 1 problema: mira a sota | S’han trobat {n} problemes: mira a sota",
+      "allGood": "No s’ha trobat cap problema.",
+      "unknownAdapter": "Adaptador USB desconegut",
+      "chips": {
+        "ch34x": {
+          "name": "Adaptador USB-sèrie (xip CH340)",
+          "hint": "Aquest xip és en molts dispositius, sovint en controladors casolans (p. ex. OnStep, MyFocuserPro2), clons d’Arduino i cables adaptadors barats."
+        },
+        "ftdi": {
+          "name": "Adaptador USB-sèrie (xip FTDI)",
+          "hint": "Aquest xip és en molts dispositius, sovint en cables de muntura (p. ex. EQDIR) i en enfocadors i caixes d’alimentació comercials."
+        },
+        "prolific": {
+          "name": "Adaptador USB-sèrie (xip Prolific)",
+          "hint": "Aquest xip és en molts dispositius, sovint en cables USB-sèrie, p. ex. per al comandament d’una muntura."
+        },
+        "cp210x": {
+          "name": "Adaptador USB-sèrie (xip Silicon Labs)",
+          "hint": "Aquest xip és en molts dispositius, sovint en cables de muntura, plaques ESP32 i controladors comercials."
+        },
+        "arduino": {
+          "name": "Placa Arduino",
+          "hint": "Normalment un controlador casolà, p. ex. per a un enfocador o una calefacció antirosada."
+        },
+        "esp32": {
+          "name": "Placa ESP32",
+          "hint": "Normalment un controlador casolà, p. ex. per a una muntura o un enfocador."
+        }
+      },
+      "assigned": "assignat",
+      "notAssigned": "sense assignar",
+      "connected": "connectat",
+      "notConnected": "no connectat",
+      "unstableName": "Aquest dispositiu està configurat amb el nom numerat {port}. Després de tornar-lo a endollar o de reiniciar, el número pot canviar i llavors no es troba el dispositiu.",
+      "useFixedName": "Assigna de manera fixa",
+      "disconnectToFix": "Primer desconnecta el dispositiu i després assigna’l aquí de manera fixa.",
+      "shared": "Diversos dispositius estan configurats en aquesta connexió, però només un la pot fer servir. Tria la connexió correcta per als altres.",
+      "assignLabel": "Quin dispositiu hi ha endollat aquí?",
+      "assignPlaceholder": "Tria el dispositiu…",
+      "assign": "Desa",
+      "assignHint": "Això només desa el paràmetre. S’aplica la propera vegada que connectis el dispositiu.",
+      "saved": "Desat. Connecta el dispositiu per fer-lo servir.",
+      "assignFailed": "No s’ha pogut desar el paràmetre.",
+      "noAssignable": "Per triar aquí un dispositiu, configura’l primer a la seva llista de dispositius amb «Configura el dispositiu amb INDI…». Un dispositiu connectat s’ha de desconnectar abans.",
+      "unplugTip": "No saps quin dispositiu és? Desendolla el seu cable USB un moment: l’entrada desapareix en pocs segons.",
+      "missingTitle": "Dispositiu no trobat a la seva connexió",
+      "missingPort": "Configurat a {port}, però l’equip no hi veu res. Comprova el cable o tria a dalt la connexió correcta.",
+      "searchingTitle": "Troba la seva connexió tot sol",
+      "searchingHint": "Aquests dispositius proven cada connexió USB en connectar-se. Amb diversos dispositius USB poden encertar el que no toca: triar la connexió a dalt és més fiable.",
+      "connectFailedHint": "No s’ha pogut connectar. El cable USB està endollat i el dispositiu encès?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Càmera"

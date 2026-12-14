@@ -113,7 +113,26 @@
             : $t('components.selectDevices.searchingDevice')
         }}
       </span>
+      <!-- A failed connect of a device that can sit on a serial port: often the wrong port. -->
+      <template v-if="connectFailed && !isConnected && offerPortCheck">
+        <p class="text-xs text-status-danger">
+          {{ $t('components.serialPorts.connectFailedHint') }}
+        </p>
+        <button
+          class="tns-btn-ghost self-start min-h-touch px-2! text-xs! text-accent"
+          data-testid="serial-port-check"
+          @click="showPortOverview = true"
+        >
+          {{ $t('components.serialPorts.check') }}
+        </button>
+      </template>
     </div>
+
+    <SerialPortOverviewDialog
+      v-if="offerPortCheck"
+      :show="showPortOverview"
+      @close="showPortOverview = false"
+    />
 
     <IndiSetupDialog
       v-if="offerIndiSetup"
@@ -157,6 +176,8 @@ import {
   XCircleIcon,
 } from '@heroicons/vue/24/outline';
 import IndiSetupDialog from '@/components/equipment/IndiSetupDialog.vue';
+import SerialPortOverviewDialog from '@/components/equipment/serialPorts/SerialPortOverviewDialog.vue';
+import { useSerialPortCheck } from '@/composables/useSerialPortOverview';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import { useI18n } from 'vue-i18n';
 import { DEVICE_MAP, setProfileDevice } from '@/utils/equipmentDevices';
@@ -208,6 +229,10 @@ const isToggleCon = ref(false);
 const recovering = ref(null);
 const borderClass = ref('border-line-strong');
 const showDisableModal = ref(false);
+// Set by a failed connect only, not by a failed device list: that one is no port problem.
+const connectFailed = ref(false);
+const showPortOverview = ref(false);
+const offerPortCheck = useSerialPortCheck(() => props.apiAction);
 
 // After a backend restart App.vue remounts this page in the very tick isBackendReachable
 // flips to true, while PINS is still enumerating drivers. When the fast retry budget in
@@ -439,6 +464,7 @@ async function rescanDevices() {
 
 async function toggleConnection() {
   error.value = false;
+  connectFailed.value = false;
   isToggleCon.value = true;
 
   const deviceId = getDeviceId(selectedDevice.value);
@@ -478,6 +504,7 @@ async function toggleConnection() {
           ),
         });
         error.value = true;
+        connectFailed.value = true;
         return;
       }
       // The filter wheel redirect and the OFFLINE reload can swap the device for another entry.
@@ -487,6 +514,8 @@ async function toggleConnection() {
     }
   } catch (err) {
     error.value = true;
+    // Only a failed connect: a failed disconnect is no port problem.
+    connectFailed.value = !props.isConnected;
     console.error('Error connect device: ', err);
   } finally {
     isToggleCon.value = false;
