@@ -856,13 +856,20 @@ async function checkEquipment(page, viewportName) {
     console.log(`${passed ? 'ok  ' : 'FAIL'} ${viewportName} equipment: ${problem}`);
     if (!passed) failures.push(`${viewportName} equipment: ${problem}`);
   };
-  const buttonWithText = (text) =>
-    `[...document.querySelectorAll('button')].find((button) => button.innerText.trim() === ${JSON.stringify(text)})`;
   const deviceRow = (name) =>
     `[...document.querySelectorAll('label[for="deviceSelect"]')].find((label) => label.innerText.trim() === ${JSON.stringify(`${name}:`)}).parentElement`;
   const manageProfiles = `document.querySelector('[title="Manage Profiles"]')`;
-  const openDialog = async (opener, label, screenshotName, inspect) => {
-    await page.evaluate(`${opener}.click()`);
+  // On PINS every INDI-capable device dropdown ends with an entry that opens the INDI setup
+  // dialog (INDI_SETUP_OPTION in src/utils/indiSetup.js).
+  const mountSelect = `${deviceRow('Mount')}.querySelector('select')`;
+  const indiSetupOption = `${mountSelect}.querySelector('option[value="__tns_indi_setup__"]')`;
+  const chooseIndiSetup = `(() => {
+    const select = ${mountSelect};
+    select.value = '__tns_indi_setup__';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`;
+  const openDialog = async (openScript, label, screenshotName, inspect) => {
+    await page.evaluate(openScript);
     await page.waitFor(`!!${DIALOG}`, `${label} to open`);
     await page.evaluate(WAIT_FOR_QUIET_DOM);
     await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, `${screenshotName}.png`));
@@ -885,10 +892,7 @@ async function checkEquipment(page, viewportName) {
   failures.push(...(await checkPage(page, viewportName, '/equipment rig', 'equipment-rig')));
 
   await setPins(page, true);
-  await page.waitFor(
-    `!!${buttonWithText('INDI Setup')} && !!${manageProfiles}`,
-    'the PINS controls'
-  );
+  await page.waitFor(`!!${indiSetupOption} && !!${manageProfiles}`, 'the PINS controls');
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   failures.push(...(await checkPage(page, viewportName, '/equipment PINS', 'equipment-pins')));
   expect(
@@ -896,22 +900,38 @@ async function checkEquipment(page, viewportName) {
     'the profile manage button stays a square'
   );
 
-  await openDialog(manageProfiles, 'profile management', 'equipment-profiles', async () => {
+  await openDialog(
+    `${manageProfiles}.click()`,
+    'profile management',
+    'equipment-profiles',
+    async () => {
+      expect(
+        await page.evaluate(`${LAST_DIALOG}.innerText.includes('Travel rig')`),
+        'profile management lists the profiles'
+      );
+    }
+  );
+  const mountBefore = await page.evaluate(`${mountSelect}.value`);
+  await openDialog(chooseIndiSetup, 'INDI setup', 'equipment-indi', async () => {
     expect(
-      await page.evaluate(`${LAST_DIALOG}.innerText.includes('Travel rig')`),
-      'profile management lists the profiles'
+      (await page.evaluate(`${mountSelect}.value`)) === mountBefore,
+      'the INDI setup entry never becomes the selection'
     );
   });
-  await openDialog(buttonWithText('INDI Setup'), 'INDI setup', 'equipment-indi');
   // The cog stays disabled while the row is still fetching its device list.
   const mountCog = `${deviceRow('Mount')}.querySelector('button')`;
   await page.waitFor(`!${mountCog}.disabled`, 'the mount settings button');
-  await openDialog(mountCog, 'mount settings', 'equipment-mount-settings', async () => {
-    expect(
-      await page.evaluate(`${LAST_DIALOG}.querySelector('#devicePort').disabled`),
-      'auto search locks the port'
-    );
-  });
+  await openDialog(
+    `${mountCog}.click()`,
+    'mount settings',
+    'equipment-mount-settings',
+    async () => {
+      expect(
+        await page.evaluate(`${LAST_DIALOG}.querySelector('#devicePort').disabled`),
+        'auto search locks the port'
+      );
+    }
+  );
 
   await setPins(page, false);
   equipmentFixtures = false;
