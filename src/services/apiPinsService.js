@@ -41,6 +41,14 @@ const getUrls = () => {
   };
 };
 
+// The global axios interceptor (utils/errorHandler.js) resolves failed requests with
+// an error envelope ({ Success: false, StatusCode }) instead of rejecting, so a
+// request that did not throw has not necessarily succeeded.
+function isDaemonSuccess(response) {
+  const status = response?.status;
+  return status >= 200 && status < 300 && response?.data?.Success !== false;
+}
+
 export default {
   //-------------------System Time Sync------------------------
   async fetchSystemTime() {
@@ -52,13 +60,15 @@ export default {
         },
         timeout: 5000,
       });
-      return response.data;
+      // The global interceptor turns a failed request into a resolved error envelope
+      return isDaemonSuccess(response) ? response.data : null;
     } catch (error) {
       console.error('Failed to fetch system time:', error);
       return null;
     }
   },
 
+  // Resolves to false when the daemon did not set the time. Never throws.
   async setSystemTime(timestamp) {
     const { PINS_SYSTEM_URL } = getUrls();
     try {
@@ -67,13 +77,17 @@ export default {
           ? getDeviceDateTimePayload(new Date(timestamp * 1000))
           : timestamp;
 
-      await axios.post(`${PINS_SYSTEM_URL}/system/time`, payload, {
+      const response = await axios.post(`${PINS_SYSTEM_URL}/system/time`, payload, {
         headers: {
           Authorization: `Bearer ${PINS_TOKEN}`,
           'Content-Type': 'application/json',
         },
         timeout: 5000,
       });
+      if (!isDaemonSuccess(response)) {
+        console.error('Failed to set system time:', response?.status, response?.data?.Error);
+        return false;
+      }
       return true;
     } catch (error) {
       console.error('Failed to set system time:', error);
