@@ -4,7 +4,7 @@
   <teleport to="body">
     <div
       v-if="!pinsStore.shouldShowUpgradeOverlay"
-      class="fixed inset-0 z-overlay bg-ground/95 overflow-y-auto overscroll-contain"
+      class="fixed inset-0 bottom-(--keyboard-inset) z-overlay bg-ground/95 overflow-y-auto overscroll-contain"
     >
       <div class="min-h-full flex items-start sm:items-center justify-center p-4 py-8">
         <div class="w-full max-w-xl flex flex-col gap-4">

@@ -18,6 +18,7 @@ import { ensureConsolePatched } from '@/utils/consoleCapture';
 import { markAppReady } from '@/services/updateService';
 import { initWifiBinding } from '@/services/wifiBindingService';
 import { installGlobalHaptics } from '@/services/globalHaptics';
+import { installKeyboardInset } from '@/services/keyboardInset';
 import { useHaptics } from '@/composables/useHaptics';
 import {
   initializeRigConnectionSupervisor,
@@ -99,6 +100,9 @@ app.use(pinia).use(head).use(i18n).use(router);
 // App-wide haptic feedback for every button, toggle and navigation entry.
 // Registered on the document so lazily loaded plugin views are covered too.
 installGlobalHaptics(document, useHaptics());
+
+// Keeps dialogs above the on-screen keyboard (--keyboard-inset).
+installKeyboardInset();
 
 // Initialize plugin system
 (async () => {
