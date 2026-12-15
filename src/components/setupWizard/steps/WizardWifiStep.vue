@@ -136,6 +136,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import apiPinsService from '@/services/apiPinsService';
+import { networkRequestUnanswered } from '@/services/pinsDaemonHttp';
 import { usePolling } from '@/composables/usePolling';
 import {
   beginNetworkTransition,
@@ -234,19 +235,27 @@ async function connectToNetwork() {
   errorMessage.value = '';
   try {
     await identifySelectedRig();
-    const data = await apiPinsService.connectPinsWifi({
-      ssid: selectedSsid.value,
-      password: password.value,
-      auto_connect: autoConnect.value,
-      band: null,
-      client_interface: null,
-      hotspot_interface: null,
-    });
+    let data;
+    let answered = true;
+    try {
+      data = await apiPinsService.connectPinsWifi({
+        ssid: selectedSsid.value,
+        password: password.value,
+        auto_connect: autoConnect.value,
+        band: null,
+        client_interface: null,
+        hotspot_interface: null,
+      });
+    } catch (error) {
+      // No answer at all: the rig may be joining the network right now - look for it.
+      if (!networkRequestUnanswered(error)) throw error;
+      answered = false;
+    }
 
     const jobId = data && typeof data === 'object' ? data.jobId : data;
-    if (jobId) {
+    if (jobId || !answered) {
       // The rig's address changes underneath us - the supervisor finds it again.
-      await beginNetworkTransition({ requestedMode: 'client', operationId: jobId });
+      await beginNetworkTransition({ requestedMode: 'client', operationId: jobId || '' });
     }
 
     await loadStatus();

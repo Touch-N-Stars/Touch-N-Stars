@@ -436,6 +436,17 @@ async function pollJobStatus() {
       return;
     }
 
+    // The daemon has no record of the job (e.g. it restarted): asking again cannot help.
+    // The package list shows whether the database made it.
+    if (error?.response?.status === 404) {
+      if (isDestroyed) return;
+      isInstalling.value = false;
+      jobStatus.value = 'unknown';
+      setFeedback(t('components.settings.plate_solver.astapDatabaseJobLost'), 'error');
+      await loadPackages();
+      return;
+    }
+
     // Keep polling for transient errors while the job may still be running.
     if (isDestroyed) {
       return;

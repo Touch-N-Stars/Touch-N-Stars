@@ -4,14 +4,14 @@ import { installBrowserGlobals, freshPinia } from '../../test-helpers/browserEnv
 
 installBrowserGlobals();
 freshPinia();
-const { default: axios } = await import('axios');
+const { pinsDaemonHttp } = await import('@/services/pinsDaemonHttp');
 const { default: apiPinsService } = await import('@/services/apiPinsService');
 const { useSettingsStore } = await import('@/store/settingsStore');
 useSettingsStore().connection.ip = '10.0.0.25';
 
 test('repository status uses the selected Pi and authentication', async (t) => {
   let call;
-  t.mock.method(axios, 'get', async (url, config) => {
+  t.mock.method(pinsDaemonHttp, 'get', async (url, config) => {
     call = { url, config };
     return { data: { channel: 'trixie', configured: true } };
   });
@@ -22,7 +22,7 @@ test('repository status uses the selected Pi and authentication', async (t) => {
 
 test('switch posts only the allowlisted channel and preserves the asynchronous job', async (t) => {
   const calls = [];
-  t.mock.method(axios, 'post', async (url, data, config) => {
+  t.mock.method(pinsDaemonHttp, 'post', async (url, data, config) => {
     calls.push({ url, data, config });
     return { data: { jobId: 'repository-1', status: 'started' } };
   });

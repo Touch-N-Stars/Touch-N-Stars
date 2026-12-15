@@ -109,18 +109,19 @@ async function loadDrivers() {
       onlyNotInstalled: true,
       q: searchQuery.value?.trim() || undefined,
     });
-    // Without internet the list would just look empty, as if no driver existed.
-    noInternet.value = isNoInternet(response);
-    if (noInternet.value) {
-      drivers.value = [];
-      return;
-    }
+    noInternet.value = false;
     const packages = response?.packages || [];
     drivers.value = packages;
     if (!packages.some((pkg) => pkg.assetName === selectedAsset.value)) {
       selectedAsset.value = packages[0]?.assetName || '';
     }
   } catch (error) {
+    // Without internet the list would just look empty, as if no driver existed.
+    noInternet.value = isNoInternet(error);
+    if (noInternet.value) {
+      drivers.value = [];
+      return;
+    }
     console.error('[PinsWizard] 3rd party driver list failed:', error);
     installStatus.value = t('components.setupWizard.driver.listFailed', {
       message: error.message,

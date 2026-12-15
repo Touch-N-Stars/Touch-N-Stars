@@ -4,7 +4,7 @@ import { installBrowserGlobals, freshPinia } from '../../test-helpers/browserEnv
 
 installBrowserGlobals();
 freshPinia();
-const { default: axios } = await import('axios');
+const { pinsDaemonHttp } = await import('@/services/pinsDaemonHttp');
 const { default: apiPinsService } = await import('@/services/apiPinsService');
 const { useSettingsStore } = await import('@/store/settingsStore');
 useSettingsStore().connection.ip = '10.0.0.25';
@@ -12,7 +12,7 @@ useSettingsStore().connection.ip = '10.0.0.25';
 test('saved network actions use the selected Pi, authentication and UUID routes', async (t) => {
   const calls = [];
   for (const method of ['get', 'put', 'post', 'delete']) {
-    t.mock.method(axios, method, async (url, ...args) => {
+    t.mock.method(pinsDaemonHttp, method, async (url, ...args) => {
       const config = args.at(-1);
       calls.push({ method, url, config, data: args.length > 1 ? args[0] : undefined });
       return { data: method === 'get' ? { networks: [] } : { jobId: 'wifi-job' } };

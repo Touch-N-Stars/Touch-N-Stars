@@ -50,7 +50,14 @@
           </div>
 
           <div
-            v-if="availableUpdatePackages.length === 0"
+            v-if="updatesCheckError"
+            class="text-status-danger text-sm py-6 text-center wrap-break-word"
+          >
+            {{ updatesCheckError }}
+          </div>
+
+          <div
+            v-else-if="availableUpdatePackages.length === 0"
             class="text-content-muted text-sm py-6 text-center"
           >
             {{ $t('plugins.pins.noUpdatesAvailable') }}
@@ -106,8 +113,13 @@ const runner = usePinsJobRunner({ t });
 const { pinsStore, status, activeOperation } = runner;
 const { terminalLogs } = storeToRefs(pinsStore);
 const { upgradeExitCode, startUpgrade } = usePinsUpgrade({ t, runner });
-const { updatesCheckResult, isCheckingUpdates, availableUpdatePackages, checkUpdates } =
-  usePinsUpdates({ t, runner, loadOnPins: true });
+const {
+  updatesCheckResult,
+  isCheckingUpdates,
+  updatesCheckError,
+  availableUpdatePackages,
+  checkUpdates,
+} = usePinsUpdates({ t, runner, loadOnPins: true });
 
 const showUpdatesModal = ref(false);
 </script>
