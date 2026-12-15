@@ -1,6 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import vue from 'eslint-plugin-vue';
 import vueParser from 'vue-eslint-parser';
+import noDeadAxiosCatch from './scripts/lib/eslint/noDeadAxiosCatch.mjs';
+
+// apiService methods that really reject on a failed request; verified against the methods by
+// src/services/__tests__/apiServiceErrorContract.test.js.
+const { rejectsOnFailedRequest } = JSON.parse(
+  readFileSync(
+    new URL('./src/services/__tests__/apiServiceErrorContract.snapshot.json', import.meta.url),
+    'utf8'
+  )
+);
 
 export default defineConfig([
   globalIgnores([
@@ -33,8 +44,13 @@ export default defineConfig([
     },
     plugins: {
       vue,
+      tns: { rules: { 'no-dead-axios-catch': noDeadAxiosCatch } },
     },
     rules: {
+      // The global axios interceptor never rejects, so `catch (e) { e.response }` around its
+      // calls is dead code. Existing hits are frozen in eslint-suppressions.json; fixing one
+      // means pruning it there (npm run lint:prune).
+      'tns/no-dead-axios-catch': ['error', { rejectingApiServiceMethods: rejectsOnFailedRequest }],
       'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'no-alert': 'error',

@@ -16,6 +16,7 @@
     "ci:install": "npm ci",
     "lint": "eslint src vite.config.js eslint.config.js --ext .js,.vue --cache --cache-location .cache/eslint/.eslintcache",
     "lint:eslint": "eslint src vite.config.js eslint.config.js --ext .js,.vue --fix --cache --cache-location .cache/eslint/.eslintcache",
+    "lint:prune": "eslint src vite.config.js eslint.config.js --ext .js,.vue --prune-suppressions",
     "lint:fix": "prettier --write \"src/**/*.{js,vue,json,css,md}\" && npm run lint:eslint",
     "typecheck": "vue-tsc --noEmit -p jsconfig.json",
     "testbuild": "node scripts/testbuild.js",

@@ -54,7 +54,33 @@ nativeGuider) plus
 `core.js`, which is infrastructure and not spread into the facade.
 Use the helpers from `core.js` rather than raw axios where they fit:
 `simpleGetRequest(url)` and `getWithParams(url, params)` both unwrap
-`response.data` and rethrow.
+`response.data`. Their `.catch(throw)` never fires: see the next section.
+
+### Failed requests resolve - the error contract
+
+The global axios interceptor (`src/utils/errorHandler.js`) does not reject a failed request. It
+resolves it with `data = failedRequestData(...)`: `{ Success: false, StatusCode, Error,
+...serverBody }`, for HTTP errors and unreachable backends alike. Consequences:
+
+- A method on the global instance hands that object to its caller. Callers check
+  `result.Success` / `result.StatusCode`; a `catch (e) { e.response }` around the call is dead
+  code. ESLint reports it (`tns/no-dead-axios-catch`).
+- A method whose caller must tell failures apart by status or must not mistake the envelope for
+  data uses `rawHttp` from `core.js` (no response interceptors, real rejections, app abort
+  signal attached). Feature detection (HTML 404 vs. JSON error), binary downloads and backends
+  without the `{ Success, Response }` envelope belong here.
+- Which `apiService` methods reject is pinned in
+  `src/services/__tests__/apiServiceErrorContract.snapshot.json`. Moving a method to or from a
+  rejecting client fails `apiServiceErrorContract.test.js` until you regenerate it - and then
+  check the method's callers, whose error handling just switched sides:
+
+```bash
+node --import ./scripts/test-loader.mjs scripts/dump-api-error-contract.mjs
+```
+
+  The lint rule reads the same snapshot, so a regenerated list takes effect there too.
+- A binary call on the global instance (`responseType: 'blob'`) receives the envelope object
+  on failure, not a Blob. `URL.createObjectURL(envelope)` then throws a TypeError.
 
 ```js
 async getFoo(id) {
@@ -111,6 +137,11 @@ polling faster.
 
 Follow `apiServiceEndpoints.test.js`: `installBrowserGlobals()`, then
 `freshPinia()`, then mock `axios.get` and assert on the URL that was built.
+
+When a consumer test fakes a failing `apiService` call, return `apiFailure(status, body)` or
+`apiNetworkFailure()` from `src/test-helpers/apiFailure.js` - that is what the app really
+receives. A mock that throws an `httpError` tests a path the real method never takes, unless
+the method is in the error-contract snapshot.
 
 **Gotcha:** `apiService` caches its store references from the **first** active
 Pinia. A test file must use one Pinia for all its tests and mutate store state
