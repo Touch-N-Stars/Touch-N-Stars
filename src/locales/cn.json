@@ -1143,6 +1143,7 @@
       "connectFailedHint": "无法连接。USB 线是否插好，设备是否已开机？"
     },
     "connectEquipment": {
+      "open": "打开设备页面",
       "camera": {
         "name": "相机"
       },
@@ -5564,6 +5565,7 @@
       "mode": "模式",
       "multi_mode": "多模式",
       "multi_mode_no_filters": "未连接滤镜轮",
+      "multi_mode_pick_filter": "请至少启用一个滤镜。",
       "single_mode": "单模式",
       "start_multi_mode": "启动多重模式",
       "status_filter_progress": "滤镜: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "不确定？相机说明书会说明是否需要缓慢降温。在弄清楚之前，“温和”是安全的选择。以后可在相机页面更改。",
             "currentValues": "你的配置文件已有自己的时间设置：{cool} 分钟降温，{warm} 分钟升温。",
             "keepValues": "保留此时间设置",
+            "apply": "使用“{preset}”",
             "applyFailed": "无法将时间设置保存到配置文件。"
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "你的配置文件目前使用另一个导星器。简易模式使用 PINS 内置的导星器：它专为 PINS 开发，直接在设备上运行，导星通常比 PHD2 更稳定，会学习赤道仪齿轮的周期误差，并在夜与夜之间保留校准。你在 PHD2 中的设置会沿用。",
           "useNative": "使用内置导星器",
           "nativeMissing": "此 PINS 版本还没有内置导星器。请在以下位置更新 PINS",
+          "openUpdates": "打开 PINS 更新",
           "chooseCamera": "内置导星器需要知道哪个是你的导星相机。请在此选择，之后“全部连接”也会连接它。",
           "chooseCameraAction": "选择导星相机…",
           "noGuideCamera": "未找到导星相机，请接好并检查“所有设备”",
@@ -6300,6 +6304,7 @@
             "focus": "更换滤镜后重新对焦"
           },
           "fixSteps": "添加缺少的步骤",
+          "checkNotes": "开始前请先阅读上方关于计划的提示。",
           "flipMissing": "你的计划不会在子午线处翻转望远镜。它会继续跟踪越过子午线，可能撞到三脚架或立柱。",
           "addFlip": "打开 Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "停止 Flat",
           "allSettings": "所有 Flat 设置",
           "needsPlugin": "此页面的 Flat 需要设备上更新版本的 Touch'N'Stars 插件。请更新它，或使用下方的 Flat 助手拍摄。",
+          "openAssistant": "打开平场助手",
           "planRunning": "计划仍在运行。计划完成或停止后才能拍摄 Flat。",
           "noFilterSelected": "请至少勾选一个滤镜。",
           "noFilter": "Flats",

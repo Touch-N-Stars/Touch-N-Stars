@@ -1184,6 +1184,7 @@
       "connectFailedHint": "연결할 수 없습니다. USB 케이블이 꽂혀 있고 장치가 켜져 있나요?"
     },
     "connectEquipment": {
+      "open": "장비 페이지 열기",
       "camera": {
         "name": "카메라"
       },
@@ -5633,6 +5634,7 @@
       "multi_mode": "멀티 모드",
       "start_multi_mode": "멀티 모드 시작",
       "multi_mode_no_filters": "필터휠이 연결되지 않음",
+      "multi_mode_pick_filter": "필터를 하나 이상 켜세요.",
       "status_filter_progress": "필터: {completed} / {total}",
       "status_failed": "실패",
       "status_running": "실행 중",
@@ -6190,6 +6192,7 @@
             "notSure": "잘 모르시나요? 카메라 설명서에 천천히 냉각해야 하는지 나와 있습니다. 확실히 알기 전에는 \"완만하게\"가 안전합니다. 나중에 카메라 페이지에서 변경할 수 있습니다.",
             "currentValues": "프로필에 이미 자체 시간이 있습니다: {cool}분에 냉각, {warm}분에 승온.",
             "keepValues": "이 시간 유지",
+            "apply": "\"{preset}\" 사용",
             "applyFailed": "프로필에 시간을 저장하지 못했습니다."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "현재 프로필은 다른 가이더를 사용합니다. 간단 모드는 PINS 내장 가이더로 가이딩합니다. PINS를 위해 특별히 개발되어 장비에서 직접 실행되며, 마운트 기어의 주기 오차를 학습하고 캘리브레이션을 매일 밤 유지해 PHD2보다 더 안정적인 경우가 많습니다. PHD2에서 설정한 값은 그대로 이어집니다.",
           "useNative": "내장 가이더 사용",
           "nativeMissing": "이 PINS 버전에는 아직 내장 가이더가 없습니다. 다음에서 PINS를 업데이트하세요",
+          "openUpdates": "PINS 업데이트 열기",
           "chooseCamera": "내장 가이더는 어떤 카메라가 가이드 카메라인지 알아야 합니다. 여기서 선택하세요. 이후 \"모두 연결\"이 함께 연결합니다.",
           "chooseCameraAction": "가이드 카메라 선택…",
           "noGuideCamera": "가이드 카메라를 찾을 수 없음 - 연결하고 \"모든 장치\"를 확인하세요",
@@ -6300,6 +6304,7 @@
             "focus": "필터 변경 후 다시 초점 맞추기"
           },
           "fixSteps": "빠진 단계 추가",
+          "checkNotes": "시작하기 전에 위의 플랜 안내를 읽어 보세요.",
           "flipMissing": "플랜에 자오선에서 망원경을 돌리는 단계가 없습니다. 자오선을 지나서도 계속 추적하여 삼각대나 피어에 부딪힐 수 있습니다.",
           "addFlip": "Meridian Flip 켜기",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Flat 중지",
           "allSettings": "모든 Flat 설정",
           "needsPlugin": "이 페이지의 Flat에는 장비에 더 새로운 Touch'N'Stars 플러그인이 필요합니다. 업데이트하거나 아래 Flat 도우미로 촬영하세요.",
+          "openAssistant": "플랫 어시스턴트 열기",
           "planRunning": "플랜이 아직 실행 중입니다. 플랜이 끝나거나 중지된 후에 Flat을 촬영할 수 있습니다.",
           "noFilterSelected": "필터를 하나 이상 선택하세요.",
           "noFilter": "Flat",

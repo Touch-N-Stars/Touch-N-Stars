@@ -10,7 +10,7 @@
       <p class="text-sm text-content">{{ $t('components.simpleMode.coachHint.text') }}</p>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button type="button" class="tns-btn-primary w-auto! flex-1" @click="openCoach">
+      <button type="button" class="tns-btn-secondary w-auto! flex-1" @click="openCoach">
         {{ $t('components.simpleMode.coachHint.open') }}
       </button>
       <button type="button" class="tns-btn-ghost" @click="dismiss">

@@ -16,16 +16,19 @@
         @update:statusValue="settingsStore.flats.keepClosed = $event"
       />
     </div>
-    <div v-show="flatsStore.status.State != 'Running'">
-      <button @click="startAutoExposure" class="tns-btn-primary">
-        {{ $t('components.flatassistant.start_sky_flat') }}
-      </button>
-    </div>
-    <div v-show="flatsStore.status.State == 'Running'">
-      <button @click="stopFlats" class="tns-btn-danger">
-        {{ $t('components.flatassistant.stop') }}
-      </button>
-    </div>
+    <!-- In the page's action bar, so the settings above it can be as long as they are -->
+    <Teleport defer to="#flats-action">
+      <div v-show="flatsStore.status.State != 'Running'">
+        <button @click="startAutoExposure" class="tns-btn-primary">
+          {{ $t('components.flatassistant.start_sky_flat') }}
+        </button>
+      </div>
+      <div v-show="flatsStore.status.State == 'Running'">
+        <button @click="stopFlats" class="tns-btn-danger">
+          {{ $t('components.flatassistant.stop') }}
+        </button>
+      </div>
+    </Teleport>
   </div>
 </template>
 <script setup>

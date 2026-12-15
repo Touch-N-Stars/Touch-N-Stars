@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Equipment (PINS): Each device list now ends with "Set up device via INDI…", which picks the INDI driver, finds the device and connects it in one place, replacing the separate INDI setup button.
 - Equipment (PINS): New "USB connections" card that helps when a device does not connect. It lists every USB connection the rig sees, shows which device is set to it and whether that device is connected, and names common adapter chips (for example CH340 or FTDI) with the kind of device they usually sit in. It warns when a device is set to a connection that is not there, when two devices are set to the same one, or when a numbered name like ttyUSB0 can change after replugging. Tapping a connection lets you say which device is plugged in there, also for pins' own OnStepX mount driver; it takes effect the next time the device connects. When connecting a device fails, a link opens the same overview.
 
+### Changed
+
+- Simple mode: The next step's button, for example "Connect everything" or "Start taking pictures", now always stays at the bottom of the start page, so it can be reached without scrolling on any phone or tablet. While the plan runs, Stop sits in the same place.
+- Simple mode: Until there is a first picture, the empty preview is only a narrow strip on phones. The equipment list uses two columns, and a device that failed to connect is listed first with its reason.
+- Simple mode: After the button at the bottom changes to the next step, it ignores taps for a moment, so a double tap cannot start two steps.
+- Flat assistant: Start and Stop stay in view at the bottom. In multi mode the button says when no filter is switched on yet.
+- Atlas: Slew, or Add to plan in simple mode, stays at the bottom of the target sheet.
+- Mount: Unpark stands out while the mount is parked and appears only once on the page.
+- Autofocus and built-in guider: On a phone held sideways the start button now comes first instead of below the graph.
+- Equipment pages: When a device is not connected, its page now has a button that leads to the equipment page.
+
 ### Fixed
 
 - Equipment (PINS): Connecting an Alpaca device listed as OFFLINE now searches for it again instead of restarting an unrelated INDI driver.

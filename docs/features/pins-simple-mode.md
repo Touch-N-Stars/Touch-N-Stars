@@ -107,7 +107,8 @@ erreichbar, der Modus lässt sich jederzeit ausschalten.
    6c. Given der Schritt „Kamera kühlen“ und ein Profil, dessen Kühl-/Aufwärmzeit
    (`CameraSettings-CoolingDuration` / `-WarmingDuration`) zu keiner Stufe passt und für das
    noch nicht gewählt wurde, then fragt er statt des Kühlknopfs einmal, wie schnell die Kamera
-   kühlen darf: Schnell (0 / 5 min), Sanft (5 / 10), Sehr sanft (10 / 15). Die Wahl landet im
+   kühlen darf: Schnell (0 / 5 min), Sanft (5 / 10), Sehr sanft (10 / 15). Sanft ist vorgewählt,
+   der Knopf am unteren Rand übernimmt die Wahl. Die Wahl landet im
    NINA-Profil, damit Auto-Kühlen beim Verbinden und die Kameraseite dieselben Werte nutzen.
    Eigene Werte (nicht NINAs 0 / 0) lassen sich mit einem Tipp behalten. Danach kühlt der
    Schritt mit der Profilzeit statt fest 10 min, „Nacht beenden“ wärmt mit der Profilzeit
@@ -201,8 +202,8 @@ erreichbar, der Modus lässt sich jederzeit ausschalten.
    behauptet er nicht, sie sei geparkt.
    8o. Given eine beendete Nacht, then bietet die Bilanz „Rig herunterfahren“ an, ebenso der Dialog
    „Nacht beenden“ nach vollem Erfolg ohne Aufwärmen. Solange die Kamera aufwärmt oder die
-   Montierung nicht geparkt ist, tritt der Knopf zurück und ein Hinweis sagt, worauf zu warten
-   ist; laufende Flats sperren ihn. Der Knopf öffnet die vorhandene Rückfrage mit ihrer
+   Montierung nicht geparkt ist, sagt ein Hinweis am Knopf, worauf zu warten ist. In der Bilanz ist
+   er die Hauptaktion am unteren Rand (`reachable-main-actions.md`) und trägt die Gefahrenfarbe; laufende Flats sperren ihn. Der Knopf öffnet die vorhandene Rückfrage mit ihrer
    Rig-Prüfung. Nimmt die Box das Herunterfahren an, sagt der Dialog, wann der Strom weg darf, und
    bleibt stehen, auch wenn die Verbindung abreißt. Lehnt sie ab, steht der Grund im Dialog.
    8p. Given ein Profil mit Fokussierer, then hat der Plan die Karte „Scharfstellen“ mit einem Schalter

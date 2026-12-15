@@ -1184,6 +1184,7 @@
       "connectFailedHint": "No s’ha pogut connectar. El cable USB està endollat i el dispositiu encès?"
     },
     "connectEquipment": {
+      "open": "Obre la pàgina d'equip",
       "camera": {
         "name": "Càmera"
       },
@@ -5630,6 +5631,7 @@
       "multi_mode": "Mode múltiple",
       "start_multi_mode": "Inicia el mode múltiple",
       "multi_mode_no_filters": "Cap roda de filtres connectada",
+      "multi_mode_pick_filter": "Activa almenys un filtre.",
       "status_filter_progress": "Filtre: {completed} / {total}",
       "status_failed": "ha fallat",
       "status_running": "En execució",
@@ -6190,6 +6192,7 @@
             "notSure": "No n'estàs segur? El manual de la càmera diu si necessita un refredament lent. Fins que ho sàpigues, \"Suau\" és una opció segura. Ho pots canviar més tard a la pàgina de la càmera.",
             "currentValues": "El teu perfil ja té els seus propis temps: refreda en {cool} min, s'escalfa en {warm} min.",
             "keepValues": "Mantén aquests temps",
+            "apply": "Usa \"{preset}\"",
             "applyFailed": "No s'han pogut desar els temps al perfil."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "El teu perfil usa ara un altre guiador. El mode simple guia amb el guiador integrat a PINS: va ser desenvolupat especialment per a PINS, funciona directament a l'equip i sovint guia amb més estabilitat que PHD2: aprèn l'error periòdic dels engranatges de la teva muntura i conserva el calibratge d'una nit a l'altra. La configuració feta a PHD2 es conserva.",
           "useNative": "Usa el guiador integrat",
           "nativeMissing": "Aquesta versió de PINS encara no té guiador integrat. Actualitza PINS a",
+          "openUpdates": "Obre les actualitzacions de PINS",
           "chooseCamera": "El guiador integrat ha de saber quina és la teva càmera de guiatge. Tria-la aquí: després, \"Connecta-ho tot\" també la connecta.",
           "chooseCameraAction": "Tria la càmera de guiatge…",
           "noGuideCamera": "No s'ha trobat cap càmera de guiatge: connecta-la i revisa \"Tots els dispositius\"",
@@ -6300,6 +6304,7 @@
             "focus": "tornar a enfocar després d'un canvi de filtre"
           },
           "fixSteps": "Afegeix els passos que falten",
+          "checkNotes": "Llegeix les notes del pla de més amunt abans de començar.",
           "flipMissing": "El teu pla no gira el telescopi al meridià. Continuaria el seguiment més enllà i podria xocar amb el trípode o el pilar.",
           "addFlip": "Activa el Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Atura els flats",
           "allSettings": "Tota la configuració dels flats",
           "needsPlugin": "Els flats d'aquesta pàgina necessiten un plugin Touch'N'Stars més nou a l'equip. Actualitza'l o fes els flats amb l'assistent de flats de sota.",
+          "openAssistant": "Obre l'assistent de flats",
           "planRunning": "El pla encara s'executa. Els flats es poden fer quan acabi o s'aturi.",
           "noFilterSelected": "Marca almenys un filtre.",
           "noFilter": "Flats",

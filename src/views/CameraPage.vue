@@ -4,12 +4,11 @@
       <!-- Camera Connection Status -->
       <div class="w-full flex justify-center mb-3">
         <div class="max-w-xl">
-          <div
+          <DeviceNotConnected
             v-if="!store.cameraInfo.Connected"
-            class="p-4 bg-status-danger/10 border border-status-danger/30 rounded-card"
-          >
-            <p class="text-status-danger font-medium">{{ $t('components.camera.connect') }}</p>
-          </div>
+            messageKey="components.camera.connect"
+            offerEquipment
+          />
         </div>
       </div>
 
@@ -472,6 +471,7 @@ import { useStageWindow } from '@/composables/useStageWindow';
 import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useImagetStore } from '@/store/imageStore';
+import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
 import CenterHere from '@/components/camera/CenterHere.vue';

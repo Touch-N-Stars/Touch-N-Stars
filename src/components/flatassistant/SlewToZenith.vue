@@ -7,6 +7,7 @@
 
     <ButtonSlew
       class="w-full"
+      secondary
       :label="t('components.flatassistant.button_slew_to_zenith')"
       :getCoordinates="zenithCoordinates"
       @finished="stopTracking"

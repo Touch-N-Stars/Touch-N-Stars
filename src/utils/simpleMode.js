@@ -248,6 +248,24 @@ export function currentStepId(steps) {
   );
 }
 
+// Runs that keep camera or mount busy: until they end, no other step can use them.
+const RIG_BUSY_STEPS = ['focus', 'polar', 'guide'];
+
+/**
+ * The step the start page leads with, and whose action is the page's main action. The current
+ * step, except while an autofocus, a polar alignment or a calibration runs: the step after it
+ * needs the same camera or mount, so its button would invite a tap that cannot work, and the way
+ * to stop the run would be hidden. Cooling runs on its own and never leads.
+ */
+export function leadStepId(steps) {
+  const current = currentStepId(steps);
+  if (current === null) return null;
+  return (
+    steps.find((step) => RIG_BUSY_STEPS.includes(step.id) && step.status === 'running')?.id ??
+    current
+  );
+}
+
 /** Steps the app cannot read from the devices, so the user marks them done by hand. */
 export const MARKABLE_STEPS = ['polar', 'focus'];
 

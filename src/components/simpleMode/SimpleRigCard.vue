@@ -1,77 +1,29 @@
 <template>
-  <!-- `embedded`: inside the "connect" step, which already names it - no card, no title -->
+  <!-- `embedded`: inside the "connect" step, which already names it - no card, no title.
+       `hideAction`: "Connect everything" is the page's main action and shown there. -->
   <section class="flex flex-col gap-3" :class="embedded ? '' : 'tns-card'">
-    <div class="flex items-center gap-2" :class="embedded ? 'justify-end' : 'justify-between'">
-      <h2 v-if="!embedded" class="tns-section-title">
-        {{ $t('components.simpleMode.rig.title') }}
-      </h2>
-      <router-link to="/equipment" class="text-xs text-accent underline shrink-0">
-        {{ $t('components.simpleMode.rig.changeDevices') }}
-      </router-link>
-    </div>
+    <h2 v-if="!embedded" class="tns-section-title">
+      {{ $t('components.simpleMode.rig.title') }}
+    </h2>
 
-    <!-- No device in the profile: nothing to connect, the setup assistant is the way in -->
-    <div v-if="devices.length === 0" class="flex flex-col gap-3">
-      <p class="text-sm text-content-muted">{{ $t('components.simpleMode.rig.empty') }}</p>
-      <button type="button" class="tns-btn-primary" @click="settingsStore.resetSetupWizard()">
-        {{ $t('components.simpleMode.rig.openWizard') }}
-      </button>
-    </div>
+    <p v-if="devices.length === 0" class="text-sm text-content-muted">
+      {{ $t('components.simpleMode.rig.empty') }}
+    </p>
 
     <template v-else>
-      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <li
-          v-for="device in devices"
-          :key="device.apiName"
-          class="flex items-center gap-3 rounded-chip bg-surface-2 px-3 py-2 min-h-14"
-        >
-          <span
-            class="tns-dot w-2.5! h-2.5!"
-            :class="device.connected ? 'bg-status-ok' : 'bg-status-danger'"
-          ></span>
-          <span class="flex-1 min-w-0">
-            <span class="block text-sm font-semibold text-content truncate">{{
-              device.label
-            }}</span>
-            <span class="block text-xs text-content-muted truncate">{{ device.detail }}</span>
-          </span>
-        </li>
-      </ul>
-
-      <button
-        type="button"
-        class="tns-btn-primary"
-        :disabled="isConnecting || allConnected"
-        @click="connectAll"
-      >
-        <Spinner v-if="isConnecting" size="sm" />
-        <CheckCircleIcon v-else-if="allConnected" class="w-5 h-5" />
-        <span>{{
-          isConnecting
-            ? $t('components.simpleMode.rig.connecting')
-            : allConnected
-              ? $t('components.simpleMode.rig.allConnected')
-              : $t('components.simpleMode.rig.connectAll')
-        }}</span>
-      </button>
-
-      <!-- The usual reason a mount is missing or will not connect on PINS is the wrong (or a
-           missing) INDI driver - offer the finder right where that shows. The other devices
-           are optional, so only a failed connect brings it up for them. -->
-      <div v-if="offerMountDriver" class="flex flex-col gap-2">
-        <p class="text-xs text-content-muted">
-          {{
-            mountInProfile
-              ? $t('components.simpleMode.rig.mountFailedHint')
-              : $t('components.simpleMode.rig.noMountHint')
-          }}
+      <!-- What did not connect comes first: below the list nobody would see it. The usual reason
+           for a mount on PINS is the wrong INDI driver - offer the finder right here. The other
+           devices are optional, so only a failed connect brings it up for them. -->
+      <div v-if="offersPossible && failedDevices.includes('mount')" class="flex flex-col gap-2">
+        <p class="text-xs text-status-warn">
+          {{ $t('components.simpleMode.rig.mountFailedHint') }}
         </p>
         <button type="button" class="tns-btn-secondary" @click="openFinder('mount')">
           {{ $t('components.mountDriverFinder.openButton') }}
         </button>
       </div>
       <div v-if="brandOffers.length" class="flex flex-col gap-2">
-        <p class="text-xs text-content-muted">
+        <p class="text-xs text-status-warn">
           {{
             $t('components.simpleMode.rig.devicesFailedHint', {
               devices: brandOffers.map(deviceLabel).join(', '),
@@ -88,7 +40,43 @@
           {{ $t('components.deviceDriverFinder.openButton', { device: deviceLabel(apiName) }) }}
         </button>
       </div>
+
+      <!-- Two columns on every screen: eight devices in one column fill a phone twice -->
+      <ul class="grid grid-cols-2 gap-2">
+        <li
+          v-for="device in devices"
+          :key="device.apiName"
+          class="flex items-center gap-2 rounded-chip bg-surface-2 px-2.5 py-2 min-h-14"
+        >
+          <span
+            class="tns-dot w-2.5! h-2.5!"
+            :class="device.connected ? 'bg-status-ok' : 'bg-status-danger'"
+          ></span>
+          <span class="flex-1 min-w-0 leading-tight">
+            <span class="block text-sm font-semibold text-content break-words">{{
+              device.label
+            }}</span>
+            <span class="block text-xs text-content-muted break-words">{{ device.detail }}</span>
+          </span>
+        </li>
+      </ul>
     </template>
+
+    <SimpleActionButton v-if="!hideAction" :action="connectAction" />
+
+    <div v-if="devices.length && offersPossible && !mountInProfile" class="flex flex-col gap-2">
+      <p class="text-xs text-content-muted">{{ $t('components.simpleMode.rig.noMountHint') }}</p>
+      <button type="button" class="tns-btn-secondary" @click="openFinder('mount')">
+        {{ $t('components.mountDriverFinder.openButton') }}
+      </button>
+    </div>
+
+    <router-link
+      to="/equipment"
+      class="flex items-center self-start min-h-touch text-xs text-accent underline"
+    >
+      {{ $t('components.simpleMode.rig.changeDevices') }}
+    </router-link>
 
     <Modal
       :show="showFinder"
@@ -137,35 +125,29 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { CheckCircleIcon } from '@heroicons/vue/24/outline';
 import { apiStore } from '@/store/store';
-import { useSettingsStore } from '@/store/settingsStore';
 import { useCameraStore } from '@/store/cameraStore';
-import Spinner from '@/components/helpers/Spinner.vue';
 import Modal from '@/components/helpers/Modal.vue';
+import SimpleActionButton from '@/components/simpleMode/SimpleActionButton.vue';
 import MountDriverFinder from '@/components/equipment/MountDriverFinder.vue';
 import BrandDriverFinder from '@/components/equipment/BrandDriverFinder.vue';
 import IndiDriverSelect from '@/components/setupWizard/IndiDriverSelect.vue';
+import { useConnectAction } from '@/composables/useConnectAction';
 import { useEquipmentConnection } from '@/composables/useEquipmentConnection';
 import { DEVICE_MAP, apiActionForApiName } from '@/utils/equipmentDevices';
 import { localDecimal } from '@/utils/localeNumber';
 
 defineProps({
   embedded: { type: Boolean, default: false },
+  hideAction: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
 const store = apiStore();
-const settingsStore = useSettingsStore();
 const cameraStore = useCameraStore();
-const {
-  isConnecting,
-  allConnected,
-  failedConnects,
-  equipmentToConnect,
-  isDeviceConnected,
-  connectAll,
-} = useEquipmentConnection();
+const { isConnecting, failedConnects, equipmentToConnect, isDeviceConnected } =
+  useEquipmentConnection();
+const connectAction = useConnectAction();
 
 // Label key per apiName under components.connectEquipment.<key>.name
 const LABEL_KEYS = {
@@ -268,11 +250,14 @@ function openFinder(apiName) {
   showFinder.value = true;
 }
 
-// Devices the last "connect all" failed on, until they connect or get another driver.
-const failedDevices = ref([]);
+// Devices the last "connect all" failed on, until they connect or get another driver. Read from
+// the shared state: turning the phone builds the page anew, and the reason must still be there.
+const failedDevices = computed(() =>
+  isConnecting.value ? [] : failedConnects.value.filter((name) => !isDeviceConnected(name))
+);
 
 function clearFailed(apiName) {
-  failedDevices.value = failedDevices.value.filter((name) => name !== apiName);
+  failedConnects.value = failedConnects.value.filter((name) => name !== apiName);
 }
 
 function onBrandApplied() {
@@ -280,12 +265,11 @@ function onBrandApplied() {
   driverSelect.value?.loadDrivers();
 }
 
-watch(isConnecting, (connecting) => {
-  failedDevices.value = connecting ? [] : [...failedConnects.value];
-});
+// Connected after all: dropping out later is another matter
 watch(
-  () => failedDevices.value.filter((name) => isDeviceConnected(name)),
-  (connected) => connected.forEach(clearFailed)
+  () => (isConnecting.value ? [] : failedConnects.value.filter((name) => isDeviceConnected(name))),
+  (connected) => connected.forEach(clearFailed),
+  { immediate: true }
 );
 
 const mountInProfile = computed(() =>
@@ -293,9 +277,6 @@ const mountInProfile = computed(() =>
 );
 // PINS only: INDI drivers do not exist on NINA/Windows.
 const offersPossible = computed(() => store.isPINS && !isConnecting.value);
-const offerMountDriver = computed(
-  () => offersPossible.value && (!mountInProfile.value || failedDevices.value.includes('mount'))
-);
 const brandOffers = computed(() =>
   offersPossible.value ? failedDevices.value.filter((apiName) => BRAND_FINDERS[apiName]) : []
 );

@@ -1,6 +1,8 @@
 // Renders every main page of the built app in headless Chrome against a local fake backend,
 // because the unit test loader stubs .vue files and never sees a real page. No device is
-// connected, so this covers the app shell and each page's disconnected state only.
+// connected, so this covers the app shell and each page's disconnected state only. The main
+// actions are checked against a simulated rig of their own (lib/mainActionChecks.mjs);
+// `--main-actions` runs only these, `--main-actions=cool,flats` only the named ones.
 //
 // Screenshots land in .cache/browser-tests/ for before/after comparisons of UI refactors.
 // Run `npm run build:app` first.
@@ -9,7 +11,9 @@ import path from 'node:path';
 import { launchChrome, openPage } from './lib/chrome.mjs';
 import { PINS_DAEMON_PATH, startFakeBackend } from './lib/fakeBackend.mjs';
 import { findPageProblems } from './lib/browserChecks.mjs';
+import { checkMainActions } from './lib/mainActionChecks.mjs';
 import { PINS_DAEMON_ROUTES } from './lib/pinsDaemonFixtures.mjs';
+import { createRig } from './lib/rigFixtures.mjs';
 import { SEQUENCE_ROUTES } from './lib/sequenceFixtures.mjs';
 
 const DIST_DIR = path.resolve('dist');
@@ -1560,9 +1564,11 @@ const backend = await startFakeBackend({
 const daemonOrigin = backend.origin.replace(/:\d+$/, `:${PINS_DAEMON_PORT}`);
 const chrome = await launchChrome();
 const failures = [];
+const mainActionsFlag = process.argv.find((arg) => arg.startsWith('--main-actions'));
+const onlyMainActions = mainActionsFlag?.split('=')[1]?.split(',') ?? null;
 
 try {
-  for (const [viewportName, viewport] of Object.entries(VIEWPORTS)) {
+  for (const [viewportName, viewport] of mainActionsFlag ? [] : Object.entries(VIEWPORTS)) {
     const page = await openPage(chrome.devTools, {
       allowedOrigin: backend.origin,
       originAliases: { [daemonOrigin]: `${backend.origin}${PINS_DAEMON_PATH}` },
@@ -1586,6 +1592,28 @@ try {
     failures.push(...(await checkSequence(page, viewportName, backend)));
     failures.push(...(await checkConnectionHelp(page, viewportName, backend)));
     await page.close();
+  }
+
+  // A backend of its own: this rig has devices, the pages above must stay without
+  const rig = createRig(() => fs.readFileSync(HISTORY_IMAGE));
+  const rigBackend = await startFakeBackend({
+    rootDir: DIST_DIR,
+    routes: rig.routes,
+    pluginRoutes: rig.pluginRoutes,
+  });
+  try {
+    failures.push(
+      ...(await checkMainActions({
+        chrome,
+        backend: rigBackend,
+        rig,
+        initScript: initScript(version),
+        screenshotDir: path.join(SCREENSHOT_DIR, 'main-actions'),
+        only: onlyMainActions,
+      }))
+    );
+  } finally {
+    await rigBackend.stop();
   }
 } finally {
   await chrome.close();

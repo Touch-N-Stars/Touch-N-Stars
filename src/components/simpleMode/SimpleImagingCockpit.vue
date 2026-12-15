@@ -65,41 +65,6 @@
       </span>
     </template>
 
-    <!-- One line while folded, so the picture keeps the stage on a phone: the verdict (does
-         anybody need to act?), the stop, and the verdict itself opens the details. -->
-    <div class="flex items-center gap-2">
-      <button
-        type="button"
-        class="flex flex-1 min-w-0 items-center gap-2 min-h-touch text-left text-sm font-semibold text-content"
-        :aria-expanded="detailsOpen"
-        :title="
-          $t(
-            detailsOpen
-              ? 'components.simpleMode.cockpit.hideDetails'
-              : 'components.simpleMode.cockpit.showDetails'
-          )
-        "
-        data-haptic="none"
-        @click="detailsOpen = !detailsOpen"
-      >
-        <span class="tns-dot w-3! h-3! shrink-0" :class="VERDICT_DOT[verdict]"></span>
-        <span class="truncate">{{ $t(`components.simpleMode.cockpit.verdict.${verdict}`) }}</span>
-        <ChevronUpIcon
-          class="w-4 h-4 shrink-0 ml-auto text-content-muted transition-transform"
-          :class="detailsOpen ? 'rotate-180' : ''"
-        />
-      </button>
-      <button
-        type="button"
-        class="tns-btn-danger w-auto! shrink-0 px-3!"
-        :disabled="stopping"
-        :aria-label="$t('components.simpleMode.steps.capture.stop')"
-        @click="$emit('stop')"
-      >
-        {{ $t('components.simpleMode.cockpit.stop') }}
-      </button>
-    </div>
-
     <!-- The autofocus curve while it runs: NINA's own window is hidden in the simple mode -->
     <div v-if="activity === 'autofocus'" class="cockpit-af-graph overflow-hidden">
       <AfShowGraph />
@@ -123,6 +88,47 @@
         <span class="text-[11px] leading-tight text-content-muted">{{ tile.note }}</span>
       </div>
     </div>
+
+    <!-- One line while folded, so the picture keeps the stage on a phone: the verdict (does
+         anybody need to act?), the stop, and the verdict itself opens the details above. In the
+         footer, so the stop stays where it is however far the details are scrolled. -->
+    <template #footer>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="flex flex-1 min-w-0 items-center gap-2 min-h-touch text-left text-sm font-semibold text-content"
+          :aria-expanded="detailsOpen"
+          :title="
+            $t(
+              detailsOpen
+                ? 'components.simpleMode.cockpit.hideDetails'
+                : 'components.simpleMode.cockpit.showDetails'
+            )
+          "
+          data-haptic="none"
+          @click="detailsOpen = !detailsOpen"
+        >
+          <span class="tns-dot w-3! h-3! shrink-0" :class="VERDICT_DOT[verdict]"></span>
+          <span class="leading-tight">
+            {{ $t(`components.simpleMode.cockpit.verdict.${verdict}`) }}
+          </span>
+          <ChevronUpIcon
+            class="w-4 h-4 shrink-0 ml-auto text-content-muted transition-transform"
+            :class="detailsOpen ? 'rotate-180' : ''"
+          />
+        </button>
+        <button
+          type="button"
+          class="tns-btn-danger w-auto! shrink-0 px-3!"
+          :disabled="stopping"
+          :aria-label="$t('components.simpleMode.steps.capture.stop')"
+          data-testid="main-action"
+          @click="$emit('stop')"
+        >
+          {{ $t('components.simpleMode.cockpit.stop') }}
+        </button>
+      </div>
+    </template>
 
     <template v-if="detailsOpen" #actions>
       <div class="grid grid-cols-2 gap-2">

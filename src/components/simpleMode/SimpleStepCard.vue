@@ -25,7 +25,9 @@
         <span v-else>{{ number }}</span>
       </span>
       <span class="flex-1 min-w-0">
-        <span class="block font-semibold text-content leading-tight">{{ title }}</span>
+        <span class="block font-semibold text-content leading-tight wrap-break-word hyphens-auto">{{
+          title
+        }}</span>
         <span v-if="summary" class="block text-xs text-content-muted truncate">{{ summary }}</span>
       </span>
       <span class="text-xs font-semibold shrink-0" :class="statusTextClass">

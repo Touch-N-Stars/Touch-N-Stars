@@ -1143,6 +1143,7 @@
       "connectFailedHint": "Connessione non riuscita. Il cavo USB è collegato e il dispositivo è acceso?"
     },
     "connectEquipment": {
+      "open": "Apri la pagina dell'attrezzatura",
       "camera": {
         "name": "Fotocamera"
       },
@@ -5564,6 +5565,7 @@
       "mode": "Modalità",
       "multi_mode": "Modalità multipla",
       "multi_mode_no_filters": "Nessuna ruota portafiltri collegata",
+      "multi_mode_pick_filter": "Attiva almeno un filtro.",
       "single_mode": "Modalità singola",
       "start_multi_mode": "Avvia la modalità multipla",
       "status_filter_progress": "Filtro: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "Non sei sicuro? Il manuale della camera dice se serve un raffreddamento lento. Finché non lo sai, “Graduale” è una scelta sicura. Puoi cambiarlo in seguito nella pagina della camera.",
             "currentValues": "Il tuo profilo ha già i suoi tempi: raffredda in {cool} min, si riscalda in {warm} min.",
             "keepValues": "Mantieni questi tempi",
+            "apply": "Usa “{preset}”",
             "applyFailed": "Impossibile salvare i tempi nel profilo."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Al momento il tuo profilo usa una guida diversa. La modalità semplice guida con la guida integrata in PINS: è stata sviluppata appositamente per PINS, gira direttamente sull'attrezzatura e spesso guida in modo più stabile di PHD2; impara l'errore periodico degli ingranaggi della montatura e mantiene la calibrazione da una notte all'altra. Le impostazioni fatte in PHD2 vengono mantenute.",
           "useNative": "Usa la guida integrata",
           "nativeMissing": "Questa versione di PINS non ha ancora una guida integrata. Aggiorna PINS in",
+          "openUpdates": "Apri gli aggiornamenti PINS",
           "chooseCamera": "La guida integrata deve sapere quale è la tua camera di guida. Sceglila qui: dopo, “Connetti tutto” la connette insieme al resto.",
           "chooseCameraAction": "Scegli la camera di guida…",
           "noGuideCamera": "Nessuna camera di guida trovata: collegala e controlla “Tutti i dispositivi”",
@@ -6300,6 +6304,7 @@
             "focus": "rimettere a fuoco dopo un cambio di filtro"
           },
           "fixSteps": "Aggiungi i passaggi mancanti",
+          "checkNotes": "Leggi le note sul piano qui sopra prima di iniziare.",
           "flipMissing": "Il piano non ruota il telescopio al meridiano. Continuerebbe a inseguire oltre e potrebbe urtare il treppiede o il pilastro.",
           "addFlip": "Attiva il Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Ferma flat",
           "allSettings": "Tutte le impostazioni flat",
           "needsPlugin": "I flat in questa pagina richiedono un plugin Touch'N'Stars più recente sull'attrezzatura. Aggiornalo oppure scatta i flat con l'assistente flat qui sotto.",
+          "openAssistant": "Apri l'assistente flat",
           "planRunning": "Il piano è ancora in esecuzione. I flat si possono scattare quando è terminato o fermato.",
           "noFilterSelected": "Seleziona almeno un filtro.",
           "noFilter": "Flat",

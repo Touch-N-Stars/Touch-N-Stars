@@ -1152,6 +1152,7 @@
       "connectFailedHint": "接続できませんでした。USB ケーブルは差さっていて、デバイスの電源は入っていますか？"
     },
     "connectEquipment": {
+      "open": "機材ページを開く",
       "camera": {
         "name": "カメラ"
       },
@@ -5575,6 +5576,7 @@
       "multi_mode": "マルチモード",
       "start_multi_mode": "マルチモードを開始",
       "multi_mode_no_filters": "フィルターホイールが接続されていません",
+      "multi_mode_pick_filter": "フィルターを1つ以上オンにしてください。",
       "status_filter_progress": "フィルター：{completed} / {total}",
       "cover_scope_confirm": "わかりました",
       "cover_scope_message": "今すぐ望遠鏡をカバーし、OK を押してダークの撮影を開始します。",
@@ -6190,6 +6192,7 @@
             "notSure": "分からない場合は、カメラの取扱説明書でゆっくり冷却が必要か確認してください。分かるまでは「ゆっくり」が安全です。後からカメラページで変更できます。",
             "currentValues": "プロファイルには独自の設定があります: {cool}分で冷却、{warm}分で昇温。",
             "keepValues": "この設定を維持",
+            "apply": "「{preset}」を使う",
             "applyFailed": "設定をプロファイルに保存できませんでした。"
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "現在のプロファイルは別のガイダーを使用しています。シンプルモードはPINS内蔵のガイダーでガイドします。PINS専用に開発され、機材上で直接動作し、PHD2より安定してガイドできることが多く、マウントのギアの周期誤差を学習し、キャリブレーションを夜をまたいで保持します。PHD2での設定は引き継がれます。",
           "useNative": "内蔵ガイダーを使用",
           "nativeMissing": "このPINSバージョンには内蔵ガイダーがまだありません。PINSを更新してください:",
+          "openUpdates": "PINSの更新を開く",
           "chooseCamera": "内蔵ガイダーは、どのカメラがガイドカメラかを知る必要があります。ここで選択してください。その後は「すべて接続」で一緒に接続されます。",
           "chooseCameraAction": "ガイドカメラを選択…",
           "noGuideCamera": "ガイドカメラが見つかりません。接続して「すべてのデバイス」を確認してください",
@@ -6300,6 +6304,7 @@
             "focus": "フィルター変更後に再フォーカスする"
           },
           "fixSteps": "足りないステップを追加",
+          "checkNotes": "開始する前に、上にあるプランの注意事項を読んでください。",
           "flipMissing": "プランはメリディアンで望遠鏡を反転しません。そのままトラッキングを続けると、三脚やピアに衝突するおそれがあります。",
           "addFlip": "Meridian Flipをオンにする",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Flatを停止",
           "allSettings": "すべてのFlat設定",
           "needsPlugin": "このページのFlatには、機材上のより新しいTouch'N'Starsプラグインが必要です。更新するか、下のFlatアシスタントで撮影してください。",
+          "openAssistant": "フラットアシスタントを開く",
           "planRunning": "プランがまだ実行中です。Flatはプランの完了または停止後に撮影できます。",
           "noFilterSelected": "フィルターを1つ以上選択してください。",
           "noFilter": "Flat",

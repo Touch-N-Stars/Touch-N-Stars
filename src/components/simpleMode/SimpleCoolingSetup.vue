@@ -1,5 +1,6 @@
 <template>
-  <!-- One-time choice of how fast the camera cools down and warms up, per profile -->
+  <!-- One-time choice of how fast the camera cools down and warms up, per profile. The safe choice
+       is picked already; the step's action (exposed below) writes it to the profile. -->
   <div class="flex flex-col gap-2">
     <p class="text-sm font-semibold text-content">{{ $t(`${base}.question`) }}</p>
     <p class="text-xs text-content-muted">{{ $t(`${base}.text`) }}</p>
@@ -9,21 +10,21 @@
         :key="preset.id"
         type="button"
         role="radio"
-        :aria-checked="pending === preset.id"
-        :disabled="pending !== null"
+        :aria-checked="picked === preset.id"
+        :disabled="saving"
         class="flex items-start gap-3 min-h-touch p-3 rounded-control border text-left transition-colors disabled:opacity-60"
         :class="
-          pending === preset.id
+          picked === preset.id
             ? 'border-accent bg-accent/10'
             : 'border-line-strong bg-surface-2 hover:bg-surface-3'
         "
-        @click="choose(preset)"
+        @click="picked = preset.id"
       >
         <span
           class="mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center"
-          :class="pending === preset.id ? 'border-accent' : 'border-content-faint'"
+          :class="picked === preset.id ? 'border-accent' : 'border-content-faint'"
         >
-          <span v-if="pending === preset.id" class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+          <span v-if="picked === preset.id" class="w-2.5 h-2.5 rounded-full bg-accent"></span>
         </span>
         <span class="flex flex-col gap-0.5">
           <span class="font-semibold text-content">
@@ -47,12 +48,7 @@
       <p class="text-sm text-content">
         {{ $t(`${base}.currentValues`, { cool: coolMinutes, warm: warmMinutes }) }}
       </p>
-      <button
-        type="button"
-        class="tns-btn-secondary"
-        :disabled="pending !== null"
-        @click="emit('chosen')"
-      >
+      <button type="button" class="tns-btn-secondary" :disabled="saving" @click="emit('chosen')">
         {{ $t(`${base}.keepValues`) }}
       </button>
     </div>
@@ -83,12 +79,15 @@ const { value: warmMinutes, save: saveWarm } = useProfileSetting('CameraSettings
 
 const ownTiming = computed(() => hasOwnCoolingTiming(store.profileInfo?.CameraSettings));
 
-// The preset being written; also locks the choice so a second tap cannot interleave writes.
-const pending = ref(null);
+// "Until you know, Gentle is a safe choice", as the text below the presets says
+const picked = ref('gentle');
+// Locks the choice while it is written, so a second tap cannot interleave writes.
+const saving = ref(false);
 
-async function choose(preset) {
-  if (pending.value !== null) return;
-  pending.value = preset.id;
+async function apply() {
+  if (saving.value) return;
+  saving.value = true;
+  const preset = COOLING_PRESETS.find(({ id }) => id === picked.value);
   try {
     const ok = (await saveCool(preset.cool)) && (await saveWarm(preset.warm));
     if (!ok) {
@@ -103,7 +102,16 @@ async function choose(preset) {
     await store.fetchProfilInfos();
     emit('chosen');
   } finally {
-    pending.value = null;
+    saving.value = false;
   }
 }
+
+const action = computed(() => ({
+  label: t(`${base}.apply`, { preset: t(`${base}.presets.${picked.value}.title`) }),
+  run: apply,
+  busy: saving.value,
+  // On a small phone the question itself is still below the edge of the panel
+  note: t(`${base}.question`),
+}));
+defineExpose({ action });
 </script>

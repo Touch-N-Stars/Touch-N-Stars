@@ -140,7 +140,7 @@
           </p>
           <!-- w-auto! overrides the w-full from the tns-btn base, which would stretch the
                button across the whole pad. -->
-          <ButtonUnpark class="w-auto! px-4! py-1.5! text-xs! mt-1" />
+          <ButtonUnpark v-if="!hideUnpark" class="w-auto! px-4! py-1.5! text-xs! mt-1" />
         </div>
       </div>
     </div>
@@ -188,6 +188,8 @@ const props = defineProps({
   compact: Boolean,
   // Directions to point out to the user, e.g. ['east', 'south'] for a guided move.
   highlight: { type: Array, default: () => [] },
+  // The page has its own Unpark button in view
+  hideUnpark: { type: Boolean, default: false },
 });
 
 function buttonClass(direction) {

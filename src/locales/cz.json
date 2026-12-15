@@ -1143,6 +1143,7 @@
       "connectFailedHint": "Připojení se nezdařilo. Je kabel USB zapojený a zařízení zapnuté?"
     },
     "connectEquipment": {
+      "open": "Otevřít stránku vybavení",
       "camera": {
         "name": "Kamera"
       },
@@ -5564,6 +5565,7 @@
       "mode": "Režim",
       "multi_mode": "Multi režim",
       "multi_mode_no_filters": "Není připojeno žádné filtrové kolo",
+      "multi_mode_pick_filter": "Zapněte alespoň jeden filtr.",
       "single_mode": "Jednotlivý režim",
       "start_multi_mode": "Spusťte režim Multi",
       "status_filter_progress": "Filtr: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "Nejste si jistí? Návod ke kameře říká, zda potřebuje pomalé chlazení. Do doby, než to budete vědět, je „Šetrně“ bezpečná volba. Později to můžete změnit na stránce kamery.",
             "currentValues": "Váš profil už má vlastní časování: chladí {cool} min, ohřívá se {warm} min.",
             "keepValues": "Ponechat toto časování",
+            "apply": "Použít „{preset}“",
             "applyFailed": "Časování se nepodařilo uložit do profilu."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Váš profil teď používá jiný guider. Jednoduchý režim pointuje guiderem vestavěným v PINS: byl vyvinut speciálně pro PINS, běží přímo v sestavě a často pointuje stabilněji než PHD2 – učí se periodickou chybu převodů vaší montáže a uchovává kalibraci z noci na noc. Nastavení z PHD2 se přenesou.",
           "useNative": "Použít vestavěný guider",
           "nativeMissing": "Tato verze PINS zatím nemá vestavěný guider. Aktualizujte PINS v",
+          "openUpdates": "Otevřít aktualizace PINS",
           "chooseCamera": "Vestavěný guider potřebuje vědět, která kamera je vaše pointační. Vyberte ji zde – poté ji „Připojit vše“ připojí také.",
           "chooseCameraAction": "Vybrat pointační kameru…",
           "noGuideCamera": "Nenalezena žádná pointační kamera – připojte ji a zkontrolujte „Všechna zařízení“",
@@ -6300,6 +6304,7 @@
             "focus": "po výměně filtru znovu zaostřit"
           },
           "fixSteps": "Přidat chybějící kroky",
+          "checkNotes": "Než začnete, přečtěte si výše poznámky k plánu.",
           "flipMissing": "Váš plán neotáčí dalekohled na meridiánu. Sledoval by dál za něj a mohl by narazit do stativu nebo sloupu.",
           "addFlip": "Zapnout Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Zastavit flaty",
           "allSettings": "Všechna nastavení flatů",
           "needsPlugin": "Flaty na této stránce potřebují novější plugin Touch'N'Stars v sestavě. Aktualizujte ho, nebo pořiďte flaty pomocí asistenta flatů níže.",
+          "openAssistant": "Otevřít asistenta flatů",
           "planRunning": "Plán stále běží. Flaty lze pořídit po jeho dokončení nebo zastavení.",
           "noFilterSelected": "Zaškrtněte alespoň jeden filtr.",
           "noFilter": "Flaty",

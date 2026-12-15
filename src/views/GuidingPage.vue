@@ -19,14 +19,11 @@
         </h5>
         <!-- PINS' guide camera slot, usable without a guider, e.g. to focus the guide camera -->
         <GuideCameraCard v-if="store.guideCameraInfo.Connected" class="mb-4" />
-        <div
+        <DeviceNotConnected
           v-if="!store.guiderInfo.Connected"
-          class="p-4 bg-status-danger/10 border border-status-danger/30 rounded-card"
-        >
-          <p class="text-status-danger font-medium text-center">
-            {{ $t('components.guider.notConnected') }}
-          </p>
-        </div>
+          messageKey="components.guider.notConnected"
+          offerEquipment
+        />
         <div v-else>
           <!-- Original control buttons layout -->
           <div
@@ -53,6 +50,7 @@ import Phd2GuiderLayout from '@/components/guider/PHD2/Phd2GuiderLayout.vue';
 import ControlGuider from '@/components/guider/ControlGuider.vue';
 import GuiderStatus from '@/components/guider/GuiderStatus.vue';
 import GuideCameraCard from '@/components/guider/GuideCameraCard.vue';
+import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import AsyncLoadState from '@/components/helpers/AsyncLoadState.vue';
 import { isNativeGuiderInUse } from '@/utils/nativeGuider';
 import { useI18n } from 'vue-i18n';

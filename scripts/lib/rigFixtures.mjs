@@ -1,0 +1,491 @@
+// A PINS rig in the states a night goes through, for the browser tests of the simple mode and the
+// main actions. The fake backend answers from `rig`, and useScenario() switches it: which devices
+// the profile holds, which are connected, the loaded plan, the pictures taken and the hand marks.
+// Nothing here is proof of real PINS or hardware behavior.
+
+const SEQ = 'NINA.Sequencer';
+
+// Event and info names per profile section, in the order "connect all" works through them.
+const DEVICES = {
+  camera: { section: 'CameraSettings', event: 'CAMERA', path: 'camera' },
+  guidecamera: { section: 'GuideCameraSettings', event: 'GUIDECAMERA', path: 'guidecamera' },
+  mount: { section: 'TelescopeSettings', event: 'MOUNT', path: 'mount' },
+  focuser: { section: 'FocuserSettings', event: 'FOCUSER', path: 'focuser' },
+  filter: { section: 'FilterWheelSettings', event: 'FILTERWHEEL', path: 'filterwheel' },
+  guider: { section: 'GuiderSettings', event: 'GUIDER', path: 'guider' },
+  rotator: { section: 'RotatorSettings', event: 'ROTATOR', path: 'rotator' },
+  flatdevice: { section: 'FlatDeviceSettings', event: 'FLAT', path: 'flatdevice' },
+  dome: { section: 'DomeSettings', event: 'DOME', path: 'dome' },
+  weather: { section: 'WeatherDataSettings', event: 'WEATHER', path: 'weather' },
+  switch: { section: 'SwitchSettings', event: 'SWITCH', path: 'switch' },
+  safety: { section: 'SafetyMonitorSettings', event: 'SAFETY', path: 'safetymonitor' },
+};
+export const EIGHT_DEVICES = Object.keys(DEVICES).slice(0, 8);
+export const ALL_DEVICES = Object.keys(DEVICES);
+
+const FILTERS = ['L', 'Ha', 'OIII'].map((Name, Id) => ({ Name, Id }));
+
+export const RIG_PROFILE_ID = 'rig-profile';
+const EMPTY_PROFILE_SECTION = { Id: 'No_Device' };
+function profileFor({ devices, coolingPreset, guideCamera }) {
+  const profile = {
+    Id: RIG_PROFILE_ID,
+    Name: 'Main rig',
+    AstrometrySettings: { Latitude: 48.1, Longitude: 11.6, Elevation: 520 },
+    // One of the presets of utils/meridianFlipPresets.js and utils/coolingPresets.js, so neither
+    // asks for its one-time choice.
+    MeridianFlipSettings: {
+      PauseTimeBeforeMeridian: 0,
+      MinutesAfterMeridian: 5,
+      MaxMinutesAfterMeridian: 15,
+    },
+  };
+  for (const [name, { section }] of Object.entries(DEVICES)) {
+    profile[section] = devices.includes(name) ? { Id: `${name}-1` } : { ...EMPTY_PROFILE_SECTION };
+  }
+  profile.GuiderSettings = {
+    GuiderName: devices.includes('guider') ? 'InternalGuider' : 'No_Guider',
+  };
+  Object.assign(profile.CameraSettings, {
+    Gain: 100,
+    // 0 and 0 match no preset, so the simple mode asks for the choice
+    CoolingDuration: coolingPreset ? 5 : 0,
+    WarmingDuration: coolingPreset ? 10 : 0,
+    Temperature: -10,
+  });
+  if (!guideCamera) profile.GuideCameraSettings = { ...EMPTY_PROFILE_SECTION };
+  profile.FilterWheelSettings.FilterWheelFilters = FILTERS;
+  return profile;
+}
+
+const CAMERA_WARM = {
+  Connected: true,
+  Name: 'ZWO ASI2600MM Pro',
+  CanSetTemperature: true,
+  CoolerOn: false,
+  TempChangeRunning: false,
+  Temperature: 8.2,
+  TargetTemp: -10,
+  TemperatureSetPoint: 8.2,
+  IsExposing: false,
+  BinningModes: [],
+  ReadoutModes: [],
+  XSize: 6248,
+  YSize: 4176,
+};
+const CAMERA_COLD = {
+  ...CAMERA_WARM,
+  CoolerOn: true,
+  Temperature: -10,
+  TemperatureSetPoint: -10,
+};
+const MOUNT_PARKED = {
+  Connected: true,
+  Name: 'EQMod Mount',
+  AtPark: true,
+  TrackingEnabled: false,
+  Slewing: false,
+  TrackingMode: 'Stopped',
+  CanPark: true,
+  CanSetPark: true,
+  CanFindHome: true,
+  CanSetTrackingEnabled: true,
+  CanMovePrimaryAxis: true,
+  CanMoveSecondaryAxis: true,
+  Altitude: 45,
+  Azimuth: 120,
+};
+const MOUNT_TRACKING = {
+  ...MOUNT_PARKED,
+  AtPark: false,
+  TrackingEnabled: true,
+  TrackingMode: 'Siderial',
+};
+
+const infoOf = {
+  camera: (rig) => ({
+    ...(rig.cold ? CAMERA_COLD : CAMERA_WARM),
+    IsExposing: rig.running,
+  }),
+  guidecamera: () => ({ Connected: true, Name: 'ZWO ASI120MM Mini', BinningModes: [] }),
+  mount: (rig) => (rig.parked ? MOUNT_PARKED : MOUNT_TRACKING),
+  focuser: () => ({ Connected: true, Name: 'ZWO EAF', Position: 12345, IsMoving: false }),
+  filter: () => ({
+    Connected: true,
+    Name: 'ZWO EFW',
+    SelectedFilter: FILTERS[0],
+    AvailableFilters: FILTERS,
+  }),
+  guider: (rig) => ({
+    Connected: true,
+    Name: 'Internal Guider',
+    DeviceId: 'InternalGuider',
+    State: rig.running ? 'Guiding' : 'Stopped',
+  }),
+  rotator: () => ({ Connected: true, Name: 'Falcon Rotator', Position: 12 }),
+  flatdevice: () => ({ Connected: true, Name: 'Flat panel', MaxBrightness: 255, Brightness: 0 }),
+  dome: () => ({ Connected: true, Name: 'Dome' }),
+  weather: () => ({ Connected: true, Name: 'Weather' }),
+  switch: () => ({
+    Connected: true,
+    Name: 'Power box',
+    WritableSwitches: [],
+    ReadonlySwitches: [],
+  }),
+  safety: () => ({ Connected: true, Name: 'Safety', IsSafe: true }),
+};
+
+// --- Plan ---------------------------------------------------------------------------------------
+const item = (Id, type, Status, extra = {}) => ({
+  Id,
+  Name: type.split('.').at(-1),
+  FullTypeName: `${SEQ}.${type}`,
+  Status,
+  ...extra,
+});
+
+/**
+ * One target with one exposure row; `exposures: false` is a target without any, `flip: false` a
+ * plan without the meridian flip trigger.
+ */
+export function planTree({
+  completed = 0,
+  iterations = 20,
+  running = false,
+  exposures = true,
+  flip = true,
+}) {
+  const done = completed >= iterations;
+  const status = running ? 'RUNNING' : done ? 'FINISHED' : 'CREATED';
+  const reached = running || done ? 'FINISHED' : 'CREATED';
+  const coordinates = {
+    RAHours: 0,
+    RAMinutes: 42,
+    RASeconds: 44,
+    DecDegrees: 41,
+    DecMinutes: 16,
+    DecSeconds: 7,
+  };
+  const exposure = item('m31-l', 'SequenceItem.Imaging.SmartExposure', status, {
+    Items: [
+      item('m31-l-filter', 'SequenceItem.FilterWheel.SwitchFilter', status, { ComboBoxText: 'L' }),
+      item('m31-l-exposure', 'SequenceItem.Imaging.TakeExposure', status, {
+        ExposureTime: 120,
+        Gain: 100,
+        Offset: 10,
+        ImageType: 'LIGHT',
+        Binning: { X: 1, Y: 1 },
+      }),
+    ],
+    Triggers: [],
+    Conditions: [
+      item('m31-l-loop', 'Conditions.LoopCondition', status, {
+        Iterations: iterations,
+        CompletedIterations: completed,
+      }),
+    ],
+  });
+  const target = item('m31', 'Container.DeepSkyObjectContainer', status, {
+    Name: 'M 31',
+    Target: 'RA: 00:42:44; Dec: 41° 16\' 07"; Epoch: J2000; Position Angle: 0',
+    Items: [
+      item('m31-center', 'SequenceItem.Platesolving.Center', reached, {
+        Inherited: true,
+        Coordinates: coordinates,
+      }),
+      item('m31-guiding', 'SequenceItem.Guider.StartGuiding', reached),
+      ...(exposures ? [exposure] : []),
+    ],
+    Triggers: [item('m31-af', 'Trigger.Autofocus.AutofocusAfterFilterChange', 'CREATED')],
+    Conditions: [],
+  });
+  return [
+    {
+      Id: 'global',
+      GlobalTriggers: flip
+        ? [
+            item('flip', 'Trigger.MeridianFlip.MeridianFlipTrigger', 'CREATED', {
+              MinutesAfterMeridian: 5,
+              MaxMinutesAfterMeridian: 15,
+            }),
+          ]
+        : [],
+    },
+    item('start', 'Container.StartAreaContainer', reached, {
+      Items: [item('unpark', 'SequenceItem.Telescope.UnparkScope', reached)],
+      Triggers: [],
+      Conditions: [],
+    }),
+    item('targets', 'Container.TargetAreaContainer', status, {
+      Items: [target],
+      Triggers: [],
+      Conditions: [],
+    }),
+    item('end', 'Container.EndAreaContainer', 'CREATED', {
+      Items: [
+        item('park', 'SequenceItem.Telescope.ParkScope', done ? 'FINISHED' : 'CREATED'),
+        item('warm', 'SequenceItem.Camera.WarmCamera', 'CREATED', { Duration: 10 }),
+      ],
+      Triggers: [],
+      Conditions: [],
+    }),
+  ];
+}
+
+const EMPTY_PLAN = planTree({}).map((area) =>
+  area.Id === 'targets' ? { ...area, Items: [] } : area
+);
+
+function statusEntries(items, entries = []) {
+  for (const entry of items ?? []) {
+    if (entry.Status) entries.push({ Id: entry.Id, Status: entry.Status });
+    for (const list of [entry.Items, entry.Triggers, entry.Conditions, entry.GlobalTriggers]) {
+      statusEntries(list, entries);
+    }
+  }
+  return entries;
+}
+
+/** The key a night's hand marks are stored under, see nightKey() in src/utils/simpleMode.js. */
+export function nightKey(date = new Date()) {
+  const evening = new Date(date.getTime() - 12 * 3600 * 1000);
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${evening.getFullYear()}-${pad(evening.getMonth() + 1)}-${pad(evening.getDate())}`;
+}
+
+const pictures = (count) =>
+  Array.from({ length: count }, (_, index) => ({
+    Id: `rig-${index}`,
+    Filename: `M31_L_${String(index + 1).padStart(4, '0')}.fits`,
+    Date: new Date(Date.now() - (count - index) * 130000).toISOString(),
+    ImageType: 'LIGHT',
+    TargetName: 'M 31',
+    Filter: 'L',
+    ExposureTime: 120,
+    HFR: 2.1,
+    Stars: 900,
+    Mean: 1200,
+    Temperature: -10,
+    Gain: 100,
+    Offset: 50,
+    RmsText: 'Tot: 0.62"',
+  }));
+
+// --- Scenarios ------------------------------------------------------------------------------------
+const PREPARED = { connected: EIGHT_DEVICES, cold: true, parked: false, calibrated: true };
+const FOCUS_AND_POLAR = { focus: 'done', polar: 'done' };
+
+/**
+ * `action` the label of the main action (English), as the start page and the tests name it.
+ * `tap` is a button to tap first, with the text that shows it has worked.
+ */
+export const SCENARIOS = {
+  'no-devices': { devices: [], action: 'Open the setup assistant' },
+  'eight-disconnected': { action: 'Connect everything' },
+  'twelve-disconnected': { devices: ALL_DEVICES, action: 'Connect everything' },
+  'one-disconnected': {
+    connected: EIGHT_DEVICES.filter((name) => name !== 'focuser'),
+    parked: true,
+    action: 'Connect everything',
+  },
+  // "Connect everything" was tapped, and the camera did not answer
+  'connection-failed': {
+    connected: EIGHT_DEVICES.filter((name) => name !== 'camera'),
+    parked: true,
+    tap: { label: 'Connect everything', until: 'Not connected: Camera' },
+    action: 'Connect everything',
+  },
+  'cool-setup': {
+    connected: EIGHT_DEVICES,
+    parked: true,
+    coolingPreset: false,
+    action: 'Use “Gentle”',
+  },
+  cool: { connected: EIGHT_DEVICES, parked: true, action: 'Cool to -10 °C' },
+  mount: { ...PREPARED, parked: true, action: 'Unpark and start tracking' },
+  'focus-setup': { ...PREPARED, hocusFocus: true, action: 'Set up autofocus' },
+  focus: { ...PREPARED, action: 'Start autofocus' },
+  'focus-running': { ...PREPARED, autofocusRunning: true, action: 'Cancel autofocus' },
+  polar: { ...PREPARED, marks: { focus: 'done' }, action: 'Open polar alignment' },
+  guide: {
+    ...PREPARED,
+    calibrated: false,
+    marks: FOCUS_AND_POLAR,
+    action: 'Calibrate once (about 3 min)',
+  },
+  target: { ...PREPARED, marks: FOCUS_AND_POLAR, action: 'Choose a target in the sky atlas' },
+  'plan-incomplete': {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({ exposures: false }),
+    action: 'Edit plan',
+  },
+  'plan-ready': {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({}),
+    action: 'Start taking pictures',
+  },
+  // Something to check before the start, which then says so itself
+  'plan-notes': {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({ flip: false }),
+    action: 'Start taking pictures',
+  },
+  // The same action with every step listed above it
+  'all-steps': {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({}),
+    tap: { label: 'All steps and more', until: 'Show less' },
+    action: 'Start taking pictures',
+  },
+  'plan-ready-picture': {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({ completed: 4 }),
+    pictures: 4,
+    action: 'Start taking pictures',
+  },
+  running: {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({ completed: 4, running: true }),
+    running: true,
+    pictures: 4,
+    action: 'Stop',
+  },
+  'finished-flats': {
+    ...PREPARED,
+    marks: FOCUS_AND_POLAR,
+    plan: planTree({ completed: 20 }),
+    pictures: 20,
+    action: 'Take flats',
+  },
+  finished: {
+    ...PREPARED,
+    marks: { ...FOCUS_AND_POLAR, flats: 'skipped' },
+    plan: planTree({ completed: 20 }),
+    pictures: 20,
+    action: 'End the night',
+  },
+  ended: {
+    ...PREPARED,
+    parked: true,
+    cold: false,
+    marks: { ...FOCUS_AND_POLAR, flats: 'skipped', end: 'done' },
+    plan: planTree({ completed: 20 }),
+    pictures: 20,
+    action: 'Shut down the rig',
+  },
+};
+
+const DEFAULTS = {
+  devices: EIGHT_DEVICES,
+  connected: [],
+  cold: false,
+  parked: false,
+  calibrated: false,
+  running: false,
+  plan: EMPTY_PLAN,
+  pictures: 0,
+  marks: {},
+  tap: null,
+  coolingPreset: true,
+  guideCamera: true,
+  hocusFocus: false,
+  autofocusRunning: false,
+};
+
+// --- Fake backend -----------------------------------------------------------------------------------
+/**
+ * Routes of one switchable rig for startFakeBackend(). Without a scenario (null) every route
+ * answers undefined and falls through to the 404, so other tests keep their disconnected state.
+ * @param {() => Buffer} readPicture the bytes every image route answers with
+ */
+export function createRig(readPicture) {
+  let rig = null;
+  let pictureList = [];
+  const when = (answer) => (query) => (rig ? answer(query) : undefined);
+
+  const routes = {
+    '/v2/api/version/pins': when(() => '1.0.0'),
+    '/v2/api/event-history': when(() =>
+      rig.connected.map((name, index) => ({
+        Event: `${DEVICES[name].event}-CONNECTED`,
+        Time: new Date(Date.UTC(2026, 0, 1, 20, index)).toISOString(),
+      }))
+    ),
+    '/v2/api/profile/show': when((query) => {
+      const profile = profileFor(rig);
+      return query.get('active') === 'true'
+        ? profile
+        : [{ Id: profile.Id, Name: profile.Name, IsActive: true }];
+    }),
+    '/v2/api/image-history': when((query) =>
+      query.get('count') === 'true' ? pictureList.length : pictureList
+    ),
+    '/v2/api/sequence/json': when(() => rig.plan),
+  };
+  // The plugin server answers with bare JSON, see startFakeBackend().
+  const pluginRoutes = {
+    '/api/sequence/current': when(() => rig.plan),
+    '/api/sequence/status': when(() => ({
+      Revision: rig.name,
+      Running: rig.running,
+      Items: statusEntries(rig.plan),
+    })),
+    '/api/autofocus/info': when(() => ({
+      Success: true,
+      autofocus_running: rig.autofocusRunning,
+      afError: false,
+    })),
+    '/api/hocusfocus/status': when(() => (rig.hocusFocus ? { Success: true } : undefined)),
+    '/api/flats/status': when(() => ({
+      Success: true,
+      Response: { Workflow: 2, State: 'Idle', Filters: [] },
+    })),
+    '/api/internal-guider/status': when(() => ({
+      response: {
+        available: true,
+        connected: rig.connected.includes('guider'),
+        deviceId: 'InternalGuider',
+        deviceName: 'Internal Guider',
+        isNative: true,
+        reason: null,
+        status: {
+          state: rig.running ? 'Guiding' : 'Stopped',
+          isCalibrated: rig.calibrated,
+        },
+      },
+    })),
+  };
+  for (const [name, { path }] of Object.entries(DEVICES)) {
+    routes[`/v2/api/equipment/${path}/info`] = when(() =>
+      rig.connected.includes(name) ? infoOf[name](rig) : { Connected: false }
+    );
+    routes[`/v2/api/equipment/${path}/list-devices`] = when(() =>
+      name === 'guider' ? [{ Id: 'InternalGuider', DisplayName: 'Internal Guider' }] : []
+    );
+    // A connected device answers "connect" like PINS does; any other one fails to connect.
+    routes[`/v2/api/equipment/${path}/connect`] = when(() =>
+      rig.connected.includes(name) ? 'Connected' : undefined
+    );
+  }
+  for (let index = 0; index < 20; index++) {
+    routes[`/v2/api/image/${index}`] = when(() =>
+      index < pictureList.length ? readPicture() : undefined
+    );
+  }
+
+  return {
+    routes,
+    pluginRoutes,
+    useScenario(name) {
+      rig = name ? { ...DEFAULTS, ...SCENARIOS[name], name } : null;
+      pictureList = rig ? pictures(rig.pictures) : [];
+      return rig;
+    },
+  };
+}

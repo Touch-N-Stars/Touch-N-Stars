@@ -1143,6 +1143,7 @@
       "connectFailedHint": "Nie udało się połączyć. Czy kabel USB jest podłączony, a urządzenie włączone?"
     },
     "connectEquipment": {
+      "open": "Otwórz stronę sprzętu",
       "camera": {
         "name": "Kamera"
       },
@@ -5564,6 +5565,7 @@
       "mode": "Tryb",
       "multi_mode": "Tryb wielu",
       "multi_mode_no_filters": "Brak podłączonego koła filtrującego",
+      "multi_mode_pick_filter": "Włącz co najmniej jeden filtr.",
       "single_mode": "Tryb pojedynczy",
       "start_multi_mode": "Uruchom tryb Multi",
       "status_filter_progress": "Filtr: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "Nie jesteś pewien? Instrukcja kamery podaje, czy wymaga powolnego chłodzenia. Dopóki nie wiesz, „Łagodnie” to bezpieczny wybór. Możesz to później zmienić na stronie kamery.",
             "currentValues": "Twój profil ma już własne czasy: chłodzi w {cool} min, ogrzewa w {warm} min.",
             "keepValues": "Zachowaj te czasy",
+            "apply": "Użyj „{preset}”",
             "applyFailed": "Nie udało się zapisać czasów w profilu."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Twój profil używa teraz innego guidera. Tryb prosty prowadzi wbudowanym guiderem PINS: powstał specjalnie dla PINS, działa bezpośrednio na zestawie i często prowadzi stabilniej niż PHD2 – uczy się cyklicznego błędu przekładni montażu i zachowuje kalibrację z nocy na noc. Ustawienia z PHD2 zostają przeniesione.",
           "useNative": "Użyj wbudowanego guidera",
           "nativeMissing": "Ta wersja PINS nie ma jeszcze wbudowanego guidera. Zaktualizuj PINS w",
+          "openUpdates": "Otwórz aktualizacje PINS",
           "chooseCamera": "Wbudowany guider musi wiedzieć, która kamera jest kamerą prowadzącą. Wybierz ją tutaj – potem „Połącz wszystko” połączy też ją.",
           "chooseCameraAction": "Wybierz kamerę prowadzącą…",
           "noGuideCamera": "Nie znaleziono kamery prowadzącej – podłącz ją i sprawdź „Wszystkie urządzenia”",
@@ -6300,6 +6304,7 @@
             "focus": "ponownie ustawić ostrość po zmianie filtra"
           },
           "fixSteps": "Dodaj brakujące kroki",
+          "checkNotes": "Przed rozpoczęciem przeczytaj uwagi do planu powyżej.",
           "flipMissing": "Twój plan nie obraca teleskopu na meridianie. Śledziłby dalej poza nim i mógłby uderzyć w statyw lub kolumnę.",
           "addFlip": "Włącz Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Zatrzymaj flaty",
           "allSettings": "Wszystkie ustawienia flatów",
           "needsPlugin": "Flaty na tej stronie wymagają nowszej wtyczki Touch'N'Stars na zestawie. Zaktualizuj ją lub zrób flaty asystentem flatów poniżej.",
+          "openAssistant": "Otwórz asystenta flatów",
           "planRunning": "Plan wciąż działa. Flaty można zrobić po jego zakończeniu lub zatrzymaniu.",
           "noFilterSelected": "Zaznacz co najmniej jeden filtr.",
           "noFilter": "Flaty",

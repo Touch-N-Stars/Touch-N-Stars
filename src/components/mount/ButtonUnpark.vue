@@ -2,7 +2,7 @@
   <button
     v-if="store.mountInfo.CanPark"
     @click="mountUnpark"
-    :class="['tns-btn-secondary', statusClass]"
+    :class="[lead ? 'tns-btn-primary' : 'tns-btn-secondary', statusClass]"
   >
     {{ $t('components.mount.control.unpark') }}
   </button>
@@ -12,6 +12,11 @@
 import { ref } from 'vue';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
+
+defineProps({
+  // Nothing else works before it, so it stands out
+  lead: { type: Boolean, default: false },
+});
 
 const store = apiStore();
 const statusClass = ref('');

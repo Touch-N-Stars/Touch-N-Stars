@@ -5,6 +5,7 @@
   <DeviceNotConnected
     v-if="!store.domeInfo.Connected"
     messageKey="components.dome.please_connect_dome"
+    offerEquipment
   />
   <div v-else class="container flex items-center justify-center">
     <div class="container max-w-3xl">

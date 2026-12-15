@@ -1143,6 +1143,7 @@
       "connectFailedHint": "Verbinden mislukt. Zit de USB-kabel erin en staat het apparaat aan?"
     },
     "connectEquipment": {
+      "open": "Apparatuurpagina openen",
       "camera": {
         "name": "Camera"
       },
@@ -5564,6 +5565,7 @@
       "mode": "Modus",
       "multi_mode": "Multi-modus",
       "multi_mode_no_filters": "Geen filterwiel aangesloten",
+      "multi_mode_pick_filter": "Schakel minstens één filter in.",
       "single_mode": "Enkele modus",
       "start_multi_mode": "Start Multi-modus",
       "status_filter_progress": "Filter: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "Niet zeker? De handleiding van je camera zegt of hij langzaam moet koelen. Tot je dat weet is “Rustig” een veilige keuze. Je kunt het later wijzigen op de camerapagina.",
             "currentValues": "Je profiel heeft al een eigen timing: koelt in {cool} min, warmt op in {warm} min.",
             "keepValues": "Deze timing behouden",
+            "apply": "“{preset}” gebruiken",
             "applyFailed": "De timing kon niet in het profiel worden opgeslagen."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Je profiel gebruikt nu een andere guider. De eenvoudige modus guidet met de in PINS ingebouwde guider: speciaal voor PINS ontwikkeld, draait direct op de setup en guidet vaak rustiger dan PHD2 – hij leert de periodieke fout van de tandwielen van je mount en behoudt zijn kalibratie van nacht tot nacht. Instellingen die je in PHD2 hebt gemaakt blijven behouden.",
           "useNative": "Ingebouwde guider gebruiken",
           "nativeMissing": "Deze PINS-versie heeft nog geen ingebouwde guider. Update PINS onder",
+          "openUpdates": "PINS-updates openen",
           "chooseCamera": "De ingebouwde guider moet weten welke camera je guidecamera is. Kies hem hier – daarna verbindt “Alles verbinden” hem ook.",
           "chooseCameraAction": "Guidecamera kiezen…",
           "noGuideCamera": "Geen guidecamera gevonden – sluit hem aan en controleer “Alle apparaten”",
@@ -6300,6 +6304,7 @@
             "focus": "opnieuw scherpstellen na een filterwissel"
           },
           "fixSteps": "Ontbrekende stappen toevoegen",
+          "checkNotes": "Lees voor de start de opmerkingen bij je plan hierboven.",
           "flipMissing": "Je plan voert geen Meridian Flip uit. De telescoop zou erna blijven volgen en tegen het statief of de pier kunnen botsen.",
           "addFlip": "Meridian Flip aanzetten",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Flats stoppen",
           "allSettings": "Alle flat-instellingen",
           "needsPlugin": "Flats op deze pagina hebben een nieuwere Touch'N'Stars-plugin op de setup nodig. Update die, of maak de flats met de flat-assistent hieronder.",
+          "openAssistant": "Flat-assistent openen",
           "planRunning": "Het plan loopt nog. Flats kunnen worden gemaakt zodra het klaar of gestopt is.",
           "noFilterSelected": "Vink minstens één filter aan.",
           "noFilter": "Flats",

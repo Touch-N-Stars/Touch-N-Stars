@@ -1184,6 +1184,7 @@
       "connectFailedHint": "Verbinden fehlgeschlagen. Steckt das USB-Kabel und ist das Gerät eingeschaltet?"
     },
     "connectEquipment": {
+      "open": "Zur Geräteseite",
       "camera": {
         "name": "Kamera"
       },
@@ -5606,9 +5607,9 @@
       "cover_scope_message": "Decke dein Teleskop jetzt ab und druecke OK, um mit den Darks zu beginnen.",
       "cover_scope_confirm": "OK",
       "operation_failed": "Vorgang fehlgeschlagen",
-      "start_auto_exposure": "Start",
-      "start_auto_brightness": "Start",
-      "start_sky_flat": "Start",
+      "start_auto_exposure": "Flats starten",
+      "start_auto_brightness": "Flats starten",
+      "start_sky_flat": "Flats starten",
       "stop": "Stop",
       "auto_exposure": "Dynamische Belichtungszeit",
       "auto_brightness": "Dynamische Helligkeit",
@@ -5620,6 +5621,7 @@
       "multi_mode": "Multi Modus",
       "start_multi_mode": "Multi Modus starten",
       "multi_mode_no_filters": "Kein Filterrad verbunden",
+      "multi_mode_pick_filter": "Schalte mindestens einen Filter ein.",
       "status_filter_progress": "Filter: {completed} / {total}",
       "status_failed": "Fehlgeschlagen",
       "status_running": "Läuft",
@@ -6190,6 +6192,7 @@
             "notSure": "Unsicher? Das Handbuch deiner Kamera sagt, ob sie langsam abkühlen muss. Bis du es weißt, ist „Schonend“ eine sichere Wahl. Du kannst es später auf der Kameraseite ändern.",
             "currentValues": "Dein Profil hat schon eigene Zeiten: kühlt in {cool} Min., wärmt in {warm} Min. auf.",
             "keepValues": "Diese Zeiten behalten",
+            "apply": "„{preset}“ übernehmen",
             "applyFailed": "Die Zeiten konnten nicht im Profil gespeichert werden."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Dein Profil nutzt gerade einen anderen Guider. Der einfache Modus guidet mit dem in PINS eingebauten Guider: Er wurde speziell für PINS entwickelt, läuft direkt am Setup und guidet oft ruhiger als PHD2 – er lernt den periodischen Fehler der Getriebe deiner Montierung und behält seine Kalibrierung von Nacht zu Nacht. Einstellungen aus PHD2 werden übernommen.",
           "useNative": "Eingebauten Guider verwenden",
           "nativeMissing": "Diese PINS-Version hat noch keinen eingebauten Guider. Aktualisiere PINS unter",
+          "openUpdates": "PINS-Updates öffnen",
           "chooseCamera": "Der eingebaute Guider muss wissen, welche Kamera deine Guiding-Kamera ist. Wähle sie hier – danach verbindet „Alles verbinden“ sie ebenfalls.",
           "chooseCameraAction": "Guiding-Kamera wählen…",
           "noGuideCamera": "Keine Guiding-Kamera gefunden – schließe sie an und prüfe „Alle Geräte“",
@@ -6300,6 +6304,7 @@
             "focus": "nach Filterwechsel neu fokussieren"
           },
           "fixSteps": "Fehlende Schritte ergänzen",
+          "checkNotes": "Lies vor dem Start die Hinweise zu deinem Plan weiter oben.",
           "flipMissing": "Dein Plan wendet das Teleskop nicht am Meridian. Es würde darüber hinaus nachführen und könnte gegen Stativ oder Säule stoßen.",
           "addFlip": "Meridian Flip einschalten",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Flats stoppen",
           "allSettings": "Alle Flat-Einstellungen",
           "needsPlugin": "Flats auf dieser Seite brauchen ein neueres Touch'N'Stars-Plugin am Setup. Aktualisiere es oder nimm die Flats mit dem Flat-Assistenten unten auf.",
+          "openAssistant": "Flat-Assistenten öffnen",
           "planRunning": "Der Plan läuft noch. Flats können aufgenommen werden, sobald er fertig oder gestoppt ist.",
           "noFilterSelected": "Wähle mindestens einen Filter.",
           "noFilter": "Flats",

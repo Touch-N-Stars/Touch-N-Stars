@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @config '../../tailwind.config.cjs';
 
+/* A phone held sideways: hardly any height, so the main action goes first there. Not a phone
+   whose window shrank above the on-screen keyboard, hence the width. */
+@custom-variant short (@media (min-width: 560px) and (max-height: 480px));
+
 @theme {
   /* Surfaces — one neutral ramp (slate-based, slightly blue like the night sky) */
   --color-ground: #0a0f1c;
@@ -295,6 +299,16 @@
 /* Card: the one standard surface for grouped content */
 @utility tns-card {
   @apply bg-surface-1 border border-line rounded-card p-4;
+}
+
+/* The main action of a long page: stays at the bottom edge of the stage while its settings
+   scroll, and rests at its own place once they are through. Last child of the page's column. */
+@utility tns-action-bar {
+  @apply sticky z-10 bg-surface-1 border-t border-line py-2;
+  bottom: calc(
+    var(--statusbar-height) + env(safe-area-inset-bottom) + var(--status-panel-height) +
+      var(--stage-inset)
+  );
 }
 
 /* Status dot for chips/rows: pair with bg-status-ok / bg-status-warn / bg-status-danger */

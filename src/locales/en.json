@@ -1184,6 +1184,7 @@
       "connectFailedHint": "Could not connect. Is the USB cable plugged in and the device switched on?"
     },
     "connectEquipment": {
+      "open": "Open the equipment page",
       "camera": {
         "name": "Camera"
       },
@@ -5633,6 +5634,7 @@
       "multi_mode": "Multi Mode",
       "start_multi_mode": "Start Multi Mode",
       "multi_mode_no_filters": "No filter wheel connected",
+      "multi_mode_pick_filter": "Switch on at least one filter.",
       "status_filter_progress": "Filter: {completed} / {total}",
       "status_failed": "failed",
       "status_running": "Running",
@@ -6190,6 +6192,7 @@
             "notSure": "Not sure? Your camera's manual says whether it needs a slow cool-down. Until you know, “Gentle” is a safe choice. You can change it later on the camera page.",
             "currentValues": "Your profile already has its own timing: cools in {cool} min, warms up in {warm} min.",
             "keepValues": "Keep this timing",
+            "apply": "Use “{preset}”",
             "applyFailed": "The timing could not be saved to the profile."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Your profile uses a different guider right now. The simple mode guides with the guider built into PINS: it was developed especially for PINS, runs directly on the rig and often guides more steadily than PHD2 – it learns the recurring error of your mount's gears and keeps its calibration from night to night. Settings you made in PHD2 carry over.",
           "useNative": "Use the built-in guider",
           "nativeMissing": "This PINS version has no built-in guider yet. Update PINS under",
+          "openUpdates": "Open PINS updates",
           "chooseCamera": "The built-in guider needs to know which camera is your guide camera. Pick it here – after that, “Connect everything” connects it too.",
           "chooseCameraAction": "Choose the guide camera…",
           "noGuideCamera": "No guide camera found – plug it in and check “All devices”",
@@ -6300,6 +6304,7 @@
             "focus": "focus again after a filter change"
           },
           "fixSteps": "Add the missing steps",
+          "checkNotes": "Read the notes on your plan above before you start.",
           "flipMissing": "Your plan does not turn the telescope at the meridian. It would keep tracking past it and could hit the tripod or pier.",
           "addFlip": "Turn the meridian flip on",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Stop flats",
           "allSettings": "All flat settings",
           "needsPlugin": "Flats on this page need a newer Touch'N'Stars plugin on the rig. Update it, or take the flats with the flat assistant below.",
+          "openAssistant": "Open the flat assistant",
           "planRunning": "The plan is still running. Flats can be taken once it is done or stopped.",
           "noFilterSelected": "Tick at least one filter.",
           "noFilter": "Flats",

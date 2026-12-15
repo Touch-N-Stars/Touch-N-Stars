@@ -1143,6 +1143,7 @@
       "connectFailedHint": "Connexion impossible. Le câble USB est-il branché et l’appareil allumé ?"
     },
     "connectEquipment": {
+      "open": "Ouvrir la page d'équipement",
       "camera": {
         "name": "Caméra"
       },
@@ -5564,6 +5565,7 @@
       "mode": "Mode",
       "multi_mode": "Modes multiples",
       "multi_mode_no_filters": "Aucune roue à filtres connectée",
+      "multi_mode_pick_filter": "Activez au moins un filtre.",
       "single_mode": "Mode unique",
       "start_multi_mode": "Démarrer le mode multiple",
       "status_filter_progress": "Filtre: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "Pas sûr ? Le manuel de votre caméra indique si elle exige un refroidissement lent. En attendant, « Douce » est un choix sûr. Vous pourrez le changer plus tard sur la page de la caméra.",
             "currentValues": "Votre profil a déjà son propre réglage : refroidit en {cool} min, se réchauffe en {warm} min.",
             "keepValues": "Garder ce réglage",
+            "apply": "Utiliser « {preset} »",
             "applyFailed": "Le réglage n'a pas pu être enregistré dans le profil."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Votre profil utilise actuellement un autre guideur. Le mode simple guide avec le guideur intégré à PINS : il a été développé spécialement pour PINS, tourne directement sur le montage et guide souvent plus régulièrement que PHD2 – il apprend l'erreur périodique des engrenages de votre monture et conserve sa calibration d'une nuit à l'autre. Les réglages faits dans PHD2 sont repris.",
           "useNative": "Utiliser le guideur intégré",
           "nativeMissing": "Cette version de PINS n'a pas encore de guideur intégré. Mettez PINS à jour sous",
+          "openUpdates": "Ouvrir les mises à jour PINS",
           "chooseCamera": "Le guideur intégré doit savoir quelle caméra est votre caméra de guidage. Choisissez-la ici – ensuite, « Tout connecter » la connecte aussi.",
           "chooseCameraAction": "Choisir la caméra de guidage…",
           "noGuideCamera": "Aucune caméra de guidage trouvée – branchez-la et vérifiez « Tous les appareils »",
@@ -6300,6 +6304,7 @@
             "focus": "refaire la mise au point après un changement de filtre"
           },
           "fixSteps": "Ajouter les étapes manquantes",
+          "checkNotes": "Lisez les remarques sur votre plan ci-dessus avant de commencer.",
           "flipMissing": "Votre plan ne retourne pas le télescope au méridien. Il continuerait à suivre au-delà et pourrait heurter le trépied ou le pilier.",
           "addFlip": "Activer le Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Arrêter les Flats",
           "allSettings": "Tous les réglages de Flat",
           "needsPlugin": "Les Flats de cette page nécessitent un plugin Touch'N'Stars plus récent sur le montage. Mettez-le à jour ou prenez les Flats avec l'assistant de Flat ci-dessous.",
+          "openAssistant": "Ouvrir l'assistant de flat",
           "planRunning": "Le plan est encore en cours. Les Flats peuvent être pris une fois terminé ou arrêté.",
           "noFilterSelected": "Cochez au moins un filtre.",
           "noFilter": "Flats",

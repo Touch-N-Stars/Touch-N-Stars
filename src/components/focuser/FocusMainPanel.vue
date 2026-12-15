@@ -9,7 +9,9 @@
         <setFocuserReverse />
       </div>
     </div>
-    <div class="mt-2 sm:mt-4 flex gap-1 sm:gap-2 items-center">
+    <div
+      class="mt-2 sm:mt-4 short:order-first short:mt-0 short:mb-2 flex gap-1 sm:gap-2 items-center"
+    >
       <button
         v-if="!store.focuserAfInfo.autofocus_running"
         class="tns-btn-primary"

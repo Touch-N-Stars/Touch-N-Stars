@@ -1,6 +1,7 @@
 <template>
-  <!-- After the plan: what the night brought, and what is left to do (end the night, or wait
-       for the camera to warm up and the mount to park). -->
+  <!-- After the plan: what the night brought, and how far the rig is with parking and warming up.
+       What to do next (flats, end the night, shut down) is the page's main action; the slot takes
+       an action that steps back behind it. -->
   <section class="tns-card border-accent/40! flex flex-col gap-3">
     <div class="flex items-center gap-2">
       <CheckCircleIcon class="w-6 h-6 text-status-ok shrink-0" />
@@ -64,35 +65,7 @@
       </li>
     </ul>
 
-    <template v-if="phase === 'finished'">
-      <p v-if="endBlocked" class="text-xs text-status-warn">
-        {{ $t('components.simpleMode.steps.flats.endBlocked') }}
-      </p>
-      <!-- While the flats are still to do they lead; ending the night stays one tap away. -->
-      <button
-        type="button"
-        :class="flatsPending ? 'tns-btn-secondary' : 'tns-btn-primary'"
-        :disabled="endBlocked"
-        @click="$emit('end')"
-      >
-        {{ $t('components.simpleMode.steps.end.action') }}
-      </button>
-    </template>
-    <template v-if="phase === 'ended'">
-      <p v-if="!secured" class="text-xs text-content-muted">
-        {{ $t('components.simpleMode.summary.ended.shutdownWait') }}
-      </p>
-      <!-- Pulling the plug on a running box can damage its SD card. The dialog warns when the
-           rig is not secured. -->
-      <button
-        type="button"
-        :class="secured ? 'tns-btn-primary' : 'tns-btn-secondary'"
-        :disabled="endBlocked"
-        @click="$emit('shutdown')"
-      >
-        {{ $t('components.simpleMode.summary.ended.shutdown') }}
-      </button>
-    </template>
+    <slot />
     <!-- Ended by mistake, or the sky cleared again: back to the night -->
     <button
       v-if="phase === 'ended'"
@@ -128,22 +101,15 @@ const props = defineProps({
   phase: { type: String, required: true },
   night: { type: String, required: true },
   warming: { type: Boolean, default: false },
-  // Flats are running: ending the night would cut them off.
-  endBlocked: { type: Boolean, default: false },
   // Flats are still to do tonight (neither done nor skipped)
   flatsPending: { type: Boolean, default: false },
   // { taken, planned } when dawn or the targets' altitude ended the plan before its last picture
   cutOff: { type: Object, default: null },
 });
-defineEmits(['end', 'resume', 'shutdown']);
+defineEmits(['resume']);
 
 const store = apiStore();
 const imageStore = useImagetStore();
-
-// Camera warm and mount parked: nothing left to wait for
-const secured = computed(
-  () => !props.warming && (!store.mountInfo.Connected || store.mountIsParked)
-);
 
 const isDeleted = (entry, index) =>
   isHistoryEntryDeleted(entry, historyEntryKey(index, entry), imageStore.deletedHistoryKeys);

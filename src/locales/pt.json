@@ -1143,6 +1143,7 @@
       "connectFailedHint": "Não foi possível ligar. O cabo USB está ligado e o dispositivo está ligado à corrente?"
     },
     "connectEquipment": {
+      "open": "Abrir a página de equipamentos",
       "camera": {
         "name": "Câmera"
       },
@@ -5564,6 +5565,7 @@
       "mode": "Modo",
       "multi_mode": "Modo múltiplo",
       "multi_mode_no_filters": "Nenhuma roda de filtro conectada",
+      "multi_mode_pick_filter": "Ative pelo menos um filtro.",
       "single_mode": "Modo único",
       "start_multi_mode": "Iniciar modo múltiplo",
       "status_filter_progress": "Filtro: {completed} / {total}",
@@ -6190,6 +6192,7 @@
             "notSure": "Não tem certeza? O manual da câmera diz se ela precisa de um resfriamento lento. Até saber, “Gradual” é uma escolha segura. Você pode alterar depois na página da câmera.",
             "currentValues": "Seu perfil já tem um tempo próprio: resfria em {cool} min, aquece em {warm} min.",
             "keepValues": "Manter este tempo",
+            "apply": "Usar “{preset}”",
             "applyFailed": "Não foi possível salvar o tempo no perfil."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Seu perfil usa agora outro guider. O modo simples guia com o guider integrado ao PINS: foi desenvolvido especialmente para o PINS, roda direto no equipamento e muitas vezes guia de forma mais estável que o PHD2 – aprende o erro periódico das engrenagens da sua montagem e mantém a calibração de uma noite para outra. As configurações feitas no PHD2 são mantidas.",
           "useNative": "Usar o guider integrado",
           "nativeMissing": "Esta versão do PINS ainda não tem guider integrado. Atualize o PINS em",
+          "openUpdates": "Abrir as atualizações do PINS",
           "chooseCamera": "O guider integrado precisa saber qual é sua câmera de guiagem. Escolha-a aqui – depois disso, “Conectar tudo” também a conecta.",
           "chooseCameraAction": "Escolher a câmera de guiagem…",
           "noGuideCamera": "Nenhuma câmera de guiagem encontrada – conecte-a e verifique “Todos os dispositivos”",
@@ -6300,6 +6304,7 @@
             "focus": "voltar a focar após uma troca de filtro"
           },
           "fixSteps": "Adicionar as etapas que faltam",
+          "checkNotes": "Leia as notas sobre o plano acima antes de começar.",
           "flipMissing": "Seu plano não gira o telescópio no meridiano. Ele continuaria rastreando além dele e poderia bater no tripé ou no pilar.",
           "addFlip": "Ativar o Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Parar Flats",
           "allSettings": "Todas as configurações de Flat",
           "needsPlugin": "Os Flats nesta página precisam de um plugin Touch'N'Stars mais novo no equipamento. Atualize-o ou faça os Flats com o assistente de Flat abaixo.",
+          "openAssistant": "Abrir o assistente de flat",
           "planRunning": "O plano ainda está em execução. Os Flats podem ser feitos quando ele terminar ou for parado.",
           "noFilterSelected": "Marque pelo menos um filtro.",
           "noFilter": "Flats",

@@ -1,12 +1,12 @@
 <template>
   <!-- Nothing in the panel is tappable until the arm delay has passed (see disarmActions) -->
   <div
-    class="grid gap-4"
+    class="flex flex-col gap-4"
     :class="{ 'pointer-events-none': !actionsArmed }"
     :aria-busy="!actionsArmed"
   >
     <!-- What the actions below refer to: the tapped object, or the view centre -->
-    <div class="grid gap-1.5">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <div class="flex items-center gap-2">
         <span class="atlas-target-chip" :class="{ 'is-object': hasSelection }">
           <MapPinIcon v-if="hasSelection" class="h-3.5 w-3.5" />
@@ -158,6 +158,8 @@
         class="grid min-w-0 gap-2 border-0 p-0 disabled:opacity-50"
       >
         <ButtonSlewCenterRotate
+          v-if="planLeads"
+          secondary
           :raAngle="raDeg"
           :decAngle="decDeg"
           :name="effectiveTargetName"
@@ -168,9 +170,8 @@
           {{ $t('components.simpleMode.slewOptional') }}
         </p>
         <setSequenceTarget
-          v-if="!framingStore.isMosaicMode"
+          v-if="!framingStore.isMosaicMode && !planLeads"
           class="w-full"
-          :class="{ 'order-first': simpleMode }"
           :raAngle="raDeg"
           :decAngle="decDeg"
           :name="effectiveTargetName"
@@ -223,6 +224,29 @@
         </button>
       </div>
     </section>
+
+    <!-- What one picks a target for. It stays at the bottom edge of the sheet: below the facts,
+         the sky chart and the camera field it would be out of sight on a phone. -->
+    <fieldset class="atlas-target-lead" :disabled="!actionsEnabled">
+      <setSequenceTarget
+        v-if="planLeads"
+        class="w-full"
+        :raAngle="raDeg"
+        :decAngle="decDeg"
+        :name="effectiveTargetName"
+      />
+      <template v-else>
+        <p v-if="!store.mountInfo.Connected" class="pb-2 text-xs text-status-warn">
+          {{ $t('components.mount.info.notConnected') }}
+        </p>
+        <ButtonSlewCenterRotate
+          :raAngle="raDeg"
+          :decAngle="decDeg"
+          :name="effectiveTargetName"
+          :disabled="!hasMount || !hasValidCoordinates"
+        />
+      </template>
+    </fieldset>
   </div>
 </template>
 
@@ -561,6 +585,8 @@ watch(
   { immediate: true }
 );
 const actionsEnabled = computed(() => actionsArmed.value && hasValidCoordinates.value);
+// Simple mode: the plan goes to the target, so adding it is the step. A mosaic has no such button.
+const planLeads = computed(() => simpleMode.value && !framingStore.isMosaicMode);
 
 const rotationModel = computed({
   get: () => Number(framingStore.rotationAngle ?? 0),
@@ -710,6 +736,19 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-line);
+}
+/* Over the padding of the sheet, so nothing shows beside or below it */
+.atlas-target-lead {
+  position: sticky;
+  z-index: 1;
+  bottom: -1rem;
+  min-width: 0;
+  margin: 0 -1rem -1rem;
+  padding: 0.5rem 1rem;
+  background: rgb(17 24 39);
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
 .atlas-target-heading {
   font-size: 0.6875rem;

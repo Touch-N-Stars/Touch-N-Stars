@@ -17,7 +17,7 @@
         :class="
           store.focuserInfo.IsMoving
             ? 'tns-btn-danger w-auto shrink-0 whitespace-nowrap'
-            : 'tns-btn-primary w-auto shrink-0 whitespace-nowrap'
+            : 'tns-btn-secondary w-auto shrink-0 whitespace-nowrap'
         "
         @click="store.focuserInfo.IsMoving ? stopFocuser() : moveFocuser()"
       >

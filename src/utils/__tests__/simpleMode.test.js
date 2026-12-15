@@ -12,6 +12,7 @@ const {
   planPicturesTaken,
   SKIPPABLE_STEPS,
   currentStepId,
+  leadStepId,
   endNightActions,
   isWarmingUp,
   simpleTargetSteps,
@@ -351,6 +352,27 @@ test('the current step is the first that is neither done nor skipped', () => {
     ]),
     'b'
   );
+});
+
+test('the start page leads with a run that keeps camera or mount busy', () => {
+  const step = (id, status) => ({ id, status });
+  // The current step is the next open one; its button could not work during the run
+  const whileRunning = (id) => [
+    step('connect', 'done'),
+    step(id, 'running'),
+    step('target', 'open'),
+    step('end', 'open'),
+  ];
+  for (const id of ['focus', 'polar', 'guide']) {
+    assert.equal(currentStepId(whileRunning(id)), 'target');
+    assert.equal(leadStepId(whileRunning(id)), id);
+  }
+  // Cooling runs on its own, the next step can be worked on meanwhile
+  assert.equal(leadStepId(whileRunning('cool')), 'target');
+  assert.equal(leadStepId([step('connect', 'done'), step('focus', 'open')]), 'focus');
+  // The night was ended: nothing leads, whatever still runs
+  assert.equal(currentStepId([step('focus', 'running'), step('end', 'done')]), null);
+  assert.equal(leadStepId([step('focus', 'running'), step('end', 'done')]), null);
 });
 
 test('end of night runs only what applies, sequence first and camera last', () => {

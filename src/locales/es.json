@@ -1143,6 +1143,7 @@
       "connectFailedHint": "No se pudo conectar. ¿Está enchufado el cable USB y encendido el dispositivo?"
     },
     "connectEquipment": {
+      "open": "Abrir la página de equipo",
       "camera": {
         "name": "Cámara"
       },
@@ -5559,6 +5560,7 @@
       "multi_mode": "Multi Modo",
       "start_multi_mode": "Iniciar Multi Modo",
       "multi_mode_no_filters": "No hay rueda de filtros conectada",
+      "multi_mode_pick_filter": "Activa al menos un filtro.",
       "status_adu_live": "Última ADU medida: {adu}",
       "status_exposure_live": "Exposición: {time} s",
       "status_failed": "fallido",
@@ -6190,6 +6192,7 @@
             "notSure": "¿No estás seguro? El manual de tu cámara indica si necesita un enfriamiento lento. Hasta que lo sepas, “Suave” es una opción segura. Puedes cambiarlo después en la página de la cámara.",
             "currentValues": "Tu perfil ya tiene sus propios tiempos: se enfría en {cool} min, se calienta en {warm} min.",
             "keepValues": "Mantener estos tiempos",
+            "apply": "Usar “{preset}”",
             "applyFailed": "No se pudieron guardar los tiempos en el perfil."
           }
         },
@@ -6239,6 +6242,7 @@
           "useNativeHint": "Tu perfil usa ahora otro guiado. El modo simple guía con el guiado integrado en PINS: fue desarrollado especialmente para PINS, funciona directamente en el equipo y suele guiar con más estabilidad que PHD2; aprende el error periódico de los engranajes de tu montura y conserva su calibración de una noche a otra. Los ajustes que hiciste en PHD2 se mantienen.",
           "useNative": "Usar el guiado integrado",
           "nativeMissing": "Esta versión de PINS aún no tiene guiado integrado. Actualiza PINS en",
+          "openUpdates": "Abrir las actualizaciones de PINS",
           "chooseCamera": "El guiado integrado necesita saber cuál es tu cámara de guiado. Elígela aquí: después, “Conectar todo” también la conecta.",
           "chooseCameraAction": "Elegir la cámara de guiado…",
           "noGuideCamera": "No se encontró cámara de guiado: conéctala y revisa “Todos los dispositivos”",
@@ -6300,6 +6304,7 @@
             "focus": "volver a enfocar tras un cambio de filtro"
           },
           "fixSteps": "Añadir los pasos que faltan",
+          "checkNotes": "Lee las notas sobre tu plan más arriba antes de empezar.",
           "flipMissing": "Tu plan no gira el telescopio en el meridiano. Seguiría el seguimiento más allá y podría chocar con el trípode o el pilar.",
           "addFlip": "Activar el Meridian Flip",
           "endMissing": {
@@ -6339,6 +6344,7 @@
           "stop": "Detener flats",
           "allSettings": "Todos los ajustes de flat",
           "needsPlugin": "Los flats en esta página necesitan un plugin Touch'N'Stars más reciente en el equipo. Actualízalo o toma los flats con el asistente de flat de abajo.",
+          "openAssistant": "Abrir el asistente de flats",
           "planRunning": "El plan sigue en ejecución. Los flats se pueden tomar cuando termine o se detenga.",
           "noFilterSelected": "Marca al menos un filtro.",
           "noFilter": "Flats",

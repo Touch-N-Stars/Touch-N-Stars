@@ -18,7 +18,7 @@
 
       <template v-if="currentTab !== 'settings'">
         <NativeStateStrip />
-        <NativeGuiderControls v-if="currentTab !== 'coach'" />
+        <NativeGuiderControls v-if="currentTab !== 'coach'" class="short:order-first" />
       </template>
 
       <!-- A coach session runs while another tab is shown: one tap back to it -->
