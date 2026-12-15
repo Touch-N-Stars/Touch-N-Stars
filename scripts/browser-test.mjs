@@ -13,7 +13,8 @@ import { PINS_DAEMON_PATH, startFakeBackend } from './lib/fakeBackend.mjs';
 import { findPageProblems } from './lib/browserChecks.mjs';
 import { checkMainActions } from './lib/mainActionChecks.mjs';
 import { PINS_DAEMON_ROUTES } from './lib/pinsDaemonFixtures.mjs';
-import { createRig } from './lib/rigFixtures.mjs';
+import { SERIAL_PORTS, SERIAL_SETTINGS, createRig } from './lib/rigFixtures.mjs';
+import { checkDeviceProblems } from './lib/deviceProblemChecks.mjs';
 import { SEQUENCE_ROUTES } from './lib/sequenceFixtures.mjs';
 
 const DIST_DIR = path.resolve('dist');
@@ -180,23 +181,8 @@ const RIG_PROFILE = {
   Id: 'profile-1',
   Name: 'Main rig',
   CameraSettings: { Id: 'cam-1', IndiDriver: 'indi_asi_ccd' },
-  TelescopeSettings: {
-    Id: 'mount-1',
-    IndiDriver: 'indi_eqmod_telescope',
-    IndiConnectionMode: 'CONNECTION_SERIAL',
-    IndiPort: '/dev/ttyUSB0',
-    IndiBaudRate: 9600,
-    IndiAutoSearch: true,
-  },
-  // A flat panel on the numbered name of a port that also has a by-id link: the serial port
-  // overview flags it. The mount above is left to the driver's auto search.
-  FlatDeviceSettings: {
-    Id: 'flat-1',
-    IndiDriver: 'indi_deepskydad_fp',
-    IndiConnectionMode: 'CONNECTION_SERIAL',
-    IndiPort: '/dev/ttyUSB0',
-    IndiAutoSearch: false,
-  },
+  TelescopeSettings: { Id: 'mount-1', ...SERIAL_SETTINGS.mount },
+  FlatDeviceSettings: { Id: 'flat-1', ...SERIAL_SETTINGS.flatdevice },
 };
 const RIG_PROFILES = [
   { Id: 'profile-1', Name: 'Main rig', IsActive: true },
@@ -335,17 +321,7 @@ const BACKEND_ROUTES = {
       rigRoute([{ Name: `indi_${type}_a`, Label: `${type} A` }]),
     ])
   ),
-  // ttyUSB0 carries the flat panel of RIG_PROFILE, ttyACM0 is free for the mount.
-  '/api/indi/serialports': rigRoute({
-    Ports: [
-      { Port: '/dev/ttyACM0', Description: 'Pegasus Astro - PPBA' },
-      { Port: '/dev/ttyUSB0', Description: 'FT232R' },
-    ],
-    ByIdLinks: [
-      { Path: '/dev/serial/by-id/usb-FTDI_FT232R_A10K-if00-port0', ResolvedPort: '/dev/ttyUSB0' },
-    ],
-    ByPathLinks: [],
-  }),
+  '/api/indi/serialports': rigRoute(SERIAL_PORTS),
   '/api/indi/properties': rigRoute({ Success: true, Response: [] }),
   '/v2/api/version/pins': () => pinsVersion,
   '/v2/api/profile/show': (query) =>
@@ -1006,7 +982,8 @@ async function checkEquipment(page, viewportName) {
   );
   expect(true, 'a rejected save says so');
 
-  // A failed mount connect (the fake backend has no connect route) offers the USB check.
+  // A failed mount connect (the fake backend has no connect route) offers the USB check, which
+  // keeps the flat panel's problem apart. More in scripts/lib/deviceProblemChecks.mjs.
   await page.evaluate(`${deviceRow('Mount')}.scrollIntoView({ block: 'center' })`);
   await page.evaluate(
     `[...${deviceRow('Mount')}.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Connect').click()`
@@ -1014,13 +991,23 @@ async function checkEquipment(page, viewportName) {
   const portCheck = `document.querySelector('[data-testid="serial-port-check"]')`;
   await page.waitFor(`!!${portCheck}`, 'the USB check after a failed connect');
   expect(
-    await page.evaluate(`${deviceRow('Mount')}.innerText.includes('Could not connect.')`),
+    await page.evaluate(`${deviceRow('Mount')}.innerText.includes('Could not connect')`),
     'the failed connect is explained next to the link'
   );
   await openDialog(
     `${portCheck}.click()`,
     'USB connections dialog',
-    'equipment-serial-ports-dialog'
+    'equipment-serial-ports-dialog',
+    async () => {
+      const text = (testId) =>
+        page.evaluate(`${LAST_DIALOG}.querySelector('[data-testid="${testId}"]').innerText`);
+      const mount = await text('serial-port-focus');
+      expect(
+        mount.includes('tries every USB connection') && !mount.includes('flat-1'),
+        'the USB check is about the mount'
+      );
+      expect((await text('serial-port-others')).includes('flat-1'), 'the flat panel stands apart');
+    }
   );
 
   await setPins(page, false);
@@ -1566,9 +1553,11 @@ const chrome = await launchChrome();
 const failures = [];
 const mainActionsFlag = process.argv.find((arg) => arg.startsWith('--main-actions'));
 const onlyMainActions = mainActionsFlag?.split('=')[1]?.split(',') ?? null;
+const deviceProblemsFlag = process.argv.includes('--device-problems');
+const runAll = !mainActionsFlag && !deviceProblemsFlag;
 
 try {
-  for (const [viewportName, viewport] of mainActionsFlag ? [] : Object.entries(VIEWPORTS)) {
+  for (const [viewportName, viewport] of runAll ? Object.entries(VIEWPORTS) : []) {
     const page = await openPage(chrome.devTools, {
       allowedOrigin: backend.origin,
       originAliases: { [daemonOrigin]: `${backend.origin}${PINS_DAEMON_PATH}` },
@@ -1602,16 +1591,17 @@ try {
     pluginRoutes: rig.pluginRoutes,
   });
   try {
-    failures.push(
-      ...(await checkMainActions({
-        chrome,
-        backend: rigBackend,
-        rig,
-        initScript: initScript(version),
-        screenshotDir: path.join(SCREENSHOT_DIR, 'main-actions'),
-        only: onlyMainActions,
-      }))
-    );
+    const options = { chrome, backend: rigBackend, rig, initScript: initScript(version) };
+    if (runAll || mainActionsFlag) {
+      const screenshotDir = path.join(SCREENSHOT_DIR, 'main-actions');
+      failures.push(
+        ...(await checkMainActions({ ...options, screenshotDir, only: onlyMainActions }))
+      );
+    }
+    if (runAll || deviceProblemsFlag) {
+      const screenshotDir = path.join(SCREENSHOT_DIR, 'device-problems');
+      failures.push(...(await checkDeviceProblems({ ...options, screenshotDir })));
+    }
   } finally {
     await rigBackend.stop();
   }

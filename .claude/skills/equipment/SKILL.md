@@ -75,12 +75,14 @@ testing through the component.
 
 ## Connection ordering
 
-`connectAll()` in `src/components/equipment/connectEquipment.vue:642`:
+`connectAll()` in `src/composables/useEquipmentConnection.js`. Every device is asked for its
+`info` first and skipped when it is connected: NINA answers a connect of a connected device by
+disconnecting it first. A failure is recorded in `deviceProblemStore` and never stops the rest.
 
 1. If a switch exists, connect it **first** and wait a hard-coded 5 s — power
    box ports need to come up before anything downstream.
 2. `reloadOfflineIndiDrivers()` — recover OFFLINE entries before connecting.
-3. Then iterate `store.existingEquipmentList` in **its** order (not a fixed
+3. Then iterate `equipmentToConnect` (from `store.existingEquipmentList`) in **its** order (not a fixed
    list). The switch case is a no-op there because step 1 handled it.
 4. The mount asks `checkMountConnectionPermission()` first (location sync) and
    then `waitForMountConnected()` — so the mount is connected before the guider

@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Tato kamera nemá žádná nastavení."
     },
     "selectDevices": {
-      "deviceNotFound": "Zařízení nenalezeno",
-      "deviceNotFoundMessage": "Ovladač INDI byl znovu načten, ale „{device}“ se neobjevil. Zkontrolujte napájení a vyberte zařízení znovu.",
-      "deviceUnreachableMessage": "„{device}“ není dostupné ani po novém hledání. Zkontroluj, že zařízení – nebo jeho server Alpaca – je zapnuté a ve stejné síti, a zkus to znovu.",
       "reloadingDriver": "Znovu se načítá ovladač INDI…",
       "searchingDevice": "Zařízení se znovu hledá…",
       "configure": "Nastavení zařízení",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} je nainstalováno a je teď v seznamu ovladačů nahoře.",
       "installFailed": "Instalace se nezdařila: {message}"
     },
+    "deviceProfile": {
+      "loading": "Načítají se tvá zařízení…",
+      "failed": "Tvá zařízení se nepodařilo načíst. Spouští se sestava ještě?",
+      "empty": "V tomto profilu zatím není nastavené žádné zařízení. Vyber svá zařízení níže.",
+      "loadAgain": "Načíst zařízení znovu",
+      "checking": "Kontroluje se…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Připojení se nezdařilo",
+        "notFound": "Zařízení nenalezeno",
+        "noAnswer": "Žádná odpověď při připojování",
+        "lost": "Spojení ztraceno"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Nepřipojeno:",
+      "steps": {
+        "lost": "Pokud ho nikdo neodpojil úmyslně: zkontroluj, že má napájení a zapojený kabel, a pak ho připoj znovu.",
+        "lostNetwork": "Pokud ho nikdo neodpojil úmyslně: zkontroluj, že je zapnuté a ve stejné síti, a pak ho připoj znovu.",
+        "workedBefore": "Toto zařízení už fungovalo. Zkontroluj, že je zapnuté a má zapojený kabel, a pak ho připoj znovu.",
+        "workedBeforeNetwork": "Toto zařízení už fungovalo. Zkontroluj, že je zapnuté a ve stejné síti, a pak ho připoj znovu.",
+        "network": "Zkontroluj, že zařízení – nebo jeho server Alpaca – je zapnuté a ve stejné síti, a zkus to znovu.",
+        "first": "Zkontroluj, že je zařízení zapnuté a má zapojený kabel, a zkus to znovu.",
+        "firstPort": "Zkontroluj, že je zařízení zapnuté a má zapojený kabel. Pokud se stále nepřipojí, může mít nastavené špatné připojení USB.",
+        "firstDriver": "Zkontroluj, že je zařízení zapnuté a má zapojený kabel. Pokud se stále nepřipojí, může potřebovat jiný ovladač.",
+        "windows": "Zkontroluj, že je zařízení zapnuté a má zapojený kabel. Pokud se stále nepřipojí, zkontroluj nastavení jeho ovladače v N.I.N.A.",
+        "simulator": "Simulátor nepotřebuje kabel. Zkus to znovu; pokud to nepomůže, vyber jiné zařízení.",
+        "nativeGuider": "Zkontroluj, že je připojená guidovací kamera a montáž, a zkus to znovu.",
+        "guiderSoftware": "Zkontroluj, že guidovací program běží a jeho zařízení jsou připojená, a zkus to znovu.",
+        "noAnswer": "Sestava nenahlásila, zda se to povedlo. Chvíli počkej a zkus to znovu."
+      },
+      "more": "Další pomoc",
+      "duringCapture": "Právě se pořizují snímky. Jiný ovladač můžeš hledat potom.",
+      "details": {
+        "device": "Zařízení",
+        "driver": "Ovladač",
+        "answer": "Hlášení"
+      },
+      "hide": "Skrýt toto upozornění"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "Připojení USB: {device}",
+        "missing": "{device}: nastaveno na {port}, ale sestava tam nic nevidí. Zkontroluj, že je kabel zapojený a zařízení zapnuté. Pokud je zapojené jinde, vyber ho níže u správného připojení.",
+        "shared": "{device} sdílí připojení s jiným zařízením, ale používat ho může jen jedno. Pro jedno z nich vyber správné připojení.",
+        "unstable": "Sestava vidí připojení nastavené pro: {device}, ale název tohoto připojení se může změnit.",
+        "ok": "Sestava vidí připojení nastavené pro: {device}. Pokud se přesto nepřipojí, zkontroluj, že je zařízení zapnuté a že je to opravdu jeho kabel.",
+        "searching": "{device} při připojování zkouší každé připojení USB. Při více zařízeních USB je bezpečnější vybrat připojení níže.",
+        "none": "Není nastavené žádné připojení USB pro: {device}.",
+        "freeTitle": "Připojení bez zařízení",
+        "othersTitle": "Další zařízení",
+        "othersHint": "Upozornění v této části se týkají jen těchto zařízení."
+      },
       "title": "Připojení USB",
       "subtitle": "Které kabely sestava vidí a které zařízení je používá",
       "intro": "Montáž, ostřovač, napájecí box, flat panel a další zařízení, která sestava vidí jako připojení USB. Kamery a některé ostřovače a filtrační kola (např. ZWO) se připojují jinak a zde se nezobrazují.",
@@ -1139,8 +1188,7 @@
       "missingTitle": "Zařízení nenalezeno na svém připojení",
       "missingPort": "Nastaveno na {port}, ale sestava tam nic nevidí. Zkontroluj kabel nebo výše vyber správné připojení.",
       "searchingTitle": "Najde si připojení samo",
-      "searchingHint": "Tato zařízení při připojování zkoušejí každé připojení USB. Při více zařízeních USB mohou trefit to špatné – výběr připojení výše je spolehlivější.",
-      "connectFailedHint": "Připojení se nezdařilo. Je kabel USB zapojený a zařízení zapnuté?"
+      "searchingHint": "Tato zařízení při připojování zkoušejí každé připojení USB. Při více zařízeních USB mohou trefit to špatné – výběr připojení výše je spolehlivější."
     },
     "connectEquipment": {
       "open": "Otevřít stránku vybavení",
@@ -6129,8 +6177,6 @@
         "empty": "Zatím nejsou nastavena žádná zařízení. Průvodce nastavením vás provede kamerou, montáží a zbytkem.",
         "openWizard": "Otevřít průvodce nastavením",
         "noMountHint": "Ještě nemáte nastavenou montáž? Najděte pro ni správný ovladač zde.",
-        "devicesFailedHint": "Nepřipojeno: {devices}. Nejprve zkontroluj napájení a kabel; pokud je obojí v pořádku, může být potřeba jiný ovladač.",
-        "mountFailedHint": "Montáž se nepřipojila. Často potřebuje jiný ovladač.",
         "connecting": "Připojuji…",
         "allConnected": "Vše připojeno",
         "connectAll": "Připojit vše",

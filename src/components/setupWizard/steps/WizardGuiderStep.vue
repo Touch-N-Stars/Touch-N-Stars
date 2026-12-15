@@ -23,6 +23,7 @@
         </span>
         <selectDevices
           labeledConnect
+          :driverHelp="false"
           apiAction="guideCameraAction"
           :deviceName="$t('components.connectEquipment.guideCamera.name')"
           :default-device-id="store.profileInfo?.GuideCameraSettings?.Id"

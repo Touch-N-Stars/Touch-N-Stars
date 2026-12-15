@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Deze camera heeft geen instellingen."
     },
     "selectDevices": {
-      "deviceNotFound": "Apparaat niet gevonden",
-      "deviceNotFoundMessage": "Het INDI-stuurprogramma is opnieuw geladen, maar '{device}' is niet verschenen. Controleer de voeding en selecteer het apparaat opnieuw.",
-      "deviceUnreachableMessage": "'{device}' is ook na opnieuw zoeken niet bereikbaar. Controleer of het apparaat, of de Alpaca-server ervan, aan staat en in hetzelfde netwerk zit, en probeer het dan opnieuw.",
       "reloadingDriver": "INDI-stuurprogramma wordt opnieuw geladen…",
       "searchingDevice": "Apparaat wordt opnieuw gezocht…",
       "configure": "Apparaatinstellingen",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} is geïnstalleerd en staat nu in de driverlijst hierboven.",
       "installFailed": "Installatie mislukt: {message}"
     },
+    "deviceProfile": {
+      "loading": "Je apparaten worden geladen…",
+      "failed": "Je apparaten konden niet worden geladen. Is de rig nog aan het opstarten?",
+      "empty": "In dit profiel is nog geen apparaat ingesteld. Kies hieronder je apparaten.",
+      "loadAgain": "Apparaten opnieuw laden",
+      "checking": "Wordt gecontroleerd…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Verbinden mislukt",
+        "notFound": "Apparaat niet gevonden",
+        "noAnswer": "Geen antwoord bij verbinden",
+        "lost": "Verbinding verbroken"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Niet verbonden:",
+      "steps": {
+        "lost": "Als niemand het met opzet heeft losgekoppeld: controleer of het stroom heeft en de kabel erin zit, en verbind het dan opnieuw.",
+        "lostNetwork": "Als niemand het met opzet heeft losgekoppeld: controleer of het aan staat en in hetzelfde netwerk zit, en verbind het dan opnieuw.",
+        "workedBefore": "Dit apparaat heeft eerder gewerkt. Controleer of het aan staat en de kabel erin zit, en verbind het dan opnieuw.",
+        "workedBeforeNetwork": "Dit apparaat heeft eerder gewerkt. Controleer of het aan staat en in hetzelfde netwerk zit, en verbind het dan opnieuw.",
+        "network": "Controleer of het apparaat, of de Alpaca-server ervan, aan staat en in hetzelfde netwerk zit, en probeer het dan opnieuw.",
+        "first": "Controleer of het apparaat aan staat en de kabel erin zit, en probeer het dan opnieuw.",
+        "firstPort": "Controleer of het apparaat aan staat en de kabel erin zit. Verbindt het nog steeds niet, dan is misschien de verkeerde USB-aansluiting ingesteld.",
+        "firstDriver": "Controleer of het apparaat aan staat en de kabel erin zit. Verbindt het nog steeds niet, dan heeft het misschien een andere driver nodig.",
+        "windows": "Controleer of het apparaat aan staat en de kabel erin zit. Verbindt het nog steeds niet, controleer dan de driverinstellingen in N.I.N.A.",
+        "simulator": "Een simulator heeft geen kabel nodig. Probeer het opnieuw; helpt dat niet, kies dan een ander apparaat.",
+        "nativeGuider": "Controleer of de guidecamera en de montering verbonden zijn, en probeer het dan opnieuw.",
+        "guiderSoftware": "Controleer of de guidingsoftware draait en de apparaten ervan verbonden zijn, en probeer het dan opnieuw.",
+        "noAnswer": "De rig heeft niet gemeld of het gelukt is. Wacht even en probeer het dan opnieuw."
+      },
+      "more": "Meer hulp",
+      "duringCapture": "Er worden nu opnamen gemaakt. Daarna kun je een andere driver zoeken.",
+      "details": {
+        "device": "Apparaat",
+        "driver": "Driver",
+        "answer": "Melding"
+      },
+      "hide": "Deze melding verbergen"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "USB-aansluitingen: {device}",
+        "missing": "{device} is ingesteld op {port}, maar de rig ziet daar niets. Controleer of de kabel erin zit en het apparaat aan staat. Zit het ergens anders, kies het dan hieronder bij de juiste aansluiting.",
+        "shared": "{device} deelt de aansluiting met een ander apparaat, maar slechts één kan die gebruiken. Kies voor een van beide de juiste aansluiting.",
+        "unstable": "De rig ziet de aansluiting waarop {device} is ingesteld, maar de naam van die aansluiting kan veranderen.",
+        "ok": "De rig ziet de aansluiting waarop {device} is ingesteld. Verbindt het toch niet, controleer dan of het apparaat aan staat en of dit echt de juiste kabel is.",
+        "searching": "{device} probeert bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten is het veiliger om hieronder de aansluiting te kiezen.",
+        "none": "Voor {device} is geen USB-aansluiting ingesteld.",
+        "freeTitle": "Aansluitingen zonder apparaat",
+        "othersTitle": "Andere apparaten",
+        "othersHint": "Meldingen in dit deel gaan alleen over deze apparaten."
+      },
       "title": "USB-aansluitingen",
       "subtitle": "Welke kabels de rig ziet en welk apparaat ze gebruikt",
       "intro": "Montering, focuser, powerbox, flatpanel en andere apparaten die de rig als USB-aansluiting ziet. Camera’s en sommige focusers en filterwielen (bijv. ZWO) verbinden op een andere manier en staan hier niet.",
@@ -1139,8 +1188,7 @@
       "missingTitle": "Apparaat niet gevonden op zijn aansluiting",
       "missingPort": "Ingesteld op {port}, maar de rig ziet daar niets. Controleer de kabel of kies hierboven de juiste aansluiting.",
       "searchingTitle": "Zoekt zelf zijn aansluiting",
-      "searchingHint": "Deze apparaten proberen bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten kan dat de verkeerde treffen – de aansluiting hierboven kiezen is betrouwbaarder.",
-      "connectFailedHint": "Verbinden mislukt. Zit de USB-kabel erin en staat het apparaat aan?"
+      "searchingHint": "Deze apparaten proberen bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten kan dat de verkeerde treffen – de aansluiting hierboven kiezen is betrouwbaarder."
     },
     "connectEquipment": {
       "open": "Apparatuurpagina openen",
@@ -6129,8 +6177,6 @@
         "empty": "Er zijn nog geen apparaten ingesteld. De setup-assistent leidt je door camera, mount en de rest.",
         "openWizard": "Setup-assistent openen",
         "noMountHint": "Nog geen mount ingesteld? Zoek hier de juiste driver.",
-        "devicesFailedHint": "Niet verbonden: {devices}. Controleer eerst stroom en kabel; is beide in orde, dan is misschien een andere driver nodig.",
-        "mountFailedHint": "De mount verbond niet. Vaak is er een andere driver nodig.",
         "connecting": "Verbinden…",
         "allConnected": "Alles verbonden",
         "connectAll": "Alles verbinden",

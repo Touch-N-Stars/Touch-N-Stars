@@ -1,0 +1,455 @@
+// What the app says about a device that does not connect, drops out or is only not known yet, on
+// the equipment page and in the simple mode, in English and German and at every screen size. The
+// rig of rigFixtures.mjs lets it happen; nothing here is proof of real hardware behavior.
+import fs from 'node:fs';
+import path from 'node:path';
+import { findPageProblems } from './browserChecks.mjs';
+import {
+  ACTION_VIEWPORTS,
+  READ_REACH,
+  STORE,
+  WAIT,
+  checkSizes,
+  openRigPage,
+} from './mainActionChecks.mjs';
+import { EIGHT_DEVICES } from './rigFixtures.mjs';
+
+const START_SIZE = ACTION_VIEWPORTS['390x844'];
+const byTestId = (id) => `document.querySelector('[data-testid="${id}"]')`;
+const card = (name) => byTestId(`device-problem-${name}`);
+const DIALOG = `[...document.querySelectorAll('[role="dialog"]')].at(-1)`;
+// The store asks for events and the profile every 15 and 30 s; the next poll does it at once.
+const ASK_FOR_EVENTS = `${STORE('store')}.lastEventHistoryFetch = 0`;
+const ASK_FOR_PROFILE = `${STORE('store')}.lastProfileFetch = 0`;
+
+function translator(language) {
+  const messages = JSON.parse(fs.readFileSync(`src/locales/${language}.json`, 'utf8'));
+  return (key, values = {}) => {
+    const text = key.split('.').reduce((node, part) => node[part], messages);
+    return text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  };
+}
+
+class DeviceProblemChecks {
+  constructor(options, language) {
+    this.options = options;
+    this.rig = options.rig;
+    this.language = language;
+    this.t = translator(language);
+    this.screenshotDir = path.join(options.screenshotDir, language);
+    this.failures = [];
+  }
+
+  expect(passed, label) {
+    console.log(`${passed ? 'ok  ' : 'FAIL'} ${this.language} device problems: ${label}`);
+    if (!passed) this.failures.push(`${this.language} device problems: ${label}`);
+  }
+
+  open(route, target) {
+    const { language } = this;
+    const simpleMode = route === '/start';
+    return openRigPage(this.options, { route, simpleMode, language, ...target });
+  }
+
+  device(name) {
+    return this.t(`components.connectEquipment.${name}.name`);
+  }
+
+  row(name) {
+    return `[...document.querySelectorAll('label[for="deviceSelect"]')]
+      .find((label) => label.innerText.trim() === ${JSON.stringify(`${this.device(name)}:`)})
+      .parentElement`;
+  }
+
+  // Taps the round button at the end of a device's row.
+  async toggleConnection(page, name, labelKey) {
+    const button = `[...${this.row(name)}.querySelectorAll('button')]
+      .find((entry) => entry.ariaLabel === ${JSON.stringify(this.t(labelKey))} && !entry.disabled)`;
+    await page.waitFor(`!!${button}`, `${name} to offer "${this.t(labelKey)}"`);
+    await page.evaluate(`${button}.click()`);
+  }
+
+  async tapLabel(page, label) {
+    await page.evaluate(
+      `[...document.querySelectorAll('button')]
+        .find((button) => button.innerText.trim() === ${JSON.stringify(label)}).click()`
+    );
+  }
+
+  problems(page) {
+    return page.evaluate(
+      `Object.fromEntries(Object.entries(${STORE('deviceProblems')}.problems)
+        .map(([apiAction, problem]) => [apiAction, problem.kind]))`
+    );
+  }
+
+  // The page at every size: nothing overflows, and every button of `within` can be tapped once
+  // it is scrolled into view. Turning the phone builds the page anew, which closes its dialogs;
+  // `open` is the button that opens them again.
+  async sizes(page, name, within, open = null) {
+    const reopen = async () => {
+      if (!open || (await page.evaluate(`!!(${within})`))) return;
+      await page.waitFor(`!!${open}`, `${name} to be there again`);
+      await page.evaluate(`${open}.click()`);
+      await page.waitFor(`!!(${within})`, `${name} to open again`);
+      await page.evaluate(WAIT(700));
+    };
+    for (const [size, viewport] of Object.entries(ACTION_VIEWPORTS)) {
+      await page.setViewport(viewport);
+      await page.evaluate(WAIT(300));
+      await reopen();
+      const state = await page.evaluate(`({
+        text: document.body.innerText,
+        scrollWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth,
+      })`);
+      const problems = findPageProblems({ ...state, exceptions: page.exceptions });
+      page.exceptions.length = 0;
+      const buttons = `[...(${within}).querySelectorAll('button')].filter((b) => b.offsetParent)`;
+      const count = await page.evaluate(`${buttons}.length`);
+      if (count === 0) problems.push('no buttons');
+      for (let index = 0; index < count; index++) {
+        await page.evaluate(`${buttons}[${index}].scrollIntoView({ block: 'center' })`);
+        await page.evaluate(WAIT(50));
+        const [{ reach, width, height }] = await page.evaluate(
+          READ_REACH(`[${buttons}[${index}]]`)
+        );
+        const label = await page.evaluate(
+          `${buttons}[${index}].innerText.trim() || ${buttons}[${index}].ariaLabel`
+        );
+        if (reach < 5) problems.push(`"${label}" cannot be reached (${reach} of 5 points)`);
+        // The cross of every dialog is the same small one, see Modal.vue.
+        const dialogCross = label === this.t('common.close');
+        if (!dialogCross && (width < 40 || height < 40))
+          problems.push(`"${label}" is ${width} x ${height}`);
+      }
+      const clipped = await page.evaluate(`(${within}).scrollWidth > (${within}).clientWidth + 1`);
+      if (clipped) problems.push('its content is wider than it is');
+      await page.evaluate(`(${within}).scrollIntoView({ block: 'center' })`);
+      await page.evaluate(WAIT(100));
+      await page.screenshot(path.join(this.screenshotDir, size, `${name}.png`));
+      this.expect(problems.length === 0, `${name} at ${size}${problems.map((p) => `; ${p}`)}`);
+    }
+    await page.setViewport(START_SIZE);
+    await page.evaluate(WAIT(300));
+    await reopen();
+  }
+
+  async equipmentPage() {
+    const { rig, t } = this;
+    const page = await this.open('/equipment', {
+      scenario: 'eight-disconnected',
+      changes: { refuses: ['camera', 'mount'] },
+    });
+    const state = rig.current();
+
+    // One device, from its own row
+    await this.toggleConnection(page, 'mount', 'components.selectDevices.connect');
+    await page.waitFor(`!!${card('mount')}`, 'the help at the mount');
+    this.expect(
+      await page.evaluate(
+        `${this.row('mount')}.innerText.includes(${JSON.stringify(t('components.deviceProblem.titles.failed'))})`
+      ),
+      'a failed single connect is explained in the row of the device'
+    );
+    this.expect(
+      await page.evaluate(
+        `['device-retry', 'serial-port-check', 'device-driver-finder']
+          .every((id) => !!${card('mount')}.querySelector('[data-testid="' + id + '"]'))`
+      ),
+      'it offers retry, the USB check and the driver finder'
+    );
+    await page.evaluate(
+      `${card('mount')}.querySelector('[data-testid="device-problem-more"]').click()`
+    );
+    this.expect(
+      await page.evaluate(`${card('mount')}.innerText.includes('Failed to connect device')`),
+      'the answer of the backend stands in the details'
+    );
+    await this.sizes(page, 'equipment-single', card('mount'));
+
+    const usbCheck = `${card('mount')}?.querySelector('[data-testid="serial-port-check"]')`;
+    const driverFinder = `${card('mount')}?.querySelector('[data-testid="device-driver-finder"]')`;
+
+    // The USB check for the mount, while the flat panel has a problem of its own
+    await page.evaluate(
+      `${card('mount')}.querySelector('[data-testid="serial-port-check"]').click()`
+    );
+    await page.waitFor(`!!${byTestId('serial-port-others')}`, 'the USB check of the mount');
+    const usb = await page.evaluate(`({
+      status: ${byTestId('serial-port-focus')}.querySelector('[data-status]').dataset.status,
+      focus: ${byTestId('serial-port-focus')}.innerText,
+      others: ${byTestId('serial-port-others')}.innerText,
+      order: ${byTestId('serial-port-focus')}.compareDocumentPosition(${byTestId('serial-port-others')}),
+      name: document.getElementById(${DIALOG}.getAttribute('aria-labelledby')).innerText,
+    })`);
+    this.expect(usb.status === 'searching', 'the USB check tells how the mount is connected');
+    this.expect(usb.name.includes(this.device('mount')), 'the USB check names the mount');
+    this.expect(
+      !usb.focus.includes('flatdevice-1') && usb.others.includes('flatdevice-1') && usb.order === 4,
+      'the problem of the flat panel stands apart, after the mount'
+    );
+    await this.sizes(page, 'equipment-usb-check', DIALOG, usbCheck);
+    await page.pressEscape();
+    await page.waitFor(`!document.querySelector('[role="dialog"]')`, 'the USB check to close');
+
+    await page.evaluate(
+      `${card('mount')}.querySelector('[data-testid="device-driver-finder"]').click()`
+    );
+    await page.waitFor(`!!document.querySelector('[role="dialog"]')`, 'the mount driver finder');
+    await page.evaluate(WAIT(500));
+    await this.sizes(page, 'equipment-driver-finder', DIALOG, driverFinder);
+    await page.pressEscape();
+    await page.waitFor(`!document.querySelector('[role="dialog"]')`, 'the driver finder to close');
+
+    // All of them, two fail
+    await this.tapLabel(page, t('components.connectEquipment.connectAll'));
+    await page.waitFor(
+      `!!${card('camera')} && !!${card('mount')} && ${STORE('store')}.isFlatdeviceConnected`,
+      'connect all to finish',
+      40000
+    );
+    await page.waitFor(
+      `!${STORE('deviceProblems')}.isAttemptRunning('mountAction')`,
+      'the last attempt to end'
+    );
+    this.expect(
+      JSON.stringify(await this.problems(page)) ===
+        JSON.stringify({ mountAction: 'failed', cameraAction: 'failed' }),
+      'connect all names both devices that failed'
+    );
+    this.expect(state.connected.length === EIGHT_DEVICES.length - 2, 'the others are connected');
+    const summary = await page.evaluate(`${byTestId('device-problem-summary')}.innerText`);
+    this.expect(
+      summary.includes(this.device('camera')) && summary.includes(this.device('mount')),
+      'the summary at the top names them'
+    );
+    this.expect(
+      await page.evaluate(
+        `document.querySelectorAll('[data-testid="device-problem-camera"]').length === 1 &&
+          !${card('camera')}.querySelector('[data-testid="serial-port-check"]')`
+      ),
+      'one note per device, and no USB port check for a camera'
+    );
+    await this.sizes(page, 'equipment-connect-all', byTestId('device-problem-summary'));
+
+    // The retry works now and leaves the connected devices alone
+    state.refuses = ['camera'];
+    state.connectRequests.length = 0;
+    await page.evaluate(`${card('mount')}.querySelector('[data-testid="device-retry"]').click()`);
+    await page.waitFor(`!${card('mount')}`, 'the note to go after the retry');
+    this.expect(
+      state.connectRequests.join() === 'mount',
+      `a retry connects this device only (${state.connectRequests.join()})`
+    );
+    this.expect(
+      (await this.problems(page)).cameraAction === 'failed',
+      'the note of the other device stays'
+    );
+
+    // Another profile
+    state.profileId = 'another-profile';
+    await page.evaluate(ASK_FOR_PROFILE);
+    await page.waitFor(`!${card('camera')}`, 'the note to go with the profile');
+    this.expect(true, 'another profile clears the errors of the previous one');
+
+    // A device that was connected drops out; another one is disconnected on purpose
+    await page.evaluate(ASK_FOR_EVENTS);
+    await page.waitFor(`${STORE('store')}.mountInfo.Connected`, 'the mount to show as connected');
+    await this.toggleConnection(page, 'focuser', 'components.selectDevices.disconnect');
+    await page.waitFor(`!${STORE('store')}.focuserInfo.Connected`, 'the focuser to disconnect');
+    await page.evaluate(ASK_FOR_EVENTS);
+    await page.evaluate(WAIT(3000));
+    this.expect(
+      !(await page.evaluate(`!!${card('focuser')}`)) && !state.connected.includes('focuser'),
+      'a device disconnected on purpose shows no error'
+    );
+    rig.setConnected('mount', false);
+    await page.evaluate(ASK_FOR_EVENTS);
+    await page.waitFor(`!!${card('mount')}`, 'the note about the drop-out');
+    this.expect(
+      await page.evaluate(
+        `${card('mount')}.dataset.problem === 'lost' &&
+          !${card('mount')}.querySelector('[data-testid="device-driver-finder"]')`
+      ),
+      'a drop-out is told as such and offers no driver change at once'
+    );
+    await page.evaluate(
+      `${card('mount')}.querySelector('[data-testid="device-problem-more"]').click()`
+    );
+    this.expect(
+      await page.evaluate(
+        `!!${card('mount')}.querySelector('[data-testid="device-driver-finder"]')`
+      ),
+      'the driver finder stands under "more help"'
+    );
+    await this.sizes(page, 'equipment-lost', card('mount'));
+    await page.close();
+  }
+
+  async startPage() {
+    const { rig, t } = this;
+    const connectAll = t('components.simpleMode.rig.connectAll');
+    const page = await this.open('/start', {
+      scenario: 'eight-disconnected',
+      changes: { refuses: ['camera', 'mount', 'focuser'] },
+    });
+    const state = rig.current();
+    await this.tapLabel(page, connectAll);
+    await page.waitFor(
+      `Object.keys(${STORE('deviceProblems')}.problems).length === 3 &&
+        ${STORE('store')}.isFlatdeviceConnected`,
+      'connect everything to finish',
+      40000
+    );
+    await page.waitFor(
+      `document.body.innerText.includes(${JSON.stringify(connectAll)})`,
+      'the main action to come back'
+    );
+    this.expect(
+      await page.evaluate(
+        `!!${card('camera')} && !!${byTestId('device-problem-line-mount')} &&
+          !!${byTestId('device-problem-line-focuser')}`
+      ),
+      'simple mode opens one note and lists the other two'
+    );
+    this.failures.push(
+      ...(await checkSizes(page, {
+        name: 'start-problems',
+        title: `${this.language} /start with three problems`,
+        action: connectAll,
+        screenshotDir: this.screenshotDir,
+      }))
+    );
+    await page.setViewport(START_SIZE);
+    await page.evaluate(WAIT(500));
+    await page.evaluate(`${byTestId('device-problem-line-mount')}.click()`);
+    await page.waitFor(`!!${card('mount')}`, 'the note of the mount to open');
+    this.expect(
+      await page.evaluate(`!${card('camera')} && !!${byTestId('device-problem-line-camera')}`),
+      'opening one note folds the other'
+    );
+    await this.sizes(page, 'start-mount', card('mount'), byTestId('device-problem-line-mount'));
+    await page.evaluate(
+      `${card('mount')}.querySelector('[data-testid="serial-port-check"]').click()`
+    );
+    await page.waitFor(`!!${byTestId('serial-port-focus')}`, 'the USB check in the simple mode');
+    await page.evaluate(WAIT(300));
+    await page.screenshot(path.join(this.screenshotDir, '390x844', 'start-usb-check.png'));
+    await page.pressEscape();
+    await page.waitFor(`!document.querySelector('[role="dialog"]')`, 'the USB check to close');
+
+    state.refuses = [];
+    state.connectRequests.length = 0;
+    await this.tapLabel(page, connectAll);
+    await page.waitFor(
+      `Object.keys(${STORE('deviceProblems')}.problems).length === 0`,
+      'the second run to clear every note',
+      40000
+    );
+    this.expect(
+      [...state.connectRequests].sort().join() === 'camera,focuser,mount',
+      `the second run connects only what is missing (${state.connectRequests.join()})`
+    );
+
+    // The connection to the backend breaks: the devices are not at fault, also when they are
+    // gone afterwards because the backend started over.
+    await page.evaluate(ASK_FOR_EVENTS);
+    await page.waitFor(
+      `${STORE('store')}.isFocuserConnected && ${STORE('store')}.isCameraConnected`,
+      'the devices to show as connected'
+    );
+    state.down = true;
+    await page.waitFor(`!${STORE('store')}.isBackendReachable`, 'the app to notice', 60000);
+    state.connected = [];
+    state.events = [];
+    state.down = false;
+    await page.waitFor(
+      `${STORE('store')}.isBackendReachable && ${STORE('store')}.profileStatus === 'ready'`,
+      'the app to reconnect',
+      60000
+    );
+    await page.evaluate(WAIT(3000));
+    this.expect(
+      Object.keys(await this.problems(page)).length === 0,
+      'an interrupted backend is no drop-out of its devices'
+    );
+    await page.close();
+  }
+
+  // While the profile is on its way the app knows nothing about the devices, and says so.
+  async profileStates() {
+    const { rig, t } = this;
+    const note = byTestId('device-profile-note');
+    const connectAllButton = `[...document.querySelectorAll('button')].find((button) =>
+      button.innerText.trim() === ${JSON.stringify(t('components.connectEquipment.connectAll'))})`;
+    const says = (key) => `document.body.innerText.includes(${JSON.stringify(t(key))})`;
+
+    for (const route of ['/equipment', '/start']) {
+      const name = route.slice(1);
+      let release;
+      const profileGate = new Promise((resolve) => (release = resolve));
+      const page = await this.open(route, {
+        scenario: 'eight-disconnected',
+        changes: { profileGate },
+        waitForRig: false,
+      });
+      const state = rig.current();
+      await page.waitFor(says('components.deviceProfile.loading'), 'the loading note');
+      await page.evaluate(WAIT(1000));
+      const falseAlarms = await page.evaluate(`[
+        ${says('components.deviceProfile.empty')},
+        ${says('components.simpleMode.rig.empty')},
+        ${says('components.simpleMode.rig.openWizard')},
+        ${says('components.simpleMode.rig.noMountHint')},
+      ].includes(true)`);
+      this.expect(!falseAlarms, `${name}: a profile on its way asks for no setup`);
+      if (route === '/equipment') {
+        this.expect(await page.evaluate(`${connectAllButton}.disabled`), 'nothing to connect yet');
+      }
+      await page.screenshot(path.join(this.screenshotDir, '390x844', `${name}-loading.png`));
+
+      state.profileFails = true;
+      release();
+      await page.waitFor(says('components.deviceProfile.failed'), 'the failed note');
+      await page.evaluate(WAIT(300));
+      await page.screenshot(path.join(this.screenshotDir, '390x844', `${name}-failed.png`));
+      this.expect(
+        await page.evaluate(`!${says('components.deviceProfile.empty')}`),
+        `${name}: a profile that could not be loaded is not an empty one`
+      );
+
+      state.profileFails = false;
+      state.profileGate = null;
+      await this.tapLabel(page, t('components.deviceProfile.loadAgain'));
+      await page.waitFor(
+        `!${says('components.deviceProfile.failed')} &&
+          ${STORE('store')}.existingEquipmentList.length === ${EIGHT_DEVICES.length}`,
+        'the profile after another try'
+      );
+      this.expect(await page.evaluate(`!${note}`), `${name}: the note goes with the profile`);
+      await page.close();
+    }
+
+    const page = await this.open('/equipment', { scenario: 'no-devices' });
+    this.expect(
+      await page.evaluate(says('components.deviceProfile.empty')),
+      'an empty profile is named as such'
+    );
+    await page.close();
+  }
+}
+
+/** Takes the options of checkMainActions() in mainActionChecks.mjs. */
+export async function checkDeviceProblems(options) {
+  const failures = [];
+  for (const language of ['en', 'de']) {
+    const checks = new DeviceProblemChecks(options, language);
+    await checks.equipmentPage();
+    await checks.startPage();
+    await checks.profileStates();
+    failures.push(...checks.failures);
+  }
+  options.rig.useScenario(null);
+  return failures;
+}

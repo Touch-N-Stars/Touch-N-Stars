@@ -4,6 +4,7 @@ import axios from 'axios';
 import { getActivePinia } from 'pinia';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN } from '../pinsConfig';
 import { getHttpAbortSignal } from '@/utils/httpLifecycle';
+import { noteEquipmentRequest } from './disconnectIntents';
 
 // Perihelion's own standalone server (see PerihelionApiServer.DefaultPort on the plugin side) --
 // a separate port from ninaAPI's /v2/api, since Quick Track deliberately bypasses the sequencer
@@ -117,12 +118,14 @@ rawHttp.interceptors.request.use((config) => {
 });
 
 export const simpleGetRequest = (url) => {
-  return axios
+  const request = axios
     .get(url)
     .then((response) => response.data)
     .catch((error) => {
       throw error;
     });
+  noteEquipmentRequest(url, request);
+  return request;
 };
 
 export const getWithParams = (url, params) => {

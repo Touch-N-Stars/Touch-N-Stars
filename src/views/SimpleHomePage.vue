@@ -136,7 +136,9 @@
         <template v-if="step.id === 'connect'">
           <SimpleRigCard embedded hideAction />
           <p
-            v-if="step.status !== 'done' && equipmentToConnect.length"
+            v-if="
+              step.status !== 'done' && equipmentToConnect.length && problemDevices.length === 0
+            "
             class="text-xs text-content-faint"
           >
             {{ $t('components.simpleMode.steps.connect.hint') }}
@@ -264,7 +266,9 @@
 
         <!-- Guiding: the guider built into PINS, chosen and calibrated once -->
         <template v-else-if="step.id === 'guide'">
-          <template v-if="!usesNativeGuider">
+          <!-- Which guider is set up is only known with the profile -->
+          <p v-if="!profileReady" class="text-sm text-content-muted">{{ profileNote }}</p>
+          <template v-else-if="!usesNativeGuider">
             <p class="text-sm text-content">
               {{ $t('components.simpleMode.steps.guide.useNativeHint') }}
             </p>
@@ -561,7 +565,15 @@ const hfStore = useHocusFocusStore();
 const { available, enabled } = useSimpleMode();
 const { available: logCollectorAvailable, openLogCollector } = useLogCollector();
 const { preflightWarnings, answerPreflight, confirmPreflight } = useSequencePreflight();
-const { allConnected, equipmentToConnect, isDeviceConnected } = useEquipmentConnection();
+const { allConnected, equipmentToConnect, problemDevices, isDeviceConnected } =
+  useEquipmentConnection();
+// Until the profile is there, missing devices and settings are only not known yet.
+const profileReady = computed(() => store.profileStatus === 'ready');
+const profileNote = computed(() =>
+  store.profileStatus === 'error'
+    ? t('components.deviceProfile.failed')
+    : t('components.deviceProfile.loading')
+);
 const { locationMissing, databaseMissing } = useSimpleSetupChecks();
 const {
   wantedSteps,
@@ -938,10 +950,12 @@ const summaries = computed(() => {
   const connected = equipmentToConnect.value.filter((d) => isDeviceConnected(d.apiName)).length;
   const lastAf = lastAfTimestamp.value ? new Date(lastAfTimestamp.value).getTime() : null;
   return {
-    connect: t('components.simpleMode.steps.connect.summary', {
-      connected,
-      total: equipmentToConnect.value.length,
-    }),
+    connect: profileReady.value
+      ? t('components.simpleMode.steps.connect.summary', {
+          connected,
+          total: equipmentToConnect.value.length,
+        })
+      : profileNote.value,
     cool: !store.cameraInfo.Connected
       ? ''
       : cameraWarming.value
@@ -1437,6 +1451,7 @@ const focusAction = computed(() => {
 const markIsMain = (stepId) => stepId === 'focus' && isMain('focus') && focusingByHand.value;
 
 const guideAction = computed(() => {
+  if (!profileReady.value) return null;
   if (!usesNativeGuider.value) {
     if (nativeGuiderOffered.value) {
       return { label: t(`${STEPS}.guide.useNative`), run: switchToNativeGuider, busy: busy.guide };

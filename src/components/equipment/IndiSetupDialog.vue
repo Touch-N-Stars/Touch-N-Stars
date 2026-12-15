@@ -182,6 +182,7 @@
             <SerialPortOverviewDialog
               v-if="offerPortCheck"
               :show="showPortOverview"
+              :focusAction="apiAction"
               @close="showPortOverview = false"
             />
           </template>

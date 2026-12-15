@@ -54,6 +54,8 @@ const {
   analyzeSerialSetup,
   isNumberedPortName,
   serialAdapterChip,
+  canUseSerialPort,
+  focusSerialAnalysis,
 } = await import('@/utils/serialPorts');
 
 // GET /api/indi/serialports on a Pi with a mount adapter, a power box and the built-in UART.
@@ -413,4 +415,69 @@ test('simulators need no cable and are left out', () => {
     ]),
     []
   );
+});
+
+test('canUseSerialPort follows driver and connection mode, not the profile defaults', () => {
+  const can = (settings, action = 'focusAction') =>
+    canUseSerialPort(action, {
+      IndiPort: '/dev/ttyUSB0',
+      IndiConnectionMode: 'CONNECTION_SERIAL',
+      ...settings,
+    });
+  const driver = 'indi_moonlite_focus';
+  assert.equal(can({ IndiDriver: driver }), true);
+  assert.equal(can({ IndiDriver: driver, IndiConnectionMode: 'CONNECTION_TCP' }), false);
+  assert.equal(can({ IndiDriver: 'None' }), false);
+  assert.equal(can({ IndiDriver: 'indi_simulator_focus' }), false);
+  for (const usbDriver of ['indi_asi_focuser', 'indi_altaircam_wheel', 'indi_oasis_focuser']) {
+    assert.equal(can({ IndiDriver: usbDriver }), false, usbDriver);
+  }
+  assert.equal(can({ Id: 'OnStepX' }, 'mountAction'), true);
+});
+
+test('focusSerialAnalysis keeps the problems of other devices apart', () => {
+  const index = serialPortIndex({
+    Ports: [
+      { Port: '/dev/ttyUSB0', Description: 'FT232R' },
+      { Port: '/dev/ttyACM0', Description: 'Pegasus Astro - PPBA' },
+    ],
+    ByIdLinks: [{ Path: '/dev/serial/by-id/usb-FTDI', ResolvedPort: '/dev/ttyUSB0' }],
+  });
+  const device = (apiAction, configuredPort, extra = {}) => ({
+    apiAction,
+    driver: `driver-${apiAction}`,
+    deviceId: apiAction,
+    configuredPort,
+    autoSearch: false,
+    livePort: '',
+    connected: false,
+    ...extra,
+  });
+  const ports = (rows) => rows.map((row) => row.port);
+
+  // The flat panel has the problem, the mount searches its port itself.
+  const flat = device('flatdeviceAction', '/dev/ttyUSB0');
+  const analysis = analyzeSerialSetup(index, [
+    device('mountAction', '', { autoSearch: true }),
+    flat,
+  ]);
+  assert.equal(analysis.warningCount, 1);
+  const mount = focusSerialAnalysis(analysis, 'mountAction');
+  assert.equal(mount.status, 'searching');
+  assert.deepEqual(mount.ports, []);
+  assert.deepEqual(ports(mount.freePorts), ['/dev/ttyACM0']);
+  assert.deepEqual(ports(mount.others.ports), ['/dev/ttyUSB0']);
+  assert.deepEqual(mount.others.searching, []);
+  assert.equal(focusSerialAnalysis(analysis, 'flatdeviceAction').status, 'unstable');
+  assert.equal(focusSerialAnalysis(analysis, 'domeAction').status, 'none');
+
+  const mountOn = (path) =>
+    focusSerialAnalysis(
+      analyzeSerialSetup(index, [device('mountAction', path), flat]),
+      'mountAction'
+    );
+  assert.equal(mountOn('/dev/ttyACM9').status, 'missing');
+  assert.equal(mountOn('/dev/ttyACM9').path, '/dev/ttyACM9');
+  assert.equal(mountOn('/dev/ttyUSB0').status, 'shared');
+  assert.equal(mountOn('/dev/ttyACM0').status, 'ok');
 });

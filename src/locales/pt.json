@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Esta câmara não tem definições para configurar."
     },
     "selectDevices": {
-      "deviceNotFound": "Dispositivo não encontrado",
-      "deviceNotFoundMessage": "O controlador INDI foi recarregado, mas '{device}' não apareceu. Verifica a alimentação e seleciona o dispositivo novamente.",
-      "deviceUnreachableMessage": "«{device}» continua inacessível após uma nova pesquisa. Verifica se o dispositivo, ou o seu servidor Alpaca, está ligado e na mesma rede e tenta novamente.",
       "reloadingDriver": "A recarregar o controlador INDI…",
       "searchingDevice": "A procurar o dispositivo novamente…",
       "configure": "Configurações do dispositivo",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} instalado. Já está na lista de drivers acima.",
       "installFailed": "A instalação falhou: {message}"
     },
+    "deviceProfile": {
+      "loading": "A carregar os teus dispositivos…",
+      "failed": "Não foi possível carregar os teus dispositivos. O equipamento ainda está a arrancar?",
+      "empty": "Ainda não há nenhum dispositivo configurado neste perfil. Escolhe os teus dispositivos abaixo.",
+      "loadAgain": "Carregar dispositivos novamente",
+      "checking": "A verificar…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Não foi possível ligar",
+        "notFound": "Dispositivo não encontrado",
+        "noAnswer": "Sem resposta ao ligar",
+        "lost": "Ligação perdida"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Sem ligação:",
+      "steps": {
+        "lost": "Se ninguém cortou a ligação de propósito: verifica se o dispositivo tem corrente e se o cabo está encaixado, e depois liga-o novamente.",
+        "lostNetwork": "Se ninguém cortou a ligação de propósito: verifica se o dispositivo tem corrente e está na mesma rede, e depois liga-o novamente.",
+        "workedBefore": "Este dispositivo já funcionou antes. Verifica se tem corrente e se o cabo está encaixado, e depois liga-o novamente.",
+        "workedBeforeNetwork": "Este dispositivo já funcionou antes. Verifica se tem corrente e está na mesma rede, e depois liga-o novamente.",
+        "network": "Verifica se o dispositivo, ou o seu servidor Alpaca, está ligado e na mesma rede e tenta novamente.",
+        "first": "Verifica se o dispositivo tem corrente e se o cabo está encaixado, e tenta novamente.",
+        "firstPort": "Verifica se o dispositivo tem corrente e se o cabo está encaixado. Se continuar sem ligar, pode estar definida a ligação USB errada.",
+        "firstDriver": "Verifica se o dispositivo tem corrente e se o cabo está encaixado. Se continuar sem ligar, pode precisar de outro driver.",
+        "windows": "Verifica se o dispositivo tem corrente e se o cabo está encaixado. Se continuar sem ligar, verifica as definições do driver no N.I.N.A.",
+        "simulator": "Um simulador não precisa de cabo. Tenta novamente; se não resultar, escolhe outro dispositivo.",
+        "nativeGuider": "Verifica se a câmara de guiagem e a montagem estão ligadas e tenta novamente.",
+        "guiderSoftware": "Verifica se o programa de guiagem está a correr e os seus dispositivos ligados e tenta novamente.",
+        "noAnswer": "O equipamento não indicou se resultou. Espera um momento e tenta novamente."
+      },
+      "more": "Mais ajuda",
+      "duringCapture": "Estão a ser tiradas imagens. Depois podes procurar outro driver.",
+      "details": {
+        "device": "Dispositivo",
+        "driver": "Driver",
+        "answer": "Mensagem"
+      },
+      "hide": "Ocultar este aviso"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "Ligações USB: {device}",
+        "missing": "{device}: definido para {port}, mas o equipamento não vê nada aí. Verifica se o cabo está encaixado e se o dispositivo tem corrente. Se estiver encaixado noutro sítio, escolhe-o abaixo na ligação certa.",
+        "shared": "{device} partilha a ligação com outro dispositivo, mas só um a pode usar. Escolhe a ligação certa para um deles.",
+        "unstable": "O equipamento vê a ligação definida para {device}, mas o nome dessa ligação pode mudar.",
+        "ok": "O equipamento vê a ligação definida para {device}. Se mesmo assim não ligar, verifica se o dispositivo tem corrente e se este é mesmo o seu cabo.",
+        "searching": "{device} experimenta todas as ligações USB ao ligar. Com vários dispositivos USB é mais seguro escolher a ligação abaixo.",
+        "none": "Não há nenhuma ligação USB definida para {device}.",
+        "freeTitle": "Ligações sem dispositivo",
+        "othersTitle": "Outros dispositivos",
+        "othersHint": "Os avisos nesta parte dizem respeito apenas a estes dispositivos."
+      },
       "title": "Ligações USB",
       "subtitle": "Que cabos o equipamento vê e que dispositivo os usa",
       "intro": "Montagem, focalizador, power box, painel de flat e outros dispositivos que o equipamento vê como ligação USB. As câmaras e alguns focalizadores e rodas de filtros (p. ex. ZWO) ligam-se de outra forma e não aparecem aqui.",
@@ -1139,8 +1188,7 @@
       "missingTitle": "Dispositivo não encontrado na sua ligação",
       "missingPort": "Definido para {port}, mas o equipamento não vê nada aí. Verifica o cabo ou escolhe acima a ligação certa.",
       "searchingTitle": "Encontra a sua ligação sozinho",
-      "searchingHint": "Estes dispositivos experimentam todas as ligações USB ao ligar. Com vários dispositivos USB podem acertar no errado – escolher a ligação acima é mais fiável.",
-      "connectFailedHint": "Não foi possível ligar. O cabo USB está ligado e o dispositivo está ligado à corrente?"
+      "searchingHint": "Estes dispositivos experimentam todas as ligações USB ao ligar. Com vários dispositivos USB podem acertar no errado – escolher a ligação acima é mais fiável."
     },
     "connectEquipment": {
       "open": "Abrir a página de equipamentos",
@@ -6129,8 +6177,6 @@
         "empty": "Nenhum dispositivo configurado ainda. O assistente de configuração guia você pela câmera, montagem e o restante.",
         "openWizard": "Abrir o assistente de configuração",
         "noMountHint": "Ainda sem montagem configurada? Encontre aqui o driver certo para ela.",
-        "devicesFailedHint": "Não conectado: {devices}. Verifique primeiro a alimentação e o cabo; se ambos estiverem bem, pode ser preciso outro driver.",
-        "mountFailedHint": "A montagem não conectou. Muitas vezes ela precisa de outro driver.",
         "connecting": "Conectando…",
         "allConnected": "Tudo conectado",
         "connectAll": "Conectar tudo",

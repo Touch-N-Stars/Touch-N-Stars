@@ -2,38 +2,32 @@ import { ref, computed, toValue } from 'vue';
 import { apiStore } from '@/store/store';
 import apiService from '@/services/apiService';
 import apiPinsService from '@/services/apiPinsService';
-import { DEVICE_MAP, assignSerialPort, getIndiDriver } from '@/utils/equipmentDevices';
+import { DEVICE_MAP, assignSerialPort } from '@/utils/equipmentDevices';
+import { slotForAction } from '@/utils/deviceSlots';
 import { useBackgroundAwarePolling } from '@/utils/appLifecycle';
 import {
   analyzeSerialSetup,
   assignableSerialDevices,
+  canUseSerialPort,
   describeSerialDevice,
   isNativeOnStepX,
-  isSimulatorDriver,
   preferredPortPath,
   serialPortIndex,
 } from '@/utils/serialPorts';
 
-// The device types that can sit on a serial port, the store field NINA reports their state in
-// and their name in the device list. Cameras and the guider talk USB or PHD2, never a port.
+// The device types that can sit on a serial port. Cameras and the guider talk USB or PHD2, never
+// a port.
 export const SERIAL_SLOTS = [
-  { apiAction: 'mountAction', infoKey: 'mountInfo', nameKey: 'mount' },
-  { apiAction: 'focusAction', infoKey: 'focuserInfo', nameKey: 'focuser' },
-  { apiAction: 'filterAction', infoKey: 'filterInfo', nameKey: 'filter' },
-  { apiAction: 'rotatorAction', infoKey: 'rotatorInfo', nameKey: 'rotator' },
-  { apiAction: 'switchAction', infoKey: 'switchInfo', nameKey: 'switch' },
-  { apiAction: 'flatdeviceAction', infoKey: 'flatdeviceInfo', nameKey: 'flat' },
-  { apiAction: 'weatherAction', infoKey: 'weatherInfo', nameKey: 'weather' },
-  { apiAction: 'domeAction', infoKey: 'domeInfo', nameKey: 'dome' },
-  { apiAction: 'safetyAction', infoKey: 'safetyInfo', nameKey: 'safety' },
-];
-
-const SLOT_BY_ACTION = Object.fromEntries(SERIAL_SLOTS.map((slot) => [slot.apiAction, slot]));
-
-export function serialSlotNameKey(apiAction) {
-  const slot = SLOT_BY_ACTION[apiAction];
-  return slot ? `components.connectEquipment.${slot.nameKey}.name` : '';
-}
+  'mountAction',
+  'focusAction',
+  'filterAction',
+  'rotatorAction',
+  'switchAction',
+  'flatdeviceAction',
+  'weatherAction',
+  'domeAction',
+  'safetyAction',
+].map(slotForAction);
 
 // Ports come and go with a cable; 5 s is quick enough to see a plug-in while looking.
 const POLL_MS = 5000;
@@ -57,19 +51,17 @@ export function useSerialPortSupport() {
 }
 
 /**
- * Whether a failed connect of this device should point to the USB overview: a device type that
- * can sit on a serial port, run by a real INDI driver. Simulators need no cable, and an Alpaca
- * or native device never uses the profile's port.
+ * Whether a failed connect of this device may point to the USB overview: a device type that can
+ * sit on a serial port, set to one in the profile. Simulators need no cable, and a driver in
+ * network mode or with a USB library of its own never uses the port.
  */
 export function useSerialPortCheck(apiAction) {
   const store = apiStore();
   const support = useSerialPortSupport();
   return computed(() => {
     const action = toValue(apiAction);
-    if (!support.value || !SLOT_BY_ACTION[action]) return false;
-    if (isNativeOnStepX(action, profileSection(store, action))) return true;
-    const driver = getIndiDriver(action);
-    return Boolean(driver) && !isSimulatorDriver(driver);
+    if (!support.value || !SERIAL_SLOTS.some((slot) => slot.apiAction === action)) return false;
+    return canUseSerialPort(action, profileSection(store, action));
   });
 }
 

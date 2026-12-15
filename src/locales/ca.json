@@ -1083,9 +1083,6 @@
       "cameraNoSettings": "Aquesta càmera no té configuració a ajustar."
     },
     "selectDevices": {
-      "deviceNotFound": "Dispositiu no trobat",
-      "deviceNotFoundMessage": "S'ha tornat a carregar el controlador INDI, però «{device}» no ha aparegut. Comprova l'alimentació i torna a seleccionar el dispositiu.",
-      "deviceUnreachableMessage": "«{device}» continua sense ser accessible després d'una nova cerca. Comprova que el dispositiu, o el seu servidor Alpaca, estigui engegat i a la mateixa xarxa, i torna-ho a provar.",
       "reloadingDriver": "S'està tornant a carregar el controlador INDI…",
       "searchingDevice": "S'està tornant a cercar el dispositiu…",
       "configure": "Configuració del dispositiu",
@@ -1122,7 +1119,59 @@
       "installSuccess": "{label} instal·lat. Ara és a la llista de controladors de dalt.",
       "installFailed": "La instal·lació ha fallat: {message}"
     },
+    "deviceProfile": {
+      "loading": "S’estan carregant els teus dispositius…",
+      "failed": "No s’han pogut carregar els teus dispositius. L’equip encara s’està engegant?",
+      "empty": "Encara no hi ha cap dispositiu configurat en aquest perfil. Tria els teus dispositius a sota.",
+      "loadAgain": "Torna a carregar els dispositius",
+      "checking": "S’està comprovant…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "No s’ha pogut connectar",
+        "notFound": "No s’ha trobat el dispositiu",
+        "noAnswer": "Sense resposta en connectar",
+        "lost": "Connexió perduda"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Sense connexió:",
+      "steps": {
+        "lost": "Si ningú no l’ha desconnectat a propòsit: comprova que té corrent i que el cable està endollat, i torna’l a connectar.",
+        "lostNetwork": "Si ningú no l’ha desconnectat a propòsit: comprova que està encès i a la mateixa xarxa, i torna’l a connectar.",
+        "workedBefore": "Aquest dispositiu ja ha funcionat abans. Comprova que està encès i que el cable està endollat, i torna’l a connectar.",
+        "workedBeforeNetwork": "Aquest dispositiu ja ha funcionat abans. Comprova que està encès i a la mateixa xarxa, i torna’l a connectar.",
+        "network": "Comprova que el dispositiu, o el seu servidor Alpaca, està encès i a la mateixa xarxa, i torna-ho a provar.",
+        "first": "Comprova que el dispositiu està encès i que el cable està endollat, i torna-ho a provar.",
+        "firstPort": "Comprova que el dispositiu està encès i que el cable està endollat. Si continua sense connectar, potser té configurada una connexió USB equivocada.",
+        "firstDriver": "Comprova que el dispositiu està encès i que el cable està endollat. Si continua sense connectar, potser necessita un altre controlador.",
+        "windows": "Comprova que el dispositiu està encès i que el cable està endollat. Si continua sense connectar, revisa la configuració del seu controlador a N.I.N.A.",
+        "simulator": "Un simulador no necessita cable. Torna-ho a provar; si no serveix, tria un altre dispositiu.",
+        "nativeGuider": "Comprova que la càmera de guiatge i la muntura estan connectades, i torna-ho a provar.",
+        "guiderSoftware": "Comprova que el programa de guiatge està en marxa i els seus dispositius connectats, i torna-ho a provar.",
+        "noAnswer": "L’equip no ha indicat si ha funcionat. Espera un moment i torna-ho a provar."
+      },
+      "more": "Més ajuda",
+      "duringCapture": "S’estan fent imatges. Després podràs buscar un altre controlador.",
+      "details": {
+        "device": "Dispositiu",
+        "driver": "Controlador",
+        "answer": "Missatge"
+      },
+      "hide": "Amaga aquest avís"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "Connexions USB: {device}",
+        "missing": "{device}: configurat a {port}, però l’equip no hi veu res. Comprova que el cable està endollat i el dispositiu encès. Si està endollat en un altre lloc, tria’l a sota a la connexió correcta.",
+        "shared": "{device} comparteix la connexió amb un altre dispositiu, però només un la pot fer servir. Tria la connexió correcta per a un dels dos.",
+        "unstable": "L’equip veu la connexió configurada per a {device}, però el nom d’aquesta connexió pot canviar.",
+        "ok": "L’equip veu la connexió configurada per a {device}. Si tot i així no connecta, comprova que el dispositiu està encès i que aquest és realment el seu cable.",
+        "searching": "{device} prova cada connexió USB en connectar-se. Amb diversos dispositius USB és més segur triar la connexió a sota.",
+        "none": "No hi ha cap connexió USB configurada per a {device}.",
+        "freeTitle": "Connexions sense dispositiu",
+        "othersTitle": "Altres dispositius",
+        "othersHint": "Els avisos d’aquesta part només es refereixen a aquests dispositius."
+      },
       "title": "Connexions USB",
       "subtitle": "Quins cables veu l’equip i quin dispositiu els fa servir",
       "intro": "Muntura, enfocador, caixa d’alimentació, panell de flats i altres dispositius que l’equip veu com a connexió USB. Les càmeres i alguns enfocadors i rodes de filtres (p. ex. ZWO) es connecten d’una altra manera i no apareixen aquí.",
@@ -1180,8 +1229,7 @@
       "missingTitle": "Dispositiu no trobat a la seva connexió",
       "missingPort": "Configurat a {port}, però l’equip no hi veu res. Comprova el cable o tria a dalt la connexió correcta.",
       "searchingTitle": "Troba la seva connexió tot sol",
-      "searchingHint": "Aquests dispositius proven cada connexió USB en connectar-se. Amb diversos dispositius USB poden encertar el que no toca: triar la connexió a dalt és més fiable.",
-      "connectFailedHint": "No s’ha pogut connectar. El cable USB està endollat i el dispositiu encès?"
+      "searchingHint": "Aquests dispositius proven cada connexió USB en connectar-se. Amb diversos dispositius USB poden encertar el que no toca: triar la connexió a dalt és més fiable."
     },
     "connectEquipment": {
       "open": "Obre la pàgina d'equip",
@@ -6129,8 +6177,6 @@
         "empty": "Encara no hi ha cap dispositiu configurat. L'assistent de configuració et guia amb la càmera, la muntura i la resta.",
         "openWizard": "Obre l'assistent de configuració",
         "noMountHint": "Encara no tens muntura configurada? Troba-hi aquí el controlador adequat.",
-        "devicesFailedHint": "Sense connexió: {devices}. Comprova primer l'alimentació i el cable; si tots dos estan bé, pot caldre un altre controlador.",
-        "mountFailedHint": "La muntura no s'ha connectat. Sovint necessita un altre controlador.",
         "connecting": "Connectant…",
         "allConnected": "Tot connectat",
         "connectAll": "Connecta-ho tot",

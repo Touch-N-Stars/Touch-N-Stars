@@ -18,6 +18,7 @@
       </span>
       <selectDevices
         labeledConnect
+        :driverHelp="false"
         apiAction="focusAction"
         :deviceName="$t('components.connectEquipment.focuser.name')"
         :default-device-id="store.profileInfo?.FocuserSettings?.Id"

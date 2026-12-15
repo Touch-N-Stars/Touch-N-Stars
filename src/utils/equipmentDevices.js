@@ -3,6 +3,7 @@ import { apiStore } from '@/store/store';
 import apiService from '@/services/apiService';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import { isNativeOnStepX } from '@/utils/serialPorts';
+import { slotForApiName } from '@/utils/deviceSlots';
 
 /**
  * Everything that maps an equipment apiAction onto the device behind it: where its
@@ -102,24 +103,9 @@ export const DEVICE_MAP = {
 };
 
 // existingEquipmentList (store.getExistingEquipment) names the focuser 'focuser', while the
-// rescan key is 'focus' — so this cannot be derived from DEVICE_MAP alone.
-const API_NAME_TO_ACTION = {
-  camera: 'cameraAction',
-  guidecamera: 'guideCameraAction',
-  mount: 'mountAction',
-  focuser: 'focusAction',
-  filter: 'filterAction',
-  rotator: 'rotatorAction',
-  switch: 'switchAction',
-  weather: 'weatherAction',
-  flatdevice: 'flatdeviceAction',
-  dome: 'domeAction',
-  safety: 'safetyAction',
-  guider: 'guiderAction',
-};
-
+// rescan key is 'focus' — so this comes from the slot table, not from DEVICE_MAP.
 export function apiActionForApiName(apiName) {
-  return API_NAME_TO_ACTION[apiName] || null;
+  return slotForApiName(apiName)?.apiAction ?? null;
 }
 
 /**

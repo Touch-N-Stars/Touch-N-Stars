@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Questa camera non ha impostazioni da configurare."
     },
     "selectDevices": {
-      "deviceNotFound": "Dispositivo non trovato",
-      "deviceNotFoundMessage": "Il driver INDI è stato ricaricato, ma «{device}» non è comparso. Controlla l'alimentazione e seleziona di nuovo il dispositivo.",
-      "deviceUnreachableMessage": "«{device}» non è ancora raggiungibile dopo una nuova ricerca. Controlla che il dispositivo, o il suo server Alpaca, sia acceso e nella stessa rete, poi riprova.",
       "reloadingDriver": "Ricaricamento del driver INDI…",
       "searchingDevice": "Nuova ricerca del dispositivo…",
       "configure": "Impostazioni dispositivo",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} installato. Ora è nell'elenco dei driver qui sopra.",
       "installFailed": "Installazione non riuscita: {message}"
     },
+    "deviceProfile": {
+      "loading": "Caricamento dei tuoi dispositivi…",
+      "failed": "Non è stato possibile caricare i tuoi dispositivi. Il rig si sta ancora avviando?",
+      "empty": "In questo profilo non è ancora configurato alcun dispositivo. Scegli i tuoi dispositivi qui sotto.",
+      "loadAgain": "Ricarica i dispositivi",
+      "checking": "Controllo in corso…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Connessione non riuscita",
+        "notFound": "Dispositivo non trovato",
+        "noAnswer": "Nessuna risposta alla connessione",
+        "lost": "Connessione persa"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Non connesso:",
+      "steps": {
+        "lost": "Se nessuno l’ha disconnesso di proposito: controlla che sia alimentato e che il cavo sia collegato, poi connettilo di nuovo.",
+        "lostNetwork": "Se nessuno l’ha disconnesso di proposito: controlla che sia acceso e nella stessa rete, poi connettilo di nuovo.",
+        "workedBefore": "Questo dispositivo ha già funzionato. Controlla che sia acceso e che il cavo sia collegato, poi connettilo di nuovo.",
+        "workedBeforeNetwork": "Questo dispositivo ha già funzionato. Controlla che sia acceso e nella stessa rete, poi connettilo di nuovo.",
+        "network": "Controlla che il dispositivo, o il suo server Alpaca, sia acceso e nella stessa rete, poi riprova.",
+        "first": "Controlla che il dispositivo sia acceso e che il cavo sia collegato, poi riprova.",
+        "firstPort": "Controlla che il dispositivo sia acceso e che il cavo sia collegato. Se ancora non si connette, forse è impostata la connessione USB sbagliata.",
+        "firstDriver": "Controlla che il dispositivo sia acceso e che il cavo sia collegato. Se ancora non si connette, forse serve un driver diverso.",
+        "windows": "Controlla che il dispositivo sia acceso e che il cavo sia collegato. Se ancora non si connette, controlla le impostazioni del driver in N.I.N.A.",
+        "simulator": "Un simulatore non ha bisogno di cavi. Riprova; se non serve, scegli un altro dispositivo.",
+        "nativeGuider": "Controlla che la camera di guida e la montatura siano connesse, poi riprova.",
+        "guiderSoftware": "Controlla che il programma di guida sia in esecuzione e i suoi dispositivi connessi, poi riprova.",
+        "noAnswer": "Il rig non ha comunicato se ha funzionato. Aspetta un momento, poi riprova."
+      },
+      "more": "Altro aiuto",
+      "duringCapture": "È in corso la ripresa di immagini. Dopo potrai cercare un altro driver.",
+      "details": {
+        "device": "Dispositivo",
+        "driver": "Driver",
+        "answer": "Messaggio"
+      },
+      "hide": "Nascondi questo avviso"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "Connessioni USB: {device}",
+        "missing": "{device}: impostato su {port}, ma il rig non vede nulla lì. Controlla che il cavo sia collegato e il dispositivo acceso. Se è collegato altrove, sceglilo qui sotto nella connessione giusta.",
+        "shared": "{device} condivide la connessione con un altro dispositivo, ma solo uno può usarla. Scegli la connessione giusta per uno dei due.",
+        "unstable": "Il rig vede la connessione impostata per {device}, ma il nome di questa connessione può cambiare.",
+        "ok": "Il rig vede la connessione impostata per {device}. Se ancora non si connette, controlla che il dispositivo sia acceso e che questo sia davvero il suo cavo.",
+        "searching": "{device} prova ogni connessione USB durante il collegamento. Con più dispositivi USB è più sicuro scegliere qui sotto la sua connessione.",
+        "none": "Nessuna connessione USB è impostata per {device}.",
+        "freeTitle": "Connessioni senza dispositivo",
+        "othersTitle": "Altri dispositivi",
+        "othersHint": "Gli avvisi in questa parte riguardano solo questi dispositivi."
+      },
       "title": "Connessioni USB",
       "subtitle": "Quali cavi vede il rig e quale dispositivo li usa",
       "intro": "Montatura, focheggiatore, power box, pannello flat e altri dispositivi che il rig vede come connessione USB. Le fotocamere e alcuni focheggiatori e ruote filtri (ad es. ZWO) si collegano in altro modo e non compaiono qui.",
@@ -1139,8 +1188,7 @@
       "missingTitle": "Dispositivo non trovato sulla sua connessione",
       "missingPort": "Impostato su {port}, ma il rig non vede nulla lì. Controlla il cavo o scegli sopra la connessione giusta.",
       "searchingTitle": "Trova la sua connessione da solo",
-      "searchingHint": "Questi dispositivi provano ogni connessione USB durante il collegamento. Con più dispositivi USB possono trovare quello sbagliato – scegliere la connessione qui sopra è più affidabile.",
-      "connectFailedHint": "Connessione non riuscita. Il cavo USB è collegato e il dispositivo è acceso?"
+      "searchingHint": "Questi dispositivi provano ogni connessione USB durante il collegamento. Con più dispositivi USB possono trovare quello sbagliato – scegliere la connessione qui sopra è più affidabile."
     },
     "connectEquipment": {
       "open": "Apri la pagina dell'attrezzatura",
@@ -6129,8 +6177,6 @@
         "empty": "Nessun dispositivo ancora configurato. La configurazione guidata ti accompagna con camera, montatura e il resto.",
         "openWizard": "Apri la configurazione guidata",
         "noMountHint": "Nessuna montatura configurata? Trova qui il driver giusto.",
-        "devicesFailedHint": "Non connesso: {devices}. Controlla prima alimentazione e cavo; se sono a posto, può servire un driver diverso.",
-        "mountFailedHint": "La montatura non si è connessa. Spesso serve un driver diverso.",
         "connecting": "Connessione in corso…",
         "allConnected": "Tutto connesso",
         "connectAll": "Connetti tutto",

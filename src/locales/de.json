@@ -1083,9 +1083,6 @@
       "cameraNoSettings": "Für diese Kamera gibt es keine Einstellungen."
     },
     "selectDevices": {
-      "deviceNotFound": "Gerät nicht gefunden",
-      "deviceNotFoundMessage": "Der INDI-Treiber wurde neu geladen, aber „{device}“ ist nicht aufgetaucht. Prüfe die Stromversorgung und wähle das Gerät neu aus.",
-      "deviceUnreachableMessage": "„{device}“ ist auch nach erneuter Suche nicht erreichbar. Prüfe, ob das Gerät – oder sein Alpaca-Server – eingeschaltet und im selben Netzwerk ist, und versuche es dann noch einmal.",
       "reloadingDriver": "INDI-Treiber wird neu geladen…",
       "searchingDevice": "Gerät wird erneut gesucht…",
       "configure": "Geräteeinstellungen",
@@ -1122,7 +1119,59 @@
       "installSuccess": "{label} ist installiert und steht jetzt oben in der Treiberliste.",
       "installFailed": "Installation fehlgeschlagen: {message}"
     },
+    "deviceProfile": {
+      "loading": "Deine Geräte werden geladen…",
+      "failed": "Deine Geräte konnten nicht geladen werden. Startet das Rig noch?",
+      "empty": "In diesem Profil ist noch kein Gerät eingerichtet. Wähle deine Geräte unten aus.",
+      "loadAgain": "Geräte erneut laden",
+      "checking": "Wird geprüft…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Verbinden fehlgeschlagen",
+        "notFound": "Gerät nicht gefunden",
+        "noAnswer": "Keine Antwort beim Verbinden",
+        "lost": "Verbindung verloren"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Nicht verbunden:",
+      "steps": {
+        "lost": "Falls niemand das Gerät absichtlich getrennt hat: Prüfe, ob es Strom hat und das Kabel steckt, und verbinde es dann erneut.",
+        "lostNetwork": "Falls niemand das Gerät absichtlich getrennt hat: Prüfe, ob es eingeschaltet und im selben Netzwerk ist, und verbinde es dann erneut.",
+        "workedBefore": "Dieses Gerät hat schon funktioniert. Prüfe, ob es eingeschaltet ist und das Kabel steckt, und verbinde es dann erneut.",
+        "workedBeforeNetwork": "Dieses Gerät hat schon funktioniert. Prüfe, ob es eingeschaltet und im selben Netzwerk ist, und verbinde es dann erneut.",
+        "network": "Prüfe, ob das Gerät – oder sein Alpaca-Server – eingeschaltet und im selben Netzwerk ist, und versuche es dann noch einmal.",
+        "first": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt, und versuche es dann noch einmal.",
+        "firstPort": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt. Verbindet es sich weiterhin nicht, ist vielleicht der falsche USB-Anschluss eingestellt.",
+        "firstDriver": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt. Verbindet es sich weiterhin nicht, braucht es vielleicht einen anderen Treiber.",
+        "windows": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt. Verbindet es sich weiterhin nicht, prüfe seine Treibereinstellungen in N.I.N.A.",
+        "simulator": "Ein Simulator braucht kein Kabel. Versuche es noch einmal; hilft das nicht, wähle ein anderes Gerät.",
+        "nativeGuider": "Prüfe, ob die Guiding-Kamera und die Montierung verbunden sind, und versuche es dann noch einmal.",
+        "guiderSoftware": "Prüfe, ob die Guiding-Software läuft und ihre Geräte verbunden sind, und versuche es dann noch einmal.",
+        "noAnswer": "Das Rig hat nicht gemeldet, ob es geklappt hat. Warte einen Moment und versuche es dann noch einmal."
+      },
+      "more": "Weitere Hilfe",
+      "duringCapture": "Gerade werden Bilder aufgenommen. Danach kannst du nach einem anderen Treiber suchen.",
+      "details": {
+        "device": "Gerät",
+        "driver": "Treiber",
+        "answer": "Meldung"
+      },
+      "hide": "Hinweis ausblenden"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "USB-Anschlüsse: {device}",
+        "missing": "{device} ist auf {port} eingestellt, aber das Rig sieht dort nichts. Prüfe, ob das Kabel steckt und das Gerät eingeschaltet ist. Steckt es woanders, wähle es unten beim richtigen Anschluss aus.",
+        "shared": "{device} teilt sich den Anschluss mit einem anderen Gerät, aber nur eines kann ihn nutzen. Wähle für eines davon den richtigen Anschluss.",
+        "unstable": "Das Rig sieht den Anschluss, auf den {device} eingestellt ist, aber der Name dieses Anschlusses kann sich ändern.",
+        "ok": "Das Rig sieht den Anschluss, auf den {device} eingestellt ist. Klappt das Verbinden trotzdem nicht, prüfe, ob das Gerät eingeschaltet ist und das wirklich sein Kabel ist.",
+        "searching": "{device} probiert beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten ist es sicherer, den Anschluss unten zu wählen.",
+        "none": "Für {device} ist kein USB-Anschluss eingestellt.",
+        "freeTitle": "Anschlüsse ohne Gerät",
+        "othersTitle": "Andere Geräte",
+        "othersHint": "Hinweise in diesem Teil betreffen nur diese Geräte."
+      },
       "title": "USB-Anschlüsse",
       "subtitle": "Welche Kabel das Rig sieht und welches Gerät sie nutzt",
       "intro": "Montierung, Fokussierer, Powerbox, Flat-Panel und andere Geräte, die das Rig als USB-Anschluss sieht. Kameras und manche Fokussierer und Filterräder (z. B. ZWO) verbinden sich anders und erscheinen hier nicht.",
@@ -1180,8 +1229,7 @@
       "missingTitle": "Gerät nicht an seinem Anschluss gefunden",
       "missingPort": "Eingestellt auf {port}, aber das Rig sieht dort nichts. Prüfe das Kabel oder wähle oben den richtigen Anschluss.",
       "searchingTitle": "Sucht seinen Anschluss selbst",
-      "searchingHint": "Diese Geräte probieren beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten kann das das falsche treffen – den Anschluss oben zu wählen ist zuverlässiger.",
-      "connectFailedHint": "Verbinden fehlgeschlagen. Steckt das USB-Kabel und ist das Gerät eingeschaltet?"
+      "searchingHint": "Diese Geräte probieren beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten kann das das falsche treffen – den Anschluss oben zu wählen ist zuverlässiger."
     },
     "connectEquipment": {
       "open": "Zur Geräteseite",
@@ -6129,8 +6177,6 @@
         "empty": "Noch keine Geräte eingerichtet. Der Einrichtungsassistent führt dich durch Kamera, Montierung und den Rest.",
         "openWizard": "Einrichtungsassistent öffnen",
         "noMountHint": "Noch keine Montierung eingerichtet? Finde hier den passenden Treiber.",
-        "devicesFailedHint": "Nicht verbunden: {devices}. Prüfe zuerst Strom und Kabel; stimmt beides, ist vielleicht ein anderer Treiber nötig.",
-        "mountFailedHint": "Die Montierung hat sich nicht verbunden. Oft braucht sie einen anderen Treiber.",
         "connecting": "Verbinde…",
         "allConnected": "Alles verbunden",
         "connectAll": "Alles verbinden",

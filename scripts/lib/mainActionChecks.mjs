@@ -18,12 +18,12 @@ export const ACTION_VIEWPORTS = {
   '1920x1080': { width: 1920, height: 1080, mobile: false },
 };
 
-const STORE = (id) =>
+export const STORE = (id) =>
   `document.querySelector('#app').__vue_app__.config.globalProperties.$pinia._s.get('${id}')`;
 
-// Every visible button or link with this label, with the part of it a finger can reach: a tap
+// Every visible element of an expression's list, with the part of it a finger can reach: a tap
 // point counts only when nothing lies over it, which also covers clipping by a scrolling panel.
-export const READ_ACTION = (label) => `(() => {
+export const READ_REACH = (elements) => `(() => {
   const reach = (element) => {
     const rect = element.getBoundingClientRect();
     const inset = 4;
@@ -50,8 +50,8 @@ export const READ_ACTION = (label) => `(() => {
     }
     return true;
   };
-  return [...document.querySelectorAll('button, a')]
-    .filter((element) => element.innerText?.trim() === ${JSON.stringify(label)} && element.offsetParent)
+  return ${elements}
+    .filter((element) => element.offsetParent)
     .map((element) => {
       const { left, top, width, height } = element.getBoundingClientRect();
       return {
@@ -61,6 +61,10 @@ export const READ_ACTION = (label) => `(() => {
       };
     });
 })()`;
+
+const READ_ACTION = (label) =>
+  READ_REACH(`[...document.querySelectorAll('button, a')]
+    .filter((element) => element.innerText?.trim() === ${JSON.stringify(label)})`);
 
 /** What keeps an action from being reached, empty when nothing does. */
 export function actionProblems(found, label) {
@@ -85,7 +89,7 @@ const READ_PAGE = `({
   viewportWidth: innerWidth,
   primaries: [...document.querySelectorAll('.tns-btn-primary')].filter((b) => b.offsetParent).length,
 })`;
-const WAIT = (ms) => `new Promise((resolve) => setTimeout(resolve, ${ms}))`;
+export const WAIT = (ms) => `new Promise((resolve) => setTimeout(resolve, ${ms}))`;
 
 // The pages of the full mode, each with the action it is about. A page that shows its action
 // without help gets no extra bar; this list keeps it that way.
@@ -144,14 +148,22 @@ export const PAGE_ACTIONS = [
   },
 ];
 
-async function openRigPage({ chrome, backend, rig, initScript }, { scenario, route, simpleMode }) {
-  const { marks, connected, devices } = rig.useScenario(scenario);
+/**
+ * Opens a page on the rig of a scenario and waits until the app knows its devices.
+ * `changes` overrides parts of the scenario; `waitForRig: false` returns before the profile is in.
+ */
+export async function openRigPage(
+  { chrome, backend, rig, initScript },
+  { scenario, changes, route, simpleMode, language = 'en', waitForRig = true }
+) {
+  const { marks, connected, devices } = rig.useScenario(scenario, changes);
   const page = await openPage(chrome.devTools, {
     allowedOrigin: backend.origin,
     viewport: ACTION_VIEWPORTS['390x844'],
     // Pages share their storage: the marks of one scenario must not reach the next, and the setup
     // assistant must not open over a profile without devices.
     initScript: `localStorage.clear(); ${initScript}
+      localStorage.setItem('settings', '${JSON.stringify({ language })}');
       localStorage.setItem('setupWizardSeenProfiles', '${JSON.stringify([RIG_PROFILE_ID])}');`,
   });
   await page.navigate(`${backend.origin}${route}`);
@@ -164,6 +176,7 @@ async function openRigPage({ chrome, backend, rig, initScript }, { scenario, rou
       settings.setSimpleModeStepMark(${JSON.stringify(nightKey())}, step, mark);
     }
   })()`);
+  if (!waitForRig) return page;
   const firstDevice = connected.includes('camera') ? 'cameraInfo' : 'mountInfo';
   await page.waitFor(
     `${STORE('store')}.existingEquipmentList.length === ${devices.length} &&
@@ -186,7 +199,7 @@ async function tapButton(page, { label, until }) {
 }
 
 // One page at every screen size.
-async function checkSizes(page, { name, title, action, disabled = false, screenshotDir }) {
+export async function checkSizes(page, { name, title, action, disabled = false, screenshotDir }) {
   const failures = [];
   for (const [size, viewport] of Object.entries(ACTION_VIEWPORTS)) {
     await page.setViewport(viewport);

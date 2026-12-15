@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Ta kamera nie ma ustawień do skonfigurowania."
     },
     "selectDevices": {
-      "deviceNotFound": "Nie znaleziono urządzenia",
-      "deviceNotFoundMessage": "Sterownik INDI został ponownie załadowany, ale „{device}” się nie pojawił. Sprawdź zasilanie i wybierz urządzenie ponownie.",
-      "deviceUnreachableMessage": "„{device}” nadal jest nieosiągalne po ponownym wyszukiwaniu. Sprawdź, czy urządzenie – lub jego serwer Alpaca – jest włączone i w tej samej sieci, a potem spróbuj ponownie.",
       "reloadingDriver": "Ponowne ładowanie sterownika INDI…",
       "searchingDevice": "Ponowne wyszukiwanie urządzenia…",
       "configure": "Ustawienia urządzenia",
@@ -1081,7 +1078,59 @@
       "installSuccess": "Zainstalowano {label}. Jest teraz na liście sterowników powyżej.",
       "installFailed": "Instalacja nie powiodła się: {message}"
     },
+    "deviceProfile": {
+      "loading": "Wczytywanie urządzeń…",
+      "failed": "Nie udało się wczytać urządzeń. Czy zestaw jeszcze się uruchamia?",
+      "empty": "W tym profilu nie ustawiono jeszcze żadnego urządzenia. Wybierz swoje urządzenia poniżej.",
+      "loadAgain": "Wczytaj urządzenia ponownie",
+      "checking": "Sprawdzanie…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Nie udało się połączyć",
+        "notFound": "Nie znaleziono urządzenia",
+        "noAnswer": "Brak odpowiedzi przy łączeniu",
+        "lost": "Utracono połączenie"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Nie połączono:",
+      "steps": {
+        "lost": "Jeśli nikt nie rozłączył go celowo: sprawdź, czy ma zasilanie i czy kabel jest podłączony, a potem połącz je ponownie.",
+        "lostNetwork": "Jeśli nikt nie rozłączył go celowo: sprawdź, czy jest włączone i w tej samej sieci, a potem połącz je ponownie.",
+        "workedBefore": "To urządzenie już działało. Sprawdź, czy jest włączone i czy kabel jest podłączony, a potem połącz je ponownie.",
+        "workedBeforeNetwork": "To urządzenie już działało. Sprawdź, czy jest włączone i w tej samej sieci, a potem połącz je ponownie.",
+        "network": "Sprawdź, czy urządzenie – lub jego serwer Alpaca – jest włączone i w tej samej sieci, a potem spróbuj ponownie.",
+        "first": "Sprawdź, czy urządzenie jest włączone i czy kabel jest podłączony, a potem spróbuj ponownie.",
+        "firstPort": "Sprawdź, czy urządzenie jest włączone i czy kabel jest podłączony. Jeśli nadal się nie łączy, może mieć ustawione niewłaściwe połączenie USB.",
+        "firstDriver": "Sprawdź, czy urządzenie jest włączone i czy kabel jest podłączony. Jeśli nadal się nie łączy, może potrzebować innego sterownika.",
+        "windows": "Sprawdź, czy urządzenie jest włączone i czy kabel jest podłączony. Jeśli nadal się nie łączy, sprawdź ustawienia jego sterownika w N.I.N.A.",
+        "simulator": "Symulator nie potrzebuje kabla. Spróbuj ponownie; jeśli to nie pomoże, wybierz inne urządzenie.",
+        "nativeGuider": "Sprawdź, czy kamera guidingowa i montaż są połączone, a potem spróbuj ponownie.",
+        "guiderSoftware": "Sprawdź, czy program do guidingu działa i czy jego urządzenia są połączone, a potem spróbuj ponownie.",
+        "noAnswer": "Zestaw nie zgłosił, czy się udało. Poczekaj chwilę i spróbuj ponownie."
+      },
+      "more": "Więcej pomocy",
+      "duringCapture": "Trwa wykonywanie zdjęć. Innego sterownika możesz poszukać później.",
+      "details": {
+        "device": "Urządzenie",
+        "driver": "Sterownik",
+        "answer": "Komunikat"
+      },
+      "hide": "Ukryj tę wskazówkę"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "Połączenia USB: {device}",
+        "missing": "{device}: ustawiono {port}, ale zestaw nic tam nie widzi. Sprawdź, czy kabel jest podłączony, a urządzenie włączone. Jeśli jest podłączone gdzie indziej, wybierz je poniżej przy właściwym połączeniu.",
+        "shared": "{device} dzieli połączenie z innym urządzeniem, ale tylko jedno może z niego korzystać. Wybierz właściwe połączenie dla jednego z nich.",
+        "unstable": "Zestaw widzi połączenie ustawione dla: {device}, ale nazwa tego połączenia może się zmienić.",
+        "ok": "Zestaw widzi połączenie ustawione dla: {device}. Jeśli mimo to się nie łączy, sprawdź, czy urządzenie jest włączone i czy to na pewno jego kabel.",
+        "searching": "{device} przy łączeniu próbuje każdego połączenia USB. Przy kilku urządzeniach USB bezpieczniej jest wybrać połączenie poniżej.",
+        "none": "Nie ustawiono połączenia USB dla: {device}.",
+        "freeTitle": "Połączenia bez urządzenia",
+        "othersTitle": "Inne urządzenia",
+        "othersHint": "Uwagi w tej części dotyczą tylko tych urządzeń."
+      },
       "title": "Połączenia USB",
       "subtitle": "Które kable widzi zestaw i które urządzenie z nich korzysta",
       "intro": "Montaż, fokuser, power box, panel flat i inne urządzenia, które zestaw widzi jako połączenie USB. Kamery oraz niektóre fokusery i koła filtrów (np. ZWO) łączą się inaczej i nie pojawiają się tutaj.",
@@ -1139,8 +1188,7 @@
       "missingTitle": "Nie znaleziono urządzenia na jego połączeniu",
       "missingPort": "Ustawiono {port}, ale zestaw nic tam nie widzi. Sprawdź kabel albo wybierz powyżej właściwe połączenie.",
       "searchingTitle": "Samo szuka swojego połączenia",
-      "searchingHint": "Te urządzenia przy łączeniu próbują każdego połączenia USB. Przy kilku urządzeniach USB mogą trafić na niewłaściwe – wybranie połączenia powyżej jest pewniejsze.",
-      "connectFailedHint": "Nie udało się połączyć. Czy kabel USB jest podłączony, a urządzenie włączone?"
+      "searchingHint": "Te urządzenia przy łączeniu próbują każdego połączenia USB. Przy kilku urządzeniach USB mogą trafić na niewłaściwe – wybranie połączenia powyżej jest pewniejsze."
     },
     "connectEquipment": {
       "open": "Otwórz stronę sprzętu",
@@ -6129,8 +6177,6 @@
         "empty": "Nie skonfigurowano jeszcze żadnych urządzeń. Asystent konfiguracji przeprowadzi Cię przez kamerę, montaż i resztę.",
         "openWizard": "Otwórz asystenta konfiguracji",
         "noMountHint": "Nie skonfigurowano jeszcze montażu? Znajdź tu odpowiedni sterownik.",
-        "devicesFailedHint": "Nie połączono: {devices}. Najpierw sprawdź zasilanie i kabel; jeśli są w porządku, może być potrzebny inny sterownik.",
-        "mountFailedHint": "Montaż się nie połączył. Często potrzebuje innego sterownika.",
         "connecting": "Łączenie…",
         "allConnected": "Wszystko połączone",
         "connectAll": "Połącz wszystko",

@@ -3,6 +3,8 @@
 // the profile holds, which are connected, the loaded plan, the pictures taken and the hand marks.
 // Nothing here is proof of real PINS or hardware behavior.
 
+import { Refusal } from './fakeBackend.mjs';
+
 const SEQ = 'NINA.Sequencer';
 
 // Event and info names per profile section, in the order "connect all" works through them.
@@ -25,11 +27,39 @@ export const ALL_DEVICES = Object.keys(DEVICES);
 
 const FILTERS = ['L', 'Ha', 'OIII'].map((Name, Id) => ({ Name, Id }));
 
+// A flat panel on the numbered name of a port that also has a by-id link, which the serial port
+// overview flags, and a mount left to the driver's auto search. /dev/ttyACM0 is free.
+export const SERIAL_SETTINGS = {
+  mount: {
+    IndiDriver: 'indi_eqmod_telescope',
+    IndiConnectionMode: 'CONNECTION_SERIAL',
+    IndiPort: '/dev/ttyUSB0',
+    IndiBaudRate: 9600,
+    IndiAutoSearch: true,
+  },
+  flatdevice: {
+    IndiDriver: 'indi_deepskydad_fp',
+    IndiConnectionMode: 'CONNECTION_SERIAL',
+    IndiPort: '/dev/ttyUSB0',
+    IndiAutoSearch: false,
+  },
+};
+export const SERIAL_PORTS = {
+  Ports: [
+    { Port: '/dev/ttyACM0', Description: 'Pegasus Astro - PPBA' },
+    { Port: '/dev/ttyUSB0', Description: 'FT232R' },
+  ],
+  ByIdLinks: [
+    { Path: '/dev/serial/by-id/usb-FTDI_FT232R_A10K-if00-port0', ResolvedPort: '/dev/ttyUSB0' },
+  ],
+  ByPathLinks: [],
+};
+
 export const RIG_PROFILE_ID = 'rig-profile';
 const EMPTY_PROFILE_SECTION = { Id: 'No_Device' };
-function profileFor({ devices, coolingPreset, guideCamera }) {
+function profileFor({ profileId, devices, coolingPreset, guideCamera }) {
   const profile = {
-    Id: RIG_PROFILE_ID,
+    Id: profileId,
     Name: 'Main rig',
     AstrometrySettings: { Latitude: 48.1, Longitude: 11.6, Elevation: 520 },
     // One of the presets of utils/meridianFlipPresets.js and utils/coolingPresets.js, so neither
@@ -41,7 +71,9 @@ function profileFor({ devices, coolingPreset, guideCamera }) {
     },
   };
   for (const [name, { section }] of Object.entries(DEVICES)) {
-    profile[section] = devices.includes(name) ? { Id: `${name}-1` } : { ...EMPTY_PROFILE_SECTION };
+    profile[section] = devices.includes(name)
+      ? { Id: `${name}-1`, ...SERIAL_SETTINGS[name] }
+      : { ...EMPTY_PROFILE_SECTION };
   }
   profile.GuiderSettings = {
     GuiderName: devices.includes('guider') ? 'InternalGuider' : 'No_Guider',
@@ -292,7 +324,7 @@ export const SCENARIOS = {
   'connection-failed': {
     connected: EIGHT_DEVICES.filter((name) => name !== 'camera'),
     parked: true,
-    tap: { label: 'Connect everything', until: 'Not connected: Camera' },
+    tap: { label: 'Connect everything', until: 'Camera: Could not connect' },
     action: 'Connect everything',
   },
   'cool-setup': {
@@ -382,8 +414,16 @@ export const SCENARIOS = {
 };
 
 const DEFAULTS = {
+  profileId: RIG_PROFILE_ID,
   devices: EIGHT_DEVICES,
   connected: [],
+  // Devices that do not connect when asked to
+  refuses: ALL_DEVICES,
+  // A promise here holds the profile back until it resolves, `profileFails` refuses it
+  profileGate: null,
+  profileFails: false,
+  // Nothing answers any more
+  down: false,
   cold: false,
   parked: false,
   calibrated: false,
@@ -407,17 +447,24 @@ const DEFAULTS = {
 export function createRig(readPicture) {
   let rig = null;
   let pictureList = [];
-  const when = (answer) => (query) => (rig ? answer(query) : undefined);
+  const when = (answer) => (query) => (rig && !rig.down ? answer(query) : undefined);
+  // Connects or disconnects a device as the backend would see it, without the app asking.
+  const setConnected = (name, connected) => {
+    rig.connected = rig.connected.filter((other) => other !== name);
+    if (connected) rig.connected.push(name);
+    rig.events.push({
+      Event: `${DEVICES[name].event}-${connected ? 'CONNECTED' : 'DISCONNECTED'}`,
+      Time: new Date().toISOString(),
+    });
+  };
 
   const routes = {
     '/v2/api/version/pins': when(() => '1.0.0'),
-    '/v2/api/event-history': when(() =>
-      rig.connected.map((name, index) => ({
-        Event: `${DEVICES[name].event}-CONNECTED`,
-        Time: new Date(Date.UTC(2026, 0, 1, 20, index)).toISOString(),
-      }))
-    ),
-    '/v2/api/profile/show': when((query) => {
+    '/v2/api/event-history': when(() => rig.events),
+    '/api/indi/serialports': when(() => SERIAL_PORTS),
+    '/v2/api/profile/show': when(async (query) => {
+      await rig.profileGate;
+      if (rig.profileFails) return new Refusal('No profile yet', 500);
       const profile = profileFor(rig);
       return query.get('active') === 'true'
         ? profile
@@ -430,6 +477,7 @@ export function createRig(readPicture) {
   };
   // The plugin server answers with bare JSON, see startFakeBackend().
   const pluginRoutes = {
+    '/api/version': () => (rig?.down ? undefined : { version: '99.0.0.0' }),
     '/api/sequence/current': when(() => rig.plan),
     '/api/sequence/status': when(() => ({
       Revision: rig.name,
@@ -463,15 +511,26 @@ export function createRig(readPicture) {
   };
   for (const [name, { path }] of Object.entries(DEVICES)) {
     routes[`/v2/api/equipment/${path}/info`] = when(() =>
-      rig.connected.includes(name) ? infoOf[name](rig) : { Connected: false }
+      rig.connected.includes(name)
+        ? { DeviceId: `${name}-1`, ...infoOf[name](rig) }
+        : { Connected: false }
     );
     routes[`/v2/api/equipment/${path}/list-devices`] = when(() =>
-      name === 'guider' ? [{ Id: 'InternalGuider', DisplayName: 'Internal Guider' }] : []
+      name === 'guider'
+        ? [{ Id: 'InternalGuider', DisplayName: 'Internal Guider' }]
+        : [{ Id: `${name}-1`, DisplayName: infoOf[name](rig).Name, Category: 'INDI' }]
     );
-    // A connected device answers "connect" like PINS does; any other one fails to connect.
-    routes[`/v2/api/equipment/${path}/connect`] = when(() =>
-      rig.connected.includes(name) ? 'Connected' : undefined
-    );
+    routes[`/v2/api/equipment/${path}/connect`] = when(() => {
+      rig.connectRequests.push(name);
+      if (rig.connected.includes(name)) return 'Connected';
+      if (rig.refuses.includes(name)) return new Refusal('Failed to connect device');
+      setConnected(name, true);
+      return 'Connected';
+    });
+    routes[`/v2/api/equipment/${path}/disconnect`] = when(() => {
+      if (rig.connected.includes(name)) setConnected(name, false);
+      return 'Disconnected';
+    });
   }
   for (let index = 0; index < 20; index++) {
     routes[`/v2/api/image/${index}`] = when(() =>
@@ -482,8 +541,20 @@ export function createRig(readPicture) {
   return {
     routes,
     pluginRoutes,
-    useScenario(name) {
-      rig = name ? { ...DEFAULTS, ...SCENARIOS[name], name } : null;
+    setConnected,
+    /** The rig in use; a test may change it. */
+    current: () => rig,
+    useScenario(name, changes = {}) {
+      rig = name
+        ? { ...DEFAULTS, ...SCENARIOS[name], ...changes, name, events: [], connectRequests: [] }
+        : null;
+      if (rig) {
+        rig.connected = [...rig.connected];
+        rig.events = rig.connected.map((device, index) => ({
+          Event: `${DEVICES[device].event}-CONNECTED`,
+          Time: new Date(Date.UTC(2026, 0, 1, 20, index)).toISOString(),
+        }));
+      }
       pictureList = rig ? pictures(rig.pictures) : [];
       return rig;
     },
