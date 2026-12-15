@@ -1080,6 +1080,67 @@
       "installSuccess": "Zainstalowano {label}. Jest teraz na liście sterowników powyżej.",
       "installFailed": "Instalacja nie powiodła się: {message}"
     },
+    "serialPorts": {
+      "title": "Połączenia USB",
+      "subtitle": "Które kable widzi zestaw i które urządzenie z nich korzysta",
+      "intro": "Montaż, fokuser, power box, panel flat i inne urządzenia, które zestaw widzi jako połączenie USB. Kamery oraz niektóre fokusery i koła filtrów (np. ZWO) łączą się inaczej i nie pojawiają się tutaj.",
+      "refresh": "Sprawdź ponownie",
+      "check": "Sprawdź połączenia USB",
+      "loadFailed": "Nie udało się odczytać połączeń USB. Czy zestaw jest osiągalny?",
+      "noPorts": "Nie znaleziono połączenia USB. Sprawdź, czy kabel jest podłączony, a urządzenie ma zasilanie, a potem dotknij „Sprawdź ponownie”.",
+      "warningSummary": "Znaleziono 1 problem – zobacz poniżej | Znalezione problemy: {n} – zobacz poniżej",
+      "allGood": "Nie znaleziono problemów.",
+      "unknownAdapter": "Nieznany adapter USB",
+      "chips": {
+        "ch34x": {
+          "name": "Adapter USB-szeregowy (układ CH340)",
+          "hint": "Ten układ jest w wielu urządzeniach, często w samodzielnie zbudowanych sterownikach (np. OnStep, MyFocuserPro2), klonach Arduino i tanich kablach adapterowych."
+        },
+        "ftdi": {
+          "name": "Adapter USB-szeregowy (układ FTDI)",
+          "hint": "Ten układ jest w wielu urządzeniach, często w kablach do montażu (np. EQDIR) oraz w fabrycznych fokuserach i power boxach."
+        },
+        "prolific": {
+          "name": "Adapter USB-szeregowy (układ Prolific)",
+          "hint": "Ten układ jest w wielu urządzeniach, często w kablach USB-szeregowych, np. do pilota montażu."
+        },
+        "cp210x": {
+          "name": "Adapter USB-szeregowy (układ Silicon Labs)",
+          "hint": "Ten układ jest w wielu urządzeniach, często w kablach do montażu, płytkach ESP32 i fabrycznych sterownikach."
+        },
+        "arduino": {
+          "name": "Płytka Arduino",
+          "hint": "Zwykle samodzielnie zbudowany sterownik, np. do fokusera lub grzałki przeciwroszeniowej."
+        },
+        "esp32": {
+          "name": "Płytka ESP32",
+          "hint": "Zwykle samodzielnie zbudowany sterownik, np. do montażu lub fokusera."
+        }
+      },
+      "assigned": "przypisany",
+      "notAssigned": "nieprzypisany",
+      "connected": "połączony",
+      "notConnected": "niepołączony",
+      "unstableName": "To urządzenie jest ustawione na numerowaną nazwę {port}. Po ponownym podłączeniu lub restarcie numer może się zmienić i wtedy urządzenie nie zostanie znalezione.",
+      "useFixedName": "Przypisz na stałe",
+      "disconnectToFix": "Najpierw rozłącz urządzenie, potem przypisz je tutaj na stałe.",
+      "shared": "Na to połączenie ustawiono kilka urządzeń, ale korzystać z niego może tylko jedno. Wybierz właściwe połączenie dla pozostałych.",
+      "assignLabel": "Które urządzenie jest tu podłączone?",
+      "assignPlaceholder": "Wybierz urządzenie…",
+      "assign": "Zapisz",
+      "assignHint": "To tylko zapisuje ustawienie. Zadziała przy następnym połączeniu urządzenia.",
+      "otherDevice": "Podłączone jest tu inne urządzenie?",
+      "reassignHint": "Urządzenie dotąd ustawione na to połączenie zachowa je, dopóki nie wybierzesz dla niego właściwego.",
+      "saved": "Zapisano. Połącz urządzenie, aby z niego korzystać.",
+      "assignFailed": "Nie udało się zapisać ustawienia.",
+      "noAssignable": "Aby wybrać tu urządzenie, najpierw skonfiguruj je na jego liście urządzeń przez „Skonfiguruj urządzenie przez INDI…”. Połączone urządzenie trzeba najpierw rozłączyć.",
+      "unplugTip": "Nie wiesz, które to urządzenie? Odłącz na chwilę jego kabel USB – wpis zniknie po kilku sekundach.",
+      "missingTitle": "Nie znaleziono urządzenia na jego połączeniu",
+      "missingPort": "Ustawiono {port}, ale zestaw nic tam nie widzi. Sprawdź kabel albo wybierz powyżej właściwe połączenie.",
+      "searchingTitle": "Samo szuka swojego połączenia",
+      "searchingHint": "Te urządzenia przy łączeniu próbują każdego połączenia USB. Przy kilku urządzeniach USB mogą trafić na niewłaściwe – wybranie połączenia powyżej jest pewniejsze.",
+      "connectFailedHint": "Nie udało się połączyć. Czy kabel USB jest podłączony, a urządzenie włączone?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Kamera"

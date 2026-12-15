@@ -1080,6 +1080,67 @@
       "installSuccess": "{label} is geïnstalleerd en staat nu in de driverlijst hierboven.",
       "installFailed": "Installatie mislukt: {message}"
     },
+    "serialPorts": {
+      "title": "USB-aansluitingen",
+      "subtitle": "Welke kabels de rig ziet en welk apparaat ze gebruikt",
+      "intro": "Montering, focuser, powerbox, flatpanel en andere apparaten die de rig als USB-aansluiting ziet. Camera’s en sommige focusers en filterwielen (bijv. ZWO) verbinden op een andere manier en staan hier niet.",
+      "refresh": "Opnieuw controleren",
+      "check": "USB-aansluitingen controleren",
+      "loadFailed": "De USB-aansluitingen konden niet worden gelezen. Is de rig bereikbaar?",
+      "noPorts": "Geen USB-aansluiting gevonden. Controleer of de kabel erin zit en het apparaat stroom heeft, en tik dan op ‘Opnieuw controleren’.",
+      "warningSummary": "1 probleem gevonden – zie hieronder | {n} problemen gevonden – zie hieronder",
+      "allGood": "Geen problemen gevonden.",
+      "unknownAdapter": "Onbekende USB-adapter",
+      "chips": {
+        "ch34x": {
+          "name": "USB-serieeladapter (CH340-chip)",
+          "hint": "Deze chip zit in veel apparaten, vaak in zelfgebouwde controllers (bijv. OnStep, MyFocuserPro2), Arduino-klonen en goedkope adapterkabels."
+        },
+        "ftdi": {
+          "name": "USB-serieeladapter (FTDI-chip)",
+          "hint": "Deze chip zit in veel apparaten, vaak in monteringkabels (bijv. EQDIR) en in gekochte focusers en powerboxen."
+        },
+        "prolific": {
+          "name": "USB-serieeladapter (Prolific-chip)",
+          "hint": "Deze chip zit in veel apparaten, vaak in USB-seriële kabels, bijv. voor de handcontroller van een montering."
+        },
+        "cp210x": {
+          "name": "USB-serieeladapter (Silicon Labs-chip)",
+          "hint": "Deze chip zit in veel apparaten, vaak in monteringkabels, ESP32-borden en gekochte controllers."
+        },
+        "arduino": {
+          "name": "Arduino-bord",
+          "hint": "Meestal een zelfgebouwde controller, bijv. voor een focuser of een dauwverwarming."
+        },
+        "esp32": {
+          "name": "ESP32-bord",
+          "hint": "Meestal een zelfgebouwde controller, bijv. voor een montering of een focuser."
+        }
+      },
+      "assigned": "toegewezen",
+      "notAssigned": "niet toegewezen",
+      "connected": "verbonden",
+      "notConnected": "niet verbonden",
+      "unstableName": "Dit apparaat staat op de genummerde naam {port}. Na opnieuw insteken of een herstart kan het nummer veranderen, en dan wordt het apparaat niet gevonden.",
+      "useFixedName": "Vast toewijzen",
+      "disconnectToFix": "Verbreek eerst de verbinding met het apparaat en wijs het dan hier vast toe.",
+      "shared": "Meerdere apparaten staan op deze aansluiting, maar maar één kan hem gebruiken. Kies voor de andere de juiste aansluiting.",
+      "assignLabel": "Welk apparaat zit hier aangesloten?",
+      "assignPlaceholder": "Kies apparaat…",
+      "assign": "Opslaan",
+      "assignHint": "Dit slaat alleen de instelling op. Die werkt de volgende keer dat je het apparaat verbindt.",
+      "otherDevice": "Zit hier een ander apparaat aangesloten?",
+      "reassignHint": "Het apparaat dat tot nu toe op deze aansluiting staat, houdt die tot je de juiste aansluiting ervoor kiest.",
+      "saved": "Opgeslagen. Verbind het apparaat om het te gebruiken.",
+      "assignFailed": "De instelling kon niet worden opgeslagen.",
+      "noAssignable": "Om hier een apparaat te kiezen, stel je het eerst in zijn apparatenlijst in met ‘Apparaat instellen via INDI…’. Een verbonden apparaat moet je eerst loskoppelen.",
+      "unplugTip": "Niet zeker welk apparaat dit is? Trek de USB-kabel even los – het item verdwijnt binnen een paar seconden.",
+      "missingTitle": "Apparaat niet gevonden op zijn aansluiting",
+      "missingPort": "Ingesteld op {port}, maar de rig ziet daar niets. Controleer de kabel of kies hierboven de juiste aansluiting.",
+      "searchingTitle": "Zoekt zelf zijn aansluiting",
+      "searchingHint": "Deze apparaten proberen bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten kan dat de verkeerde treffen – de aansluiting hierboven kiezen is betrouwbaarder.",
+      "connectFailedHint": "Verbinden mislukt. Zit de USB-kabel erin en staat het apparaat aan?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Camera"

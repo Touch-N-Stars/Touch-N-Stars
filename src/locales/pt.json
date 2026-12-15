@@ -1080,6 +1080,67 @@
       "installSuccess": "{label} instalado. Já está na lista de drivers acima.",
       "installFailed": "A instalação falhou: {message}"
     },
+    "serialPorts": {
+      "title": "Ligações USB",
+      "subtitle": "Que cabos o equipamento vê e que dispositivo os usa",
+      "intro": "Montagem, focalizador, power box, painel de flat e outros dispositivos que o equipamento vê como ligação USB. As câmaras e alguns focalizadores e rodas de filtros (p. ex. ZWO) ligam-se de outra forma e não aparecem aqui.",
+      "refresh": "Verificar novamente",
+      "check": "Verificar ligações USB",
+      "loadFailed": "Não foi possível ler as ligações USB. O equipamento está acessível?",
+      "noPorts": "Nenhuma ligação USB encontrada. Verifica se o cabo está ligado e se o dispositivo tem corrente e depois toca em «Verificar novamente».",
+      "warningSummary": "1 problema encontrado – ver abaixo | {n} problemas encontrados – ver abaixo",
+      "allGood": "Nenhum problema encontrado.",
+      "unknownAdapter": "Adaptador USB desconhecido",
+      "chips": {
+        "ch34x": {
+          "name": "Adaptador USB-série (chip CH340)",
+          "hint": "Este chip está em muitos dispositivos, muitas vezes em controladores caseiros (p. ex. OnStep, MyFocuserPro2), clones de Arduino e cabos adaptadores baratos."
+        },
+        "ftdi": {
+          "name": "Adaptador USB-série (chip FTDI)",
+          "hint": "Este chip está em muitos dispositivos, muitas vezes em cabos de montagem (p. ex. EQDIR) e em focalizadores e power boxes comerciais."
+        },
+        "prolific": {
+          "name": "Adaptador USB-série (chip Prolific)",
+          "hint": "Este chip está em muitos dispositivos, muitas vezes em cabos USB-série, p. ex. para o comando de uma montagem."
+        },
+        "cp210x": {
+          "name": "Adaptador USB-série (chip Silicon Labs)",
+          "hint": "Este chip está em muitos dispositivos, muitas vezes em cabos de montagem, placas ESP32 e controladores comerciais."
+        },
+        "arduino": {
+          "name": "Placa Arduino",
+          "hint": "Normalmente um controlador caseiro, p. ex. para um focalizador ou um aquecedor anti-orvalho."
+        },
+        "esp32": {
+          "name": "Placa ESP32",
+          "hint": "Normalmente um controlador caseiro, p. ex. para uma montagem ou um focalizador."
+        }
+      },
+      "assigned": "atribuído",
+      "notAssigned": "não atribuído",
+      "connected": "ligado",
+      "notConnected": "não ligado",
+      "unstableName": "Este dispositivo está definido com o nome numerado {port}. Depois de voltar a ligar o cabo ou de reiniciar, o número pode mudar e o dispositivo deixa de ser encontrado.",
+      "useFixedName": "Atribuir de forma fixa",
+      "disconnectToFix": "Desliga primeiro o dispositivo e depois atribui-o aqui de forma fixa.",
+      "shared": "Vários dispositivos estão definidos nesta ligação, mas só um a pode usar. Escolhe a ligação certa para os outros.",
+      "assignLabel": "Que dispositivo está ligado aqui?",
+      "assignPlaceholder": "Escolher dispositivo…",
+      "assign": "Guardar",
+      "assignHint": "Isto só guarda a definição. Tem efeito na próxima vez que ligares o dispositivo.",
+      "otherDevice": "Está aqui ligado outro dispositivo?",
+      "reassignHint": "O dispositivo definido até agora nesta ligação mantém-na até lhe escolheres a ligação certa.",
+      "saved": "Guardado. Liga o dispositivo para o usar.",
+      "assignFailed": "Não foi possível guardar a definição.",
+      "noAssignable": "Para escolher aqui um dispositivo, configura-o primeiro na sua lista de dispositivos com «Configurar dispositivo via INDI…». Um dispositivo ligado tem de ser desligado antes.",
+      "unplugTip": "Não sabes que dispositivo é? Desliga o cabo USB por um momento – a entrada desaparece em poucos segundos.",
+      "missingTitle": "Dispositivo não encontrado na sua ligação",
+      "missingPort": "Definido para {port}, mas o equipamento não vê nada aí. Verifica o cabo ou escolhe acima a ligação certa.",
+      "searchingTitle": "Encontra a sua ligação sozinho",
+      "searchingHint": "Estes dispositivos experimentam todas as ligações USB ao ligar. Com vários dispositivos USB podem acertar no errado – escolher a ligação acima é mais fiável.",
+      "connectFailedHint": "Não foi possível ligar. O cabo USB está ligado e o dispositivo está ligado à corrente?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Câmera"

@@ -5,16 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [App6.8.0-beta6] - 2026-12-14
 
 ### Added
 
 - Equipment (PINS): Each device list now ends with "Set up device via INDI…", which picks the INDI driver, finds the device and connects it in one place, replacing the separate INDI setup button.
+- Equipment (PINS): New "USB connections" card that helps when a device does not connect. It lists every USB connection the rig sees, shows which device is set to it and whether that device is connected, and names common adapter chips (for example CH340 or FTDI) with the kind of device they usually sit in. It warns when a device is set to a connection that is not there, when two devices are set to the same one, or when a numbered name like ttyUSB0 can change after replugging. Tapping a connection lets you say which device is plugged in there, also for pins' own OnStepX mount driver; it takes effect the next time the device connects. When connecting a device fails, a link opens the same overview.
 
 ### Fixed
 
 - Equipment (PINS): Connecting an Alpaca device listed as OFFLINE now searches for it again instead of restarting an unrelated INDI driver.
 - Equipment (PINS): Without internet the INDI driver installation now says so instead of showing an empty list.
+- Equipment (PINS): The settings cog of an INDI device listed as OFFLINE is no longer greyed out, so its serial port can be changed when a wrong port is what keeps it offline.
+- Dialogs: The on-screen keyboard no longer covers dialogs and the setup assistant on iOS and Android. On Android 15 and newer the app shrinks above the keyboard again instead of lying underneath it.
 
 ## [App6.8.0-beta5] - 2026-12-11
 

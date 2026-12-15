@@ -354,6 +354,7 @@
   "sequenceSkipCurrentItem": "function",
   "sequenceSkipToEnd": "function",
   "sequnceTargetSet": "function",
+  "serialPortInventory": "function",
   "setAlpacaDirectSettings": "function",
   "setBinningMode": "function",
   "setCamerUsbLimit": "function",

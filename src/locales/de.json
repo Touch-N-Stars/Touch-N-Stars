@@ -1121,6 +1121,67 @@
       "installSuccess": "{label} ist installiert und steht jetzt oben in der Treiberliste.",
       "installFailed": "Installation fehlgeschlagen: {message}"
     },
+    "serialPorts": {
+      "title": "USB-Anschlüsse",
+      "subtitle": "Welche Kabel das Rig sieht und welches Gerät sie nutzt",
+      "intro": "Montierung, Fokussierer, Powerbox, Flat-Panel und andere Geräte, die das Rig als USB-Anschluss sieht. Kameras und manche Fokussierer und Filterräder (z. B. ZWO) verbinden sich anders und erscheinen hier nicht.",
+      "refresh": "Erneut prüfen",
+      "check": "USB-Anschlüsse prüfen",
+      "loadFailed": "Die USB-Anschlüsse konnten nicht gelesen werden. Ist das Rig erreichbar?",
+      "noPorts": "Kein USB-Anschluss gefunden. Prüfe, ob das Kabel steckt und das Gerät Strom hat, und tippe dann auf „Erneut prüfen“.",
+      "warningSummary": "1 Problem gefunden – siehe unten | {n} Probleme gefunden – siehe unten",
+      "allGood": "Keine Probleme gefunden.",
+      "unknownAdapter": "Unbekannter USB-Adapter",
+      "chips": {
+        "ch34x": {
+          "name": "USB-Seriell-Adapter (CH340-Chip)",
+          "hint": "Dieser Chip steckt in vielen Geräten, oft in selbstgebauten Steuerungen (z. B. OnStep, MyFocuserPro2), Arduino-Nachbauten und günstigen Adapterkabeln."
+        },
+        "ftdi": {
+          "name": "USB-Seriell-Adapter (FTDI-Chip)",
+          "hint": "Dieser Chip steckt in vielen Geräten, oft in Montierungskabeln (z. B. EQDIR) und in gekauften Fokussierern und Powerboxen."
+        },
+        "prolific": {
+          "name": "USB-Seriell-Adapter (Prolific-Chip)",
+          "hint": "Dieser Chip steckt in vielen Geräten, oft in USB-Seriell-Kabeln, z. B. für die Handsteuerung einer Montierung."
+        },
+        "cp210x": {
+          "name": "USB-Seriell-Adapter (Silicon-Labs-Chip)",
+          "hint": "Dieser Chip steckt in vielen Geräten, oft in Montierungskabeln, ESP32-Platinen und gekauften Steuerungen."
+        },
+        "arduino": {
+          "name": "Arduino-Platine",
+          "hint": "Meist eine selbstgebaute Steuerung, z. B. für einen Fokussierer oder eine Taukappenheizung."
+        },
+        "esp32": {
+          "name": "ESP32-Platine",
+          "hint": "Meist eine selbstgebaute Steuerung, z. B. für eine Montierung oder einen Fokussierer."
+        }
+      },
+      "assigned": "zugeordnet",
+      "notAssigned": "nicht zugeordnet",
+      "connected": "verbunden",
+      "notConnected": "nicht verbunden",
+      "unstableName": "Dieses Gerät ist auf den nummerierten Namen {port} eingestellt. Nach dem Umstecken oder einem Neustart kann sich die Nummer ändern, dann wird das Gerät nicht gefunden.",
+      "useFixedName": "Fest zuordnen",
+      "disconnectToFix": "Trenne das Gerät zuerst, dann kannst du es hier fest zuordnen.",
+      "shared": "Mehrere Geräte sind auf diesen Anschluss eingestellt, aber nur eines kann ihn nutzen. Wähle für die anderen den richtigen Anschluss.",
+      "assignLabel": "Welches Gerät steckt hier?",
+      "assignPlaceholder": "Gerät wählen…",
+      "assign": "Speichern",
+      "assignHint": "Das speichert nur die Einstellung. Sie wirkt beim nächsten Verbinden des Geräts.",
+      "otherDevice": "Steckt hier ein anderes Gerät?",
+      "reassignHint": "Das bisher hier eingestellte Gerät behält diesen Anschluss, bis du ihm seinen richtigen wählst.",
+      "saved": "Gespeichert. Verbinde das Gerät, um es zu nutzen.",
+      "assignFailed": "Die Einstellung konnte nicht gespeichert werden.",
+      "noAssignable": "Um hier ein Gerät zu wählen, richte es zuerst in seiner Geräteliste mit „Gerät über INDI einrichten…“ ein. Ein verbundenes Gerät musst du vorher trennen.",
+      "unplugTip": "Nicht sicher, welches Gerät das ist? Zieh sein USB-Kabel kurz ab – der Eintrag verschwindet nach wenigen Sekunden.",
+      "missingTitle": "Gerät nicht an seinem Anschluss gefunden",
+      "missingPort": "Eingestellt auf {port}, aber das Rig sieht dort nichts. Prüfe das Kabel oder wähle oben den richtigen Anschluss.",
+      "searchingTitle": "Sucht seinen Anschluss selbst",
+      "searchingHint": "Diese Geräte probieren beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten kann das das falsche treffen – den Anschluss oben zu wählen ist zuverlässiger.",
+      "connectFailedHint": "Verbinden fehlgeschlagen. Steckt das USB-Kabel und ist das Gerät eingeschaltet?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Kamera"

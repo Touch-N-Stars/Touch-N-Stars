@@ -12,6 +12,7 @@ const {
   DEVICE_MAP,
   apiActionForApiName,
   applyIndiDriver,
+  assignSerialPort,
   evaluateIndiScan,
   excludedDeviceIds,
   getIndiDriver,
@@ -565,4 +566,78 @@ test('isIndiDevice tells INDI placeholders from other OFFLINE devices', () => {
   );
   assert.equal(isIndiDevice({ Category: 'ZWO', DisplayName: 'ZWO ASI' }), false);
   assert.equal(isIndiDevice(null), false);
+});
+
+test('assignSerialPort fixes the port and turns auto search off', async () => {
+  const calls = [];
+  const restore = stubApi(calls);
+  setup('indi_eqmod_telescope', calls);
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async (path, value) => {
+    calls.push(`profileChangeValue:${path}=${value}`);
+    return { Success: true };
+  };
+
+  let ok;
+  try {
+    ok = await assignSerialPort('mountAction', '/dev/serial/by-id/usb-FTDI');
+  } finally {
+    apiService.profileChangeValue = original;
+    restore();
+  }
+
+  assert.equal(ok, true);
+  assert.deepEqual(calls, [
+    'profileChangeValue:TelescopeSettings-IndiConnectionMode=CONNECTION_SERIAL',
+    'profileChangeValue:TelescopeSettings-IndiPort=/dev/serial/by-id/usb-FTDI',
+    'profileChangeValue:TelescopeSettings-IndiAutoSearch=false',
+    'fetchProfilInfos',
+  ]);
+});
+
+test("assignSerialPort sets pins' own OnStepX port, not the INDI fields", async () => {
+  const calls = [];
+  const restore = stubApi(calls);
+  const store = setup('indi_lx200_OnStep', calls);
+  store.profileInfo = {
+    TelescopeSettings: { Id: 'OnStepX', IndiDriver: 'indi_lx200_OnStep', SerialPort: '' },
+  };
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async (path, value) => {
+    calls.push(`profileChangeValue:${path}=${value}`);
+    return { Success: true };
+  };
+
+  let ok;
+  try {
+    ok = await assignSerialPort('mountAction', '/dev/serial/by-path/platform-usb-0:1.4.2');
+  } finally {
+    apiService.profileChangeValue = original;
+    restore();
+  }
+
+  assert.equal(ok, true);
+  assert.deepEqual(calls, [
+    'profileChangeValue:TelescopeSettings-SerialPort=/dev/serial/by-path/platform-usb-0:1.4.2',
+    'fetchProfilInfos',
+  ]);
+});
+
+test('assignSerialPort reports a value NINA rejected', async () => {
+  const calls = [];
+  const restore = stubApi(calls);
+  setup('indi_eqmod_telescope', calls);
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async (path) =>
+    path.endsWith('IndiPort') ? { Success: false, Error: 'nope' } : { Success: true };
+
+  try {
+    assert.equal(await assignSerialPort('mountAction', '/dev/ttyUSB0'), false);
+    // No INDI support or no port: nothing is written.
+    assert.equal(await assignSerialPort('guiderAction', '/dev/ttyUSB0'), false);
+    assert.equal(await assignSerialPort('mountAction', ''), false);
+  } finally {
+    apiService.profileChangeValue = original;
+    restore();
+  }
 });

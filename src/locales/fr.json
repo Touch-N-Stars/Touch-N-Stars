@@ -1080,6 +1080,67 @@
       "installSuccess": "{label} est installé et figure maintenant dans la liste des pilotes ci-dessus.",
       "installFailed": "Échec de l’installation : {message}"
     },
+    "serialPorts": {
+      "title": "Connexions USB",
+      "subtitle": "Quels câbles le rig voit et quel appareil les utilise",
+      "intro": "Monture, focaliseur, boîtier d’alimentation, panneau de flat et autres appareils que le rig voit comme une connexion USB. Les caméras et certains focaliseurs et roues à filtres (p. ex. ZWO) se connectent autrement et n’apparaissent pas ici.",
+      "refresh": "Vérifier à nouveau",
+      "check": "Vérifier les connexions USB",
+      "loadFailed": "Impossible de lire les connexions USB. Le rig est-il joignable ?",
+      "noPorts": "Aucune connexion USB trouvée. Vérifie que le câble est branché et que l’appareil est alimenté, puis touche « Vérifier à nouveau ».",
+      "warningSummary": "1 problème trouvé – voir ci-dessous | {n} problèmes trouvés – voir ci-dessous",
+      "allGood": "Aucun problème trouvé.",
+      "unknownAdapter": "Adaptateur USB inconnu",
+      "chips": {
+        "ch34x": {
+          "name": "Adaptateur USB-série (puce CH340)",
+          "hint": "Cette puce équipe de nombreux appareils, souvent des contrôleurs faits maison (p. ex. OnStep, MyFocuserPro2), des clones d’Arduino et des câbles adaptateurs bon marché."
+        },
+        "ftdi": {
+          "name": "Adaptateur USB-série (puce FTDI)",
+          "hint": "Cette puce équipe de nombreux appareils, souvent des câbles de monture (p. ex. EQDIR) et des focaliseurs et boîtiers d’alimentation du commerce."
+        },
+        "prolific": {
+          "name": "Adaptateur USB-série (puce Prolific)",
+          "hint": "Cette puce équipe de nombreux appareils, souvent des câbles USB-série, p. ex. pour la raquette d’une monture."
+        },
+        "cp210x": {
+          "name": "Adaptateur USB-série (puce Silicon Labs)",
+          "hint": "Cette puce équipe de nombreux appareils, souvent des câbles de monture, des cartes ESP32 et des contrôleurs du commerce."
+        },
+        "arduino": {
+          "name": "Carte Arduino",
+          "hint": "Généralement un contrôleur fait maison, p. ex. pour un focaliseur ou un chauffage anti-buée."
+        },
+        "esp32": {
+          "name": "Carte ESP32",
+          "hint": "Généralement un contrôleur fait maison, p. ex. pour une monture ou un focaliseur."
+        }
+      },
+      "assigned": "attribué",
+      "notAssigned": "non attribué",
+      "connected": "connecté",
+      "notConnected": "non connecté",
+      "unstableName": "Cet appareil est réglé sur le nom numéroté {port}. Après un rebranchement ou un redémarrage, le numéro peut changer et l’appareil n’est alors plus trouvé.",
+      "useFixedName": "Attribuer durablement",
+      "disconnectToFix": "Déconnecte d’abord l’appareil, puis attribue-le durablement ici.",
+      "shared": "Plusieurs appareils sont réglés sur cette connexion, mais un seul peut l’utiliser. Choisis la bonne connexion pour les autres.",
+      "assignLabel": "Quel appareil est branché ici ?",
+      "assignPlaceholder": "Choisir l’appareil…",
+      "assign": "Enregistrer",
+      "assignHint": "Cela enregistre seulement le réglage. Il prend effet à la prochaine connexion de l’appareil.",
+      "otherDevice": "Un autre appareil est branché ici ?",
+      "reassignHint": "L’appareil réglé jusqu’ici sur cette connexion la garde jusqu’à ce que tu lui choisisses la bonne.",
+      "saved": "Enregistré. Connecte l’appareil pour l’utiliser.",
+      "assignFailed": "Le réglage n’a pas pu être enregistré.",
+      "noAssignable": "Pour choisir un appareil ici, configure-le d’abord dans sa liste d’appareils avec « Configurer l’appareil via INDI… ». Un appareil connecté doit d’abord être déconnecté.",
+      "unplugTip": "Tu ne sais pas de quel appareil il s’agit ? Débranche son câble USB un instant – l’entrée disparaît en quelques secondes.",
+      "missingTitle": "Appareil introuvable sur sa connexion",
+      "missingPort": "Réglé sur {port}, mais le rig n’y voit rien. Vérifie le câble ou choisis la bonne connexion ci-dessus.",
+      "searchingTitle": "Trouve sa connexion tout seul",
+      "searchingHint": "Ces appareils essaient chaque connexion USB lors de la connexion. Avec plusieurs appareils USB, ils peuvent tomber sur le mauvais – choisir la connexion ci-dessus est plus fiable.",
+      "connectFailedHint": "Connexion impossible. Le câble USB est-il branché et l’appareil allumé ?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Caméra"

@@ -1080,6 +1080,67 @@
       "installSuccess": "{label} je nainstalováno a je teď v seznamu ovladačů nahoře.",
       "installFailed": "Instalace se nezdařila: {message}"
     },
+    "serialPorts": {
+      "title": "Připojení USB",
+      "subtitle": "Které kabely sestava vidí a které zařízení je používá",
+      "intro": "Montáž, ostřovač, napájecí box, flat panel a další zařízení, která sestava vidí jako připojení USB. Kamery a některé ostřovače a filtrační kola (např. ZWO) se připojují jinak a zde se nezobrazují.",
+      "refresh": "Zkontrolovat znovu",
+      "check": "Zkontrolovat připojení USB",
+      "loadFailed": "Připojení USB se nepodařilo načíst. Je sestava dostupná?",
+      "noPorts": "Nenalezeno žádné připojení USB. Zkontroluj, zda je kabel zapojený a zařízení má napájení, a pak klepni na „Zkontrolovat znovu“.",
+      "warningSummary": "Nalezen 1 problém – viz níže | Nalezené problémy: {n} – viz níže",
+      "allGood": "Nenalezeny žádné problémy.",
+      "unknownAdapter": "Neznámý adaptér USB",
+      "chips": {
+        "ch34x": {
+          "name": "Adaptér USB-sériový (čip CH340)",
+          "hint": "Tento čip je v mnoha zařízeních, často v podomácku postavených řídicích jednotkách (např. OnStep, MyFocuserPro2), klonech Arduina a levných redukčních kabelech."
+        },
+        "ftdi": {
+          "name": "Adaptér USB-sériový (čip FTDI)",
+          "hint": "Tento čip je v mnoha zařízeních, často v kabelech k montáži (např. EQDIR) a v kupovaných ostřovačích a napájecích boxech."
+        },
+        "prolific": {
+          "name": "Adaptér USB-sériový (čip Prolific)",
+          "hint": "Tento čip je v mnoha zařízeních, často v kabelech USB-sériový port, např. pro ruční ovladač montáže."
+        },
+        "cp210x": {
+          "name": "Adaptér USB-sériový (čip Silicon Labs)",
+          "hint": "Tento čip je v mnoha zařízeních, často v kabelech k montáži, deskách ESP32 a kupovaných řídicích jednotkách."
+        },
+        "arduino": {
+          "name": "Deska Arduino",
+          "hint": "Obvykle podomácku postavená řídicí jednotka, např. pro ostřovač nebo vyhřívání proti rosení."
+        },
+        "esp32": {
+          "name": "Deska ESP32",
+          "hint": "Obvykle podomácku postavená řídicí jednotka, např. pro montáž nebo ostřovač."
+        }
+      },
+      "assigned": "přiřazeno",
+      "notAssigned": "nepřiřazeno",
+      "connected": "připojeno",
+      "notConnected": "nepřipojeno",
+      "unstableName": "Toto zařízení je nastavené na číslovaný název {port}. Po přepojení nebo restartu se číslo může změnit a zařízení se pak nenajde.",
+      "useFixedName": "Přiřadit natrvalo",
+      "disconnectToFix": "Nejprve zařízení odpoj, pak ho zde přiřaď natrvalo.",
+      "shared": "Na toto připojení je nastaveno více zařízení, ale používat ho může jen jedno. Pro ostatní vyber správné připojení.",
+      "assignLabel": "Které zařízení je zde zapojené?",
+      "assignPlaceholder": "Vyber zařízení…",
+      "assign": "Uložit",
+      "assignHint": "Tím se jen uloží nastavení. Projeví se při příštím připojení zařízení.",
+      "otherDevice": "Je zde zapojené jiné zařízení?",
+      "reassignHint": "Zařízení dosud nastavené na toto připojení si ho ponechá, dokud mu nevybereš správné.",
+      "saved": "Uloženo. Připoj zařízení, abys ho mohl použít.",
+      "assignFailed": "Nastavení se nepodařilo uložit.",
+      "noAssignable": "Chceš-li zde vybrat zařízení, nejprve ho nastav v jeho seznamu zařízení pomocí „Nastavit zařízení přes INDI…“. Připojené zařízení je třeba nejprve odpojit.",
+      "unplugTip": "Nevíš, které zařízení to je? Na chvíli odpoj jeho kabel USB – položka do pár sekund zmizí.",
+      "missingTitle": "Zařízení nenalezeno na svém připojení",
+      "missingPort": "Nastaveno na {port}, ale sestava tam nic nevidí. Zkontroluj kabel nebo výše vyber správné připojení.",
+      "searchingTitle": "Najde si připojení samo",
+      "searchingHint": "Tato zařízení při připojování zkoušejí každé připojení USB. Při více zařízeních USB mohou trefit to špatné – výběr připojení výše je spolehlivější.",
+      "connectFailedHint": "Připojení se nezdařilo. Je kabel USB zapojený a zařízení zapnuté?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Kamera"

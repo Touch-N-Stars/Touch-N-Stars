@@ -1080,6 +1080,67 @@
       "installSuccess": "{label} instalado. Ya aparece en la lista de drivers de arriba.",
       "installFailed": "Error en la instalación: {message}"
     },
+    "serialPorts": {
+      "title": "Conexiones USB",
+      "subtitle": "Qué cables ve el equipo y qué dispositivo los usa",
+      "intro": "Montura, enfocador, caja de alimentación, panel de flat y otros dispositivos que el equipo ve como conexión USB. Las cámaras y algunos enfocadores y ruedas de filtros (p. ej. ZWO) se conectan de otra forma y no aparecen aquí.",
+      "refresh": "Comprobar de nuevo",
+      "check": "Comprobar conexiones USB",
+      "loadFailed": "No se pudieron leer las conexiones USB. ¿Se puede acceder al equipo?",
+      "noPorts": "No se encontró ninguna conexión USB. Comprueba que el cable está enchufado y que el dispositivo tiene corriente, y luego toca «Comprobar de nuevo».",
+      "warningSummary": "1 problema encontrado: mira abajo | {n} problemas encontrados: mira abajo",
+      "allGood": "No se encontraron problemas.",
+      "unknownAdapter": "Adaptador USB desconocido",
+      "chips": {
+        "ch34x": {
+          "name": "Adaptador USB-serie (chip CH340)",
+          "hint": "Este chip está en muchos dispositivos, a menudo en controladores caseros (p. ej. OnStep, MyFocuserPro2), clones de Arduino y cables adaptadores baratos."
+        },
+        "ftdi": {
+          "name": "Adaptador USB-serie (chip FTDI)",
+          "hint": "Este chip está en muchos dispositivos, a menudo en cables de montura (p. ej. EQDIR) y en enfocadores y cajas de alimentación comerciales."
+        },
+        "prolific": {
+          "name": "Adaptador USB-serie (chip Prolific)",
+          "hint": "Este chip está en muchos dispositivos, a menudo en cables USB-serie, p. ej. para el mando de una montura."
+        },
+        "cp210x": {
+          "name": "Adaptador USB-serie (chip Silicon Labs)",
+          "hint": "Este chip está en muchos dispositivos, a menudo en cables de montura, placas ESP32 y controladores comerciales."
+        },
+        "arduino": {
+          "name": "Placa Arduino",
+          "hint": "Normalmente un controlador casero, p. ej. para un enfocador o una calefacción antirrocío."
+        },
+        "esp32": {
+          "name": "Placa ESP32",
+          "hint": "Normalmente un controlador casero, p. ej. para una montura o un enfocador."
+        }
+      },
+      "assigned": "asignado",
+      "notAssigned": "sin asignar",
+      "connected": "conectado",
+      "notConnected": "no conectado",
+      "unstableName": "Este dispositivo está configurado con el nombre numerado {port}. Tras volver a enchufarlo o reiniciar, el número puede cambiar y entonces el dispositivo no se encuentra.",
+      "useFixedName": "Asignar de forma fija",
+      "disconnectToFix": "Primero desconecta el dispositivo y luego asígnalo aquí de forma fija.",
+      "shared": "Varios dispositivos están configurados en esta conexión, pero solo uno puede usarla. Elige la conexión correcta para los demás.",
+      "assignLabel": "¿Qué dispositivo está enchufado aquí?",
+      "assignPlaceholder": "Elegir dispositivo…",
+      "assign": "Guardar",
+      "assignHint": "Esto solo guarda el ajuste. Se aplica la próxima vez que conectes el dispositivo.",
+      "otherDevice": "¿Hay otro dispositivo enchufado aquí?",
+      "reassignHint": "El dispositivo configurado hasta ahora en esta conexión la conserva hasta que le elijas la correcta.",
+      "saved": "Guardado. Conecta el dispositivo para usarlo.",
+      "assignFailed": "No se pudo guardar el ajuste.",
+      "noAssignable": "Para elegir un dispositivo aquí, configúralo primero en su lista de dispositivos con «Configurar dispositivo con INDI…». Un dispositivo conectado debe desconectarse antes.",
+      "unplugTip": "¿No sabes qué dispositivo es? Desenchufa su cable USB un momento: la entrada desaparece en pocos segundos.",
+      "missingTitle": "Dispositivo no encontrado en su conexión",
+      "missingPort": "Configurado en {port}, pero el equipo no ve nada ahí. Comprueba el cable o elige arriba la conexión correcta.",
+      "searchingTitle": "Busca su conexión por sí mismo",
+      "searchingHint": "Estos dispositivos prueban cada conexión USB al conectarse. Con varios dispositivos USB pueden dar con el equivocado: elegir la conexión arriba es más fiable.",
+      "connectFailedHint": "No se pudo conectar. ¿Está enchufado el cable USB y encendido el dispositivo?"
+    },
     "connectEquipment": {
       "camera": {
         "name": "Cámara"
