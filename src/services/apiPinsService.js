@@ -4,6 +4,7 @@ import { apiStore } from '@/store/store';
 import { getDeviceDateTimePayload } from '@/utils/pinsTimeUtils';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/services/pinsConfig';
 import { getPinsDaemonAuthHeaders } from '@/services/api/core';
+import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 
 const getBaseUrl = () => {
   const settingsStore = useSettingsStore();
@@ -1065,27 +1066,26 @@ export default {
       });
   },
 
+  // Daemon requests reject on failure (pinsDaemonHttp), unlike the global axios. Callers
+  // see the real HTTP status in error.response and the daemon's reason in error.message.
   _pinsDaemonGetRequest(path, { baseUrl, params, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .get(`${baseUrl}${path}`, {
         headers: getPinsDaemonAuthHeaders(),
         params,
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 
   _pinsDaemonDeleteRequest(path, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .delete(`${baseUrl}${path}`, { headers: getPinsDaemonAuthHeaders(), timeout })
       .then((response) => response.data);
   },
 
   _pinsDaemonPostRequest(path, data, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .post(`${baseUrl}${path}`, data, {
         headers: {
           ...getPinsDaemonAuthHeaders(),
@@ -1093,14 +1093,11 @@ export default {
         },
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 
   _pinsDaemonPutRequest(path, data, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .put(`${baseUrl}${path}`, data, {
         headers: {
           ...getPinsDaemonAuthHeaders(),
@@ -1108,24 +1105,18 @@ export default {
         },
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 
   _pinsDaemonPatchRequest(path, data, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .patch(`${baseUrl}${path}`, data, {
         headers: {
-          Authorization: `Bearer ${PINS_TOKEN}`,
+          ...getPinsDaemonAuthHeaders(),
           'Content-Type': 'application/json',
         },
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 };

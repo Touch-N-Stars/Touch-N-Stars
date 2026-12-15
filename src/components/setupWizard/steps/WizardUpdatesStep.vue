@@ -130,14 +130,12 @@ async function checkUpdates() {
   errorMessage.value = '';
   try {
     const result = await apiPinsService.getPinsUpdatesCheck();
-    // The global axios interceptor turns a failed request (e.g. 502 while the daemon cannot
-    // reach the package mirror) into { Success: false, StatusCode } instead of throwing. Read
-    // as an empty package list, that showed "up to date" - only a real list counts.
+    // Read as an empty package list, an answer without one would show "up to date" - only a
+    // real list counts. A failed request (e.g. 502 while the daemon cannot reach the package
+    // mirror) rejects and lands in the catch below.
     if (!Array.isArray(result?.packages)) {
       updatesResult.value = null;
-      errorMessage.value = t('components.setupWizard.updates.checkFailed', {
-        message: result?.Error || (result?.StatusCode ? `HTTP ${result.StatusCode}` : '—'),
-      });
+      errorMessage.value = t('components.setupWizard.updates.checkFailed', { message: '—' });
       return;
     }
     updatesResult.value = result;
