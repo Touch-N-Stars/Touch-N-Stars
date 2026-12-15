@@ -1013,7 +1013,11 @@ async function checkEquipment(page, viewportName) {
     await page.evaluate(`${deviceRow('Mount')}.innerText.includes('Could not connect.')`),
     'the failed connect is explained next to the link'
   );
-  await openDialog(portCheck, 'USB connections dialog', 'equipment-serial-ports-dialog');
+  await openDialog(
+    `${portCheck}.click()`,
+    'USB connections dialog',
+    'equipment-serial-ports-dialog'
+  );
 
   await setPins(page, false);
   equipmentFixtures = false;
