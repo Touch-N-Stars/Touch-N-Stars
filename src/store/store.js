@@ -48,6 +48,16 @@ const PINS_RECHECK_INTERVAL_MS = 15000;
 // repeated rarely, as a safety net for a transient wrong answer.
 const SEQUENCE_EDITOR_RECHECK_INTERVAL_MS = 60000;
 
+// A failed PINS time sync is retried, but not on every 2s poll cycle.
+export const TIME_SYNC_RETRY_INTERVAL_MS = 30000;
+
+// The time sync awaits two daemon calls and the poll runs every 2s; module-level
+// (not reactive state) so overlapping cycles cannot each send their own set request.
+let timeSyncInFlight = null;
+// Bumped whenever the sync state is reset, so an attempt started before the reset
+// (e.g. aborted on resume) cannot write its outcome over the fresh state.
+let timeSyncGeneration = 0;
+
 // The active profile is ~20 kB and was the largest payload of the 2s poll while
 // rarely changing. Writes from the app mark it stale (profileStaleness.js), so
 // this interval only bounds how long a change made elsewhere (NINA UI, another
@@ -178,6 +188,8 @@ export const apiStore = defineStore('store', {
     sequenceEditorSupported: null,
     sequenceEditorLastNegativeCheckAt: 0,
     isTimeSynced: false,
+    // Earliest Date.now() for the next attempt after a failed time sync (0 = no wait).
+    timeSyncRetryAt: 0,
     intervalIdGraph: null,
     lastEventHistoryFetch: 0,
     lastProfileFetch: 0,
@@ -690,7 +702,7 @@ export const apiStore = defineStore('store', {
       this.pinsCheckNegativeCount = 0;
       this.sequenceEditorSupported = null;
       this.sequenceEditorLastNegativeCheckAt = 0;
-      this.isTimeSynced = false;
+      this.resetTimeSync();
       this.imageHistoryInfo = null;
       this.lastImageStats = null;
 
@@ -1313,16 +1325,44 @@ export const apiStore = defineStore('store', {
       }
 
       if (this.isTimeSynced) return;
+      if (Date.now() < this.timeSyncRetryAt) return;
+      if (timeSyncInFlight) return timeSyncInFlight;
 
+      const generation = timeSyncGeneration;
+      const attempt = this.runSystemTimeSync();
+      timeSyncInFlight = attempt;
+      try {
+        const synced = await attempt;
+        // A reset while the attempt ran (resume, reconnect) wins over its outcome.
+        if (generation !== timeSyncGeneration) return;
+        // Marked as synced only when the Pi's clock is known to be right; a failure
+        // stays unsynced, so a later poll cycle tries again.
+        this.isTimeSynced = synced;
+        this.timeSyncRetryAt = synced ? 0 : Date.now() + TIME_SYNC_RETRY_INTERVAL_MS;
+      } finally {
+        if (timeSyncInFlight === attempt) timeSyncInFlight = null;
+      }
+    },
+
+    // Forget the last sync result, so the next poll cycle checks the Pi's time again.
+    resetTimeSync() {
+      timeSyncGeneration++;
+      timeSyncInFlight = null;
+      this.isTimeSynced = false;
+      this.timeSyncRetryAt = 0;
+    },
+
+    // One sync attempt: resolves to true when the Pi's clock is right afterwards.
+    async runSystemTimeSync() {
       const serverTime = await apiPinsService.fetchSystemTime();
-      if (!serverTime) return;
+      if (!serverTime) return false;
 
       const clientTime = new Date();
       const clientTimestamp = clientTime.getTime() / 1000; // Seconds
       const serverTimestamp = parsePinsTimeToSeconds(serverTime);
       if (serverTimestamp === null) {
         console.warn('[Time Sync] Could not parse server time payload:', serverTime);
-        return;
+        return false;
       }
       const serverIso =
         serverTime.iso || serverTime.dateTime || new Date(serverTimestamp * 1000).toISOString();
@@ -1337,18 +1377,22 @@ export const apiStore = defineStore('store', {
       if (diff > 5) {
         console.log('[Time Sync] Difference too large, updating server time...');
         const success = await apiPinsService.setSystemTime(getDeviceDateTimePayload(clientTime));
-        if (success) {
-          console.log('[Time Sync] Server time updated successfully.');
-        } else {
-          console.error('[Time Sync] Failed to update server time.');
+        if (!success) {
+          console.error('[Time Sync] Failed to update server time, retrying later.');
+          return false;
         }
+        console.log('[Time Sync] Server time updated successfully.');
       } else {
         console.log('[Time Sync] Time is synchronized.');
       }
-      this.isTimeSynced = true;
+      return true;
     },
 
     setPageReturnedFromBackground() {
+      // The Pi may have rebooted (with a stale clock: it has no RTC) while the app was
+      // in the background. When it is back before the first poll after resume, no
+      // clearAllStates() runs, so check its time again here.
+      this.resetTimeSync();
       this.pageReturnedFromBackground = true;
       this.pageReturnTime = Date.now();
       console.log('[API Store] Page returned from background at:', new Date().toISOString());
