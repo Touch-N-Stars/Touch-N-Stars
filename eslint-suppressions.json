@@ -1,0 +1,117 @@
+{
+  "src/components/celestiaAtlas/CelestiaAtlasSettings.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/components/equipment/SettingsAlpacaDirect.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/components/favTargets/FavTargets.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/components/fitsPlatesolve/FitsPlateSolve.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/components/framing/setSequenceTarget.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/components/guider/ControlGuider.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 2
+    }
+  },
+  "src/components/guider/PHD2/Phd2GuiderLayout.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 3
+    }
+  },
+  "src/components/mount/settings/ProxiskySettings.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/components/sequence/RecursiveItemState.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/plugins/bahtifocus/views/bahtifocus.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/plugins/horizon-creator/views/HorizonCreatorView.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 3
+    }
+  },
+  "src/plugins/livestack/components/LivestackControlBar.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/plugins/phd2-logviewer/components/Phd2LogPathSetting.vue": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/plugins/sequence-creator/stores/sequenceStore.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/plugins/telescopius/store/telescopiusStore.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 5
+    }
+  },
+  "src/services/api/filesystem.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 3
+    }
+  },
+  "src/services/api/hocusfocus.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 3
+    }
+  },
+  "src/services/api/image.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/services/api/phd2.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/services/api/system.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 2
+    }
+  },
+  "src/store/flatassistantStore.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 3
+    }
+  },
+  "src/store/ninaPluginInstallStore.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 1
+    }
+  },
+  "src/store/sequenceV2Store.js": {
+    "tns/no-dead-axios-catch": {
+      "count": 13
+    }
+  }
+}

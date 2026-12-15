@@ -28,7 +28,13 @@ export function setupUnhandledRejectionLogging() {
 }
 
 /**
- * Sets up global axios interceptors for error handling and logging
+ * Sets up global axios interceptors for error handling and logging.
+ *
+ * Failed requests on the global instance do NOT reject: they resolve with
+ * failedRequestData() as `data` (Success: false, StatusCode, Error). Check the
+ * resolved value; `error.response` in a catch never appears. Code that needs a
+ * real rejection uses rawHttp (src/services/api/core.js). The lint rule
+ * tns/no-dead-axios-catch reports the dead-catch pattern.
  */
 export function setupErrorHandler() {
   // Request interceptor to track timing
@@ -183,27 +189,10 @@ export function setupErrorHandler() {
         };
       }
 
-      let message;
-      let category = 'NETWORK';
-
-      // A JSON error body carries the server's own reason (Error, ErrorCode); HTML or plain-text
-      // bodies from proxies and unknown routes do not. Some plugin controllers answer with
-      // lowercase keys ({ "error": "..." }).
       const body = error.response?.data;
-      const serverBody = body && typeof body === 'object' && !Array.isArray(body) ? body : null;
-      const serverError =
-        serverBody?.Error ||
-        serverBody?.Message ||
-        serverBody?.error ||
-        serverBody?.message ||
-        null;
-
-      if (status) {
-        message = serverError || `${method} request failed`;
-        category = 'HTTP';
-      } else {
-        message = `Connection failed: ${error.message}`;
-      }
+      const data = failedRequestData({ status, body, method, networkMessage: error.message });
+      const message = data.Error;
+      const category = status ? 'HTTP' : 'NETWORK';
 
       createStructuredLog('ERROR', category, {
         method,
@@ -214,7 +203,7 @@ export function setupErrorHandler() {
         extra: {
           errorCode: error.code,
           errorMessage: error.message,
-          serverErrorCode: serverBody?.ErrorCode,
+          serverErrorCode: data.ErrorCode,
           timeout: error.config?.timeout,
         },
       });
@@ -233,19 +222,45 @@ export function setupErrorHandler() {
       // This prevents the calling code from crashing. The server's body is kept so callers
       // can show its reason and branch on its ErrorCode.
       return {
-        data: {
-          Response: '',
-          Type: 'API',
-          ...serverBody,
-          Error: message,
-          StatusCode: serverBody?.StatusCode || status || 500,
-          Success: false,
-        },
+        data,
         status: status || 500,
         config: error.config,
       };
     }
   );
+}
+
+/**
+ * The `data` a failed request resolves to on the global axios instance. setupErrorHandler()
+ * never rejects: callers of the global instance (and of every apiService method built on it)
+ * receive this object, so `catch (e) { e.response }` around them never runs. Exported so tests
+ * can fake a failure exactly as the app sees it (src/test-helpers/apiFailure.js).
+ *
+ * @param {object} failure
+ * @param {number} [failure.status] HTTP status; leave out for a network error
+ * @param {*} [failure.body] the server's response body
+ * @param {string} [failure.method] upper-case HTTP method, used in the generic message
+ * @param {string} [failure.networkMessage] axios' message for a network error
+ */
+export function failedRequestData({ status, body, method = 'GET', networkMessage = '' } = {}) {
+  // A JSON error body carries the server's own reason (Error, ErrorCode); HTML or plain-text
+  // bodies from proxies and unknown routes do not. Some plugin controllers answer with
+  // lowercase keys ({ "error": "..." }).
+  const serverBody = body && typeof body === 'object' && !Array.isArray(body) ? body : null;
+  const serverError =
+    serverBody?.Error || serverBody?.Message || serverBody?.error || serverBody?.message || null;
+  const message = status
+    ? serverError || `${method} request failed`
+    : `Connection failed: ${networkMessage}`;
+
+  return {
+    Response: '',
+    Type: 'API',
+    ...serverBody,
+    Error: message,
+    StatusCode: serverBody?.StatusCode || status || 500,
+    Success: false,
+  };
 }
 
 /**

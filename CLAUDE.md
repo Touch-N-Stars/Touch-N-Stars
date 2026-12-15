@@ -31,8 +31,10 @@ classes, raw `type="number"` inputs, `setInterval`, `animate-spin` outside `Spin
 `fixed inset-0` outside `Modal`, raw overlay z-index values, per-component `-webkit-user-select`,
 `<draggable>` without `fallbackOnBody`, `forceFallback` (definitions in
 `scripts/lib/uiRatchet.mjs`). After a migration lower the limits with `npm run ratchet:update`,
-never raise them to get a PR through. ESLint bans `apiService.profileChangeValue` outside the
-exception list in `eslint.config.js`; use `useProfileSetting`, and give a new exception a reason
+never raise them to get a PR through. ESLint works the same way for
+`tns/no-dead-axios-catch`: `eslint-suppressions.json` freezes the existing hits, a fixed hit
+makes `lint` fail until `npm run lint:prune` removes its entry; never add entries by hand.
+ESLint bans `apiService.profileChangeValue` outside the exception list in `eslint.config.js`; use `useProfileSetting`, and give a new exception a reason
 there. A new shared building block gets its guard in the same PR - a ratchet metric or a lint
 rule - otherwise the old way keeps spreading. `typecheck` can OOM, and `test:run`
 needs Node ≥ 22.15 (`registerHooks`) — below that every test file fails at module
@@ -60,6 +62,18 @@ The HLD's phrase "PINS/headless mode with additional daemon APIs" is easy to mis
 `/v2/api` is unavailable there - the correct question is almost always whether a _device_
 is connected, not which runtime mode is active (see the feature-detect rule in
 `.claude/skills/api-endpoint/SKILL.md`).
+
+## Failed HTTP requests resolve, they do not reject
+
+The global axios interceptor (`src/utils/errorHandler.js`) turns every failed request - HTTP
+error or unreachable backend - into a **resolved** response with
+`data = { Success: false, StatusCode, Error, ...serverBody }`. So for the global axios instance
+and almost every `apiService` method, `try { await … } catch (e) { e.response … }` is dead code:
+check `result.Success` / `result.StatusCode` on the resolved value instead. Only the methods in
+`src/services/__tests__/apiServiceErrorContract.snapshot.json` really reject (they use `rawHttp`
+and co. from `src/services/api/core.js`). The lint rule `tns/no-dead-axios-catch` reports the
+dead pattern. In tests, fake a failure with `apiFailure()` from `src/test-helpers/apiFailure.js`,
+never with `throw`, unless the method is in that snapshot.
 
 ## Polling is mandatory
 
