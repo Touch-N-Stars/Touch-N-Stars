@@ -31,7 +31,10 @@ import { createPoller } from '@/utils/poller';
 import { isMountLocationSyncError, mountSiteDiffers } from '@/utils/profileLocation';
 import { abortInFlightRequests } from '@/utils/httpLifecycle';
 import { takeProfileStale } from '@/services/api/profileStaleness';
-import { handleFailureEvent } from '@/utils/backendErrors';
+import { handleFailureEvent, isBackendRefusal } from '@/utils/backendErrors';
+import { useDeviceProblemStore } from '@/store/deviceProblemStore';
+import { DEVICE_SLOTS } from '@/utils/deviceSlots';
+import { expireDisconnectIntent } from '@/services/api/disconnectIntents';
 
 // Serialized snapshots of the last payload written per state key (module-level,
 // deliberately non-reactive). Used by setInfoIfChanged() so the 2s poll only
@@ -194,6 +197,10 @@ export const apiStore = defineStore('store', {
     lastEventHistoryFetch: 0,
     lastProfileFetch: 0,
     profileInfo: defaultProfileInfo(),
+    // Whether profileInfo is the backend's profile yet: 'loading' until the first answer of a
+    // session, then 'ready' - or 'error' when the backend answered without a profile. Until it is
+    // 'ready', an empty existingEquipmentList does not mean that there are no devices.
+    profileStatus: 'loading',
     cameraInfo: { Connected: false, IsExposing: false, BinningModes: [], ReadoutModes: [] },
     // PINS' guide camera slot (/equipment/guidecamera). Stays disconnected against official NINA.
     guideCameraInfo: { Connected: false, IsExposing: false, BinningModes: [] },
@@ -627,9 +634,9 @@ export const apiStore = defineStore('store', {
           const eventHistoryResponse = await apiService.getEventHistory();
           if (isStale()) return;
 
-          // Process event history to determine connection status
-          this.processEventHistory(eventHistoryResponse);
-          this.lastEventHistoryFetch = now;
+          // Process event history to determine connection status. Without an answer the connection
+          // states are unknown, so ask again in the next cycle instead of in 15 seconds.
+          if (this.processEventHistory(eventHistoryResponse)) this.lastEventHistoryFetch = now;
         }
 
         const deviceResponses = await this.fetchDeviceInfos();
@@ -654,6 +661,7 @@ export const apiStore = defineStore('store', {
         };
 
         this.handleApiResponses(responseData);
+        this.noteConnectedDevices();
       } catch (error) {
         console.error('Error fetching information:', error);
       }
@@ -739,6 +747,8 @@ export const apiStore = defineStore('store', {
       this.filterName = 'unbekannt';
       this.filterNr = null;
       this.existingEquipmentList = [];
+      this.profileStatus = 'loading';
+      useDeviceProblemStore().backendLost();
       this.imageData = null;
       this.afCurveData = [];
       this.afTimestampLastStart = null;
@@ -1025,6 +1035,7 @@ export const apiStore = defineStore('store', {
       // runs on transient connection losses, where the profile and the last
       // image still belong to the current instance and should survive.
       this.profileInfo = defaultProfileInfo();
+      useDeviceProblemStore().reset();
       this.imageSavePath = null;
       useImagetStore().clearImageCache();
       // Thumbnails are keyed by history index, which points at different images on
@@ -1114,8 +1125,11 @@ export const apiStore = defineStore('store', {
     },
 
     async fetchProfilInfos() {
+      const epoch = this.connectionEpoch;
       try {
         const profileInfoResponse = await apiService.profileAction('show?active=true');
+        // The answer of the instance before a switch must not count as the new one's profile.
+        if (epoch !== this.connectionEpoch) return;
 
         if (profileInfoResponse && profileInfoResponse.Response) {
           this.lastProfileFetch = Date.now();
@@ -1124,13 +1138,26 @@ export const apiStore = defineStore('store', {
           if (this.setInfoIfChanged('profileInfo', profileInfoResponse.Response)) {
             this.imageSavePath = this.profileInfo?.ImageFileSettings?.FilePath || null;
             this.getExistingEquipment(this.profileInfo);
+            useDeviceProblemStore().syncProfile(this.profileInfo);
           }
+          this.profileStatus = 'ready';
         } else {
           console.error('Error in profile API response:', profileInfoResponse?.Error);
+          // A profile that was loaded once stays in use; the next cycle asks again either way.
+          if (this.profileStatus !== 'ready' && isBackendRefusal(profileInfoResponse)) {
+            this.profileStatus = 'error';
+          }
         }
       } catch (error) {
         console.error('Error fetching profile information:', error);
+        if (this.profileStatus !== 'ready') this.profileStatus = 'error';
       }
+    },
+
+    /** Asks for the profile again after it could not be loaded. */
+    async reloadProfile() {
+      this.profileStatus = 'loading';
+      await this.fetchProfilInfos();
     },
 
     async setImageSavePath(path) {
@@ -1508,7 +1535,7 @@ export const apiStore = defineStore('store', {
     processEventHistory(eventHistoryResponse) {
       if (!eventHistoryResponse?.Success || !eventHistoryResponse?.Response) {
         console.warn('Invalid event history response');
-        return;
+        return false;
       }
 
       const events = eventHistoryResponse.Response;
@@ -1528,6 +1555,7 @@ export const apiStore = defineStore('store', {
       };
 
       const cameraWasConnected = this.isCameraConnected;
+      const wasConnected = Object.keys(deviceMap).filter((name) => this[deviceMap[name]]);
 
       // Initialize all devices as disconnected
       Object.values(deviceMap).forEach((key) => {
@@ -1568,6 +1596,7 @@ export const apiStore = defineStore('store', {
         useCameraStore().armAutoStart();
       }
       this.eventHistoryBaselineKnown = true;
+      this.noteDroppedDevices(wasConnected, sortedEvents, latestEvents);
 
       // Clear data for disconnected devices. Must go through setInfoIfChanged:
       // a direct write would leave the cache holding the pre-disconnect payload,
@@ -1606,6 +1635,39 @@ export const apiStore = defineStore('store', {
       // Process autofocus events
       const autofocusStore = useAutofocusStore();
       autofocusStore.processAutofocusEvents(sortedEvents);
+      return true;
+    },
+
+    /**
+     * Hands the devices that were connected at the last look and are disconnected now to the
+     * problem store, which sorts out the deliberate ones. Only a real DISCONNECTED event counts:
+     * a restarted backend has an empty history, which says nothing about the devices.
+     */
+    noteDroppedDevices(wasConnected, sortedEvents, latestEvents) {
+      const drops = wasConnected
+        .filter((name) => latestEvents[name]?.Event === `${name}-DISCONNECTED`)
+        .map((name) => ({
+          apiAction: DEVICE_SLOTS.find((slot) => slot.event === name).apiAction,
+          at: latestEvents[name].Time,
+          connectedAt: sortedEvents.find((event) => event.Event === `${name}-CONNECTED`)?.Time,
+        }));
+      if (drops.length === 0) return;
+      useDeviceProblemStore()
+        .noteDrops(drops)
+        .catch((error) => console.error('Error noting dropped devices:', error));
+    },
+
+    // Clears the problem of every device the backend reports as connected and remembers that the
+    // device works in this profile.
+    noteConnectedDevices() {
+      const problemStore = useDeviceProblemStore();
+      for (const { apiAction, infoKey, connectedKey } of DEVICE_SLOTS) {
+        const info = this[infoKey];
+        // Both: the info may be older than a DISCONNECTED event that came in meanwhile.
+        if (!this[connectedKey] || info?.Connected !== true) continue;
+        expireDisconnectIntent(apiAction);
+        problemStore.noteConnected(apiAction, info.DeviceId);
+      }
     },
   },
 });

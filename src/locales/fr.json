@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Cette caméra n'a aucun réglage à configurer."
     },
     "selectDevices": {
-      "deviceNotFound": "Appareil introuvable",
-      "deviceNotFoundMessage": "Le pilote INDI a été rechargé, mais « {device} » n'est pas apparu. Vérifiez l'alimentation et sélectionnez à nouveau l'appareil.",
-      "deviceUnreachableMessage": "« {device} » reste injoignable après une nouvelle recherche. Vérifie que l’appareil – ou son serveur Alpaca – est allumé et sur le même réseau, puis réessaie.",
       "reloadingDriver": "Rechargement du pilote INDI…",
       "searchingDevice": "Nouvelle recherche de l’appareil…",
       "configure": "Paramètres de l'appareil",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} est installé et figure maintenant dans la liste des pilotes ci-dessus.",
       "installFailed": "Échec de l’installation : {message}"
     },
+    "deviceProfile": {
+      "loading": "Chargement de tes appareils…",
+      "failed": "Tes appareils n’ont pas pu être chargés. Le rig est-il encore en train de démarrer ?",
+      "empty": "Aucun appareil n’est encore configuré dans ce profil. Choisis tes appareils ci-dessous.",
+      "loadAgain": "Recharger les appareils",
+      "checking": "Vérification…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Connexion impossible",
+        "notFound": "Appareil introuvable",
+        "noAnswer": "Pas de réponse à la connexion",
+        "lost": "Connexion perdue"
+      },
+      "titleWithDevice": "{device} : {problem}",
+      "summary": "Non connecté :",
+      "steps": {
+        "lost": "Si personne ne l’a déconnecté volontairement : vérifie qu’il est alimenté et que son câble est branché, puis reconnecte-le.",
+        "lostNetwork": "Si personne ne l’a déconnecté volontairement : vérifie qu’il est allumé et sur le même réseau, puis reconnecte-le.",
+        "workedBefore": "Cet appareil a déjà fonctionné. Vérifie qu’il est allumé et que son câble est branché, puis reconnecte-le.",
+        "workedBeforeNetwork": "Cet appareil a déjà fonctionné. Vérifie qu’il est allumé et sur le même réseau, puis reconnecte-le.",
+        "network": "Vérifie que l’appareil – ou son serveur Alpaca – est allumé et sur le même réseau, puis réessaie.",
+        "first": "Vérifie que l’appareil est allumé et que son câble est branché, puis réessaie.",
+        "firstPort": "Vérifie que l’appareil est allumé et que son câble est branché. S’il ne se connecte toujours pas, il est peut-être réglé sur la mauvaise connexion USB.",
+        "firstDriver": "Vérifie que l’appareil est allumé et que son câble est branché. S’il ne se connecte toujours pas, il lui faut peut-être un autre pilote.",
+        "windows": "Vérifie que l’appareil est allumé et que son câble est branché. S’il ne se connecte toujours pas, vérifie les réglages de son pilote dans N.I.N.A.",
+        "simulator": "Un simulateur n’a pas besoin de câble. Réessaie ; si cela n’aide pas, choisis un autre appareil.",
+        "nativeGuider": "Vérifie que la caméra de guidage et la monture sont connectées, puis réessaie.",
+        "guiderSoftware": "Vérifie que le logiciel de guidage est lancé et que ses appareils sont connectés, puis réessaie.",
+        "noAnswer": "Le rig n’a pas indiqué si cela a fonctionné. Attends un instant, puis réessaie."
+      },
+      "more": "Plus d’aide",
+      "duringCapture": "Des images sont en cours de prise. Tu pourras chercher un autre pilote ensuite.",
+      "details": {
+        "device": "Appareil",
+        "driver": "Pilote",
+        "answer": "Message"
+      },
+      "hide": "Masquer cette note"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "Connexions USB : {device}",
+        "missing": "{device} : réglé sur {port}, mais le rig n’y voit rien. Vérifie que le câble est branché et l’appareil allumé. S’il est branché ailleurs, choisis-le ci-dessous à la bonne connexion.",
+        "shared": "{device} partage sa connexion avec un autre appareil, mais un seul peut l’utiliser. Choisis la bonne connexion pour l’un des deux.",
+        "unstable": "Le rig voit la connexion réglée pour {device}, mais le nom de cette connexion peut changer.",
+        "ok": "Le rig voit la connexion réglée pour {device}. Si la connexion échoue quand même, vérifie que l’appareil est allumé et que c’est bien son câble.",
+        "searching": "{device} essaie chaque connexion USB lors de la connexion. Avec plusieurs appareils USB, il est plus sûr de choisir sa connexion ci-dessous.",
+        "none": "Aucune connexion USB n’est réglée pour {device}.",
+        "freeTitle": "Connexions sans appareil",
+        "othersTitle": "Autres appareils",
+        "othersHint": "Les remarques de cette partie ne concernent que ces appareils."
+      },
       "title": "Connexions USB",
       "subtitle": "Quels câbles le rig voit et quel appareil les utilise",
       "intro": "Monture, focaliseur, boîtier d’alimentation, panneau de flat et autres appareils que le rig voit comme une connexion USB. Les caméras et certains focaliseurs et roues à filtres (p. ex. ZWO) se connectent autrement et n’apparaissent pas ici.",
@@ -1139,10 +1188,10 @@
       "missingTitle": "Appareil introuvable sur sa connexion",
       "missingPort": "Réglé sur {port}, mais le rig n’y voit rien. Vérifie le câble ou choisis la bonne connexion ci-dessus.",
       "searchingTitle": "Trouve sa connexion tout seul",
-      "searchingHint": "Ces appareils essaient chaque connexion USB lors de la connexion. Avec plusieurs appareils USB, ils peuvent tomber sur le mauvais – choisir la connexion ci-dessus est plus fiable.",
-      "connectFailedHint": "Connexion impossible. Le câble USB est-il branché et l’appareil allumé ?"
+      "searchingHint": "Ces appareils essaient chaque connexion USB lors de la connexion. Avec plusieurs appareils USB, ils peuvent tomber sur le mauvais – choisir la connexion ci-dessus est plus fiable."
     },
     "connectEquipment": {
+      "open": "Ouvrir la page d'équipement",
       "camera": {
         "name": "Caméra"
       },
@@ -5564,6 +5613,7 @@
       "mode": "Mode",
       "multi_mode": "Modes multiples",
       "multi_mode_no_filters": "Aucune roue à filtres connectée",
+      "multi_mode_pick_filter": "Activez au moins un filtre.",
       "single_mode": "Mode unique",
       "start_multi_mode": "Démarrer le mode multiple",
       "status_filter_progress": "Filtre: {completed} / {total}",
@@ -6127,8 +6177,6 @@
         "empty": "Aucun appareil n'est encore configuré. L'assistant de configuration vous guide pour la caméra, la monture et le reste.",
         "openWizard": "Ouvrir l'assistant de configuration",
         "noMountHint": "Pas encore de monture configurée ? Trouvez ici le bon pilote.",
-        "devicesFailedHint": "Non connecté : {devices}. Vérifie d'abord l'alimentation et le câble ; si tout est bon, il faut peut-être un autre pilote.",
-        "mountFailedHint": "La monture ne s'est pas connectée. Il lui faut souvent un autre pilote.",
         "connecting": "Connexion…",
         "allConnected": "Tout est connecté",
         "connectAll": "Tout connecter",
@@ -6190,6 +6238,7 @@
             "notSure": "Pas sûr ? Le manuel de votre caméra indique si elle exige un refroidissement lent. En attendant, « Douce » est un choix sûr. Vous pourrez le changer plus tard sur la page de la caméra.",
             "currentValues": "Votre profil a déjà son propre réglage : refroidit en {cool} min, se réchauffe en {warm} min.",
             "keepValues": "Garder ce réglage",
+            "apply": "Utiliser « {preset} »",
             "applyFailed": "Le réglage n'a pas pu être enregistré dans le profil."
           }
         },
@@ -6239,6 +6288,7 @@
           "useNativeHint": "Votre profil utilise actuellement un autre guideur. Le mode simple guide avec le guideur intégré à PINS : il a été développé spécialement pour PINS, tourne directement sur le montage et guide souvent plus régulièrement que PHD2 – il apprend l'erreur périodique des engrenages de votre monture et conserve sa calibration d'une nuit à l'autre. Les réglages faits dans PHD2 sont repris.",
           "useNative": "Utiliser le guideur intégré",
           "nativeMissing": "Cette version de PINS n'a pas encore de guideur intégré. Mettez PINS à jour sous",
+          "openUpdates": "Ouvrir les mises à jour PINS",
           "chooseCamera": "Le guideur intégré doit savoir quelle caméra est votre caméra de guidage. Choisissez-la ici – ensuite, « Tout connecter » la connecte aussi.",
           "chooseCameraAction": "Choisir la caméra de guidage…",
           "noGuideCamera": "Aucune caméra de guidage trouvée – branchez-la et vérifiez « Tous les appareils »",
@@ -6300,6 +6350,7 @@
             "focus": "refaire la mise au point après un changement de filtre"
           },
           "fixSteps": "Ajouter les étapes manquantes",
+          "checkNotes": "Lisez les remarques sur votre plan ci-dessus avant de commencer.",
           "flipMissing": "Votre plan ne retourne pas le télescope au méridien. Il continuerait à suivre au-delà et pourrait heurter le trépied ou le pilier.",
           "addFlip": "Activer le Meridian Flip",
           "endMissing": {
@@ -6339,6 +6390,7 @@
           "stop": "Arrêter les Flats",
           "allSettings": "Tous les réglages de Flat",
           "needsPlugin": "Les Flats de cette page nécessitent un plugin Touch'N'Stars plus récent sur le montage. Mettez-le à jour ou prenez les Flats avec l'assistant de Flat ci-dessous.",
+          "openAssistant": "Ouvrir l'assistant de flat",
           "planRunning": "Le plan est encore en cours. Les Flats peuvent être pris une fois terminé ou arrêté.",
           "noFilterSelected": "Cochez au moins un filtre.",
           "noFilter": "Flats",

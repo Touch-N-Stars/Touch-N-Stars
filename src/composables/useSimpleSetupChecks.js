@@ -13,7 +13,9 @@ export function useSimpleSetupChecks() {
   const store = apiStore();
   const astap = useAstapDatabases();
 
-  const locationMissing = computed(() => !hasProfileLocation(store.profileInfo));
+  const locationMissing = computed(
+    () => store.profileStatus === 'ready' && !hasProfileLocation(store.profileInfo)
+  );
   const databaseMissing = astap.missing;
 
   // The flip timing lives in the NINA profile; NINA's default fits no mount in particular. It

@@ -15,7 +15,8 @@ async function withApi(stubs, run) {
   for (const [name, impl] of Object.entries(stubs)) {
     original[name] = apiService[name];
     apiService[name] = async (...args) => {
-      calls.push(`${name}:${args.join(',')}`);
+      // Without the axios config some calls carry (covered by deviceConnectionToasts.test.js)
+      calls.push(`${name}:${args.filter((arg) => typeof arg !== 'object').join(',')}`);
       return impl(...args);
     };
   }

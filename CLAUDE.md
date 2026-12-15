@@ -130,6 +130,20 @@ condition and wait items). Do not migrate them to tokens.
 Loading and missing-device states use the helpers **`Spinner`** (`size` `sm`/`md`/`lg`, takes the
 current text color) and **`DeviceNotConnected`** (`messageKey`) from `src/components/helpers/`.
 
+The main action of a page has to be reachable without scrolling: `tns-action-bar` keeps it at the
+bottom edge, the `short:` variant (a phone held sideways) moves it up front. A page gets one
+`tns-btn-primary` in view, not several. In simple mode a step describes its action once
+(`stepActions` in `SimpleHomePage.vue`) and `SimpleActionButton` renders it.
+`npm run test:browser -- --main-actions` checks this at eight sizes against a simulated rig
+(`scripts/lib/mainActionChecks.mjs`, `rigFixtures.mjs`).
+
+A device that does not connect or drops out has one place: `deviceProblemStore`. Connect through
+`connectDevice()` / `connectProfileDevice()` (`src/utils/deviceConnection.js`), which record the
+outcome there, and show it with `DeviceProblemCard`; which helper fits is decided in
+`src/utils/deviceHelp.js`. An empty `existingEquipmentList` only means "no devices" while
+`store.profileStatus === 'ready'`. `npm run test:browser -- --device-problems` plays the failures
+through in English and German (`scripts/lib/deviceProblemChecks.mjs`).
+
 Overlays pick a layer from the `zIndex` scale in `tailwind.config.cjs` (`z-modal`, `z-dialog`, ...),
 not a raw number. `Modal` closes on Escape exactly when a backdrop tap would, so
 `closeOnBackdropClick="false"` also guards the keyboard. Keep that on any dialog whose close does

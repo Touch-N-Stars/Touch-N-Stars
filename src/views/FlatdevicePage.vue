@@ -18,6 +18,7 @@
     <DeviceNotConnected
       v-if="!store.flatdeviceInfo.Connected"
       messageKey="components.flat.please_connect_flatDevice"
+      offerEquipment
     />
     <div v-else class="container flex items-center justify-center pt-4">
       <div class="container max-w-3xl">

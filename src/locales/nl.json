@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "Deze camera heeft geen instellingen."
     },
     "selectDevices": {
-      "deviceNotFound": "Apparaat niet gevonden",
-      "deviceNotFoundMessage": "Het INDI-stuurprogramma is opnieuw geladen, maar '{device}' is niet verschenen. Controleer de voeding en selecteer het apparaat opnieuw.",
-      "deviceUnreachableMessage": "'{device}' is ook na opnieuw zoeken niet bereikbaar. Controleer of het apparaat, of de Alpaca-server ervan, aan staat en in hetzelfde netwerk zit, en probeer het dan opnieuw.",
       "reloadingDriver": "INDI-stuurprogramma wordt opnieuw geladen…",
       "searchingDevice": "Apparaat wordt opnieuw gezocht…",
       "configure": "Apparaatinstellingen",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} is geïnstalleerd en staat nu in de driverlijst hierboven.",
       "installFailed": "Installatie mislukt: {message}"
     },
+    "deviceProfile": {
+      "loading": "Je apparaten worden geladen…",
+      "failed": "Je apparaten konden niet worden geladen. Is de rig nog aan het opstarten?",
+      "empty": "In dit profiel is nog geen apparaat ingesteld. Kies hieronder je apparaten.",
+      "loadAgain": "Apparaten opnieuw laden",
+      "checking": "Wordt gecontroleerd…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Verbinden mislukt",
+        "notFound": "Apparaat niet gevonden",
+        "noAnswer": "Geen antwoord bij verbinden",
+        "lost": "Verbinding verbroken"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Niet verbonden:",
+      "steps": {
+        "lost": "Als niemand het met opzet heeft losgekoppeld: controleer of het stroom heeft en de kabel erin zit, en verbind het dan opnieuw.",
+        "lostNetwork": "Als niemand het met opzet heeft losgekoppeld: controleer of het aan staat en in hetzelfde netwerk zit, en verbind het dan opnieuw.",
+        "workedBefore": "Dit apparaat heeft eerder gewerkt. Controleer of het aan staat en de kabel erin zit, en verbind het dan opnieuw.",
+        "workedBeforeNetwork": "Dit apparaat heeft eerder gewerkt. Controleer of het aan staat en in hetzelfde netwerk zit, en verbind het dan opnieuw.",
+        "network": "Controleer of het apparaat, of de Alpaca-server ervan, aan staat en in hetzelfde netwerk zit, en probeer het dan opnieuw.",
+        "first": "Controleer of het apparaat aan staat en de kabel erin zit, en probeer het dan opnieuw.",
+        "firstPort": "Controleer of het apparaat aan staat en de kabel erin zit. Verbindt het nog steeds niet, dan is misschien de verkeerde USB-aansluiting ingesteld.",
+        "firstDriver": "Controleer of het apparaat aan staat en de kabel erin zit. Verbindt het nog steeds niet, dan heeft het misschien een andere driver nodig.",
+        "windows": "Controleer of het apparaat aan staat en de kabel erin zit. Verbindt het nog steeds niet, controleer dan de driverinstellingen in N.I.N.A.",
+        "simulator": "Een simulator heeft geen kabel nodig. Probeer het opnieuw; helpt dat niet, kies dan een ander apparaat.",
+        "nativeGuider": "Controleer of de guidecamera en de montering verbonden zijn, en probeer het dan opnieuw.",
+        "guiderSoftware": "Controleer of de guidingsoftware draait en de apparaten ervan verbonden zijn, en probeer het dan opnieuw.",
+        "noAnswer": "De rig heeft niet gemeld of het gelukt is. Wacht even en probeer het dan opnieuw."
+      },
+      "more": "Meer hulp",
+      "duringCapture": "Er worden nu opnamen gemaakt. Daarna kun je een andere driver zoeken.",
+      "details": {
+        "device": "Apparaat",
+        "driver": "Driver",
+        "answer": "Melding"
+      },
+      "hide": "Deze melding verbergen"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "USB-aansluitingen: {device}",
+        "missing": "{device} is ingesteld op {port}, maar de rig ziet daar niets. Controleer of de kabel erin zit en het apparaat aan staat. Zit het ergens anders, kies het dan hieronder bij de juiste aansluiting.",
+        "shared": "{device} deelt de aansluiting met een ander apparaat, maar slechts één kan die gebruiken. Kies voor een van beide de juiste aansluiting.",
+        "unstable": "De rig ziet de aansluiting waarop {device} is ingesteld, maar de naam van die aansluiting kan veranderen.",
+        "ok": "De rig ziet de aansluiting waarop {device} is ingesteld. Verbindt het toch niet, controleer dan of het apparaat aan staat en of dit echt de juiste kabel is.",
+        "searching": "{device} probeert bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten is het veiliger om hieronder de aansluiting te kiezen.",
+        "none": "Voor {device} is geen USB-aansluiting ingesteld.",
+        "freeTitle": "Aansluitingen zonder apparaat",
+        "othersTitle": "Andere apparaten",
+        "othersHint": "Meldingen in dit deel gaan alleen over deze apparaten."
+      },
       "title": "USB-aansluitingen",
       "subtitle": "Welke kabels de rig ziet en welk apparaat ze gebruikt",
       "intro": "Montering, focuser, powerbox, flatpanel en andere apparaten die de rig als USB-aansluiting ziet. Camera’s en sommige focusers en filterwielen (bijv. ZWO) verbinden op een andere manier en staan hier niet.",
@@ -1139,10 +1188,10 @@
       "missingTitle": "Apparaat niet gevonden op zijn aansluiting",
       "missingPort": "Ingesteld op {port}, maar de rig ziet daar niets. Controleer de kabel of kies hierboven de juiste aansluiting.",
       "searchingTitle": "Zoekt zelf zijn aansluiting",
-      "searchingHint": "Deze apparaten proberen bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten kan dat de verkeerde treffen – de aansluiting hierboven kiezen is betrouwbaarder.",
-      "connectFailedHint": "Verbinden mislukt. Zit de USB-kabel erin en staat het apparaat aan?"
+      "searchingHint": "Deze apparaten proberen bij het verbinden elke USB-aansluiting. Met meerdere USB-apparaten kan dat de verkeerde treffen – de aansluiting hierboven kiezen is betrouwbaarder."
     },
     "connectEquipment": {
+      "open": "Apparatuurpagina openen",
       "camera": {
         "name": "Camera"
       },
@@ -5564,6 +5613,7 @@
       "mode": "Modus",
       "multi_mode": "Multi-modus",
       "multi_mode_no_filters": "Geen filterwiel aangesloten",
+      "multi_mode_pick_filter": "Schakel minstens één filter in.",
       "single_mode": "Enkele modus",
       "start_multi_mode": "Start Multi-modus",
       "status_filter_progress": "Filter: {completed} / {total}",
@@ -6127,8 +6177,6 @@
         "empty": "Er zijn nog geen apparaten ingesteld. De setup-assistent leidt je door camera, mount en de rest.",
         "openWizard": "Setup-assistent openen",
         "noMountHint": "Nog geen mount ingesteld? Zoek hier de juiste driver.",
-        "devicesFailedHint": "Niet verbonden: {devices}. Controleer eerst stroom en kabel; is beide in orde, dan is misschien een andere driver nodig.",
-        "mountFailedHint": "De mount verbond niet. Vaak is er een andere driver nodig.",
         "connecting": "Verbinden…",
         "allConnected": "Alles verbonden",
         "connectAll": "Alles verbinden",
@@ -6190,6 +6238,7 @@
             "notSure": "Niet zeker? De handleiding van je camera zegt of hij langzaam moet koelen. Tot je dat weet is “Rustig” een veilige keuze. Je kunt het later wijzigen op de camerapagina.",
             "currentValues": "Je profiel heeft al een eigen timing: koelt in {cool} min, warmt op in {warm} min.",
             "keepValues": "Deze timing behouden",
+            "apply": "“{preset}” gebruiken",
             "applyFailed": "De timing kon niet in het profiel worden opgeslagen."
           }
         },
@@ -6239,6 +6288,7 @@
           "useNativeHint": "Je profiel gebruikt nu een andere guider. De eenvoudige modus guidet met de in PINS ingebouwde guider: speciaal voor PINS ontwikkeld, draait direct op de setup en guidet vaak rustiger dan PHD2 – hij leert de periodieke fout van de tandwielen van je mount en behoudt zijn kalibratie van nacht tot nacht. Instellingen die je in PHD2 hebt gemaakt blijven behouden.",
           "useNative": "Ingebouwde guider gebruiken",
           "nativeMissing": "Deze PINS-versie heeft nog geen ingebouwde guider. Update PINS onder",
+          "openUpdates": "PINS-updates openen",
           "chooseCamera": "De ingebouwde guider moet weten welke camera je guidecamera is. Kies hem hier – daarna verbindt “Alles verbinden” hem ook.",
           "chooseCameraAction": "Guidecamera kiezen…",
           "noGuideCamera": "Geen guidecamera gevonden – sluit hem aan en controleer “Alle apparaten”",
@@ -6300,6 +6350,7 @@
             "focus": "opnieuw scherpstellen na een filterwissel"
           },
           "fixSteps": "Ontbrekende stappen toevoegen",
+          "checkNotes": "Lees voor de start de opmerkingen bij je plan hierboven.",
           "flipMissing": "Je plan voert geen Meridian Flip uit. De telescoop zou erna blijven volgen en tegen het statief of de pier kunnen botsen.",
           "addFlip": "Meridian Flip aanzetten",
           "endMissing": {
@@ -6339,6 +6390,7 @@
           "stop": "Flats stoppen",
           "allSettings": "Alle flat-instellingen",
           "needsPlugin": "Flats op deze pagina hebben een nieuwere Touch'N'Stars-plugin op de setup nodig. Update die, of maak de flats met de flat-assistent hieronder.",
+          "openAssistant": "Flat-assistent openen",
           "planRunning": "Het plan loopt nog. Flats kunnen worden gemaakt zodra het klaar of gestopt is.",
           "noFilterSelected": "Vink minstens één filter aan.",
           "noFilter": "Flats",

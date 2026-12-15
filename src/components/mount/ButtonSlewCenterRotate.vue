@@ -13,7 +13,7 @@
         "
         :class="[
           'px-5 flex-1 w-full rounded-none border-0',
-          canStop ? 'tns-btn-danger' : 'tns-btn-primary',
+          canStop ? 'tns-btn-danger' : secondary ? 'tns-btn-secondary' : 'tns-btn-primary',
         ]"
       >
         <span
@@ -185,6 +185,8 @@ const props = defineProps({
   decAngle: Number,
   label: String,
   disabled: Boolean,
+  // Another action leads where this is shown
+  secondary: Boolean,
   // Name of the target, remembered with the slew so the plan can pick it up
   name: { type: String, default: '' },
 });

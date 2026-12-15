@@ -5,17 +5,20 @@
        so every picture lands here: test pictures, focusing, the plan's frames.
        Slots: a chip at the top (`overlay-top`, `overlay-bottom`, with the exposure progress),
        banners below it (`top`), and a floating panel at the bottom (default slot, `actions`).
+       The panel's `footer` holds the main action: it never scrolls away, so the one thing to do
+       now is always on the screen and always in the same place.
        `testPicture` puts the test picture controls at the top of the panel (not while the plan
        runs: the camera is the plan's then). The histogram, sharpness trend and camera values
        only show with `details`. -->
   <section
+    ref="stageEl"
     class="fixed z-10 overflow-hidden rounded-[var(--stage-radius)] bg-ground"
     :style="stageWindowStyle"
   >
     <!-- No own background: the stage's ground shows, darker than the bars around it, like
          on the camera page. On a phone the chip and the panel span the stage, so the picture
          takes the free space between them instead of hiding behind the panel. -->
-    <div class="absolute inset-x-0" :style="pictureBox">
+    <div class="absolute inset-x-0" :style="pictureBox" data-testid="stage-picture">
       <ZoomableImage
         :imageData="pictureUrl"
         height="100%"
@@ -28,13 +31,14 @@
         <template #placeholder>
           <Spinner v-if="loadingPicture" size="lg" class="text-accent" />
           <!-- The logo in a picture frame, so the empty stage reads as the place of the first
-               picture. The logo shrinks with the free space, the text always stays readable;
-               above an opened panel on a phone there is no room for either. -->
-          <div v-else class="w-full h-full p-2" :class="tall ? 'hidden md:block' : ''">
+               picture. Without room for it (a phone, where the panel needs the space) only the
+               text stays; above an opened panel not even that. -->
+          <div v-else class="w-full h-full p-2" :class="tall && !wide ? 'hidden' : ''">
             <div
               class="flex flex-col items-center justify-center gap-2 w-full h-full overflow-hidden rounded-card border-2 border-dashed border-line-strong p-3 text-center text-content-muted"
             >
               <img
+                v-if="roomForLogo"
                 :src="logoUrl"
                 alt="Touch'N'Stars"
                 class="w-44 max-h-44 min-h-0 flex-1 object-contain opacity-50"
@@ -43,7 +47,7 @@
                 <CameraIcon class="w-5 h-5 shrink-0 text-accent" />
                 {{ $t(placeholderKey) }}
               </span>
-              <span v-if="placeholderHintKey" class="shrink-0 text-xs">
+              <span v-if="placeholderHintKey && roomForLogo" class="shrink-0 text-xs">
                 {{ $t(placeholderHintKey) }}
               </span>
             </div>
@@ -91,139 +95,149 @@
 
     <!-- The panel floats on the picture - across the stage on a phone, in the bottom right
          corner on a wider screen - and keeps its own scroll, so the picture never scrolls away.
-         `tall` lets it grow when opened. Placed by width, not orientation: a small desktop
-         window counts as landscape, and a side column took all of its width. -->
+         `tall` lets it grow when opened. Only the middle scrolls: the header (the way to fold it
+         again) and the footer (the main action) stay. -->
     <div
       ref="panelEl"
-      class="absolute z-30 left-2 right-2 bottom-2 md:left-auto md:w-96 overflow-y-auto overscroll-contain bg-ground/70 backdrop-blur-md rounded-card border border-line shadow-lg shadow-black p-3 flex flex-col gap-3"
-      :class="tall ? 'max-h-[85%]' : 'max-h-[55%]'"
+      class="absolute z-30 right-2 flex flex-col overflow-hidden bg-ground/70 backdrop-blur-md rounded-card border border-line shadow-lg shadow-black"
+      :class="wide ? 'w-96 max-w-[60%]' : 'left-2'"
+      :style="panelStyle"
     >
-      <!-- Stays at the top while the panel scrolls, e.g. the way to fold it again -->
-      <div
-        v-if="$slots.header"
-        class="sticky -top-3 z-10 -mx-3 -mt-3 px-3 pt-3 pb-1 bg-ground/95 rounded-t-card"
-      >
+      <div v-if="$slots.header" class="shrink-0 p-3 pb-0">
         <slot name="header" />
       </div>
 
-      <!-- Test picture: what the camera sees now, once or in a loop (focusing by hand) -->
-      <div v-if="showTestPicture" class="flex gap-2">
-        <label for="simple-mode-exposure" class="sr-only">
-          {{ $t('components.simpleMode.live.exposure') }}
-        </label>
-        <select
-          id="simple-mode-exposure"
-          class="tns-select w-24! shrink-0"
-          :value="exposureTime"
-          :disabled="store.cameraInfo.IsExposing"
-          @change="settingsStore.camera.exposureTime = Number($event.target.value)"
-        >
-          <option v-for="seconds in exposureChoices" :key="seconds" :value="seconds">
-            {{ seconds }} s
-          </option>
-        </select>
-        <button
-          v-if="!store.cameraInfo.IsExposing && !cameraStore.isLooping"
-          type="button"
-          class="tns-btn-primary"
-          :disabled="cameraStore.loading"
-          @click="takeTestPicture()"
-        >
-          <CameraIcon class="w-5 h-5" />
-          {{ $t('components.simpleMode.live.testPicture') }}
-        </button>
-        <button v-else type="button" class="tns-btn-danger" @click="stopTestPictures">
-          {{ $t('components.simpleMode.live.abort') }}
-        </button>
-        <button
-          type="button"
-          class="tns-btn-secondary w-auto! shrink-0 px-3!"
-          :class="cameraStore.isLooping ? 'border-accent! text-accent!' : ''"
-          :aria-pressed="cameraStore.isLooping"
-          :aria-label="$t('components.simpleMode.live.loop')"
-          :title="$t('components.simpleMode.live.loop')"
-          @click="toggleLoop"
-        >
-          <ArrowPathIcon class="w-5 h-5" />
-        </button>
-      </div>
-
-      <slot />
-
-      <!-- Histogram of the shown picture: where the sky background sits, and how many pixels
-           are at the darkest and brightest value (clipped background, saturated stars) -->
-      <div v-if="histogram && details" class="flex flex-col gap-1">
-        <div class="flex items-baseline justify-between gap-2">
-          <span class="tns-label">{{ $t('components.simpleMode.live.histogram') }}</span>
-          <span class="text-xs text-content-faint tabular-nums">
-            {{ histogram.lo }} – {{ histogram.hi }} ADU
-          </span>
-        </div>
-        <svg
-          :viewBox="`0 0 ${HIST_W} ${HIST_H}`"
-          preserveAspectRatio="none"
-          class="w-full h-14 rounded-chip bg-surface-2"
-          role="img"
-          :aria-label="$t('components.simpleMode.live.histogram')"
-        >
-          <polygon
-            :points="histogramPoints"
-            fill="var(--color-accent)"
-            fill-opacity="0.35"
-            stroke="var(--color-accent)"
-            stroke-width="1.5"
-            vector-effect="non-scaling-stroke"
-            stroke-linejoin="round"
-          />
-        </svg>
-        <!-- Say what the curve is: a cut of the linear axis can be mistaken for a stretch -->
-        <p class="text-xs text-content-faint">
-          {{ $t('components.simpleMode.live.histogramHint') }}
-        </p>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="tns-stat-tile min-w-0">
-            <span class="tns-stat-label">{{ $t('components.simpleMode.live.min') }}</span>
-            <span class="tns-stat-value">{{ histogram.min }}</span>
-            <span class="text-[11px] leading-tight text-content-muted">
-              {{
-                $t(
-                  'components.simpleMode.live.pixels',
-                  { count: formatCount(histogram.minCount) },
-                  histogram.minCount
-                )
-              }}
-            </span>
-          </div>
-          <div
-            class="tns-stat-tile min-w-0"
-            :class="histogram.saturated ? 'tns-stat-tile-warn' : ''"
+      <div
+        ref="scrollEl"
+        class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 flex flex-col gap-3 empty:hidden"
+      >
+        <!-- Test picture: what the camera sees now, once or in a loop (focusing by hand) -->
+        <div v-if="showTestPicture" class="flex gap-2">
+          <label for="simple-mode-exposure" class="sr-only">
+            {{ $t('components.simpleMode.live.exposure') }}
+          </label>
+          <select
+            id="simple-mode-exposure"
+            class="tns-select w-20! min-[380px]:w-24! shrink-0"
+            :value="exposureTime"
+            :disabled="store.cameraInfo.IsExposing"
+            @change="settingsStore.camera.exposureTime = Number($event.target.value)"
           >
-            <span class="tns-stat-label">{{ $t('components.simpleMode.live.max') }}</span>
-            <span class="tns-stat-value">{{ histogram.max }}</span>
-            <span class="text-[11px] leading-tight text-content-muted">
-              {{
-                $t(
-                  histogram.saturated
-                    ? 'components.simpleMode.live.pixelsSaturated'
-                    : 'components.simpleMode.live.pixels',
-                  { count: formatCount(histogram.maxCount) },
-                  histogram.maxCount
-                )
-              }}
+            <option v-for="seconds in exposureChoices" :key="seconds" :value="seconds">
+              {{ seconds }} s
+            </option>
+          </select>
+          <button
+            v-if="!store.cameraInfo.IsExposing && !cameraStore.isLooping"
+            type="button"
+            class="tns-btn-secondary px-2!"
+            :disabled="cameraStore.loading"
+            @click="takeTestPicture()"
+          >
+            <CameraIcon class="hidden min-[380px]:block w-5 h-5 shrink-0" />
+            {{ $t('components.simpleMode.live.testPicture') }}
+          </button>
+          <button v-else type="button" class="tns-btn-danger" @click="stopTestPictures">
+            {{ $t('components.simpleMode.live.abort') }}
+          </button>
+          <button
+            type="button"
+            class="tns-btn-secondary w-auto! shrink-0 px-3!"
+            :class="cameraStore.isLooping ? 'border-accent! text-accent!' : ''"
+            :aria-pressed="cameraStore.isLooping"
+            :aria-label="$t('components.simpleMode.live.loop')"
+            :title="$t('components.simpleMode.live.loop')"
+            @click="toggleLoop"
+          >
+            <ArrowPathIcon class="w-5 h-5" />
+          </button>
+        </div>
+
+        <slot />
+
+        <!-- Histogram of the shown picture: where the sky background sits, and how many pixels
+           are at the darkest and brightest value (clipped background, saturated stars) -->
+        <div v-if="histogram && details" class="flex flex-col gap-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="tns-label">{{ $t('components.simpleMode.live.histogram') }}</span>
+            <span class="text-xs text-content-faint tabular-nums">
+              {{ histogram.lo }} – {{ histogram.hi }} ADU
             </span>
           </div>
+          <svg
+            :viewBox="`0 0 ${HIST_W} ${HIST_H}`"
+            preserveAspectRatio="none"
+            class="w-full h-14 rounded-chip bg-surface-2"
+            role="img"
+            :aria-label="$t('components.simpleMode.live.histogram')"
+          >
+            <polygon
+              :points="histogramPoints"
+              fill="var(--color-accent)"
+              fill-opacity="0.35"
+              stroke="var(--color-accent)"
+              stroke-width="1.5"
+              vector-effect="non-scaling-stroke"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <!-- Say what the curve is: a cut of the linear axis can be mistaken for a stretch -->
+          <p class="text-xs text-content-faint">
+            {{ $t('components.simpleMode.live.histogramHint') }}
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="tns-stat-tile min-w-0">
+              <span class="tns-stat-label">{{ $t('components.simpleMode.live.min') }}</span>
+              <span class="tns-stat-value">{{ histogram.min }}</span>
+              <span class="text-[11px] leading-tight text-content-muted">
+                {{
+                  $t(
+                    'components.simpleMode.live.pixels',
+                    { count: formatCount(histogram.minCount) },
+                    histogram.minCount
+                  )
+                }}
+              </span>
+            </div>
+            <div
+              class="tns-stat-tile min-w-0"
+              :class="histogram.saturated ? 'tns-stat-tile-warn' : ''"
+            >
+              <span class="tns-stat-label">{{ $t('components.simpleMode.live.max') }}</span>
+              <span class="tns-stat-value">{{ histogram.max }}</span>
+              <span class="text-[11px] leading-tight text-content-muted">
+                {{
+                  $t(
+                    histogram.saturated
+                      ? 'components.simpleMode.live.pixelsSaturated'
+                      : 'components.simpleMode.live.pixels',
+                    { count: formatCount(histogram.maxCount) },
+                    histogram.maxCount
+                  )
+                }}
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <!-- Sharpness over the night and the default gain, offset and readout mode of the test
+        <!-- Sharpness over the night and the default gain, offset and readout mode of the test
            picture and the plan. While the plan runs the trend lives in the status bar's focus
            panel instead. -->
-      <template v-if="testPicture && details">
-        <SimpleHfrTrend />
-        <SimpleCameraSettings v-if="store.cameraInfo.Connected" />
-      </template>
+        <template v-if="testPicture && details">
+          <SimpleHfrTrend />
+          <SimpleCameraSettings v-if="store.cameraInfo.Connected" />
+        </template>
 
-      <slot name="actions" />
+        <slot name="actions" />
+      </div>
+
+      <!-- Opaque, so text scrolling under it cannot be mistaken for part of the action -->
+      <div
+        v-if="$slots.footer"
+        class="shrink-0 border-t border-line bg-ground p-3 first:border-t-0"
+      >
+        <slot name="footer" />
+      </div>
     </div>
   </section>
 </template>
@@ -269,51 +283,91 @@ const props = defineProps({
 const { stageWindowStyle } = useStageWindow();
 
 // --- Where the picture goes ---------------------------------------------------------------
-// Below md the chip and the panel span the stage: the picture box ends where they begin, so
-// the picture centers in the free space between them. From md on the panel sits in a corner
-// and the picture keeps the whole stage.
+// On a narrow stage the chip and the panel span it: the picture box ends where they begin, so
+// the picture centers in the free space between them. On a wide one the panel sits in a corner
+// and the picture keeps the whole stage. Wide goes by width, not orientation (a small desktop
+// window counts as landscape, and a side column took all of its width) - but a phone held
+// sideways has no height to share between picture and panel, so it counts as wide earlier.
+const WIDE_QUERY = '(min-width: 768px), (min-width: 560px) and (max-height: 480px)';
 const GAP_PX = 8;
+const stageEl = ref(null);
 const topEl = ref(null);
 const panelEl = ref(null);
+const scrollEl = ref(null);
+const stageHeight = ref(0);
 const topHeight = ref(0);
 const panelHeight = ref(0);
-const wide = ref(false);
+const wideQuery = window.matchMedia(WIDE_QUERY);
+const wide = ref(wideQuery.matches);
 let resizeObserver = null;
-let wideQuery = null;
 const onWideChange = (event) => (wide.value = event.matches);
 function measure() {
+  stageHeight.value = stageEl.value?.offsetHeight ?? 0;
   topHeight.value = topEl.value?.offsetHeight ?? 0;
   panelHeight.value = panelEl.value?.offsetHeight ?? 0;
 }
 onMounted(() => {
-  wideQuery = window.matchMedia('(min-width: 768px)');
-  wide.value = wideQuery.matches;
   wideQuery.addEventListener('change', onWideChange);
   measure();
   if (typeof ResizeObserver !== 'undefined') {
     resizeObserver = new ResizeObserver(measure);
-    if (topEl.value) resizeObserver.observe(topEl.value);
-    if (panelEl.value) resizeObserver.observe(panelEl.value);
+    for (const el of [stageEl, topEl, panelEl]) {
+      if (el.value) resizeObserver.observe(el.value);
+    }
   }
 });
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
-  wideQuery?.removeEventListener('change', onWideChange);
+  wideQuery.removeEventListener('change', onWideChange);
 });
+
+// How tall the panel may get. Without a picture there is nothing to cover, so on a phone only a
+// strip stays for "your first picture appears here"; a picture takes its room back. The minimum
+// keeps a step readable on a stage that is hardly taller than the panel (small or sideways phone).
+const EMPTY_STRIP_PX = 64;
+const panelMaxHeight = computed(() => {
+  const free = stageHeight.value - topHeight.value - GAP_PX;
+  if (props.tall) return Math.min(free, stageHeight.value * 0.85);
+  if (!hasPicture.value) return wide.value ? free : free - EMPTY_STRIP_PX;
+  const share = wide.value ? 0.55 : 0.5;
+  return Math.max(stageHeight.value * share, Math.min(free, wide.value ? 352 : 256));
+});
+// The on-screen keyboard lies over the stage: lift the panel above it and take the lifted part
+// off its height, so the field being typed in stays visible. The bars below the stage count.
+const KEYBOARD_LIFT =
+  'max(0px, calc(var(--keyboard-inset) - var(--statusbar-height) - env(safe-area-inset-bottom) - var(--stage-inset)))';
+const panelStyle = computed(() => ({
+  bottom: `calc(${GAP_PX}px + ${KEYBOARD_LIFT})`,
+  // Not measured yet: no limit for the one frame before mount
+  maxHeight: stageHeight.value
+    ? `min(${Math.round(panelMaxHeight.value)}px, calc(${stageHeight.value - topHeight.value - GAP_PX}px - ${KEYBOARD_LIFT}))`
+    : undefined,
+}));
+// The framed logo needs this much; below it the frame holds its text only.
+const LOGO_ROOM_PX = 180;
+const roomForLogo = computed(
+  () =>
+    wide.value ||
+    stageHeight.value - topHeight.value - panelHeight.value - 2 * GAP_PX >= LOGO_ROOM_PX
+);
 const pictureBox = computed(() => {
   if (!wide.value) {
     return { top: `${topHeight.value}px`, bottom: `${panelHeight.value + 2 * GAP_PX}px` };
   }
-  // The empty frame stays clear of the chip and the panel (md:w-96), a picture goes under them
+  // The empty frame stays clear of the chip and the panel, a picture goes under them
   if (!pictureUrl.value) {
-    return { top: `${topHeight.value}px`, bottom: '0px', right: `calc(24rem + ${GAP_PX}px)` };
+    return {
+      top: `${topHeight.value}px`,
+      bottom: '0px',
+      right: `calc(min(24rem, 60%) + ${GAP_PX}px)`,
+    };
   }
   return { top: '0px', bottom: '0px' };
 });
 
 /** Shows the top of the panel, e.g. when another step comes to lead it. */
 function scrollPanelToTop() {
-  if (panelEl.value) panelEl.value.scrollTop = 0;
+  if (scrollEl.value) scrollEl.value.scrollTop = 0;
 }
 
 const { t, locale } = useI18n();
@@ -398,6 +452,9 @@ const picture = computed(() =>
     historyArrivedAtMs: historyArrivedAtMs.value,
   })
 );
+
+// Known before the file is loaded, so the panel does not jump once it is
+const hasPicture = computed(() => Boolean(picture.value));
 
 const previewIsTestPicture = computed(
   () => previewIsOwn.value && picture.value?.source === 'preview'

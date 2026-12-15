@@ -31,6 +31,17 @@ const PREFLIGHT_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
 };
 
+/**
+ * Returned by an Advanced API route to refuse the request the way N.I.N.A. does: the answer is
+ * HTTP 200, only its body carries the error (ninaAPI never sets the HTTP status).
+ */
+export class Refusal {
+  constructor(message, status = 400) {
+    this.message = message;
+    this.status = status;
+  }
+}
+
 function advancedApiResponse(Response) {
   return { Response, Error: '', StatusCode: 200, Success: true, Type: 'API' };
 }
@@ -76,10 +87,11 @@ export async function startFakeBackend({
     ...routes,
   };
 
-  const server = http.createServer((request, response) => {
+  const server = http.createServer(async (request, response) => {
     const { pathname, searchParams } = new URL(request.url, 'http://localhost');
-    // A route answering undefined is switched off and falls through to the 404 below.
-    const body = advancedApiRoutes[pathname]?.(searchParams);
+    // A route answering undefined is switched off and falls through to the 404 below; one that
+    // answers with a promise lets the app wait.
+    const body = await advancedApiRoutes[pathname]?.(searchParams);
 
     if (request.method === 'OPTIONS') {
       response.writeHead(204, PREFLIGHT_HEADERS);
@@ -98,6 +110,10 @@ export async function startFakeBackend({
     const pluginBody =
       request.method === 'GET' ? pluginRoutes[pathname]?.(searchParams) : undefined;
     if (pluginBody !== undefined) return sendJson(response, pluginBody);
+    if (body instanceof Refusal) {
+      const { message: Error, status: StatusCode } = body;
+      return sendJson(response, { Response: '', Error, StatusCode, Success: false });
+    }
     if (body !== undefined) {
       // The Advanced API sends images as the bare file, without its JSON envelope.
       if (Buffer.isBuffer(body)) {

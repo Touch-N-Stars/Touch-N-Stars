@@ -55,6 +55,10 @@
         <getStatus />
         <LastImage />
       </div>
+
+      <!-- Start and stop of the chosen mode (teleported from its component). Last in the column, so
+           they stay in reach above the status bar from the first setting to the last picture. -->
+      <div id="flats-action" class="tns-action-bar w-full bg-ground!"></div>
     </div>
 
     <div class="p-10"></div>

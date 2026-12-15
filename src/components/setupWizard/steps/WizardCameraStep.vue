@@ -17,6 +17,7 @@
       </span>
       <selectDevices
         labeledConnect
+        :driverHelp="false"
         apiAction="cameraAction"
         :deviceName="$t('components.connectEquipment.camera.name')"
         :default-device-id="store.profileInfo?.CameraSettings?.Id"

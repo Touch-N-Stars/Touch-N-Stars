@@ -9,20 +9,29 @@
     @close="emit('close')"
   >
     <template #header>
-      <h2 class="text-xl font-semibold">{{ $t('components.serialPorts.title') }}</h2>
+      <h2 class="text-xl font-semibold">
+        {{
+          focusAction
+            ? $t('components.serialPorts.focus.title', { device: $t(slotNameKey(focusAction)) })
+            : $t('components.serialPorts.title')
+        }}
+      </h2>
     </template>
     <template #body>
-      <SerialPortOverview v-if="show" :active="show" />
+      <SerialPortOverview v-if="show" :active="show" :focusAction="focusAction" />
     </template>
   </Modal>
 </template>
 
 <script setup>
 import Modal from '@/components/helpers/Modal.vue';
+import { slotNameKey } from '@/utils/deviceSlots';
 import SerialPortOverview from '@/components/equipment/serialPorts/SerialPortOverview.vue';
 
 defineProps({
   show: { type: Boolean, default: false },
+  // The device the dialog was opened for (key of DEVICE_MAP); it then comes first
+  focusAction: { type: String, default: '' },
 });
 
 const emit = defineEmits(['close']);

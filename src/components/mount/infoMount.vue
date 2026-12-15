@@ -1,6 +1,10 @@
 <template>
   <div v-if="!store.mountInfo.Connected" class="flex justify-center items-center pb-2">
-    <DeviceNotConnected messageKey="components.mount.info.notConnected" class="w-full" />
+    <DeviceNotConnected
+      messageKey="components.mount.info.notConnected"
+      :offerEquipment="compact"
+      class="w-full"
+    />
   </div>
   <!-- compact (device page): states share one line, values flow in two quiet
        columns. Default (status bar panel): stat tile grid. -->

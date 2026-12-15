@@ -18,6 +18,7 @@
       </span>
       <selectDevices
         labeledConnect
+        :driverHelp="false"
         apiAction="filterAction"
         :deviceName="$t('components.connectEquipment.filter.name')"
         :default-device-id="store.profileInfo?.FilterWheelSettings?.Id"

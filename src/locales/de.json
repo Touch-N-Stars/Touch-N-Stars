@@ -1083,9 +1083,6 @@
       "cameraNoSettings": "Für diese Kamera gibt es keine Einstellungen."
     },
     "selectDevices": {
-      "deviceNotFound": "Gerät nicht gefunden",
-      "deviceNotFoundMessage": "Der INDI-Treiber wurde neu geladen, aber „{device}“ ist nicht aufgetaucht. Prüfe die Stromversorgung und wähle das Gerät neu aus.",
-      "deviceUnreachableMessage": "„{device}“ ist auch nach erneuter Suche nicht erreichbar. Prüfe, ob das Gerät – oder sein Alpaca-Server – eingeschaltet und im selben Netzwerk ist, und versuche es dann noch einmal.",
       "reloadingDriver": "INDI-Treiber wird neu geladen…",
       "searchingDevice": "Gerät wird erneut gesucht…",
       "configure": "Geräteeinstellungen",
@@ -1122,7 +1119,59 @@
       "installSuccess": "{label} ist installiert und steht jetzt oben in der Treiberliste.",
       "installFailed": "Installation fehlgeschlagen: {message}"
     },
+    "deviceProfile": {
+      "loading": "Deine Geräte werden geladen…",
+      "failed": "Deine Geräte konnten nicht geladen werden. Startet das Rig noch?",
+      "empty": "In diesem Profil ist noch kein Gerät eingerichtet. Wähle deine Geräte unten aus.",
+      "loadAgain": "Geräte erneut laden",
+      "checking": "Wird geprüft…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Verbinden fehlgeschlagen",
+        "notFound": "Gerät nicht gefunden",
+        "noAnswer": "Keine Antwort beim Verbinden",
+        "lost": "Verbindung verloren"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Nicht verbunden:",
+      "steps": {
+        "lost": "Falls niemand das Gerät absichtlich getrennt hat: Prüfe, ob es Strom hat und das Kabel steckt, und verbinde es dann erneut.",
+        "lostNetwork": "Falls niemand das Gerät absichtlich getrennt hat: Prüfe, ob es eingeschaltet und im selben Netzwerk ist, und verbinde es dann erneut.",
+        "workedBefore": "Dieses Gerät hat schon funktioniert. Prüfe, ob es eingeschaltet ist und das Kabel steckt, und verbinde es dann erneut.",
+        "workedBeforeNetwork": "Dieses Gerät hat schon funktioniert. Prüfe, ob es eingeschaltet und im selben Netzwerk ist, und verbinde es dann erneut.",
+        "network": "Prüfe, ob das Gerät – oder sein Alpaca-Server – eingeschaltet und im selben Netzwerk ist, und versuche es dann noch einmal.",
+        "first": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt, und versuche es dann noch einmal.",
+        "firstPort": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt. Verbindet es sich weiterhin nicht, ist vielleicht der falsche USB-Anschluss eingestellt.",
+        "firstDriver": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt. Verbindet es sich weiterhin nicht, braucht es vielleicht einen anderen Treiber.",
+        "windows": "Prüfe, ob das Gerät eingeschaltet ist und das Kabel steckt. Verbindet es sich weiterhin nicht, prüfe seine Treibereinstellungen in N.I.N.A.",
+        "simulator": "Ein Simulator braucht kein Kabel. Versuche es noch einmal; hilft das nicht, wähle ein anderes Gerät.",
+        "nativeGuider": "Prüfe, ob die Guiding-Kamera und die Montierung verbunden sind, und versuche es dann noch einmal.",
+        "guiderSoftware": "Prüfe, ob die Guiding-Software läuft und ihre Geräte verbunden sind, und versuche es dann noch einmal.",
+        "noAnswer": "Das Rig hat nicht gemeldet, ob es geklappt hat. Warte einen Moment und versuche es dann noch einmal."
+      },
+      "more": "Weitere Hilfe",
+      "duringCapture": "Gerade werden Bilder aufgenommen. Danach kannst du nach einem anderen Treiber suchen.",
+      "details": {
+        "device": "Gerät",
+        "driver": "Treiber",
+        "answer": "Meldung"
+      },
+      "hide": "Hinweis ausblenden"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "USB-Anschlüsse: {device}",
+        "missing": "{device} ist auf {port} eingestellt, aber das Rig sieht dort nichts. Prüfe, ob das Kabel steckt und das Gerät eingeschaltet ist. Steckt es woanders, wähle es unten beim richtigen Anschluss aus.",
+        "shared": "{device} teilt sich den Anschluss mit einem anderen Gerät, aber nur eines kann ihn nutzen. Wähle für eines davon den richtigen Anschluss.",
+        "unstable": "Das Rig sieht den Anschluss, auf den {device} eingestellt ist, aber der Name dieses Anschlusses kann sich ändern.",
+        "ok": "Das Rig sieht den Anschluss, auf den {device} eingestellt ist. Klappt das Verbinden trotzdem nicht, prüfe, ob das Gerät eingeschaltet ist und das wirklich sein Kabel ist.",
+        "searching": "{device} probiert beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten ist es sicherer, den Anschluss unten zu wählen.",
+        "none": "Für {device} ist kein USB-Anschluss eingestellt.",
+        "freeTitle": "Anschlüsse ohne Gerät",
+        "othersTitle": "Andere Geräte",
+        "othersHint": "Hinweise in diesem Teil betreffen nur diese Geräte."
+      },
       "title": "USB-Anschlüsse",
       "subtitle": "Welche Kabel das Rig sieht und welches Gerät sie nutzt",
       "intro": "Montierung, Fokussierer, Powerbox, Flat-Panel und andere Geräte, die das Rig als USB-Anschluss sieht. Kameras und manche Fokussierer und Filterräder (z. B. ZWO) verbinden sich anders und erscheinen hier nicht.",
@@ -1180,10 +1229,10 @@
       "missingTitle": "Gerät nicht an seinem Anschluss gefunden",
       "missingPort": "Eingestellt auf {port}, aber das Rig sieht dort nichts. Prüfe das Kabel oder wähle oben den richtigen Anschluss.",
       "searchingTitle": "Sucht seinen Anschluss selbst",
-      "searchingHint": "Diese Geräte probieren beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten kann das das falsche treffen – den Anschluss oben zu wählen ist zuverlässiger.",
-      "connectFailedHint": "Verbinden fehlgeschlagen. Steckt das USB-Kabel und ist das Gerät eingeschaltet?"
+      "searchingHint": "Diese Geräte probieren beim Verbinden jeden USB-Anschluss aus. Bei mehreren USB-Geräten kann das das falsche treffen – den Anschluss oben zu wählen ist zuverlässiger."
     },
     "connectEquipment": {
+      "open": "Zur Geräteseite",
       "camera": {
         "name": "Kamera"
       },
@@ -5606,9 +5655,9 @@
       "cover_scope_message": "Decke dein Teleskop jetzt ab und druecke OK, um mit den Darks zu beginnen.",
       "cover_scope_confirm": "OK",
       "operation_failed": "Vorgang fehlgeschlagen",
-      "start_auto_exposure": "Start",
-      "start_auto_brightness": "Start",
-      "start_sky_flat": "Start",
+      "start_auto_exposure": "Flats starten",
+      "start_auto_brightness": "Flats starten",
+      "start_sky_flat": "Flats starten",
       "stop": "Stop",
       "auto_exposure": "Dynamische Belichtungszeit",
       "auto_brightness": "Dynamische Helligkeit",
@@ -5620,6 +5669,7 @@
       "multi_mode": "Multi Modus",
       "start_multi_mode": "Multi Modus starten",
       "multi_mode_no_filters": "Kein Filterrad verbunden",
+      "multi_mode_pick_filter": "Schalte mindestens einen Filter ein.",
       "status_filter_progress": "Filter: {completed} / {total}",
       "status_failed": "Fehlgeschlagen",
       "status_running": "Läuft",
@@ -6127,8 +6177,6 @@
         "empty": "Noch keine Geräte eingerichtet. Der Einrichtungsassistent führt dich durch Kamera, Montierung und den Rest.",
         "openWizard": "Einrichtungsassistent öffnen",
         "noMountHint": "Noch keine Montierung eingerichtet? Finde hier den passenden Treiber.",
-        "devicesFailedHint": "Nicht verbunden: {devices}. Prüfe zuerst Strom und Kabel; stimmt beides, ist vielleicht ein anderer Treiber nötig.",
-        "mountFailedHint": "Die Montierung hat sich nicht verbunden. Oft braucht sie einen anderen Treiber.",
         "connecting": "Verbinde…",
         "allConnected": "Alles verbunden",
         "connectAll": "Alles verbinden",
@@ -6190,6 +6238,7 @@
             "notSure": "Unsicher? Das Handbuch deiner Kamera sagt, ob sie langsam abkühlen muss. Bis du es weißt, ist „Schonend“ eine sichere Wahl. Du kannst es später auf der Kameraseite ändern.",
             "currentValues": "Dein Profil hat schon eigene Zeiten: kühlt in {cool} Min., wärmt in {warm} Min. auf.",
             "keepValues": "Diese Zeiten behalten",
+            "apply": "„{preset}“ übernehmen",
             "applyFailed": "Die Zeiten konnten nicht im Profil gespeichert werden."
           }
         },
@@ -6239,6 +6288,7 @@
           "useNativeHint": "Dein Profil nutzt gerade einen anderen Guider. Der einfache Modus guidet mit dem in PINS eingebauten Guider: Er wurde speziell für PINS entwickelt, läuft direkt am Setup und guidet oft ruhiger als PHD2 – er lernt den periodischen Fehler der Getriebe deiner Montierung und behält seine Kalibrierung von Nacht zu Nacht. Einstellungen aus PHD2 werden übernommen.",
           "useNative": "Eingebauten Guider verwenden",
           "nativeMissing": "Diese PINS-Version hat noch keinen eingebauten Guider. Aktualisiere PINS unter",
+          "openUpdates": "PINS-Updates öffnen",
           "chooseCamera": "Der eingebaute Guider muss wissen, welche Kamera deine Guiding-Kamera ist. Wähle sie hier – danach verbindet „Alles verbinden“ sie ebenfalls.",
           "chooseCameraAction": "Guiding-Kamera wählen…",
           "noGuideCamera": "Keine Guiding-Kamera gefunden – schließe sie an und prüfe „Alle Geräte“",
@@ -6300,6 +6350,7 @@
             "focus": "nach Filterwechsel neu fokussieren"
           },
           "fixSteps": "Fehlende Schritte ergänzen",
+          "checkNotes": "Lies vor dem Start die Hinweise zu deinem Plan weiter oben.",
           "flipMissing": "Dein Plan wendet das Teleskop nicht am Meridian. Es würde darüber hinaus nachführen und könnte gegen Stativ oder Säule stoßen.",
           "addFlip": "Meridian Flip einschalten",
           "endMissing": {
@@ -6339,6 +6390,7 @@
           "stop": "Flats stoppen",
           "allSettings": "Alle Flat-Einstellungen",
           "needsPlugin": "Flats auf dieser Seite brauchen ein neueres Touch'N'Stars-Plugin am Setup. Aktualisiere es oder nimm die Flats mit dem Flat-Assistenten unten auf.",
+          "openAssistant": "Flat-Assistenten öffnen",
           "planRunning": "Der Plan läuft noch. Flats können aufgenommen werden, sobald er fertig oder gestoppt ist.",
           "noFilterSelected": "Wähle mindestens einen Filter.",
           "noFilter": "Flats",

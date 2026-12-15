@@ -50,6 +50,23 @@ export function isSimulatorDriver(driver) {
   return /simulator/i.test(driver || '');
 }
 
+// INDI drivers that reach their hardware through the maker's USB library. They have no serial
+// port to check, but every PINS profile section carries one with a default value.
+const DIRECT_USB_DRIVER =
+  /^indi_(asi|toupcam|altaircam|bressercam|mallincam|nncam|ogmacam|omegonprocam|starshootg|tscam|svbony|playerone|fli|sx|oasis)_|^indi_mi_.*_usb/;
+
+/**
+ * Whether the profile lets this device use a serial port at all. The running driver knows better
+ * (liveSerialState), but before the first connect there is none to ask.
+ */
+export function canUseSerialPort(apiAction, settings) {
+  if (isNativeOnStepX(apiAction, settings)) return true;
+  const driver = settings?.IndiDriver;
+  if (!driver || driver === 'None' || isSimulatorDriver(driver)) return false;
+  if (DIRECT_USB_DRIVER.test(driver)) return false;
+  return (settings.IndiConnectionMode || SERIAL_MODE) === SERIAL_MODE;
+}
+
 const byPortName = (a, b) => a.port.localeCompare(b.port, undefined, { numeric: true });
 
 // USB-serial chips that answer with their maker's default strings instead of a device name.
@@ -297,4 +314,45 @@ export function analyzeSerialSetup(index, devices) {
     ports.reduce((sum, row) => sum + row.devices.filter((d) => d.unstableName).length, 0);
 
   return { ports, missing, searching, warningCount };
+}
+
+/**
+ * The same analysis from the point of view of one device: what concerns it, the connections no
+ * device uses, and - apart from that - the other devices. A problem of another device says
+ * nothing about why this one does not connect.
+ *
+ * @param {object} analysis   from analyzeSerialSetup()
+ * @param {string} apiAction  the device to look at
+ * @returns {{
+ *   status: 'missing'|'shared'|'unstable'|'ok'|'searching'|'none',
+ *   path: string,      the port it is set to, for 'missing'
+ *   ports: Array,      the connection(s) it is set to
+ *   freePorts: Array,  connections without a device
+ *   others: { ports: Array, missing: Array, searching: Array }
+ * }}
+ */
+export function focusSerialAnalysis(analysis, apiAction) {
+  const isFocus = (device) => device.apiAction === apiAction;
+  const ports = analysis.ports.filter((row) => row.devices.some(isFocus));
+  const missing = analysis.missing.find(isFocus);
+
+  let status = 'none';
+  if (missing) status = 'missing';
+  else if (ports.some((row) => row.shared)) status = 'shared';
+  else if (ports.some((row) => row.devices.some((d) => isFocus(d) && d.unstableName))) {
+    status = 'unstable';
+  } else if (ports.length) status = 'ok';
+  else if (analysis.searching.some(isFocus)) status = 'searching';
+
+  return {
+    status,
+    path: missing?.path ?? '',
+    ports,
+    freePorts: analysis.ports.filter((row) => !row.devices.length),
+    others: {
+      ports: analysis.ports.filter((row) => row.devices.length && !ports.includes(row)),
+      missing: analysis.missing.filter((device) => !isFocus(device)),
+      searching: analysis.searching.filter((device) => !isFocus(device)),
+    },
+  };
 }

@@ -1,11 +1,28 @@
 <template>
+  <!-- An empty device list means different things while the profile is loading, could not be
+       loaded, or really holds no device. -->
+  <div v-if="profileNote" class="flex flex-col gap-2 pb-4" data-testid="device-profile-note">
+    <p class="flex items-center gap-2 text-sm text-content-muted" role="status">
+      <Spinner v-if="store.profileStatus === 'loading'" size="sm" />
+      {{ $t(profileNote) }}
+    </p>
+    <button
+      v-if="store.profileStatus === 'error'"
+      type="button"
+      class="tns-btn-secondary"
+      @click="store.reloadProfile()"
+    >
+      {{ $t('components.deviceProfile.loadAgain') }}
+    </button>
+  </div>
+
   <!-- Connect/Disconnect All Buttons -->
   <div class="pb-5 flex gap-2">
     <!-- Connect All Button -->
     <button
       class="tns-btn-primary flex-1"
       @click="connectAll"
-      :disabled="isConnecting || allConnected"
+      :disabled="isConnecting || allConnected || store.profileStatus !== 'ready'"
     >
       <span>{{ $t('components.connectEquipment.connectAll') }}</span>
       <Spinner v-if="isConnecting" size="sm" />
@@ -19,6 +36,27 @@
     >
       <span>{{ $t('components.connectEquipment.disconnectAll') }}</span>
       <Spinner v-if="isDisconnecting" size="sm" />
+    </button>
+  </div>
+  <!-- The help stands at each device's row, which can be far below on a phone. -->
+  <div
+    v-if="problemDevices.length"
+    class="-mt-2 flex flex-wrap items-center gap-x-3 pb-3 text-sm"
+    data-testid="device-problem-summary"
+    role="status"
+  >
+    <span class="flex items-center gap-2 text-status-warn">
+      <ExclamationTriangleIcon class="h-5 w-5 shrink-0" />
+      {{ $t('components.deviceProblem.summary') }}
+    </span>
+    <button
+      v-for="device in problemDevices"
+      :key="device.apiName"
+      type="button"
+      class="min-h-touch text-accent underline"
+      @click="showRow(device.apiName)"
+    >
+      {{ $t(slotNameKey(slotForApiName(device.apiName).apiAction)) }}
     </button>
   </div>
   <!-- End of night: park, close, warm and disconnect on the server (needs a plugin that has it) -->
@@ -40,7 +78,7 @@
       <Spinner v-if="secureObservatory.running" size="sm" />
     </button>
   </div>
-  <div class="flex flex-col gap-2">
+  <div ref="rows" class="flex flex-col gap-2">
     <selectDevices
       apiAction="cameraAction"
       :deviceName="$t('components.connectEquipment.camera.name')"
@@ -405,7 +443,8 @@ import SettingsSwitchSV241Pro from '@/components/equipment/SettingsSwitchSV241Pr
 import { phd2ConnectBlockers } from '@/utils/equipmentDevices';
 import { useEquipmentConnection } from '@/composables/useEquipmentConnection';
 import { useSecureObservatoryStore } from '@/store/secureObservatoryStore';
-import { MoonIcon } from '@heroicons/vue/24/outline';
+import { slotForApiName, slotNameKey } from '@/utils/deviceSlots';
+import { ExclamationTriangleIcon, MoonIcon } from '@heroicons/vue/24/outline';
 
 const { t } = useI18n();
 const store = apiStore();
@@ -468,9 +507,24 @@ const {
   guideCameraSlot,
   allConnected,
   hasAnyConnection,
+  problemDevices,
   connectAll,
   disconnectAll,
 } = useEquipmentConnection({ selectedGuiderDevice });
+
+// Locale key of what to say about the profile, '' when there is nothing to say
+const profileNote = computed(() => {
+  if (store.profileStatus === 'loading') return 'components.deviceProfile.loading';
+  if (store.profileStatus === 'error') return 'components.deviceProfile.failed';
+  return store.existingEquipmentList.length === 0 ? 'components.deviceProfile.empty' : '';
+});
+
+const rows = ref(null);
+function showRow(apiName) {
+  rows.value
+    ?.querySelector(`[data-testid="device-problem-${apiName}"]`)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
 
 const phd2Blockers = computed(() =>
   phd2ConnectBlockers({

@@ -18,14 +18,14 @@ import {
   resolveReloadedDevice,
   setProfileDevice,
 } from '@/utils/equipmentDevices';
+import { connectDevice, connectProfileDevice } from '@/utils/deviceConnection';
+import { slotForApiName } from '@/utils/deviceSlots';
+import { useDeviceProblemStore } from '@/store/deviceProblemStore';
 import { equipmentInUse, isNativeGuiderInUse, usesGuideCameraSlot } from '@/utils/nativeGuider';
 
 // Module level, so a connect started on one page still shows as running on the other.
 const isConnecting = ref(false);
 const isDisconnecting = ref(false);
-// apiNames of the devices with a driver finder that the last connectAll could not connect. Taken
-// from the connect's own answer: the polled state follows the event history and may lag by 15 s.
-const failedConnects = ref([]);
 
 /**
  * @param {{ selectedGuiderDevice?: import('vue').Ref<string> | string }} [options]
@@ -37,6 +37,7 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   const store = apiStore();
   const guiderStore = useGuiderStore();
   const equipmentStore = useEquipmentStore();
+  const problemStore = useDeviceProblemStore();
 
   // The PINS native guider neither needs the PHD2 guide camera pick nor PHD2's mount-first rule.
   const isNativeGuiderChoice = computed(() =>
@@ -50,34 +51,8 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   );
 
   function isDeviceConnected(apiName) {
-    switch (apiName) {
-      case 'camera':
-        return store.cameraInfo.Connected;
-      case 'guidecamera':
-        return store.guideCameraInfo.Connected;
-      case 'mount':
-        return store.mountInfo.Connected;
-      case 'filter':
-        return store.filterInfo.Connected;
-      case 'focuser':
-        return store.focuserInfo.Connected;
-      case 'rotator':
-        return store.rotatorInfo.Connected;
-      case 'guider':
-        return store.guiderInfo.Connected;
-      case 'safety':
-        return store.safetyInfo.Connected;
-      case 'flatdevice':
-        return store.flatdeviceInfo.Connected;
-      case 'dome':
-        return store.domeInfo.Connected;
-      case 'weather':
-        return store.weatherInfo.Connected;
-      case 'switch':
-        return store.switchInfo.Connected;
-      default:
-        return false;
-    }
+    const slot = slotForApiName(apiName);
+    return slot ? store[slot.infoKey].Connected : false;
   }
 
   const allConnected = computed(() =>
@@ -87,6 +62,28 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   const hasAnyConnection = computed(() =>
     store.existingEquipmentList.some((device) => isDeviceConnected(device.apiName))
   );
+
+  /**
+   * The devices in use that have a problem, in the order of the profile. The outcome comes from
+   * the connect's own answer: the polled state follows the event history and may lag by 15 s.
+   */
+  const problemDevices = computed(() =>
+    equipmentToConnect.value.filter((device) =>
+      problemStore.problemOf(apiActionForApiName(device.apiName))
+    )
+  );
+
+  /**
+   * Asks the backend itself: connecting a device that is connected already would disconnect it
+   * first (NINA does that on every connect), in the middle of an exposure if it has to be.
+   */
+  async function isReallyConnected(apiName) {
+    const apiAction = apiActionForApiName(apiName);
+    if (!apiAction) return false;
+    const info = await apiService[apiAction]('info');
+    if (info?.Success && info.Response) return info.Response.Connected === true;
+    return isDeviceConnected(apiName);
+  }
 
   function waitForMountConnected(timeoutMs = 30000) {
     if (store.mountInfo.Connected) return Promise.resolve(true);
@@ -178,79 +175,96 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
     }
   }
 
+  // Connects one device of the profile. A failure is recorded in the problem store and must not
+  // keep the devices after it from connecting.
+  async function connectProfileSlot(apiName, options) {
+    try {
+      await connectProfileDevice(apiActionForApiName(apiName), options);
+    } catch (error) {
+      console.warn(`[Connect Equipment] ${apiName} did not connect:`, error.message);
+    }
+  }
+
+  /** @returns {Promise<boolean>} false when the remaining devices must not be connected */
+  async function connectOne(device) {
+    if (await isReallyConnected(device.apiName)) {
+      problemStore.clear(apiActionForApiName(device.apiName));
+      return true;
+    }
+    if (device.apiName === 'mount') {
+      if (!(await checkMountConnectionPermission(t))) return false;
+      await connectProfileSlot('mount', {
+        // The guider needs the mount, so the state has to be known here before going on.
+        confirm: async () => (await waitForMountConnected()) || isReallyConnected('mount'),
+      });
+      return true;
+    }
+    if (device.apiName === 'guider' && store.isPINS && !isNativeGuiderChoice.value) {
+      if (!store.mountInfo.Connected || !guiderStore.guidecamOk) {
+        console.warn(
+          '[Connect Equipment] Mount must be connected or guide camera must be match before connecting guider in PINS mode'
+        );
+        return true;
+      }
+    }
+    await connectProfileSlot(device.apiName);
+    return true;
+  }
+
   async function connectAll() {
+    if (isConnecting.value) return;
     isConnecting.value = true;
-    failedConnects.value = [];
-    const noteFailure = (apiName, response) => {
-      if (response?.Success === false) failedConnects.value.push(apiName);
-    };
+    // The list belongs to this profile on this backend; once either changes, stop.
+    const { connectionEpoch } = store;
+    const { generation } = problemStore;
+    const isObsolete = () =>
+      store.connectionEpoch !== connectionEpoch || problemStore.generation !== generation;
     try {
       const hasSwitch = store.existingEquipmentList.some((d) => d.apiName === 'switch');
-      if (hasSwitch) {
-        await apiService.switchAction('connect');
+      if (hasSwitch && !(await isReallyConnected('switch'))) {
+        await connectProfileSlot('switch');
+        // Time for what the switch powers to boot and show up on the USB bus
         await new Promise((resolve) => setTimeout(resolve, 5000));
       }
+      if (isObsolete()) return;
 
       await reloadOfflineIndiDrivers();
       await redirectManualFilterWheelBeforeConnect();
 
-      for (const device of equipmentToConnect.value) {
-        switch (device.apiName) {
-          case 'camera':
-            noteFailure('camera', await apiService.cameraAction('connect'));
-            break;
-          case 'guidecamera':
-            noteFailure('guidecamera', await apiService.guideCameraAction('connect'));
-            break;
-          case 'mount': {
-            const canConnect = await checkMountConnectionPermission(t);
-            if (!canConnect) {
-              return;
-            }
-            await apiService.mountAction('connect');
-            if (!(await waitForMountConnected())) failedConnects.value.push('mount');
-            break;
-          }
-          case 'filter':
-            noteFailure('filter', await apiService.filterAction('connect'));
-            break;
-          case 'focuser':
-            noteFailure('focuser', await apiService.focusAction('connect'));
-            break;
-          case 'rotator':
-            await apiService.rotatorAction('connect');
-            break;
-          case 'guider':
-            if (store.isPINS && !isNativeGuiderChoice.value) {
-              if (!store.mountInfo.Connected || !guiderStore.guidecamOk) {
-                console.warn(
-                  '[Connect Equipment] Mount must be connected or guide camera must be match before connecting guider in PINS mode'
-                );
-                continue;
-              }
-            }
-            await apiService.guiderAction('connect');
-            break;
-          case 'safety':
-            await apiService.safetyAction('connect');
-            break;
-          case 'flatdevice':
-            await apiService.flatdeviceAction('connect');
-            break;
-          case 'dome':
-            await apiService.domeAction('connect');
-            break;
-          case 'weather':
-            await apiService.weatherAction('connect');
-            break;
-          case 'switch':
-            break;
-        }
+      for (const device of [...equipmentToConnect.value]) {
+        if (isObsolete()) return;
+        if (device.apiName === 'switch') continue;
+        if (!(await connectOne(device))) return;
       }
     } catch (error) {
       console.error(t('components.connectEquipment.connectAllError'), error);
     } finally {
       isConnecting.value = false;
+    }
+  }
+
+  /**
+   * Connects one device of the profile again, for pages without a device dropdown. Goes by the
+   * device list, so an OFFLINE device is looked for again as the dropdown's connect does.
+   */
+  async function retryDevice(apiName) {
+    const apiAction = apiActionForApiName(apiName);
+    if (!apiAction || isConnecting.value || problemStore.isAttemptRunning(apiAction)) return;
+    if (await isReallyConnected(apiName)) {
+      problemStore.clear(apiAction);
+      return;
+    }
+    const listDevices = async () => {
+      const response = await apiService[apiAction]('list-devices');
+      return Array.isArray(response?.Response) ? response.Response : [];
+    };
+    const { id } = store.existingEquipmentList.find((d) => d.apiName === apiName) ?? {};
+    const entry = (await listDevices()).find((device) => String(device.Id) === String(id));
+    if (!entry) return connectProfileSlot(apiName);
+    try {
+      await connectDevice(apiAction, entry, { t, refreshDevices: listDevices });
+    } catch (error) {
+      console.warn(`[Connect Equipment] ${apiName} did not connect:`, error.message);
     }
   }
 
@@ -320,14 +334,16 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   return {
     isConnecting,
     isDisconnecting,
-    failedConnects,
+    problemDevices,
     isNativeGuiderChoice,
     guideCameraSlot,
     equipmentToConnect,
     allConnected,
     hasAnyConnection,
     isDeviceConnected,
+    isReallyConnected,
     connectAll,
+    retryDevice,
     disconnectAll,
   };
 }

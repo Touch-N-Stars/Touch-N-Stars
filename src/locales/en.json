@@ -1083,9 +1083,6 @@
       "cameraNoSettings": "This camera has no settings to configure."
     },
     "selectDevices": {
-      "deviceNotFound": "Device not found",
-      "deviceNotFoundMessage": "The INDI driver was reloaded, but '{device}' did not appear. Check the power supply and select the device again.",
-      "deviceUnreachableMessage": "'{device}' is still not reachable after a new search. Check that the device - or its Alpaca server - is switched on and in the same network, then try again.",
       "reloadingDriver": "Reloading INDI driver…",
       "searchingDevice": "Searching for the device again…",
       "configure": "Device settings",
@@ -1122,7 +1119,59 @@
       "installSuccess": "{label} installed. It is now in the driver list above.",
       "installFailed": "Installation failed: {message}"
     },
+    "deviceProfile": {
+      "loading": "Loading your devices…",
+      "failed": "Your devices could not be loaded. Is the rig still starting?",
+      "empty": "No device is set up in this profile yet. Choose your devices below.",
+      "loadAgain": "Load devices again",
+      "checking": "Checking…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "Could not connect",
+        "notFound": "Device not found",
+        "noAnswer": "No answer when connecting",
+        "lost": "Connection lost"
+      },
+      "titleWithDevice": "{device}: {problem}",
+      "summary": "Not connected:",
+      "steps": {
+        "lost": "If nobody disconnected it on purpose: check that it has power and its cable is plugged in, then connect it again.",
+        "lostNetwork": "If nobody disconnected it on purpose: check that it is switched on and in the same network, then connect it again.",
+        "workedBefore": "This device has worked before. Check that it is switched on and its cable is plugged in, then connect it again.",
+        "workedBeforeNetwork": "This device has worked before. Check that it is switched on and in the same network, then connect it again.",
+        "network": "Check that the device - or its Alpaca server - is switched on and in the same network, then try again.",
+        "first": "Check that the device is switched on and its cable is plugged in, then try again.",
+        "firstPort": "Check that the device is switched on and its cable is plugged in. If it still does not connect, it may be set to the wrong USB connection.",
+        "firstDriver": "Check that the device is switched on and its cable is plugged in. If it still does not connect, it may need a different driver.",
+        "windows": "Check that the device is switched on and its cable is plugged in. If it still does not connect, check its driver settings in N.I.N.A.",
+        "simulator": "A simulator needs no cable. Try again; if that does not help, choose another device.",
+        "nativeGuider": "Check that the guide camera and the mount are connected, then try again.",
+        "guiderSoftware": "Check that the guiding software is running and its devices are connected, then try again.",
+        "noAnswer": "The rig did not say whether it worked. Wait a moment, then try again."
+      },
+      "more": "More help",
+      "duringCapture": "Pictures are being taken. You can look for another driver afterwards.",
+      "details": {
+        "device": "Device",
+        "driver": "Driver",
+        "answer": "Message"
+      },
+      "hide": "Hide this note"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "USB connections: {device}",
+        "missing": "{device} is set to {port}, but the rig sees nothing there. Check that the cable is plugged in and the device is switched on. If it is plugged in elsewhere, choose it at the right connection below.",
+        "shared": "{device} shares its connection with another device, but only one of them can use it. Choose the right connection for one of them.",
+        "unstable": "The rig sees the connection {device} is set to, but the name of that connection can change.",
+        "ok": "The rig sees the connection {device} is set to. If it still does not connect, check that the device is switched on and that this is really its cable.",
+        "searching": "{device} tries every USB connection when connecting. With several USB devices it is safer to choose its connection below.",
+        "none": "No USB connection is set for {device}.",
+        "freeTitle": "Connections without a device",
+        "othersTitle": "Other devices",
+        "othersHint": "Notes in this part only concern these devices."
+      },
       "title": "USB connections",
       "subtitle": "Which cables the rig sees and which device uses them",
       "intro": "Mount, focuser, power box, flat panel and other devices that the rig sees as a USB connection. Cameras and some focusers and filter wheels (e.g. ZWO) connect in another way and do not appear here.",
@@ -1180,10 +1229,10 @@
       "missingTitle": "Device not found at its connection",
       "missingPort": "Set to {port}, but the rig sees nothing there. Check the cable, or choose the right connection above.",
       "searchingTitle": "Finds its connection by itself",
-      "searchingHint": "These devices try every USB connection when connecting. With several USB devices this can hit the wrong one - choosing the connection above is more reliable.",
-      "connectFailedHint": "Could not connect. Is the USB cable plugged in and the device switched on?"
+      "searchingHint": "These devices try every USB connection when connecting. With several USB devices this can hit the wrong one - choosing the connection above is more reliable."
     },
     "connectEquipment": {
+      "open": "Open the equipment page",
       "camera": {
         "name": "Camera"
       },
@@ -5633,6 +5682,7 @@
       "multi_mode": "Multi Mode",
       "start_multi_mode": "Start Multi Mode",
       "multi_mode_no_filters": "No filter wheel connected",
+      "multi_mode_pick_filter": "Switch on at least one filter.",
       "status_filter_progress": "Filter: {completed} / {total}",
       "status_failed": "failed",
       "status_running": "Running",
@@ -6127,8 +6177,6 @@
         "empty": "No devices are set up yet. The setup assistant walks you through camera, mount and the rest.",
         "openWizard": "Open the setup assistant",
         "noMountHint": "No mount set up yet? Find the right driver for it here.",
-        "devicesFailedHint": "Not connected: {devices}. Check power and cable first; if both are fine, a different driver may be needed.",
-        "mountFailedHint": "The mount did not connect. Often it needs a different driver.",
         "connecting": "Connecting…",
         "allConnected": "Everything connected",
         "connectAll": "Connect everything",
@@ -6190,6 +6238,7 @@
             "notSure": "Not sure? Your camera's manual says whether it needs a slow cool-down. Until you know, “Gentle” is a safe choice. You can change it later on the camera page.",
             "currentValues": "Your profile already has its own timing: cools in {cool} min, warms up in {warm} min.",
             "keepValues": "Keep this timing",
+            "apply": "Use “{preset}”",
             "applyFailed": "The timing could not be saved to the profile."
           }
         },
@@ -6239,6 +6288,7 @@
           "useNativeHint": "Your profile uses a different guider right now. The simple mode guides with the guider built into PINS: it was developed especially for PINS, runs directly on the rig and often guides more steadily than PHD2 – it learns the recurring error of your mount's gears and keeps its calibration from night to night. Settings you made in PHD2 carry over.",
           "useNative": "Use the built-in guider",
           "nativeMissing": "This PINS version has no built-in guider yet. Update PINS under",
+          "openUpdates": "Open PINS updates",
           "chooseCamera": "The built-in guider needs to know which camera is your guide camera. Pick it here – after that, “Connect everything” connects it too.",
           "chooseCameraAction": "Choose the guide camera…",
           "noGuideCamera": "No guide camera found – plug it in and check “All devices”",
@@ -6300,6 +6350,7 @@
             "focus": "focus again after a filter change"
           },
           "fixSteps": "Add the missing steps",
+          "checkNotes": "Read the notes on your plan above before you start.",
           "flipMissing": "Your plan does not turn the telescope at the meridian. It would keep tracking past it and could hit the tripod or pier.",
           "addFlip": "Turn the meridian flip on",
           "endMissing": {
@@ -6339,6 +6390,7 @@
           "stop": "Stop flats",
           "allSettings": "All flat settings",
           "needsPlugin": "Flats on this page need a newer Touch'N'Stars plugin on the rig. Update it, or take the flats with the flat assistant below.",
+          "openAssistant": "Open the flat assistant",
           "planRunning": "The plan is still running. Flats can be taken once it is done or stopped.",
           "noFilterSelected": "Tick at least one filter.",
           "noFilter": "Flats",

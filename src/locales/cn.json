@@ -1042,9 +1042,6 @@
       "cameraNoSettings": "此相机没有可配置的设置。"
     },
     "selectDevices": {
-      "deviceNotFound": "未找到设备",
-      "deviceNotFoundMessage": "已重新加载 INDI 驱动，但未出现“{device}”。请检查供电并重新选择设备。",
-      "deviceUnreachableMessage": "重新搜索后仍无法访问“{device}”。请检查设备（或其 Alpaca 服务器）是否已开启并位于同一网络中，然后重试。",
       "reloadingDriver": "正在重新加载 INDI 驱动…",
       "searchingDevice": "正在重新搜索设备…",
       "configure": "设备设置",
@@ -1081,7 +1078,59 @@
       "installSuccess": "{label} 已安装，现在位于上方的驱动列表中。",
       "installFailed": "安装失败：{message}"
     },
+    "deviceProfile": {
+      "loading": "正在加载你的设备…",
+      "failed": "无法加载你的设备。主机是否仍在启动？",
+      "empty": "此配置文件中尚未设置任何设备。请在下方选择你的设备。",
+      "loadAgain": "重新加载设备",
+      "checking": "正在检查…"
+    },
+    "deviceProblem": {
+      "titles": {
+        "failed": "无法连接",
+        "notFound": "未找到设备",
+        "noAnswer": "连接时无响应",
+        "lost": "连接已断开"
+      },
+      "titleWithDevice": "{device}：{problem}",
+      "summary": "未连接：",
+      "steps": {
+        "lost": "如果没有人特意断开它：请检查电源和线缆，然后重新连接。",
+        "lostNetwork": "如果没有人特意断开它：请检查它是否已开启并位于同一网络中，然后重新连接。",
+        "workedBefore": "此设备之前可以正常使用。请检查它是否已开机、线缆是否插好，然后重新连接。",
+        "workedBeforeNetwork": "此设备之前可以正常使用。请检查它是否已开启并位于同一网络中，然后重新连接。",
+        "network": "请检查设备（或其 Alpaca 服务器）是否已开启并位于同一网络中，然后重试。",
+        "first": "请检查设备是否已开机、线缆是否插好，然后重试。",
+        "firstPort": "请检查设备是否已开机、线缆是否插好。如果仍无法连接，可能设置了错误的 USB 连接。",
+        "firstDriver": "请检查设备是否已开机、线缆是否插好。如果仍无法连接，可能需要换一个驱动。",
+        "windows": "请检查设备是否已开机、线缆是否插好。如果仍无法连接，请在 N.I.N.A. 中检查其驱动设置。",
+        "simulator": "模拟器不需要线缆。请重试；如果仍不行，请选择其他设备。",
+        "nativeGuider": "请检查导星相机和赤道仪是否已连接，然后重试。",
+        "guiderSoftware": "请检查导星软件是否正在运行、其设备是否已连接，然后重试。",
+        "noAnswer": "主机未告知是否成功。请稍等片刻，然后重试。"
+      },
+      "more": "更多帮助",
+      "duringCapture": "正在拍摄。之后可以查找其他驱动。",
+      "details": {
+        "device": "设备",
+        "driver": "驱动",
+        "answer": "消息"
+      },
+      "hide": "隐藏此提示"
+    },
     "serialPorts": {
+      "focus": {
+        "title": "USB 连接：{device}",
+        "missing": "{device} 已设置为 {port}，但主机在那里没有识别到任何东西。请检查线缆是否插好、设备是否已开机。如果插在别处，请在下方正确的连接处选择它。",
+        "shared": "{device} 与另一个设备共用同一连接，但只有一个能使用它。请为其中一个选择正确的连接。",
+        "unstable": "主机能识别为 {device} 设置的连接，但该连接的名称可能会改变。",
+        "ok": "主机能识别为 {device} 设置的连接。如果仍无法连接，请检查设备是否已开机，以及这是否确实是它的线缆。",
+        "searching": "{device} 在连接时会逐个尝试 USB 连接。有多个 USB 设备时，在下方选择连接更可靠。",
+        "none": "尚未为 {device} 设置 USB 连接。",
+        "freeTitle": "没有设备的连接",
+        "othersTitle": "其他设备",
+        "othersHint": "此部分的提示仅针对这些设备。"
+      },
       "title": "USB 连接",
       "subtitle": "设备识别到哪些线缆，以及由哪个设备使用",
       "intro": "赤道仪、调焦器、电源盒、平场板等被设备识别为 USB 连接的设备。相机以及部分调焦器和滤镜轮（如 ZWO）以其他方式连接，不会在此显示。",
@@ -1139,10 +1188,10 @@
       "missingTitle": "在其连接上未找到设备",
       "missingPort": "已设置为 {port}，但设备在那里没有识别到任何东西。请检查线缆，或在上方选择正确的连接。",
       "searchingTitle": "自行查找连接",
-      "searchingHint": "这些设备在连接时会逐个尝试 USB 连接。有多个 USB 设备时可能连到错误的设备，在上方选择连接更可靠。",
-      "connectFailedHint": "无法连接。USB 线是否插好，设备是否已开机？"
+      "searchingHint": "这些设备在连接时会逐个尝试 USB 连接。有多个 USB 设备时可能连到错误的设备，在上方选择连接更可靠。"
     },
     "connectEquipment": {
+      "open": "打开设备页面",
       "camera": {
         "name": "相机"
       },
@@ -5564,6 +5613,7 @@
       "mode": "模式",
       "multi_mode": "多模式",
       "multi_mode_no_filters": "未连接滤镜轮",
+      "multi_mode_pick_filter": "请至少启用一个滤镜。",
       "single_mode": "单模式",
       "start_multi_mode": "启动多重模式",
       "status_filter_progress": "滤镜: {completed} / {total}",
@@ -6127,8 +6177,6 @@
         "empty": "尚未设置任何设备。设置助手会引导你完成相机、赤道仪等的设置。",
         "openWizard": "打开设置助手",
         "noMountHint": "还没设置赤道仪？在这里查找合适的驱动。",
-        "devicesFailedHint": "未连接：{devices}。请先检查电源和线缆；如果都正常，可能需要换一个驱动。",
-        "mountFailedHint": "赤道仪未能连接。通常需要换一个驱动。",
         "connecting": "正在连接…",
         "allConnected": "全部已连接",
         "connectAll": "全部连接",
@@ -6190,6 +6238,7 @@
             "notSure": "不确定？相机说明书会说明是否需要缓慢降温。在弄清楚之前，“温和”是安全的选择。以后可在相机页面更改。",
             "currentValues": "你的配置文件已有自己的时间设置：{cool} 分钟降温，{warm} 分钟升温。",
             "keepValues": "保留此时间设置",
+            "apply": "使用“{preset}”",
             "applyFailed": "无法将时间设置保存到配置文件。"
           }
         },
@@ -6239,6 +6288,7 @@
           "useNativeHint": "你的配置文件目前使用另一个导星器。简易模式使用 PINS 内置的导星器：它专为 PINS 开发，直接在设备上运行，导星通常比 PHD2 更稳定，会学习赤道仪齿轮的周期误差，并在夜与夜之间保留校准。你在 PHD2 中的设置会沿用。",
           "useNative": "使用内置导星器",
           "nativeMissing": "此 PINS 版本还没有内置导星器。请在以下位置更新 PINS",
+          "openUpdates": "打开 PINS 更新",
           "chooseCamera": "内置导星器需要知道哪个是你的导星相机。请在此选择，之后“全部连接”也会连接它。",
           "chooseCameraAction": "选择导星相机…",
           "noGuideCamera": "未找到导星相机，请接好并检查“所有设备”",
@@ -6300,6 +6350,7 @@
             "focus": "更换滤镜后重新对焦"
           },
           "fixSteps": "添加缺少的步骤",
+          "checkNotes": "开始前请先阅读上方关于计划的提示。",
           "flipMissing": "你的计划不会在子午线处翻转望远镜。它会继续跟踪越过子午线，可能撞到三脚架或立柱。",
           "addFlip": "打开 Meridian Flip",
           "endMissing": {
@@ -6339,6 +6390,7 @@
           "stop": "停止 Flat",
           "allSettings": "所有 Flat 设置",
           "needsPlugin": "此页面的 Flat 需要设备上更新版本的 Touch'N'Stars 插件。请更新它，或使用下方的 Flat 助手拍摄。",
+          "openAssistant": "打开平场助手",
           "planRunning": "计划仍在运行。计划完成或停止后才能拍摄 Flat。",
           "noFilterSelected": "请至少勾选一个滤镜。",
           "noFilter": "Flats",

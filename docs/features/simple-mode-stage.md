@@ -32,12 +32,15 @@ aus der Navigation des Modus.
 2. Given `/start` in Vorbereitung, Plan fertig oder Nacht beendet, then füllt das neueste Bild die
    Bühne (Zoom mit zwei Fingern wie im Cockpit), oben steht ein Chip mit Bildangaben und dem
    Fortschritt der Nacht, und unten schwebt die Leiste. Ohne Bild sagt die Bühne, was zu tun ist
-   (Kamera verbinden bzw. Testbild aufnehmen).
+   (Kamera verbinden bzw. Testbild aufnehmen) und ist auf Telefonen nur ein
+   schmaler Streifen.
 3. Given die Leiste in der Vorbereitung, then zeigt sie zusammengeklappt den Testbild-Knopf (bei
-   verbundener Kamera) und den aktuellen Schritt mit seinen Knöpfen, darunter „Alle Schritte“.
+   verbundener Kamera) und den aktuellen Schritt, darunter „Alle Schritte“. Die Hauptaktion des
+   Schritts steht in einem festen Fuß der Leiste und scrollt nicht mit (siehe
+   `reachable-main-actions.md`).
    Aufgeklappt zeigt sie alle Schritte, Kamerawerte, Schärfeverlauf, Histogramm und „Mehr“.
-4. Given Plan fertig oder Nacht beendet, then führt die Leiste mit der Bilanz (und den Flats,
-   solange sie offen sind); die Schritte und der Rest stehen aufgeklappt darunter.
+4. Given Plan fertig oder Nacht beendet, then führt die Leiste mit den Flats, solange sie
+   offen sind, und der Bilanz; die Schritte und der Rest stehen aufgeklappt darunter.
 5. Given der Schritt „Ausrüstung verbinden“, then enthält er die Geräteliste mit „Alles
    verbinden“. Eine eigene Ausrüstungskarte gibt es nur noch, wenn nach der Vorbereitung ein
    Gerät fehlt.
@@ -51,16 +54,16 @@ aus der Navigation des Modus.
 
 ## Dimensions considered
 
-| Dimension        | Applies | Note                                                             |
-| ---------------- | ------- | ---------------------------------------------------------------- |
-| Runtime modes    | yes     | Nur PINS                                                         |
-| Polling          | no      | Kein neuer Poller                                                |
-| Mobile           | yes     | Bühne über `useStageWindow`, Leiste mit eigener Scrollfläche     |
-| i18n             | yes     | Neue Texte zuerst nur in `en.json`                               |
-| Equipment safety | yes     | Fortlaufende Testbilder enden vor Autofokus, TPPA und Planstart  |
-| Error paths      | no      | Unverändert                                                      |
-| Native           | no      | Keine Capacitor-API                                              |
-| Persistence      | no      | Auf-/Zuklappen gilt nur für die Sitzung                          |
+| Dimension        | Applies | Note                                                               |
+| ---------------- | ------- | ------------------------------------------------------------------ |
+| Runtime modes    | yes     | Nur PINS                                                           |
+| Polling          | no      | Kein neuer Poller                                                  |
+| Mobile           | yes     | Bühne über `useStageWindow`, Leiste mit eigener Scrollfläche       |
+| i18n             | yes     | Neue Texte zuerst nur in `en.json`                                 |
+| Equipment safety | yes     | Fortlaufende Testbilder enden vor Autofokus, TPPA und Planstart    |
+| Error paths      | no      | Unverändert                                                        |
+| Native           | no      | Keine Capacitor-API                                                |
+| Persistence      | no      | Auf-/Zuklappen gilt nur für die Sitzung                            |
 | Tests            | yes     | Navigation des Modus (`simpleMode.test.js`), Browser-Test `/start` |
 
 ## Open questions

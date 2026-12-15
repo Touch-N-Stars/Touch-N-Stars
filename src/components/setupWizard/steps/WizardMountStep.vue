@@ -18,6 +18,7 @@
       </span>
       <selectDevices
         labeledConnect
+        :driverHelp="false"
         apiAction="mountAction"
         :deviceName="$t('components.connectEquipment.mount.name')"
         :default-device-id="store.profileInfo?.TelescopeSettings?.Id"

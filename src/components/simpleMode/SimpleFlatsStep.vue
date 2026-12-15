@@ -37,10 +37,6 @@
           </span>
         </li>
       </ul>
-      <button type="button" class="tns-btn-danger" :disabled="stopping" @click="stop">
-        <Spinner v-if="stopping" size="sm" />
-        {{ $t('components.simpleMode.steps.flats.stop') }}
-      </button>
     </template>
 
     <template v-else>
@@ -146,20 +142,15 @@
           </span>
         </span>
       </label>
-
-      <p v-if="blocker" class="text-xs text-status-warn">{{ $t(blocker) }}</p>
-      <button
-        type="button"
-        class="tns-btn-primary"
-        :disabled="!!blocker || starting"
-        @click="start"
-      >
-        <Spinner v-if="starting" size="sm" />
-        {{ $t('components.simpleMode.steps.flats.start') }}
-      </button>
     </template>
 
-    <router-link to="/flats" class="text-xs text-accent underline self-start">
+    <SimpleActionButton v-if="action && !hideAction" :action="action" />
+
+    <router-link
+      v-if="action?.to !== '/flats'"
+      to="/flats"
+      class="flex items-center self-start min-h-touch text-xs text-accent underline"
+    >
       {{ $t('components.simpleMode.steps.flats.allSettings') }}
     </router-link>
   </div>
@@ -171,7 +162,7 @@ import { useI18n } from 'vue-i18n';
 import { CheckIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
-import Spinner from '@/components/helpers/Spinner.vue';
+import SimpleActionButton from '@/components/simpleMode/SimpleActionButton.vue';
 import { apiStore } from '@/store/store';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { useSequenceStore } from '@/store/sequenceStore';
@@ -190,6 +181,8 @@ import { isInNight } from '@/utils/simpleMode';
 const props = defineProps({
   // The night key of the start page, so a result of an earlier night is not shown.
   night: { type: String, required: true },
+  // The action stands at the bottom of the panel as the page's main action (see `action`)
+  hideAction: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -339,4 +332,27 @@ async function stop() {
     stopping.value = false;
   }
 }
+
+// For SimpleActionButton, here or as the main action of the page. Null without a camera.
+const action = computed(() => {
+  const F = 'components.simpleMode.steps.flats';
+  if (flatsStore.serverWorkflow === false) {
+    return { label: t(`${F}.openAssistant`), to: '/flats' };
+  }
+  if (running.value) {
+    return { label: t(`${F}.stop`), run: stop, busy: stopping.value, danger: true };
+  }
+  if (!store.cameraInfo.Connected) return null;
+  return {
+    label: t(`${F}.start`),
+    run: start,
+    busy: starting.value,
+    disabled: Boolean(blocker.value),
+    warning: blocker.value ? t(blocker.value) : '',
+    // The light has to be in place before the first flat. Apart from the choice above, the main
+    // action has to say so itself.
+    note: props.hideAction && lightSource.value === 'tablet' ? t(`${F}.tabletHint`) : '',
+  };
+});
+defineExpose({ action });
 </script>

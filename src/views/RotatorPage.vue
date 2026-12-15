@@ -18,6 +18,7 @@
     <DeviceNotConnected
       v-if="!store.rotatorInfo.Connected"
       messageKey="components.rotator.please_connect_rotator"
+      offerEquipment
     />
     <div v-else class="container flex items-center justify-center pt-4">
       <div class="container max-w-3xl">

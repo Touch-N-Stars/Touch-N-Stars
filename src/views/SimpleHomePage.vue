@@ -33,13 +33,13 @@
       :details="panelOpen"
       :tall="panelOpen"
       placeholderKey="components.simpleMode.live.firstPicture"
-      :placeholderHintKey="store.cameraInfo.Connected ? '' : 'components.simpleMode.live.noCamera'"
+      :placeholderHintKey="
+        store.cameraInfo.Connected || !profileReady ? '' : 'components.simpleMode.live.noCamera'
+      "
     >
       <template #overlay-top="{ caption, ago, numbers }">
         <div class="min-w-0">
-          <span class="block text-base font-bold leading-tight truncate">
-            {{ $t('components.simpleMode.title') }}
-          </span>
+          <span class="block text-base font-bold leading-tight truncate">{{ stageTitle }}</span>
           <span v-if="caption || numbers || ago" class="block text-xs text-content-muted truncate">
             {{ [caption, numbers, ago].filter(Boolean).join(' · ') }}
           </span>
@@ -58,46 +58,30 @@
         <button
           type="button"
           class="tns-btn-ghost w-full! justify-between! text-content-muted"
-          :aria-expanded="panelOpen"
+          :aria-expanded="true"
           data-haptic="none"
-          @click="panelToggled = !panelOpen"
+          @click="panelToggled = false"
         >
-          <span>
-            {{
-              panelOpen
-                ? $t('components.simpleMode.stage.showLess')
-                : $t('components.simpleMode.stage.showAll')
-            }}
-          </span>
-          <ChevronUpIcon
-            class="w-4 h-4 shrink-0 transition-transform"
-            :class="panelOpen ? 'rotate-180' : ''"
-          />
+          <span>{{ $t('components.simpleMode.stage.showLess') }}</span>
+          <ChevronUpIcon class="w-4 h-4 shrink-0 rotate-180" />
         </button>
       </template>
 
       <!-- Reached /start with the mode switched off (e.g. by a bookmark) -->
       <div v-if="!enabled" class="flex flex-col gap-2 rounded-control border border-accent/40 p-3">
         <p class="text-sm text-content">{{ $t('components.simpleMode.offHint') }}</p>
-        <button type="button" class="tns-btn-primary" @click="switchMode(true)">
+        <button type="button" class="tns-btn-secondary" @click="switchMode(true)">
           {{ $t('components.simpleMode.turnOn') }}
         </button>
       </div>
 
-      <SimpleSetupChecks v-if="phase === 'prepare'" />
-      <SimpleNightSummary
-        v-if="phase === 'finished' || phase === 'ended'"
-        :phase="phase"
-        :night="night"
-        :warming="cameraWarming"
-        :endBlocked="flatsRun.running"
-        :flatsPending="showFlatsCard"
-        :cutOff="cutOffTonight ? planProgress : null"
-        @end="showEndNight = true"
-        @resume="setMark('end', null)"
-        @shutdown="shutDown"
+      <SimpleSetupChecks
+        v-if="phase === 'prepare' && !profileLoading"
+        :key="`checks-${panelOpen}`"
+        :folded="!panelOpen"
       />
-      <!-- After the plan the flats are what comes next -->
+      <!-- After the plan the flats are what comes next, so they stand before the summary: what
+           they need (light source, filters) has to be seen before they are started -->
       <SimpleStepCard
         v-if="showFlatsCard"
         :number="stepNumber('flats')"
@@ -110,10 +94,28 @@
         :hasMark="Boolean(marks.flats)"
         @mark="setMark('flats', $event)"
       >
-        <SimpleFlatsStep :night="night" />
+        <SimpleFlatsStep :ref="setFlatsStepEl" :night="night" hideAction />
       </SimpleStepCard>
+      <SimpleNightSummary
+        v-if="phase === 'finished' || phase === 'ended'"
+        :phase="phase"
+        :night="night"
+        :warming="cameraWarming"
+        :flatsPending="showFlatsCard"
+        :cutOff="cutOffTonight ? planProgress : null"
+        @resume="setMark('end', null)"
+      >
+        <!-- While the flats are still to do they lead; ending the night stays one tap away -->
+        <SimpleActionButton
+          v-if="mainStepId !== 'end' && phase === 'finished'"
+          :action="endAction"
+        />
+      </SimpleNightSummary>
       <!-- After the preparation the equipment only matters when a device dropped out -->
-      <SimpleRigCard v-if="phase !== 'prepare' && missingDevices > 0" />
+      <SimpleRigCard
+        v-if="phase !== 'prepare' && missingDevices > 0"
+        :hideAction="mainAction === connectAction"
+      />
       <SimpleCoachHint v-if="phase === 'prepare' && panelOpen" />
 
       <SimpleStepCard
@@ -121,21 +123,32 @@
         :key="step.id"
         :number="stepNumber(step.id)"
         :status="step.status"
-        :current="step.id === currentId"
+        :current="step.id === leadId"
         :title="$t(`components.simpleMode.steps.${step.id}.title`)"
-        :description="$t(`components.simpleMode.steps.${step.id}.description`)"
+        :description="
+          step.id === 'connect' && !profileReady
+            ? ''
+            : $t(`components.simpleMode.steps.${step.id}.description`)
+        "
         :summary="summaries[step.id] || ''"
-        :markable="MARKABLE_STEPS.includes(step.id)"
+        :markable="MARKABLE_STEPS.includes(step.id) && !markIsMain(step.id)"
         :skippable="SKIPPABLE_STEPS.includes(step.id)"
         :hasMark="Boolean(marks[step.id])"
         @mark="setMark(step.id, $event)"
       >
+        <!-- Every step shows what it needs; its action comes from stepActions and stands at the
+             end of the card - or, for the step that leads, at the bottom of the panel -->
         <!-- Connect -->
         <template v-if="step.id === 'connect'">
-          <p v-if="step.status !== 'done'" class="text-xs text-content-faint">
+          <SimpleRigCard embedded hideAction />
+          <p
+            v-if="
+              step.status !== 'done' && equipmentToConnect.length && problemDevices.length === 0
+            "
+            class="text-xs text-content-faint"
+          >
             {{ $t('components.simpleMode.steps.connect.hint') }}
           </p>
-          <SimpleRigCard embedded />
         </template>
 
         <!-- Cool the camera -->
@@ -146,81 +159,43 @@
           />
           <SimpleCoolingSetup
             v-else-if="step.status !== 'done' && coolingSetupMissing"
+            :ref="setCoolingSetupEl"
             @chosen="settingsStore.markCoolingSetUp(store.profileInfo?.Id)"
           />
-          <template v-else-if="step.status !== 'done'">
-            <NumberInputPicker
-              :modelValue="coolTemp"
-              labelKey="components.simpleMode.steps.cool.targetTemp"
-              :label="$t('components.simpleMode.steps.cool.targetTemp')"
-              inputId="simple-mode-cool-temp"
-              :min="-40"
-              :max="20"
-              :step="1"
-              :decimalPlaces="0"
-              :useDefaultSentinel="false"
-              labelPosition="top"
-              wrapperClass="w-full"
-              @update:modelValue="settingsStore.setSimpleModeCoolTemp($event)"
-            />
-            <button
-              type="button"
-              class="tns-btn-primary"
-              :disabled="busy.cool || cameraStore.coolingState === 'cooling'"
-              @click="startCooling"
-            >
-              <Spinner v-if="busy.cool" size="sm" />
-              {{ $t('components.simpleMode.steps.cool.start', { temp: coolTemp }) }}
-            </button>
-          </template>
+          <NumberInputPicker
+            v-else-if="step.status !== 'done'"
+            :modelValue="coolTemp"
+            labelKey="components.simpleMode.steps.cool.targetTemp"
+            :label="$t('components.simpleMode.steps.cool.targetTemp')"
+            inputId="simple-mode-cool-temp"
+            :min="-40"
+            :max="20"
+            :step="1"
+            :decimalPlaces="0"
+            :useDefaultSentinel="false"
+            labelPosition="top"
+            wrapperClass="w-full"
+            @update:modelValue="settingsStore.setSimpleModeCoolTemp($event)"
+          />
         </template>
 
         <!-- Mount ready -->
         <template v-else-if="step.id === 'mount'">
-          <DeviceNotConnected
-            v-if="!store.mountInfo.Connected"
-            messageKey="components.simpleMode.needsMount"
-          />
           <p
-            v-else-if="step.status !== 'done' && tppaStore.stoppedAfterRun"
+            v-if="store.mountInfo.Connected && step.status !== 'done' && tppaStore.stoppedAfterRun"
             class="text-xs text-status-warn"
           >
             {{ $t('components.simpleMode.steps.mount.trackingOffAfterPolar') }}
           </p>
-          <button
-            v-if="store.mountInfo.Connected && step.status !== 'done'"
-            type="button"
-            class="tns-btn-primary"
-            :disabled="busy.mount || store.mountIsSlewing"
-            @click="makeMountReady"
-          >
-            <Spinner v-if="busy.mount" size="sm" />
-            {{ $t('components.simpleMode.steps.mount.action') }}
-          </button>
         </template>
 
         <!-- Polar alignment -->
         <template v-else-if="step.id === 'polar'">
-          <p v-if="locationMissing || databaseMissing" class="text-xs text-status-warn">
-            {{ $t('components.simpleMode.setupChecks.blockedPolar') }}
-          </p>
           <p v-if="!focusSettled" class="text-xs text-status-warn">
             {{ $t('components.simpleMode.focusFirst') }}
           </p>
-          <button
-            type="button"
-            class="tns-btn-primary"
-            :disabled="!store.mountInfo.Connected || !store.cameraInfo.Connected"
-            @click="openPolarAlignment"
-          >
-            {{ $t('components.simpleMode.steps.polar.action') }}
-          </button>
-          <p
-            v-if="!store.mountInfo.Connected || !store.cameraInfo.Connected"
-            class="text-xs text-status-warn"
-          >
-            {{ $t('components.simpleMode.needsCameraAndMount') }}
-          </p>
+          <!-- While something is missing for it the main action is to fix that -->
+          <SimpleActionButton v-if="isMain('polar') && setupFix" :action="polarAction" />
         </template>
 
         <!-- Target: picked in the sky atlas and put into the plan, which slews there,
@@ -251,45 +226,19 @@
           <p v-if="calibrationRiskKey" class="text-xs text-status-warn">
             {{ $t(`components.simpleMode.steps.target.calibrationRisk.${calibrationRiskKey}`) }}
           </p>
-          <button
-            type="button"
-            :class="step.status === 'done' ? 'tns-btn-secondary' : 'tns-btn-primary'"
-            @click="openAtlas"
-          >
-            {{
-              step.status === 'done'
-                ? $t('components.simpleMode.steps.target.another')
-                : $t('components.simpleMode.steps.target.action')
-            }}
-          </button>
         </template>
 
         <!-- Focus -->
         <template v-else-if="step.id === 'focus'">
           <!-- Autofocus needs a one-time setup per telescope (step size, exposure,
                star detection); unset, a run tends to fail. Hocus Focus brings the
-               assistant for it. -->
-          <div
-            v-if="afSetupNeeded"
-            class="flex flex-col gap-2 rounded-control border border-status-warn/40 p-3"
-          >
+               assistant for it, which then is the step's action. -->
+          <template v-if="afSetupNeeded && !store.focuserAfInfo?.autofocus_running">
             <p class="text-sm text-content">
               {{ $t('components.simpleMode.steps.focus.setupFirst') }}
             </p>
-            <button type="button" class="tns-btn-primary" @click="showAfSetup = true">
-              {{ $t('components.simpleMode.steps.focus.setup') }}
-            </button>
-          </div>
-          <!-- Focus needs stars in the picture; the target step comes later, so the way
-               to point the telescope somewhere is offered here too. -->
-          <button
-            v-if="store.mountInfo.Connected"
-            type="button"
-            class="tns-btn-secondary"
-            @click="openAtlas"
-          >
-            {{ $t('components.simpleMode.steps.focus.pointAtStars') }}
-          </button>
+            <SimpleActionButton :action="autofocusAction" />
+          </template>
           <!-- The running curve: NINA's autofocus window is hidden in the simple mode -->
           <div
             v-if="store.focuserAfInfo?.autofocus_running"
@@ -297,27 +246,17 @@
           >
             <AfShowGraph />
           </div>
+          <!-- Focus needs stars in the picture; the target step comes later, so the way
+               to point the telescope somewhere is offered here too. -->
+          <button
+            v-else-if="store.mountInfo.Connected"
+            type="button"
+            class="tns-btn-secondary"
+            @click="openAtlas"
+          >
+            {{ $t('components.simpleMode.steps.focus.pointAtStars') }}
+          </button>
           <template v-if="store.focuserInfo.Connected">
-            <button
-              v-if="!store.focuserAfInfo?.autofocus_running"
-              type="button"
-              :class="afSetupNeeded ? 'tns-btn-secondary' : 'tns-btn-primary'"
-              :disabled="busy.focus || !store.cameraInfo.Connected"
-              @click="startAutofocus"
-            >
-              <Spinner v-if="busy.focus" size="sm" />
-              {{ $t('components.simpleMode.steps.focus.autofocus') }}
-            </button>
-            <button
-              v-else
-              type="button"
-              class="tns-btn-danger"
-              :disabled="busy.focus"
-              @click="cancelAutofocus"
-            >
-              <Spinner v-if="busy.focus" size="sm" />
-              {{ $t('components.focuser.cancel_autofocus') }}
-            </button>
             <p v-if="store.afCancelled" class="text-xs text-content-muted">
               {{ $t('components.simpleMode.steps.focus.cancelled') }}
             </p>
@@ -326,67 +265,34 @@
             </router-link>
           </template>
           <!-- No motor focuser: pictures in a loop on the stage while turning the knob -->
-          <template v-else-if="store.cameraInfo.Connected">
-            <p class="text-xs text-content-faint">
-              {{ $t('components.simpleMode.steps.focus.liveHint') }}
-            </p>
-            <button
-              v-if="!cameraStore.isLooping"
-              type="button"
-              class="tns-btn-primary"
-              @click="startLiveFocus"
-            >
-              {{ $t('components.simpleMode.steps.focus.live') }}
-            </button>
-          </template>
+          <p v-else-if="store.cameraInfo.Connected" class="text-xs text-content-muted">
+            {{ $t('components.simpleMode.steps.focus.liveHint') }}
+          </p>
         </template>
 
         <!-- Guiding: the guider built into PINS, chosen and calibrated once -->
         <template v-else-if="step.id === 'guide'">
-          <template v-if="!usesNativeGuider">
+          <!-- Which guider is set up is only known with the profile -->
+          <p v-if="profileFailed" class="text-sm text-content-muted">
+            {{ $t('components.deviceProfile.failed') }}
+          </p>
+          <!-- The connect step tells that it is loading -->
+          <template v-else-if="profileLoading"></template>
+          <template v-else-if="!usesNativeGuider">
             <p class="text-sm text-content">
               {{ $t('components.simpleMode.steps.guide.useNativeHint') }}
             </p>
-            <button
-              v-if="nativeGuiderOffered"
-              type="button"
-              class="tns-btn-primary"
-              :disabled="busy.guide"
-              @click="switchToNativeGuider"
-            >
-              <Spinner v-if="busy.guide" size="sm" />
-              {{ $t('components.simpleMode.steps.guide.useNative') }}
-            </button>
-            <p v-else-if="nativeGuiderOffered === false" class="text-xs text-status-warn">
+            <p v-if="nativeGuiderOffered === false" class="text-xs text-status-warn">
               {{ $t('components.simpleMode.steps.guide.nativeMissing') }}
-              <router-link to="/pins" class="underline text-accent">
-                {{ $t('components.simpleMode.more.system') }}
-              </router-link>
+              <b>{{ $t('components.simpleMode.more.system') }}</b>
             </p>
           </template>
-          <template v-else-if="!guideCameraChosen">
-            <label for="simple-mode-guide-camera" class="text-xs text-status-warn">
-              {{ $t('components.simpleMode.steps.guide.chooseCamera') }}
-            </label>
-            <select
-              id="simple-mode-guide-camera"
-              class="tns-select"
-              :disabled="busy.guide || guideCameras.length === 0"
-              :value="''"
-              @change="chooseGuideCamera($event.target.value)"
-            >
-              <option value="" disabled>
-                {{
-                  guideCameras.length
-                    ? $t('components.simpleMode.steps.guide.chooseCameraAction')
-                    : $t('components.simpleMode.steps.guide.noGuideCamera')
-                }}
-              </option>
-              <option v-for="camera in guideCameras" :key="camera.id" :value="camera.id">
-                {{ camera.name }}
-              </option>
-            </select>
-          </template>
+          <SimpleGuideCameraSelect
+            v-else-if="!guideCameraChosen && !isMain('guide')"
+            :cameras="guideCameras"
+            :busy="busy.guide"
+            @choose="chooseGuideCamera"
+          />
           <!-- Calibrated once, the plan guides at every target by itself -->
           <template v-else-if="store.guiderInfo.Connected">
             <p v-if="calibrating" class="text-sm text-content">
@@ -396,39 +302,58 @@
                   : $t('components.simpleMode.steps.guide.calibrating')
               }}
             </p>
-            <p v-else-if="nativeGuiderStore.isCalibrated" class="text-xs text-content-muted">
-              {{ $t('components.simpleMode.steps.guide.calibratedHint') }}
+            <p v-else class="text-xs text-content-muted">
+              {{
+                nativeGuiderStore.isCalibrated
+                  ? $t('components.simpleMode.steps.guide.calibratedHint')
+                  : $t('components.simpleMode.steps.guide.calibrateHint')
+              }}
             </p>
-            <template v-else>
-              <p class="text-xs text-content-muted">
-                {{ $t('components.simpleMode.steps.guide.calibrateHint') }}
-              </p>
-              <p v-if="calibrationBlocker" class="text-xs text-status-warn">
-                {{
-                  $t(calibrationBlocker, {
-                    step: $t('components.simpleMode.steps.mount.title'),
-                  })
-                }}
-              </p>
-              <button
-                type="button"
-                class="tns-btn-primary"
-                :disabled="busy.guide || Boolean(calibrationBlocker)"
-                @click="calibrateGuider"
-              >
-                <Spinner v-if="busy.guide" size="sm" />
-                {{ $t('components.simpleMode.steps.guide.calibrate') }}
-              </button>
-            </template>
           </template>
-          <DeviceNotConnected v-else messageKey="components.simpleMode.needsGuider" />
-          <router-link v-if="usesNativeGuider" to="/guider" class="tns-btn-secondary">
+          <DeviceNotConnected
+            v-else-if="guideCameraChosen"
+            messageKey="components.simpleMode.needsGuider"
+          />
+          <router-link
+            v-if="usesNativeGuider && stepActions.guide?.to !== '/guider'"
+            to="/guider"
+            class="tns-btn-secondary"
+          >
             {{ $t('components.simpleMode.steps.guide.details') }}
           </router-link>
         </template>
 
-        <!-- Capture -->
+        <!-- Capture. What to check comes before the numbers: the start is always in reach, so a
+             warning at the end of the card could be passed over -->
         <template v-else-if="step.id === 'capture'">
+          <p v-if="plan.targets === 0" class="text-xs text-content-faint">
+            {{ $t('components.simpleMode.steps.capture.noPlan') }}
+          </p>
+          <p v-else-if="plan.totalSeconds === 0" class="text-xs text-status-warn">
+            {{ $t('components.simpleMode.steps.capture.noExposures') }}
+          </p>
+          <SimpleUsedUpPlan
+            v-if="usedUp"
+            :busy="busy.plan"
+            :disabled="sequenceStore.sequenceControlsLocked"
+            @repeat="repeatPlan"
+          />
+          <div
+            v-for="warning in planWarnings"
+            :key="warning.key"
+            class="flex flex-col gap-2 rounded-control border border-status-warn/40 p-3"
+          >
+            <p class="text-sm text-content">{{ warning.text }}</p>
+            <button
+              type="button"
+              class="tns-btn-secondary"
+              :disabled="busy.plan || sequenceStore.sequenceControlsLocked"
+              @click="warning.fix"
+            >
+              <Spinner v-if="busy.plan" size="sm" />
+              {{ warning.fixLabel }}
+            </button>
+          </div>
           <div v-if="plan.targets > 0" class="grid grid-cols-2 gap-2">
             <div class="tns-stat-tile">
               <span class="tns-stat-label">{{
@@ -443,164 +368,57 @@
               <span class="tns-stat-value">{{ plan.remaining }}</span>
             </div>
           </div>
-          <p v-else class="text-xs text-content-faint">
-            {{ $t('components.simpleMode.steps.capture.noPlan') }}
-          </p>
-          <p v-if="plan.targets > 0 && plan.totalSeconds === 0" class="text-xs text-status-warn">
-            {{ $t('components.simpleMode.steps.capture.noExposures') }}
-          </p>
-          <SimpleUsedUpPlan
-            v-if="usedUp"
-            :busy="busy.plan"
-            :disabled="sequenceStore.sequenceControlsLocked"
-            @repeat="repeatPlan"
-          />
-          <!-- A plan from before the simple mode, or a step switched off in the plan -->
-          <div
-            v-if="missingSteps.length && !sequenceStore.sequenceRunning"
-            class="flex flex-col gap-2 rounded-control border border-status-warn/40 p-3"
-          >
-            <p class="text-sm text-content">
-              {{
-                $t(
-                  'components.simpleMode.steps.capture.missingSteps',
-                  { count: missingSteps.length, steps: wantedStepNames },
-                  missingSteps.length
-                )
-              }}
-            </p>
-            <button
-              type="button"
-              class="tns-btn-secondary"
-              :disabled="busy.plan || sequenceStore.sequenceControlsLocked"
-              @click="fixMissingSteps"
-            >
-              <Spinner v-if="busy.plan" size="sm" />
-              {{ $t('components.simpleMode.steps.capture.fixSteps') }}
-            </button>
-          </div>
           <SimpleNightWindow
             v-if="!sequenceStore.sequenceRunning"
             :planSummary="planSummary"
             :planTimes="planTimes"
           />
           <SimpleFlipForecast v-if="!flipTriggerMissing" :planSummary="planSummary" />
-          <!-- Without NINA's flip trigger the plan tracks on into the tripod -->
-          <div
-            v-if="plan.remainingSeconds > 0 && flipTriggerMissing && !sequenceStore.sequenceRunning"
-            class="flex flex-col gap-2 rounded-control border border-status-warn/40 p-3"
+          <router-link
+            v-if="stepActions.capture.to !== '/sequence'"
+            to="/sequence"
+            class="tns-btn-secondary"
           >
-            <p class="text-sm text-content">
-              {{ $t('components.simpleMode.steps.capture.flipMissing') }}
-            </p>
-            <button
-              type="button"
-              class="tns-btn-secondary"
-              :disabled="busy.plan || sequenceStore.sequenceControlsLocked"
-              @click="fixFlipTrigger"
-            >
-              <Spinner v-if="busy.plan" size="sm" />
-              {{ $t('components.simpleMode.steps.capture.addFlip') }}
-            </button>
-          </div>
-          <!-- A plan left alone overnight has to park and warm up by itself -->
-          <div
-            v-if="
-              plan.remainingSeconds > 0 && endStepsMissing.length && !sequenceStore.sequenceRunning
-            "
-            class="flex flex-col gap-2 rounded-control border border-status-warn/40 p-3"
-          >
-            <p class="text-sm text-content">
-              {{ $t(`components.simpleMode.steps.capture.endMissing.${endStepsMissingKey}`) }}
-            </p>
-            <button
-              type="button"
-              class="tns-btn-secondary"
-              :disabled="busy.plan || sequenceStore.sequenceControlsLocked"
-              @click="fixEndSteps"
-            >
-              <Spinner v-if="busy.plan" size="sm" />
-              {{ $t(`components.simpleMode.steps.capture.addEnd.${endStepsMissingKey}`) }}
-            </button>
-          </div>
-          <router-link to="/sequence" class="tns-btn-secondary">
-            {{
-              plan.targets > 0
-                ? $t('components.simpleMode.steps.capture.editPlan')
-                : $t('components.simpleMode.steps.capture.createPlan')
-            }}
+            {{ $t('components.simpleMode.steps.capture.editPlan') }}
           </router-link>
-          <template v-if="sequenceStore.sequenceRunning">
-            <router-link to="/seq-mon" class="tns-btn-primary">
-              {{ $t('components.simpleMode.steps.capture.watch') }}
-            </router-link>
-            <button
-              type="button"
-              class="tns-btn-danger"
-              :disabled="busy.capture"
-              @click="stopCapture"
-            >
-              {{ $t('components.simpleMode.steps.capture.stop') }}
-            </button>
-          </template>
-          <button
-            v-else
-            type="button"
-            class="tns-btn-primary"
-            :disabled="
-              busy.capture ||
-              plan.remainingSeconds === 0 ||
-              planTargets.length === 0 ||
-              sequenceStore.sequenceControlsLocked
-            "
-            @click="startCapture"
-          >
-            <Spinner v-if="busy.capture" size="sm" />
-            {{ $t('components.simpleMode.steps.capture.start') }}
-          </button>
+          <!-- Only after "End the night" with the plan still running: else the cockpit stands here -->
+          <router-link v-if="sequenceStore.sequenceRunning" to="/seq-mon" class="tns-btn-secondary">
+            {{ $t('components.simpleMode.steps.capture.watch') }}
+          </router-link>
         </template>
 
-        <!-- Flats -->
-        <template v-else-if="step.id === 'flats'">
-          <SimpleFlatsStep :night="night" />
-        </template>
+        <!-- Flats: the component knows its own action, it depends on what is picked in it -->
+        <SimpleFlatsStep v-else-if="step.id === 'flats'" :night="night" />
 
-        <!-- End of night -->
-        <template v-else-if="step.id === 'end'">
-          <p v-if="flatsRun.running" class="text-xs text-status-warn">
-            {{ $t('components.simpleMode.steps.flats.endBlocked') }}
-          </p>
-          <button
-            type="button"
-            class="tns-btn-danger"
-            :disabled="flatsRun.running"
-            @click="showEndNight = true"
-          >
-            {{ $t('components.simpleMode.steps.end.action') }}
-          </button>
-        </template>
+        <SimpleActionButton
+          v-if="stepActions[step.id] && !isMain(step.id)"
+          :action="stepActions[step.id]"
+        />
       </SimpleStepCard>
 
       <button
         v-if="!panelOpen"
         type="button"
         class="tns-btn-ghost w-full! justify-between! text-content-muted"
-        :aria-expanded="panelOpen"
+        :aria-expanded="false"
         data-haptic="none"
-        @click="panelToggled = !panelOpen"
+        @click="panelToggled = true"
       >
-        <span>
-          {{
-            panelOpen
-              ? $t('components.simpleMode.stage.showLess')
-              : $t('components.simpleMode.stage.showAll')
-          }}
-        </span>
-        <ChevronUpIcon
-          class="w-4 h-4 shrink-0 transition-transform"
-          :class="panelOpen ? 'rotate-180' : ''"
-        />
+        <span>{{ $t('components.simpleMode.stage.showAll') }}</span>
+        <ChevronUpIcon class="w-4 h-4 shrink-0" />
       </button>
+
+      <!-- The one thing to do now. Always on the screen, whatever the panel shows above it. -->
+      <template v-if="mainAction || chooseCameraIsMain" #footer>
+        <SimpleGuideCameraSelect
+          v-if="chooseCameraIsMain"
+          :cameras="guideCameras"
+          :busy="busy.guide"
+          lead
+          @choose="chooseGuideCamera"
+        />
+        <SimpleActionButton v-else lead :action="mainAction" />
+      </template>
 
       <!-- Everything else, one tap away -->
       <template v-if="panelOpen" #actions>
@@ -655,7 +473,7 @@
 
 <script setup>
 import { usePlanTerms } from '@/composables/usePlanTerms';
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import apiService from '@/services/apiService';
@@ -673,6 +491,7 @@ import { NATIVE_GUIDER_ID, isNativeGuiderInUse } from '@/utils/nativeGuider';
 import { setProfileDevice } from '@/utils/equipmentDevices';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { useLogCollector } from '@/composables/useLogCollector';
+import { useConnectAction } from '@/composables/useConnectAction';
 import { useEquipmentConnection } from '@/composables/useEquipmentConnection';
 import { usePolling } from '@/composables/usePolling';
 import { waitForState } from '@/utils/waitForState';
@@ -681,6 +500,8 @@ import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import SimpleRigCard from '@/components/simpleMode/SimpleRigCard.vue';
 import SimpleLivePanel from '@/components/simpleMode/SimpleLivePanel.vue';
+import SimpleActionButton from '@/components/simpleMode/SimpleActionButton.vue';
+import SimpleGuideCameraSelect from '@/components/simpleMode/SimpleGuideCameraSelect.vue';
 import SimpleStepCard from '@/components/simpleMode/SimpleStepCard.vue';
 import SimpleEndNightModal from '@/components/simpleMode/SimpleEndNightModal.vue';
 import SimpleFlatsStep from '@/components/simpleMode/SimpleFlatsStep.vue';
@@ -712,9 +533,9 @@ import {
   MARKABLE_STEPS,
   SKIPPABLE_STEPS,
   calibrationRisk,
-  currentStepId,
   isInNight,
   isWarmingUp,
+  leadStepId,
   marksForNight,
   nightKey,
   nightPhase,
@@ -754,7 +575,12 @@ const hfStore = useHocusFocusStore();
 const { available, enabled } = useSimpleMode();
 const { available: logCollectorAvailable, openLogCollector } = useLogCollector();
 const { preflightWarnings, answerPreflight, confirmPreflight } = useSequencePreflight();
-const { allConnected, equipmentToConnect, isDeviceConnected } = useEquipmentConnection();
+const { allConnected, equipmentToConnect, problemDevices, isDeviceConnected } =
+  useEquipmentConnection();
+// Until the profile is there, missing devices and settings are only not known yet.
+const profileReady = computed(() => store.profileStatus === 'ready');
+const profileLoading = computed(() => store.profileStatus === 'loading');
+const profileFailed = computed(() => store.profileStatus === 'error');
 const { locationMissing, databaseMissing } = useSimpleSetupChecks();
 const {
   wantedSteps,
@@ -1018,7 +844,7 @@ const steps = computed(() =>
     marks: marks.value,
   })
 );
-const currentId = computed(() => currentStepId(steps.value));
+const leadId = computed(() => leadStepId(steps.value));
 // Plate solving (polar alignment, centering) needs sharp stars: those steps remind of focus
 // until it is done or deliberately skipped.
 const focusSettled = computed(() =>
@@ -1076,9 +902,7 @@ const stage = ref(null);
 const panelToggled = ref(null);
 watch(phase, () => (panelToggled.value = null));
 const leadStep = computed(() =>
-  phase.value === 'prepare'
-    ? (steps.value.find((step) => step.id === currentId.value) ?? null)
-    : null
+  phase.value === 'prepare' ? (steps.value.find((step) => step.id === leadId.value) ?? null) : null
 );
 const panelOpen = computed(
   () => panelToggled.value ?? (phase.value === 'prepare' && !leadStep.value)
@@ -1086,8 +910,22 @@ const panelOpen = computed(
 // Another step leads, or the panel opened or closed: show its top, not the old scroll spot.
 watch([() => leadStep.value?.id, panelOpen], () => nextTick(() => stage.value?.scrollPanelToTop()));
 const shownSteps = computed(() => {
-  if (panelOpen.value) return steps.value;
+  // The flats have a card of their own after the plan
+  if (panelOpen.value) {
+    return steps.value.filter((step) => step.id !== 'flats' || !showFlatsCard.value);
+  }
   return leadStep.value ? [leadStep.value] : [];
+});
+
+// The state of the night in the chip: what the steps are for, or that they are through.
+const stageTitle = computed(() => {
+  if (phase.value === 'ended') return t('components.simpleMode.summary.ended.title');
+  if (phase.value === 'finished') {
+    return cutOffTonight.value
+      ? t('components.simpleMode.summary.finished.cutOffTitle')
+      : t('components.simpleMode.summary.finished.title');
+  }
+  return t('components.simpleMode.title');
 });
 
 const missingDevices = computed(
@@ -1119,10 +957,13 @@ const summaries = computed(() => {
   const connected = equipmentToConnect.value.filter((d) => isDeviceConnected(d.apiName)).length;
   const lastAf = lastAfTimestamp.value ? new Date(lastAfTimestamp.value).getTime() : null;
   return {
-    connect: t('components.simpleMode.steps.connect.summary', {
-      connected,
-      total: equipmentToConnect.value.length,
-    }),
+    // Until then SimpleRigCard in the step tells what is going on
+    connect: profileReady.value
+      ? t('components.simpleMode.steps.connect.summary', {
+          connected,
+          total: equipmentToConnect.value.length,
+        })
+      : '',
     cool: !store.cameraInfo.Connected
       ? ''
       : cameraWarming.value
@@ -1454,6 +1295,8 @@ function startMessage() {
     refocusSentence(),
     waitSentence(),
     endOfPlanSentence(),
+    // The start no longer stands below this warning, so nobody has to scroll past it
+    plan.value.remainingSeconds > 0 && flipTriggerMissing.value && t(`${S}.flipMissing`),
   ]
     .filter(Boolean)
     .join(' ');
@@ -1513,6 +1356,262 @@ function stopCapture() {
     }
   });
 }
+
+// --- What each step lets the user do ---------------------------------------------------------
+// One description per step (see SimpleActionButton.vue). The step that leads shows it at the
+// bottom of the panel, where it never scrolls away; any other step at the end of its card.
+const STEPS = 'components.simpleMode.steps';
+const connectAction = useConnectAction();
+// Set through functions: inside the v-for a plain template ref would be an array.
+const coolingSetupEl = shallowRef(null);
+const setCoolingSetupEl = (el) => (coolingSetupEl.value = el);
+const flatsStepEl = shallowRef(null);
+const setFlatsStepEl = (el) => (flatsStepEl.value = el);
+
+const stepDone = (id) => steps.value.find((step) => step.id === id)?.status === 'done';
+
+// A step whose device is not there (not in the profile, or it dropped out).
+const changeDevices = (warningKey) => ({
+  label: t('components.simpleMode.rig.changeDevices'),
+  to: '/equipment',
+  warning: t(warningKey),
+});
+
+// What has to be set up before polar alignment can work, see SimpleSetupChecks.vue.
+const setupFix = computed(() => {
+  const C = 'components.simpleMode.setupChecks';
+  const fix = (key, tab) => ({
+    label: t(`${C}.${key}`),
+    to: { path: '/settings', query: { tab } },
+    warning: t(`${C}.blockedPolar`),
+  });
+  if (locationMissing.value) return fix('locationAction', 'connection');
+  if (databaseMissing.value) return fix('databaseAction', 'plateSolver');
+  return null;
+});
+
+const coolAction = computed(() => {
+  if (stepDone('cool') || !store.cameraInfo.Connected) return null;
+  if (coolingSetupMissing.value) return coolingSetupEl.value?.action ?? null;
+  return {
+    label: t(`${STEPS}.cool.start`, { temp: coolTemp.value }),
+    run: startCooling,
+    busy: busy.cool,
+    disabled: cameraStore.coolingState === 'cooling',
+  };
+});
+
+const mountAction = computed(() => {
+  if (!store.mountInfo.Connected) return changeDevices('components.simpleMode.needsMount');
+  if (stepDone('mount')) return null;
+  return {
+    label: t(`${STEPS}.mount.action`),
+    run: makeMountReady,
+    busy: busy.mount,
+    disabled: store.mountIsSlewing,
+  };
+});
+
+const polarAction = computed(() => {
+  const ready = store.mountInfo.Connected && store.cameraInfo.Connected;
+  return {
+    label: t(`${STEPS}.polar.action`),
+    run: openPolarAlignment,
+    disabled: !ready,
+    warning: ready ? '' : t('components.simpleMode.needsCameraAndMount'),
+  };
+});
+
+const autofocusAction = computed(() => ({
+  label: t(`${STEPS}.focus.autofocus`),
+  run: startAutofocus,
+  busy: busy.focus,
+  disabled: !store.cameraInfo.Connected,
+  warning: store.cameraInfo.Connected ? '' : t('components.simpleMode.needsCamera'),
+}));
+
+// By hand the pictures run and the knob is turned - what is left is to say when it is sharp.
+// Stopping them stands at the top of the panel, with the test picture.
+const focusingByHand = computed(
+  () => !store.focuserInfo.Connected && store.cameraInfo.Connected && cameraStore.isLooping
+);
+const focusAction = computed(() => {
+  if (store.focuserAfInfo?.autofocus_running) {
+    return {
+      label: t('components.focuser.cancel_autofocus'),
+      run: cancelAutofocus,
+      busy: busy.focus,
+      danger: true,
+    };
+  }
+  if (store.focuserInfo.Connected) {
+    return afSetupNeeded.value
+      ? { label: t(`${STEPS}.focus.setup`), run: () => (showAfSetup.value = true) }
+      : autofocusAction.value;
+  }
+  if (!store.cameraInfo.Connected) return changeDevices('components.simpleMode.needsCamera');
+  if (!focusingByHand.value) return { label: t(`${STEPS}.focus.live`), run: startLiveFocus };
+  // Outside the lead the card has its own button to mark the step
+  return isMain('focus')
+    ? { label: t('components.simpleMode.markDone'), run: () => setMark('focus', 'done') }
+    : null;
+});
+const markIsMain = (stepId) => stepId === 'focus' && isMain('focus') && focusingByHand.value;
+
+const guideAction = computed(() => {
+  if (!profileReady.value) return null;
+  if (!usesNativeGuider.value) {
+    if (nativeGuiderOffered.value) {
+      return { label: t(`${STEPS}.guide.useNative`), run: switchToNativeGuider, busy: busy.guide };
+    }
+    return nativeGuiderOffered.value === false
+      ? { label: t(`${STEPS}.guide.openUpdates`), to: '/pins' }
+      : null;
+  }
+  if (!guideCameraChosen.value) return null;
+  if (!store.guiderInfo.Connected) {
+    return isMain('guide') && missingDevices.value > 0 ? connectAction.value : null;
+  }
+  if (calibrating.value) {
+    return { label: t(`${STEPS}.guide.details`), to: '/guider', secondary: true };
+  }
+  if (nativeGuiderStore.isCalibrated) return null;
+  return {
+    label: t(`${STEPS}.guide.calibrate`),
+    run: calibrateGuider,
+    busy: busy.guide,
+    disabled: Boolean(calibrationBlocker.value),
+    warning: calibrationBlocker.value
+      ? t(calibrationBlocker.value, { step: t(`${STEPS}.mount.title`) })
+      : '',
+  };
+});
+const chooseCameraIsMain = computed(
+  () => isMain('guide') && usesNativeGuider.value && !guideCameraChosen.value
+);
+
+const targetAction = computed(() => ({
+  label: t(`${STEPS}.target.${stepDone('target') ? 'another' : 'action'}`),
+  run: openAtlas,
+}));
+
+// What the plan would not do by itself, each with the button that adds it.
+const planWarnings = computed(() => {
+  if (sequenceStore.sequenceRunning) return [];
+  const C = `${STEPS}.capture`;
+  const list = [];
+  // Without NINA's flip trigger the plan tracks on into the tripod
+  if (plan.value.remainingSeconds > 0 && flipTriggerMissing.value) {
+    list.push({
+      key: 'flip',
+      text: t(`${C}.flipMissing`),
+      fixLabel: t(`${C}.addFlip`),
+      fix: fixFlipTrigger,
+    });
+  }
+  // A plan left alone overnight has to park and warm up by itself
+  if (plan.value.remainingSeconds > 0 && endStepsMissing.value.length) {
+    list.push({
+      key: 'end',
+      text: t(`${C}.endMissing.${endStepsMissingKey.value}`),
+      fixLabel: t(`${C}.addEnd.${endStepsMissingKey.value}`),
+      fix: fixEndSteps,
+    });
+  }
+  // A plan from before the simple mode, or a step switched off in the plan
+  const count = missingSteps.value.length;
+  if (count) {
+    list.push({
+      key: 'steps',
+      text: t(`${C}.missingSteps`, { count, steps: wantedStepNames.value }, count),
+      fixLabel: t(`${C}.fixSteps`),
+      fix: fixMissingSteps,
+    });
+  }
+  return list;
+});
+
+const captureAction = computed(() => {
+  if (sequenceStore.sequenceRunning) {
+    return {
+      label: t(`${STEPS}.capture.stop`),
+      run: stopCapture,
+      disabled: busy.capture,
+      danger: true,
+    };
+  }
+  if (plan.value.targets === 0 || plan.value.totalSeconds === 0) {
+    const key = plan.value.targets === 0 ? 'createPlan' : 'editPlan';
+    return { label: t(`${STEPS}.capture.${key}`), to: '/sequence' };
+  }
+  let warning = '';
+  if (sequenceStore.sequenceControlsLocked) warning = seqT('controlsLockedMessage');
+  else if (planWarnings.value.length) warning = t(`${STEPS}.capture.checkNotes`);
+  return {
+    label: t(`${STEPS}.capture.start`),
+    run: startCapture,
+    busy: busy.capture,
+    disabled:
+      plan.value.remainingSeconds === 0 ||
+      planTargets.value.length === 0 ||
+      sequenceStore.sequenceControlsLocked,
+    warning,
+  };
+});
+
+const endAction = computed(() => ({
+  label: t(`${STEPS}.end.action`),
+  run: () => (showEndNight.value = true),
+  // Once the plan is through it is what comes next, before that it cuts the night short
+  danger: phase.value === 'prepare',
+  disabled: flatsRun.value.running,
+  warning: flatsRun.value.running ? t(`${STEPS}.flats.endBlocked`) : '',
+}));
+
+// Pulling the plug on a running box can damage its SD card, so this is where the night really
+// ends. The dialog asks once more and warns when the rig is not secured.
+const shutdownAction = computed(() => {
+  const secured = !cameraWarming.value && (!store.mountInfo.Connected || store.mountIsParked);
+  return {
+    label: t('components.simpleMode.summary.ended.shutdown'),
+    run: shutDown,
+    danger: true,
+    disabled: flatsRun.value.running,
+    note: secured ? '' : t('components.simpleMode.summary.ended.shutdownWait'),
+  };
+});
+
+// No entry for the flats: SimpleFlatsStep shows its own button unless it leads.
+const stepActions = computed(() => ({
+  connect: connectAction.value,
+  cool: coolAction.value,
+  mount: mountAction.value,
+  focus: focusAction.value,
+  polar: polarAction.value,
+  guide: guideAction.value,
+  target: targetAction.value,
+  capture: captureAction.value,
+  end: endAction.value,
+}));
+
+const mainStepId = computed(() => {
+  if (phase.value === 'prepare') return leadId.value;
+  if (phase.value === 'finished') return showFlatsCard.value ? 'flats' : 'end';
+  return null;
+});
+const isMain = (stepId) => mainStepId.value === stepId;
+
+const mainAction = computed(() => {
+  if (phase.value === 'ended') return shutdownAction.value;
+  if (mainStepId.value === 'flats') {
+    // The camera dropped out after the plan: no flats without it
+    const cameraMissing = !store.cameraInfo.Connected && !flatsRun.value.running;
+    if (cameraMissing && missingDevices.value > 0) return connectAction.value;
+    return flatsStepEl.value?.action ?? null;
+  }
+  if (mainStepId.value === 'polar' && setupFix.value) return setupFix.value;
+  return stepActions.value[mainStepId.value] ?? null;
+});
 
 function switchMode(on) {
   settingsStore.setSimpleModeEnabled(on);

@@ -302,20 +302,29 @@
     </div>
 
     <!-- Start / Stop -->
-    <div v-show="flatsStore.status.State !== 'Running'">
-      <button
-        @click="startMultiMode"
-        class="tns-btn-primary"
-        :disabled="state.activeFilterIds.length === 0"
-      >
-        {{ $t('components.flatassistant.start_multi_mode') }}
-      </button>
-    </div>
-    <div v-show="flatsStore.status.State === 'Running'">
-      <button @click="stopFlats" class="tns-btn-danger">
-        {{ $t('components.flatassistant.stop') }}
-      </button>
-    </div>
+    <!-- In the page's action bar, so the settings above it can be as long as they are -->
+    <Teleport defer to="#flats-action">
+      <div v-show="flatsStore.status.State !== 'Running'">
+        <p
+          v-if="store.filterInfo.Connected && state.activeFilterIds.length === 0"
+          class="pb-2 text-xs text-status-warn"
+        >
+          {{ $t('components.flatassistant.multi_mode_pick_filter') }}
+        </p>
+        <button
+          @click="startMultiMode"
+          class="tns-btn-primary"
+          :disabled="state.activeFilterIds.length === 0"
+        >
+          {{ $t('components.flatassistant.start_multi_mode') }}
+        </button>
+      </div>
+      <div v-show="flatsStore.status.State === 'Running'">
+        <button @click="stopFlats" class="tns-btn-danger">
+          {{ $t('components.flatassistant.stop') }}
+        </button>
+      </div>
+    </Teleport>
   </div>
 </template>
 

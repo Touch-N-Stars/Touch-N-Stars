@@ -1,9 +1,14 @@
 // src/utils/deviceConnection.js
 //
-// Connecting one picked device, shared by the chain button of the device dropdown
-// (selectDevices.vue) and the INDI setup dialog, so both run the same PINS workarounds.
-// "Connect all" (useEquipmentConnection) connects without ?to= and keeps its own loop.
+// Connecting one device. connectDevice() takes a picked device and is shared by the chain button
+// of the device dropdown (selectDevices.vue), the retry of a failed device and the INDI setup
+// dialog, so all run the same PINS workarounds. connectProfileDevice() connects what the profile
+// holds, for "connect all" (useEquipmentConnection). Both leave the outcome in the
+// deviceProblemStore, so a failure looks the same wherever the connect was started.
 import apiService from '@/services/apiService';
+import { apiStore } from '@/store/store';
+import { useDeviceProblemStore } from '@/store/deviceProblemStore';
+import { isBackendRefusal } from '@/utils/backendErrors';
 import { checkMountConnectionPermission } from '@/utils/locationSyncUtils';
 import {
   isIndiDevice,
@@ -13,6 +18,79 @@ import {
   resolveReloadedDevice,
   setProfileDevice,
 } from '@/utils/equipmentDevices';
+
+// For the requests of an attempt whose failure ends up in the deviceProblemStore: the help at the
+// device reports it, so the interceptor only logs it (errorHandler.js) and shows no toast.
+const REPORTED_AT_DEVICE = { suppressErrorToast: true };
+
+// Attempts by apiAction, so cancelDeviceConnect() can mark the one it aborts.
+const runningAttempts = new Map();
+
+/** A connect that came to nothing without being an error: nobody is to be told about it. */
+class ConnectCancelled extends Error {}
+
+function requireConnected(response) {
+  if (response?.Success) return;
+  const error = new Error(response?.Error || 'Unknown connection error');
+  // 499: aborted on app resume. The backend may well go on connecting; the event history tells.
+  if (response?.Success === false && !isBackendRefusal(response)) {
+    throw new ConnectCancelled(error.message);
+  }
+  // No HTTP answer at all (see failedRequestData): nothing is known about the device.
+  error.noAnswer = /^Connection failed:/.test(response?.Error ?? '');
+  throw error;
+}
+
+/**
+ * Runs one connect attempt and records how it ended. `run` resolves to { status, device } or
+ * throws; an attempt that was cancelled meanwhile resolves to { status: 'cancelled' }.
+ */
+async function recordAttempt(apiAction, device, run) {
+  const problems = useDeviceProblemStore();
+  const attempt = problems.begin(apiAction);
+  runningAttempts.set(apiAction, attempt);
+  try {
+    const result = await run();
+    if (result.status === 'connected') problems.succeed(attempt);
+    else if (result.status === 'notFound' && !attempt.cancelled) {
+      problems.fail(attempt, { kind: 'notFound', device: result.device });
+    } else problems.cancel(attempt);
+    return attempt.cancelled && result.status !== 'connected'
+      ? { ...result, status: 'cancelled' }
+      : result;
+  } catch (error) {
+    // The connection to the backend is gone: the reconnect screen says so, not every device.
+    const backendGone = error.noAnswer && !apiStore().isBackendReachable;
+    if (attempt.cancelled || backendGone || error instanceof ConnectCancelled) {
+      problems.cancel(attempt);
+      return { status: 'cancelled', device };
+    }
+    problems.fail(attempt, {
+      kind: error.noAnswer ? 'noAnswer' : 'failed',
+      detail: error.message,
+      device: error.device ?? device,
+    });
+    throw error;
+  } finally {
+    if (runningAttempts.get(apiAction) === attempt) runningAttempts.delete(apiAction);
+  }
+}
+
+/**
+ * Connects the device the profile holds for `apiAction` (without ?to=).
+ *
+ * @param {string} apiAction
+ * @param {{ confirm?: () => Promise<boolean> }} [options] asked after the backend accepted the
+ *   connect; false means the device did not come up after all
+ * @returns {Promise<{ status: 'connected'|'cancelled' }>} throws when the connect fails
+ */
+export function connectProfileDevice(apiAction, { confirm = async () => true } = {}) {
+  return recordAttempt(apiAction, null, async () => {
+    requireConnected(await apiService[apiAction]('connect', REPORTED_AT_DEVICE));
+    if (!(await confirm())) throw new Error('The device did not report as connected');
+    return { status: 'connected' };
+  });
+}
 
 /**
  * Connects `device` for `apiAction`.
@@ -37,11 +115,15 @@ import {
  * @param {(t: Function) => Promise<boolean>} [options.confirmMount] replaces the location sync
  *   permission check (tests)
  * @returns {Promise<{ status: 'connected'|'cancelled'|'notFound', device: object,
- *   indi?: boolean }>} `notFound`: an OFFLINE device did not come back; `device` is the
- *   placeholder then and `indi` says whether its driver was restarted. Throws when the backend
- *   refuses the connect.
+ *   indi?: boolean }>} `cancelled`: declined or aborted, no error. `notFound`: an OFFLINE device
+ *   did not come back; `device` is the placeholder then and `indi` says whether its driver was
+ *   restarted. Throws when the backend refuses the connect.
  */
-export async function connectDevice(
+export function connectDevice(apiAction, device, options) {
+  return recordAttempt(apiAction, device, () => connectPicked(apiAction, device, options));
+}
+
+async function connectPicked(
   apiAction,
   device,
   { t, refreshDevices, onRecovering = () => {}, confirmMount = checkMountConnectionPermission }
@@ -81,12 +163,20 @@ export async function connectDevice(
   }
 
   console.log('[deviceConnection] connect', apiAction, 'to', target?.DisplayName, 'ID:', deviceId);
-  const response = await apiService[apiAction]('connect?to=' + encodeURIComponent(deviceId));
+  const response = await apiService[apiAction](
+    'connect?to=' + encodeURIComponent(deviceId),
+    REPORTED_AT_DEVICE
+  );
   if (deviceId === 'PHD2_Single') {
-    await apiService.connectPHD2();
+    // Once the guider is connected no help shows up, so a failure here needs its toast.
+    await apiService.connectPHD2({ quiet: !response?.Success });
   }
-  if (!response?.Success) {
-    throw new Error(response?.Error || 'Unknown connection error');
+  try {
+    requireConnected(response);
+  } catch (error) {
+    // Not the placeholder the attempt started with
+    error.device = target;
+    throw error;
   }
   return { status: 'connected', device: target };
 }
@@ -112,7 +202,7 @@ async function recoverOfflineDevice(apiAction, offlineEntry, deviceId, options) 
         return { status: 'found', device: offlineEntry, indi };
       }
     } else {
-      await apiService[apiAction]('rescan');
+      await apiService[apiAction]('rescan', REPORTED_AT_DEVICE);
     }
     const resolved = resolveReloadedDevice(offlineEntry, await refreshDevices());
     // Connecting with the placeholder's Id would just reproduce the original failure.
@@ -139,5 +229,9 @@ export async function cancelDeviceConnect(apiAction) {
   if (!apiService[cancelAction]) {
     throw new Error(`Invalid API method: ${cancelAction}`);
   }
-  await apiService[cancelAction]();
+  // Marked first: the aborted connect may answer before the cancel request does.
+  const attempt = runningAttempts.get(apiAction);
+  if (attempt) attempt.cancelled = true;
+  const response = await apiService[cancelAction]();
+  if (attempt && isBackendRefusal(response)) attempt.cancelled = false;
 }

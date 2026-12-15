@@ -113,25 +113,33 @@
             : $t('components.selectDevices.searchingDevice')
         }}
       </span>
-      <!-- A failed connect of a device that can sit on a serial port: often the wrong port. -->
-      <template v-if="connectFailed && !isConnected && offerPortCheck">
-        <p class="text-xs text-status-danger">
-          {{ $t('components.serialPorts.connectFailedHint') }}
-        </p>
-        <button
-          class="tns-btn-ghost self-start min-h-touch px-2! text-xs! text-accent"
-          data-testid="serial-port-check"
-          @click="showPortOverview = true"
-        >
-          {{ $t('components.serialPorts.check') }}
-        </button>
-      </template>
+      <DeviceProblemCard
+        v-if="problem && !isConnected"
+        :apiAction="apiAction"
+        :deviceName="deviceName"
+        :offerDriver="offerDriver"
+        :configurable="store.isPINS && !hideConfig && !configDisabled"
+        :busy="isConnecting || isScanning || (disableConnect && Boolean(disableConnectMessage))"
+        @retry="toggleConnection"
+        @ports="showPortOverview = true"
+        @driver="showDriverFinder = true"
+        @settings="configDevice"
+      />
     </div>
 
     <SerialPortOverviewDialog
-      v-if="offerPortCheck"
       :show="showPortOverview"
+      :focusAction="apiAction"
       @close="showPortOverview = false"
+    />
+
+    <DriverFinderDialog
+      v-if="offerDriver"
+      :show="showDriverFinder"
+      :apiAction="apiAction"
+      :deviceName="deviceName"
+      :connected="isConnected"
+      @close="showDriverFinder = false"
     />
 
     <IndiSetupDialog
@@ -176,8 +184,11 @@ import {
   XCircleIcon,
 } from '@heroicons/vue/24/outline';
 import IndiSetupDialog from '@/components/equipment/IndiSetupDialog.vue';
+import DeviceProblemCard from '@/components/equipment/DeviceProblemCard.vue';
+import DriverFinderDialog from '@/components/equipment/DriverFinderDialog.vue';
 import SerialPortOverviewDialog from '@/components/equipment/serialPorts/SerialPortOverviewDialog.vue';
-import { useSerialPortCheck } from '@/composables/useSerialPortOverview';
+import { useEquipmentConnection } from '@/composables/useEquipmentConnection';
+import { useDeviceProblemStore } from '@/store/deviceProblemStore';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import { useI18n } from 'vue-i18n';
 import {
@@ -187,12 +198,15 @@ import {
   setProfileDevice,
 } from '@/utils/equipmentDevices';
 import { cancelDeviceConnect, connectDevice } from '@/utils/deviceConnection';
+import { hasDriverFinder } from '@/utils/deviceHelp';
+import { slotForAction } from '@/utils/deviceSlots';
 import { INDI_SETUP_OPTION, groupDeviceOptions } from '@/utils/indiSetup';
 import { apiStore } from '@/store/store';
-import { useToastStore } from '@/store/toastStore';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 
 const equipmentStore = useEquipmentStore();
+const problemStore = useDeviceProblemStore();
+const { isConnecting, isReallyConnected } = useEquipmentConnection();
 const store = apiStore();
 const { t } = useI18n();
 
@@ -213,6 +227,8 @@ const props = defineProps({
   // Spells out "Connect" / "Disconnect" next to the chain icon (setup assistant), where an
   // unlabelled chain link left beginners guessing.
   labeledConnect: { type: Boolean, default: false },
+  // Off where a driver finder stands next to the row already (setup assistant)
+  driverHelp: { type: Boolean, default: true },
 });
 
 const connectLabel = computed(() => {
@@ -232,12 +248,25 @@ const isScanning = ref(false);
 const isToggleCon = ref(false);
 // 'indi' while an OFFLINE device's INDI driver restarts, 'rescan' while it is searched again
 const recovering = ref(null);
-const borderClass = ref('border-line-strong');
 const showDisableModal = ref(false);
-// Set by a failed connect only, not by a failed device list: that one is no port problem.
-const connectFailed = ref(false);
 const showPortOverview = ref(false);
-const offerPortCheck = useSerialPortCheck(() => props.apiAction);
+const showDriverFinder = ref(false);
+// Kept in the store: the same for a connect from here and from "connect all", and still there
+// after the page was left.
+const problem = computed(() => problemStore.problemOf(props.apiAction));
+// Its dialog stays open when the problem goes away with the new driver, so it hangs on the device
+// type and not on the problem.
+const offerDriver = computed(
+  () =>
+    props.driverHelp &&
+    store.isPINS &&
+    hasDriverFinder(props.apiAction, DEVICE_MAP[props.apiAction]?.indiType)
+);
+const borderClass = computed(() => {
+  if (error.value) return 'border-status-danger error-glow';
+  if (props.isConnected) return 'border-status-ok connected-glow';
+  return problem.value ? 'border-status-warn' : 'border-line-strong';
+});
 
 // After a backend restart App.vue remounts this page in the very tick isBackendReachable
 // flips to true, while PINS is still enumerating drivers. When the fast retry budget in
@@ -378,7 +407,6 @@ async function getDevices(maxRetries = 3, delayMs = 2000) {
           isEmptyResult = true;
         } else {
           devices.value = response.Response;
-          updateBorderClass();
           return;
         }
       } catch (err) {
@@ -400,7 +428,6 @@ async function getDevices(maxRetries = 3, delayMs = 2000) {
       // list permanently empty.
       console.warn(`[${apiName}] ${reason}, retrying in ${EMPTY_RETRY_DELAY_MS}ms...`);
       error.value = !isEmptyResult;
-      updateBorderClass();
       scheduleEmptyRetry();
       return;
     }
@@ -469,14 +496,12 @@ async function rescanDevices() {
   } finally {
     if (!isStale()) {
       isScanning.value = false;
-      updateBorderClass();
     }
   }
 }
 
 async function toggleConnection() {
   error.value = false;
-  connectFailed.value = false;
   isToggleCon.value = true;
 
   const deviceId = getDeviceId(selectedDevice.value);
@@ -495,6 +520,10 @@ async function toggleConnection() {
         await apiService.disconnectPHD2();
       }
       console.log('response', response);
+    } else if (problem.value && (await isReallyConnected(slotForAction(props.apiAction).apiName))) {
+      // It came up after all, e.g. after an answer that got lost. Connecting it again would cut
+      // that connection first.
+      problemStore.clear(props.apiAction);
     } else {
       const result = await connectDevice(props.apiAction, selectedDeviceObj.value, {
         t,
@@ -504,34 +533,17 @@ async function toggleConnection() {
         },
         onRecovering: (kind) => (recovering.value = kind),
       });
-      if (result.status === 'notFound') {
-        useToastStore().showToast({
-          type: 'error',
-          title: t('components.selectDevices.deviceNotFound'),
-          message: t(
-            result.indi
-              ? 'components.selectDevices.deviceNotFoundMessage'
-              : 'components.selectDevices.deviceUnreachableMessage',
-            { device: result.device.DisplayName }
-          ),
-        });
-        error.value = true;
-        connectFailed.value = true;
-        return;
-      }
       // The filter wheel redirect and the OFFLINE reload can swap the device for another entry.
       if (devices.value.some((d) => d.DisplayName === result.device?.DisplayName)) {
         selectedDevice.value = result.device.DisplayName;
       }
     }
   } catch (err) {
-    error.value = true;
-    // Only a failed connect: a failed disconnect is no port problem.
-    connectFailed.value = !props.isConnected;
+    // A failed connect is in the problem store and shown with its help below the row.
+    error.value = props.isConnected;
     console.error('Error connect device: ', err);
   } finally {
     isToggleCon.value = false;
-    updateBorderClass();
   }
 }
 
@@ -540,16 +552,6 @@ async function cancelConnect() {
     await cancelDeviceConnect(props.apiAction);
   } catch (err) {
     console.error('Error cancelling connect: ', err);
-  }
-}
-
-function updateBorderClass() {
-  if (error.value) {
-    borderClass.value = 'border-status-danger error-glow';
-  } else if (props.isConnected) {
-    borderClass.value = 'border-status-ok connected-glow';
-  } else {
-    borderClass.value = 'border-line-strong';
   }
 }
 
@@ -601,8 +603,6 @@ async function onDeviceSelected() {
   } catch (err) {
     error.value = true;
     console.error('Error selecting device: ', err);
-  } finally {
-    updateBorderClass();
   }
 }
 
@@ -611,7 +611,6 @@ watch(
   () => {
     console.log('isConnected', props.deviceName);
     isToggleCon.value = false;
-    updateBorderClass();
   }
 );
 watch([() => props.defaultDeviceId, devices], ([newDeviceId]) => {
@@ -619,7 +618,6 @@ watch([() => props.defaultDeviceId, devices], ([newDeviceId]) => {
   const name = getDeviceName(newDeviceId);
   if (name) {
     selectedDevice.value = name;
-    updateBorderClass();
   }
 });
 watch(selectedDevice, (newValue) => {
@@ -645,7 +643,6 @@ watch(
       if (name) {
         selectedDevice.value = name;
       }
-      updateBorderClass();
     }
   }
 );
@@ -676,7 +673,6 @@ onMounted(async () => {
   await getDevices();
   selectedDevice.value = props.defaultDeviceId;
   selectedDevice.value = getDeviceName(selectedDevice.value);
-  updateBorderClass();
 });
 
 onBeforeUnmount(() => {
