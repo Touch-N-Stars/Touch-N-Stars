@@ -127,8 +127,10 @@ test('the connect action offers the setup only for a loaded profile without devi
 
   store.existingEquipmentList = [];
   store.profileStatus = 'loading';
-  assert.equal(result.value.label, 'components.deviceProfile.loading');
-  assert.equal(result.value.busy, true);
+  // The button keeps its place and text; the loading note with its spinner stands in the step
+  assert.equal(result.value.label, 'components.simpleMode.rig.connectAll');
+  assert.equal(result.value.disabled, true);
+  assert.ok(!result.value.busy && !result.value.run);
 
   store.profileStatus = 'error';
   assert.equal(result.value.label, 'components.deviceProfile.loadAgain');

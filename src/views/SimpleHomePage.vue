@@ -33,7 +33,9 @@
       :details="panelOpen"
       :tall="panelOpen"
       placeholderKey="components.simpleMode.live.firstPicture"
-      :placeholderHintKey="store.cameraInfo.Connected ? '' : 'components.simpleMode.live.noCamera'"
+      :placeholderHintKey="
+        store.cameraInfo.Connected || !profileReady ? '' : 'components.simpleMode.live.noCamera'
+      "
     >
       <template #overlay-top="{ caption, ago, numbers }">
         <div class="min-w-0">
@@ -74,7 +76,7 @@
       </div>
 
       <SimpleSetupChecks
-        v-if="phase === 'prepare'"
+        v-if="phase === 'prepare' && !profileLoading"
         :key="`checks-${panelOpen}`"
         :folded="!panelOpen"
       />
@@ -123,7 +125,11 @@
         :status="step.status"
         :current="step.id === leadId"
         :title="$t(`components.simpleMode.steps.${step.id}.title`)"
-        :description="$t(`components.simpleMode.steps.${step.id}.description`)"
+        :description="
+          step.id === 'connect' && !profileReady
+            ? ''
+            : $t(`components.simpleMode.steps.${step.id}.description`)
+        "
         :summary="summaries[step.id] || ''"
         :markable="MARKABLE_STEPS.includes(step.id) && !markIsMain(step.id)"
         :skippable="SKIPPABLE_STEPS.includes(step.id)"
@@ -267,7 +273,11 @@
         <!-- Guiding: the guider built into PINS, chosen and calibrated once -->
         <template v-else-if="step.id === 'guide'">
           <!-- Which guider is set up is only known with the profile -->
-          <p v-if="!profileReady" class="text-sm text-content-muted">{{ profileNote }}</p>
+          <p v-if="profileFailed" class="text-sm text-content-muted">
+            {{ $t('components.deviceProfile.failed') }}
+          </p>
+          <!-- The connect step tells that it is loading -->
+          <template v-else-if="profileLoading"></template>
           <template v-else-if="!usesNativeGuider">
             <p class="text-sm text-content">
               {{ $t('components.simpleMode.steps.guide.useNativeHint') }}
@@ -569,11 +579,8 @@ const { allConnected, equipmentToConnect, problemDevices, isDeviceConnected } =
   useEquipmentConnection();
 // Until the profile is there, missing devices and settings are only not known yet.
 const profileReady = computed(() => store.profileStatus === 'ready');
-const profileNote = computed(() =>
-  store.profileStatus === 'error'
-    ? t('components.deviceProfile.failed')
-    : t('components.deviceProfile.loading')
-);
+const profileLoading = computed(() => store.profileStatus === 'loading');
+const profileFailed = computed(() => store.profileStatus === 'error');
 const { locationMissing, databaseMissing } = useSimpleSetupChecks();
 const {
   wantedSteps,
@@ -950,12 +957,13 @@ const summaries = computed(() => {
   const connected = equipmentToConnect.value.filter((d) => isDeviceConnected(d.apiName)).length;
   const lastAf = lastAfTimestamp.value ? new Date(lastAfTimestamp.value).getTime() : null;
   return {
+    // Until then SimpleRigCard in the step tells what is going on
     connect: profileReady.value
       ? t('components.simpleMode.steps.connect.summary', {
           connected,
           total: equipmentToConnect.value.length,
         })
-      : profileNote.value,
+      : '',
     cool: !store.cameraInfo.Connected
       ? ''
       : cameraWarming.value

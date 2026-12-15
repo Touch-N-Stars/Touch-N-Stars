@@ -419,6 +419,8 @@ const DEFAULTS = {
   connected: [],
   // Devices that do not connect when asked to
   refuses: ALL_DEVICES,
+  // Devices that do not disconnect when asked to
+  refusesDisconnect: [],
   // A promise here holds the profile back until it resolves, `profileFails` refuses it
   profileGate: null,
   profileFails: false,
@@ -528,6 +530,7 @@ export function createRig(readPicture) {
       return 'Connected';
     });
     routes[`/v2/api/equipment/${path}/disconnect`] = when(() => {
+      if (rig.refusesDisconnect.includes(name)) return new Refusal('Failed to disconnect device');
       if (rig.connected.includes(name)) setConnected(name, false);
       return 'Disconnected';
     });

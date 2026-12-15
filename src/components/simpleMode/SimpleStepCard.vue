@@ -40,7 +40,7 @@
     </button>
 
     <div v-if="open" class="px-3 pb-3 flex flex-col gap-3">
-      <p class="text-sm text-content-muted">{{ description }}</p>
+      <p v-if="description" class="text-sm text-content-muted">{{ description }}</p>
       <slot />
       <!-- Hand marks for what the app cannot read from the devices -->
       <div v-if="markable || skippable" class="flex flex-wrap gap-2">
@@ -83,6 +83,7 @@ import Spinner from '@/components/helpers/Spinner.vue';
 const props = defineProps({
   number: { type: Number, required: true },
   title: { type: String, required: true },
+  // Empty while there is nothing to do yet
   description: { type: String, required: true },
   // One short line next to the title, e.g. the live value of the step
   summary: { type: String, default: '' },

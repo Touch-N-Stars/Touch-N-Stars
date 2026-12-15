@@ -4,9 +4,9 @@ import { getUrls, simpleGetRequest } from './core';
 export default {
   //-------------------------------------  flatdevice ---------------------------------------
 
-  flatdeviceAction(action) {
+  flatdeviceAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/flatdevice/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/flatdevice/${action}`, config);
   },
 
   flatdeviceCancelConnect() {

@@ -79,7 +79,9 @@
       </button>
     </div>
 
+    <!-- Not while the profile loads: which devices there are to change is not known yet -->
     <router-link
+      v-if="store.profileStatus !== 'loading'"
       to="/equipment"
       class="flex items-center self-start min-h-touch text-xs text-accent underline"
     >

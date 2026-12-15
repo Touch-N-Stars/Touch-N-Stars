@@ -22,6 +22,34 @@ const DIALOG = `[...document.querySelectorAll('[role="dialog"]')].at(-1)`;
 const ASK_FOR_EVENTS = `${STORE('store')}.lastEventHistoryFetch = 0`;
 const ASK_FOR_PROFILE = `${STORE('store')}.lastProfileFetch = 0`;
 
+// Every toast the app shows from now on, also one that is gone again before a check looks.
+const WATCH_TOASTS = `(() => {
+  window.shownToasts = [];
+  ${STORE('toastStore')}.$onAction(({ name, args }) => {
+    if (name === 'showToast') window.shownToasts.push(args[0].title + ': ' + args[0].message);
+  });
+})()`;
+const CLOSE_TOAST = `${STORE('toastStore')}.closeToast()`;
+
+// Notes what the start page shows while the profile loads and after it, every 50 ms.
+const WATCH_LOADING = ({ loading, premature }) => `(() => {
+  window.loadingSamples = [];
+  const visible = (element) => element.getClientRects().length > 0;
+  setInterval(() => {
+    const text = document.body.innerText;
+    const action = document.querySelector('[data-testid="main-action"]');
+    const rect = action?.getBoundingClientRect();
+    window.loadingSamples.push({
+      status: ${STORE('store')}.profileStatus,
+      notes: text.split(${JSON.stringify(loading)}).length - 1,
+      spinners: [...document.querySelectorAll('.animate-spin')].filter(visible).length,
+      premature: ${JSON.stringify(premature)}.filter((label) => text.includes(label)),
+      action: action && [action.innerText.trim(), action.disabled].join(),
+      place: rect && [rect.x, rect.y, rect.width, rect.height].map(Math.round).join(),
+    });
+  }, 50);
+})()`;
+
 function translator(language) {
   const messages = JSON.parse(fs.readFileSync(`src/locales/${language}.json`, 'utf8'));
   return (key, values = {}) => {
@@ -45,10 +73,18 @@ class DeviceProblemChecks {
     if (!passed) this.failures.push(`${this.language} device problems: ${label}`);
   }
 
-  open(route, target) {
+  async open(route, target) {
     const { language } = this;
     const simpleMode = route === '/start';
-    return openRigPage(this.options, { route, simpleMode, language, ...target });
+    const page = await openRigPage(this.options, { route, simpleMode, language, ...target });
+    await page.evaluate(WATCH_TOASTS);
+    return page;
+  }
+
+  // The help at the device is the only message: no toast on top of it, not even for a moment.
+  async expectNoToast(page, label) {
+    const toasts = await page.evaluate('window.shownToasts');
+    this.expect(toasts.length === 0, [label, ...toasts].join('; '));
   }
 
   device(name) {
@@ -152,6 +188,7 @@ class DeviceProblemChecks {
       ),
       'a failed single connect is explained in the row of the device'
     );
+    await this.expectNoToast(page, 'a failed single connect shows no toast');
     this.expect(
       await page.evaluate(
         `['device-retry', 'serial-port-check', 'device-driver-finder']
@@ -218,6 +255,7 @@ class DeviceProblemChecks {
         JSON.stringify({ mountAction: 'failed', cameraAction: 'failed' }),
       'connect all names both devices that failed'
     );
+    await this.expectNoToast(page, 'connect all shows no toast for them');
     this.expect(state.connected.length === EIGHT_DEVICES.length - 2, 'the others are connected');
     const summary = await page.evaluate(`${byTestId('device-problem-summary')}.innerText`);
     this.expect(
@@ -246,6 +284,23 @@ class DeviceProblemChecks {
       (await this.problems(page)).cameraAction === 'failed',
       'the note of the other device stays'
     );
+    await this.expectNoToast(page, 'nothing of the failed connect is left after the retry');
+
+    // Something else goes wrong while the help of the camera is open
+    state.refusesDisconnect = ['focuser'];
+    await page.evaluate(ASK_FOR_EVENTS);
+    await page.waitFor(`${STORE('store')}.focuserInfo.Connected`, 'the focuser to connect');
+    await this.toggleConnection(page, 'focuser', 'components.selectDevices.disconnect');
+    await page.waitFor(
+      `document.body.innerText.includes('Failed to disconnect device')`,
+      'the toast of the refused disconnect'
+    );
+    this.expect(
+      await page.evaluate(`!!${card('camera')} && window.shownToasts.length === 1`),
+      'an unrelated error keeps its toast next to the help'
+    );
+    state.refusesDisconnect = [];
+    await page.evaluate(CLOSE_TOAST);
 
     // Another profile
     state.profileId = 'another-profile';
@@ -313,6 +368,7 @@ class DeviceProblemChecks {
       ),
       'simple mode opens one note and lists the other two'
     );
+    await this.expectNoToast(page, 'connect everything shows no toast for the three');
     this.failures.push(
       ...(await checkSizes(page, {
         name: 'start-problems',
@@ -351,6 +407,7 @@ class DeviceProblemChecks {
       [...state.connectRequests].sort().join() === 'camera,focuser,mount',
       `the second run connects only what is missing (${state.connectRequests.join()})`
     );
+    await this.expectNoToast(page, 'nothing of the failed run is left after the second one');
 
     // The connection to the backend breaks: the devices are not at fault, also when they are
     // gone afterwards because the backend started over.
@@ -408,6 +465,19 @@ class DeviceProblemChecks {
         this.expect(await page.evaluate(`${connectAllButton}.disabled`), 'nothing to connect yet');
       }
       await page.screenshot(path.join(this.screenshotDir, '390x844', `${name}-loading.png`));
+      if (route === '/start') {
+        this.failures.push(
+          ...(await checkSizes(page, {
+            name: 'start-loading',
+            title: `${this.language} /start while the profile loads`,
+            action: t('components.simpleMode.rig.connectAll'),
+            disabled: true,
+            screenshotDir: this.screenshotDir,
+          }))
+        );
+        await page.setViewport(START_SIZE);
+        await page.evaluate(WAIT(300));
+      }
 
       state.profileFails = true;
       release();
@@ -418,6 +488,22 @@ class DeviceProblemChecks {
         await page.evaluate(`!${says('components.deviceProfile.empty')}`),
         `${name}: a profile that could not be loaded is not an empty one`
       );
+      if (route === '/start') {
+        const failed = await page.evaluate(`({
+          notes: document.body.innerText
+            .split(${JSON.stringify(t('components.deviceProfile.failed'))}).length - 1,
+          loading: ${says('components.deviceProfile.loading')},
+          action: ${byTestId('main-action')}.innerText.trim(),
+          disabled: ${byTestId('main-action')}.disabled,
+        })`);
+        this.expect(
+          failed.notes === 1 &&
+            !failed.loading &&
+            failed.action === t('components.deviceProfile.loadAgain') &&
+            !failed.disabled,
+          `start: one note says so, and the main action loads again (${JSON.stringify(failed)})`
+        );
+      }
 
       state.profileFails = false;
       state.profileGate = null;
@@ -431,10 +517,89 @@ class DeviceProblemChecks {
       await page.close();
     }
 
+    await this.slowProfile(3, ACTION_VIEWPORTS['360x740']);
+    await this.slowProfile(10, START_SIZE);
+
     const page = await this.open('/equipment', { scenario: 'no-devices' });
     this.expect(
       await page.evaluate(says('components.deviceProfile.empty')),
       'an empty profile is named as such'
+    );
+    await page.close();
+  }
+
+  // The start page during a slow start of the rig, from the first moment to the loaded profile
+  async slowProfile(seconds, viewport) {
+    const { t } = this;
+    const connectAll = t('components.simpleMode.rig.connectAll');
+    const label = `start, profile after ${seconds} s:`;
+    let release;
+    const page = await this.open('/start', {
+      scenario: 'eight-disconnected',
+      changes: { profileGate: new Promise((resolve) => (release = resolve)) },
+      waitForRig: false,
+    });
+    await page.setViewport(viewport);
+    const loading = t('components.deviceProfile.loading');
+    await page.waitFor(
+      `document.body.innerText.includes(${JSON.stringify(loading)})`,
+      'the loading note'
+    );
+    await page.evaluate(WAIT(500));
+    const summary = (total) =>
+      t('components.simpleMode.steps.connect.summary', { connected: 0, total });
+    await page.evaluate(
+      WATCH_LOADING({
+        loading,
+        premature: [
+          t('components.simpleMode.steps.connect.description'),
+          t('components.simpleMode.steps.connect.hint'),
+          t('components.simpleMode.live.noCamera'),
+          t('components.simpleMode.setupChecks.title'),
+          t('components.simpleMode.rig.changeDevices'),
+          t('components.simpleMode.rig.empty'),
+          t('components.simpleMode.rig.openWizard'),
+          t('components.simpleMode.rig.noMountHint'),
+          summary(0),
+        ],
+      })
+    );
+    await page.evaluate(WAIT(seconds * 1000));
+    const size = `${viewport.width}x${viewport.height}`;
+    await page.screenshot(path.join(this.screenshotDir, size, `start-loading-${seconds}s.png`));
+    release();
+    await page.waitFor(
+      `document.body.innerText.includes(${JSON.stringify(summary(EIGHT_DEVICES.length))})`,
+      'the devices of the profile'
+    );
+    await page.evaluate(WAIT(1000));
+    await page.screenshot(path.join(this.screenshotDir, size, `start-loaded-${seconds}s.png`));
+
+    const samples = await page.evaluate('window.loadingSamples');
+    const waiting = samples.filter(({ status }) => status === 'loading');
+    const loaded = samples.at(-1);
+    const all = (list, key) => [...new Set(list.map((sample) => String(sample[key])))];
+    this.expect(
+      waiting.length > seconds * 10 &&
+        all(waiting, 'notes').join() === '1' &&
+        all(waiting, 'spinners').join() === '1',
+      `${label} one note and one spinner (${all(waiting, 'notes')} / ${all(waiting, 'spinners')})`
+    );
+    this.expect(
+      all(waiting, 'premature').join('') === '',
+      `${label} asks for nothing yet ${all(waiting, 'premature')}`
+    );
+    this.expect(
+      all(waiting, 'action').join() === `${connectAll},true`,
+      `${label} the main action waits disabled (${all(waiting, 'action')})`
+    );
+    this.expect(
+      loaded.notes === 0 && loaded.spinners === 0 && loaded.action === `${connectAll},false`,
+      `${label} then it can be tapped and the note is gone`
+    );
+    this.expect(
+      all(samples, 'place').length === 1,
+      `${label} it never moves (${all(samples, 'place').join(' -> ')})`
     );
     await page.close();
   }

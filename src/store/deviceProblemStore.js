@@ -186,7 +186,10 @@ export const useDeviceProblemStore = defineStore('deviceProblems', {
       const isLatest = () => this.problems[apiAction] === problem;
       try {
         if (!problem.device.category && problem.device.id) {
-          const response = await apiService[apiAction]('list-devices');
+          // A background read for the help, which does without it when it fails
+          const response = await apiService[apiAction]('list-devices', {
+            suppressErrorToast: true,
+          });
           const list = Array.isArray(response?.Response) ? response.Response : [];
           const entry = list.find((device) => String(device?.Id) === problem.device.id);
           if (!isLatest()) return;

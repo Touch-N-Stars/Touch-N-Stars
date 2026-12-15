@@ -31,7 +31,10 @@ const PREFLIGHT_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
 };
 
-/** Returned by an Advanced API route to refuse the request the way N.I.N.A. does. */
+/**
+ * Returned by an Advanced API route to refuse the request the way N.I.N.A. does: the answer is
+ * HTTP 200, only its body carries the error (ninaAPI never sets the HTTP status).
+ */
 export class Refusal {
   constructor(message, status = 400) {
     this.message = message;
@@ -109,7 +112,7 @@ export async function startFakeBackend({
     if (pluginBody !== undefined) return sendJson(response, pluginBody);
     if (body instanceof Refusal) {
       const { message: Error, status: StatusCode } = body;
-      return sendJson(response, { Response: '', Error, StatusCode, Success: false }, StatusCode);
+      return sendJson(response, { Response: '', Error, StatusCode, Success: false });
     }
     if (body !== undefined) {
       // The Advanced API sends images as the bare file, without its JSON envelope.

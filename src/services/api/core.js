@@ -117,9 +117,11 @@ rawHttp.interceptors.request.use((config) => {
   return config;
 });
 
-export const simpleGetRequest = (url) => {
+// `config` is the axios config of this one request, e.g. { suppressErrorToast: true }
+// (see errorHandler.js) where the caller shows the failure itself.
+export const simpleGetRequest = (url, config) => {
   const request = axios
-    .get(url)
+    .get(url, config)
     .then((response) => response.data)
     .catch((error) => {
       throw error;

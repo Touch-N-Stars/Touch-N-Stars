@@ -14,9 +14,10 @@ export function useConnectAction() {
   const { isConnecting, allConnected, equipmentToConnect, connectAll } = useEquipmentConnection();
 
   return computed(() => {
-    // An empty list says nothing before the profile is there
+    // An empty list says nothing before the profile is there. SimpleRigCard tells that it is
+    // loading; the button only keeps its place.
     if (store.profileStatus === 'loading') {
-      return { label: t('components.deviceProfile.loading'), busy: true };
+      return { label: t('components.simpleMode.rig.connectAll'), disabled: true };
     }
     if (store.profileStatus === 'error') {
       return { label: t('components.deviceProfile.loadAgain'), run: () => store.reloadProfile() };

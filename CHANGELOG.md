@@ -29,7 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Equipment: "Connect All" now leaves devices alone that are already connected instead of connecting them again.
-- Equipment, Simple mode: While the devices of the profile are still loading, the app now says so instead of offering the setup assistant. If they cannot be loaded, a button tries again.
+- Equipment: When a device does not connect, the app no longer shows a technical message such as "API Status 400" as well, which could still be there after the device was connected. The answer of the rig stands under "More help" at the device and in the log.
+- Equipment, Simple mode: While the devices of the profile are still loading, the app now says so instead of offering the setup assistant. On the start page "Connect everything" waits greyed out in its place and nothing asks you to connect devices yet. If they cannot be loaded, a button tries again.
 - Equipment (PINS): Connecting an Alpaca device listed as OFFLINE now searches for it again instead of restarting an unrelated INDI driver.
 - Equipment (PINS): Without internet the INDI driver installation now says so instead of showing an empty list.
 - Equipment (PINS): The settings cog of an INDI device listed as OFFLINE is no longer greyed out, so its serial port can be changed when a wrong port is what keeps it offline.

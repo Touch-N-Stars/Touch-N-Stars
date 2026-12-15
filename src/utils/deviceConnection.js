@@ -19,6 +19,10 @@ import {
   setProfileDevice,
 } from '@/utils/equipmentDevices';
 
+// For the requests of an attempt whose failure ends up in the deviceProblemStore: the help at the
+// device reports it, so the interceptor only logs it (errorHandler.js) and shows no toast.
+const REPORTED_AT_DEVICE = { suppressErrorToast: true };
+
 // Attempts by apiAction, so cancelDeviceConnect() can mark the one it aborts.
 const runningAttempts = new Map();
 
@@ -82,7 +86,7 @@ async function recordAttempt(apiAction, device, run) {
  */
 export function connectProfileDevice(apiAction, { confirm = async () => true } = {}) {
   return recordAttempt(apiAction, null, async () => {
-    requireConnected(await apiService[apiAction]('connect'));
+    requireConnected(await apiService[apiAction]('connect', REPORTED_AT_DEVICE));
     if (!(await confirm())) throw new Error('The device did not report as connected');
     return { status: 'connected' };
   });
@@ -159,9 +163,13 @@ async function connectPicked(
   }
 
   console.log('[deviceConnection] connect', apiAction, 'to', target?.DisplayName, 'ID:', deviceId);
-  const response = await apiService[apiAction]('connect?to=' + encodeURIComponent(deviceId));
+  const response = await apiService[apiAction](
+    'connect?to=' + encodeURIComponent(deviceId),
+    REPORTED_AT_DEVICE
+  );
   if (deviceId === 'PHD2_Single') {
-    await apiService.connectPHD2();
+    // Once the guider is connected no help shows up, so a failure here needs its toast.
+    await apiService.connectPHD2({ quiet: !response?.Success });
   }
   try {
     requireConnected(response);
@@ -194,7 +202,7 @@ async function recoverOfflineDevice(apiAction, offlineEntry, deviceId, options) 
         return { status: 'found', device: offlineEntry, indi };
       }
     } else {
-      await apiService[apiAction]('rescan');
+      await apiService[apiAction]('rescan', REPORTED_AT_DEVICE);
     }
     const resolved = resolveReloadedDevice(offlineEntry, await refreshDevices());
     // Connecting with the placeholder's Id would just reproduce the original failure.
