@@ -188,8 +188,8 @@ async function startUpgrade() {
 }
 
 onMounted(() => {
-  // If the app was reloaded mid-upgrade without ever opening the PINS page,
-  // nothing else would resurrect the tracker and its blocking overlay.
+  // App.vue restores an upgrade that outlived a restart once PINS is detected; this
+  // covers the step opening first. The shared tracker ignores the second call.
   restoreUpgradeState();
   checkUpdates();
 });
