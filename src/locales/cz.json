@@ -6136,6 +6136,7 @@
       "domeOpen": "Otevření štěrbiny kopule selhalo",
       "domeClose": "Zavření štěrbiny kopule selhalo",
       "capture": "Snímek selhal",
+      "captureAbort": "Expozici se nepodařilo zastavit",
       "captureStart": "Snímek nelze spustit",
       "sequenceStart": "Sekvenci nelze spustit",
       "guidingStart": "Guiding nelze spustit",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Zaostření",
-          "description": "Ostré hvězdy rozhodují o noci – a potřebují je i další kroky: polární zarovnání a centrování cíle zjišťují polohu ze snímku. Zamiřte dalekohled na část oblohy s hvězdami. S motorovým zaostřovačem to udělá autofokus; bez něj zaostřete ručně podle živých snímků.",
+          "description": "Ostré hvězdy rozhodují o noci – a potřebují je i další kroky: polární zarovnání a centrování cíle zjišťují polohu ze snímku. Zamiřte dalekohled na část oblohy s hvězdami. S motorovým zaostřovačem to udělá autofokus; bez něj zaostřete ručně podle živých snímků. Pokud autofokus nenajde hvězdy, zaostřete nejdřív šipkami.",
           "autofocus": "Spustit autofokus",
           "watch": "Sledovat křivku ostření",
           "lastRun": "Poslední autofokus v {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofokus zrušen. Fokuser se vrací tam, kde byl předtím.",
           "setup": "Nastavit autofokus",
           "liveHint": "Není připojen motorový fokusér: pořizuj snímky ve smyčce a otáčej fokusérem, dokud nejsou hvězdy co nejmenší a HFR nejnižší.",
-          "live": "Zaostřit ručně pomocí živých snímků"
+          "live": "Zaostřit ručně pomocí živých snímků",
+          "manual": "Zaostřit šipkami"
         },
         "guide": {
           "title": "Nastavte pointaci",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "Centrování zatím nemůže fungovat: není nainstalována hvězdná mapa, viz „Před první nocí“ výše."
       },
       "backToNight": "Zpět k vaší noci",
+      "manualFocus": {
+        "outdated": "Starší snímek · Spusťte náhled pro aktuální polohu.",
+        "hfrHelp": "HFR měří velikost hvězd na zkušebním snímku. Čím nižší hodnota, tím ostřejší hvězdy.",
+        "coarse": "Hrubě",
+        "fine": "Jemně",
+        "halt": "Stop",
+        "resume": "Spustit náhled",
+        "pause": "Zastavit náhled",
+        "waiting": "Čekání na nový snímek…",
+        "hint": "Klepni na šipku a počkej na snímek. Pokud se hvězdy zvětšují, změň směr. Jakmile jsou malé a jasné, spusť autofokus.",
+        "cameraBusy": "Kamera je zaneprázdněná. Zkuste to později.",
+        "position": "Pozice fokuséru",
+        "close": "Zavřít ovládání fokuséru",
+        "stop": "Zastavit fokusér",
+        "moving": "Fokusér se pohybuje, pak následuje další snímek",
+        "inBig": "Fokusér dovnitř, velký krok ({steps})",
+        "inSmall": "Fokusér dovnitř, malý krok ({steps})",
+        "outSmall": "Fokusér ven, malý krok ({steps})",
+        "outBig": "Fokusér ven, velký krok ({steps})",
+        "lost": "Fokusér neodpovídá. Zkontroluj, zda je připojený, a zkus to znovu.",
+        "notReached": "Fokusér se zastavil na {position} a nedojel tam, kam měl. Možná narazil na koncový doraz."
+      },
       "cockpit": {
         "title": "Pořizování snímků",
         "noTargetName": "Váš plán",

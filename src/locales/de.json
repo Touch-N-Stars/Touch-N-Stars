@@ -6136,6 +6136,7 @@
       "domeOpen": "Öffnen des Kuppelspalts fehlgeschlagen",
       "domeClose": "Schließen des Kuppelspalts fehlgeschlagen",
       "capture": "Aufnahme fehlgeschlagen",
+      "captureAbort": "Belichtung konnte nicht gestoppt werden",
       "captureStart": "Aufnahme konnte nicht gestartet werden",
       "sequenceStart": "Sequenz konnte nicht gestartet werden",
       "guidingStart": "Guiding konnte nicht gestartet werden",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Fokus",
-          "description": "Scharfe Sterne entscheiden über die Nacht – und die nächsten Schritte brauchen sie auch: Polausrichtung und Zielzentrierung ermitteln die Position aus einem Bild. Richte das Teleskop auf einen Himmelsbereich mit Sternen. Mit Motorfokussierer erledigt der Autofokus die Arbeit; ohne fokussierst du von Hand anhand von Livebildern.",
+          "description": "Richte das Teleskop auf einen Himmelsbereich mit Sternen. Für die Polausrichtung und die Zielsuche brauchst du ein scharfes Bild. Findet der Autofokus keine Sterne? Stelle den Fokus zuerst mit den Pfeilen ein. Ohne Motor fokussierst du von Hand mit Live-Bildern.",
           "autofocus": "Autofokus starten",
           "watch": "Fokuskurve beobachten",
           "lastRun": "Letzter Autofokus um {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofokus abgebrochen. Der Fokussierer fährt dorthin zurück, wo er vorher war.",
           "setup": "Autofokus einrichten",
           "liveHint": "Kein Motorfokussierer verbunden: Nimm fortlaufend Bilder auf und dreh am Fokussierer, bis die Sterne so klein wie möglich sind und der HFR am niedrigsten ist.",
-          "live": "Von Hand mit Live-Bildern fokussieren"
+          "live": "Von Hand mit Live-Bildern fokussieren",
+          "manual": "Fokus mit Pfeilen einstellen"
         },
         "guide": {
           "title": "Guiding einrichten",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "Das Zentrieren kann noch nicht funktionieren: Es ist keine Sternkarte installiert, siehe „Vor deiner ersten Nacht“ oben."
       },
       "backToNight": "Zurück zu deiner Nacht",
+      "manualFocus": {
+        "outdated": "Älteres Bild · Starte die Live-Bilder für die aktuelle Position.",
+        "hfrHelp": "Der HFR zeigt die Größe der Sterne im Testbild. Je kleiner der Wert, desto schärfer die Sterne.",
+        "coarse": "Grob",
+        "fine": "Fein",
+        "halt": "Stopp",
+        "resume": "Live-Bilder starten",
+        "pause": "Live-Bilder stoppen",
+        "waiting": "Warte auf das neue Testbild …",
+        "hint": "Tippe auf einen Pfeil und warte auf das neue Bild. Werden die Sterne größer, wechsle die Richtung. Sind sie klein und deutlich, starte den Autofokus.",
+        "cameraBusy": "Die Kamera ist noch beschäftigt. Versuche es später erneut.",
+        "position": "Aktuelle Position",
+        "close": "Fokussierer-Steuerung schließen",
+        "stop": "Fokussierer stoppen",
+        "moving": "Fokussierer fährt, danach kommt das nächste Bild",
+        "inBig": "Fokussierer rein, großer Schritt ({steps})",
+        "inSmall": "Fokussierer rein, kleiner Schritt ({steps})",
+        "outSmall": "Fokussierer raus, kleiner Schritt ({steps})",
+        "outBig": "Fokussierer raus, großer Schritt ({steps})",
+        "lost": "Der Fokussierer antwortet nicht. Prüfe, ob er verbunden ist, und versuche es erneut.",
+        "notReached": "Der Fokussierer ist bei {position} stehen geblieben und nicht am Ziel angekommen. Vielleicht ist er am Endanschlag."
+      },
       "cockpit": {
         "title": "Aufnahme läuft",
         "noTargetName": "Dein Plan",

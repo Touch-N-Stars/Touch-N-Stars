@@ -29,7 +29,10 @@
         :altText="$t('components.simpleMode.live.lastPicture')"
       >
         <template #placeholder>
-          <Spinner v-if="loadingPicture" size="lg" class="text-accent" />
+          <p v-if="manualFocus" role="status" class="p-2 text-center text-sm text-content">
+            {{ focusStatus || $t('components.simpleMode.live.firstPicture') }}
+          </p>
+          <Spinner v-else-if="loadingPicture" size="lg" class="text-accent" />
           <!-- The logo in a picture frame, so the empty stage reads as the place of the first
                picture. Without room for it (a phone, where the panel needs the space) only the
                text stays; above an opened panel not even that. -->
@@ -54,6 +57,28 @@
           </div>
         </template>
       </ZoomableImage>
+      <!-- While the focuser moves the old picture stays, to compare the stars with and to keep the
+           zoom; the note says that it is old. -->
+      <div
+        v-if="manualFocus && pictureUrl"
+        class="absolute inset-0 z-10 flex flex-col items-center justify-between p-1 text-xs text-content pointer-events-none"
+      >
+        <span role="status">
+          <span
+            v-if="focusStatus"
+            class="flex items-center gap-2 rounded-control bg-surface-1/90 px-3 py-1"
+          >
+            <Spinner v-if="hold || takingPicture" size="sm" class="text-accent" />
+            {{ focusStatus }}
+          </span>
+        </span>
+        <span
+          v-if="numbers"
+          class="rounded-control bg-surface-1/90 px-3 py-1 font-semibold tabular-nums"
+        >
+          {{ numbers }}
+        </span>
+      </div>
     </div>
 
     <!-- No loading overlay: with short exposures it would cover the picture every few
@@ -62,9 +87,13 @@
          something to tap. A floating chip like the camera page's controls. -->
     <div
       ref="topEl"
+      :style="sideBySide ? { right: widePanelWidth } : {}"
       class="absolute top-0 inset-x-0 z-30 flex flex-col gap-2 p-2 pointer-events-none"
     >
       <div class="rounded-control bg-surface-1/90 shadow-lg overflow-hidden text-content text-left">
+        <p v-if="manualFocus && !compactFocus" class="px-3 py-2 text-xs">
+          {{ $t('components.simpleMode.manualFocus.hint') }}
+        </p>
         <div
           v-if="$slots['overlay-top']"
           class="flex items-start justify-between gap-3 px-3 pt-2"
@@ -109,7 +138,8 @@
 
       <div
         ref="scrollEl"
-        class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 flex flex-col gap-3 empty:hidden"
+        class="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col empty:hidden"
+        :class="compactFocus ? 'p-1 gap-1' : 'p-3 gap-3'"
       >
         <!-- Test picture: what the camera sees now, once or in a loop (focusing by hand) -->
         <div v-if="showTestPicture" class="flex gap-2">
@@ -131,26 +161,48 @@
             v-if="!store.cameraInfo.IsExposing && !cameraStore.isLooping"
             type="button"
             class="tns-btn-secondary px-2!"
-            :disabled="cameraStore.loading"
-            @click="takeTestPicture()"
+            :disabled="cameraStore.loading || hold || manualFocus?.ending"
+            @click="takeTestPicture({ loop: !!manualFocus })"
           >
-            <CameraIcon class="hidden min-[380px]:block w-5 h-5 shrink-0" />
-            {{ $t('components.simpleMode.live.testPicture') }}
-          </button>
-          <button v-else type="button" class="tns-btn-danger" @click="stopTestPictures">
-            {{ $t('components.simpleMode.live.abort') }}
+            <CameraIcon v-if="!manualFocus" class="hidden min-[380px]:block w-5 h-5 shrink-0" />
+            {{
+              $t(
+                manualFocus
+                  ? 'components.simpleMode.manualFocus.resume'
+                  : 'components.simpleMode.live.testPicture'
+              )
+            }}
           </button>
           <button
+            v-else
             type="button"
-            class="tns-btn-secondary w-auto! shrink-0 px-3!"
-            :class="cameraStore.isLooping ? 'border-accent! text-accent!' : ''"
-            :aria-pressed="cameraStore.isLooping"
-            :aria-label="$t('components.simpleMode.live.loop')"
-            :title="$t('components.simpleMode.live.loop')"
-            @click="toggleLoop"
+            class="tns-btn-danger"
+            :disabled="manualFocus?.ending || hold"
+            @click="stopTestPictures"
           >
-            <ArrowPathIcon class="w-5 h-5" />
+            {{
+              $t(
+                manualFocus
+                  ? 'components.simpleMode.manualFocus.pause'
+                  : 'components.simpleMode.live.abort'
+              )
+            }}
           </button>
+          <!-- Focusing with the motor always loops, so the toggle gives way to the way out -->
+          <slot name="test-picture-end">
+            <button
+              type="button"
+              class="tns-btn-secondary w-auto! shrink-0 px-3!"
+              :class="cameraStore.isLooping ? 'border-accent! text-accent!' : ''"
+              :aria-pressed="cameraStore.isLooping"
+              :aria-label="$t('components.simpleMode.live.loop')"
+              :title="$t('components.simpleMode.live.loop')"
+              :disabled="hold"
+              @click="toggleLoop"
+            >
+              <ArrowPathIcon class="w-5 h-5" />
+            </button>
+          </slot>
         </div>
 
         <slot />
@@ -234,7 +286,8 @@
       <!-- Opaque, so text scrolling under it cannot be mistaken for part of the action -->
       <div
         v-if="$slots.footer"
-        class="shrink-0 border-t border-line bg-ground p-3 first:border-t-0"
+        class="shrink-0 border-t border-line bg-ground first:border-t-0"
+        :class="compactFocus ? 'p-1' : 'p-3'"
       >
         <slot name="footer" />
       </div>
@@ -271,6 +324,10 @@ import { localDecimal } from '@/utils/localeNumber';
 const props = defineProps({
   // The test picture controls at the top of the panel (while the night is prepared)
   testPicture: { type: Boolean, default: false },
+  // Focusing with the motor: only its test pictures count, with their sharpness on the picture
+  manualFocus: { type: Object, default: null },
+  // No test picture can be started now, e.g. because the focuser moves
+  hold: { type: Boolean, default: false },
   // Show the histogram (and with testPicture the sharpness trend and camera values)
   details: { type: Boolean, default: false },
   // Let the panel take more of the stage, for a panel that was opened
@@ -325,6 +382,10 @@ onBeforeUnmount(() => {
 // strip stays for "your first picture appears here"; a picture takes its room back. The minimum
 // keeps a step readable on a stage that is hardly taller than the panel (small or sideways phone).
 const EMPTY_STRIP_PX = 64;
+// In landscape the focus controls get their own column, including the stop button.
+const sideBySide = computed(() => props.manualFocus && wide.value);
+const compactFocus = computed(() => sideBySide.value && stageHeight.value < 280);
+const widePanelWidth = 'min(24rem, 60%)';
 const panelMaxHeight = computed(() => {
   const free = stageHeight.value - topHeight.value - GAP_PX;
   if (props.tall) return Math.min(free, stageHeight.value * 0.85);
@@ -339,9 +400,11 @@ const KEYBOARD_LIFT =
 const panelStyle = computed(() => ({
   bottom: `calc(${GAP_PX}px + ${KEYBOARD_LIFT})`,
   // Not measured yet: no limit for the one frame before mount
-  maxHeight: stageHeight.value
-    ? `min(${Math.round(panelMaxHeight.value)}px, calc(${stageHeight.value - topHeight.value - GAP_PX}px - ${KEYBOARD_LIFT}))`
-    : undefined,
+  maxHeight: sideBySide.value
+    ? `calc(100% - ${2 * GAP_PX}px - ${KEYBOARD_LIFT})`
+    : stageHeight.value
+      ? `min(${Math.round(panelMaxHeight.value)}px, calc(${stageHeight.value - topHeight.value - GAP_PX}px - ${KEYBOARD_LIFT}))`
+      : undefined,
 }));
 // The framed logo needs this much; below it the frame holds its text only.
 const LOGO_ROOM_PX = 180;
@@ -355,11 +418,11 @@ const pictureBox = computed(() => {
     return { top: `${topHeight.value}px`, bottom: `${panelHeight.value + 2 * GAP_PX}px` };
   }
   // The empty frame stays clear of the chip and the panel, a picture goes under them
-  if (!pictureUrl.value) {
+  if (sideBySide.value || !pictureUrl.value) {
     return {
       top: `${topHeight.value}px`,
       bottom: '0px',
-      right: `calc(min(24rem, 60%) + ${GAP_PX}px)`,
+      right: `calc(${widePanelWidth} + ${GAP_PX}px)`,
     };
   }
   return { top: '0px', bottom: '0px' };
@@ -442,16 +505,20 @@ const previewIsOwn = computed(() => {
   return delay >= 0 && delay <= own.exposure * 1000 + OWN_CAPTURE_SLACK_MS;
 });
 
-const picture = computed(() =>
-  latestPicture({
+const picture = computed(() => {
+  // Without this a saved picture could step in while the loop pauses for a move
+  if (props.manualFocus && imageStore.imageData) {
+    return { source: 'preview', atMs: previewAtMs.value };
+  }
+  return latestPicture({
     preview: imageStore.imageData
       ? { url: imageStore.imageData, atMs: previewAtMs.value, own: previewIsOwn.value }
       : null,
     history: store.imageHistoryInfo,
     isDeleted,
     historyArrivedAtMs: historyArrivedAtMs.value,
-  })
-);
+  });
+});
 
 // Known before the file is loaded, so the panel does not jump once it is
 const hasPicture = computed(() => Boolean(picture.value));
@@ -482,6 +549,17 @@ watch(
   { immediate: true }
 );
 
+// Keeping the old frame preserves zoom. Pausing the loop does not make that frame current.
+const takingPicture = computed(
+  () => cameraStore.loading || cameraStore.isLooping || store.cameraInfo.IsExposing
+);
+const focusStatus = computed(() => {
+  if (props.hold) return t('components.simpleMode.manualFocus.moving');
+  if (!props.manualFocus?.pictureOutdated) return '';
+  if (takingPicture.value) return t('components.simpleMode.manualFocus.waiting');
+  return pictureUrl.value ? t('components.simpleMode.manualFocus.outdated') : '';
+});
+
 const pictureUrl = computed(() => {
   if (!picture.value) return null;
   return picture.value.source === 'preview' ? imageStore.imageData : historyUrl.value;
@@ -501,8 +579,8 @@ function num(value) {
 
 // Sharpness and star count of the shown picture, for the chip on the stage.
 const numbers = computed(() => {
-  const hfr = num(stats.value.HFR);
-  const stars = num(stats.value.Stars);
+  const hfr = props.manualFocus ? props.manualFocus.previewHfr : num(stats.value.HFR);
+  const stars = num(props.manualFocus ? props.manualFocus.previewStats?.Stars : stats.value.Stars);
   const parts = [];
   if (hfr !== null && hfr > 0) {
     parts.push(t('components.simpleMode.live.hfrValue', { hfr: localDecimal(hfr, 2) }));
@@ -622,7 +700,7 @@ function takeTestPicture({ loop = cameraStore.isLooping } = {}) {
 }
 
 function stopTestPictures() {
-  // Cleared first: abortExposure() leaves the loop on when the camera refuses the abort
+  // Cleared first, so no further picture starts while the abort is on its way
   cameraStore.isLooping = false;
   cameraStore.abortExposure(apiService);
 }

@@ -30,6 +30,8 @@
       v-else
       ref="stage"
       testPicture
+      :hold="manualFocus.moving"
+      :manualFocus="manualFocus.active ? manualFocus : null"
       :details="panelOpen"
       :tall="panelOpen"
       placeholderKey="components.simpleMode.live.firstPicture"
@@ -37,7 +39,7 @@
         store.cameraInfo.Connected || !profileReady ? '' : 'components.simpleMode.live.noCamera'
       "
     >
-      <template #overlay-top="{ caption, ago, numbers }">
+      <template v-if="!manualFocus.active" #overlay-top="{ caption, ago, numbers }">
         <div class="min-w-0">
           <span class="block text-base font-bold leading-tight truncate">{{ stageTitle }}</span>
           <span v-if="caption || numbers || ago" class="block text-xs text-content-muted truncate">
@@ -48,9 +50,22 @@
           {{ $t('components.simpleMode.night.progress', { done: doneCount, total: steps.length }) }}
         </span>
       </template>
-      <template v-if="stageActivity" #overlay-bottom>
+      <template v-if="stageActivity && !manualFocus.active" #overlay-bottom>
         <Spinner size="sm" class="text-accent" />
         <span class="flex-1 min-w-0 truncate text-xs">{{ stageActivity }}</span>
+      </template>
+
+      <template v-if="manualFocus.active" #test-picture-end>
+        <button
+          type="button"
+          class="tns-btn-secondary w-auto! shrink-0 px-3!"
+          :disabled="manualFocus.moving || manualFocus.ending"
+          :aria-label="$t('components.simpleMode.manualFocus.close')"
+          :title="$t('components.simpleMode.manualFocus.close')"
+          @click="manualFocus.close"
+        >
+          <XMarkIcon class="w-5 h-5" />
+        </button>
       </template>
 
       <!-- Opened, the way back sits on top and stays there while the list scrolls -->
@@ -76,7 +91,7 @@
       </div>
 
       <SimpleSetupChecks
-        v-if="phase === 'prepare' && !profileLoading"
+        v-if="phase === 'prepare' && !profileLoading && !manualFocus.active"
         :key="`checks-${panelOpen}`"
         :folded="!panelOpen"
       />
@@ -117,6 +132,18 @@
         :hideAction="mainAction === connectAction"
       />
       <SimpleCoachHint v-if="phase === 'prepare' && panelOpen" />
+
+      <!-- Alone in the panel, so the picture and the buttons share the screen of a phone -->
+      <SimpleManualFocus
+        v-if="manualFocus.active"
+        :position="manualFocus.position"
+        :steps="manualFocus.steps"
+        :moving="manualFocus.moving"
+        :ending="manualFocus.ending"
+        :stopping="manualFocus.stopping"
+        @move="manualFocus.move"
+        @stop="manualFocus.stop"
+      />
 
       <SimpleStepCard
         v-for="step in shownSteps"
@@ -260,6 +287,15 @@
             <p v-if="store.afCancelled" class="text-xs text-content-muted">
               {{ $t('components.simpleMode.steps.focus.cancelled') }}
             </p>
+            <!-- Far out of focus the autofocus finds no stars -->
+            <button
+              v-if="phase === 'prepare' && manualFocus.available"
+              type="button"
+              class="tns-btn-secondary"
+              @click="startManualFocus"
+            >
+              {{ $t('components.simpleMode.steps.focus.manual') }}
+            </button>
             <router-link to="/autofocus" class="tns-btn-secondary">
               {{ $t('components.simpleMode.steps.focus.watch') }}
             </router-link>
@@ -397,7 +433,7 @@
       </SimpleStepCard>
 
       <button
-        v-if="!panelOpen"
+        v-if="!panelOpen && !manualFocus.active"
         type="button"
         class="tns-btn-ghost w-full! justify-between! text-content-muted"
         :aria-expanded="false"
@@ -525,7 +561,7 @@ import {
   dsoContainerName,
   dsoContainerRaDegrees,
 } from '@/utils/sequenceTargets';
-import { ChevronUpIcon } from '@heroicons/vue/24/outline';
+import { ChevronUpIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import HfSetupAssistant from '@/components/focuser/hocus/HfSetupAssistant.vue';
 import { useHocusFocusStore } from '@/store/hocusFocusStore';
 import { useSimpleSetupChecks } from '@/composables/useSimpleSetupChecks';
@@ -557,6 +593,8 @@ import {
 import { localDecimal } from '@/utils/localeNumber';
 import AfShowGraph from '@/components/focuser/AfShowGraph.vue';
 import SequencePreflightDialog from '@/components/sequence/SequencePreflightDialog.vue';
+import { useManualFocusStore } from '@/store/manualFocusStore';
+import SimpleManualFocus from '@/components/simpleMode/SimpleManualFocus.vue';
 import { useSequencePreflight } from '@/composables/useSequencePreflight';
 
 const { seqT } = usePlanTerms();
@@ -904,12 +942,23 @@ watch(phase, () => (panelToggled.value = null));
 const leadStep = computed(() =>
   phase.value === 'prepare' ? (steps.value.find((step) => step.id === leadId.value) ?? null) : null
 );
+// Rough focusing with the motor focuser takes the folded panel for itself.
+const manualFocus = useManualFocusStore();
+onMounted(() => manualFocus.attach(() => stage.value?.takeTestPicture({ loop: true })));
+onUnmounted(() => manualFocus.detach());
+watch(phase, () => manualFocus.active && manualFocus.close());
+function startManualFocus() {
+  panelToggled.value = null;
+  manualFocus.start();
+}
 const panelOpen = computed(
-  () => panelToggled.value ?? (phase.value === 'prepare' && !leadStep.value)
+  () =>
+    !manualFocus.active && (panelToggled.value ?? (phase.value === 'prepare' && !leadStep.value))
 );
 // Another step leads, or the panel opened or closed: show its top, not the old scroll spot.
 watch([() => leadStep.value?.id, panelOpen], () => nextTick(() => stage.value?.scrollPanelToTop()));
 const shownSteps = computed(() => {
+  if (manualFocus.active) return [];
   // The flats have a card of their own after the plan
   if (panelOpen.value) {
     return steps.value.filter((step) => step.id !== 'flats' || !showFlatsCard.value);
@@ -1121,14 +1170,15 @@ function startLiveFocus() {
 
 // Test pictures share the camera with polar alignment, autofocus and the plan: they end first.
 async function endTestPictures() {
-  if (!cameraStore.isLooping && !cameraStore.loading) return;
-  // Cleared first: abortExposure() leaves the loop on when the camera refuses the abort
+  if (manualFocus.active) return manualFocus.finish();
+  if (!cameraStore.isLooping && !cameraStore.loading) return true;
+  // Cleared first, so no further picture starts while the abort is on its way
   cameraStore.isLooping = false;
-  await cameraStore.abortExposure(apiService);
+  return cameraStore.abortExposure(apiService);
 }
 
 async function openPolarAlignment() {
-  await endTestPictures();
+  if (!(await endTestPictures())) return;
   store.mount.currentTab = 'showTppa';
   router.push('/mount');
 }
@@ -1137,9 +1187,14 @@ function openAtlas() {
   store.showSkyAtlas = true;
 }
 
+async function openAfSetup() {
+  if (!(await endTestPictures())) return;
+  showAfSetup.value = true;
+}
+
 function startAutofocus() {
   return withBusy('focus', async () => {
-    await endTestPictures();
+    if (!(await endTestPictures())) return;
     const response = await apiService.focuserAfAction('start');
     const refusal = autofocusStartRefusal(response);
     if (refusal !== null) {
@@ -1313,7 +1368,7 @@ function startCapture() {
     if (!confirmed) return;
     // The same rig check as on the plan page (unsafe, parked, warm, disk full, ...)
     if (!(await confirmPreflight(sequenceV2Store.data))) return;
-    await endTestPictures();
+    if (!(await endTestPictures())) return;
     if (!(await sequenceV2Store.rearmPlan())) {
       toastBackendError(null, 'components.backendErrors.sequenceStart');
       return;
@@ -1426,7 +1481,7 @@ const autofocusAction = computed(() => ({
   label: t(`${STEPS}.focus.autofocus`),
   run: startAutofocus,
   busy: busy.focus,
-  disabled: !store.cameraInfo.Connected,
+  disabled: !store.cameraInfo.Connected || manualFocus.moving || manualFocus.ending,
   warning: store.cameraInfo.Connected ? '' : t('components.simpleMode.needsCamera'),
 }));
 
@@ -1446,7 +1501,11 @@ const focusAction = computed(() => {
   }
   if (store.focuserInfo.Connected) {
     return afSetupNeeded.value
-      ? { label: t(`${STEPS}.focus.setup`), run: () => (showAfSetup.value = true) }
+      ? {
+          label: t(`${STEPS}.focus.setup`),
+          run: openAfSetup,
+          disabled: manualFocus.moving || manualFocus.ending,
+        }
       : autofocusAction.value;
   }
   if (!store.cameraInfo.Connected) return changeDevices('components.simpleMode.needsCamera');
@@ -1602,6 +1661,7 @@ const mainStepId = computed(() => {
 const isMain = (stepId) => mainStepId.value === stepId;
 
 const mainAction = computed(() => {
+  if (manualFocus.active) return focusAction.value;
   if (phase.value === 'ended') return shutdownAction.value;
   if (mainStepId.value === 'flats') {
     // The camera dropped out after the plan: no flats without it

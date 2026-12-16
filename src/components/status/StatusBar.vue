@@ -226,8 +226,16 @@
         v-show="statusBarStore.isPanelOpen('focus')"
         class="p-5 flex flex-col gap-3 max-h-[50vh] overflow-y-auto"
       >
-        <SimpleQualityInfo :quality="focusQuality" />
-        <SimpleHfrTrend />
+        <div v-if="manualFocus.active" class="text-sm text-content">
+          <p v-if="manualFocus.previewHfr" class="font-semibold">
+            {{ t('components.simpleMode.live.hfrValue', { hfr: focusValue }) }}
+          </p>
+          <p>{{ t('components.simpleMode.manualFocus.hfrHelp') }}</p>
+        </div>
+        <template v-else>
+          <SimpleQualityInfo :quality="focusQuality" />
+          <SimpleHfrTrend />
+        </template>
       </div>
       <div v-show="statusBarStore.isPanelOpen('mount')">
         <infoMount class="p-5" />
@@ -270,6 +278,7 @@ import GuiderGraph from '../guider/GuiderGraph.vue';
 import GuiderStats from '../guider/GuiderStats.vue';
 import { useGuiderStore } from '@/store/guiderStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useManualFocusStore } from '@/store/manualFocusStore';
 import { useCameraStore } from '@/store/cameraStore';
 import { useStatusBarStore } from '@/store/statusBarStore';
 import { useOrientation } from '@/composables/useOrientation';
@@ -297,6 +306,7 @@ const showInstanceSwitcher = ref(false);
 const guiderStore = useGuiderStore();
 const settingsStore = useSettingsStore();
 const cameraStore = useCameraStore();
+const manualFocus = useManualFocusStore();
 const statusBarStore = useStatusBarStore();
 const pluginStore = usePluginStore();
 const isScreenLockPluginEnabled = computed(
@@ -421,12 +431,14 @@ const ratedDot = computed(() =>
     ? {
         // Cooling on target leaves the camera's own dot (cooler on, exposing)
         camera: coolingQuality.value.level === 'poor' ? 'warn' : null,
-        focus: LEVEL_STATE[focusQuality.value.level] ?? 'idle',
+        focus: manualFocus.active ? 'idle' : (LEVEL_STATE[focusQuality.value.level] ?? 'idle'),
         guider: LEVEL_STATE[guidingQuality.value.level] ?? null,
       }
     : {}
 );
-const focusValue = computed(() => (hfr.value ? fmt(hfr.value.hfr) : '–'));
+const focusValue = computed(() =>
+  fmt(manualFocus.active ? manualFocus.previewHfr : hfr.value?.hfr)
+);
 
 function formatNumber(value, digits) {
   const num = Number(value);

@@ -6136,6 +6136,7 @@
       "domeOpen": "Openen van het koepelluik mislukt",
       "domeClose": "Sluiten van het koepelluik mislukt",
       "capture": "Opname mislukt",
+      "captureAbort": "Belichting stoppen mislukt",
       "captureStart": "Opname kon niet worden gestart",
       "sequenceStart": "Sequentie kon niet worden gestart",
       "guidingStart": "Guiding kon niet worden gestart",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Focus",
-          "description": "Scherpe sterren maken of breken de nacht – en de volgende stappen hebben ze ook nodig: pooluitlijning en het centreren van het doel bepalen de positie uit een opname. Richt de telescoop op een stuk hemel met sterren. Met een motorfocuser doet de autofocus het werk; zonder focus je handmatig met live-opnames.",
+          "description": "Scherpe sterren maken of breken de nacht – en de volgende stappen hebben ze ook nodig: pooluitlijning en het centreren van het doel bepalen de positie uit een opname. Richt de telescoop op een stuk hemel met sterren. Met een motorfocuser doet de autofocus het werk; zonder focus je handmatig met live-opnames. Vindt de autofocus geen sterren, stel dan eerst scherp met de pijlen.",
           "autofocus": "Autofocus starten",
           "watch": "De focuscurve bekijken",
           "lastRun": "Laatste autofocus om {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofocus geannuleerd. De focuser gaat terug naar waar hij was.",
           "setup": "Autofocus instellen",
           "liveHint": "Geen gemotoriseerde focuser verbonden: maak doorlopend foto's en draai aan de focuser tot de sterren zo klein mogelijk zijn en de HFR het laagst is.",
-          "live": "Met de hand scherpstellen met live-beelden"
+          "live": "Met de hand scherpstellen met live-beelden",
+          "manual": "Scherpstellen met de pijlen"
         },
         "guide": {
           "title": "Guiding instellen",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "Centreren kan nog niet werken: er is geen sterrenkaart geïnstalleerd, zie \"Vóór je eerste nacht\" hierboven."
       },
       "backToNight": "Terug naar je nacht",
+      "manualFocus": {
+        "outdated": "Ouder beeld · Start livebeeld voor de huidige positie.",
+        "hfrHelp": "HFR meet de grootte van de sterren in de testopname. Hoe lager de waarde, hoe scherper de sterren.",
+        "coarse": "Grof",
+        "fine": "Fijn",
+        "halt": "Stop",
+        "resume": "Livebeeld aan",
+        "pause": "Livebeeld uit",
+        "waiting": "Wachten op nieuw beeld…",
+        "hint": "Tik op een pijl en wacht op het beeld. Worden de sterren groter, ga dan de andere kant op. Start autofocus zodra ze klein en duidelijk zijn.",
+        "cameraBusy": "De camera is nog bezig. Probeer het later opnieuw.",
+        "position": "Focuserpositie",
+        "close": "Focuserbediening sluiten",
+        "stop": "Focuser stoppen",
+        "moving": "Focuser beweegt, daarna volgt de volgende foto",
+        "inBig": "Focuser naar binnen, grote stap ({steps})",
+        "inSmall": "Focuser naar binnen, kleine stap ({steps})",
+        "outSmall": "Focuser naar buiten, kleine stap ({steps})",
+        "outBig": "Focuser naar buiten, grote stap ({steps})",
+        "lost": "De focuser reageert niet. Controleer of hij verbonden is en probeer het opnieuw.",
+        "notReached": "De focuser is bij {position} gestopt en niet aangekomen waar hij moest zijn. Misschien staat hij tegen de eindaanslag."
+      },
       "cockpit": {
         "title": "Foto's maken",
         "noTargetName": "Je plan",

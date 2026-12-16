@@ -6136,6 +6136,7 @@
       "domeOpen": "Opening the dome shutter failed",
       "domeClose": "Closing the dome shutter failed",
       "capture": "Capture failed",
+      "captureAbort": "Could not stop the exposure",
       "captureStart": "Capture could not be started",
       "sequenceStart": "Sequence could not be started",
       "guidingStart": "Guiding could not be started",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Focus",
-          "description": "Sharp stars make or break the night – and the next steps need them too: polar alignment and centering the target work out the position from a picture. Point the telescope at a part of the sky with stars. With a motor focuser the autofocus does the work; without one, focus by hand using live pictures.",
+          "description": "Sharp stars make or break the night – and the next steps need them too: polar alignment and centering the target work out the position from a picture. Point the telescope at a part of the sky with stars. If autofocus cannot find stars, adjust focus with the arrows first. Without a motor, focus by hand using live pictures.",
           "autofocus": "Start autofocus",
           "watch": "Watch the focus curve",
           "lastRun": "Last autofocus at {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofocus cancelled. The focuser goes back to where it was before.",
           "setup": "Set up autofocus",
           "liveHint": "No motor focuser connected: take pictures in a loop and turn the focus knob until the stars are as small as possible and the HFR is lowest.",
-          "live": "Focus by hand with live pictures"
+          "live": "Focus by hand with live pictures",
+          "manual": "Adjust focus with arrows"
         },
         "guide": {
           "title": "Set up guiding",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "Centering cannot work yet: no star map is installed, see \"Before your first night\" above."
       },
       "backToNight": "Back to your night",
+      "manualFocus": {
+        "outdated": "Older picture · Start live view to see the current position.",
+        "hfrHelp": "HFR measures star size in the test picture. A smaller value means sharper stars.",
+        "coarse": "Big",
+        "fine": "Fine",
+        "halt": "Stop",
+        "resume": "Start live view",
+        "pause": "Stop live view",
+        "waiting": "Waiting for a new picture…",
+        "hint": "Tap an arrow and wait for the next picture. If the stars get bigger, switch direction. Start autofocus when they look small and clear.",
+        "cameraBusy": "The camera is still busy. Try again later.",
+        "position": "Focuser position",
+        "close": "Close the focuser controls",
+        "stop": "Stop the focuser",
+        "moving": "Focuser is moving, the next picture follows",
+        "inBig": "Focuser in, big step ({steps})",
+        "inSmall": "Focuser in, small step ({steps})",
+        "outSmall": "Focuser out, small step ({steps})",
+        "outBig": "Focuser out, big step ({steps})",
+        "lost": "The focuser does not answer. Check that it is connected, then try again.",
+        "notReached": "The focuser stopped at {position} and did not get where it should. It may have reached its end stop."
+      },
       "cockpit": {
         "title": "Taking pictures",
         "noTargetName": "Your plan",
