@@ -176,9 +176,9 @@ const onToggleKeepAwake = async (value) => {
   if (keepAwakeSupported.value && ['android', 'ios'].includes(Capacitor.getPlatform())) {
     try {
       if (value) {
-        await KeepAwake.enable();
+        await KeepAwake.keepAwake();
       } else {
-        await KeepAwake.disable();
+        await KeepAwake.allowSleep();
       }
     } catch (error) {
       console.error('Error toggling keep awake:', error);
