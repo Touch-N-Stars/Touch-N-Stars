@@ -1,11 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cameraFrameScreenRotationDeg, projectAngularExtent } from '@acocalypso/celestia-atlas';
-import { computeSecondaryFieldOfViewFrame } from '../secondaryFieldOfView.js';
+import {
+  computeSecondaryFieldOfViewFrame,
+  createSecondaryFramePainter,
+} from '../secondaryFieldOfView.js';
 import { ATLAS_POSITION_ANGLE_CONVENTION } from '../positionAngle.js';
 
 const baseView = { center: { raDeg: 10, decDeg: 20, frame: 'ICRS' }, fovDeg: 4 };
 const observer = { latitudeDeg: 52.52, longitudeDeg: 13.405, elevationM: 0 };
+
+test('identical atlas ticks leave the canvas untouched, changes repaint and removal clears once', (t) => {
+  const context = Object.fromEntries(
+    [
+      'setTransform',
+      'clearRect',
+      'save',
+      'translate',
+      'rotate',
+      'setLineDash',
+      'strokeRect',
+      'restore',
+    ].map((key) => [key, t.mock.fn()])
+  );
+  const canvas = { clientWidth: 360, clientHeight: 640, getContext: () => context };
+  const frame = { panelWidth: 50, panelHeight: 30, screenRotationDeg: 0 };
+  const paint = createSecondaryFramePainter();
+  paint(canvas, null, false, 1);
+  for (let i = 0; i < 60; i++) paint(canvas, { ...frame }, false, 1);
+  assert.equal(context.clearRect.mock.callCount(), 1);
+  assert.equal(context.strokeRect.mock.callCount(), 1);
+  paint(canvas, frame, true, 1);
+  assert.deepEqual(context.setLineDash.mock.calls.at(-1).arguments, [[8, 6]]);
+  frame.screenRotationDeg = 45;
+  paint(canvas, frame, true, 1);
+  frame.panelWidth = 100;
+  paint(canvas, frame, true, 1);
+  canvas.clientHeight = 600;
+  paint(canvas, frame, true, 1);
+  paint(canvas, frame, true, 2);
+  assert.equal(canvas.height, 1200);
+  assert.equal(context.strokeRect.mock.callCount(), 6);
+  paint(canvas, null, false, 2);
+  paint(canvas, null, false, 2);
+  assert.equal(context.clearRect.mock.callCount(), 7);
+  paint(canvas, frame, true, 2);
+  assert.equal(context.strokeRect.mock.callCount(), 7);
+});
 
 test('returns null when required numbers are missing', () => {
   assert.equal(

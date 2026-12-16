@@ -9,7 +9,11 @@
       @pointercancel.capture="skyPan.end"
       @pointermove="updateCompass"
     />
-    <canvas ref="secondaryFovCanvas" class="celestia-atlas-secondary-fov" />
+    <canvas
+      ref="secondaryFovCanvas"
+      class="celestia-atlas-secondary-fov"
+      @contextrestored="restoreSecondaryFrame"
+    />
 
     <!-- Header: search and settings. Everything else lives in the toolbar below. -->
     <div v-if="ready" class="celestia-atlas-header">
@@ -282,7 +286,10 @@ import {
 } from '@/integrations/celestiaAtlas/catalogFilters';
 import { normalizeAtlasMagnitudeLimit } from '@/integrations/celestiaAtlas/magnitudeFilters';
 import { ATLAS_POSITION_ANGLE_CONVENTION } from '@/integrations/celestiaAtlas/positionAngle';
-import { computeSecondaryFieldOfViewFrame } from '@/integrations/celestiaAtlas/secondaryFieldOfView';
+import {
+  computeSecondaryFieldOfViewFrame,
+  createSecondaryFramePainter,
+} from '@/integrations/celestiaAtlas/secondaryFieldOfView';
 import {
   CELESTIA_ATLAS_DATA_PATH,
   DSS_SURVEY_BASE_ORDER,
@@ -535,22 +542,22 @@ function updateFieldOfView() {
 // overlay on top of the package's own canvas, concentric with the primary
 // frame from updateFieldOfView() — the package itself only supports one FOV
 // slot (see docs/features/platesolve-camera-rotation.md, "Open questions").
+let paintSecondaryFrame = createSecondaryFramePainter();
+
+function restoreSecondaryFrame() {
+  paintSecondaryFrame = createSecondaryFramePainter();
+  drawSecondaryFieldOfView();
+}
+
 function drawSecondaryFieldOfView() {
   const canvas = secondaryFovCanvas.value;
   if (!canvas || !viewer) return;
-  const context = canvas.getContext('2d');
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const backingWidth = Math.max(1, Math.round(width * dpr));
-  const backingHeight = Math.max(1, Math.round(height * dpr));
-  if (canvas.width !== backingWidth) canvas.width = backingWidth;
-  if (canvas.height !== backingHeight) canvas.height = backingHeight;
-  context.setTransform(dpr, 0, 0, dpr, 0, 0);
-  context.clearRect(0, 0, width, height);
-
   const fov = cameraFov.value;
-  if (!fov) return;
+  if (!fov) {
+    paintSecondaryFrame(canvas, null, false, dpr);
+    return;
+  }
 
   const state = viewer.getState();
   const hasSolved = framingStore.hasSolvedRotation;
@@ -565,28 +572,9 @@ function drawSecondaryFieldOfView() {
     widthDeg: fov.widthDeg,
     heightDeg: fov.heightDeg,
     angleDeg,
-    containerWidth: width,
+    containerWidth: canvas.clientWidth,
   });
-  if (!frame) return;
-
-  context.save();
-  context.translate(width / 2, height / 2);
-  context.rotate((frame.screenRotationDeg * Math.PI) / 180);
-  context.lineWidth = 2;
-  if (hasSolved) {
-    context.strokeStyle = 'rgb(103, 232, 249)';
-    context.setLineDash([8, 6]);
-  } else {
-    context.strokeStyle = 'rgba(148, 163, 184, 0.6)';
-    context.setLineDash([2, 4]);
-  }
-  context.strokeRect(
-    -frame.panelWidth / 2,
-    -frame.panelHeight / 2,
-    frame.panelWidth,
-    frame.panelHeight
-  );
-  context.restore();
+  paintSecondaryFrame(canvas, frame, hasSolved, dpr);
 }
 
 function startSecondaryFovTimer() {

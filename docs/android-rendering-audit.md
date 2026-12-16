@@ -35,6 +35,24 @@ Allow the panel layout to settle after opening. Both viewports gave these counts
 These counts measure canvas work in a synthetic workload. They cannot predict
 the percentage of Android daily sessions with excessive slow frames.
 
+## Pixel 7 baseline on Android 17
+
+The installed Android package reported version 6.4.0, build 60. The web
+bundle revision was not independently verified. These samples predate the
+branch changes on the phone. Each row uses differences between Android
+`gfxinfo` counters while the app was in the foreground with the screen awake.
+CPU combines app and WebView process CPU time as a percentage of one core.
+
+| View | Seconds | CPU | New frames | Janky frames | Slow draw commands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Camera, no capture | 65.9 | 27.3% | 0 | 0 | 0 |
+| Atlas, clock paused, compass off | 61.6 | 28.2% | 62 | 50 | 49 |
+
+The counters do not identify which frames overlap between categories.
+The secondary field-of-view canvas was cleared every second even with
+unchanged geometry. The branch skips identical paints. Repeat the paused
+atlas measurement on the new build to check its effect on Android.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
