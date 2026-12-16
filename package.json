@@ -46,7 +46,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@acocalypso/celestia-atlas": "git+https://github.com/acocalypso/celestia_atlas.git#e81c57ac57b409ea1a9e1e92eb8927fddf042d12",
+    "@acocalypso/celestia-atlas": "git+https://github.com/JohannesWorks/celestia_atlas.git#8d5ac97566f2ac2b62cc09ff73c2cef503c77930",
     "@acovanconis/capacitor-mdns": "0.0.4",
     "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor-community/media": "9.1.0",

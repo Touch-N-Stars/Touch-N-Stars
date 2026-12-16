@@ -72,6 +72,21 @@ The secondary field-of-view canvas was cleared every second even with
 unchanged geometry. The branch skips identical paints. Repeat the paused
 atlas measurement on the new build to check its effect on Android.
 
+## Adaptive atlas clock
+
+The embedded sky atlas opts into `adaptiveClockRedraw` from the
+[engine fork](https://github.com/acocalypso/celestia_atlas/compare/main...JohannesWorks:perf/adaptive-atlas-clock).
+The one-to-five-second interval only applies to clock-driven redraws at 1×.
+The viewer still computes time continuously. After upstream merges the
+change, update the package, lockfile and observed-frame revision test together.
+
+In the local Chrome phone viewport, the integrated build drew the wide sky
+twice in 10.5 seconds, zero times while paused and twice again after resuming.
+After a wheel zoom into a narrow field, four periodic draws arrived at
+approximately 1, 2, 3 and 4 seconds. Both zoom directions requested an
+immediate draw. These counts cover the main atlas canvas only. The Android
+measurements above predate this change.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
