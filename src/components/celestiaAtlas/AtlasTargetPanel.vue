@@ -360,8 +360,6 @@ const viewDecDeg = ref(null);
 const viewRaString = ref('');
 const viewDecString = ref('');
 const viewValid = ref(false);
-let rafId = null;
-let lastViewSampleAt = 0;
 const VIEW_SAMPLE_INTERVAL_MS = 100;
 
 function setCommandCoordinates(value) {
@@ -397,28 +395,14 @@ function sampleView() {
   }
 }
 
-function loop(timestamp) {
-  if (timestamp - lastViewSampleAt >= VIEW_SAMPLE_INTERVAL_MS) {
-    sampleView();
-    lastViewSampleAt = timestamp;
-  }
-  rafId = requestAnimationFrame(loop);
-}
-
-function stopSampling() {
-  if (rafId !== null) cancelAnimationFrame(rafId);
-  rafId = null;
-}
-
+// Coordinates are sampled at 10 Hz regardless of the display refresh rate.
 watch(
-  [() => props.active, hasSelection],
-  ([isActive, selected]) => {
-    stopSampling();
-    if (isActive && !selected) {
-      sampleView();
-      lastViewSampleAt = 0;
-      rafId = requestAnimationFrame(loop);
-    }
+  () => props.active && !hasSelection.value,
+  (sampling, _, onCleanup) => {
+    if (!sampling) return;
+    sampleView();
+    const timer = setInterval(sampleView, VIEW_SAMPLE_INTERVAL_MS);
+    onCleanup(() => clearInterval(timer));
   },
   { immediate: true }
 );
@@ -692,7 +676,6 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  stopSampling();
   if (chartCoordinatesTimer !== null) clearTimeout(chartCoordinatesTimer);
   targetPreviewRequest++;
   clearTargetPreview();

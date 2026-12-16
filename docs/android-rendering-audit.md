@@ -1,0 +1,52 @@
+# Android rendering audit
+
+The Play Console sample covers Android artifact 60 (6.4.0). The comparison
+below uses the development branch at `198ef06f4`. Check the installed web
+bundle version separately when reproducing a report from an updated app.
+
+## What changed
+
+- The status bar keeps the guider mounted. Defer Chart.js construction until
+  the panel has visible data. Skip identical snapshots and hidden updates.
+  Leave the PHD2 status poll running for the star-lost indicator.
+- The star profile now redraws after canvas resize or a change to the plotted
+  values. A positive SNR changing to another positive SNR only changes text.
+- The atlas target panel samples the view center every 100 ms while visible
+  without scheduling a callback for every display frame. The hidden atlas
+  stops tracking nested mount updates and reads current state on return.
+
+## Chrome comparison
+
+Use the browser-test fake backend and phone and tablet viewports. Count
+`clearRect` calls on the guider canvas only. Stop the graph poller and stub
+`fetchGraphInfos` for the probe. Replace `chartInfo` with fresh objects using
+history size 20, Y limits ±2, and one step with ID 1, RA 1 and Dec 0.1.
+Allow the panel layout to settle after opening. Both viewports gave these counts.
+
+| Action | Original GuiderGraph | Updated GuiderGraph |
+| --- | ---: | ---: |
+| Supply data while closed | 1 | 0 |
+| Open the panel | 2 | 2 |
+| Supply ten identical snapshots 35 ms apart | 10 | 0 |
+| Correct RA to 0.5 with the same ID | 1 | 1 |
+| Close, wait for layout, then change RA to 0.8 | 1 | 0 |
+| Reopen | 1 | 1 |
+
+These counts measure canvas work in a synthetic workload. They cannot predict
+the percentage of Android daily sessions with excessive slow frames.
+
+## Device verification still needed
+
+Compare both builds on the same Android device with the same WebView version,
+refresh rate and simulated input. Record a system trace for each scenario.
+Compare frame deadlines and UI thread, RenderThread and GPU activity.
+
+1. Leave the status panel closed, then open the guider with a static history
+   and again with new guide steps. Check labels, scale, dither and clear.
+2. Show the PHD2 image with the star profile. Rotate the device and check
+   that the curve resizes and survives backgrounding.
+3. Pan the atlas with the target panel open. Hide it, change simulated mount
+   coordinates, and confirm the marker is current on return.
+4. Compare the live preview and scrolling with and without background blur
+   in a local test build. The current evidence does not establish a cost for
+   the overlays or justify changing the visual design or WebView settings.

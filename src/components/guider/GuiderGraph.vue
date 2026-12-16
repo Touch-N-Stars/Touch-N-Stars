@@ -30,7 +30,9 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, toRaw, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { sameGuidePlot } from './sameGuidePlot';
+import { isAppBackgrounded } from '@/utils/appLifecycle';
 import Chart from 'chart.js/auto';
 import { useGuiderStore } from '@/store/guiderStore';
 import { useI18n } from 'vue-i18n';
@@ -44,7 +46,7 @@ const { t } = useI18n();
 const guiderStore = useGuiderStore();
 const toastStore = useToastStore();
 const store = apiStore();
-const isLoading = ref(true);
+const isLoading = computed(() => !Array.isArray(guiderStore.chartInfo?.GuideSteps));
 const rmsGraph = ref(null);
 const showSettings = ref(false);
 const isClearing = ref(false);
@@ -102,15 +104,14 @@ async function clearGraph() {
   }
 }
 
-const initGraph = () => {
-  const size = guiderStore.chartInfo.HistorySize;
+const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) => {
   const ctx = rmsGraph.value.getContext('2d');
 
   chart = new Chart(ctx, {
     type: 'bar',
     plugins: [legendButtonGapPlugin],
     data: {
-      labels: Array(size).fill(''),
+      labels,
       datasets: [
         {
           type: 'line',
@@ -119,7 +120,7 @@ const initGraph = () => {
           backgroundColor: 'rgba(75, 192, 192, 0.2)',
           tension: 0,
           pointRadius: 0,
-          data: Array(size).fill(null),
+          data: raDist,
           yAxisID: 'y',
           order: 2,
         },
@@ -130,7 +131,7 @@ const initGraph = () => {
           backgroundColor: 'rgba(153, 102, 255, 0.2)',
           tension: 0,
           pointRadius: 0,
-          data: Array(size).fill(null),
+          data: decDist,
           yAxisID: 'y',
           order: 3,
         },
@@ -138,7 +139,7 @@ const initGraph = () => {
           type: 'bar',
           label: 'RA Duration',
           backgroundColor: 'rgba(70, 130, 180, 0.4)',
-          data: Array(size).fill(null),
+          data: raDur,
           yAxisID: 'y1',
           order: 4,
         },
@@ -146,14 +147,14 @@ const initGraph = () => {
           type: 'bar',
           label: 'Dec Duration',
           backgroundColor: 'rgba(220, 20, 60, 0.4)',
-          data: Array(size).fill(null),
+          data: decDur,
           yAxisID: 'y1',
           order: 5,
         },
         {
           type: 'scatter',
           label: 'Dither',
-          data: Array(size).fill(null),
+          data: dither,
           yAxisID: 'y',
           showLine: false,
           pointRadius: 6,
@@ -204,6 +205,8 @@ const initGraph = () => {
         y1: {
           position: 'right',
           stacked: false,
+          suggestedMin: -maxAbs,
+          suggestedMax: maxAbs,
           grid: {
             drawOnChartArea: false,
           },
@@ -221,14 +224,29 @@ const initGraph = () => {
   });
 };
 
-// Überwachung der Store-Daten
+// Each graph poll replaces chartInfo. Keep the last raw response so comparing
+// an unchanged history doesn't create reactive proxies for every guide step.
+let lastPlot = null;
+let lastPins;
 watch(
-  () => guiderStore.chartInfo.GuideSteps,
-  (steps) => {
-    if (!chart) return;
-    if (!steps || !Array.isArray(steps)) return; // Guard gegen undefined/null
-
-    const size = guiderStore.chartInfo.HistorySize;
+  [
+    rmsGraph,
+    () => guiderStore.showGuiderGraph,
+    isAppBackgrounded,
+    () => guiderStore.chartInfo,
+    () => store.isPINS,
+  ],
+  ([canvas, visible, backgrounded, info, pins]) => {
+    if (!canvas || !visible || backgrounded || !Array.isArray(info?.GuideSteps)) return;
+    const plot = toRaw(info);
+    if (sameGuidePlot(lastPlot, plot)) {
+      if (pins !== lastPins) chart.update();
+      lastPins = pins;
+      return;
+    }
+    lastPlot = plot;
+    lastPins = pins;
+    const { HistorySize: size, GuideSteps: steps } = plot;
     const raDist = Array(size).fill(null);
     const decDist = Array(size).fill(null);
     const raDur = Array(size).fill(null);
@@ -259,6 +277,11 @@ watch(
     // Dynamische Skalierung der Y1-Achse (symmetrisch)
     const maxAbs = Math.max(maxDuration, 100); // fallback auf 100 falls alles null
 
+    if (!chart) {
+      initGraph({ labels, raDist, decDist, raDur, decDur, dither, maxAbs });
+      return;
+    }
+
     chart.options.scales.y1.suggestedMin = -maxAbs;
     chart.options.scales.y1.suggestedMax = maxAbs;
 
@@ -274,9 +297,8 @@ watch(
     chart.data.labels = labels;
 
     chart.update();
-    isLoading.value = false;
   },
-  { immediate: true }
+  { flush: 'post' }
 );
 
 watch(
@@ -298,13 +320,6 @@ watch(
       }, 1500);
     }
   }
-);
-
-// The overlay buttons appear/disappear with PINS detection; re-layout the
-// legend right away instead of waiting for the next guide step.
-watch(
-  () => store.isPINS,
-  () => chart?.update()
 );
 
 // The poller skips the graph fetch while the flyout is closed (the component
@@ -332,10 +347,9 @@ watch(
   }
 );
 
-onMounted(async () => {
-  await guiderStore.fetchGraphInfos(t);
+onMounted(() => {
+  guiderStore.fetchGraphInfos(t);
   guiderStore.startFetching(t);
-  initGraph();
 });
 
 onBeforeUnmount(() => {

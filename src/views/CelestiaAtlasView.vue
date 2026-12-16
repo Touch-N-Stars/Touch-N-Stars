@@ -133,7 +133,7 @@
         v-if="activeSheet === 'target'"
         :selection="selectedObjectCommand"
         :get-view-center="getAtlasViewCenter"
-        :active="store.showSkyAtlas"
+        :active="atlasVisible"
         :fov-available="showFovControls"
         :camera-fov="cameraFov"
         :missing-equipment-settings="hasMissingEquipmentSettings"
@@ -331,6 +331,7 @@ const { isLandscape } = useOrientation();
 const viewerContainer = ref(null);
 const secondaryFovCanvas = ref(null);
 const ready = ref(false);
+const atlasVisible = ref(false);
 const errorMessage = ref('');
 const landscapeErrorMessage = ref('');
 const ninaHorizonPoints = ref([]);
@@ -993,6 +994,7 @@ async function refreshCometData() {
 function updateVisibility() {
   if (!viewer) return;
   const visible = store.showSkyAtlas && !document.hidden && !isAppBackgrounded.value;
+  atlasVisible.value = visible;
   void skyOrientation.setVisible(visible);
   if (visible) {
     viewer.resume();
@@ -1043,7 +1045,13 @@ watch(clockSpeedPower, (value) => {
   if (Number(value) !== 0) void skyOrientation.disable();
   if (!clockPaused.value) viewer?.setTimeRate(Math.pow(2, Number(value)));
 });
-watch(() => store.mountInfo, updateMount, { deep: true });
+watch(
+  () => (atlasVisible.value ? store.mountInfo : null),
+  () => {
+    if (atlasVisible.value) updateMount();
+  },
+  { deep: true }
+);
 watch(
   () => horizonStore.points,
   () => {
@@ -1194,7 +1202,6 @@ onMounted(async () => {
     }
     updateFieldOfView();
     drawSecondaryFieldOfView();
-    updateMount();
     updateDisplayOptions();
     updateHorizon();
     void loadNinaHorizon();
