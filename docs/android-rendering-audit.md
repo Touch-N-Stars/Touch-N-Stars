@@ -46,7 +46,11 @@ CPU combines app and WebView process CPU time as a percentage of one core.
 | View | Seconds | CPU | New frames | Janky frames | Slow draw commands |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Camera, no capture | 65.9 | 27.3% | 0 | 0 | 0 |
+| Sequence loaded, idle | 66.0 | 31.4% | 0 | 0 | 0 |
 | Atlas, clock paused, compass off | 61.6 | 28.2% | 62 | 50 | 49 |
+
+The camera and sequence samples exclude navigation and loading. With no
+new frames, neither sample provides a jank rate for interactive use.
 
 The counters do not identify which frames overlap between categories.
 The secondary field-of-view canvas was cleared every second even with
