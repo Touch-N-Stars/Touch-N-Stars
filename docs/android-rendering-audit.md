@@ -109,6 +109,19 @@ rose from 7.2% to 88.6%. These are local frame counts, not Play Console
 daily session rates. The clock label and other overlays can update even
 when the main sky canvas skips a redraw.
 
+After restarting Beta 7, a second pair of samples in reverse order with
+the same view and a running clock showed the same pattern.
+
+| Compass | Seconds | CPU | New frames | Janky frames | Slow draw commands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hidden | 45.1 | 40.5% | 47 | 41 | 37 |
+| Visible | 45.1 | 56.7% | 590 | 38 | 38 |
+
+With the compass visible, the final frame history showed recurring groups
+of about 13 frames over 133 ms. The needle has a 120 ms CSS transition.
+Test a stationary view with the needle rounded to the displayed 0.1° before
+attributing the extra work to that transition alone.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
