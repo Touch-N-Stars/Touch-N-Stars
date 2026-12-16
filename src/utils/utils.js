@@ -1,3 +1,6 @@
+import { localSiderealTimeDeg } from '@/utils/astronomy';
+import { equinoxOfDateToJ2000, j2000ToEquinoxOfDate } from '@/integrations/celestiaAtlas/contracts';
+
 export async function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -134,27 +137,29 @@ export function getLST(longitude) {
 }
 
 /**
- * Converts right ascension (RA) and declination (Dec) coordinates to altitude and azimuth.
+ * Converts J2000 right ascension (RA) and declination (Dec) to the altitude and azimuth.
  *
- * @param {number} ra - The right ascension in degrees (0° - 360°).
- * @param {number} dec - The declination in degrees (-90° to +90°).
+ * @param {number} ra - The J2000 right ascension in degrees (0° - 360°).
+ * @param {number} dec - The J2000 declination in degrees (-90° to +90°).
  * @param {number} latitude - The observer's geographic latitude in degrees.
  * @param {number} longitude - The observer's geographic longitude in degrees.
+ * @param {Date} [date] - The time of the observation, now by default.
  * @returns {{altitude: number, azimuth: number}} An object containing the horizontal coordinates: altitude and azimuth.
  */
-export function raDecToAltAz(ra, dec, latitude, longitude) {
+export function raDecToAltAz(ra, dec, latitude, longitude, date = new Date()) {
   const rad = Math.PI / 180; // Umrechnung Grad → Radiant
   const deg = 180 / Math.PI; // Umrechnung Radiant → Grad
 
-  // Lokale Sternzeit berechnen
-  const LST = getLST(longitude);
+  const LST = localSiderealTimeDeg(date, longitude);
+  // The hour angle needs coordinates of date, not J2000
+  const ofDate = j2000ToEquinoxOfDate(ra, dec, date.getTime());
 
   // Umwandlung in Radianten
-  const delta = dec * rad;
+  const delta = ofDate.decDeg * rad;
   const phi = latitude * rad;
 
   // Stundenwinkel berechnen
-  const HA = (LST - ra) * rad;
+  const HA = (LST - ofDate.raDeg) * rad;
 
   // Altitude berechnen
   const sinAlt = Math.sin(delta) * Math.sin(phi) + Math.cos(delta) * Math.cos(phi) * Math.cos(HA);
@@ -170,21 +175,21 @@ export function raDecToAltAz(ra, dec, latitude, longitude) {
 }
 
 /**
- * Converts altitude and azimuth coordinates to right ascension (RA) and declination (Dec).
+ * Converts altitude and azimuth to J2000 right ascension (RA) and declination (Dec), the
+ * epoch NINA's slew and framing endpoints expect. The inverse of raDecToAltAz.
  *
  * @param {number} altitude - The altitude above the horizon in degrees.
  * @param {number} azimuth - The azimuth angle in degrees (0° = North, 90° = East).
  * @param {number} latitude - The observer's geographic latitude in degrees.
  * @param {number} longitude - The observer's geographic longitude in degrees.
- * @returns {{ra: number, dec: number}} An object containing the equatorial coordinates: right ascension (RA) and declination (Dec).
- * @throws {TypeError} If any of the parameters are not finite numbers.
+ * @param {Date} [date] - The time of the observation, now by default.
+ * @returns {{ra: number, dec: number}} The J2000 right ascension and declination in degrees.
  */
-export function altAzToRaDec(altitude, azimuth, latitude, longitude) {
+export function altAzToRaDec(altitude, azimuth, latitude, longitude, date = new Date()) {
   const rad = Math.PI / 180; // Umrechnung Grad → Radiant
   const deg = 180 / Math.PI; // Umrechnung Radiant → Grad
 
-  // Lokale Sternzeit berechnen
-  const LST = getLST(longitude);
+  const LST = localSiderealTimeDeg(date, longitude);
 
   // Umwandlung in Radianten
   const alt = altitude * rad;
@@ -200,11 +205,8 @@ export function altAzToRaDec(altitude, azimuth, latitude, longitude) {
   const x = Math.cos(phi) * Math.sin(alt) - Math.sin(phi) * Math.cos(alt) * Math.cos(az);
   const HA = Math.atan2(y, x) * deg;
 
-  // Rektaszension berechnen
-  let ra = (LST - HA) % 360;
-  if (ra < 0) ra += 360; // Normierung auf 0 - 360°
-  //console.log(`Computed RA: ${ra}, Dec: ${dec}`);
-  //console.log(`Input Altitude: ${altitude}, Azimuth: ${azimuth}, Latitude: ${latitude}, Longitude: ${longitude}`);
+  // LST and hour angle give the right ascension of date
+  const { raDeg, decDeg } = equinoxOfDateToJ2000(LST - HA, dec, date.getTime());
 
-  return { ra, dec };
+  return { ra: raDeg, dec: decDeg };
 }
