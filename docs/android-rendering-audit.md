@@ -73,11 +73,30 @@ unchanged geometry. The branch skips identical paints.
 
 ## Adaptive atlas clock
 
-The embedded sky atlas opts into `adaptiveClockRedraw` from the
+The performance branch opts into `adaptiveClockRedraw` from the
 [engine fork](https://github.com/acocalypso/celestia_atlas/compare/main...JohannesWorks:perf/adaptive-atlas-clock).
 The one-to-five-second interval only applies to clock-driven redraws at 1×.
 The viewer still computes time continuously. After upstream merges the
 change, update the package, lockfile and observed-frame revision test together.
+
+### Original engine comparison on test/atlas-upstream
+
+This branch uses upstream `679cb16`, the parent of the fork change
+`8d5ac97`, with the same host optimizations as `80367b0b7`. Both native
+web builds ran against the local simulated backend in headless Chrome
+with a 390 × 844 viewport. We counted animation callbacks drawing the
+main atlas canvas and summed their elapsed time.
+
+| State | Original draws / time | Fork draws / time |
+| --- | ---: | ---: |
+| Wide, 1×, 15 s | 15 / 158.2 ms | 3 / 33.0 ms |
+| Paused, 15 s | 0 / 0 ms | 0 / 0 ms |
+| Wide, resumed, 15 s | 15 / 163.4 ms | 3 / 37.1 ms |
+| Narrow after wheel zoom, 15 s | 15 / 158.6 ms | 15 / 155.3 ms |
+
+Both builds drew immediately on zoom. The fork avoided 80% of periodic
+wide-view draws. Callback time excludes asynchronous GPU work. These
+results do not measure total Android CPU usage or battery consumption.
 
 In the local Chrome phone viewport, the integrated build drew the wide sky
 twice in 10.5 seconds, zero times while paused and twice again after resuming.

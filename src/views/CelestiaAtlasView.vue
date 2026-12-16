@@ -1157,7 +1157,6 @@ onMounted(async () => {
     const cachedCometCatalog = loadCachedCometCatalog();
     viewer = createCelestiaAtlasViewer({
       container: viewerContainer.value,
-      adaptiveClockRedraw: true,
       observer: initialObserver(),
       utcMs: timeSync.getServerTime(),
       catalog,
