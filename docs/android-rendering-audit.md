@@ -138,6 +138,26 @@ Pausing the clock leaves the rest of the app running. NetworkService
 and SensorsHandlerT also remained busy. Thread names alone cannot identify
 the responsible requests, listeners or JavaScript functions.
 
+### Pixel 7 after the needle update
+
+The updater reported a fresh bundle at 19:21:49 with the same version
+(`6.8.0-beta7-beta`, SHA-256 prefix `0e95a5ac0023`). Each row covers
+45.1 seconds without input. CPU is the sum of app and WebView renderer
+process time relative to one core. Sensor thread time is included.
+
+| View | CPU | SensorsHandlerT | New frames | Janky frames | Slow draw commands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Atlas 1×, compass visible | 44.9% | 3.3% | 73 | 44 | 44 |
+| Atlas 1×, compass hidden | 39.5% | 3.3% | 45 | 41 | 41 |
+| Night Summary, no session selected | 33.0% | 3.8% | 0 | 0 | 0 |
+
+Compared with the previous 45-second visible sample, frame count fell
+by 88% and CPU by 11.8 percentage points. Late frames did not decrease.
+These are individual samples with a changing sky and live background work.
+Android showed a Chromium rotation vector subscription at a requested
+16,666 µs interval, still active in Night Summary. The atlas stays mounted
+when hidden. Identifying the listener requires further profiling.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
