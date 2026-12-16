@@ -48,6 +48,11 @@ CPU combines app and WebView process CPU time as a percentage of one core.
 | Camera, no capture | 65.9 | 27.3% | 0 | 0 | 0 |
 | Sequence loaded, idle | 66.0 | 31.4% | 0 | 0 | 0 |
 | Atlas, clock paused, compass off | 61.6 | 28.2% | 62 | 50 | 49 |
+| Native guider, looping | 65.6 | 53.1% | 154 | 123 | 122 |
+
+The native guider showed looping with 0.5 s exposures after sampling. Its UI
+frame count includes status updates. It does not measure camera frame rate.
+Compare with the same view and looping stopped to isolate the extra work.
 
 The camera and sequence samples exclude navigation and loading. With no
 new frames, neither sample provides a jank rate for interactive use.
