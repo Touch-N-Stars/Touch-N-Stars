@@ -50,6 +50,8 @@ CPU combines app and WebView process CPU time as a percentage of one core.
 | Atlas, clock paused, compass off | 61.6 | 28.2% | 62 | 50 | 49 |
 | Native guider, looping | 65.6 | 53.1% | 154 | 123 | 122 |
 | Native guider, stopped with last frame visible | 65.7 | 42.5% | 66 | 60 | 59 |
+| Native guider, stopped on Graph | 65.6 | 34.6% | 0 | 0 | 0 |
+| Native guider, stopped on Frame again | 65.9 | 41.4% | 66 | 56 | 56 |
 
 The native guider showed looping with 0.5 s exposures after sampling. Its UI
 frame count includes status updates. It does not measure camera frame rate.
@@ -57,8 +59,10 @@ With looping stopped, the status read “Gestoppt” before and after the sample
 All 65 intervals between the 66 UI frames were 951–1064 ms, with a median
 of 998 ms. The displayed image age advanced from 18 to 96 seconds across
 the two status checks surrounding the sample. The one-second subtitle timer
-in `NativeFrameView.vue` matches that cadence. To isolate its contribution,
-repeat the stopped test on the same view with a fixed capture timestamp.
+in `NativeFrameView.vue` matches that cadence. The Graph comparison removes
+the whole frame view, so it cannot isolate the subtitle. The branch now
+shows a fixed local capture time while stopped. Repeat the stopped Frame
+measurement with that build and check that looping restores the live age.
 
 The camera and sequence samples exclude navigation and loading. With no
 new frames, neither sample provides a jank rate for interactive use.

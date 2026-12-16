@@ -263,6 +263,7 @@ import NativeFrameOverlay from './NativeFrameOverlay.vue';
 import NativeStarPeeper from './NativeStarPeeper.vue';
 import NativeStarProfile from './NativeStarProfile.vue';
 import { frameWideReason, isStarProblem, reasonKey } from './starReasons.js';
+import { useFrameTime } from './useFrameTime';
 import { readStored, writeStored } from '@/utils/safeStorage';
 import {
   DEFAULT_STRETCH_ID,
@@ -324,13 +325,17 @@ const selecting = ref(false);
 const selectMessage = ref(null);
 const stretchId = ref(readStored(STRETCH_STORAGE_KEY, DEFAULT_STRETCH_ID));
 const showOverlay = ref(readStored('nativeGuider.frame.overlay', 'true') !== 'false');
-const now = ref(Date.now());
+const frameTime = useFrameTime(
+  () => displayed.value.info?.timestamp,
+  () => store.state === 'Stopped',
+  () => props.active,
+  (seconds) => t('components.guider.native.frame.age', { seconds })
+);
 
 let panzoom = null;
 let resizeObserver = null;
 let queued = false;
 let pointerStart = null;
-let clock = null;
 let selectMessageTimer = null;
 
 const frameWidth = computed(() => displayed.value.info?.width || 1936);
@@ -404,13 +409,11 @@ const selectTarget = computed(() => {
 const subtitle = computed(() => {
   const info = displayed.value.info;
   if (!info) return '';
-  const ms = Date.parse(info.timestamp);
-  const age = Number.isFinite(ms) ? Math.max(0, Math.round((now.value - ms) / 1000)) : null;
   const parts = [`${info.width}×${info.height}`];
   const exposure = Number(store.status?.exposureSeconds);
   if (Number.isFinite(exposure) && exposure > 0) parts.push(`${fmt(exposure, 1)} s`);
   parts.push(t('components.guider.native.frame.starCount', { count: stars.value.length }));
-  if (age !== null) parts.push(t('components.guider.native.frame.age', { seconds: age }));
+  if (frameTime.value) parts.push(frameTime.value);
   return parts.join(' · ');
 });
 
@@ -677,16 +680,12 @@ onMounted(() => {
     resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(viewport.value);
   }
-  clock = setInterval(() => {
-    now.value = Date.now();
-  }, 1000);
 });
 
 onBeforeUnmount(() => {
   destroyPanzoom();
   resizeObserver?.disconnect();
   resizeObserver = null;
-  if (clock) clearInterval(clock);
   if (selectMessageTimer) clearTimeout(selectMessageTimer);
 });
 </script>
