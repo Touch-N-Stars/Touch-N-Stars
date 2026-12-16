@@ -69,8 +69,7 @@ new frames, neither sample provides a jank rate for interactive use.
 
 The counters do not identify which frames overlap between categories.
 The secondary field-of-view canvas was cleared every second even with
-unchanged geometry. The branch skips identical paints. Repeat the paused
-atlas measurement on the new build to check its effect on Android.
+unchanged geometry. The branch skips identical paints.
 
 ## Adaptive atlas clock
 
@@ -86,6 +85,29 @@ After a wheel zoom into a narrow field, four periodic draws arrived at
 approximately 1, 2, 3 and 4 seconds. Both zoom directions requested an
 immediate draw. These counts cover the main atlas canvas only. The Android
 measurements above predate this change.
+
+## Pixel 7 follow-up with the Beta 7 web bundle
+
+The updater reported `6.8.0-beta7-beta`. With the atlas in the foreground
+and no panning or zooming, Android recorded the following counter changes.
+
+| Atlas state | Seconds | CPU | New frames | Janky frames | Slow draw commands |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clock at 1×, compass visible | 65.8 | 58.6% | 876 | 63 | 63 |
+| Clock at 1×, compass hidden | 65.7 | 46.0% | 70 | 62 | 62 |
+| Clock paused, compass hidden | 61.5 | 34.5% | 0 | 0 | 0 |
+
+The paused sample ends before the clock sheet was reopened. The frame count
+stayed at 8,922 throughout the first 16 observations. The previous paused
+sample had 62 new frames in 61.6 seconds. CPU use was higher in the new
+paused sample. Other app activity and the exact view were not controlled
+across builds.
+
+Hiding the compass reduced total frames considerably, while late frames
+remained close to one per second. The fraction of late frames therefore
+rose from 7.2% to 88.6%. These are local frame counts, not Play Console
+daily session rates. The clock label and other overlays can update even
+when the main sky canvas skips a redraw.
 
 ## Device verification still needed
 
