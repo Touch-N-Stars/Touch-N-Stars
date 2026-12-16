@@ -98,6 +98,28 @@ Both builds drew immediately on zoom. The fork avoided 80% of periodic
 wide-view draws. Callback time excludes asynchronous GPU work. These
 results do not measure total Android CPU usage or battery consumption.
 
+### Pixel 7 clock interval comparison
+
+The installed engine asset matched the original build (`celestia-engine-C2e5CmeQ.js`).
+In the stationary wide view at 1× with compass visible, WebView DevTools
+temporarily changed only the engine's periodic redraw from 1 to 5 seconds
+when resuming the viewer. This simulates the fork's wide-view interval.
+The installed build stayed unchanged. The original interval was restored
+before the last sample. CPU includes the app and renderer relative to one core.
+
+| Interval | Seconds | CPU | New Android UI frames | Janky frames |
+| --- | ---: | ---: | ---: | ---: |
+| 1 s | 45.45 | 53.2% | 80 | 31 |
+| 5 s | 45.39 | 44.6% | 65 | 44 |
+| 5 s | 45.42 | 41.3% | 65 | 38 |
+| 1 s | 45.51 | 53.2% | 66 | 23 |
+
+Combined CPU fell from 53.2% to 43.0% at the longer interval. Late UI
+frames increased from 54 to 82 across roughly 91 seconds per interval.
+These Android counters include overlays and do not isolate canvas draws.
+The samples cover idle viewing only. They do not measure pan smoothness,
+Play Console session rates or the complete fork running on Android.
+
 In the local Chrome phone viewport, the integrated build drew the wide sky
 twice in 10.5 seconds, zero times while paused and twice again after resuming.
 After a wheel zoom into a narrow field, four periodic draws arrived at
