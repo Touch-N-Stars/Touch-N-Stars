@@ -119,8 +119,24 @@ the same view and a running clock showed the same pattern.
 
 With the compass visible, the final frame history showed recurring groups
 of about 13 frames over 133 ms. The needle has a 120 ms CSS transition.
-Test a stationary view with the needle rounded to the displayed 0.1° before
-attributing the extra work to that transition alone.
+The host now keeps the last needle angle on clock ticks until the displayed
+tenth changes. Pan and sensor updates retain full precision. Repeat the
+stationary test on a new bundle to measure the effect.
+
+### CPU breakdown before the needle change
+
+With the compass visible, six five-second Android top thread samples per
+state gave these approximate averages as a percentage of one logical CPU.
+The thread columns are already included in the process totals.
+
+| Clock | App process | WebView renderer process | RenderThread | CrRendererMain |
+| --- | ---: | ---: | ---: | ---: |
+| Running at 1× | 31.6% | 24.5% | 5.6% | 16.9% |
+| Paused | 21.7% | 16.1% | 0.3% | 10.2% |
+
+Pausing the clock leaves the rest of the app running. NetworkService
+and SensorsHandlerT also remained busy. Thread names alone cannot identify
+the responsible requests, listeners or JavaScript functions.
 
 ## Device verification still needed
 

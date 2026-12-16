@@ -267,6 +267,7 @@ import { createOrientationSensorService } from '@/services/orientationSensorServ
 import { createSkyOrientationController } from '@/integrations/celestiaAtlas/skyOrientationController';
 import { createSkyObserverResolver } from '@/integrations/celestiaAtlas/skyOrientationLocation';
 import { createSkyPanDetector } from '@/integrations/celestiaAtlas/skyOrientationGesture';
+import { clockCompassBearing } from '@/integrations/celestiaAtlas/compassBearing';
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -674,7 +675,7 @@ async function resetClockToServer() {
 
 function updateClockLabel() {
   if (!viewer) return;
-  updateCompass();
+  updateCompass({ clockTick: true });
   const time = new Date(viewer.getTime());
   clockMinuteUtcMs.value = Math.floor(time.getTime() / 60000) * 60000;
   clockLabel.value = time.toLocaleTimeString([], {
@@ -685,7 +686,7 @@ function updateClockLabel() {
   clockLabelShort.value = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function updateCompass() {
+function updateCompass({ clockTick = false } = {}) {
   if (!viewer || settingsStore.celestiaAtlas.compassVisible === false) return;
   const atlasState = viewer.getState();
   const horizontal = equatorialToHorizontal(
@@ -693,7 +694,11 @@ function updateCompass() {
     atlasState.observer,
     viewer.getTime()
   );
-  compassBearing.value = ((horizontal.azimuthDeg % 360) + 360) % 360;
+  const bearing = ((horizontal.azimuthDeg % 360) + 360) % 360;
+  compassBearing.value =
+    clockTick && orientationState.value !== 'ACTIVE'
+      ? clockCompassBearing(compassBearing.value, bearing)
+      : bearing;
 }
 
 function startClockDisplay() {
