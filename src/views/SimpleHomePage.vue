@@ -14,7 +14,7 @@
     <SimpleImagingCockpit
       v-else-if="phase === 'imaging'"
       :planSummary="planSummary"
-      :remaining="plan.remaining"
+      :remaining="plan.remainingSeconds > 0 ? plan.remaining : ''"
       :doneAt="plan.doneAt"
       :darkAt="planTimes.notBeforeMs ? formatClock(planTimes.notBeforeMs) : ''"
       :missingDevices="missingDevices"
