@@ -203,6 +203,20 @@ This saves parsing on identical windows without reducing network traffic.
 Device info already skips identical store writes. The log change has no
 separate on-device CPU measurement yet.
 
+### Pixel 7 verification after the sensor and log changes
+
+The updater loaded a new Beta 7 bundle at 19:54:50 (entry
+`index-DqgLxiCg.js`). With PINS connected and Night Summary idle after
+restart, the app and renderer used 20.1% of one core over 45.44 seconds
+and 21.3% over 45.47 seconds. Neither sample produced new UI frames.
+The combined 20.7% compares with 32.1% in the earlier fresh-start sample.
+The samples do not isolate the contribution of the log change.
+
+Android showed no rotation vector subscription for the app. WebView
+reported zero listeners for both device orientation events. In a separate
+16-second observation, logs and each monitored equipment info endpoint
+returned eight HTTP 200 responses each.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
