@@ -39,7 +39,9 @@
       <button
         v-if="hasChildren"
         class="shrink-0 p-0.5 rounded hover:bg-surface-3 transition-colors"
-        @click.stop="collapsed = !collapsed"
+        :aria-expanded="!collapsed"
+        :aria-label="$t(collapsed ? 'common.expand' : 'common.collapse')"
+        @click.stop="store.toggleFolded(item.Id)"
       >
         <ChevronRightIcon
           class="w-3.5 h-3.5 text-content-muted transition-transform duration-200"
@@ -281,8 +283,6 @@ const NO_ADD_TYPES = new Set(['NINA.Sequencer.SequenceItem.Imaging.SmartExposure
 // Target Scheduler fills its container with the planned instructions itself at runtime;
 // triggers and conditions on it stay user-defined.
 const NO_ADD_ITEM_TYPES = new Set([TARGET_SCHEDULER_CONTAINER]);
-// Containers that can hold many generated children start collapsed
-const COLLAPSED_BY_DEFAULT = new Set([TARGET_SCHEDULER_CONTAINER]);
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -297,7 +297,7 @@ const isNoExpand = computed(() => isCompositeItem(props.item));
 const store = useSequenceV2Store();
 const sequenceStore = useSequenceStore();
 const mainStore = apiStore();
-const collapsed = ref(COLLAPSED_BY_DEFAULT.has(props.item.FullTypeName));
+const collapsed = computed(() => store.isFolded(props.item.Id));
 const activeSection = ref(null);
 const isLocked = computed(() => sequenceStore.sequenceControlsLocked);
 // The sequencer is executing this node right now -- changing, resetting, disabling,

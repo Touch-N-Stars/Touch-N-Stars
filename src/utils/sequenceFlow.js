@@ -62,8 +62,8 @@ function block(container, depth, phase) {
 }
 
 /**
- * Nodes for the items of one container, every nested container open in place - nothing is
- * folded away, so what runs is always in view. `depth` is the nesting of these items: the
+ * Nodes for the items of one container, every nested container in place. What the user folded
+ * (utils/sequenceFolds.js) is left out by the view, not here. `depth` is the nesting of these items: the
  * children of an area are 1. The view draws deeper blocks slimmer so they fit a phone.
  */
 export function buildNodes(items, depth) {

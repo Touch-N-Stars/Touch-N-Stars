@@ -115,6 +115,8 @@ export const useSettingsStore = defineStore('settings', {
       // Phone flow view: the detail sheet folds down to its title bar, so the flow stays free
       // for tapping steps and their "+" while a sequence is built or edited.
       flowSheetCollapsed: false,
+      // Folded containers by their position in the tree, see utils/sequenceFolds.js.
+      foldedContainers: {},
     },
     // Sky chart moon overlay: kept here, not in apiStore, because this store is
     // persisted as a whole - the toggle has to survive a restart and an instance
@@ -349,6 +351,10 @@ export const useSettingsStore = defineStore('settings', {
     setFlowSheetCollapsed(collapsed) {
       if (!this.sequence) this.sequence = { viewMode: 'full' };
       this.sequence.flowSheetCollapsed = collapsed;
+    },
+    setFoldedContainers(folded) {
+      if (!this.sequence) this.sequence = { viewMode: 'full' };
+      this.sequence.foldedContainers = folded;
     },
     async loadAllBackendSettings() {
       const sequenceStore = useSequenceStore();

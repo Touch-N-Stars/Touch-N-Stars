@@ -264,6 +264,8 @@ const ABOVE_SHEET = 0.35;
 // element goes to the top; otherwise the scroll margins (style below) keep it clear of the
 // navigation, the control strip and the folded sheet bar.
 async function reveal(id) {
+  // It may have landed in a folded container.
+  store.unfoldAround(id);
   await nextTick();
   const el = document.querySelector(`[data-flow-id="${CSS.escape(id)}"]`);
   if (!el) return;

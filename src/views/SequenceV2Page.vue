@@ -15,11 +15,11 @@
       />
 
       <!-- Sequence Tab.
-           v-show, not v-if: SequenceCurrentView keeps the expand/collapse state
-           of every container in component-local state, owns the 2s poller and
-           teleports the floating control bar to body. Unmounting it on a tab
-           switch would collapse the whole tree, restart the poller and hide
-           start/stop/lock - so it stays mounted and only hides. -->
+           v-show, not v-if: SequenceCurrentView keeps open item editors in
+           component-local state, owns the 2s poller and teleports the floating
+           control bar to body. Unmounting it on a tab switch would close the
+           editors, restart the poller and hide start/stop/lock - so it stays
+           mounted and only hides. -->
       <div v-show="sequenceStore.currentTab === 'showSequence'" class="max-w-6xl mx-auto">
         <div class="backdrop-blur-sm bg-surface-1/60 rounded-card p-4 shadow-xl">
           <SequenceCurrentView />
