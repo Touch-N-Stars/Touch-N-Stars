@@ -158,6 +158,26 @@ Android showed a Chromium rotation vector subscription at a requested
 16,666 µs interval, still active in Night Summary. The atlas stays mounted
 when hidden. Identifying the listener requires further profiling.
 
+### Night Summary before and after the first atlas visit
+
+After a fresh process start on the Pixel 7, Night Summary stayed idle
+without a selected session for two samples in the same process. Between
+samples we opened the atlas, verified the compass and running clock,
+then returned to Night Summary. Each sample spans three 15-second intervals.
+
+| Night Summary | Seconds | CPU (one core) | SensorsHandlerT (included) | New frames | Combined PSS at end |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before opening the atlas | 45.42 | 32.1% | 4.3% | 0 | 404 MiB |
+| After returning | 45.48 | 33.0% | 4.2% | 0 | 605 MiB |
+
+CPU and proportional set size (PSS) cover the app and WebView renderer.
+The three intervals ranged from 30.7% to 33.8% before and 29.7% to 35.1%
+after. The small mean difference falls within that variation. Combined PSS
+fell from 682 MiB shortly after returning to 605 MiB by the end. One visit
+cannot establish a leak or how much memory could be reclaimed by unloading.
+Chromium registered the rotation vector sensor at startup and the same
+subscription remained active throughout both samples.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
