@@ -223,17 +223,14 @@ export default {
   },
 
   //-------------------------------------  Logs ---------------------------------------
-  async getLastLogs(count, level) {
-    try {
-      const { API_URL } = getUrls();
-      const response = await axios.get(`${API_URL}logs`, {
-        params: { count, level },
-      });
-      return response.data;
-    } catch (error) {
-      // console.error('Error retrieving logs result:', error);
-      throw error;
-    }
+  async getLastLogs(count, level, { raw = false } = {}) {
+    const { API_URL } = getUrls();
+    const response = await axios.get(`${API_URL}logs`, {
+      params: { count, level },
+      // The poller compares the text before decoding an unchanged window.
+      ...(raw && { responseType: 'text' }),
+    });
+    return response.data;
   },
 
   async getLogLevel() {

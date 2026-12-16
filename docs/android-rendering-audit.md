@@ -178,6 +178,31 @@ cannot establish a leak or how much memory could be reclaimed by unloading.
 Chromium registered the rotation vector sensor at startup and the same
 subscription remained active throughout both samples.
 
+### Idle sensor and log polling investigation
+
+On the installed Beta 7 build, WebView DevTools located the active
+`deviceorientationabsolute` handler in the shared media bundle. Capacitor
+Geolocation's web module creates a fallback instance at module evaluation.
+Grouping it with Capacitor core made this happen on Android startup.
+The Vite build now separates the dynamic import without pulling core into
+that chunk. The browser startup check detected the listener on the old
+build and found neither orientation listener on the new phone and tablet
+layouts.
+
+On Night Summary, temporarily removing just that handler stopped the Android
+rotation vector subscription. Combined app and renderer CPU was 23.2% of
+one core over 30.30 s without the handler and 31.7% over 30.30 s after
+restoring it. Neither interval produced new UI frames. This single pair
+isolates the listener on the installed build. Repeat after updating the app.
+
+In 16.5 seconds, eight log requests accounted for 881,464 decoded bytes,
+about 89% of the observed HTTP response bodies. Seven consecutive log
+responses in a separate sample matched exactly. The poller still fetches
+500 entries every two seconds, comparing response text before JSON parsing.
+This saves parsing on identical windows without reducing network traffic.
+Device info already skips identical store writes. The log change has no
+separate on-device CPU measurement yet.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,

@@ -38,14 +38,8 @@ async function muteBoxAlarm(toastStore) {
 }
 const LOG_POLL_INTERVAL_MS = 2000;
 
-// Cheap identity of a log window: the backend returns the newest N entries, so
-// an unchanged window has the same length and the same entries at both ends.
-function logWindowSignature(logs) {
-  if (!Array.isArray(logs) || logs.length === 0) return '';
-  const first = logs[0];
-  const last = logs[logs.length - 1];
-  return `${logs.length}|${first?.timestamp}|${first?.message}|${last?.timestamp}|${last?.message}`;
-}
+// Key by the stored array so a reset also invalidates the previous response.
+const logWindowText = new WeakMap();
 
 export const useLogStore = defineStore('LogStore', {
   state: () => ({
@@ -100,15 +94,12 @@ export const useLogStore = defineStore('LogStore', {
           return;
         }
 
-        // Logs vom Backend holen (z.B. die letzten 500)
-        const logs = await apiService.getLastLogs('500');
-        // Most polls return the same window; skipping it spares the reactive
-        // array swap (and every watcher on it) plus the scans below. Compared
-        // against the stored window, not a cached value, so a reset of LogsInfo
-        // (clearAllStates) always lets the next poll through.
-        const signature = logWindowSignature(logs);
-        if (signature && signature === logWindowSignature(this.LogsInfo.logs)) return;
+        const text = await apiService.getLastLogs('500', undefined, { raw: true });
+        if (typeof text === 'string' && logWindowText.get(this.LogsInfo.logs) === text) return;
+        const logs = typeof text === 'string' ? JSON.parse(text) : text;
+        if (!Array.isArray(logs)) throw new TypeError('Expected an array of log entries');
         this.LogsInfo.logs = logs;
+        if (typeof text === 'string') logWindowText.set(this.LogsInfo.logs, text);
 
         // Prüfe auf neue ERROR/WARNING Meldungen
         this.checkForNewErrorWarnings(logs);
