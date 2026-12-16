@@ -723,12 +723,21 @@ export const useCameraStore = defineStore('cameraStore', () => {
   }
 
   /**
-   * Aborts the exposure
+   * Aborts the exposure and ends the loop. Resolves to false when the camera did not confirm it:
+   * then the running exposure goes on to its end, but no further one follows.
    */
   async function abortExposure(apiService) {
     try {
       console.log('[cameraStore] Canceling exposure...');
-      await apiService.cameraAction('abort-exposure');
+      const response = await apiService.cameraAction('abort-exposure');
+      if (!response || response.Success === false) {
+        isLooping.value = false;
+        // Not for a request the app itself cancelled
+        if (!response || isBackendRefusal(response)) {
+          toastBackendError(response, 'components.backendErrors.captureAbort');
+        }
+        return false;
+      }
 
       isAbort.value = true;
       isLoadingImage.value = false;
@@ -741,11 +750,12 @@ export const useCameraStore = defineStore('cameraStore', () => {
         loadingTimeout.value = null;
       }
 
-      console.log('E[cameraStore] xposure successfully aborted.');
-    } catch (error) {
-      console.error('[cameraStore] Error aborting exposure:', error);
-    } finally {
       loading.value = false;
+      return true;
+    } catch (error) {
+      isLooping.value = false;
+      toastBackendError({ Error: error.message }, 'components.backendErrors.captureAbort');
+      return false;
     }
   }
 

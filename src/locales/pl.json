@@ -6136,6 +6136,7 @@
       "domeOpen": "Otwarcie szczeliny kopuły nie powiodło się",
       "domeClose": "Zamknięcie szczeliny kopuły nie powiodło się",
       "capture": "Zdjęcie nie powiodło się",
+      "captureAbort": "Nie udało się zatrzymać ekspozycji",
       "captureStart": "Nie udało się rozpocząć zdjęcia",
       "sequenceStart": "Nie udało się uruchomić sekwencji",
       "guidingStart": "Nie udało się uruchomić guidingu",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Ostrość",
-          "description": "Ostre gwiazdy decydują o powodzeniu nocy – i potrzebują ich też kolejne kroki: ustawianie na biegun i centrowanie celu ustalają pozycję ze zdjęcia. Skieruj teleskop na fragment nieba z gwiazdami. Przy focuserze z silnikiem pracę wykonuje autofocus; bez niego ostrość ustawia się ręcznie.",
+          "description": "Ostre gwiazdy decydują o powodzeniu nocy – i potrzebują ich też kolejne kroki: ustawianie na biegun i centrowanie celu ustalają pozycję ze zdjęcia. Skieruj teleskop na fragment nieba z gwiazdami. Przy focuserze z silnikiem pracę wykonuje autofocus; bez niego ostrość ustawia się ręcznie. Jeśli autofocus nie znajdzie gwiazd, najpierw ustaw ostrość strzałkami.",
           "autofocus": "Uruchom autofocus",
           "watch": "Obserwuj krzywą ostrości",
           "lastRun": "Ostatni autofocus o {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofocus anulowany. Focuser wraca tam, gdzie był wcześniej.",
           "setup": "Skonfiguruj autofocus",
           "liveHint": "Brak podłączonego zmotoryzowanego fokusera: rób zdjęcia w pętli i kręć fokuserem, aż gwiazdy będą jak najmniejsze, a HFR najniższe.",
-          "live": "Ustaw ostrość ręcznie na podglądzie na żywo"
+          "live": "Ustaw ostrość ręcznie na podglądzie na żywo",
+          "manual": "Ustaw ostrość strzałkami"
         },
         "guide": {
           "title": "Ustaw guiding",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "Centrowanie jeszcze nie zadziała: nie zainstalowano mapy gwiazd, zobacz „Przed pierwszą nocą” powyżej."
       },
       "backToNight": "Wróć do swojej nocy",
+      "manualFocus": {
+        "outdated": "Starsze zdjęcie · Włącz podgląd dla bieżącej pozycji.",
+        "hfrHelp": "HFR mierzy wielkość gwiazd na zdjęciu testowym. Im mniejsza wartość, tym ostrzejsze gwiazdy.",
+        "coarse": "Duży",
+        "fine": "Mały",
+        "halt": "Stop",
+        "resume": "Włącz podgląd",
+        "pause": "Wyłącz podgląd",
+        "waiting": "Czekam na nowe zdjęcie…",
+        "hint": "Dotknij strzałki i poczekaj na zdjęcie. Jeśli gwiazdy rosną, zmień kierunek. Gdy będą małe i wyraźne, uruchom autofocus.",
+        "cameraBusy": "Kamera jest zajęta. Spróbuj później.",
+        "position": "Pozycja fokusera",
+        "close": "Zamknij sterowanie fokuserem",
+        "stop": "Zatrzymaj fokuser",
+        "moving": "Fokuser się porusza, potem kolejne zdjęcie",
+        "inBig": "Fokuser do środka, duży krok ({steps})",
+        "inSmall": "Fokuser do środka, mały krok ({steps})",
+        "outSmall": "Fokuser na zewnątrz, mały krok ({steps})",
+        "outBig": "Fokuser na zewnątrz, duży krok ({steps})",
+        "lost": "Fokuser nie odpowiada. Sprawdź, czy jest podłączony, i spróbuj ponownie.",
+        "notReached": "Fokuser zatrzymał się na {position} i nie dotarł do celu. Być może dojechał do końca zakresu."
+      },
       "cockpit": {
         "title": "Robienie zdjęć",
         "noTargetName": "Twój plan",

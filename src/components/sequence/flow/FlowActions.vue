@@ -4,7 +4,7 @@
       {{ $t('components.sequence.runningLocked') }}
     </p>
 
-    <!-- Two compact rows, icon over label: the phone sheet has to leave room for the editor
+    <!-- Compact rows, icon over label: the phone sheet has to leave room for the editor
          above. tns-btn's px-4/text-sm are overridden so three fit side by side at 360px. -->
     <div class="grid grid-cols-3 gap-2">
       <button
@@ -26,6 +26,17 @@
         {{ $t('components.sequence.duplicate') }}
       </button>
       <button
+        v-if="resettable"
+        type="button"
+        :class="[ACTION, 'tns-btn-secondary']"
+        :disabled="ctx.busy.value || running"
+        @click="run(() => store.resetStatus(entity.Id))"
+      >
+        <ArrowPathIcon class="w-5 h-5" />
+        {{ $t('components.sequence.resetStatus') }}
+      </button>
+      <button
+        v-else
         type="button"
         :class="[ACTION, 'tns-btn-danger']"
         :disabled="ctx.busy.value || running"
@@ -70,6 +81,18 @@
         {{ $t('components.sequence.flow.edit.moveInto') }}
       </button>
     </div>
+
+    <!-- The reset takes the third place of the first row, so delete gets a row of its own -->
+    <button
+      v-if="resettable"
+      type="button"
+      class="tns-btn-danger text-xs!"
+      :disabled="ctx.busy.value || running"
+      @click="remove"
+    >
+      <TrashIcon class="w-5 h-5" />
+      {{ $t('components.sequence.delete') }}
+    </button>
 
     <div v-if="ctx.busy.value" class="flex items-center gap-2 text-xs text-accent">
       <Spinner size="sm" />
@@ -119,6 +142,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   ArrowDownIcon,
+  ArrowPathIcon,
   ArrowUpIcon,
   ArrowsRightLeftIcon,
   DocumentDuplicateIcon,
@@ -160,6 +184,9 @@ const moveOpen = ref(false);
 // harmless - the same rules as the full editor's menu.
 const running = computed(() => props.entity.Status === 'RUNNING');
 const disabled = computed(() => props.entity.Status === 'DISABLED');
+// The plugin only resets steps and containers; for a trigger or condition it reports success
+// without doing anything.
+const resettable = computed(() => props.kind === 'step' || props.kind === 'container');
 const moves = computed(() => stepMoves(store.data, props.entity.Id));
 const targets = computed(() =>
   store.canMoveAcrossContainers ? moveTargets(store.data, props.entity.Id) : []

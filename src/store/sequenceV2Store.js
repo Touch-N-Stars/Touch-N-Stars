@@ -3,7 +3,9 @@ import apiService from '@/services/apiService';
 import { apiStore } from './store';
 import { useToastStore } from './toastStore';
 import { useSequenceStore } from './sequenceStore';
+import { useSettingsStore } from './settingsStore';
 import { createPoller } from '@/utils/poller';
+import { syncFolds } from '@/utils/sequenceFolds';
 import i18n from '@/i18n';
 import {
   collectDsoContainers,
@@ -94,6 +96,11 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     // Whether the plugin serves /sequence/status. null = unknown; false = older plugin,
     // fall back to matching the ninaAPI sequence/json tree by position.
     statusEndpointSupported: null,
+    // Fold state of the containers, shared by the full and the flow view: the last result of
+    // syncFolds(), null = no tree seen yet.
+    folds: null,
+    // The next tree may reuse the known Ids for other containers, see stopPolling().
+    foldIdsStale: false,
   }),
   getters: {
     globalTriggers: (s) => s.data[0]?.GlobalTriggers ?? [],
@@ -107,6 +114,7 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       return isVersionAtLeast(main.currentTnsPluginVersion, minimum);
     },
     containers: (s) => s.data.slice(1),
+    isFolded: (s) => (id) => s.folds?.folded[id] ?? false,
     findParentOf: (s) => (itemId) => {
       function search(items, parent) {
         for (const item of items ?? []) {
@@ -161,12 +169,47 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
         if (Array.isArray(items)) {
           this.data = items;
           this.loaded = true;
+          this._syncFolds(this.foldIdsStale ? null : this.folds);
+          this.foldIdsStale = false;
           return true;
         }
       } catch (e) {
         console.error('fetchSequenceCurrent:', e);
       }
       return false;
+    },
+
+    _syncFolds(previous = this.folds) {
+      if (!this.data.length) return;
+      const settingsStore = useSettingsStore();
+      const saved = settingsStore.sequence?.foldedContainers ?? {};
+      const { saved: nextSaved, ...folds } = syncFolds(this.data, previous, saved);
+      this.folds = folds;
+      // Every write persists the whole settings store, so only when something changed.
+      if (JSON.stringify(nextSaved) !== JSON.stringify(saved)) {
+        settingsStore.setFoldedContainers(nextSaved);
+      }
+    },
+
+    // Folding changes nothing in NINA, so it works with locked controls as well.
+    setFolded(id, folded) {
+      if (!this.folds) this._syncFolds();
+      if (!this.folds || this.isFolded(id) === folded) return;
+      this.folds.folded[id] = folded;
+      this._syncFolds();
+    },
+
+    toggleFolded(id) {
+      this.setFolded(id, !this.isFolded(id));
+    },
+
+    // Opens every container around an entity, so it can be shown.
+    unfoldAround(id) {
+      let parent = this.findParentOf(id);
+      while (parent?.Id) {
+        this.setFolded(parent.Id, false);
+        parent = this.findParentOf(parent.Id);
+      }
     },
 
     // Reloads the full tree and the runtime status, e.g. after an own edit.
@@ -336,6 +379,9 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       this.pollGeneration++;
       this.intervalId?.stop();
       this.intervalId = null;
+      // NINA may restart unnoticed from here on and hand out the same Ids again. The next tree
+      // takes the fold state from the saved positions; until then the view stays as it is.
+      this.foldIdsStale = true;
     },
 
     isFetching() {

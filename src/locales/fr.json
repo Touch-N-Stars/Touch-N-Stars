@@ -6136,6 +6136,7 @@
       "domeOpen": "Échec de l'ouverture de l'obturateur du dôme",
       "domeClose": "Échec de la fermeture de l'obturateur du dôme",
       "capture": "Échec de la capture",
+      "captureAbort": "Impossible d’arrêter la pose",
       "captureStart": "Impossible de démarrer la capture",
       "sequenceStart": "Impossible de démarrer la séquence",
       "guidingStart": "Impossible de démarrer le guidage",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Mise au point",
-          "description": "Des étoiles nettes font ou défont la nuit, et les étapes suivantes en ont aussi besoin : l'alignement polaire et le centrage de la cible calculent la position à partir d'une image. Pointez le télescope vers une zone du ciel avec des étoiles. Avec un focuser motorisé, l'autofocus fait le travail ; sans, faites la mise au point à la main avec des images en direct.",
+          "description": "Des étoiles nettes font ou défont la nuit, et les étapes suivantes en ont aussi besoin : l'alignement polaire et le centrage de la cible calculent la position à partir d'une image. Pointez le télescope vers une zone du ciel avec des étoiles. Avec un focuser motorisé, l'autofocus fait le travail ; sans, faites la mise au point à la main avec des images en direct. Si l'autofocus ne trouve pas d'étoiles, réglez d'abord avec les flèches.",
           "autofocus": "Démarrer l'autofocus",
           "watch": "Suivre la courbe de mise au point",
           "lastRun": "Dernier autofocus à {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofocus annulé. Le focuseur revient à sa position précédente.",
           "setup": "Configurer l'autofocus",
           "liveHint": "Aucun focuser motorisé connecté : prends des images en boucle et tourne le focuser jusqu'à ce que les étoiles soient les plus petites possible et la HFR la plus basse.",
-          "live": "Mettre au point à la main avec des images en direct"
+          "live": "Mettre au point à la main avec des images en direct",
+          "manual": "Régler avec les flèches"
         },
         "guide": {
           "title": "Configurer le guidage",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "Le centrage ne peut pas encore fonctionner : aucune carte du ciel n'est installée, voir « Avant votre première nuit » ci-dessus."
       },
       "backToNight": "Retour à votre nuit",
+      "manualFocus": {
+        "outdated": "Ancienne image · Démarrez le direct pour voir la position actuelle.",
+        "hfrHelp": "Le HFR mesure la taille des étoiles sur l’image test. Plus il est petit, plus les étoiles sont nettes.",
+        "coarse": "Gros",
+        "fine": "Fin",
+        "halt": "Stop",
+        "resume": "Démarrer le direct",
+        "pause": "Arrêter le direct",
+        "waiting": "Nouvelle image en attente…",
+        "hint": "Touche une flèche et attends la nouvelle image. Si les étoiles grossissent, inverse le sens. Lance l'autofocus quand elles sont petites et nettes.",
+        "cameraBusy": "Caméra occupée. Réessayez plus tard.",
+        "position": "Position du focuser",
+        "close": "Fermer les commandes du focuser",
+        "stop": "Arrêter le focuser",
+        "moving": "Le focuser se déplace, l’image suivante vient après",
+        "inBig": "Focuser vers l’intérieur, grand pas ({steps})",
+        "inSmall": "Focuser vers l’intérieur, petit pas ({steps})",
+        "outSmall": "Focuser vers l’extérieur, petit pas ({steps})",
+        "outBig": "Focuser vers l’extérieur, grand pas ({steps})",
+        "lost": "Le focuser ne répond pas. Vérifie qu’il est connecté, puis réessaie.",
+        "notReached": "Le focuser s’est arrêté à {position} sans atteindre sa cible. Il est peut-être en butée."
+      },
       "cockpit": {
         "title": "Prise de vue",
         "noTargetName": "Votre plan",

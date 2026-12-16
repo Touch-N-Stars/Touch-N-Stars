@@ -6136,6 +6136,7 @@
       "domeOpen": "Apertura della feritoia della cupola non riuscita",
       "domeClose": "Chiusura della feritoia della cupola non riuscita",
       "capture": "Acquisizione non riuscita",
+      "captureAbort": "Impossibile fermare l’esposizione",
       "captureStart": "Impossibile avviare l'acquisizione",
       "sequenceStart": "Impossibile avviare la sequenza",
       "guidingStart": "Impossibile avviare la guida",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Fuoco",
-          "description": "Stelle nitide fanno la riuscita della notte, e servono anche ai passaggi successivi: allineamento polare e centratura del target ricavano la posizione da un'immagine. Punta il telescopio su una zona di cielo con stelle. Con un focheggiatore motorizzato lavora l'autofocus; senza, metti a fuoco a mano usando le immagini live.",
+          "description": "Stelle nitide fanno la riuscita della notte, e servono anche ai passaggi successivi: allineamento polare e centratura del target ricavano la posizione da un'immagine. Punta il telescopio su una zona di cielo con stelle. Con un focheggiatore motorizzato lavora l'autofocus; senza, metti a fuoco a mano usando le immagini live. Se l'autofocus non trova stelle, regola prima il fuoco con le frecce.",
           "autofocus": "Avvia autofocus",
           "watch": "Guarda la curva di fuoco",
           "lastRun": "Ultimo autofocus alle {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofocus annullato. Il focheggiatore torna dov’era prima.",
           "setup": "Configura autofocus",
           "liveHint": "Nessun focheggiatore motorizzato collegato: scatta immagini in loop e ruota il focheggiatore finché le stelle sono il più piccole possibile e l'HFR è al minimo.",
-          "live": "Metti a fuoco a mano con immagini dal vivo"
+          "live": "Metti a fuoco a mano con immagini dal vivo",
+          "manual": "Regola il fuoco con le frecce"
         },
         "guide": {
           "title": "Configura la guida",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "La centratura non può ancora funzionare: nessuna mappa stellare installata, vedi “Prima della tua prima notte” qui sopra."
       },
       "backToNight": "Torna alla tua notte",
+      "manualFocus": {
+        "outdated": "Immagine precedente · Avvia la vista per la posizione attuale.",
+        "hfrHelp": "L’HFR misura le dimensioni delle stelle nella foto di prova. Più basso è il valore, più nitide sono le stelle.",
+        "coarse": "Ampio",
+        "fine": "Fine",
+        "halt": "Stop",
+        "resume": "Avvia vista",
+        "pause": "Ferma vista",
+        "waiting": "In attesa della nuova immagine…",
+        "hint": "Tocca una freccia e attendi l'immagine. Se le stelle diventano più grandi, inverti la direzione. Avvia l'autofocus quando sono piccole e nitide.",
+        "cameraBusy": "Fotocamera occupata. Riprova più tardi.",
+        "position": "Posizione del focheggiatore",
+        "close": "Chiudi i comandi del focheggiatore",
+        "stop": "Ferma il focheggiatore",
+        "moving": "Il focheggiatore si muove, poi arriva la prossima immagine",
+        "inBig": "Focheggiatore verso l’interno, passo grande ({steps})",
+        "inSmall": "Focheggiatore verso l’interno, passo piccolo ({steps})",
+        "outSmall": "Focheggiatore verso l’esterno, passo piccolo ({steps})",
+        "outBig": "Focheggiatore verso l’esterno, passo grande ({steps})",
+        "lost": "Il focheggiatore non risponde. Controlla che sia collegato e riprova.",
+        "notReached": "Il focheggiatore si è fermato a {position} e non è arrivato dove doveva. Forse è a fine corsa."
+      },
       "cockpit": {
         "title": "Riprese in corso",
         "noTargetName": "Il tuo piano",

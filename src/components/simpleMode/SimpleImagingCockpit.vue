@@ -60,8 +60,8 @@
       <Spinner v-if="shownActivity !== 'exposing'" size="sm" class="text-accent" />
       <CameraIcon v-else class="w-4 h-4 text-accent shrink-0" />
       <span class="flex-1 min-w-0 truncate text-xs">{{ activityText }}</span>
-      <span v-if="remaining" class="shrink-0 text-xs text-content-muted">
-        {{ $t('components.simpleMode.cockpit.remaining', { time: remaining }) }}
+      <span v-if="remainingText" class="shrink-0 text-xs text-content-muted">
+        {{ $t('components.simpleMode.cockpit.remaining', { time: remainingText }) }}
       </span>
     </template>
 
@@ -176,6 +176,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { CameraIcon, ChevronUpIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 import { apiStore } from '@/store/store';
+import { useCameraStore } from '@/store/cameraStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import Spinner from '@/components/helpers/Spinner.vue';
 import SimpleLivePanel from '@/components/simpleMode/SimpleLivePanel.vue';
@@ -203,6 +204,7 @@ import { useLogCollector } from '@/composables/useLogCollector';
 const props = defineProps({
   /** summarizeTargets() of the loaded plan */
   planSummary: { type: Object, required: true },
+  /** Time left of the plan, empty when it cannot be told */
   remaining: { type: String, default: '' },
   doneAt: { type: String, default: '' },
   /** When it is dark enough, while the plan waits for it */
@@ -217,6 +219,7 @@ defineEmits(['stop']);
 
 const { t } = useI18n();
 const store = apiStore();
+const cameraStore = useCameraStore();
 const { available: logCollectorAvailable, openLogCollector } = useLogCollector();
 const {
   activity,
@@ -293,6 +296,14 @@ const activityText = computed(() => {
     );
   }
   return parts.join(' · ');
+});
+
+// A plan whose pictures sit in nested containers has no time left to add up, see
+// summarizeDsoContainer(). Then the picture being taken counts down instead of "0 s left".
+const remainingText = computed(() => {
+  if (props.remaining) return props.remaining;
+  if (!store.cameraInfo.IsExposing || !cameraStore.exposureCountdown) return '';
+  return `${cameraStore.exposureCountdown} s`;
 });
 
 // --- Guiding tally ----------------------------------------------------------------------------

@@ -6136,6 +6136,7 @@
       "domeOpen": "Error al abrir la compuerta de la cúpula",
       "domeClose": "Error al cerrar la compuerta de la cúpula",
       "capture": "Error en la captura",
+      "captureAbort": "No se pudo detener la exposición",
       "captureStart": "No se pudo iniciar la captura",
       "sequenceStart": "No se pudo iniciar la secuencia",
       "guidingStart": "No se pudo iniciar el guiado",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Enfoque",
-          "description": "Unas estrellas nítidas deciden la noche, y los siguientes pasos también las necesitan: la alineación polar y el centrado del objetivo calculan la posición a partir de una imagen. Apunta el telescopio a una zona del cielo con estrellas. Con un enfocador motorizado el autoenfoque hace el trabajo; sin él, enfoca a mano con imágenes en vivo.",
+          "description": "Unas estrellas nítidas deciden la noche, y los siguientes pasos también las necesitan: la alineación polar y el centrado del objetivo calculan la posición a partir de una imagen. Apunta el telescopio a una zona del cielo con estrellas. Con un enfocador motorizado el autoenfoque hace el trabajo; sin él, enfoca a mano con imágenes en vivo. Si el autoenfoque no encuentra estrellas, ajusta primero el enfoque con las flechas.",
           "autofocus": "Iniciar autoenfoque",
           "watch": "Ver la curva de enfoque",
           "lastRun": "Último autoenfoque a las {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autoenfoque cancelado. El enfocador vuelve a donde estaba antes.",
           "setup": "Configurar autoenfoque",
           "liveHint": "No hay ningún enfocador motorizado conectado: toma imágenes en bucle y gira el enfocador hasta que las estrellas sean lo más pequeñas posible y el HFR sea el más bajo.",
-          "live": "Enfocar a mano con imágenes en directo"
+          "live": "Enfocar a mano con imágenes en directo",
+          "manual": "Ajustar el enfoque con las flechas"
         },
         "guide": {
           "title": "Configurar guiado",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "El centrado aún no puede funcionar: no hay ningún mapa estelar instalado, mira \"Antes de tu primera noche\" arriba."
       },
       "backToNight": "Volver a tu noche",
+      "manualFocus": {
+        "outdated": "Imagen anterior · Inicia la vista para ver la posición actual.",
+        "hfrHelp": "El HFR mide el tamaño de las estrellas en la imagen de prueba. Cuanto menor sea, más nítidas se verán.",
+        "coarse": "Grande",
+        "fine": "Fino",
+        "halt": "Parar",
+        "resume": "Iniciar vista",
+        "pause": "Parar vista",
+        "waiting": "Esperando la nueva imagen…",
+        "hint": "Toca una flecha y espera la imagen. Si las estrellas crecen, cambia de dirección. Inicia el autoenfoque cuando sean pequeñas y claras.",
+        "cameraBusy": "Cámara ocupada. Inténtalo más tarde.",
+        "position": "Posición del enfocador",
+        "close": "Cerrar los controles del enfocador",
+        "stop": "Detener el enfocador",
+        "moving": "El enfocador se mueve, luego viene la siguiente imagen",
+        "inBig": "Enfocador hacia dentro, paso grande ({steps})",
+        "inSmall": "Enfocador hacia dentro, paso pequeño ({steps})",
+        "outSmall": "Enfocador hacia fuera, paso pequeño ({steps})",
+        "outBig": "Enfocador hacia fuera, paso grande ({steps})",
+        "lost": "El enfocador no responde. Comprueba que esté conectado e inténtalo de nuevo.",
+        "notReached": "El enfocador se detuvo en {position} y no llegó a donde debía. Puede que haya llegado al final de su recorrido."
+      },
       "cockpit": {
         "title": "Tomando imágenes",
         "noTargetName": "Tu plan",

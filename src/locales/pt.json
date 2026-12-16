@@ -6136,6 +6136,7 @@
       "domeOpen": "Falha ao abrir a cúpula",
       "domeClose": "Falha ao fechar a cúpula",
       "capture": "Falha na captura",
+      "captureAbort": "Não foi possível parar a exposição",
       "captureStart": "Não foi possível iniciar a captura",
       "sequenceStart": "Não foi possível iniciar a sequência",
       "guidingStart": "Não foi possível iniciar o guiamento",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Foco",
-          "description": "Estrelas nítidas decidem a noite – e os próximos passos também precisam delas: o alinhamento polar e a centralização do alvo calculam a posição a partir de uma imagem. Aponte o telescópio para uma parte do céu com estrelas. Com um focalizador motorizado, o autofocus faz o trabalho; sem ele, foque manualmente com imagens ao vivo.",
+          "description": "Estrelas nítidas decidem a noite – e os próximos passos também precisam delas: o alinhamento polar e a centralização do alvo calculam a posição a partir de uma imagem. Aponte o telescópio para uma parte do céu com estrelas. Com um focalizador motorizado, o autofocus faz o trabalho; sem ele, foque manualmente com imagens ao vivo. Se o autofocus não encontrar estrelas, ajuste primeiro o foco com as setas.",
           "autofocus": "Iniciar autofocus",
           "watch": "Acompanhar a curva de foco",
           "lastRun": "Último autofocus às {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autofoco cancelado. O focador volta para onde estava antes.",
           "setup": "Configurar autofocus",
           "liveHint": "Nenhum focador motorizado ligado: faz imagens em ciclo e roda o focador até as estrelas ficarem o mais pequenas possível e o HFR ser o mais baixo.",
-          "live": "Focar à mão com imagens em direto"
+          "live": "Focar à mão com imagens em direto",
+          "manual": "Ajustar o foco com as setas"
         },
         "guide": {
           "title": "Configurar guiagem",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "A centralização ainda não pode funcionar: nenhum mapa estelar instalado, veja “Antes da sua primeira noite” acima."
       },
       "backToNight": "Voltar à sua noite",
+      "manualFocus": {
+        "outdated": "Imagem anterior · Inicie a prévia para ver a posição atual.",
+        "hfrHelp": "O HFR mede o tamanho das estrelas na imagem de teste. Quanto menor o valor, mais nítidas as estrelas.",
+        "coarse": "Grande",
+        "fine": "Fino",
+        "halt": "Parar",
+        "resume": "Iniciar prévia",
+        "pause": "Parar prévia",
+        "waiting": "A aguardar a nova imagem…",
+        "hint": "Toca numa seta e aguarda a imagem. Se as estrelas aumentarem, inverte o sentido. Inicia o autofocus quando forem pequenas e nítidas.",
+        "cameraBusy": "Câmara ocupada. Tente mais tarde.",
+        "position": "Posição do focador",
+        "close": "Fechar os controlos do focador",
+        "stop": "Parar o focador",
+        "moving": "O focador está a mover-se, depois vem a próxima imagem",
+        "inBig": "Focador para dentro, passo grande ({steps})",
+        "inSmall": "Focador para dentro, passo pequeno ({steps})",
+        "outSmall": "Focador para fora, passo pequeno ({steps})",
+        "outBig": "Focador para fora, passo grande ({steps})",
+        "lost": "O focador não responde. Verifica se está ligado e tenta novamente.",
+        "notReached": "O focador parou em {position} e não chegou onde devia. Pode ter atingido o fim do curso."
+      },
       "cockpit": {
         "title": "Fazendo imagens",
         "noTargetName": "Seu plano",

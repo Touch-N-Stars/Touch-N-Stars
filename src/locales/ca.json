@@ -6136,6 +6136,7 @@
       "domeOpen": "Error en obrir la comporta de la cúpula",
       "domeClose": "Error en tancar la comporta de la cúpula",
       "capture": "Error en la captura",
+      "captureAbort": "No s’ha pogut aturar l’exposició",
       "captureStart": "No s'ha pogut iniciar la captura",
       "sequenceStart": "No s'ha pogut iniciar la seqüència",
       "guidingStart": "No s'ha pogut iniciar el guiatge",
@@ -6269,7 +6270,7 @@
         },
         "focus": {
           "title": "Enfocament",
-          "description": "Els estels nítids fan o desfan la nit, i els passos següents també els necessiten: l'alineació polar i el centrat de l'objectiu calculen la posició a partir d'una imatge. Apunta el telescopi a una part del cel amb estels. Amb un enfocador motoritzat, l'autofocus fa la feina; sense, enfoca a mà amb imatges en directe.",
+          "description": "Els estels nítids fan o desfan la nit, i els passos següents també els necessiten: l'alineació polar i el centrat de l'objectiu calculen la posició a partir d'una imatge. Apunta el telescopi a una part del cel amb estels. Amb un enfocador motoritzat, l'autofocus fa la feina; sense, enfoca a mà amb imatges en directe. Si l’autofocus no troba estels, ajusta primer el focus amb les fletxes.",
           "autofocus": "Inicia l'autofocus",
           "watch": "Mira la corba de focus",
           "lastRun": "Últim autofocus a les {time}",
@@ -6279,7 +6280,8 @@
           "cancelled": "Autoenfocament cancel·lat. L’enfocador torna on era abans.",
           "setup": "Configura l'autofocus",
           "liveHint": "No hi ha cap enfocador motoritzat connectat: fes imatges en bucle i gira l'enfocador fins que les estrelles siguin tan petites com sigui possible i l'HFR sigui el més baix.",
-          "live": "Enfoca a mà amb imatges en directe"
+          "live": "Enfoca a mà amb imatges en directe",
+          "manual": "Ajusta el focus amb les fletxes"
         },
         "guide": {
           "title": "Configura el guiatge",
@@ -6504,6 +6506,28 @@
         "blockedTarget": "El centrat encara no pot funcionar: no hi ha cap mapa estel·lar instal·lat, vegeu \"Abans de la primera nit\" a dalt."
       },
       "backToNight": "Torna a la teva nit",
+      "manualFocus": {
+        "outdated": "Imatge anterior · Inicia la vista per veure la posició actual.",
+        "hfrHelp": "L’HFR mesura la mida de les estrelles a la imatge de prova. Com més baix és el valor, més nítides són.",
+        "coarse": "Gran",
+        "fine": "Fi",
+        "halt": "Atura",
+        "resume": "Inicia la vista",
+        "pause": "Atura la vista",
+        "waiting": "Esperant la nova imatge…",
+        "hint": "Toca una fletxa i espera la imatge. Si les estrelles creixen, canvia de direcció. Inicia l’autofocus quan siguin petites i clares.",
+        "cameraBusy": "Càmera ocupada. Torna-ho a provar més tard.",
+        "position": "Posició de l’enfocador",
+        "close": "Tanca els controls de l’enfocador",
+        "stop": "Atura l’enfocador",
+        "moving": "L’enfocador es mou, després ve la imatge següent",
+        "inBig": "Enfocador cap endins, pas gran ({steps})",
+        "inSmall": "Enfocador cap endins, pas petit ({steps})",
+        "outSmall": "Enfocador cap enfora, pas petit ({steps})",
+        "outBig": "Enfocador cap enfora, pas gran ({steps})",
+        "lost": "L’enfocador no respon. Comprova que estigui connectat i torna-ho a provar.",
+        "notReached": "L’enfocador s’ha aturat a {position} i no ha arribat on havia d’anar. Potser ha arribat al final del recorregut."
+      },
       "cockpit": {
         "title": "Fent imatges",
         "noTargetName": "El teu pla",

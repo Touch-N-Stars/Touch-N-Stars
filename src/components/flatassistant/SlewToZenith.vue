@@ -16,12 +16,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { onMounted } from 'vue';
 import ButtonSlew from '@/components/mount/ButtonSlew.vue';
 import apiService from '@/services/apiService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
-import { altAzToRaDec } from '@/utils/utils';
+import { flatZenithCoordinates } from '@/utils/flatZenith';
 import { useI18n } from 'vue-i18n';
 
 const settingsStore = useSettingsStore();
@@ -33,24 +33,15 @@ const ALTITUDE_SITE = {
   WEST: 'WEST',
 };
 
-const zenithAzimuth = computed(() =>
-  settingsStore.flats.altitudeSite === ALTITUDE_SITE.WEST ? 90 : 270
-);
-
-// 5° off zenith puts the target clearly on one side of the meridian (beyond
-// typical mount tracking limits) while keeping the tube steep enough for a
-// flat panel to rest on it.
-const ZENITH_ALTITUDE = 85;
-
 // Computed at click time: the sidereal time is not reactive, so a cached
 // value drifts across the meridian and lands on the wrong pier side.
 function zenithCoordinates() {
-  return altAzToRaDec(
-    ZENITH_ALTITUDE,
-    zenithAzimuth.value,
-    store.profileInfo.AstrometrySettings.Latitude,
-    store.profileInfo.AstrometrySettings.Longitude
-  );
+  return flatZenithCoordinates({
+    altitudeSite: settingsStore.flats.altitudeSite,
+    latDeg: store.profileInfo.AstrometrySettings.Latitude,
+    lonDeg: store.profileInfo.AstrometrySettings.Longitude,
+    date: new Date(),
+  });
 }
 
 async function stopTracking() {

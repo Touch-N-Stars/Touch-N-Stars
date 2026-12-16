@@ -35,7 +35,7 @@
            the sequence runs locked; the flow drops its edit controls by itself then. -->
       <SequenceFlowView v-if="viewMode === 'flow'" />
 
-      <!-- v-show: keeps the expand/collapse state of the full tree across a switch. -->
+      <!-- v-show: keeps open editors and half-typed values of the full tree across a switch. -->
       <div
         v-show="viewMode === 'full'"
         :class="sequenceStore.sequenceControlsLocked ? 'pointer-events-none opacity-60' : ''"
@@ -52,12 +52,12 @@
         >
           <div
             class="flex items-center justify-between p-3 cursor-pointer hover:bg-surface-3/30 rounded-t-lg select-none"
-            @click="toggleSection('globalTriggers')"
+            @click="store.toggleFolded(GLOBAL_FOLD_ID)"
           >
             <div class="flex items-center gap-2">
               <ChevronRightIcon
                 class="w-4 h-4 text-content-muted transition-transform duration-200"
-                :class="{ 'rotate-90': !collapsed.globalTriggers }"
+                :class="{ 'rotate-90': !store.isFolded(GLOBAL_FOLD_ID) }"
               />
               <div class="w-2 h-2 bg-purple-400 rounded-full shadow-sm shadow-purple-400/50" />
               <span class="font-medium text-purple-200">{{
@@ -65,7 +65,7 @@
               }}</span>
             </div>
           </div>
-          <div v-if="!collapsed.globalTriggers" class="p-3 pt-0 space-y-1.5">
+          <div v-if="!store.isFolded(GLOBAL_FOLD_ID)" class="p-3 pt-0 space-y-1.5">
             <SequenceItem
               v-for="trigger in store.globalTriggers"
               :key="trigger.Id"
@@ -103,20 +103,20 @@
               <div class="flex items-center gap-2">
                 <ChevronRightIcon
                   class="w-4 h-4 text-content-muted transition-transform duration-200 cursor-pointer"
-                  :class="{ 'rotate-90': !collapsed[container.Id ?? idx] }"
-                  @click="toggleSection(container.Id ?? idx)"
+                  :class="{ 'rotate-90': !store.isFolded(container.Id) }"
+                  @click="store.toggleFolded(container.Id)"
                 />
                 <div class="w-2 h-2 rounded-full" :class="containerDot(idx)" />
                 <span
                   class="font-medium text-content cursor-pointer"
-                  @click="toggleSection(container.Id ?? idx)"
+                  @click="store.toggleFolded(container.Id)"
                   >{{ container.Name }}</span
                 >
               </div>
             </div>
 
             <!-- Container body with draggable items -->
-            <div v-if="!collapsed[container.Id ?? idx]" class="p-3 pt-0">
+            <div v-if="!store.isFolded(container.Id)" class="p-3 pt-0">
               <!-- Rendered even when empty, so rows from other containers can be dropped here.
                    The hint sits on top of the empty list and lets the drop through. -->
               <div v-if="container.Items" class="relative">
@@ -180,6 +180,7 @@ import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
+import { GLOBAL_FOLD_ID } from '@/utils/sequenceFolds';
 import SequenceItem from './SequenceItem.vue';
 import AddTypeButton from './AddTypeButton.vue';
 import ControlSequence from './controlSequence.vue';
@@ -198,13 +199,8 @@ const viewMode = computed(() => {
   return mode === 'simple' || mode === 'flow' ? mode : 'full';
 });
 const backendStore = apiStore();
-const collapsed = reactive({});
 const activeGlobal = ref(false);
 const activeContainerMap = reactive({});
-
-function toggleSection(key) {
-  collapsed[key] = !collapsed[key];
-}
 
 // The dots tell the areas apart, so they keep their own colors instead of the design tokens.
 const DOT_COLORS = ['bg-blue-400', 'bg-green-400', 'bg-orange-400', 'bg-purple-400'];

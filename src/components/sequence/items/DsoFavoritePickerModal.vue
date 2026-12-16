@@ -47,7 +47,9 @@
               </td>
               <td class="px-3 py-2 hidden sm:table-cell">{{ target.RaString }}</td>
               <td class="px-3 py-2 hidden sm:table-cell">{{ target.DecString }}</td>
-              <td class="px-3 py-2">{{ target.Rotation == null ? '–' : target.Rotation }}</td>
+              <td class="px-3 py-2">
+                {{ target.Rotation == null ? '–' : Number(target.Rotation).toFixed(2) }}
+              </td>
               <td class="px-3 py-2">
                 <button
                   class="hover:text-accent text-content-muted"
