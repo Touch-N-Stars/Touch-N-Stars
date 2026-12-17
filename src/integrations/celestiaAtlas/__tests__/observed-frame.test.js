@@ -12,7 +12,7 @@ import {
 import { atlasSearchResultToTarget } from '../contracts.js';
 import { atlasSelectionToCommandModel } from '../selectionModel.js';
 
-const ATLAS_REVISION = 'd1a953c635445dc61cf66966324fa7bcaf8b7863';
+const ATLAS_REVISION = '0ab1fcfab5e4381fbbf2a0e2b8de83fe8c6867e0';
 const TOLERANCE_DEG = 1e-10;
 
 function angularErrorDeg(actual, expected) {

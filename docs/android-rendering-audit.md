@@ -75,6 +75,9 @@ unchanged geometry. The branch skips identical paints.
 
 Beta 8 uses the [pan optimization branch](https://github.com/JohannesWorks/celestia_atlas/tree/d1a953c635445dc61cf66966324fa7bcaf8b7863)
 based on upstream `679cb16`. This build retains the original clock cadence.
+The subsequent [survey optimization](https://github.com/JohannesWorks/celestia_atlas/tree/0ab1fcfab5e4381fbbf2a0e2b8de83fe8c6867e0)
+on the test branch keeps the Beta 8 version. The original release tag still
+points to the earlier build.
 The earlier build at `80367b0b7` opted into `adaptiveClockRedraw` from the
 [engine fork](https://github.com/acocalypso/celestia_atlas/compare/main...JohannesWorks:perf/adaptive-atlas-clock).
 The one-to-five-second interval only applies to clock-driven redraws at 1×.
@@ -292,6 +295,19 @@ In an additional 30.4 s Beta 7 sample, temporarily setting the fork's wide
 redraw interval to one second gave 47.9% CPU, 70 frames and 30 late frames.
 This changed only the timer for that visit. The original engine was not
 installed for this control.
+
+### Survey rendering during a drag
+
+On the Pixel 7 the original Beta 8 showed median frame intervals of 77.7 ms
+with the survey versus 11.1 ms without it during a synthetic one-finger pan.
+For an isolated WebGL comparison, two renderers ran on separate temporary
+canvases in the same WebView. The benchmark used 12 views, a 70° field,
+514 output pixels across and 138 synthetic order-3 tiles in the first view.
+After two warm-up draws the original renderer took 71.4 and 70.8 ms per
+call (median) and the optimized renderer took 14.2 ms in both passes.
+Pixel checksums matched at views 1, 6 and 12. These measurements cover the
+JavaScript render call, excluding GPU completion, other layers and input.
+End-to-end frame intervals on the iPad remain unverified.
 
 ## Device verification still needed
 
