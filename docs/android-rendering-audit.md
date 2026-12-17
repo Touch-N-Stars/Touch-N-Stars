@@ -73,7 +73,8 @@ unchanged geometry. The branch skips identical paints.
 
 ## Adaptive atlas clock
 
-The performance branch uses [upstream Celestia Atlas](https://github.com/acocalypso/celestia_atlas/tree/679cb16d0e1d177ccf830db543d1245047f0674e).
+Beta 8 uses the [pan optimization branch](https://github.com/JohannesWorks/celestia_atlas/tree/d1a953c635445dc61cf66966324fa7bcaf8b7863)
+based on upstream `679cb16`. This build retains the original clock cadence.
 The earlier build at `80367b0b7` opted into `adaptiveClockRedraw` from the
 [engine fork](https://github.com/acocalypso/celestia_atlas/compare/main...JohannesWorks:perf/adaptive-atlas-clock).
 The one-to-five-second interval only applies to clock-driven redraws at 1×.

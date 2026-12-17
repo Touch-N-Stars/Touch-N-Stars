@@ -12,7 +12,7 @@ import {
 import { atlasSearchResultToTarget } from '../contracts.js';
 import { atlasSelectionToCommandModel } from '../selectionModel.js';
 
-const ATLAS_REVISION = '679cb16d0e1d177ccf830db543d1245047f0674e';
+const ATLAS_REVISION = 'd1a953c635445dc61cf66966324fa7bcaf8b7863';
 const TOLERANCE_DEG = 1e-10;
 
 function angularErrorDeg(actual, expected) {
@@ -65,7 +65,7 @@ test('keeps the host package and lockfile on the same immutable HTTPS revision',
     readFile(new URL('../../../../package.json', import.meta.url), 'utf8'),
     readFile(new URL('../../../../package-lock.json', import.meta.url), 'utf8'),
   ]);
-  const expected = `git+https://github.com/acocalypso/celestia_atlas.git#${ATLAS_REVISION}`;
+  const expected = `git+https://github.com/JohannesWorks/celestia_atlas.git#${ATLAS_REVISION}`;
 
   assert.equal(JSON.parse(manifest).dependencies['@acocalypso/celestia-atlas'], expected);
   const parsedLockfile = JSON.parse(lockfile);

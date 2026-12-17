@@ -1,6 +1,6 @@
 {
   "name": "touch-n-stars",
-  "version": "6.8.0-beta7",
+  "version": "6.8.0-beta8",
   "private": true,
   "type": "module",
   "engines": {
@@ -46,7 +46,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@acocalypso/celestia-atlas": "git+https://github.com/acocalypso/celestia_atlas.git#679cb16d0e1d177ccf830db543d1245047f0674e",
+    "@acocalypso/celestia-atlas": "git+https://github.com/JohannesWorks/celestia_atlas.git#d1a953c635445dc61cf66966324fa7bcaf8b7863",
     "@acovanconis/capacitor-mdns": "0.0.4",
     "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor-community/media": "9.1.0",

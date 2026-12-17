@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.8.0-beta8] - 2026-12-17
+
+### Changed
+
+- Sky Atlas skips offscreen constellation lines and updates the compass once per drawn view while panning.
+- On slower devices, constellation lines can briefly disappear during a one-finger drag. They return when you lift your finger or switch to pinch zoom.
+- The atlas uses the original one-second redraw interval at normal clock speed for this test.
+
 ## [App6.8.0-beta7] - 2026-12-16
 
 ### Changed
