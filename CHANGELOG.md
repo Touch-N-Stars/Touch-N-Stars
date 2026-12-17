@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Camera: With "Sync to mount" on, a failed plate solve no longer keeps the capture button spinning. The app now says that the solve failed.
+
 ## [App6.8.0-beta6] - 2026-12-14
 
 ### Added

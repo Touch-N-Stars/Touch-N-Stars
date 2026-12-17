@@ -622,12 +622,13 @@ export const useCameraStore = defineStore('cameraStore', () => {
                 //save plate solve result
                 plateSolveResult.value = resImageData?.Response?.PlateSolveResult || null;
                 console.log('[cameraStore] PlateSolveResult:', plateSolveResult.value);
-                //if solve to mount is enabled, sync coordinates
-                if (plateSolveResult.value && settingsStore.camera.useSyncSolveToMount) {
-                  await mountSotre.syncCoordinates(
-                    plateSolveResult.value.Coordinates.RADegrees,
-                    plateSolveResult.value.Coordinates.Dec
-                  );
+                // A failed solve is a regular result with Success: false and no Coordinates.
+                const coordinates = plateSolveResult.value?.Coordinates;
+                if (plateSolveResult.value && (!plateSolveResult.value.Success || !coordinates)) {
+                  reportSolveFailure();
+                } else if (coordinates && settingsStore.camera.useSyncSolveToMount) {
+                  //if solve to mount is enabled, sync coordinates
+                  await mountSotre.syncCoordinates(coordinates.RADegrees, coordinates.Dec);
                 }
                 return;
               }
@@ -676,6 +677,17 @@ export const useCameraStore = defineStore('cameraStore', () => {
       type: 'error',
       title: t('components.camera.imageTimeoutTitle'),
       message: t('components.camera.imageTimeout'),
+    });
+  }
+
+  // Only a notice: the image itself is fine, so a loop goes on.
+  function reportSolveFailure() {
+    console.warn('[cameraStore] Plate solve of the capture failed');
+    const { t } = i18n.global;
+    useToastStore().showToast({
+      type: 'warning',
+      title: t('components.fitsPlatesolve.plateSolve'),
+      message: t('components.fitsPlatesolve.solveFailed'),
     });
   }
 
