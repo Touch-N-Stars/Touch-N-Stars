@@ -7,7 +7,7 @@
       @pointermove.capture="skyPan.move"
       @pointerup.capture="skyPan.end"
       @pointercancel.capture="skyPan.end"
-      @pointermove="updateCompass"
+      @lostpointercapture.capture="skyPan.end"
     />
     <canvas
       ref="secondaryFovCanvas"
@@ -389,9 +389,18 @@ const skyOrientation = createSkyOrientationController({
     }
   },
 });
-const skyPan = createSkyPanDetector(() => {
-  void skyOrientation.disable();
-});
+const simplifyPan = ref(false);
+const showConstellations = computed(
+  () => Boolean(settingsStore.celestiaAtlas.constellationsLinesVisible) && !simplifyPan.value
+);
+const skyPan = createSkyPanDetector(
+  () => {
+    if (orientationState.value !== 'DISABLED') void skyOrientation.disable();
+  },
+  (slow) => {
+    simplifyPan.value = slow;
+  }
+);
 
 function toggleSkyOrientation() {
   if (['ACTIVE', 'REQUESTING_PERMISSION', 'SUSPENDED'].includes(orientationState.value)) {
@@ -550,7 +559,7 @@ function restoreSecondaryFrame() {
   drawSecondaryFieldOfView();
 }
 
-function drawSecondaryFieldOfView() {
+function drawSecondaryFieldOfView(atlasState) {
   const canvas = secondaryFovCanvas.value;
   if (!canvas || !viewer) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -560,7 +569,7 @@ function drawSecondaryFieldOfView() {
     return;
   }
 
-  const state = viewer.getState();
+  const state = atlasState ?? viewer.getState();
   const hasSolved = framingStore.hasSolvedRotation;
   const angleDeg = hasSolved
     ? framingStore.solvedRotationAngle
@@ -569,7 +578,7 @@ function drawSecondaryFieldOfView() {
     view: state.view,
     observer: state.observer,
     coordinateMode: state.coordinateMode,
-    utcMs: viewer.getTime(),
+    utcMs: state.utcMs,
     widthDeg: fov.widthDeg,
     heightDeg: fov.heightDeg,
     angleDeg,
@@ -688,17 +697,14 @@ function updateClockLabel() {
 
 function updateCompass({ clockTick = false } = {}) {
   if (!viewer || settingsStore.celestiaAtlas.compassVisible === false) return;
-  const atlasState = viewer.getState();
-  const horizontal = equatorialToHorizontal(
-    atlasState.view.center,
-    atlasState.observer,
-    viewer.getTime()
-  );
+  const state = viewer.getState();
+  const horizontal = equatorialToHorizontal(state.view.center, state.observer, state.utcMs);
   const bearing = ((horizontal.azimuthDeg % 360) + 360) % 360;
   compassBearing.value =
     clockTick && orientationState.value !== 'ACTIVE'
       ? clockCompassBearing(compassBearing.value, bearing)
       : bearing;
+  return state;
 }
 
 function startClockDisplay() {
@@ -740,7 +746,7 @@ function updateDisplayOptions() {
     atmosphere: Boolean(settingsStore.celestiaAtlas.atmosphereVisible),
     milkyWay: false,
     skySurvey: settingsStore.celestiaAtlas.skySurveyVisible !== false,
-    constellations: Boolean(settingsStore.celestiaAtlas.constellationsLinesVisible),
+    constellations: showConstellations.value,
     labels: true,
     cardinals: true,
     starMagnitudeLimit: normalizeAtlasMagnitudeLimit(
@@ -995,6 +1001,7 @@ function updateVisibility() {
     startSecondaryFovTimer();
     if (framingFocusPending) applyFramingReload();
   } else {
+    skyPan.reset();
     viewer.pause();
     stopClockDisplay();
     stopSecondaryFovTimer();
@@ -1092,7 +1099,7 @@ watch(
     settingsStore.celestiaAtlas.meridianLinesVisible,
     settingsStore.celestiaAtlas.eclipticLinesVisible,
     settingsStore.celestiaAtlas.atmosphereVisible,
-    settingsStore.celestiaAtlas.constellationsLinesVisible,
+    showConstellations.value,
     settingsStore.celestiaAtlas.dsosVisible,
     settingsStore.celestiaAtlas.starMagnitudeLimit,
     settingsStore.celestiaAtlas.starCatalogueGroups,
@@ -1171,10 +1178,12 @@ onMounted(async () => {
         activeSheet.value = 'target';
       },
       onViewChange: (viewState) => {
-        updateCompass();
+        // The engine coalesces touch moves into one callback per painted view.
+        // getState() deep-clones the entire viewer state, including survey data.
+        const atlasState = updateCompass();
         if (orientationState.value === 'ACTIVE') return;
         queueViewPersistence(viewState);
-        drawSecondaryFieldOfView();
+        drawSecondaryFieldOfView(atlasState);
       },
       onError: (error) => {
         console.warn('[Celestia Atlas] Landscape unavailable:', error.message);
