@@ -5,26 +5,6 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [App6.8.0-beta8] - 2026-12-17
-
-### Changed
-
-- Sky Atlas skips offscreen constellation lines and updates the compass once per drawn view while panning.
-- On slower devices, constellation lines can briefly disappear during a one-finger drag. They return when you lift your finger or switch to pinch zoom.
-- The atlas uses the original one-second redraw interval at normal clock speed for this test.
-
-## [App6.8.0-beta7] - 2026-12-16
-
-### Changed
-
-- Sky Atlas redraws wide views less often at normal speed. The clock keeps running, and panning and zooming still update the view immediately.
-- The native guider shows the local capture time of the last frame when stopped. Live frames still show their age.
-- The guider graph, star profile and camera outline skip redundant redraws.
-
-### Fixed
-
-- The mobile "Keep screen awake" switch takes effect immediately.
-
 ## [App6.8.0-beta6] - 2026-12-14
 
 ### Added
@@ -45,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Autofocus and built-in guider: On a phone held sideways the start button now comes first instead of below the graph.
 - Equipment pages: When a device is not connected, its page now has a button that leads to the equipment page.
 - Equipment (PINS): The USB check opened from a device now starts with that device. Notes about other devices stand apart, so a flat panel's problem no longer looks like the reason why the mount does not connect.
+- Atlas: Dragging the sky is smoother, above all with the photographic sky survey switched on.
+- Built-in guider: While the guider is stopped, the last frame shows the time it was taken instead of an age that keeps counting up.
+- General: The app uses less processing power while it is open and idle, and on Android it no longer keeps a motion sensor running all the time.
 
 ### Fixed
 
@@ -55,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Equipment (PINS): Without internet the INDI driver installation now says so instead of showing an empty list.
 - Equipment (PINS): The settings cog of an INDI device listed as OFFLINE is no longer greyed out, so its serial port can be changed when a wrong port is what keeps it offline.
 - Dialogs: The on-screen keyboard no longer covers dialogs and the setup assistant on iOS and Android. On Android 15 and newer the app shrinks above the keyboard again instead of lying underneath it.
+- Settings: On phones and tablets the switch that keeps the screen awake now takes effect immediately.
 
 ## [App6.8.0-beta5] - 2026-12-11
 
