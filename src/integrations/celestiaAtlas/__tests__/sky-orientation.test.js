@@ -337,56 +337,6 @@ test('single pointer pan disables tracking but two pointer pinch does not', () =
   assert.equal(pans, 2);
 });
 
-test('only sustained slow touch pans simplify the sky and every exit restores it', (t) => {
-  const pending = new Map();
-  let id = 0;
-  for (const [key, fn] of Object.entries({
-    requestAnimationFrame: (cb) => {
-      pending.set(++id, cb);
-      return id;
-    },
-    cancelAnimationFrame: (key) => pending.delete(key),
-  })) {
-    const old = Object.getOwnPropertyDescriptor(globalThis, key);
-    globalThis[key] = fn;
-    t.after(() => {
-      if (old) Object.defineProperty(globalThis, key, old);
-      else delete globalThis[key];
-    });
-  }
-  const changes = [];
-  const detector = createSkyPanDetector(
-    () => {},
-    (value) => changes.push(value)
-  );
-  const finger = { pointerId: 1, pointerType: 'touch', clientX: 0, clientY: 0 };
-  function drag(time) {
-    detector.move({ ...finger, clientX: 10 + time });
-    const callbacks = [...pending.values()];
-    pending.clear();
-    callbacks.forEach((cb) => cb(time));
-  }
-  detector.down(finger);
-  [0, 17, 51, 68, 85, 102].forEach(drag);
-  detector.end(finger);
-  assert.equal(pending.size, 0);
-  assert.deepEqual(changes, []);
-  for (const end of [
-    () => detector.end(finger),
-    () => detector.down({ ...finger, pointerId: 2 }),
-    () => detector.reset(),
-  ]) {
-    detector.down(finger);
-    [0, 33, 66, 99, 132].forEach(drag);
-    assert.deepEqual(changes, [true]);
-    end();
-    assert.deepEqual(changes, [true, false]);
-    assert.equal(pending.size, 0);
-    detector.reset();
-    changes.length = 0;
-  }
-});
-
 test('native service removes both listeners after failed permission request', async () => {
   let removed = 0;
   let stopped = 0;

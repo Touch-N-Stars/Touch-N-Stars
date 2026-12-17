@@ -7,7 +7,6 @@
       @pointermove.capture="skyPan.move"
       @pointerup.capture="skyPan.end"
       @pointercancel.capture="skyPan.end"
-      @lostpointercapture.capture="skyPan.end"
     />
     <canvas
       ref="secondaryFovCanvas"
@@ -389,18 +388,9 @@ const skyOrientation = createSkyOrientationController({
     }
   },
 });
-const simplifyPan = ref(false);
-const showConstellations = computed(
-  () => Boolean(settingsStore.celestiaAtlas.constellationsLinesVisible) && !simplifyPan.value
-);
-const skyPan = createSkyPanDetector(
-  () => {
-    if (orientationState.value !== 'DISABLED') void skyOrientation.disable();
-  },
-  (slow) => {
-    simplifyPan.value = slow;
-  }
-);
+const skyPan = createSkyPanDetector(() => {
+  if (orientationState.value !== 'DISABLED') void skyOrientation.disable();
+});
 
 function toggleSkyOrientation() {
   if (['ACTIVE', 'REQUESTING_PERMISSION', 'SUSPENDED'].includes(orientationState.value)) {
@@ -746,7 +736,7 @@ function updateDisplayOptions() {
     atmosphere: Boolean(settingsStore.celestiaAtlas.atmosphereVisible),
     milkyWay: false,
     skySurvey: settingsStore.celestiaAtlas.skySurveyVisible !== false,
-    constellations: showConstellations.value,
+    constellations: Boolean(settingsStore.celestiaAtlas.constellationsLinesVisible),
     labels: true,
     cardinals: true,
     starMagnitudeLimit: normalizeAtlasMagnitudeLimit(
@@ -1001,7 +991,6 @@ function updateVisibility() {
     startSecondaryFovTimer();
     if (framingFocusPending) applyFramingReload();
   } else {
-    skyPan.reset();
     viewer.pause();
     stopClockDisplay();
     stopSecondaryFovTimer();
@@ -1099,7 +1088,7 @@ watch(
     settingsStore.celestiaAtlas.meridianLinesVisible,
     settingsStore.celestiaAtlas.eclipticLinesVisible,
     settingsStore.celestiaAtlas.atmosphereVisible,
-    showConstellations.value,
+    settingsStore.celestiaAtlas.constellationsLinesVisible,
     settingsStore.celestiaAtlas.dsosVisible,
     settingsStore.celestiaAtlas.starMagnitudeLimit,
     settingsStore.celestiaAtlas.starCatalogueGroups,
