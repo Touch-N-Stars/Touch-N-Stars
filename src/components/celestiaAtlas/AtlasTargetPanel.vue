@@ -282,6 +282,7 @@ import getImageRotation from '@/components/framing/getImageRotation.vue';
 import RotationRuler from '@/components/framing/RotationRuler.vue';
 import MosaicControls from '@/components/framing/MosaicControls.vue';
 import SkyChart from '@/components/framing/SkyChart.vue';
+import { usePolling } from '@/composables/usePolling';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 
 // The single target panel of the Atlas. Its target is the tapped object while one is
@@ -396,14 +397,10 @@ function sampleView() {
 }
 
 // Coordinates are sampled at 10 Hz regardless of the display refresh rate.
+const viewSampling = usePolling(sampleView, VIEW_SAMPLE_INTERVAL_MS, { autoStart: false });
 watch(
   () => props.active && !hasSelection.value,
-  (sampling, _, onCleanup) => {
-    if (!sampling) return;
-    sampleView();
-    const timer = setInterval(sampleView, VIEW_SAMPLE_INTERVAL_MS);
-    onCleanup(() => clearInterval(timer));
-  },
+  (sampling) => (sampling ? viewSampling.start() : viewSampling.stop()),
   { immediate: true }
 );
 
