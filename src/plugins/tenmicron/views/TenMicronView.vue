@@ -1797,6 +1797,8 @@ async function generatePoints() {
 async function fetchCoordsFromScope() {
   try {
     const res = await apiService.tenMicronSiderealCoordsFromScope();
+    // A refusal (e.g. no DSO target in the sequence) carries the reason in Error.
+    if (showRefusal(res)) return;
     if (res?.Success) {
       setRaFromDecimal(res.RA);
       setDecFromDecimal(res.Dec);
@@ -1809,6 +1811,8 @@ async function fetchCoordsFromScope() {
 async function fetchCoordsFromSequence() {
   try {
     const res = await apiService.tenMicronSiderealCoordsFromSequence();
+    // A refusal (e.g. no DSO target in the sequence) carries the reason in Error.
+    if (showRefusal(res)) return;
     if (res?.Success) {
       setRaFromDecimal(res.RA);
       setDecFromDecimal(res.Dec);
