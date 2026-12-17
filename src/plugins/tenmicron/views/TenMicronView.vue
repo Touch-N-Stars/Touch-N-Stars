@@ -599,10 +599,26 @@
           <!-- end options wrapper -->
 
           <!-- Scatter plot of model points: X = Azimuth, Y = Altitude -->
-          <div v-if="tmStore.modelPoints.length > 0" class="tns-card">
-            <h3 class="text-sm font-semibold text-content mb-3">
-              {{ $t('plugins.tenmicron.builder.scatterChart') }}
-            </h3>
+          <div class="tns-card">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h3 class="text-sm font-semibold text-content">
+                {{ $t('plugins.tenmicron.builder.scatterChart') }}
+              </h3>
+              <button
+                class="tns-btn-secondary w-auto! px-3! text-xs!"
+                :disabled="horizonUploading"
+                @click="horizonFileInput?.click()"
+              >
+                {{ $t('plugins.tenmicron.builder.loadHorizon') }}
+              </button>
+              <input
+                ref="horizonFileInput"
+                type="file"
+                accept=".hrz,.txt,.csv,text/plain"
+                class="hidden"
+                @change="onHorizonFileChosen"
+              />
+            </div>
             <div ref="scatterContainerRef" class="w-full">
               <svg
                 :width="scatterActualW + scatterPadL + scatterPadR"
@@ -700,6 +716,17 @@
                   </text>
                   <!-- Model points -->
                   <g clip-path="url(#scatter-plot-clip)">
+                    <!-- Profile horizon: shaded ground below the horizon line -->
+                    <path
+                      v-if="horizonPath"
+                      :d="horizonPath"
+                      fill="var(--color-content-faint)"
+                      fill-opacity="0.25"
+                      stroke="var(--color-content-muted)"
+                      stroke-width="1.5"
+                      stroke-linejoin="round"
+                      pointer-events="none"
+                    />
                     <g v-for="(pt, i) in tmStore.modelPoints" :key="'pt-' + i">
                       <circle
                         :cx="scatterAzX(pt.Azimuth)"
@@ -737,7 +764,25 @@
                 <span class="tns-dot" :style="{ backgroundColor: leg.color }" />
                 {{ leg.label }}
               </span>
+              <span v-if="horizonPath" class="flex items-center gap-1">
+                <span
+                  class="inline-block w-4 h-2.5 rounded-sm border border-content-muted bg-content-faint/25"
+                />
+                {{ $t('plugins.tenmicron.builder.horizon') }}
+              </span>
             </div>
+            <p class="text-xs text-content-faint text-center mt-2">
+              {{
+                horizonPoints.length >= 2
+                  ? $t('plugins.tenmicron.builder.horizonPointCount', {
+                      count: horizonPoints.length,
+                    })
+                  : $t('plugins.tenmicron.builder.noHorizon')
+              }}
+            </p>
+            <p v-if="horizonMessage" class="text-xs text-status-success text-center mt-1">
+              {{ horizonMessage }}
+            </p>
           </div>
 
           <!-- Points table (compact) -->
@@ -1291,6 +1336,7 @@ import { useTenMicronStore } from '../store/tenMicronStore';
 import { apiStore } from '@/store/store';
 import apiService from '@/services/apiService';
 import { isBackendRefusal } from '@/utils/backendErrors';
+import { horizonAreaPath } from '@/utils/horizonLine';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import toggleButton from '@/components/helpers/toggleButton.vue';
 import StatusString from '@/components/helpers/StatusString.vue';
@@ -1475,6 +1521,58 @@ function scatterAzX(az) {
 function scatterAltY(alt) {
   const { altMin, altMax } = scatterDomain.value;
   return scatterH - ((alt - altMin) / (altMax - altMin)) * scatterH;
+}
+
+// ── profile horizon on the scatter chart ─────────────────────────────────────
+// The model point generator excludes points below the active profile's horizon, so the chart
+// draws that same horizon. Loading a new file goes through the plugin server's horizon upload,
+// which stores a copy per profile and makes it the profile's horizon without a restart.
+const horizonPoints = ref([]); // [{ az, alt }] as returned by the Advanced API
+const horizonFileInput = ref(null);
+const horizonUploading = ref(false);
+const horizonMessage = ref('');
+
+async function loadHorizon() {
+  try {
+    horizonPoints.value = await apiService.getProfileHorizon();
+  } catch {
+    // No horizon in the profile (or not reachable): draw none
+    horizonPoints.value = [];
+  }
+}
+
+const horizonPath = computed(() => {
+  const { azMin, azMax } = scatterDomain.value;
+  return horizonAreaPath(horizonPoints.value, {
+    azMin,
+    azMax,
+    toX: scatterAzX,
+    toY: scatterAltY,
+    baseY: scatterH,
+  });
+});
+
+async function onHorizonFileChosen(event) {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = ''; // allow choosing the same file again
+  if (!file) return;
+  horizonMessage.value = '';
+  horizonUploading.value = true;
+  try {
+    const text = await file.text();
+    const res = await apiService.postProfileHorizon(text);
+    if (res && typeof res === 'object' && res.success === false) {
+      tmStore.lastError = res.error || t('components.backendErrors.noReason');
+      return;
+    }
+    await loadHorizon();
+    horizonMessage.value = t('plugins.tenmicron.builder.horizonLoaded', { name: file.name });
+  } catch (e) {
+    tmStore.lastError = e?.response?.data?.error || e?.message;
+  } finally {
+    horizonUploading.value = false;
+  }
 }
 
 // ── polar chart helpers (used by alignment stars chart) ──────────────────────
@@ -2092,6 +2190,7 @@ usePolling(
 );
 
 onMounted(async () => {
+  loadHorizon();
   await initialLoad();
   // Covers a remount onto a persisted tab: the watcher above only fires on a change.
   loadForTab(tmStore.activeTab);
