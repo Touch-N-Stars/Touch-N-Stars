@@ -260,6 +260,38 @@ reported zero listeners for both device orientation events. In a separate
 16-second observation, logs and each monitored equipment info endpoint
 returned eight HTTP 200 responses each.
 
+## Pixel 7 comparison on 2026-12-17
+
+The public Beta 5 and the installed Beta 7 with the adaptive fork ran on the
+same PINS instance. The loaded Beta 7 view enabled `adaptiveClockRedraw`
+with `celestia-engine-DFLua3_J.js`. This differs from the current upstream
+dependency on the performance branch. Both builds had a parked mount and
+stopped native guider. Each cell gives Beta 5 / Beta 7. CPU is the app plus
+WebView renderer as a percentage of one core. PSS is in MiB at sample end.
+
+| View | CPU (%) | PSS | UI frames | Late | Frame p50 (ms) | Frame p90 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Night Summary | 35.8 / 23.1 | 366 / 371 | 0 / 0 | 0 / 0 | — | — |
+| Camera | 29.0 / 25.4 | 348 / 398 | 0 / 0 | 0 / 0 | — | — |
+| Mount | 32.6 / 30.8 | 362 / 387 | 15 / 15 | 15 / 15 | 25.4 / 29.1 | 27.5 / 32.8 |
+| Native guider | 35.4 / 28.4 | 352 / 395 | 0 / 0 | 0 / 0 | — | — |
+| Sequence | 34.8 / 28.6 | 421 / 457 | 0 / 0 | 0 / 0 | — | — |
+| Wide atlas, 1× | 75.9 / 39.6 | 630 / 588 | 391 / 40 | 21 / 27 | 13.4 / 17.9 | 16.3 / 25.0 |
+| Navigation | 71.1 / 59.8 | 651 / 640 | 197 / 201 | 38 / 46 | 24.3 / 20.0 | 79.6 / 72.5 |
+
+Each static sample lasted about 30 seconds after settling. Navigation
+repeated camera, mount, guider, sequence and Night Summary three times
+with 1.5 s waits. The interrupted Beta 5 navigation run was discarded.
+Frame percentiles use up to 120 recent complete unflagged Android frames.
+Counts cover the full sample. Equal weighting yields 44.9% versus 33.7%
+CPU across all seven tasks and 39.8% versus 32.7% excluding the atlas.
+This is a single comparison of two releases with other changes between them.
+
+In an additional 30.4 s Beta 7 sample, temporarily setting the fork's wide
+redraw interval to one second gave 47.9% CPU, 70 frames and 30 late frames.
+This changed only the timer for that visit. The original engine was not
+installed for this control.
+
 ## Device verification still needed
 
 Compare both builds on the same Android device with the same WebView version,
