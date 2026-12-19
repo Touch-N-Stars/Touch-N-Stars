@@ -5677,6 +5677,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Valore non valido per {axis}. Esempio: {example}",
+      "selectCoordinates": "Seleziona obiettivo",
       "orientation": {
         "toggle": "Attiva/disattiva puntamento del cielo",
         "hint": "Puntamento del cielo attivo. Mira attraverso il retro dello schermo. Trascina per fermarlo; pizzica per zoomare.",

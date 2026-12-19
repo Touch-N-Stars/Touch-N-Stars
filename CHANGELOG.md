@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sky Atlas: Select a target by entering its J2000 right ascension and declination.
+
 ### Fixed
 
 - Camera: With "Sync to mount" on, a failed plate solve no longer keeps the capture button spinning. The app now says that the solve failed.

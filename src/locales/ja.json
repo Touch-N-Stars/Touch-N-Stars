@@ -5686,6 +5686,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "{axis} の入力が無効です。例：{example}",
+      "selectCoordinates": "対象を選択",
       "orientation": {
         "toggle": "空ポインティングの切り替え",
         "hint": "空ポインティングが有効です。画面の裏側越しに空へ向けてください。ドラッグで停止、ピンチでズームします。",

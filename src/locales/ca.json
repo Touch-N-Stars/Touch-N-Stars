@@ -5723,6 +5723,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Entrada no vàlida per a {axis}. Exemple: {example}",
+      "selectCoordinates": "Selecciona l’objectiu",
       "orientation": {
         "toggle": "Activa/desactiva l'apuntament al cel",
         "hint": "Apuntament al cel actiu. Apunta a través de la part posterior de la pantalla. Arrossega per aturar-lo; pinça per fer zoom.",

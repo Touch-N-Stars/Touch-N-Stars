@@ -5718,6 +5718,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Ungültige Eingabe für {axis}. Beispiel: {example}",
+      "selectCoordinates": "Ziel auswählen",
       "orientation": {
         "toggle": "Himmelsausrichtung umschalten",
         "hint": "Himmelsausrichtung aktiv. Ziele durch die Rückseite des Bildschirms. Ziehen beendet die Ausrichtung; Zoomen bleibt möglich.",
