@@ -825,6 +825,28 @@
         "restartInfoMessage": "Het systeem wordt herstart.",
         "shutdownInfoTitle": "Systeem wordt afgesloten",
         "shutdownInfoMessage": "Het systeem wordt afgesloten. Deze pagina zal niet meer bereikbaar zijn.",
+        "coffee": {
+          "lines": {
+            "photons": "Jij verzamelt fotonen. Wij verzamelen koffie.",
+            "power": "Je telescoop draait op stroom. Wij draaien op koffie.",
+            "sleep": "Je computer mag gaan slapen. Wij hebben nog een paar regels code te schrijven.",
+            "stars": "Sterren zijn gratis. Koffie helaas niet.",
+            "cooling": "Je camera staat op −10 °C. Onze koffie hopelijk niet.",
+            "bugs": "Jij vecht tegen wolken. Wij tegen bugs. Bij ons helpt koffie.",
+            "software": "Goede astrofoto’s vragen om veel fotonen. Goede software om veel koffie.",
+            "parking": "De montering staat geparkeerd. Het koffiezetapparaat draait nog.",
+            "stacking": "Jij stapelt beelden. Wij stapelen koffiekopjes.",
+            "focus": "Je autofocus heeft sterren nodig. Onze focus heeft cafeïne nodig.",
+            "developer": "Achter elke goede app zit een team dat al uren in bed had moeten liggen.",
+            "guiding": "Jij stelt je guiding bij. Wij ons koffiegebruik. Met wisselend succes.",
+            "clouds": "Bewolkte nachten zijn perfect om te programmeren. Heldere eigenlijk ook.",
+            "caffeine": "Je apparatuur schakelt uit. Onze cafeïne raakt op.",
+            "battery": "Je accu laadt op. Wij laden op met koffie."
+          },
+          "message": "Bevalt Touch-N-Stars je? Met een kop koffie geef je ons energie voor de volgende update.",
+          "link": "Trakteer ons op koffie",
+          "farewell": "Een heldere hemel en tot de volgende keer!"
+        },
         "shutdownPowerHint": "Wacht ongeveer een minuut, daarna kun je de stroom uitzetten.",
         "shutdownFailed": "Het afsluiten is niet gelukt: {reason}"
       },

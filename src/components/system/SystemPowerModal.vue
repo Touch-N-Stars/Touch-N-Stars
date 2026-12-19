@@ -4,6 +4,7 @@
     :disableClose="step === 'restarting'"
     zIndex="z-top"
     maxWidth="max-w-sm"
+    :bodyMaxHeight="step === 'shutdown' ? 'max-h-full' : undefined"
     @close="emit('close')"
   >
     <template #header>
@@ -101,6 +102,37 @@
         <p v-if="shutdownConfirmed && isPins" class="text-content">
           {{ $t('components.settings.system.shutdownPowerHint') }}
         </p>
+        <div v-if="shutdownConfirmed" class="border-t border-line pt-4 space-y-2">
+          <p class="font-semibold text-content">{{ $t(coffeeLine) }}</p>
+          <p class="text-sm text-content-muted">
+            {{ $t('components.settings.system.coffee.message') }}
+          </p>
+          <a
+            href="https://ko-fi.com/touchnstars"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 min-h-11 px-3 rounded-lg text-accent border border-accent/40 hover:bg-accent/10"
+          >
+            <svg
+              aria-hidden="true"
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h1.5a3 3 0 0 1 0 6H17M6 3v2m4-3v4m4-3v2"
+              />
+            </svg>
+            {{ $t('components.settings.system.coffee.link') }}
+          </a>
+          <p class="text-sm italic text-content-muted">
+            {{ $t('components.settings.system.coffee.farewell') }}
+          </p>
+        </div>
         <div class="flex justify-center mt-4">
           <button @click="emit('close')" class="tns-btn-secondary w-auto!">
             {{ $t('common.close') }}
@@ -149,6 +181,37 @@ const isPins = store.isPINS;
 // The box has answered that it goes down. Only then may the user be told to cut the power.
 const shutdownConfirmed = ref(false);
 const shutdownError = ref('');
+const coffeeLine = ref('');
+
+function nextCoffeeLine() {
+  const lines = [
+    'photons',
+    'power',
+    'sleep',
+    'stars',
+    'cooling',
+    'bugs',
+    'software',
+    'parking',
+    'stacking',
+    'focus',
+    'developer',
+    'guiding',
+    'clouds',
+    'caffeine',
+    'battery',
+  ];
+  const key = 'tns.shutdown.coffeeIndex';
+  let index = 0;
+  try {
+    const saved = Number(localStorage.getItem(key));
+    if (Number.isInteger(saved) && saved >= 0 && saved < lines.length) index = saved;
+    localStorage.setItem(key, String((index + 1) % lines.length));
+  } catch {
+    // Storage may be disabled. Keep the shutdown confirmation usable.
+  }
+  return `components.settings.system.coffee.lines.${lines[index]}`;
+}
 
 // Shutting the host down under a running sequence, an unparked mount or a cold camera leaves
 // the rig like that until someone gets to it.
@@ -218,6 +281,7 @@ async function execute() {
     const response = await apiService.shutdown();
     if (response?.success === true) {
       shutdownConfirmed.value = true;
+      coffeeLine.value = nextCoffeeLine();
     } else if (response?.success === false) {
       shutdownError.value = response.error || t('components.backendErrors.noReason');
       step.value = 'confirm';

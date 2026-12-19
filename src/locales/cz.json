@@ -825,6 +825,28 @@
         "restartInfoMessage": "Systém se restartuje.",
         "shutdownInfoTitle": "Systém se vypíná",
         "shutdownInfoMessage": "Systém se vypíná. Tato stránka již nebude dostupná.",
+        "coffee": {
+          "lines": {
+            "photons": "Ty sbíráš fotony. My sbíráme kávy.",
+            "power": "Tvůj dalekohled jede na elektřinu. My na kávu.",
+            "sleep": "Tvůj počítač už může spát. Nás ještě čeká pár řádků kódu.",
+            "stars": "Hvězdy jsou zdarma. Káva bohužel ne.",
+            "cooling": "Tvoje kamera má −10 °C. Naše káva snad ne.",
+            "bugs": "Ty bojuješ s mraky. My s chybami v kódu. Nám káva pomáhá.",
+            "software": "Na skvělé astrofotky je potřeba spousta fotonů. Na skvělý software spousta kávy.",
+            "parking": "Montáž je zaparkovaná. Kávovar běží.",
+            "stacking": "Ty skládáš snímky. My hrnky od kávy.",
+            "focus": "Tvůj autofokus potřebuje hvězdy. Naše soustředění kofein.",
+            "developer": "Za každou skvělou aplikací stojí tým, který už měl dávno spát.",
+            "guiding": "Ty ladíš pointaci. My spotřebu kávy. Se střídavými úspěchy.",
+            "clouds": "Zatažené noci jsou na programování ideální. Vlastně i ty jasné.",
+            "caffeine": "Tvoje vybavení se vypíná. Nám dochází kofein.",
+            "battery": "Baterie se dobíjí. My se dobíjíme kávou."
+          },
+          "message": "Pokud se ti Touch-N-Stars líbí, potěší nás káva na přípravu další aktualizace.",
+          "link": "Pozvi nás na kávu",
+          "farewell": "Jasnou oblohu a zase příště!"
+        },
         "shutdownPowerHint": "Počkej asi minutu, pak můžeš vypnout napájení.",
         "shutdownFailed": "Vypnutí se nepovedlo: {reason}"
       },

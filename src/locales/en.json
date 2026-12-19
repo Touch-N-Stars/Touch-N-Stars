@@ -908,6 +908,28 @@
         "restartInfoMessage": "The system is restarting.",
         "shutdownInfoTitle": "System is shutting down",
         "shutdownInfoMessage": "The system is shutting down. This page will no longer be reachable.",
+        "coffee": {
+          "lines": {
+            "photons": "You collect photons. We collect coffee.",
+            "power": "Your telescope runs on electricity. We run on coffee.",
+            "sleep": "Your computer can go to sleep now. Our computers still have a few lines of code to write.",
+            "stars": "Stars are free. Coffee, sadly, isn't.",
+            "cooling": "Your camera is at −10 °C. Hopefully our coffee isn't.",
+            "bugs": "You battle clouds. We battle bugs. Coffee helps on our end.",
+            "software": "Great astro images take lots of photons. Great software takes lots of coffee.",
+            "parking": "The mount is parked. The coffee machine is running.",
+            "stacking": "You stack images. We stack coffee cups.",
+            "focus": "Your autofocus needs stars. Our focus needs caffeine.",
+            "developer": "Behind every great app are developers who should have gone to bed hours ago.",
+            "guiding": "You fine-tune your guiding. We fine-tune our coffee intake. With mixed results.",
+            "clouds": "Cloudy nights are perfect for coding. Clear ones too, actually.",
+            "caffeine": "Your equipment is powering down. So are our caffeine levels.",
+            "battery": "Your battery is recharging. We recharge with coffee."
+          },
+          "message": "If you enjoy Touch-N-Stars, we’d love a coffee to fuel the next update.",
+          "link": "Buy us a coffee",
+          "farewell": "Clear skies until next time!"
+        },
         "shutdownPowerHint": "Wait about a minute, then you can switch off the power.",
         "shutdownFailed": "The shutdown did not work: {reason}"
       },

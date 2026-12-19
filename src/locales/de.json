@@ -895,6 +895,28 @@
         "restartInfoMessage": "Das System startet neu.",
         "shutdownInfoTitle": "System wird heruntergefahren",
         "shutdownInfoMessage": "Das System fährt herunter. Diese Seite wird nicht mehr erreichbar sein.",
+        "coffee": {
+          "lines": {
+            "photons": "Du sammelst Photonen. Wir sammeln Kaffee.",
+            "power": "Dein Teleskop braucht Strom. Wir brauchen Kaffee.",
+            "sleep": "Dein Rechner darf jetzt schlafen. Wir haben noch ein paar Zeilen Code vor uns.",
+            "stars": "Sterne sind kostenlos. Kaffee leider nicht.",
+            "cooling": "Deine Kamera läuft auf −10 °C. Unser Kaffee hoffentlich nicht.",
+            "bugs": "Du kämpfst mit Wolken. Wir mit Bugs. Uns hilft Kaffee.",
+            "software": "Gute Astrofotos brauchen viele Photonen. Gute Software viel Kaffee.",
+            "parking": "Die Montierung parkt. Die Kaffeemaschine läuft.",
+            "stacking": "Du stackst Bilder. Wir stacken Kaffeetassen.",
+            "focus": "Dein Autofokus braucht Sterne. Unser Fokus braucht Koffein.",
+            "developer": "Hinter jeder guten App steckt ein Team, das längst schlafen sollte.",
+            "guiding": "Du optimierst dein Guiding. Wir unseren Kaffeekonsum. Mit mäßigem Erfolg.",
+            "clouds": "Bewölkte Nächte sind perfekt zum Programmieren. Klare eigentlich auch.",
+            "caffeine": "Deine Ausrüstung fährt herunter. Unser Koffeinspiegel auch.",
+            "battery": "Dein Akku lädt wieder auf. Wir tanken Kaffee."
+          },
+          "message": "Wenn dir Touch-N-Stars gefällt, freuen wir uns über einen kleinen Kaffee für die Weiterentwicklung.",
+          "link": "Uns einen Kaffee spendieren",
+          "farewell": "Clear Skies und bis zur nächsten Nacht!"
+        },
         "shutdownPowerHint": "Warte etwa eine Minute, dann kannst du den Strom abschalten.",
         "shutdownFailed": "Das Herunterfahren hat nicht geklappt: {reason}"
       },

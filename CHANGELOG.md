@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Sky Atlas: Select a target by entering its J2000 right ascension and declination.
+- Shutdown: See a rotating astronomy joke and an optional link to support Touch-N-Stars after a confirmed shutdown.
 
 ### Fixed
 

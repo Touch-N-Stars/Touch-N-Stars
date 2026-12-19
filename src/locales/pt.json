@@ -825,6 +825,28 @@
         "restartInfoMessage": "O sistema está reiniciando.",
         "shutdownInfoTitle": "Sistema desligando",
         "shutdownInfoMessage": "O sistema está desligando. Esta página não estará mais acessível.",
+        "coffee": {
+          "lines": {
+            "photons": "Tu colecionas fotões. Nós, cafés.",
+            "power": "O teu telescópio funciona a eletricidade. Nós, a café.",
+            "sleep": "O teu computador já pode ir dormir. Ainda nos faltam umas linhas de código.",
+            "stars": "As estrelas são grátis. O café, infelizmente, não.",
+            "cooling": "A tua câmara está a −10 °C. Esperamos que o nosso café não esteja.",
+            "bugs": "Tu combates as nuvens. Nós, os bugs. No nosso caso, o café ajuda.",
+            "software": "Uma boa astrofoto exige muitos fotões. Um bom programa exige muito café.",
+            "parking": "A montagem está estacionada. A máquina de café continua a trabalhar.",
+            "stacking": "Tu empilhas imagens. Nós, chávenas de café.",
+            "focus": "A focagem automática precisa de estrelas. A nossa concentração, de cafeína.",
+            "developer": "Por trás de cada grande aplicação há uma equipa que já devia estar a dormir há horas.",
+            "guiding": "Tu afinas a guiagem. Nós, o consumo de café. Com pouco sucesso.",
+            "clouds": "As noites nubladas são perfeitas para programar. Pensando bem, as de céu limpo também.",
+            "caffeine": "O teu equipamento desliga-se. As nossas reservas de cafeína esgotam-se.",
+            "battery": "A tua bateria está a carregar. Nós recarregamos com café."
+          },
+          "message": "Se gostas do Touch-N-Stars, um café dava-nos energia para a próxima atualização.",
+          "link": "Oferece-nos um café",
+          "farewell": "Céus limpos e até à próxima!"
+        },
         "shutdownPowerHint": "Espera cerca de um minuto, depois podes desligar a alimentação.",
         "shutdownFailed": "Não foi possível desligar: {reason}"
       },

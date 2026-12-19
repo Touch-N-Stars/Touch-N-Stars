@@ -825,6 +825,28 @@
         "restartInfoMessage": "Il sistema si sta riavviando.",
         "shutdownInfoTitle": "Sistema in spegnimento",
         "shutdownInfoMessage": "Il sistema si sta spegnendo. Questa pagina non sarà più raggiungibile.",
+        "coffee": {
+          "lines": {
+            "photons": "Tu collezioni fotoni. Noi, caffè.",
+            "power": "Il tuo telescopio va a corrente. Noi andiamo a caffè.",
+            "sleep": "Il tuo computer può andare a dormire. A noi resta ancora qualche riga di codice da scrivere.",
+            "stars": "Le stelle sono gratis. Il caffè purtroppo no.",
+            "cooling": "La tua camera è a −10 °C. Speriamo che il nostro caffè non lo sia.",
+            "bugs": "Tu combatti le nuvole. Noi i bug. A noi il caffè dà una mano.",
+            "software": "Per una bella astrofoto servono tanti fotoni. Per un buon software, tanto caffè.",
+            "parking": "La montatura è parcheggiata. La caffettiera è sul fuoco.",
+            "stacking": "Tu impili immagini. Noi tazzine di caffè.",
+            "focus": "Il tuo autofocus ha bisogno di stelle. La nostra concentrazione, di caffeina.",
+            "developer": "Dietro ogni grande app c’è un team che dovrebbe essere a letto da ore.",
+            "guiding": "Tu ottimizzi la guida. Noi il consumo di caffè. Con risultati alterni.",
+            "clouds": "Le notti nuvolose sono perfette per programmare. A pensarci bene, anche quelle serene.",
+            "caffeine": "La tua attrezzatura si spegne. Le nostre scorte di caffeina si esauriscono.",
+            "battery": "La tua batteria si ricarica. Noi ci ricarichiamo con il caffè."
+          },
+          "message": "Se ti piace Touch-N-Stars, un caffè ci darebbe la carica per il prossimo aggiornamento.",
+          "link": "Offrici un caffè",
+          "farewell": "Cieli sereni e alla prossima!"
+        },
         "shutdownPowerHint": "Aspetta circa un minuto, poi puoi togliere l’alimentazione.",
         "shutdownFailed": "Lo spegnimento non è riuscito: {reason}"
       },
