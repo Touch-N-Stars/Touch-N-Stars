@@ -1310,6 +1310,7 @@ onMounted(async () => {
       const res = await KeepAwake.isSupported();
       if (res?.isSupported && settingsStore.keepAwakeEnabled) {
         setTimeout(async () => {
+          if (!settingsStore.keepAwakeEnabled) return;
           try {
             await KeepAwake.keepAwake();
             console.log('Keep Awake activated on app start');

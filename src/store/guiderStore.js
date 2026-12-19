@@ -167,7 +167,11 @@ export const useGuiderStore = defineStore('guiderStore', {
         // depends on it.
         if (this.showGuiderGraph) {
           const response = await apiService.guiderAction('graph');
-          this.chartInfo = response.Response;
+          // A failed request resolves without guide steps. Keep the last graph
+          // then, otherwise one missed poll replaces it with the spinner.
+          if (Array.isArray(response?.Response?.GuideSteps)) {
+            this.chartInfo = response.Response;
+          }
         }
       } catch (error) {
         console.error('Error fetching the information:', error);

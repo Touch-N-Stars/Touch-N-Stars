@@ -1566,6 +1566,11 @@ try {
     });
     await page.navigate(`${backend.origin}/equipment`);
     await page.waitFor(`!!document.querySelector('.stage-frame')`, 'the app to connect');
+    for (const type of ['deviceorientationabsolute', 'deviceorientation']) {
+      if (await page.windowListenerCount(type)) {
+        failures.push(`${viewportName}: unexpected ${type} listener at startup`);
+      }
+    }
     failures.push(...(await visitRoutes(page, viewportName)));
     failures.push(...(await visitSettingsTabs(page, viewportName)));
     failures.push(...(await checkInfoModal(page, viewportName)));

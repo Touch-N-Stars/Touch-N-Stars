@@ -282,6 +282,7 @@ import getImageRotation from '@/components/framing/getImageRotation.vue';
 import RotationRuler from '@/components/framing/RotationRuler.vue';
 import MosaicControls from '@/components/framing/MosaicControls.vue';
 import SkyChart from '@/components/framing/SkyChart.vue';
+import { usePolling } from '@/composables/usePolling';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 
 // The single target panel of the Atlas. Its target is the tapped object while one is
@@ -360,8 +361,6 @@ const viewDecDeg = ref(null);
 const viewRaString = ref('');
 const viewDecString = ref('');
 const viewValid = ref(false);
-let rafId = null;
-let lastViewSampleAt = 0;
 const VIEW_SAMPLE_INTERVAL_MS = 100;
 
 function setCommandCoordinates(value) {
@@ -397,29 +396,11 @@ function sampleView() {
   }
 }
 
-function loop(timestamp) {
-  if (timestamp - lastViewSampleAt >= VIEW_SAMPLE_INTERVAL_MS) {
-    sampleView();
-    lastViewSampleAt = timestamp;
-  }
-  rafId = requestAnimationFrame(loop);
-}
-
-function stopSampling() {
-  if (rafId !== null) cancelAnimationFrame(rafId);
-  rafId = null;
-}
-
+// Coordinates are sampled at 10 Hz regardless of the display refresh rate.
+const viewSampling = usePolling(sampleView, VIEW_SAMPLE_INTERVAL_MS, { autoStart: false });
 watch(
-  [() => props.active, hasSelection],
-  ([isActive, selected]) => {
-    stopSampling();
-    if (isActive && !selected) {
-      sampleView();
-      lastViewSampleAt = 0;
-      rafId = requestAnimationFrame(loop);
-    }
-  },
+  () => props.active && !hasSelection.value,
+  (sampling) => (sampling ? viewSampling.start() : viewSampling.stop()),
   { immediate: true }
 );
 
@@ -692,7 +673,6 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  stopSampling();
   if (chartCoordinatesTimer !== null) clearTimeout(chartCoordinatesTimer);
   targetPreviewRequest++;
   clearTargetPreview();

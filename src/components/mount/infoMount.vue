@@ -51,6 +51,7 @@
     <StatusString
       v-if="!hideMountInfos"
       :compact="compact"
+      :isolate-value="compact"
       :isEnabled="!!store.mountInfo.AltitudeString"
       :Name="$t('components.mount.info.Alt')"
       :Value="store.mountInfo.AltitudeString || ''"
@@ -58,6 +59,7 @@
     <StatusString
       v-if="!hideMountInfos"
       :compact="compact"
+      :isolate-value="compact"
       :isEnabled="!!store.mountInfo.AzimuthString"
       :Name="$t('components.mount.info.Az')"
       :Value="store.mountInfo.AzimuthString || ''"
