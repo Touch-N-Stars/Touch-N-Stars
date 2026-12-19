@@ -825,6 +825,28 @@
         "restartInfoMessage": "System jest restartowany.",
         "shutdownInfoTitle": "System jest wyłączany",
         "shutdownInfoMessage": "System jest wyłączany. Ta strona nie będzie już dostępna.",
+        "coffee": {
+          "lines": {
+            "photons": "Ty zbierasz fotony. My zbieramy na kawę.",
+            "power": "Twój teleskop działa na prąd. My na kawę.",
+            "sleep": "Twój komputer może już iść spać. Nam zostało jeszcze kilka linijek kodu.",
+            "stars": "Gwiazdy są za darmo. Kawa niestety nie.",
+            "cooling": "Twoja kamera ma −10 °C. Mamy nadzieję, że nasza kawa nie.",
+            "bugs": "Ty walczysz z chmurami. My z błędami w kodzie. Nam kawa pomaga.",
+            "software": "Do dobrych astrofotografii potrzeba wielu fotonów. Do dobrego programu dużo kawy.",
+            "parking": "Montaż zaparkowany. Ekspres do kawy pracuje.",
+            "stacking": "Ty składasz zdjęcia. My układamy kubki po kawie w stosy.",
+            "focus": "Twój autofokus potrzebuje gwiazd. My do skupienia potrzebujemy kofeiny.",
+            "developer": "Za każdą świetną aplikacją stoi zespół, który od dawna powinien już spać.",
+            "guiding": "Ty dopracowujesz guiding. My spożycie kawy. Z różnym skutkiem.",
+            "clouds": "Pochmurne noce są idealne do programowania. Właściwie te bezchmurne też.",
+            "caffeine": "Twój sprzęt się wyłącza. Nam kończy się kofeina.",
+            "battery": "Twój akumulator się ładuje. My ładujemy się kawą."
+          },
+          "message": "Jeśli lubisz Touch-N-Stars, kawa doda nam energii do pracy nad kolejną aktualizacją.",
+          "link": "Postaw nam kawę",
+          "farewell": "Czystego nieba i do następnego razu!"
+        },
         "shutdownPowerHint": "Poczekaj około minuty, potem możesz wyłączyć zasilanie.",
         "shutdownFailed": "Wyłączenie nie powiodło się: {reason}"
       },

@@ -5,20 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [App6.8.0-beta6] - 2026-12-19
 
 ### Added
 
 - Sky Atlas: Select a target by entering its J2000 right ascension and declination.
-
-### Fixed
-
-- Camera: With "Sync to mount" on, a failed plate solve no longer keeps the capture button spinning. The app now says that the solve failed.
-
-## [App6.8.0-beta6] - 2026-12-14
-
-### Added
-
+- Shutdown: After a confirmed shutdown, the dialog shows one of 15 astronomy jokes and an optional link to support Touch-N-Stars on Ko-fi.
 - Equipment (PINS): Each device list now ends with "Set up device via INDI…", which picks the INDI driver, finds the device and connects it in one place, replacing the separate INDI setup button.
 - Equipment (PINS): New "USB connections" card that helps when a device does not connect. It lists every USB connection the rig sees, shows which device is set to it and whether that device is connected, and names common adapter chips (for example CH340 or FTDI) with the kind of device they usually sit in. It warns when a device is set to a connection that is not there, when two devices are set to the same one, or when a numbered name like ttyUSB0 can change after replugging. Tapping a connection lets you say which device is plugged in there, also for pins' own OnStepX mount driver; it takes effect the next time the device connects. When connecting a device fails, a link opens the same overview.
 - Equipment: When a device does not connect, a note right at the device now says what to do next: connect it again, check its USB connection, find its driver or open its settings. Only what makes sense for that device is offered; the last three need PINS. It looks the same after connecting one device, after "Connect All" and in simple mode, names every device that failed and goes away once the device is connected.
@@ -41,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Camera: With "Sync to mount" on, a failed plate solve no longer keeps the capture button spinning. The app now says that the solve failed.
 - Equipment: "Connect All" now leaves devices alone that are already connected instead of connecting them again.
 - Equipment: When a device does not connect, the app no longer shows a technical message such as "API Status 400" as well, which could still be there after the device was connected. The answer of the rig stands under "More help" at the device and in the log.
 - Equipment, Simple mode: While the devices of the profile are still loading, the app now says so instead of offering the setup assistant. On the start page "Connect everything" waits greyed out in its place and nothing asks you to connect devices yet. If they cannot be loaded, a button tries again.

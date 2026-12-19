@@ -825,6 +825,28 @@
         "restartInfoMessage": "El sistema se está reiniciando.",
         "shutdownInfoTitle": "Sistema apagándose",
         "shutdownInfoMessage": "El sistema se está apagando. Esta página ya no será accesible.",
+        "coffee": {
+          "lines": {
+            "photons": "Tú coleccionas fotones. Nosotros, cafés.",
+            "power": "Tu telescopio funciona con electricidad. Nosotros, con café.",
+            "sleep": "Tu ordenador ya puede dormir. Aún nos quedan unas líneas de código.",
+            "stars": "Las estrellas son gratis. El café, por desgracia, no.",
+            "cooling": "Tu cámara está a −10 °C. Esperemos que nuestro café no.",
+            "bugs": "Tú luchas contra las nubes. Nosotros, contra los bugs. A nosotros el café nos ayuda.",
+            "software": "Para una buena astrofoto hacen falta muchos fotones. Para un buen programa, mucho café.",
+            "parking": "La montura está aparcada. La cafetera sigue en marcha.",
+            "stacking": "Tú apilas imágenes. Nosotros, tazas de café.",
+            "focus": "Tu autofoco necesita estrellas. Nuestra concentración, cafeína.",
+            "developer": "Detrás de cada gran app hay un equipo que debería llevar horas durmiendo.",
+            "guiding": "Tú ajustas el guiado. Nosotros, el consumo de café. Con poco éxito.",
+            "clouds": "Las noches nubladas son perfectas para programar. Pensándolo bien, las despejadas también.",
+            "caffeine": "Tu equipo se apaga. Nuestra reserva de cafeína se agota.",
+            "battery": "Tu batería se recarga. Nosotros nos recargamos con café."
+          },
+          "message": "Si te gusta Touch-N-Stars, nos vendría genial un café para preparar la próxima actualización.",
+          "link": "Invítanos a un café",
+          "farewell": "¡Cielos despejados y hasta la próxima!"
+        },
         "shutdownPowerHint": "Espera alrededor de un minuto; después puedes apagar la alimentación.",
         "shutdownFailed": "El apagado no funcionó: {reason}"
       },

@@ -825,6 +825,28 @@
         "restartInfoMessage": "Le système redémarre.",
         "shutdownInfoTitle": "Arrêt du système en cours",
         "shutdownInfoMessage": "Le système s'éteint. Cette page ne sera plus accessible.",
+        "coffee": {
+          "lines": {
+            "photons": "Tu collectionnes les photons. Nous, les cafés.",
+            "power": "Ton télescope carbure à l’électricité. Nous, au café.",
+            "sleep": "Ton ordinateur peut aller dormir. Il nous reste quelques lignes de code à écrire.",
+            "stars": "Les étoiles sont gratuites. Le café, hélas, non.",
+            "cooling": "Ta caméra est à −10 °C. Espérons que notre café est plus chaud.",
+            "bugs": "Tu combats les nuages. Nous, les bugs. De notre côté, le café aide.",
+            "software": "Pour de belles photos astro, il faut beaucoup de photons. Pour un bon logiciel, beaucoup de café.",
+            "parking": "La monture est au repos. La cafetière tourne.",
+            "stacking": "Tu empiles les images. Nous, les tasses de café.",
+            "focus": "Ton autofocus a besoin d’étoiles. Notre concentration, de caféine.",
+            "developer": "Derrière chaque super appli, il y a une équipe qui devrait dormir depuis des heures.",
+            "guiding": "Tu peaufines ton guidage. Nous, notre consommation de café. Avec un succès mitigé.",
+            "clouds": "Les nuits nuageuses sont parfaites pour coder. Tout bien réfléchi, les nuits claires aussi.",
+            "caffeine": "Ton matériel s’éteint. Notre dose de caféine s’épuise.",
+            "battery": "Ta batterie se recharge. Nous, on se recharge au café."
+          },
+          "message": "Si tu aimes Touch-N-Stars, un petit café nous ferait plaisir pour préparer la prochaine mise à jour.",
+          "link": "Nous offrir un café",
+          "farewell": "Bon ciel et à la prochaine nuit sous les étoiles !"
+        },
         "shutdownPowerHint": "Attends environ une minute, puis tu peux couper l’alimentation.",
         "shutdownFailed": "L’arrêt n’a pas fonctionné : {reason}"
       },

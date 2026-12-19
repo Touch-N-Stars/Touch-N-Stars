@@ -908,6 +908,28 @@
         "restartInfoMessage": "El sistema s'està reiniciant.",
         "shutdownInfoTitle": "El sistema s'està apagant",
         "shutdownInfoMessage": "El sistema s'està apagant. Aquesta pàgina ja no serà accessible.",
+        "coffee": {
+          "lines": {
+            "photons": "Tu col·lecciones fotons. Nosaltres, cafès.",
+            "power": "El teu telescopi funciona amb electricitat. Nosaltres, amb cafè.",
+            "sleep": "El teu ordinador ja pot dormir. Encara ens queden unes quantes línies de codi.",
+            "stars": "Les estrelles són de franc. El cafè, malauradament, no.",
+            "cooling": "La teva càmera és a −10 °C. Esperem que el nostre cafè no.",
+            "bugs": "Tu lluites contra els núvols. Nosaltres, contra els errors de codi. A nosaltres el cafè ens ajuda.",
+            "software": "Per fer bones astrofotos calen molts fotons. Per fer bon programari, molt de cafè.",
+            "parking": "La muntura està aparcada. La cafetera continua en marxa.",
+            "stacking": "Tu apiles imatges. Nosaltres, tasses de cafè.",
+            "focus": "L’enfocament automàtic necessita estrelles. La nostra concentració, cafeïna.",
+            "developer": "Darrere de cada gran aplicació hi ha un equip que ja fa hores que hauria de dormir.",
+            "guiding": "Tu afines el guiatge. Nosaltres, el consum de cafè. Amb poc èxit.",
+            "clouds": "Les nits ennuvolades són perfectes per programar. Ben mirat, les serenes també.",
+            "caffeine": "El teu equip s’apaga. Les nostres reserves de cafeïna s’esgoten.",
+            "battery": "La bateria es recarrega. Nosaltres ens recarreguem amb cafè."
+          },
+          "message": "Si t’agrada Touch-N-Stars, ens aniria molt bé un cafè per preparar la propera actualització.",
+          "link": "Convida’ns a un cafè",
+          "farewell": "Bon cel i fins a la propera!"
+        },
         "shutdownPowerHint": "Espera cosa d’un minut; després pots apagar l’alimentació.",
         "shutdownFailed": "No s’ha pogut aturar: {reason}"
       },
