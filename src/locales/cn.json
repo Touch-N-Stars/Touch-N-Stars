@@ -5677,6 +5677,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "{axis} 输入无效。示例：{example}",
+      "selectCoordinates": "选择目标",
       "orientation": {
         "toggle": "开关指天模式",
         "hint": "指天模式已开启。透过屏幕背面对准天空。拖动可停止，双指缩放可放大缩小。",

@@ -5677,6 +5677,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Entrada no válida para {axis}. Ejemplo: {example}",
+      "selectCoordinates": "Seleccionar objetivo",
       "orientation": {
         "toggle": "Activar/desactivar apuntado al cielo",
         "hint": "Apuntado al cielo activo. Apunta a través de la parte trasera de la pantalla. Arrastra para detenerlo; pellizca para hacer zoom.",

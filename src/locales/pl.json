@@ -5677,6 +5677,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Nieprawidłowa wartość dla {axis}. Przykład: {example}",
+      "selectCoordinates": "Wybierz cel",
       "orientation": {
         "toggle": "Włącz/wyłącz wskazywanie nieba",
         "hint": "Wskazywanie nieba aktywne. Celuj przez tył ekranu. Przeciągnij, aby zatrzymać; uszczypnij, aby powiększyć.",

@@ -5723,6 +5723,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "{axis} 입력값이 올바르지 않습니다. 예: {example}",
+      "selectCoordinates": "대상 선택",
       "orientation": {
         "toggle": "하늘 가리키기 켜기/끄기",
         "hint": "하늘 가리키기가 켜져 있습니다. 화면 뒷면 너머로 하늘을 겨누세요. 드래그하면 멈추고, 핀치하면 확대/축소합니다.",

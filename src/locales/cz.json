@@ -5677,6 +5677,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Neplatná hodnota pro {axis}. Příklad: {example}",
+      "selectCoordinates": "Vybrat cíl",
       "orientation": {
         "toggle": "Zapnout/vypnout míření na oblohu",
         "hint": "Míření na oblohu je aktivní. Miř přes zadní stranu displeje. Tažením ho zastavíš, sevřením prstů přiblížíš.",

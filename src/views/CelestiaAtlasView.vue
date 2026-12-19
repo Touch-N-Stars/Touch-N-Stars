@@ -15,16 +15,29 @@
     <div v-if="ready" class="celestia-atlas-header">
       <div class="celestia-atlas-search-column">
         <div class="celestia-atlas-search">
-          <MagnifyingGlassIcon class="celestia-atlas-search-icon" aria-hidden="true" />
-          <input
-            id="atlas-search"
-            v-model="searchQuery"
-            class="tns-input celestia-atlas-search-input"
-            type="search"
-            :placeholder="t('components.framing.search.placeholder')"
-            @input="runSearch"
-          />
-          <ul v-if="searchResults.length" class="celestia-atlas-results">
+          <div class="relative min-w-0 flex-1">
+            <MagnifyingGlassIcon class="celestia-atlas-search-icon" aria-hidden="true" />
+            <input
+              id="atlas-search"
+              v-model="searchQuery"
+              class="tns-input celestia-atlas-search-input"
+              type="search"
+              :placeholder="t('components.framing.search.placeholder')"
+              @focus="showCoordinates = false"
+              @input="runSearch"
+            />
+          </div>
+          <button
+            type="button"
+            class="celestia-atlas-header-button shrink-0 px-2 text-sm"
+            ref="coordinateButton"
+            :aria-expanded="showCoordinates"
+            aria-controls="atlas-coordinates"
+            @click="toggleCoordinates"
+          >
+            RA/Dec
+          </button>
+          <ul v-if="!showCoordinates && searchResults.length" class="celestia-atlas-results">
             <li v-for="result in searchResults" :key="result.catalogId || result.id">
               <button
                 class="celestia-atlas-result"
@@ -36,7 +49,15 @@
             </li>
           </ul>
         </div>
-        <AtlasTonightPicks @select="selectTonightPick" />
+        <AtlasCoordinateInput
+          ref="coordinateInput"
+          id="atlas-coordinates"
+          v-show="showCoordinates"
+          class="mt-1"
+          @keydown.esc.stop.prevent="toggleCoordinates"
+          @select="selectSearchResult"
+        />
+        <AtlasTonightPicks v-show="!showCoordinates" @select="selectTonightPick" />
       </div>
       <CelestiaAtlasSettings
         :catalog-object-types="catalogFacets.objectTypes"
@@ -311,6 +332,7 @@ import {
 import AtlasLayersPanel from '@/components/celestiaAtlas/AtlasLayersPanel.vue';
 import AtlasSheet from '@/components/celestiaAtlas/AtlasSheet.vue';
 import AtlasTargetPanel from '@/components/celestiaAtlas/AtlasTargetPanel.vue';
+import AtlasCoordinateInput from '@/components/celestiaAtlas/AtlasCoordinateInput.vue';
 import AtlasTonightPicks from '@/components/celestiaAtlas/AtlasTonightPicks.vue';
 import AtlasToolbar from '@/components/celestiaAtlas/AtlasToolbar.vue';
 import CelestiaAtlasSettings from '@/components/celestiaAtlas/CelestiaAtlasSettings.vue';
@@ -335,6 +357,17 @@ const errorMessage = ref('');
 const landscapeErrorMessage = ref('');
 const ninaHorizonPoints = ref([]);
 let ninaHorizonRequest = 0;
+const showCoordinates = ref(false);
+const coordinateButton = ref(null);
+const coordinateInput = ref(null);
+
+async function toggleCoordinates() {
+  showCoordinates.value = !showCoordinates.value;
+  await nextTick();
+  if (showCoordinates.value) coordinateInput.value?.focus();
+  else coordinateButton.value?.focus();
+}
+
 const searchQuery = ref('');
 const searchResults = ref([]);
 const selectedTarget = ref(null);
@@ -927,6 +960,7 @@ function runSearch() {
 }
 
 function selectSearchResult(result) {
+  showCoordinates.value = false;
   void skyOrientation.disable();
   if (searchTimer !== null) clearTimeout(searchTimer);
   searchTimer = null;
@@ -1422,6 +1456,8 @@ onBeforeUnmount(() => {
   max-width: 24rem;
 }
 .celestia-atlas-search {
+  display: flex;
+  gap: 0.25rem;
   position: relative;
   /* The "tonight" toggle below is positioned too and comes later in the DOM, so without
      this it paints over the result list and swallows the taps meant for it. */

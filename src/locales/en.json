@@ -5723,6 +5723,8 @@
       }
     },
     "celestiaAtlas": {
+      "invalidCoordinate": "Invalid {axis} input. Example: {example}",
+      "selectCoordinates": "Select target",
       "orientation": {
         "toggle": "Toggle sky pointing",
         "hint": "Sky pointing active. Aim through the back of your screen. Drag to stop; pinch to zoom.",
