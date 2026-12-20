@@ -5747,6 +5747,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Edit framing",
+        "apply": "Apply",
+        "reset": "Restore original framing",
+        "center": "Centre on target",
+        "fine": "Fine",
+        "coarse": "Coarse",
+        "left": "Move left",
+        "right": "Move right",
+        "up": "Move up",
+        "down": "Move down",
+        "hint": "Press and hold on the map to set the centre."
+      },
       "invalidCoordinate": "Invalid {axis} input. Example: {example}",
       "selectCoordinates": "Select target",
       "orientation": {

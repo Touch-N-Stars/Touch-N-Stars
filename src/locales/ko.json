@@ -5747,6 +5747,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "구도 편집",
+        "apply": "적용",
+        "reset": "원래 구도 복원",
+        "center": "대상을 중앙에 배치",
+        "fine": "미세",
+        "coarse": "크게",
+        "left": "왼쪽으로 이동",
+        "right": "오른쪽으로 이동",
+        "up": "위로 이동",
+        "down": "아래로 이동",
+        "hint": "별 지도를 길게 눌러 중심을 설정하세요."
+      },
       "invalidCoordinate": "{axis} 입력값이 올바르지 않습니다. 예: {example}",
       "selectCoordinates": "대상 선택",
       "orientation": {

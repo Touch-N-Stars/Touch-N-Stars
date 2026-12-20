@@ -1,6 +1,6 @@
 <template>
   <div class="rotation-ruler flex flex-col gap-1 select-none">
-    <div class="flex items-center justify-between text-xs text-content">
+    <div class="ruler-header flex items-center justify-between text-xs text-content">
       <span>{{ $t('components.framing.rotationRuler.label') }}</span>
       <span class="font-medium text-white tabular-nums">{{ displayAngle }}°</span>
       <button
@@ -18,7 +18,7 @@
     <!-- Scrubbable ruler: the ticks move under a fixed centre marker. -->
     <div
       ref="rulerRef"
-      class="relative h-9 overflow-hidden rounded cursor-ew-resize touch-none"
+      class="ruler-track relative h-9 overflow-hidden rounded cursor-ew-resize touch-none"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
@@ -46,8 +46,10 @@ import { useFramingStore } from '@/store/framingStore';
 
 // `scrub` is true while the ruler is being dragged, so a hosting sheet can get
 // out of the way and show the camera frame turning.
-const emit = defineEmits(['scrub']);
+const props = defineProps({ modelValue: Number });
+const emit = defineEmits(['scrub', 'update:modelValue']);
 const framingStore = useFramingStore();
+const angle = computed(() => props.modelValue ?? framingStore.rotationAngle);
 
 // Horizontal distance between two 1° ticks. Larger = finer control per pixel.
 const PX_PER_DEGREE = 6;
@@ -61,10 +63,10 @@ let lastX = 0;
 // Un-rounded angle while scrubbing so slow drags still accumulate.
 let dragAngle = 0;
 
-const displayAngle = computed(() => Math.round(framingStore.rotationAngle) % 360);
+const displayAngle = computed(() => Math.round(angle.value) % 360);
 
 const ticks = computed(() => {
-  const base = framingStore.rotationAngle;
+  const base = angle.value;
   const start = Math.ceil(base - HALF_RANGE_DEG);
   const end = Math.floor(base + HALF_RANGE_DEG);
   const result = [];
@@ -81,14 +83,16 @@ const ticks = computed(() => {
 });
 
 function setAngle(value) {
-  framingStore.rotationAngle = ((value % 360) + 360) % 360;
+  const normalized = ((value % 360) + 360) % 360;
+  if (props.modelValue === undefined) framingStore.rotationAngle = normalized;
+  else emit('update:modelValue', normalized);
 }
 
 function onPointerDown(e) {
   dragging.value = true;
   emit('scrub', true);
   lastX = e.clientX;
-  dragAngle = framingStore.rotationAngle;
+  dragAngle = angle.value;
   rulerRef.value?.setPointerCapture(e.pointerId);
 }
 
@@ -110,7 +114,7 @@ function onPointerUp(e) {
 
 function onWheel(e) {
   const step = e.deltaY > 0 ? 1 : -1;
-  setAngle(Math.round(framingStore.rotationAngle) + step);
+  setAngle(Math.round(angle.value) + step);
 }
 
 function reset() {

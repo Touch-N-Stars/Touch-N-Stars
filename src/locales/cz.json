@@ -5701,6 +5701,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Upravit kompozici",
+        "apply": "Použít",
+        "reset": "Obnovit původní kompozici",
+        "center": "Vycentrovat na cíl",
+        "fine": "Jemně",
+        "coarse": "Hrubě",
+        "left": "Posunout doleva",
+        "right": "Posunout doprava",
+        "up": "Posunout nahoru",
+        "down": "Posunout dolů",
+        "hint": "Podržením prstu na mapě nastavíte střed."
+      },
       "invalidCoordinate": "Neplatná hodnota pro {axis}. Příklad: {example}",
       "selectCoordinates": "Vybrat cíl",
       "orientation": {

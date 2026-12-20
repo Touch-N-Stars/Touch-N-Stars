@@ -5701,6 +5701,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Modifica inquadratura",
+        "apply": "Applica",
+        "reset": "Ripristina inquadratura iniziale",
+        "center": "Centra sul soggetto",
+        "fine": "Fine",
+        "coarse": "Ampio",
+        "left": "Sposta a sinistra",
+        "right": "Sposta a destra",
+        "up": "Sposta in alto",
+        "down": "Sposta in basso",
+        "hint": "Tieni premuto un punto sulla mappa per impostare il centro."
+      },
       "invalidCoordinate": "Valore non valido per {axis}. Esempio: {example}",
       "selectCoordinates": "Seleziona obiettivo",
       "orientation": {

@@ -5747,6 +5747,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Edita l’enquadrament",
+        "apply": "Aplica",
+        "reset": "Restaura l’enquadrament inicial",
+        "center": "Centra en l’objectiu",
+        "fine": "Fi",
+        "coarse": "Gruixut",
+        "left": "Mou a l’esquerra",
+        "right": "Mou a la dreta",
+        "up": "Mou amunt",
+        "down": "Mou avall",
+        "hint": "Mantén premut un punt del mapa per fixar el centre."
+      },
       "invalidCoordinate": "Entrada no vàlida per a {axis}. Exemple: {example}",
       "selectCoordinates": "Selecciona l’objectiu",
       "orientation": {

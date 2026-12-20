@@ -5,6 +5,9 @@
     :class="{ 'pointer-events-none': !actionsArmed }"
     :aria-busy="!actionsArmed"
   >
+    <button class="tns-btn-secondary" type="button" @click="emit('edit')">
+      {{ $t('components.celestiaAtlas.editor.edit') }}
+    </button>
     <!-- What the actions below refer to: the tapped object, or the view centre -->
     <div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <div class="flex items-center gap-2">
@@ -334,7 +337,7 @@ const props = defineProps({
     default: null,
   },
 });
-const emit = defineEmits(['clear-selection', 'scrub']);
+const emit = defineEmits(['clear-selection', 'scrub', 'edit']);
 
 const store = apiStore();
 const framingStore = useFramingStore();

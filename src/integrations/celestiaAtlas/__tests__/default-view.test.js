@@ -44,7 +44,7 @@ test('connects the existing display settings through the host-managed Atlas adap
   assert.match(view, /TelescopeSettings\?\.FocalLength/);
   assert.match(view, /FramingAssistantSettings\?\.CameraWidth/);
   assert.match(view, /FramingAssistantSettings\?\.CameraHeight/);
-  assert.match(view, /rotationDeg: Number\(framingStore\.rotationAngle \?\? 0\)/);
+  assert.match(view, /rotationDeg: frameAngle\.value/);
   assert.match(view, /rotationConvention: ATLAS_POSITION_ANGLE_CONVENTION/);
   assert.doesNotMatch(view, /computeCameraFovDeg/);
   assert.match(view, /starMagnitudeLimit: normalizeAtlasMagnitudeLimit/);
@@ -422,7 +422,7 @@ test('reuses the complete selected-target workflow at the Atlas J2000 command bo
   assert.match(selectedObject, /<FitsPlateSolve[\s\S]*variant="button"/);
   assert.match(selectedObject, /\.\.\.\(props\.selection\?\.commandTarget \?\? \{\}\)/);
   assert.match(selectedObject, /router\.push\('\/framing'\)/);
-  assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub'\]\)/);
+  assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub', 'edit'\]\)/);
   assert.match(sheet, /atlas-sheet-landscape/);
   assert.match(sheet, /overflow-y: auto/);
   // The save dialog has to escape the scrolling sheet, which Modal does by teleporting.

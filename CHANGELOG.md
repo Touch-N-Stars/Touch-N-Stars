@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Sky Atlas: Press and hold anywhere on the map to frame that point. Fine-tune the centre and rotation, then apply the framing or cancel to restore the previous view.
+
 ## [App6.8.0-beta7] - 2026-12-20
 
 ### Added

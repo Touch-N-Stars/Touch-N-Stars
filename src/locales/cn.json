@@ -5701,6 +5701,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "编辑构图",
+        "apply": "应用",
+        "reset": "恢复原始构图",
+        "center": "将目标居中",
+        "fine": "微调",
+        "coarse": "粗调",
+        "left": "向左移动",
+        "right": "向右移动",
+        "up": "向上移动",
+        "down": "向下移动",
+        "hint": "长按星图设置中心。"
+      },
       "invalidCoordinate": "{axis} 输入无效。示例：{example}",
       "selectCoordinates": "选择目标",
       "orientation": {

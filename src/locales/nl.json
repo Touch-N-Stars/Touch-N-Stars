@@ -5701,6 +5701,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Kadrering bewerken",
+        "apply": "Toepassen",
+        "reset": "Oorspronkelijke kadrering herstellen",
+        "center": "Doel centreren",
+        "fine": "Fijn",
+        "coarse": "Grof",
+        "left": "Naar links",
+        "right": "Naar rechts",
+        "up": "Omhoog",
+        "down": "Omlaag",
+        "hint": "Houd een punt op de kaart ingedrukt om het midden in te stellen."
+      },
       "invalidCoordinate": "Ongeldige invoer voor {axis}. Voorbeeld: {example}",
       "selectCoordinates": "Doel selecteren",
       "orientation": {

@@ -5710,6 +5710,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "構図を編集",
+        "apply": "適用",
+        "reset": "元の構図に戻す",
+        "center": "対象を中央に配置",
+        "fine": "微調整",
+        "coarse": "粗調整",
+        "left": "左に移動",
+        "right": "右に移動",
+        "up": "上に移動",
+        "down": "下に移動",
+        "hint": "星図を長押しして中心を設定します。"
+      },
       "invalidCoordinate": "{axis} の入力が無効です。例：{example}",
       "selectCoordinates": "対象を選択",
       "orientation": {
