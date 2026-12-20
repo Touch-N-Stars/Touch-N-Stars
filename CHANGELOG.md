@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Telescopius: Open targets directly in Sky Atlas. For complete mosaics, tap a numbered field centre to inspect the original pointing.
 
+### Changed
+
+- Telescopius: CSV import and API settings are now at the top of the page. Tap a list header to expand it and a target to see its full notes.
+
 ### Fixed
 
 - Telescopius: Additional CSV lists now survive a reload. The import dialog reports when saving fails.

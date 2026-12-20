@@ -1,19 +1,21 @@
 <template>
-  <Modal :show="show" @close="$emit('close')">
+  <Modal max-width="max-w-lg" body-max-height="max-h-[75dvh]" :show="show" @close="$emit('close')">
     <template #header>
-      <h2 class="text-xl font-bold text-white">
+      <h2 class="text-lg font-semibold text-content break-words">
         {{ $t('plugins.telescopius.import.title') }}
       </h2>
     </template>
 
     <template #body>
-      <div class="w-full space-y-4">
-        <p class="text-sm text-gray-300">
+      <div class="w-full space-y-3 break-words">
+        <p v-if="!targets.length" class="text-sm text-content">
           {{ $t('plugins.telescopius.import.description') }}
         </p>
 
         <!-- File picker -->
-        <label class="tns-btn-secondary flex items-center justify-center gap-2 cursor-pointer">
+        <label
+          class="tns-btn-secondary flex items-center justify-center gap-2 cursor-pointer focus-within:ring-inset focus-within:ring-2 focus-within:ring-accent"
+        >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
@@ -26,17 +28,20 @@
           <input
             type="file"
             accept=".csv,text/csv,text/plain"
-            class="hidden"
+            class="sr-only"
             @change="onFileSelected"
           />
         </label>
 
-        <p v-if="fileName" class="text-xs text-gray-400 text-center break-all">{{ fileName }}</p>
+        <p v-if="fileName" class="text-xs text-content-muted text-center break-all">
+          {{ fileName }}
+        </p>
 
         <!-- Errors -->
         <div
           v-if="errorMessage"
-          class="p-3 rounded-lg border border-red-700 bg-red-900/30 text-sm text-red-300"
+          role="alert"
+          class="p-3 rounded-control border border-status-danger/40 bg-status-danger/10 text-sm text-status-danger"
         >
           {{ errorMessage }}
         </div>
@@ -44,7 +49,7 @@
         <!-- Warnings for skipped rows -->
         <div
           v-if="warnings.length"
-          class="p-3 rounded-lg border border-yellow-600 bg-yellow-900/30 text-sm text-yellow-300"
+          class="p-3 rounded-control border border-status-warn/40 bg-status-warn/10 text-sm text-status-warn"
         >
           <p>
             {{ $t('plugins.telescopius.import.errors.rowsSkipped', { count: warnings.length }) }}
@@ -60,7 +65,7 @@
         <!-- Preview -->
         <div v-if="targets.length" class="space-y-3">
           <div>
-            <label class="block text-sm text-gray-300 mb-1" for="telescopius-import-name">
+            <label class="block tns-label mb-1" for="telescopius-import-name">
               {{ $t('plugins.telescopius.import.listName') }}
             </label>
             <input
@@ -72,23 +77,23 @@
           </div>
 
           <div>
-            <p class="text-sm text-gray-300 mb-2">
+            <p class="text-sm text-content mb-2">
               {{ $t('plugins.telescopius.import.targetsFound', { count: targets.length }) }}
             </p>
-            <div class="border border-gray-700 rounded-lg divide-y divide-gray-700">
+            <div class="border border-line rounded-control divide-y divide-line bg-surface-2">
               <div
                 v-for="(target, index) in targets.slice(0, PREVIEW_LIMIT)"
                 :key="index"
-                class="p-2 text-xs"
+                class="p-3 text-sm tabular-nums"
               >
-                <div class="text-white">{{ target.name }}</div>
-                <div class="text-gray-400">
+                <div class="text-content">{{ target.name }}</div>
+                <div class="text-content-muted">
                   {{ degreesToHMS(target.coordinates.ra * 15) }} /
                   {{ degreesToDMS(target.coordinates.dec) }}
                 </div>
               </div>
             </div>
-            <p v-if="targets.length > PREVIEW_LIMIT" class="text-xs text-gray-500 mt-1">
+            <p v-if="targets.length > PREVIEW_LIMIT" class="text-xs text-content-muted mt-1">
               {{
                 $t('plugins.telescopius.import.morePreview', {
                   count: targets.length - PREVIEW_LIMIT,
@@ -99,10 +104,11 @@
         </div>
 
         <!-- Format help -->
-        <div class="border border-gray-700 rounded-lg">
+        <div class="border border-line rounded-control">
           <button
             @click="showFormatHelp = !showFormatHelp"
-            class="w-full flex items-center justify-between p-3 text-sm text-gray-300"
+            :aria-expanded="showFormatHelp"
+            class="w-full min-h-touch flex items-center justify-between p-3 text-sm text-content"
           >
             {{ $t('plugins.telescopius.import.formatHelp.title') }}
             <svg
@@ -120,9 +126,9 @@
               ></path>
             </svg>
           </button>
-          <div v-if="showFormatHelp" class="px-3 pb-3 text-xs text-gray-400 space-y-2">
+          <div v-if="showFormatHelp" class="px-3 pb-3 text-xs text-content-muted space-y-2">
             <p>{{ $t('plugins.telescopius.import.formatHelp.description') }}</p>
-            <p class="font-mono break-all text-gray-500">
+            <p class="font-mono break-all text-content-muted">
               {{ $t('plugins.telescopius.import.formatHelp.columns') }}
             </p>
             <p>{{ $t('plugins.telescopius.import.formatHelp.note') }}</p>
@@ -130,15 +136,15 @@
         </div>
 
         <!-- Actions -->
-        <div class="flex flex-col sm:flex-row gap-3">
+        <div class="sticky bottom-0 grid grid-cols-2 gap-2 bg-surface-1 pt-2">
           <button
             @click="confirmImport"
             :disabled="!targets.length || isSaving"
-            class="flex-1 tns-btn-primary disabled:opacity-50"
+            class="tns-btn-primary px-2!"
           >
             {{ $t('plugins.telescopius.import.import') }}
           </button>
-          <button @click="$emit('close')" class="flex-1 tns-btn-secondary">
+          <button @click="$emit('close')" class="tns-btn-secondary px-2!">
             {{ $t('plugins.telescopius.import.cancel') }}
           </button>
         </div>
