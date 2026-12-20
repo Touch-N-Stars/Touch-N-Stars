@@ -33,13 +33,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import apiPinsService from '@/services/apiPinsService';
 import { apiStore } from '@/store/store';
-import {
-  applyIndiDriver,
-  isHiddenIndiDriver,
-  isUnlistedIndiDriver,
-} from '@/utils/equipmentDevices';
+import { applyIndiDriver, isUnlistedIndiDriver } from '@/utils/equipmentDevices';
+import { fetchIndiDriverList } from '@/utils/indiDriverList';
+import { indiDriverLabel as driverLabel, prepareIndiDriverList } from '@/utils/indiSetup';
 
 /**
  * Single-device INDI driver picker for the setup wizard and the simple mode card. The device
@@ -75,29 +72,30 @@ const unlistedDriver = computed(() => {
   return isUnlistedIndiDriver(props.deviceType, name, drivers.value) ? name : '';
 });
 
-// The INDI label of this one driver is unhelpful, so the dropdowns rename it.
-function driverLabel(driver) {
-  return driver.Name === 'indi_myfocuserpro2_focus' ? 'Gemini / MyFocuserPro2' : driver.Label;
-}
-
 async function loadDrivers() {
   loading.value = true;
   errorMessage.value = '';
   // A driver set elsewhere (brand or mount finder) makes the last result outdated
   resultText.value = '';
   try {
-    const response = await apiPinsService.getINDIDeviceList(props.deviceType);
-    const list = Array.isArray(response?.Response) ? response.Response : [];
-    drivers.value = list
-      .filter((driver) => !isHiddenIndiDriver(props.deviceType, driver.Name))
-      .sort((a, b) => driverLabel(a).localeCompare(driverLabel(b)));
-    selectedDriver.value = store.profileInfo?.[props.profileSection]?.IndiDriver || 'None';
+    // No current driver here: unlistedDriver adds it, and keeps doing so when it changes
+    drivers.value = prepareIndiDriverList(
+      props.deviceType,
+      await fetchIndiDriverList(props.deviceType),
+      ''
+    );
   } catch (error) {
     console.error('[PinsWizard] INDI driver list failed:', error);
+    // An older list could offer drivers that are gone by now
+    drivers.value = [];
     errorMessage.value = t('components.setupWizard.driver.listFailed', {
       message: error.message,
     });
   } finally {
+    // Read after the request, so a profile change made meanwhile wins, and also when the list
+    // failed: the dropdown must not claim "None" or keep an outdated driver. unlistedDriver
+    // adds the option for it.
+    selectedDriver.value = store.profileInfo?.[props.profileSection]?.IndiDriver || 'None';
     loading.value = false;
   }
 }

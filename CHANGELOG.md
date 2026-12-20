@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Telescopius: Open targets directly in Sky Atlas. For complete mosaics, tap a numbered field centre to inspect the original pointing.
+- PINS: The focuser, rotator, weather and switch driver lists also offer drivers that cover several devices, such as the Pegasus UPB focuser or the OnStep focuser and rotator.
 
 ### Changed
 

@@ -133,7 +133,10 @@ export default {
   //(focuser, filterwheel, rotator, telescope, weather switches, flatpanel.)
   getINDIDeviceList(device) {
     const { API_URL } = getUrls();
-    return this._simpleGetRequest(`${API_URL}indi/${device}`);
+    // A driver dropdown waits for several of these lists; a stalled one must not block it.
+    return axios
+      .get(`${API_URL}indi/${device}`, { timeout: 10000 })
+      .then((response) => response.data);
   },
 
   //-------------------INDI Control Panel------------------------
