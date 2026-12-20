@@ -1112,7 +1112,8 @@
         "failed": "Não foi possível ligar",
         "notFound": "Dispositivo não encontrado",
         "noAnswer": "Sem resposta ao ligar",
-        "lost": "Ligação perdida"
+        "lost": "Ligação perdida",
+        "onstepPort": "Porta USB ocupada pela montagem"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Sem ligação:",
@@ -1129,7 +1130,8 @@
         "simulator": "Um simulador não precisa de cabo. Tenta novamente; se não resultar, escolhe outro dispositivo.",
         "nativeGuider": "Verifica se a câmara de guiagem e a montagem estão ligadas e tenta novamente.",
         "guiderSoftware": "Verifica se o programa de guiagem está a correr e os seus dispositivos ligados e tenta novamente.",
-        "noAnswer": "O equipamento não indicou se resultou. Espera um momento e tenta novamente."
+        "noAnswer": "O equipamento não indicou se resultou. Espera um momento e tenta novamente.",
+        "onstepPort": "A montagem usa o driver OnStepX próprio do PINS e ocupa a ligação USB do OnStep. Muda a ligação deste dispositivo para rede e introduz o endereço IP do OnStep."
       },
       "more": "Mais ajuda",
       "duringCapture": "Estão a ser tiradas imagens. Depois podes procurar outro driver.",

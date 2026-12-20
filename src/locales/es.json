@@ -1112,7 +1112,8 @@
         "failed": "No se pudo conectar",
         "notFound": "Dispositivo no encontrado",
         "noAnswer": "Sin respuesta al conectar",
-        "lost": "Conexión perdida"
+        "lost": "Conexión perdida",
+        "onstepPort": "Puerto USB ocupado por la montura"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Sin conexión:",
@@ -1129,7 +1130,8 @@
         "simulator": "Un simulador no necesita cable. Inténtalo de nuevo; si no sirve, elige otro dispositivo.",
         "nativeGuider": "Comprueba que la cámara de guiado y la montura están conectadas, y vuelve a intentarlo.",
         "guiderSoftware": "Comprueba que el programa de guiado está en marcha y sus dispositivos conectados, y vuelve a intentarlo.",
-        "noAnswer": "El equipo no ha indicado si funcionó. Espera un momento y vuelve a intentarlo."
+        "noAnswer": "El equipo no ha indicado si funcionó. Espera un momento y vuelve a intentarlo.",
+        "onstepPort": "La montura funciona con el controlador OnStepX propio de PINS y usa la conexión USB del OnStep. Cambia la conexión de este dispositivo a red e introduce la dirección IP del OnStep."
       },
       "more": "Más ayuda",
       "duringCapture": "Se están tomando imágenes. Después podrás buscar otro driver.",

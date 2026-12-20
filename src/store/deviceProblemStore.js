@@ -43,7 +43,8 @@ export const useDeviceProblemStore = defineStore('deviceProblems', {
   state: () => ({
     // apiAction -> { kind, workedBefore, detail, device, serial, at }
     //   kind    'failed' (the backend refused), 'notFound' (OFFLINE and not found again),
-    //           'noAnswer' (the request got no answer) or 'lost' (was connected and dropped out)
+    //           'noAnswer' (the request got no answer), 'lost' (was connected and dropped out)
+    //           or 'onstepPort' (refused by the app: the native OnStepX mount holds the USB port)
     //   device  { id, name, category } as the device list names it, '' where unknown
     //   serial  false when the running driver has no serial port at all, null when unknown
     problems: {},

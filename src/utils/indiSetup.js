@@ -31,8 +31,9 @@ export function indiDriverLabel(driver) {
  * NINA matches: focuser FOCUSER_INTERFACE, rotator ROTATOR_INTERFACE, weather WEATHER_INTERFACE,
  * switch AUX_INTERFACE. Left out on purpose: flat panels that also report AUX (not a switch to
  * the user) and simulators. Some drivers only report the extra interface once they are connected
- * (OnStep's focuser, weather and rotator, the Celestron focuser), so their device appears after
- * the mount is connected and the list is scanned again.
+ * (OnStep's rotator, the Celestron focuser), so their device appears after the mount is
+ * connected and the list is scanned again. With pins' native OnStepX mount the OnStep driver may
+ * only connect over the network (sharesNativeOnStepXPort in serialPorts.js).
  */
 export const SHARED_INDI_DRIVERS = Object.freeze({
   focuser: {

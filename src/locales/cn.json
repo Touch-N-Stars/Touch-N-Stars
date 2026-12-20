@@ -1112,7 +1112,8 @@
         "failed": "无法连接",
         "notFound": "未找到设备",
         "noAnswer": "连接时无响应",
-        "lost": "连接已断开"
+        "lost": "连接已断开",
+        "onstepPort": "USB 端口已被赤道仪占用"
       },
       "titleWithDevice": "{device}：{problem}",
       "summary": "未连接：",
@@ -1129,7 +1130,8 @@
         "simulator": "模拟器不需要线缆。请重试；如果仍不行，请选择其他设备。",
         "nativeGuider": "请检查导星相机和赤道仪是否已连接，然后重试。",
         "guiderSoftware": "请检查导星软件是否正在运行、其设备是否已连接，然后重试。",
-        "noAnswer": "主机未告知是否成功。请稍等片刻，然后重试。"
+        "noAnswer": "主机未告知是否成功。请稍等片刻，然后重试。",
+        "onstepPort": "赤道仪正在使用 PINS 自带的 OnStepX 驱动并占用 OnStep 的 USB 连接。请将此设备的连接方式改为网络，并输入 OnStep 的 IP 地址。"
       },
       "more": "更多帮助",
       "duringCapture": "正在拍摄。之后可以查找其他驱动。",

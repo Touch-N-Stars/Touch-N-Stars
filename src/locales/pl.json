@@ -1112,7 +1112,8 @@
         "failed": "Nie udało się połączyć",
         "notFound": "Nie znaleziono urządzenia",
         "noAnswer": "Brak odpowiedzi przy łączeniu",
-        "lost": "Utracono połączenie"
+        "lost": "Utracono połączenie",
+        "onstepPort": "Port USB zajęty przez montaż"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Nie połączono:",
@@ -1129,7 +1130,8 @@
         "simulator": "Symulator nie potrzebuje kabla. Spróbuj ponownie; jeśli to nie pomoże, wybierz inne urządzenie.",
         "nativeGuider": "Sprawdź, czy kamera guidingowa i montaż są połączone, a potem spróbuj ponownie.",
         "guiderSoftware": "Sprawdź, czy program do guidingu działa i czy jego urządzenia są połączone, a potem spróbuj ponownie.",
-        "noAnswer": "Zestaw nie zgłosił, czy się udało. Poczekaj chwilę i spróbuj ponownie."
+        "noAnswer": "Zestaw nie zgłosił, czy się udało. Poczekaj chwilę i spróbuj ponownie.",
+        "onstepPort": "Montaż działa na własnym sterowniku OnStepX systemu PINS i korzysta z połączenia USB OnStep. Ustaw połączenie tego urządzenia na sieć i wpisz adres IP OnStep."
       },
       "more": "Więcej pomocy",
       "duringCapture": "Trwa wykonywanie zdjęć. Innego sterownika możesz poszukać później.",

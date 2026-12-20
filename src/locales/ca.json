@@ -1153,7 +1153,8 @@
         "failed": "No s’ha pogut connectar",
         "notFound": "No s’ha trobat el dispositiu",
         "noAnswer": "Sense resposta en connectar",
-        "lost": "Connexió perduda"
+        "lost": "Connexió perduda",
+        "onstepPort": "Port USB ocupat per la muntura"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Sense connexió:",
@@ -1170,7 +1171,8 @@
         "simulator": "Un simulador no necessita cable. Torna-ho a provar; si no serveix, tria un altre dispositiu.",
         "nativeGuider": "Comprova que la càmera de guiatge i la muntura estan connectades, i torna-ho a provar.",
         "guiderSoftware": "Comprova que el programa de guiatge està en marxa i els seus dispositius connectats, i torna-ho a provar.",
-        "noAnswer": "L’equip no ha indicat si ha funcionat. Espera un moment i torna-ho a provar."
+        "noAnswer": "L’equip no ha indicat si ha funcionat. Espera un moment i torna-ho a provar.",
+        "onstepPort": "La muntura funciona amb el controlador OnStepX propi de PINS i fa servir la connexió USB de l’OnStep. Canvia la connexió d’aquest dispositiu a xarxa i introdueix l’adreça IP de l’OnStep."
       },
       "more": "Més ajuda",
       "duringCapture": "S’estan fent imatges. Després podràs buscar un altre controlador.",

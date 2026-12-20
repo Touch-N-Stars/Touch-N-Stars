@@ -1112,7 +1112,8 @@
         "failed": "Připojení se nezdařilo",
         "notFound": "Zařízení nenalezeno",
         "noAnswer": "Žádná odpověď při připojování",
-        "lost": "Spojení ztraceno"
+        "lost": "Spojení ztraceno",
+        "onstepPort": "USB port obsazen montáží"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Nepřipojeno:",
@@ -1129,7 +1130,8 @@
         "simulator": "Simulátor nepotřebuje kabel. Zkus to znovu; pokud to nepomůže, vyber jiné zařízení.",
         "nativeGuider": "Zkontroluj, že je připojená guidovací kamera a montáž, a zkus to znovu.",
         "guiderSoftware": "Zkontroluj, že guidovací program běží a jeho zařízení jsou připojená, a zkus to znovu.",
-        "noAnswer": "Sestava nenahlásila, zda se to povedlo. Chvíli počkej a zkus to znovu."
+        "noAnswer": "Sestava nenahlásila, zda se to povedlo. Chvíli počkej a zkus to znovu.",
+        "onstepPort": "Montáž běží na vlastním ovladači OnStepX systému PINS a používá USB připojení OnStepu. Přepni připojení tohoto zařízení na síť a zadej IP adresu OnStepu."
       },
       "more": "Další pomoc",
       "duringCapture": "Právě se pořizují snímky. Jiný ovladač můžeš hledat potom.",

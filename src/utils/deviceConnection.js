@@ -11,6 +11,7 @@ import { useDeviceProblemStore } from '@/store/deviceProblemStore';
 import { isBackendRefusal } from '@/utils/backendErrors';
 import { checkMountConnectionPermission } from '@/utils/locationSyncUtils';
 import {
+  DEVICE_MAP,
   isIndiDevice,
   isOfflineDevice,
   redirectManualFilterWheel,
@@ -18,6 +19,8 @@ import {
   resolveReloadedDevice,
   setProfileDevice,
 } from '@/utils/equipmentDevices';
+import apiPinsService from '@/services/apiPinsService';
+import { isSerialBesideNativeOnStepX, sharesNativeOnStepXPort } from '@/utils/serialPorts';
 
 // For the requests of an attempt whose failure ends up in the deviceProblemStore: the help at the
 // device reports it, so the interceptor only logs it (errorHandler.js) and shows no toast.
@@ -39,6 +42,43 @@ function requireConnected(response) {
   // No HTTP answer at all (see failedRequestData): nothing is known about the device.
   error.noAnswer = /^Connection failed:/.test(response?.Error ?? '');
   throw error;
+}
+
+/**
+ * Refuses an INDI OnStep connect over USB while the mount runs on pins' native OnStepX driver:
+ * both would open the same port and the second one breaks the first. `device` is the picked
+ * entry, or null for the device the profile holds.
+ */
+async function guardNativeOnStepXPort(apiAction, device) {
+  if (device && !isIndiDevice(device)) return;
+  const profile = apiStore().profileInfo ?? {};
+  const settings = profile[DEVICE_MAP[apiAction]?.section];
+  // Everything below asks the backend, so only in the rare case that it can matter at all
+  if (!isSerialBesideNativeOnStepX(apiAction, settings, profile.TelescopeSettings)) return;
+  // The profile keeps its INDI driver when an Alpaca or native device is picked; a device the
+  // list does not show is taken as an INDI one.
+  const deviceId = String(device ? device.Id : (settings?.Id ?? ''));
+  if (!device && !(await profileDeviceIsIndi(apiAction, deviceId))) return;
+  const driver = await runningIndiDriver(deviceId);
+  if (!sharesNativeOnStepXPort(apiAction, settings, profile.TelescopeSettings, driver)) return;
+  const error = new Error('The OnStepX mount holds the USB port; connect over the network');
+  error.problemKind = 'onstepPort';
+  throw error;
+}
+
+async function profileDeviceIsIndi(apiAction, deviceId) {
+  const response = await apiService[apiAction]('list-devices', REPORTED_AT_DEVICE);
+  const list = Array.isArray(response?.Response) ? response.Response : [];
+  const entry = list.find((d) => String(d?.Id) === deviceId);
+  return !entry || isIndiDevice(entry);
+}
+
+// The executable of the INDI driver running the device (its INDI name is the device Id), or ''
+// while no driver serves it.
+async function runningIndiDriver(deviceId) {
+  const response = await apiPinsService.getINDIProperties(deviceId);
+  const list = Array.isArray(response?.Response) ? response.Response : [];
+  return list.find((snapshot) => snapshot?.Device === deviceId)?.DriverExec ?? '';
 }
 
 /**
@@ -66,8 +106,9 @@ async function recordAttempt(apiAction, device, run) {
       return { status: 'cancelled', device };
     }
     problems.fail(attempt, {
-      kind: error.noAnswer ? 'noAnswer' : 'failed',
-      detail: error.message,
+      kind: error.problemKind ?? (error.noAnswer ? 'noAnswer' : 'failed'),
+      // The help of a problem the app detected itself says everything; no backend answer to show
+      detail: error.problemKind ? '' : error.message,
       device: error.device ?? device,
     });
     throw error;
@@ -86,6 +127,7 @@ async function recordAttempt(apiAction, device, run) {
  */
 export function connectProfileDevice(apiAction, { confirm = async () => true } = {}) {
   return recordAttempt(apiAction, null, async () => {
+    await guardNativeOnStepXPort(apiAction, null);
     requireConnected(await apiService[apiAction]('connect', REPORTED_AT_DEVICE));
     if (!(await confirm())) throw new Error('The device did not report as connected');
     return { status: 'connected' };
@@ -130,6 +172,8 @@ async function connectPicked(
 ) {
   let target = device;
   let deviceId = String(device?.Id ?? '');
+
+  await guardNativeOnStepXPort(apiAction, target);
 
   if (apiAction === 'mountAction' && !(await confirmMount(t))) {
     return { status: 'cancelled', device: target };
