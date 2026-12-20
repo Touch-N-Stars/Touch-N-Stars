@@ -411,6 +411,7 @@ const systemSupplyVoltage = computed(() => {
   return Number.isFinite(value) ? value : null;
 });
 const powerStatusLabel = computed(() => {
+  if (systemPowerStatus.value?.usbOverCurrent) return t('plugins.systemMetrics.usbOverCurrent');
   if (systemPowerStatus.value?.underVoltage) {
     return t('plugins.systemMetrics.underVoltageActive');
   }
@@ -420,6 +421,7 @@ const powerStatusLabel = computed(() => {
   return t('plugins.systemMetrics.powerHealthy');
 });
 const powerStatusToneClass = computed(() => {
+  if (systemPowerStatus.value?.usbOverCurrent) return 'bg-status-danger/20 text-status-danger';
   if (systemPowerStatus.value?.underVoltage) {
     return 'bg-red-500/20 text-red-100';
   }

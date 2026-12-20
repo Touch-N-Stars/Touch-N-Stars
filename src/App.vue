@@ -99,6 +99,48 @@
     <!-- LocationSyncModal -->
     <LocationSyncModal />
 
+    <Modal
+      :show="store.isPINS && store.showPowerFault"
+      maxWidth="max-w-lg"
+      zIndex="z-dialog"
+      @close="store.showPowerFault = false"
+    >
+      <template #header>
+        <h2 class="text-xl font-bold text-status-danger">
+          {{
+            $t(
+              store.pinsFaults.underVoltage
+                ? 'plugins.systemMetrics.underVoltageActive'
+                : 'plugins.systemMetrics.usbOverCurrent'
+            )
+          }}
+        </h2>
+      </template>
+      <template #body>
+        <div class="w-full space-y-4">
+          <p v-if="store.pinsFaults.usbOverCurrent">
+            {{ $t('plugins.systemMetrics.usbOverCurrentHelp') }}
+          </p>
+          <p>{{ $t('plugins.systemMetrics.powerBlocked') }}</p>
+          <p v-if="store.powerUnconfirmed" role="alert">
+            {{ $t('plugins.systemMetrics.powerUnknown') }}
+          </p>
+          <button
+            type="button"
+            class="tns-btn-primary"
+            ref="powerCheckButton"
+            :disabled="checkingPower"
+            @click="checkPinsPowerStatus"
+          >
+            <Spinner v-if="checkingPower" size="sm" />
+            {{ $t('plugins.systemMetrics.checkPower') }}
+          </button>
+          <button type="button" class="tns-btn-secondary" @click="store.showPowerFault = false">
+            {{ $t('common.close') }}
+          </button>
+        </div>
+      </template>
+    </Modal>
     <!-- PINS Upgrade Blocking Modal -->
     <Modal
       :show="pinsStore.shouldShowUpgradeOverlay"
@@ -351,7 +393,7 @@ import { setLocaleLanguage, setBackendName } from '@/i18n';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useToastStore } from '@/store/toastStore';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/services/pinsConfig';
-import apiPinsService from '@/services/apiPinsService';
+import { checkPinsPower } from '@/services/pinsPower';
 import { createUnderVoltageNotifier } from '@/plugins/systemmetrics/services/underVoltageNotifier';
 import { usePluginStore } from '@/store/pluginStore';
 import { useMeridianFlipTestStore } from '@/store/meridianFlipTestStore';
@@ -552,26 +594,44 @@ const connectionCheckCompleted = ref(false);
 const { t } = useI18n();
 // An upgrade that outlived an app restart brings its blocking overlay back on any page.
 useUpgradeRecoveryOnPins({ t });
-const PINS_POWER_STATUS_INTERVAL_MS = 5 * 60 * 1000;
+const PINS_POWER_STATUS_INTERVAL_MS = 30 * 1000;
 const pinsPowerMonitoringActive = computed(() => store.isPINS && store.closeErrorModal);
 const notifyUnderVoltage = createUnderVoltageNotifier({
   showToast: (toast) => toastStore.showToast(toast),
   translate: t,
 });
 
-const checkPinsPowerStatus = async () => {
-  if (!store.isPINS) {
-    return;
+const checkingPower = ref(false);
+const powerCheckButton = ref(null);
+watch(
+  () => store.showPowerFault,
+  async (visible) => {
+    if (visible) {
+      await nextTick();
+      powerCheckButton.value?.focus();
+    }
   }
-
-  const powerStatus = await apiPinsService.fetchSystemPowerStatus();
-  if (powerStatus) {
-    notifyUnderVoltage(powerStatus, true);
+);
+let initialPowerCheck = true;
+const checkPinsPowerStatus = async () => {
+  if (!store.isPINS || checkingPower.value) return;
+  checkingPower.value = true;
+  try {
+    const status = await checkPinsPower(store);
+    if (!status || !pinsPowerMonitoringActive.value) return;
+    if (initialPowerCheck && (store.pinsFaults.underVoltage || store.pinsFaults.usbOverCurrent)) {
+      store.showPowerFault = true;
+    }
+    initialPowerCheck = false;
+    notifyUnderVoltage(status, true, store.showPowerFault);
+  } finally {
+    checkingPower.value = false;
   }
 };
 
 watch(pinsPowerMonitoringActive, (active) => {
   if (!active) {
+    initialPowerCheck = true;
     notifyUnderVoltage(null, false);
   }
 });
@@ -580,7 +640,7 @@ useBackgroundAwarePolling(
   checkPinsPowerStatus,
   PINS_POWER_STATUS_INTERVAL_MS,
   pinsPowerMonitoringActive,
-  // At a 5 minute interval an under-voltage warning must not wait a full cycle after resume
+  // Check immediately on resume.
   { immediate: true, immediateOnResume: true }
 );
 const CONNECTION_ATTENTION_THRESHOLD_SECONDS = 3;

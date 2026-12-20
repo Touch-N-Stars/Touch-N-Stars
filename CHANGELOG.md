@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Equipment (PINS): New device connections pause when the Pi reports undervoltage or a USB hub reports overcurrent. Check the power supply and retry without disconnecting existing devices. USB detection and fresh readings require an updated PINS daemon.
 - Sky Atlas: Press and hold anywhere on the map to frame that point. Fine-tune the centre and rotation, then apply the framing or cancel to restore the previous view.
 
 ## [App6.8.0-beta7] - 2026-12-20

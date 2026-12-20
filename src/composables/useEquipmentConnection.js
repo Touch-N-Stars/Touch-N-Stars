@@ -179,9 +179,11 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   // keep the devices after it from connecting.
   async function connectProfileSlot(apiName, options) {
     try {
-      await connectProfileDevice(apiActionForApiName(apiName), options);
+      const result = await connectProfileDevice(apiActionForApiName(apiName), options);
+      return !result.powerBlocked;
     } catch (error) {
       console.warn(`[Connect Equipment] ${apiName} did not connect:`, error.message);
+      return true;
     }
   }
 
@@ -193,11 +195,10 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
     }
     if (device.apiName === 'mount') {
       if (!(await checkMountConnectionPermission(t))) return false;
-      await connectProfileSlot('mount', {
+      return connectProfileSlot('mount', {
         // The guider needs the mount, so the state has to be known here before going on.
         confirm: async () => (await waitForMountConnected()) || isReallyConnected('mount'),
       });
-      return true;
     }
     if (device.apiName === 'guider' && store.isPINS && !isNativeGuiderChoice.value) {
       if (!store.mountInfo.Connected || !guiderStore.guidecamOk) {
@@ -207,8 +208,7 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
         return true;
       }
     }
-    await connectProfileSlot(device.apiName);
-    return true;
+    return connectProfileSlot(device.apiName);
   }
 
   async function connectAll() {
@@ -222,7 +222,7 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
     try {
       const hasSwitch = store.existingEquipmentList.some((d) => d.apiName === 'switch');
       if (hasSwitch && !(await isReallyConnected('switch'))) {
-        await connectProfileSlot('switch');
+        if (!(await connectProfileSlot('switch'))) return;
         // Time for what the switch powers to boot and show up on the USB bus
         await new Promise((resolve) => setTimeout(resolve, 5000));
       }
