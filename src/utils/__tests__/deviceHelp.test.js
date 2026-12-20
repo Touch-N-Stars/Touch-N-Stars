@@ -153,3 +153,14 @@ test('every device of DEVICE_MAP has its slot entry', () => {
     Object.keys(DEVICE_MAP).sort()
   );
 });
+
+test('a USB port held by the OnStepX mount only offers the device settings', () => {
+  const result = help({ problem: { kind: 'onstepPort' } });
+  assert.equal(result.step, 'onstepPort');
+  assert.deepEqual(result.main, ['settings']);
+  assert.deepEqual(result.more, []);
+  assert.deepEqual(
+    help({ problem: { kind: 'onstepPort' }, context: { configurable: false } }).main,
+    []
+  );
+});

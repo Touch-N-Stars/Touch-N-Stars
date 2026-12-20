@@ -268,7 +268,6 @@ import Indi3rdpartyInstallPanel from '@/components/setupWizard/Indi3rdpartyInsta
 import SerialPortOverviewDialog from '@/components/equipment/serialPorts/SerialPortOverviewDialog.vue';
 import { useSerialPortCheck } from '@/composables/useSerialPortOverview';
 import apiService from '@/services/apiService';
-import apiPinsService from '@/services/apiPinsService';
 import { apiStore } from '@/store/store';
 import { DEVICE_BRANDS } from '@/utils/deviceDriverCatalog';
 import {
@@ -282,6 +281,7 @@ import {
 } from '@/utils/equipmentDevices';
 import { cancelDeviceConnect, connectDevice } from '@/utils/deviceConnection';
 import { indiDriverLabel, prepareIndiDriverList, searchIndiDrivers } from '@/utils/indiSetup';
+import { fetchIndiDriverList } from '@/utils/indiDriverList';
 
 /**
  * "Set up a device via INDI" for one device type, opened from the device dropdown: pick the
@@ -379,11 +379,8 @@ async function loadDrivers() {
   loadingDrivers.value = true;
   listError.value = '';
   try {
-    const response = await apiPinsService.getINDIDeviceList(indiType.value);
-    if (!Array.isArray(response?.Response)) {
-      throw new Error(response?.Error || 'no driver list');
-    }
-    drivers.value = prepareIndiDriverList(indiType.value, response.Response, currentDriver.value);
+    const list = await fetchIndiDriverList(indiType.value);
+    drivers.value = prepareIndiDriverList(indiType.value, list, currentDriver.value);
   } catch (error) {
     console.error('[IndiSetupDialog] INDI driver list failed:', error);
     listError.value = t('components.setupWizard.driver.listFailed', { message: error.message });

@@ -481,3 +481,50 @@ test('focusSerialAnalysis keeps the problems of other devices apart', () => {
   assert.equal(mountOn('/dev/ttyUSB0').status, 'shared');
   assert.equal(mountOn('/dev/ttyACM0').status, 'ok');
 });
+
+test('sharesNativeOnStepXPort: the INDI OnStep driver may only use the network beside OnStepX', async () => {
+  const { sharesNativeOnStepXPort } = await import('@/utils/serialPorts');
+  const nativeMount = { Id: 'OnStepX' };
+  const onstep = { IndiDriver: 'indi_lx200_OnStep', IndiConnectionMode: 'CONNECTION_SERIAL' };
+
+  assert.equal(sharesNativeOnStepXPort('focusAction', onstep, nativeMount), true);
+  assert.equal(
+    sharesNativeOnStepXPort('rotatorAction', { IndiDriver: 'indi_lx200_proxisky' }, nativeMount),
+    true,
+    'serial is the default mode'
+  );
+  assert.equal(
+    sharesNativeOnStepXPort(
+      'focusAction',
+      { ...onstep, IndiConnectionMode: 'CONNECTION_TCP' },
+      nativeMount
+    ),
+    false,
+    'over the network both run side by side'
+  );
+  assert.equal(
+    sharesNativeOnStepXPort('focusAction', onstep, { Id: 'LX200 OnStep' }),
+    false,
+    'mount on INDI: the driver is shared, the port is not opened twice'
+  );
+  assert.equal(
+    sharesNativeOnStepXPort('focusAction', { IndiDriver: 'indi_pegasus_upb' }, nativeMount),
+    false
+  );
+  assert.equal(sharesNativeOnStepXPort('mountAction', onstep, nativeMount), false);
+  assert.equal(
+    sharesNativeOnStepXPort(
+      'weatherAction',
+      { IndiDriver: 'None' },
+      nativeMount,
+      'indi_lx200_OnStep'
+    ),
+    true,
+    'the running driver counts, not the slot setting'
+  );
+  assert.equal(
+    sharesNativeOnStepXPort('focusAction', onstep, nativeMount, 'indi_pegasus_upb'),
+    false,
+    'a stale slot driver does not block another device'
+  );
+});

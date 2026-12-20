@@ -1112,7 +1112,8 @@
         "failed": "Verbinden mislukt",
         "notFound": "Apparaat niet gevonden",
         "noAnswer": "Geen antwoord bij verbinden",
-        "lost": "Verbinding verbroken"
+        "lost": "Verbinding verbroken",
+        "onstepPort": "USB-poort in gebruik door de montering"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Niet verbonden:",
@@ -1129,7 +1130,8 @@
         "simulator": "Een simulator heeft geen kabel nodig. Probeer het opnieuw; helpt dat niet, kies dan een ander apparaat.",
         "nativeGuider": "Controleer of de guidecamera en de montering verbonden zijn, en probeer het dan opnieuw.",
         "guiderSoftware": "Controleer of de guidingsoftware draait en de apparaten ervan verbonden zijn, en probeer het dan opnieuw.",
-        "noAnswer": "De rig heeft niet gemeld of het gelukt is. Wacht even en probeer het dan opnieuw."
+        "noAnswer": "De rig heeft niet gemeld of het gelukt is. Wacht even en probeer het dan opnieuw.",
+        "onstepPort": "De montering draait op de eigen OnStepX-driver van PINS en gebruikt de USB-verbinding van de OnStep. Zet de verbinding van dit apparaat op netwerk en vul het IP-adres van de OnStep in."
       },
       "more": "Meer hulp",
       "duringCapture": "Er worden nu opnamen gemaakt. Daarna kun je een andere driver zoeken.",
@@ -7493,6 +7495,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Openen in Sky Atlas",
+      "openMosaic": "{name} openen in Sky Atlas ({count} panelen)",
       "offlineInfo": "Laad persoonlijke objectenlijst vanuit telescopius.com en bewaar deze lokaal zodat deze offline beschikbaar zijn.",
       "landing": {
         "title": "Telescopius-plug-in",
@@ -7503,7 +7507,7 @@
           "features": {
             "loadLists": "Laad doelobjecten vanuit Telescopius.com",
             "navigate": "Navigeer direct naar objecten",
-            "framingAssistant": "Gebruik framing assistent",
+            "framingAssistant": "Doelen openen in Sky Atlas",
             "offlineCache": "Offline cache voor snelle toegang"
           }
         },
@@ -7525,7 +7529,7 @@
             "autoImport": "Automatische Import: Alle object/doellijsten",
             "smartCache": "Smart Cache: Snelle offline toegang",
             "directNavigation": "Directe Navigatie: Slew met 1 click",
-            "framingIntegration": "Framing Integratie: Gebruik bestaande tools",
+            "framingIntegration": "Mozaïekpanelen bekijken in Sky Atlas",
             "locationBased": "Locatie-gebaseerd: Houdt rekening met je locatie"
           }
         },

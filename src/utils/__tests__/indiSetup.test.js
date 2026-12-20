@@ -77,3 +77,86 @@ test('groupDeviceOptions puts INDI and OFFLINE entries apart from the rest', () 
 test('the INDI setup entry can never collide with a device', () => {
   assert.ok(INDI_SETUP_OPTION.startsWith('__'));
 });
+
+test('addSharedIndiDrivers adds drivers PINS files under another type', async () => {
+  const { addSharedIndiDrivers, sharedIndiDriverTypes } = await import('@/utils/indiSetup');
+  assert.deepEqual(sharedIndiDriverTypes('focuser').sort(), ['switches', 'telescope']);
+  assert.deepEqual(sharedIndiDriverTypes('camera'), []);
+
+  const list = addSharedIndiDrivers('focuser', FOCUSERS, {
+    switches: [
+      { Name: 'indi_pegasus_upb', Label: 'Pegasus UPB' },
+      { Name: 'indi_pegasus_uch', Label: 'Pegasus UCH' },
+    ],
+    telescope: [
+      { Name: 'indi_lx200_OnStep', Label: 'LX200 OnStep' },
+      { Name: 'indi_eqmod_telescope', Label: 'EQMod Mount' },
+    ],
+  });
+  const names = list.map((d) => d.Name);
+  assert.ok(names.includes('indi_pegasus_upb'), 'UPB brings a focuser');
+  assert.ok(names.includes('indi_lx200_OnStep'), 'OnStep brings a focuser');
+  assert.ok(!names.includes('indi_pegasus_uch'), 'a hub without focuser stays out');
+  assert.ok(!names.includes('indi_eqmod_telescope'), 'a mount without focuser stays out');
+  assert.equal(list.length, FOCUSERS.length + 2);
+});
+
+test('addSharedIndiDrivers adds only listed drivers, once, and tolerates missing lists', async () => {
+  const { addSharedIndiDrivers } = await import('@/utils/indiSetup');
+  const arco = { Name: 'indi_esattoarco_focus', Label: 'Esatto Arco Focuser' };
+  const own = [arco];
+  // Not installed: nothing to add
+  assert.deepEqual(addSharedIndiDrivers('rotator', own, {}), own);
+  // Already in the own list: not doubled
+  assert.equal(addSharedIndiDrivers('rotator', own, { focuser: [arco] }).length, 1);
+  assert.deepEqual(addSharedIndiDrivers('camera', undefined, undefined), []);
+});
+
+test('prepareIndiDriverList sorts a driver without label by its name', () => {
+  const list = prepareIndiDriverList(
+    'focuser',
+    [{ Name: 'indi_pegasus_upb' }, { Name: 'indi_moonlite_focus', Label: 'MoonLite' }],
+    ''
+  );
+  assert.deepEqual(
+    list.map((d) => d.Name),
+    ['indi_pegasus_upb', 'indi_moonlite_focus']
+  );
+});
+
+test('addSharedIndiDrivers offers power boxes as weather and dew controllers as switches', async () => {
+  const { addSharedIndiDrivers, sharedIndiDriverTypes } = await import('@/utils/indiSetup');
+  assert.deepEqual(sharedIndiDriverTypes('weather').sort(), ['flatpanel', 'switches', 'telescope']);
+  assert.deepEqual(sharedIndiDriverTypes('switches'), ['weather']);
+
+  const weather = addSharedIndiDrivers('weather', [], {
+    switches: [
+      { Name: 'indi_pegasus_upb', Label: 'Pegasus UPB' },
+      // AUX only, no weather sensors
+      { Name: 'indi_usbdewpoint', Label: 'USB Dew Point' },
+    ],
+    flatpanel: [
+      { Name: 'indi_pegasus_flatmaster_neo', Label: 'FlatMaster Neo' },
+      { Name: 'indi_flipflat', Label: 'Flip Flat' },
+    ],
+    telescope: [{ Name: 'indi_lx200_OnStep', Label: 'LX200 OnStep' }],
+  });
+  assert.deepEqual(
+    weather.map((d) => d.Name),
+    ['indi_pegasus_upb', 'indi_pegasus_flatmaster_neo', 'indi_lx200_OnStep']
+  );
+
+  const switches = addSharedIndiDrivers('switches', [], {
+    weather: [
+      { Name: 'indi_usbdewpoint', Label: 'USB Dew Point' },
+      { Name: 'indi_planewave_deltat', Label: 'PlaneWave DeltaT' },
+      { Name: 'indi_openweathermap_weather', Label: 'OpenWeatherMap Weather' },
+    ],
+    // OnStep's outputs carry no AUX_INTERFACE, so NINA's switch search would not find it
+    telescope: [{ Name: 'indi_lx200_OnStep', Label: 'LX200 OnStep' }],
+  });
+  assert.deepEqual(
+    switches.map((d) => d.Name),
+    ['indi_usbdewpoint', 'indi_planewave_deltat']
+  );
+});

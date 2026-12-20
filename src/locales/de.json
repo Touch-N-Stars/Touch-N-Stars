@@ -1153,7 +1153,8 @@
         "failed": "Verbinden fehlgeschlagen",
         "notFound": "Gerät nicht gefunden",
         "noAnswer": "Keine Antwort beim Verbinden",
-        "lost": "Verbindung verloren"
+        "lost": "Verbindung verloren",
+        "onstepPort": "USB-Anschluss von der Montierung belegt"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Nicht verbunden:",
@@ -1170,7 +1171,8 @@
         "simulator": "Ein Simulator braucht kein Kabel. Versuche es noch einmal; hilft das nicht, wähle ein anderes Gerät.",
         "nativeGuider": "Prüfe, ob die Guiding-Kamera und die Montierung verbunden sind, und versuche es dann noch einmal.",
         "guiderSoftware": "Prüfe, ob die Guiding-Software läuft und ihre Geräte verbunden sind, und versuche es dann noch einmal.",
-        "noAnswer": "Das Rig hat nicht gemeldet, ob es geklappt hat. Warte einen Moment und versuche es dann noch einmal."
+        "noAnswer": "Das Rig hat nicht gemeldet, ob es geklappt hat. Warte einen Moment und versuche es dann noch einmal.",
+        "onstepPort": "Die Montierung läuft mit dem eigenen OnStepX-Treiber von PINS und nutzt die USB-Verbindung der OnStep. Stelle die Verbindung dieses Geräts auf Netzwerk um und trage die IP-Adresse der OnStep ein."
       },
       "more": "Weitere Hilfe",
       "duringCapture": "Gerade werden Bilder aufgenommen. Danach kannst du nach einem anderen Treiber suchen.",
@@ -7493,6 +7495,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Im Sky Atlas öffnen",
+      "openMosaic": "{name} im Sky Atlas öffnen ({count} Felder)",
       "offlineInfo": "Lädt persönliche Target Lists von telescopius.com und speichert sie lokal für Offline-Verfügbarkeit.",
       "landing": {
         "title": "Telescopius Plugin",
@@ -7503,7 +7507,7 @@
           "features": {
             "loadLists": "Lade Ziellisten von Telescopius.com",
             "navigate": "Navigiere direkt zu Objekten",
-            "framingAssistant": "Nutze Framing-Assistent",
+            "framingAssistant": "Ziele im Sky Atlas öffnen",
             "offlineCache": "Offline-Cache für schnellen Zugriff"
           }
         },
@@ -7525,7 +7529,7 @@
             "autoImport": "Automatischer Import: Alle Ziellisten auf einmal",
             "smartCache": "Intelligenter Cache: Schneller Offline-Zugriff",
             "directNavigation": "Direkte Navigation: Slew mit einem Klick",
-            "framingIntegration": "Framing Integration: Nutzt bestehende Tools",
+            "framingIntegration": "Mosaikfelder im Sky Atlas anzeigen",
             "locationBased": "Standortbasiert: Berücksichtigt deinen Standort"
           }
         },

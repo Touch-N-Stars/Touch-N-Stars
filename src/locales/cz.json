@@ -1112,7 +1112,8 @@
         "failed": "Připojení se nezdařilo",
         "notFound": "Zařízení nenalezeno",
         "noAnswer": "Žádná odpověď při připojování",
-        "lost": "Spojení ztraceno"
+        "lost": "Spojení ztraceno",
+        "onstepPort": "USB port obsazen montáží"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Nepřipojeno:",
@@ -1129,7 +1130,8 @@
         "simulator": "Simulátor nepotřebuje kabel. Zkus to znovu; pokud to nepomůže, vyber jiné zařízení.",
         "nativeGuider": "Zkontroluj, že je připojená guidovací kamera a montáž, a zkus to znovu.",
         "guiderSoftware": "Zkontroluj, že guidovací program běží a jeho zařízení jsou připojená, a zkus to znovu.",
-        "noAnswer": "Sestava nenahlásila, zda se to povedlo. Chvíli počkej a zkus to znovu."
+        "noAnswer": "Sestava nenahlásila, zda se to povedlo. Chvíli počkej a zkus to znovu.",
+        "onstepPort": "Montáž běží na vlastním ovladači OnStepX systému PINS a používá USB připojení OnStepu. Přepni připojení tohoto zařízení na síť a zadej IP adresu OnStepu."
       },
       "more": "Další pomoc",
       "duringCapture": "Právě se pořizují snímky. Jiný ovladač můžeš hledat potom.",
@@ -7493,6 +7495,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Otevřít v Sky Atlasu",
+      "openMosaic": "Otevřít {name} v Sky Atlasu (počet polí: {count})",
       "offlineInfo": "Načítá osobní seznamy cílů z telescopius.com a ukládá je lokálně pro offline dostupnost.",
       "landing": {
         "title": "Zásuvný modul Telescopius",
@@ -7503,7 +7507,7 @@
           "features": {
             "loadLists": "Načíst seznamy cílů z Telescopius.com",
             "navigate": "Navigovat přímo k objektům",
-            "framingAssistant": "Použít asistenta kompozice",
+            "framingAssistant": "Otevřít cíle v Sky Atlasu",
             "offlineCache": "Offline mezipaměť pro rychlý přístup"
           }
         },
@@ -7525,7 +7529,7 @@
             "autoImport": "Automatický import: Všechny seznamy cílů najednou",
             "smartCache": "Chytrá mezipaměť: Rychlý offline přístup",
             "directNavigation": "Přímá navigace: Namířit jedním kliknutím",
-            "framingIntegration": "Integrace kompozice: Využívá existující nástroje",
+            "framingIntegration": "Zobrazit pole mozaiky v Sky Atlasu",
             "locationBased": "Založeno na poloze: Zohledňuje vaši lokalitu"
           }
         },

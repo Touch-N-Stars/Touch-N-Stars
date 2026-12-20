@@ -1153,7 +1153,8 @@
         "failed": "No s’ha pogut connectar",
         "notFound": "No s’ha trobat el dispositiu",
         "noAnswer": "Sense resposta en connectar",
-        "lost": "Connexió perduda"
+        "lost": "Connexió perduda",
+        "onstepPort": "Port USB ocupat per la muntura"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Sense connexió:",
@@ -1170,7 +1171,8 @@
         "simulator": "Un simulador no necessita cable. Torna-ho a provar; si no serveix, tria un altre dispositiu.",
         "nativeGuider": "Comprova que la càmera de guiatge i la muntura estan connectades, i torna-ho a provar.",
         "guiderSoftware": "Comprova que el programa de guiatge està en marxa i els seus dispositius connectats, i torna-ho a provar.",
-        "noAnswer": "L’equip no ha indicat si ha funcionat. Espera un moment i torna-ho a provar."
+        "noAnswer": "L’equip no ha indicat si ha funcionat. Espera un moment i torna-ho a provar.",
+        "onstepPort": "La muntura funciona amb el controlador OnStepX propi de PINS i fa servir la connexió USB de l’OnStep. Canvia la connexió d’aquest dispositiu a xarxa i introdueix l’adreça IP de l’OnStep."
       },
       "more": "Més ajuda",
       "duringCapture": "S’estan fent imatges. Després podràs buscar un altre controlador.",
@@ -7584,6 +7586,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Obre al Sky Atlas",
+      "openMosaic": "Obre {name} al Sky Atlas ({count} panells)",
       "offlineInfo": "Carrega llistes de objectius personals de telescopius.com i les emmagatzema localment per a disponibilitat sense connexió.",
       "landing": {
         "title": "Connector de Telescopius",
@@ -7594,7 +7598,7 @@
           "features": {
             "loadLists": "Carrega llistes d'objectius de Telescopius.com",
             "navigate": "Navega directament als objectius",
-            "framingAssistant": "Utilitza l'assistent d'enquadrament",
+            "framingAssistant": "Obre objectius al Sky Atlas",
             "offlineCache": "Memòria cau offline per a accés ràpid"
           }
         },
@@ -7616,7 +7620,7 @@
             "autoImport": "Importació automàtica: totes les llistes d'objectius alhora",
             "smartCache": "Memòria cau intel·ligent: accés offline ràpid",
             "directNavigation": "Navegació directa: desplaçament amb un sol clic",
-            "framingIntegration": "Integració d'enquadrament: utilitza les eines existents",
+            "framingIntegration": "Mostra els panells del mosaic al Sky Atlas",
             "locationBased": "Basat en la ubicació: considera la teva posició"
           }
         },

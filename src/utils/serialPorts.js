@@ -44,6 +44,40 @@ export function isNativeOnStepX(apiAction, settings) {
   return apiAction === 'mountAction' && settings?.Id === NATIVE_ONSTEPX_ID;
 }
 
+// INDI drivers that talk to an OnStep controller (see SHARED_INDI_DRIVERS in indiSetup.js).
+const ONSTEP_INDI_DRIVERS = ['indi_lx200_OnStep', 'indi_lx200_proxisky'];
+
+/**
+ * Whether an INDI device of this slot would connect over a serial port while the mount runs on
+ * pins' own OnStepX driver, which holds the OnStep's USB port. Only then does it matter which
+ * driver serves the device (sharesNativeOnStepXPort).
+ *
+ * @param {string} apiAction the device to connect
+ * @param {object} settings its section of the profile
+ * @param {object} mountSettings TelescopeSettings of the profile
+ */
+export function isSerialBesideNativeOnStepX(apiAction, settings, mountSettings) {
+  if (apiAction === 'mountAction' || !isNativeOnStepX('mountAction', mountSettings)) return false;
+  return (settings?.IndiConnectionMode || SERIAL_MODE) === SERIAL_MODE;
+}
+
+/**
+ * Whether connecting this INDI device would open the OnStep's USB port a second time: the INDI
+ * OnStep driver serves the focuser, rotator or weather over a serial connection beside the
+ * native OnStepX mount. Over the network (OnStep's WiFi or Ethernet) both work side by side.
+ *
+ * `driver` is the driver that runs the device. The device list cannot tell (its DriverInfo just
+ * says "INDI Driver"), and the slot's own IndiDriver is no proof either way: a slot set to "None"
+ * still lists the OnStep device another slot's driver brought up. The live INDI snapshot names
+ * it (DriverExec); the slot's IndiDriver is only the fallback while the driver is not running.
+ */
+export function sharesNativeOnStepXPort(apiAction, settings, mountSettings, driver) {
+  return (
+    isSerialBesideNativeOnStepX(apiAction, settings, mountSettings) &&
+    ONSTEP_INDI_DRIVERS.includes(driver || settings?.IndiDriver)
+  );
+}
+
 // Simulators need no cable. Their driver still publishes a serial port, so without this the
 // telescope simulator of a test profile would show up as a mount searching for its port.
 export function isSimulatorDriver(driver) {

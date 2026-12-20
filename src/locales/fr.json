@@ -1112,7 +1112,8 @@
         "failed": "Connexion impossible",
         "notFound": "Appareil introuvable",
         "noAnswer": "Pas de réponse à la connexion",
-        "lost": "Connexion perdue"
+        "lost": "Connexion perdue",
+        "onstepPort": "Port USB utilisé par la monture"
       },
       "titleWithDevice": "{device} : {problem}",
       "summary": "Non connecté :",
@@ -1129,7 +1130,8 @@
         "simulator": "Un simulateur n’a pas besoin de câble. Réessaie ; si cela n’aide pas, choisis un autre appareil.",
         "nativeGuider": "Vérifie que la caméra de guidage et la monture sont connectées, puis réessaie.",
         "guiderSoftware": "Vérifie que le logiciel de guidage est lancé et que ses appareils sont connectés, puis réessaie.",
-        "noAnswer": "Le rig n’a pas indiqué si cela a fonctionné. Attends un instant, puis réessaie."
+        "noAnswer": "Le rig n’a pas indiqué si cela a fonctionné. Attends un instant, puis réessaie.",
+        "onstepPort": "La monture utilise le pilote OnStepX propre à PINS et occupe la connexion USB de l’OnStep. Règle la connexion de cet appareil sur réseau et saisis l’adresse IP de l’OnStep."
       },
       "more": "Plus d’aide",
       "duringCapture": "Des images sont en cours de prise. Tu pourras chercher un autre pilote ensuite.",
@@ -7493,6 +7495,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Ouvrir dans Sky Atlas",
+      "openMosaic": "Ouvrir {name} dans Sky Atlas ({count} panneaux)",
       "offlineInfo": "Charge les listes de cibles personnelles depuis telescopius.com et les stocke localement pour une disponibilité hors ligne.",
       "landing": {
         "title": "Plugin Telescopius",
@@ -7503,7 +7507,7 @@
           "features": {
             "loadLists": "Charger les listes de cibles depuis Telescopius.com",
             "navigate": "Naviguer directement vers les objets",
-            "framingAssistant": "Utiliser l'assistant de cadrage",
+            "framingAssistant": "Ouvrir des cibles dans Sky Atlas",
             "offlineCache": "Cache hors ligne pour un accès rapide"
           }
         },
@@ -7525,7 +7529,7 @@
             "autoImport": "Import automatique: Toutes les listes de cibles en une fois",
             "smartCache": "Cache intelligent: Accès rapide hors ligne",
             "directNavigation": "Navigation directe: Déplacer en un clic",
-            "framingIntegration": "Intégration de cadrage: Utilise les outils existants",
+            "framingIntegration": "Afficher les panneaux de la mosaïque dans Sky Atlas",
             "locationBased": "Basé sur la localisation: Considère votre emplacement"
           }
         },

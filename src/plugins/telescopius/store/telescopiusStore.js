@@ -168,31 +168,30 @@ export const useTelescopisStore = defineStore('telescopius', {
       return false;
     },
 
-    async saveImportedLists() {
-      const value = JSON.stringify({ lists: this.importedLists });
-
-      try {
-        await apiService.createSetting({ Key: IMPORTED_LISTS_KEY, Value: value });
-      } catch (error) {
-        if (error.response && error.response.status === 409) {
-          await apiService.updateSetting(IMPORTED_LISTS_KEY, value);
-        } else {
-          console.error('[TelescopiusStore] Error saving imported lists:', error);
-          throw error;
+    async saveImportedLists(newList) {
+      let lists = newList ? [newList] : this.importedLists;
+      const value = JSON.stringify({ lists });
+      let result = await apiService.createSetting({ Key: IMPORTED_LISTS_KEY, Value: value });
+      if (result?.StatusCode === 409) {
+        // The local copy may be stale or missing after a failed initial load.
+        if (newList) {
+          const current = await apiService.getSetting(IMPORTED_LISTS_KEY);
+          const saved = JSON.parse(current?.Response?.Value ?? 'null');
+          if (current?.Success === false || !Array.isArray(saved?.lists)) {
+            throw new Error('Cannot read existing imported lists');
+          }
+          lists = [...saved.lists, newList];
         }
+        result = await apiService.updateSetting(IMPORTED_LISTS_KEY, JSON.stringify({ lists }));
       }
+      if (!result || result.Success === false || result.StatusCode >= 400) {
+        throw new Error(result?.Error || 'Failed to save imported lists');
+      }
+      return lists;
     },
 
     async addImportedList(list) {
-      const previous = this.importedLists;
-      this.importedLists = [...previous, list];
-      try {
-        await this.saveImportedLists();
-      } catch (error) {
-        // Do not keep a list in memory that could not be persisted.
-        this.importedLists = previous;
-        throw error;
-      }
+      this.importedLists = await this.saveImportedLists(list);
     },
 
     /**

@@ -1112,7 +1112,8 @@
         "failed": "Connessione non riuscita",
         "notFound": "Dispositivo non trovato",
         "noAnswer": "Nessuna risposta alla connessione",
-        "lost": "Connessione persa"
+        "lost": "Connessione persa",
+        "onstepPort": "Porta USB occupata dalla montatura"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Non connesso:",
@@ -1129,7 +1130,8 @@
         "simulator": "Un simulatore non ha bisogno di cavi. Riprova; se non serve, scegli un altro dispositivo.",
         "nativeGuider": "Controlla che la camera di guida e la montatura siano connesse, poi riprova.",
         "guiderSoftware": "Controlla che il programma di guida sia in esecuzione e i suoi dispositivi connessi, poi riprova.",
-        "noAnswer": "Il rig non ha comunicato se ha funzionato. Aspetta un momento, poi riprova."
+        "noAnswer": "Il rig non ha comunicato se ha funzionato. Aspetta un momento, poi riprova.",
+        "onstepPort": "La montatura usa il driver OnStepX di PINS e occupa la connessione USB dell’OnStep. Imposta la connessione di questo dispositivo su rete e inserisci l’indirizzo IP dell’OnStep."
       },
       "more": "Altro aiuto",
       "duringCapture": "È in corso la ripresa di immagini. Dopo potrai cercare un altro driver.",
@@ -7493,6 +7495,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Apri in Sky Atlas",
+      "openMosaic": "Apri {name} in Sky Atlas ({count} pannelli)",
       "offlineInfo": "Carica le liste target personali da telescopius.com e le memorizza localmente per la disponibilità offline.",
       "landing": {
         "title": "Plugin Telescopius",
@@ -7503,7 +7507,7 @@
           "features": {
             "loadLists": "Carica liste target da Telescopius.com",
             "navigate": "Naviga direttamente agli oggetti",
-            "framingAssistant": "Usa l'assistente inquadratura",
+            "framingAssistant": "Apri i soggetti in Sky Atlas",
             "offlineCache": "Cache offline per accesso rapido"
           }
         },
@@ -7525,7 +7529,7 @@
             "autoImport": "Import automatico: Tutte le liste target in una volta",
             "smartCache": "Cache intelligente: Accesso offline rapido",
             "directNavigation": "Navigazione diretta: Sposta con un click",
-            "framingIntegration": "Integrazione inquadratura: Usa strumenti esistenti",
+            "framingIntegration": "Visualizza i pannelli del mosaico in Sky Atlas",
             "locationBased": "Basato su posizione: Considera la tua posizione"
           }
         },

@@ -1153,7 +1153,8 @@
         "failed": "Could not connect",
         "notFound": "Device not found",
         "noAnswer": "No answer when connecting",
-        "lost": "Connection lost"
+        "lost": "Connection lost",
+        "onstepPort": "USB port in use by the mount"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Not connected:",
@@ -1170,7 +1171,8 @@
         "simulator": "A simulator needs no cable. Try again; if that does not help, choose another device.",
         "nativeGuider": "Check that the guide camera and the mount are connected, then try again.",
         "guiderSoftware": "Check that the guiding software is running and its devices are connected, then try again.",
-        "noAnswer": "The rig did not say whether it worked. Wait a moment, then try again."
+        "noAnswer": "The rig did not say whether it worked. Wait a moment, then try again.",
+        "onstepPort": "The mount runs on PINS' own OnStepX driver and uses the OnStep's USB connection. Set this device's connection to network and enter the OnStep's IP address."
       },
       "more": "More help",
       "duringCapture": "Pictures are being taken. You can look for another driver afterwards.",
@@ -7795,6 +7797,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Open in Sky Atlas",
+      "openMosaic": "Open {name} in Sky Atlas ({count} panels)",
       "offlineInfo": "Loads personal target lists from telescopius.com and stores them locally for offline availability.",
       "landing": {
         "title": "Telescopius Plugin",
@@ -7805,7 +7809,7 @@
           "features": {
             "loadLists": "Load target lists from Telescopius.com",
             "navigate": "Navigate directly to objects",
-            "framingAssistant": "Use framing assistant",
+            "framingAssistant": "Open targets in Sky Atlas",
             "offlineCache": "Offline cache for fast access"
           }
         },
@@ -7827,7 +7831,7 @@
             "autoImport": "Automatic Import: All target lists at once",
             "smartCache": "Smart Cache: Fast offline access",
             "directNavigation": "Direct Navigation: Slew with one click",
-            "framingIntegration": "Framing Integration: Uses existing tools",
+            "framingIntegration": "View mosaic panels in Sky Atlas",
             "locationBased": "Location-based: Considers your location"
           }
         },

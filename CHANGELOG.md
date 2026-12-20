@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.8.0-beta7] - 2026-12-20
+
+### Added
+
+- Telescopius: Open targets directly in Sky Atlas. For complete mosaics, tap a numbered field centre to inspect the original pointing.
+- Equipment (PINS): The INDI driver lists for focuser, rotator, weather and switch also offer drivers that serve several devices at once, for example the focuser of a Pegasus UPB or the focuser and rotator of an OnStep. Before, they were only listed under the power box or the mount.
+
+### Changed
+
+- Equipment (PINS): While the mount runs on pins' own OnStepX driver, the OnStep's focuser, rotator or weather station connects through the INDI driver only over the network. Over USB the app refuses and says how to switch the connection, because both drivers would fight over the same USB port.
+- Telescopius: CSV import and API settings are now at the top of the page. Tap a list header to expand it and a target to see its full notes.
+
+### Fixed
+
+- Telescopius: Additional CSV lists now survive a reload. The import dialog reports when saving fails.
+
 ## [App6.8.0-beta6] - 2026-12-19
 
 ### Added

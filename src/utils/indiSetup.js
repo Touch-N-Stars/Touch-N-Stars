@@ -20,6 +20,93 @@ export function indiDriverLabel(driver) {
 }
 
 /**
+ * INDI drivers that also serve another device type than the one PINS files them under, per
+ * target type and the list PINS files them in. INDI's drivers.xml puts every driver into one
+ * group only, so the UPB's focuser or OnStep's focuser and rotator never show up in the focuser
+ * or rotator list. NINA on PINS runs one driver for several device types at once (INDIClient
+ * keeps a driver loaded while another type still uses it) and finds the devices by their INDI
+ * interface, so picking the same driver there is all it takes.
+ *
+ * Checked against the setDriverInterface() calls in indilib/indi and indi-3rdparty (2026-12-20).
+ * NINA matches: focuser FOCUSER_INTERFACE, rotator ROTATOR_INTERFACE, weather WEATHER_INTERFACE,
+ * switch AUX_INTERFACE. Left out on purpose: flat panels that also report AUX (not a switch to
+ * the user) and simulators. Some drivers only report the extra interface once they are connected
+ * (OnStep's rotator, the Celestron focuser), so their device appears after the mount is
+ * connected and the list is scanned again. With pins' native OnStepX mount the OnStep driver may
+ * only connect over the network (sharesNativeOnStepXPort in serialPorts.js).
+ */
+export const SHARED_INDI_DRIVERS = Object.freeze({
+  focuser: {
+    switches: [
+      'indi_pegasus_upb',
+      'indi_pegasus_upb3',
+      'indi_pegasus_ppba',
+      'indi_astrolink4mini2',
+    ],
+    telescope: [
+      'indi_lx200_OnStep',
+      'indi_lx200_proxisky',
+      'indi_lx200_OpenAstroTech',
+      'indi_celestron_gps',
+      'indi_lx200classic',
+      'indi_lx200autostar',
+      'indi_lx200gps',
+      'indi_lx200_16',
+      'indi_lx200generic',
+      'indi_lx200gotonova',
+      'indi_ioptronHC8406',
+    ],
+  },
+  rotator: {
+    telescope: ['indi_lx200_OnStep', 'indi_lx200_proxisky'],
+    focuser: ['indi_esattoarco_focus', 'indi_integra_focus'],
+  },
+  weather: {
+    switches: [
+      'indi_pegasus_upb',
+      'indi_pegasus_upb3',
+      'indi_pegasus_ppb',
+      'indi_pegasus_ppba',
+      'indi_pegasus_spb',
+      'indi_celestron_dewpower',
+      'indi_myDewControllerPro',
+      'indi_terrans_powerboxpro_v2',
+      'indi_wandererbox_plus_v3',
+      'indi_wandererbox_pro_v3',
+    ],
+    flatpanel: ['indi_pegasus_flatmaster_neo'],
+    telescope: ['indi_lx200_OnStep', 'indi_lx200_proxisky'],
+  },
+  switches: {
+    weather: ['indi_usbdewpoint', 'indi_planewave_deltat'],
+  },
+});
+
+/** The other driver lists a dropdown for this device type has to read as well. */
+export function sharedIndiDriverTypes(deviceType) {
+  return Object.keys(SHARED_INDI_DRIVERS[deviceType] ?? {});
+}
+
+/**
+ * The device type's own driver list plus the drivers of SHARED_INDI_DRIVERS found in the other
+ * lists. Only drivers PINS actually lists are added, so a driver that is not installed stays
+ * out. A driver already in the own list is not added twice.
+ */
+export function addSharedIndiDrivers(deviceType, drivers, listsByType) {
+  const result = Array.isArray(drivers) ? [...drivers] : [];
+  const names = new Set(result.map((driver) => driver?.Name));
+  for (const [sourceType, wanted] of Object.entries(SHARED_INDI_DRIVERS[deviceType] ?? {})) {
+    for (const driver of listsByType?.[sourceType] ?? []) {
+      if (driver?.Name && wanted.includes(driver.Name) && !names.has(driver.Name)) {
+        names.add(driver.Name);
+        result.push(driver);
+      }
+    }
+  }
+  return result;
+}
+
+/**
  * The driver list as the dialog shows it: hidden drivers dropped, the configured driver added
  * when PINS files it under another type (otherwise it would look as if no driver was set),
  * sorted by the label the user sees.

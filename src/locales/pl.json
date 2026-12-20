@@ -1112,7 +1112,8 @@
         "failed": "Nie udało się połączyć",
         "notFound": "Nie znaleziono urządzenia",
         "noAnswer": "Brak odpowiedzi przy łączeniu",
-        "lost": "Utracono połączenie"
+        "lost": "Utracono połączenie",
+        "onstepPort": "Port USB zajęty przez montaż"
       },
       "titleWithDevice": "{device}: {problem}",
       "summary": "Nie połączono:",
@@ -1129,7 +1130,8 @@
         "simulator": "Symulator nie potrzebuje kabla. Spróbuj ponownie; jeśli to nie pomoże, wybierz inne urządzenie.",
         "nativeGuider": "Sprawdź, czy kamera guidingowa i montaż są połączone, a potem spróbuj ponownie.",
         "guiderSoftware": "Sprawdź, czy program do guidingu działa i czy jego urządzenia są połączone, a potem spróbuj ponownie.",
-        "noAnswer": "Zestaw nie zgłosił, czy się udało. Poczekaj chwilę i spróbuj ponownie."
+        "noAnswer": "Zestaw nie zgłosił, czy się udało. Poczekaj chwilę i spróbuj ponownie.",
+        "onstepPort": "Montaż działa na własnym sterowniku OnStepX systemu PINS i korzysta z połączenia USB OnStep. Ustaw połączenie tego urządzenia na sieć i wpisz adres IP OnStep."
       },
       "more": "Więcej pomocy",
       "duringCapture": "Trwa wykonywanie zdjęć. Innego sterownika możesz poszukać później.",
@@ -7493,6 +7495,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Otwórz w Sky Atlas",
+      "openMosaic": "Otwórz {name} w Sky Atlas (liczba pól: {count})",
       "offlineInfo": "Ładuje osobiste listy celów z telescopius.com i przechowuje je lokalnie dla dostępności offline.",
       "landing": {
         "title": "Wtyczka Telescopius",
@@ -7503,7 +7507,7 @@
           "features": {
             "loadLists": "Załaduj listy celów z Telescopius.com",
             "navigate": "Nawiguj bezpośrednio do obiektów",
-            "framingAssistant": "Użyj asystenta kadrowania",
+            "framingAssistant": "Otwieraj cele w Sky Atlas",
             "offlineCache": "Pamięć podręczna offline dla szybkiego dostępu"
           }
         },
@@ -7525,7 +7529,7 @@
             "autoImport": "Automatyczny import: Wszystkie listy celów naraz",
             "smartCache": "Inteligentna pamięć podręczna: Szybki dostęp offline",
             "directNavigation": "Bezpośrednia nawigacja: Obrót jednym kliknięciem",
-            "framingIntegration": "Integracja kadrowania: Wykorzystuje istniejące narzędzia",
+            "framingIntegration": "Zobacz pola mozaiki w Sky Atlas",
             "locationBased": "Oparte na lokalizacji: Uwzględnia twoją lokalizację"
           }
         },

@@ -1,184 +1,106 @@
 <template>
-  <div class="container py-16 flex items-center justify-center">
-    <div class="container max-w-4xl">
+  <div class="mx-auto max-w-4xl text-content">
+    <div class="min-w-0">
       <!-- Loading Spinner during initialization -->
       <div v-if="isInitializing" class="flex flex-col items-center justify-center py-20">
-        <svg class="w-12 h-12 animate-spin text-blue-500 mb-4" fill="none" viewBox="0 0 24 24">
-          <circle
-            class="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            stroke-width="4"
-          ></circle>
-          <path
-            class="opacity-75"
-            fill="currentColor"
-            d="m4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
-        <p class="text-gray-400 text-center">{{ $t('plugins.common.initializing') }}</p>
+        <Spinner class="text-accent mb-3" />
+        <p class="text-content-muted text-center">{{ $t('plugins.common.initializing') }}</p>
       </div>
 
       <!-- Outdated Plugin Version Message -->
       <div v-else-if="isPluginOutdated" class="flex flex-col items-center justify-center py-20">
         <div
-          class="border border-red-700 rounded-lg bg-gradient-to-br from-red-900/30 to-red-800/30 shadow-lg p-8 max-w-md mx-auto text-center"
+          class="rounded-card bg-status-danger/10 border border-status-danger/40 p-8 max-w-md mx-auto text-center"
         >
-          <svg class="w-16 h-16 text-red-400 mx-auto mb-4" fill="currentColor" viewBox="0 0 20 20">
+          <svg
+            class="w-16 h-16 text-status-danger mx-auto mb-4"
+            fill="currentColor"
+            viewBox="0 0 20 20"
+          >
             <path
               fill-rule="evenodd"
               d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
               clip-rule="evenodd"
             />
           </svg>
-          <h3 class="text-xl font-bold text-red-400 mb-4">
+          <h3 class="text-xl font-bold text-status-danger mb-4">
             {{ $t('plugins.common.outdated.title') }}
           </h3>
-          <p class="text-gray-300 mb-4">
+          <p class="text-content mb-4">
             {{ $t('plugins.common.outdated.message', { host: store.isPINS ? 'PINS' : 'NINA' }) }}
           </p>
-          <p class="text-sm text-gray-400">
+          <p class="text-sm text-content-muted">
             {{ $t('plugins.common.outdated.required') }}: v1.1.2.0
           </p>
-          <p class="text-sm text-gray-400">
+          <p class="text-sm text-content-muted">
             {{ $t('plugins.common.outdated.current') }}: {{ store.currentTnsPluginVersion }}
           </p>
         </div>
       </div>
 
-      <!-- Landing Page - zeige wenn weder API Key noch importierte Listen vorhanden sind -->
-      <TelescopiusLandingPage
-        v-else-if="!telescopiusStore.hasApiKey && !telescopiusStore.hasImportedLists"
-        @openApiKeyModal="showApiKeyModal = true"
-        @openImportModal="showImportModal = true"
-      />
-
-      <!-- Main Plugin View -->
-      <div v-else>
-        <h5 class="text-2xl text-center font-bold text-white mb-4">
-          {{ $t('plugins.telescopius.title') }}
-        </h5>
-
-        <!-- Info Text about offline functionality -->
-        <div class="text-center mb-6">
-          <p class="text-gray-300 text-sm">
-            {{ $t('plugins.telescopius.offlineInfo') }}
+      <div v-else class="space-y-5">
+        <header class="space-y-1">
+          <h1 class="text-xl sm:text-2xl font-bold">{{ $t('plugins.telescopius.title') }}</h1>
+          <p class="text-sm text-content-muted">
+            {{
+              $t(
+                showIntroduction
+                  ? 'plugins.telescopius.landing.subtitle'
+                  : 'plugins.telescopius.offlineInfo'
+              )
+            }}
           </p>
+        </header>
+
+        <div
+          class="grid gap-2"
+          :class="
+            telescopiusStore.hasApiKey ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
+          "
+        >
+          <button class="tns-btn-primary col-span-full sm:col-auto" @click="showImportModal = true">
+            <ArrowUpTrayIcon class="size-5 shrink-0" />
+            <span>{{ $t('plugins.telescopius.import.button') }}</span>
+          </button>
+          <button class="tns-btn-secondary px-2!" @click="showApiKeyModal = true">
+            <KeyIcon class="size-5 shrink-0" />
+            <span>{{ $t('plugins.telescopius.apiKey.configure') }}</span>
+          </button>
+          <button
+            v-if="telescopiusStore.hasApiKey"
+            @click="refreshTargetLists"
+            :disabled="telescopiusStore.isLoadingLists"
+            class="tns-btn-secondary px-2!"
+          >
+            <Spinner v-if="telescopiusStore.isLoadingLists" size="sm" />
+            <ArrowPathIcon v-else class="size-5 shrink-0" />
+            <span>{{ $t('plugins.telescopius.apiKey.loadFromTelescopius') }}</span>
+          </button>
         </div>
 
-        <div class="flex flex-col space-y-4">
-          <div
-            class="border border-gray-700 rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg p-5"
-          >
-            <!-- Actions -->
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
-              <button
-                @click="showApiKeyModal = true"
-                class="tns-btn-secondary flex items-center gap-2"
-              >
-                <svg
-                  class="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                  ></path>
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                  ></path>
-                </svg>
-                {{ $t('plugins.telescopius.apiKey.configure') }}
-              </button>
+        <TelescopiusLandingPage v-if="showIntroduction" @openApiKeyModal="showApiKeyModal = true" />
 
-              <button
-                v-if="telescopiusStore.hasApiKey"
-                @click="refreshTargetLists"
-                :disabled="telescopiusStore.isLoadingLists"
-                class="tns-btn-secondary flex items-center gap-2"
-                title="Refresh from API and update cache"
-              >
-                <svg
-                  v-if="telescopiusStore.isLoadingLists"
-                  class="w-5 h-5 animate-spin"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    class="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    stroke-width="4"
-                  ></circle>
-                  <path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="m4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 0 1 4 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  ></path>
-                </svg>
-                {{ $t('plugins.telescopius.apiKey.loadFromTelescopius') }}
-              </button>
-
-              <button
-                @click="showImportModal = true"
-                class="tns-btn-secondary flex items-center gap-2"
-              >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                  ></path>
-                </svg>
-                {{ $t('plugins.telescopius.import.button') }}
-              </button>
-            </div>
-          </div>
-
+        <div v-else class="space-y-5">
           <!-- Target Lists Display -->
-          <div
-            v-if="telescopiusStore.hasTargetLists"
-            class="border border-gray-700 rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg p-6"
-          >
-            <h6 class="text-lg font-semibold text-white mb-3 text-center">
+          <div v-if="telescopiusStore.hasTargetLists" class="space-y-2">
+            <h2 class="tns-section-title">
               {{ $t('plugins.telescopius.targetLists.myLists') }}
-            </h6>
+            </h2>
 
             <!-- Cache timestamp display -->
-            <div v-if="telescopiusStore.cacheTimestamp" class="text-center mb-3">
-              <p class="text-gray-400 text-sm">
+            <div v-if="telescopiusStore.cacheTimestamp" class="text-sm">
+              <p class="text-content-muted text-sm">
                 {{ $t('plugins.telescopius.targetLists.dataFrom') }}:
                 {{ formatCacheDate(telescopiusStore.cacheTimestamp) }}
               </p>
             </div>
 
             <!-- Link to edit lists on Telescopius -->
-            <div class="text-center mb-4">
+            <div class="text-sm">
               <a
                 href="https://telescopius.com/observing-lists"
                 target="_blank"
-                class="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm transition-colors"
+                class="inline-flex min-h-touch items-center gap-2 text-accent text-sm hover:underline"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
@@ -194,34 +116,32 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     stroke-width="2"
-                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h2m0 0v6m0-6L10 14"
                   ></path>
                 </svg>
               </a>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-3">
               <TargetListCard
                 v-for="list in telescopiusStore.targetLists"
                 :key="list.id"
                 :list="list"
                 :expanded="expandedLists.includes(list.id)"
                 @toggle="toggleListDetails(list.id)"
+                @mosaic="openAtlas"
                 @select="(obj, index) => openTargetModal(obj, list, index)"
               />
             </div>
           </div>
 
           <!-- Imported CSV Lists -->
-          <div
-            v-if="telescopiusStore.hasImportedLists"
-            class="border border-gray-700 rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg p-6"
-          >
-            <h6 class="text-lg font-semibold text-white mb-4 text-center">
+          <div v-if="telescopiusStore.hasImportedLists" class="space-y-2">
+            <h2 class="tns-section-title">
               {{ $t('plugins.telescopius.import.importedLists') }}
-            </h6>
+            </h2>
 
-            <div class="space-y-4">
+            <div class="space-y-3">
               <TargetListCard
                 v-for="list in telescopiusStore.importedLists"
                 :key="list.id"
@@ -229,6 +149,7 @@
                 :expanded="expandedLists.includes(list.id)"
                 removable
                 @toggle="toggleListDetails(list.id)"
+                @mosaic="openAtlas"
                 @select="(obj, index) => openTargetModal(obj, list, index)"
                 @remove="removeImportedList(list)"
               />
@@ -243,11 +164,11 @@
               !telescopiusStore.hasTargetLists &&
               !telescopiusStore.listsError
             "
-            class="border border-gray-700 rounded-lg bg-gradient-to-br from-gray-800 to-gray-900 shadow-lg p-6"
+            class="space-y-2"
           >
-            <div class="text-center">
+            <div class="tns-card text-center">
               <svg
-                class="w-12 h-12 mx-auto text-gray-400 mb-4"
+                class="w-12 h-12 mx-auto text-content-muted mb-4"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -256,16 +177,16 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   stroke-width="2"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                  d="M9 12h2m-6 4h2m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                 ></path>
               </svg>
-              <h6 class="text-lg font-semibold text-white mb-2">
+              <h2 class="text-lg font-semibold text-content mb-2">
                 {{ $t('plugins.telescopius.targetLists.noListsTitle') }}
-              </h6>
-              <p class="text-gray-400 text-sm mb-4">
+              </h2>
+              <p class="text-content-muted text-sm mb-4">
                 {{ $t('plugins.telescopius.targetLists.noListsDescription') }}
               </p>
-              <p class="text-gray-500 text-xs">
+              <p class="text-content-muted text-xs">
                 {{ $t('plugins.telescopius.targetLists.noListsHint') }}
               </p>
             </div>
@@ -274,9 +195,9 @@
           <!-- Target Lists Error Display -->
           <div
             v-if="telescopiusStore.listsError"
-            class="border border-red-700 rounded-lg bg-gradient-to-br from-red-900/30 to-red-800/30 shadow-lg p-4"
+            class="rounded-card bg-status-danger/10 border border-status-danger/40 p-4"
           >
-            <div class="flex items-center text-red-400 text-sm">
+            <div class="flex items-center text-status-danger text-sm">
               <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                 <path
                   fill-rule="evenodd"
@@ -312,7 +233,7 @@
       :target="selectedTarget"
       :editable="isSelectedTargetEditable"
       @close="closeTargetModal"
-      @goToFraming="setFramingForTarget"
+      @atlas="openAtlas(atlasTarget($event))"
       @save="saveTargetEdit"
     />
   </div>
@@ -320,6 +241,8 @@
 
 <script setup>
 import { computed, ref, onMounted } from 'vue';
+import { ArrowPathIcon, ArrowUpTrayIcon, KeyIcon } from '@heroicons/vue/24/outline';
+import Spinner from '@/components/helpers/Spinner.vue';
 import { useI18n } from 'vue-i18n';
 import { useToastStore } from '@/store/toastStore';
 import ApiKeyModal from '../components/ApiKeyModal.vue';
@@ -330,9 +253,8 @@ import TelescopiusLandingPage from '../components/TelescopiusLandingPage.vue';
 import { useTelescopisStore } from '../store/telescopiusStore';
 import telescopiusApiService from '../services/telescopiusApiService';
 import { apiStore } from '@/store/store';
-import { degreesToHMS, degreesToDMS } from '@/utils/utils';
+import { atlasTarget } from '../utils/atlasTargets';
 import { latitude, longitude, useLocationStore } from '@/utils/location';
-import { useRouter } from 'vue-router';
 import { useFramingStore } from '@/store/framingStore';
 
 const { t: $t } = useI18n();
@@ -342,9 +264,11 @@ const showImportModal = ref(false);
 const isInitializing = ref(true);
 const isPluginOutdated = ref(false);
 const telescopiusStore = useTelescopisStore();
+const showIntroduction = computed(
+  () => !telescopiusStore.hasApiKey && !telescopiusStore.hasImportedLists
+);
 const store = apiStore();
 const locationStore = useLocationStore();
-const router = useRouter();
 const framingStore = useFramingStore();
 const expandedLists = ref([]);
 const showTargetModal = ref(false);
@@ -511,16 +435,6 @@ const removeImportedList = async (list) => {
   await telescopiusStore.removeImportedList(list.id);
 };
 
-const formatRA = (raHours) => {
-  // Telescopius API returns RA in hours, so convert to degrees first
-  const raDegrees = raHours * 15;
-  return degreesToHMS(raDegrees);
-};
-
-const formatDec = (decDegrees) => {
-  return degreesToDMS(decDegrees);
-};
-
 const openTargetModal = (target, list, index) => {
   console.log('[Telescopius] Opening modal for target:', target.name);
   selectedTarget.value = target;
@@ -567,60 +481,20 @@ const saveTargetEdit = async (changes) => {
   }
 };
 
-const setFramingForTarget = (target) => {
-  console.log('[Telescopius] Setting framing for target:', target.name);
-
-  try {
-    const raDegrees = target.coordinates.ra * 15; // Convert hours to degrees
-    const decDegrees = target.coordinates.dec;
-
-    console.log(
-      `[Telescopius] Setting framing coordinates: RA: ${raDegrees}°, Dec: ${decDegrees}°`
-    );
-
-    const framingData = {
-      name: target.name,
-      raString: formatRA(target.coordinates.ra), // HMS format
-      decString: formatDec(target.coordinates.dec), // DMS format
-      ra: raDegrees, // Degrees
-      dec: decDegrees, // Degrees
-      rotation: Number.isFinite(target.positionAngle) ? target.positionAngle : 0,
-    };
-
-    console.log('[Telescopius] Framing data:', framingData);
-
-    setFramingCoordinates(framingData);
-
-    // Close modal
-    closeTargetModal();
-  } catch (error) {
-    console.error('[Telescopius] Failed to set framing:', error);
+function openAtlas(plan) {
+  if (!plan) {
     toastStore.showToast({
       type: 'error',
       title: $t('plugins.telescopius.title'),
-      message: $t('plugins.telescopius.edit.framingFailed', { error: error.message }),
+      message: $t('plugins.telescopius.edit.invalidCoordinates'),
     });
+    return;
   }
-};
-
-const setFramingCoordinates = (data) => {
-  framingStore.RAangleString = data?.raString;
-  framingStore.DECangleString = data?.decString;
-  framingStore.RAangle = data?.ra;
-  framingStore.DECangle = data?.dec;
-  // Reset explicitly - without this the rotation of the previously framed target leaks in.
-  framingStore.rotationAngle = data?.rotation ?? 0;
-  framingStore.selectedItem = {
-    Name: data?.name || '',
-    RA: data?.ra,
-    Dec: data?.dec,
-  };
-
-  console.log('[Telescopius] Set Framing Coordinates');
-  store.mount.currentTab = 'showSlew';
-  console.log('[Telescopius] store.mount.currentTab', store.mount.currentTab);
-  router.push('/mount');
-};
+  framingStore.isMosaicMode = false;
+  store.skyAtlasPlan = plan;
+  closeTargetModal();
+  store.showSkyAtlas = true;
+}
 
 onMounted(async () => {
   if (!store.checkVersionNewerOrEqual(store.currentTnsPluginVersion, '1.1.2.0')) {

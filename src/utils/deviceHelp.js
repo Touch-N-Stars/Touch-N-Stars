@@ -78,6 +78,16 @@ export function deviceHelp({
   capturing,
 }) {
   const kind = deviceKind({ apiAction, device: problem.device, settings, isPINS });
+  // Retrying, the port overview or another driver cannot help: only the connection mode can.
+  if (problem.kind === 'onstepPort') {
+    return {
+      kind,
+      step: 'onstepPort',
+      main: configurable ? ['settings'] : [],
+      more: [],
+      driverPaused: false,
+    };
+  }
   // Without an answer nothing is known about the device, so nothing is suggested to change.
   const answered = problem.kind !== 'noAnswer';
   const ports =
