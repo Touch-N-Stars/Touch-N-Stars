@@ -7493,6 +7493,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "在 Sky Atlas 中打开",
+      "openMosaic": "在 Sky Atlas 中打开 {name}（{count} 个分幅）",
       "offlineInfo": "从 telescopius.com 加载个人目标列表并将其存储在本地以供离线使用。",
       "landing": {
         "title": "Telescopius 插件",
@@ -7503,7 +7505,7 @@
           "features": {
             "loadLists": "从 Telescopius.com 加载目标列表",
             "navigate": "直接导航到对象",
-            "framingAssistant": "使用取景助手",
+            "framingAssistant": "在 Sky Atlas 中打开目标",
             "offlineCache": "离线缓存，快速访问"
           }
         },
@@ -7525,7 +7527,7 @@
             "autoImport": "自动导入：一次导入所有目标列表",
             "smartCache": "智能缓存：快速离线访问",
             "directNavigation": "直接导航：一键转动",
-            "framingIntegration": "取景集成：使用现有工具",
+            "framingIntegration": "在 Sky Atlas 中查看马赛克分幅",
             "locationBased": "基于位置：考虑您的位置"
           }
         },

@@ -239,6 +239,7 @@ export const apiStore = defineStore('store', {
     showFocuser: false,
     showMount: false,
     showSkyAtlas: false,
+    skyAtlasPlan: null,
     minimumApiVersion: '2.2.11.0',
     minimumTnsPluginVersion: '1.2.0.0',
     currentApiVersion: null,
@@ -689,6 +690,7 @@ export const apiStore = defineStore('store', {
     },
 
     clearAllStates() {
+      this.skyAtlasPlan = null;
       // The reset below writes defaults directly, bypassing the cache; without
       // clearing it, an identical post-reconnect payload would be skipped and
       // the state would stay stuck at the cleared defaults.

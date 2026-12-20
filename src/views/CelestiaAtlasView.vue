@@ -11,6 +11,20 @@
     />
     <canvas ref="secondaryFovCanvas" class="celestia-atlas-secondary-fov" />
 
+    <button
+      v-for="{ panel, x, y } in panelMarkers"
+      :key="panel.number"
+      :style="{ left: x + 'px', top: y + 'px' }"
+      :aria-label="panel.name"
+      class="absolute -translate-x-1/2 -translate-y-1/2 min-h-touch min-w-12 grid place-items-center rounded-full"
+      @click="selectPlanTarget(panel)"
+    >
+      <span
+        class="rounded-full bg-surface-1 border-2 border-accent-action text-content font-semibold px-2 min-w-8 leading-7"
+        >{{ panel.number }}</span
+      >
+    </button>
+
     <!-- Header: search and settings. Everything else lives in the toolbar below. -->
     <div v-if="ready" class="celestia-atlas-header">
       <div class="celestia-atlas-search-column">
@@ -294,6 +308,7 @@ import {
   toAtlasCoordinates,
   toNinaJ2000Coordinates,
 } from '@/integrations/celestiaAtlas/contracts';
+import { panelOverview, projectPanels } from '@/integrations/celestiaAtlas/panelOverview';
 import { atlasSelectionToCommandModel } from '@/integrations/celestiaAtlas/selectionModel';
 import { buildEmbeddedAtlasCatalog } from '@/integrations/celestiaAtlas/catalogLayers';
 import {
@@ -349,7 +364,7 @@ const activeSurveyId = computed(() =>
 );
 const activeSurveyStore = computed(() => useCelestiaAtlasSurveyStore(activeSurveyId.value));
 const { t } = useI18n();
-const { isLandscape } = useOrientation();
+const { isLandscape, orientation } = useOrientation();
 const viewerContainer = ref(null);
 const secondaryFovCanvas = ref(null);
 const ready = ref(false);
@@ -456,6 +471,7 @@ const VIEW_STATE_KEY = 'tns.celestia-atlas.view';
 const SEARCH_DEBOUNCE_MS = 120;
 
 const containerClasses = computed(() => ({
+  'celestia-atlas-panels': Boolean(store.skyAtlasPlan?.panels),
   'celestia-atlas-portrait': !isLandscape.value,
   'celestia-atlas-landscape': isLandscape.value,
   'celestia-atlas-has-sheet': activeSheet.value !== null,
@@ -581,10 +597,13 @@ function drawSecondaryFieldOfView() {
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
   context.clearRect(0, 0, width, height);
 
+  const panels = store.skyAtlasPlan?.panels;
   const fov = cameraFov.value;
+  if (!panels && !fov) return;
+  const state = viewer.getState();
+  if (panels) panelMarkers.value = projectPanels(panels, state, state.utcMs, width, height);
   if (!fov) return;
 
-  const state = viewer.getState();
   const hasSolved = framingStore.hasSolvedRotation;
   const angleDeg = hasSolved
     ? framingStore.solvedRotationAngle
@@ -640,9 +659,84 @@ function stopSecondaryFovTimer() {
 let appliedFramingReloadKey = 0;
 let framingFocusPending = false;
 
+const panelMarkers = ref([]);
+
+function selectPlanTarget(target) {
+  stopFollowing();
+  framingStore.rotationAngle = target.positionAngle ?? 0;
+  const selection = atlasSearchResultToTarget({
+    id: target.name,
+    name: target.name,
+    coordinates: target.coordinates,
+  });
+  viewer.focusTarget(selection);
+  viewer.select(selection);
+}
+
+watch(
+  () => [ready.value, store.showSkyAtlas, store.skyAtlasPlan],
+  async () => {
+    panelMarkers.value = [];
+    if (!store.showSkyAtlas) {
+      if (store.skyAtlasPlan) closeSheet();
+      store.skyAtlasPlan = null;
+      return;
+    }
+    const plan = store.skyAtlasPlan;
+    if (!ready.value || !plan) return;
+    // A cached atlas is still hidden until the parent applies v-show.
+    await nextTick();
+    if (disposed || !store.showSkyAtlas || plan !== store.skyAtlasPlan) return;
+    closeSheet();
+    selectedTarget.value = null;
+    searchQuery.value = '';
+    searchResults.value = [];
+    showCoordinates.value = false;
+    if (!plan.panels) {
+      selectPlanTarget(plan);
+      return;
+    }
+    stopFollowing();
+    fitAtlasPanels(plan.panels);
+  },
+  { flush: 'post' }
+);
+
+function fitAtlasPanels(panels) {
+  const canvas = secondaryFovCanvas.value;
+  const { center, fovDeg } = panelOverview(panels, canvas.clientWidth, canvas.clientHeight);
+  viewer.focusTarget(center, fovDeg);
+}
+
+watch(
+  orientation,
+  () => {
+    const panels = store.skyAtlasPlan?.panels;
+    if (
+      ready.value &&
+      store.showSkyAtlas &&
+      panels &&
+      !activeSheet.value &&
+      !selectedTarget.value &&
+      !mountFollow.value &&
+      orientationState.value !== 'ACTIVE'
+    ) {
+      fitAtlasPanels(panels);
+    }
+  },
+  { flush: 'post' }
+);
+
+function stopFollowing() {
+  void skyOrientation.disable();
+  if (mountFollow.value) {
+    mountFollow.value = false;
+    viewer.setMountFollow(false);
+  }
+}
+
 function focusFramingTarget() {
   if (!viewer) return;
-  void skyOrientation.disable();
   let center;
   try {
     center = toAtlasCoordinates({
@@ -654,12 +748,7 @@ function focusFramingTarget() {
     console.warn('[Celestia Atlas] Ignored invalid framing target:', error.message);
     return;
   }
-  // An explicit target wins over auto-follow, which would otherwise pull the
-  // view back to the mount on the next poll.
-  if (mountFollow.value) {
-    mountFollow.value = false;
-    viewer.setMountFollow(false);
-  }
+  stopFollowing();
   viewer.focusTarget(center);
 }
 
@@ -1449,6 +1538,35 @@ onBeforeUnmount(() => {
 }
 .celestia-atlas-header > * {
   pointer-events: auto;
+}
+/* Reserve the centre of a small mosaic view for the numbered buttons. */
+@media (max-width: 480px) and (max-height: 740px) {
+  .celestia-atlas-panels .celestia-atlas-compass {
+    top: var(--atlas-header-clearance);
+    bottom: auto;
+    left: auto;
+    right: 0.75rem;
+    padding: 0;
+  }
+  .celestia-atlas-panels .celestia-atlas-compass-heading {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .celestia-atlas-panels {
+    --atlas-toolbar-height: 3.75rem;
+    /* The landscape canvas already ends 2rem above the safe area. */
+    --above-statusbar: 2rem;
+  }
+  .celestia-atlas-panels .celestia-atlas-search-column {
+    pointer-events: none;
+  }
+  .celestia-atlas-panels .celestia-atlas-search-column > * {
+    pointer-events: auto;
+  }
+  .celestia-atlas-panels :deep(.atlas-tonight) {
+    width: fit-content;
+  }
 }
 .celestia-atlas-search-column {
   flex: 1 1 auto;

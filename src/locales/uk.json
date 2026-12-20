@@ -7180,6 +7180,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Відкрити в Sky Atlas",
+      "openMosaic": "Відкрити {name} в Sky Atlas (полів: {count})",
       "offlineInfo": "Завантажує персональні списки цілей з telescopius.com та зберігає їх локально для офлайн-доступу.",
       "landing": {
         "title": "Плагін Telescopius",
@@ -7190,7 +7192,7 @@
           "features": {
             "loadLists": "Завантаження списків цілей з Telescopius.com",
             "navigate": "Пряма навігація до об'єктів",
-            "framingAssistant": "Використання помічника кадрування",
+            "framingAssistant": "Відкривати цілі в Sky Atlas",
             "offlineCache": "Офлайн-кеш для швидкого доступу"
           }
         },
@@ -7212,7 +7214,7 @@
             "autoImport": "Автоматичний імпорт: усі списки цілей одразу",
             "smartCache": "Розумний кеш: швидкий офлайн-доступ",
             "directNavigation": "Пряма навігація: наведення одним натисканням",
-            "framingIntegration": "Інтеграція з кадруванням: використовує наявні інструменти",
+            "framingIntegration": "Переглядати поля мозаїки в Sky Atlas",
             "locationBased": "На основі місцезнаходження: враховує вашу позицію"
           }
         },

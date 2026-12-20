@@ -7584,6 +7584,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Obre al Sky Atlas",
+      "openMosaic": "Obre {name} al Sky Atlas ({count} panells)",
       "offlineInfo": "Carrega llistes de objectius personals de telescopius.com i les emmagatzema localment per a disponibilitat sense connexió.",
       "landing": {
         "title": "Connector de Telescopius",
@@ -7594,7 +7596,7 @@
           "features": {
             "loadLists": "Carrega llistes d'objectius de Telescopius.com",
             "navigate": "Navega directament als objectius",
-            "framingAssistant": "Utilitza l'assistent d'enquadrament",
+            "framingAssistant": "Obre objectius al Sky Atlas",
             "offlineCache": "Memòria cau offline per a accés ràpid"
           }
         },
@@ -7616,7 +7618,7 @@
             "autoImport": "Importació automàtica: totes les llistes d'objectius alhora",
             "smartCache": "Memòria cau intel·ligent: accés offline ràpid",
             "directNavigation": "Navegació directa: desplaçament amb un sol clic",
-            "framingIntegration": "Integració d'enquadrament: utilitza les eines existents",
+            "framingIntegration": "Mostra els panells del mosaic al Sky Atlas",
             "locationBased": "Basat en la ubicació: considera la teva posició"
           }
         },

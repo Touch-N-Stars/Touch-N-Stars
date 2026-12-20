@@ -305,6 +305,8 @@ export function parseTelescopiusCsv(text) {
       source: 'csv',
     };
 
+    if (label && label !== name) target.label = label;
+
     const size = parseSizeDeg(cell(fields, columns.size));
     if (size !== null) target.size_deg = size;
 

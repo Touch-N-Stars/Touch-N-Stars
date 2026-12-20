@@ -7795,6 +7795,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Open in Sky Atlas",
+      "openMosaic": "Open {name} in Sky Atlas ({count} panels)",
       "offlineInfo": "Loads personal target lists from telescopius.com and stores them locally for offline availability.",
       "landing": {
         "title": "Telescopius Plugin",
@@ -7805,7 +7807,7 @@
           "features": {
             "loadLists": "Load target lists from Telescopius.com",
             "navigate": "Navigate directly to objects",
-            "framingAssistant": "Use framing assistant",
+            "framingAssistant": "Open targets in Sky Atlas",
             "offlineCache": "Offline cache for fast access"
           }
         },
@@ -7827,7 +7829,7 @@
             "autoImport": "Automatic Import: All target lists at once",
             "smartCache": "Smart Cache: Fast offline access",
             "directNavigation": "Direct Navigation: Slew with one click",
-            "framingIntegration": "Framing Integration: Uses existing tools",
+            "framingIntegration": "View mosaic panels in Sky Atlas",
             "locationBased": "Location-based: Considers your location"
           }
         },

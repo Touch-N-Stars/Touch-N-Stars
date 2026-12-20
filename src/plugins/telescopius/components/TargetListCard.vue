@@ -69,9 +69,21 @@
 
     <!-- Objects List -->
     <div v-if="expanded && list.objects" class="mt-4 space-y-3">
+      <button
+        v-for="group in mosaics"
+        :key="group.name"
+        class="tns-btn-secondary min-h-touch break-words"
+        @click="$emit('mosaic', group)"
+      >
+        {{ $t('plugins.telescopius.openMosaic', { name: group.name, count: group.total }) }}
+      </button>
       <div
         v-for="(obj, index) in list.objects"
         :key="index"
+        role="button"
+        tabindex="0"
+        @keydown.enter.prevent="$emit('select', obj, index)"
+        @keydown.space.prevent="$emit('select', obj, index)"
         class="bg-gray-900/30 rounded-lg p-3 border border-gray-700 hover:border-gray-500 cursor-pointer transition-colors"
         @click="$emit('select', obj, index)"
       >
@@ -116,6 +128,7 @@
 </template>
 
 <script setup>
+import { completeMosaics } from '../utils/atlasTargets';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { degreesToHMS, degreesToDMS } from '@/utils/utils';
@@ -137,8 +150,9 @@ const props = defineProps({
   },
 });
 
-defineEmits(['toggle', 'select', 'remove']);
+defineEmits(['toggle', 'select', 'remove', 'mosaic']);
 
+const mosaics = computed(() => completeMosaics(props.list.objects));
 const objectCount = computed(() => props.list.objects?.length || 0);
 
 // Telescopius returns RA in hours - both for API and CSV imported targets.

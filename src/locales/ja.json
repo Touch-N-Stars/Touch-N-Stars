@@ -7493,6 +7493,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Sky Atlas で開く",
+      "openMosaic": "{name} を Sky Atlas で開く（{count} パネル）",
       "offlineInfo": "telescopius.comから個人のターゲットリストを読み込み、オフラインで利用できるようにローカルに保存します。",
       "landing": {
         "title": "Telescopiusプラグイン",
@@ -7503,7 +7505,7 @@
           "features": {
             "loadLists": "Telescopius.comからターゲットリストを読み込む",
             "navigate": "天体に直接ナビゲート",
-            "framingAssistant": "フレーミングアシスタントを使用",
+            "framingAssistant": "ターゲットを Sky Atlas で開く",
             "offlineCache": "高速アクセスのためのオフラインキャッシュ"
           }
         },
@@ -7525,7 +7527,7 @@
             "autoImport": "自動インポート：すべてのターゲットリストを一括取得",
             "smartCache": "スマートキャッシュ：高速なオフラインアクセス",
             "directNavigation": "ダイレクトナビゲーション：ワンクリックでターゲットに移動",
-            "framingIntegration": "フレーミング連携：既存のツールを活用",
+            "framingIntegration": "モザイクの各パネルを Sky Atlas で表示",
             "locationBased": "位置情報対応：お使いの場所を考慮"
           }
         },

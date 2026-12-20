@@ -7493,6 +7493,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Sky Atlas에서 열기",
+      "openMosaic": "Sky Atlas에서 {name} 열기(패널 {count}개)",
       "offlineInfo": "telescopius.com에서 개인 대상 목록을 불러와 오프라인에서 사용할 수 있도록 로컬에 저장합니다.",
       "landing": {
         "title": "Telescopius 플러그인",
@@ -7503,7 +7505,7 @@
           "features": {
             "loadLists": "Telescopius.com에서 대상 목록 불러오기",
             "navigate": "천체로 바로 이동",
-            "framingAssistant": "프레이밍 도우미 사용",
+            "framingAssistant": "Sky Atlas에서 대상 열기",
             "offlineCache": "빠른 접근을 위한 오프라인 캐시"
           }
         },
@@ -7525,7 +7527,7 @@
             "autoImport": "자동 가져오기: 모든 대상 목록을 한 번에",
             "smartCache": "스마트 캐시: 빠른 오프라인 접근",
             "directNavigation": "바로 내비게이션: 한 번의 클릭으로 슬루",
-            "framingIntegration": "프레이밍 통합: 기존 도구 사용",
+            "framingIntegration": "Sky Atlas에서 모자이크 패널 보기",
             "locationBased": "위치 기반: 사용자 위치를 고려"
           }
         },

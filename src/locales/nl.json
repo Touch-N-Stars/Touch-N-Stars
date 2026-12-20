@@ -7493,6 +7493,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Openen in Sky Atlas",
+      "openMosaic": "{name} openen in Sky Atlas ({count} panelen)",
       "offlineInfo": "Laad persoonlijke objectenlijst vanuit telescopius.com en bewaar deze lokaal zodat deze offline beschikbaar zijn.",
       "landing": {
         "title": "Telescopius-plug-in",
@@ -7503,7 +7505,7 @@
           "features": {
             "loadLists": "Laad doelobjecten vanuit Telescopius.com",
             "navigate": "Navigeer direct naar objecten",
-            "framingAssistant": "Gebruik framing assistent",
+            "framingAssistant": "Doelen openen in Sky Atlas",
             "offlineCache": "Offline cache voor snelle toegang"
           }
         },
@@ -7525,7 +7527,7 @@
             "autoImport": "Automatische Import: Alle object/doellijsten",
             "smartCache": "Smart Cache: Snelle offline toegang",
             "directNavigation": "Directe Navigatie: Slew met 1 click",
-            "framingIntegration": "Framing Integratie: Gebruik bestaande tools",
+            "framingIntegration": "Mozaïekpanelen bekijken in Sky Atlas",
             "locationBased": "Locatie-gebaseerd: Houdt rekening met je locatie"
           }
         },

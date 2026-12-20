@@ -207,6 +207,7 @@
                 :list="list"
                 :expanded="expandedLists.includes(list.id)"
                 @toggle="toggleListDetails(list.id)"
+                @mosaic="openAtlas"
                 @select="(obj, index) => openTargetModal(obj, list, index)"
               />
             </div>
@@ -229,6 +230,7 @@
                 :expanded="expandedLists.includes(list.id)"
                 removable
                 @toggle="toggleListDetails(list.id)"
+                @mosaic="openAtlas"
                 @select="(obj, index) => openTargetModal(obj, list, index)"
                 @remove="removeImportedList(list)"
               />
@@ -312,7 +314,7 @@
       :target="selectedTarget"
       :editable="isSelectedTargetEditable"
       @close="closeTargetModal"
-      @goToFraming="setFramingForTarget"
+      @atlas="openAtlas(atlasTarget($event))"
       @save="saveTargetEdit"
     />
   </div>
@@ -330,9 +332,8 @@ import TelescopiusLandingPage from '../components/TelescopiusLandingPage.vue';
 import { useTelescopisStore } from '../store/telescopiusStore';
 import telescopiusApiService from '../services/telescopiusApiService';
 import { apiStore } from '@/store/store';
-import { degreesToHMS, degreesToDMS } from '@/utils/utils';
+import { atlasTarget } from '../utils/atlasTargets';
 import { latitude, longitude, useLocationStore } from '@/utils/location';
-import { useRouter } from 'vue-router';
 import { useFramingStore } from '@/store/framingStore';
 
 const { t: $t } = useI18n();
@@ -344,7 +345,6 @@ const isPluginOutdated = ref(false);
 const telescopiusStore = useTelescopisStore();
 const store = apiStore();
 const locationStore = useLocationStore();
-const router = useRouter();
 const framingStore = useFramingStore();
 const expandedLists = ref([]);
 const showTargetModal = ref(false);
@@ -511,16 +511,6 @@ const removeImportedList = async (list) => {
   await telescopiusStore.removeImportedList(list.id);
 };
 
-const formatRA = (raHours) => {
-  // Telescopius API returns RA in hours, so convert to degrees first
-  const raDegrees = raHours * 15;
-  return degreesToHMS(raDegrees);
-};
-
-const formatDec = (decDegrees) => {
-  return degreesToDMS(decDegrees);
-};
-
 const openTargetModal = (target, list, index) => {
   console.log('[Telescopius] Opening modal for target:', target.name);
   selectedTarget.value = target;
@@ -567,60 +557,20 @@ const saveTargetEdit = async (changes) => {
   }
 };
 
-const setFramingForTarget = (target) => {
-  console.log('[Telescopius] Setting framing for target:', target.name);
-
-  try {
-    const raDegrees = target.coordinates.ra * 15; // Convert hours to degrees
-    const decDegrees = target.coordinates.dec;
-
-    console.log(
-      `[Telescopius] Setting framing coordinates: RA: ${raDegrees}°, Dec: ${decDegrees}°`
-    );
-
-    const framingData = {
-      name: target.name,
-      raString: formatRA(target.coordinates.ra), // HMS format
-      decString: formatDec(target.coordinates.dec), // DMS format
-      ra: raDegrees, // Degrees
-      dec: decDegrees, // Degrees
-      rotation: Number.isFinite(target.positionAngle) ? target.positionAngle : 0,
-    };
-
-    console.log('[Telescopius] Framing data:', framingData);
-
-    setFramingCoordinates(framingData);
-
-    // Close modal
-    closeTargetModal();
-  } catch (error) {
-    console.error('[Telescopius] Failed to set framing:', error);
+function openAtlas(plan) {
+  if (!plan) {
     toastStore.showToast({
       type: 'error',
       title: $t('plugins.telescopius.title'),
-      message: $t('plugins.telescopius.edit.framingFailed', { error: error.message }),
+      message: $t('plugins.telescopius.edit.invalidCoordinates'),
     });
+    return;
   }
-};
-
-const setFramingCoordinates = (data) => {
-  framingStore.RAangleString = data?.raString;
-  framingStore.DECangleString = data?.decString;
-  framingStore.RAangle = data?.ra;
-  framingStore.DECangle = data?.dec;
-  // Reset explicitly - without this the rotation of the previously framed target leaks in.
-  framingStore.rotationAngle = data?.rotation ?? 0;
-  framingStore.selectedItem = {
-    Name: data?.name || '',
-    RA: data?.ra,
-    Dec: data?.dec,
-  };
-
-  console.log('[Telescopius] Set Framing Coordinates');
-  store.mount.currentTab = 'showSlew';
-  console.log('[Telescopius] store.mount.currentTab', store.mount.currentTab);
-  router.push('/mount');
-};
+  framingStore.isMosaicMode = false;
+  store.skyAtlasPlan = plan;
+  closeTargetModal();
+  store.showSkyAtlas = true;
+}
 
 onMounted(async () => {
   if (!store.checkVersionNewerOrEqual(store.currentTnsPluginVersion, '1.1.2.0')) {

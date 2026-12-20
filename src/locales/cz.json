@@ -7493,6 +7493,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
+      "openAtlas": "Otevřít v Sky Atlasu",
+      "openMosaic": "Otevřít {name} v Sky Atlasu (počet polí: {count})",
       "offlineInfo": "Načítá osobní seznamy cílů z telescopius.com a ukládá je lokálně pro offline dostupnost.",
       "landing": {
         "title": "Zásuvný modul Telescopius",
@@ -7503,7 +7505,7 @@
           "features": {
             "loadLists": "Načíst seznamy cílů z Telescopius.com",
             "navigate": "Navigovat přímo k objektům",
-            "framingAssistant": "Použít asistenta kompozice",
+            "framingAssistant": "Otevřít cíle v Sky Atlasu",
             "offlineCache": "Offline mezipaměť pro rychlý přístup"
           }
         },
@@ -7525,7 +7527,7 @@
             "autoImport": "Automatický import: Všechny seznamy cílů najednou",
             "smartCache": "Chytrá mezipaměť: Rychlý offline přístup",
             "directNavigation": "Přímá navigace: Namířit jedním kliknutím",
-            "framingIntegration": "Integrace kompozice: Využívá existující nástroje",
+            "framingIntegration": "Zobrazit pole mozaiky v Sky Atlasu",
             "locationBased": "Založeno na poloze: Zohledňuje vaši lokalitu"
           }
         },
