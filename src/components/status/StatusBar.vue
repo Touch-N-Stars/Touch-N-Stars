@@ -199,8 +199,8 @@
     <!-- Log modal -->
     <LogModal v-if="showLogModal" @close="showLogModal = false" />
 
-    <!-- Docked panels. All stay mounted (v-show): the guider graph keeps its
-         chart instance, the others are cheap and switch without a flash. -->
+    <!-- Keep stateful controls and the guider chart mounted. Render the
+         live mount readout only when its panel is visible. -->
     <div ref="panelRef" :class="statusPanelClasses" v-show="statusBarStore.activePanel">
       <div v-show="statusBarStore.isPanelOpen('guider')">
         <SimpleQualityInfo v-if="simpleModeActive" :quality="guidingQuality" class="px-5 pt-4" />
@@ -238,7 +238,7 @@
         </template>
       </div>
       <div v-show="statusBarStore.isPanelOpen('mount')">
-        <infoMount class="p-5" />
+        <infoMount v-if="statusBarStore.isPanelOpen('mount')" class="p-5" />
         <SimpleMountActions v-if="simpleModeActive" class="px-5 pb-5" />
       </div>
       <div v-show="statusBarStore.isPanelOpen('filter')" class="p-5 flex flex-col gap-3">

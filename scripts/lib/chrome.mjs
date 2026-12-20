@@ -158,6 +158,15 @@ export async function openPage(
   return {
     exceptions,
     evaluate,
+    async windowListenerCount(type) {
+      const { result, exceptionDetails } = await send('Runtime.evaluate', {
+        expression: `getEventListeners(window)[${JSON.stringify(type)}]?.length ?? 0`,
+        includeCommandLineAPI: true,
+        returnByValue: true,
+      });
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description);
+      return result.value;
+    },
     navigate: (url) => send('Page.navigate', { url }),
     setViewport: (size) =>
       send('Emulation.setDeviceMetricsOverride', { ...viewport, ...size, deviceScaleFactor: 1 }),

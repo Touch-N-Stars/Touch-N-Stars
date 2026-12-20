@@ -48,7 +48,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue';
 import { useGuiderStore } from '@/store/guiderStore';
 
 const guiderStore = useGuiderStore();
@@ -76,8 +76,6 @@ const updateSizes = () => {
   if (width === canvasWidth.value && height === canvasHeight.value) return;
   canvasWidth.value = width;
   canvasHeight.value = height;
-  // Changing the canvas size clears it
-  drawStarProfile();
 };
 
 const snrValue = computed(() => {
@@ -118,9 +116,7 @@ const hfdClass = computed(() => {
 });
 
 // Simuliere Sternprofil basierend auf HFD und SNR
-const drawStarProfile = async () => {
-  await nextTick();
-
+const drawStarProfile = () => {
   if (!profileCanvas.value) return;
 
   const canvas = profileCanvas.value;
@@ -210,18 +206,25 @@ const drawGrid = (ctx) => {
   }
 };
 
-// Watch für Änderungen der Star-Info und beim Laden
-watch(starInfo, drawStarProfile, { deep: true });
-
-// Auch bei showStarImage-Änderungen neu zeichnen
-watch(() => guiderStore.phd2Connection?.IsConnected, drawStarProfile);
+// Draw once after Vue has applied both the new size and the latest star data.
+watch(
+  [
+    profileCanvas,
+    canvasWidth,
+    canvasHeight,
+    () => starInfo.value?.HFD,
+    () => Boolean(starInfo.value?.SNR),
+    () => starInfo.value?.StarMass,
+  ],
+  drawStarProfile,
+  { flush: 'post' }
+);
 
 onMounted(() => {
   resizeObserver = new ResizeObserver(updateSizes);
   if (rootEl.value) resizeObserver.observe(rootEl.value);
   if (graphEl.value) resizeObserver.observe(graphEl.value);
   updateSizes();
-  drawStarProfile();
 });
 
 onBeforeUnmount(() => {

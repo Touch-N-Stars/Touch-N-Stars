@@ -118,6 +118,14 @@ export default defineConfig({
               priority: 19,
             },
             {
+              // The web fallback creates a deviceorientationabsolute listener on import.
+              // Keep Capacitor's lazy import separate from the native startup bundle.
+              name: 'geolocation-web',
+              includeDependenciesRecursively: false,
+              test: /node_modules[\\/]@capacitor[\\/]geolocation[\\/]dist[\\/]esm[\\/]web\.js$/,
+              priority: 16,
+            },
+            {
               name: 'media-vendor',
               test: /node_modules[\\/](@capacitor|@capacitor-community|@capawesome|@capgo)[\\/]/,
               priority: 15,
