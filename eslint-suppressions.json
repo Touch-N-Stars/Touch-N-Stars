@@ -71,7 +71,7 @@
   },
   "src/plugins/telescopius/store/telescopiusStore.js": {
     "tns/no-dead-axios-catch": {
-      "count": 5
+      "count": 4
     }
   },
   "src/services/api/filesystem.js": {
