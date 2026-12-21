@@ -3,7 +3,7 @@
     ref="actionsBar"
     class="editor-actions absolute inset-x-0 mx-auto grid max-w-sm grid-cols-[minmax(0,1fr)] gap-1 rounded-control bg-surface-1/95 p-2 text-content shadow-lg"
   >
-    <p v-if="sequenceTarget !== null" class="truncate px-1 text-sm font-semibold">
+    <p v-if="sequenceTarget !== null" class="editor-target truncate px-1 text-sm font-semibold">
       {{ $t('components.celestiaAtlas.sequenceEdit.title', { name: sequenceTarget }) }}
     </p>
     <div class="flex items-center justify-between gap-1">
@@ -224,14 +224,28 @@ onBeforeUnmount(() => {
   }
   .editor {
     padding-block: 0.25rem;
-    /* The sky ends 1.5rem (upright) or 2rem (sideways) above the edge of the screen already. */
-    bottom: calc(var(--above-statusbar) - 1.75rem);
+    /* The sky ends 1.5rem (upright) or 2rem (sideways) above the edge of the screen already,
+       with a docked panel right above it (--atlas-editor-drop is 0 then). */
+    bottom: calc(var(--above-statusbar) - var(--atlas-editor-drop, 1.75rem));
   }
   .editor :deep(.ruler-header) {
     gap: 0.25rem;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
+  /* Every row less is a row more of the sky: the name stands next to the buttons */
+  .editor-actions {
+    top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
+    padding-block: 0.25rem;
+  }
+  .editor-actions:has(> .editor-target) {
+    grid-template-columns: minmax(4rem, 1fr) auto;
+    align-items: center;
+    max-width: 34rem;
+  }
+  .editor-actions > p:not(.editor-target) {
+    grid-column: 1 / -1;
+  }
   .editor {
     display: grid;
     grid-template-columns: minmax(16rem, 1fr) minmax(0, 1fr);

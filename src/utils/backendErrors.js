@@ -19,7 +19,8 @@ export function toastBackendError(response, titleKey, { autoClose = true } = {})
   useToastStore().showToast({
     type: 'error',
     title: t(titleKey),
-    message: response?.Error || t('components.backendErrors.noReason'),
+    // Some PHD2 routes of the plugin put the reason into Response
+    message: response?.Error || response?.Response?.Error || t('components.backendErrors.noReason'),
     autoClose,
   });
 }

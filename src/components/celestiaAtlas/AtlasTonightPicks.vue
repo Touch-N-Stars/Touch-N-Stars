@@ -46,7 +46,7 @@ import { useI18n } from 'vue-i18n';
 import { MoonIcon } from '@heroicons/vue/24/outline';
 import { useTonightPicks } from '@/composables/useTonightPicks';
 
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'toggle']);
 const { t, te } = useI18n();
 const { picks, nightWindow, hasSite, refresh } = useTonightPicks();
 
@@ -68,11 +68,27 @@ function typeLabel(type) {
 }
 
 function onPointerDown(event) {
-  if (root.value && !root.value.contains(event.target)) open.value = false;
+  if (!root.value || root.value.contains(event.target)) return;
+  // The view gives the list's room back once it hears of the closing, which moves the toolbar.
+  // Not before the finger is up, or the tap that closed the list misses what it was meant for.
+  held = true;
+  open.value = false;
+  window.addEventListener('pointerup', release, { capture: true, once: true });
+  window.addEventListener('pointercancel', release, { capture: true, once: true });
+}
+
+let held = false;
+let releaseTimer;
+function release() {
+  releaseTimer = setTimeout(() => {
+    held = false;
+    emit('toggle', open.value);
+  }, 50);
 }
 
 // The window depends on the time of day, so the list is recomputed every time it is opened.
 watch(open, (value) => {
+  if (!held) emit('toggle', value);
   if (value) {
     refresh();
     window.addEventListener('pointerdown', onPointerDown, true);
@@ -81,7 +97,12 @@ watch(open, (value) => {
   }
 });
 
-onBeforeUnmount(() => window.removeEventListener('pointerdown', onPointerDown, true));
+onBeforeUnmount(() => {
+  clearTimeout(releaseTimer);
+  window.removeEventListener('pointerdown', onPointerDown, true);
+  window.removeEventListener('pointerup', release, true);
+  window.removeEventListener('pointercancel', release, true);
+});
 </script>
 
 <style scoped>
@@ -108,8 +129,9 @@ onBeforeUnmount(() => window.removeEventListener('pointerdown', onPointerDown, t
   position: absolute;
   top: calc(100% + 0.25rem);
   left: 0;
-  width: min(22rem, calc(100vw - 1.5rem));
-  max-height: 24rem;
+  width: min(22rem, calc(var(--atlas-width, 100vw) - 1.5rem));
+  /* Ends above the lower edge of the sky: below it an open status bar panel would cover it. */
+  max-height: min(24rem, calc(var(--atlas-height, 100vh) - var(--atlas-header-clearance) - 4rem));
   overflow-y: auto;
   background: rgb(17 24 39 / 96%);
   border: 1px solid var(--color-line-strong);

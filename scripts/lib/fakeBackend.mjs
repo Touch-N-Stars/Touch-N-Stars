@@ -54,6 +54,11 @@ function sendJson(response, body, status = 200) {
   response.end(JSON.stringify(body));
 }
 
+function sendPicture(response, bytes) {
+  response.writeHead(200, { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'image/png' });
+  response.end(bytes);
+}
+
 function serveStatic(rootDir, urlPath, response) {
   const resolved = path.join(rootDir, decodeURIComponent(urlPath));
   const isFile =
@@ -109,20 +114,18 @@ export async function startFakeBackend({
     // Plugin routes answer reads only, so an edit sent to one of them stays unhandled.
     const pluginBody =
       request.method === 'GET' ? await pluginRoutes[pathname]?.(searchParams) : undefined;
-    if (pluginBody !== undefined) return sendJson(response, pluginBody);
+    if (pluginBody !== undefined) {
+      return Buffer.isBuffer(pluginBody)
+        ? sendPicture(response, pluginBody)
+        : sendJson(response, pluginBody);
+    }
     if (body instanceof Refusal) {
       const { message: Error, status: StatusCode } = body;
       return sendJson(response, { Response: '', Error, StatusCode, Success: false });
     }
     if (body !== undefined) {
       // The Advanced API sends images as the bare file, without its JSON envelope.
-      if (Buffer.isBuffer(body)) {
-        response.writeHead(200, {
-          'Access-Control-Allow-Origin': '*',
-          'Content-Type': 'image/png',
-        });
-        return response.end(body);
-      }
+      if (Buffer.isBuffer(body)) return sendPicture(response, body);
       return sendJson(response, advancedApiResponse(body));
     }
     if (pathname.startsWith('/v2/api/') || pathname.startsWith('/api/')) {

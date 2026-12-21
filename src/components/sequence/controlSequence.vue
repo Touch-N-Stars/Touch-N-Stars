@@ -4,12 +4,11 @@
   <div
     ref="stripRef"
     :class="[
-      'fixed flex flex-wrap gap-2 z-10 transition-[bottom] duration-300 p-1.5 rounded-card bg-ground/90 backdrop-blur-sm shadow-lg',
+      'fixed bottom-above-statusbar flex flex-wrap gap-2 z-10 transition-[bottom] duration-300 p-1.5 rounded-card bg-ground/90 backdrop-blur-sm shadow-lg',
       isLandscape
         ? 'left-(--nav-offset) max-w-[calc(100vw-var(--nav-offset))]'
         : 'left-3 max-w-[calc(100vw-0.75rem)]',
     ]"
-    style="bottom: calc(var(--above-statusbar) + var(--status-panel-height))"
   >
     <button
       :class="[

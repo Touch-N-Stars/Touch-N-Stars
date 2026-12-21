@@ -2330,6 +2330,22 @@
       "clearGraph": "Vymazat graf",
       "clearGraphConfirm": "Vymazat historii kroků pointace? Graf začne prázdný a pointace poběží dál.",
       "clearGraphError": "Graf se nepodařilo vymazat.",
+      "graphPanel": {
+        "show": "Zobrazit graf navádění",
+        "enlarge": "Zvětšit graf navádění",
+        "shrink": "Zmenšit graf navádění",
+        "hide": "Skrýt graf navádění",
+        "settings": "Nastavení grafu",
+        "legend": "Zobrazit nebo skrýt datové řady",
+        "total": "Celkem",
+        "series": {
+          "ra": "Odchylka RA",
+          "dec": "Odchylka Dec",
+          "raDuration": "Délka korekce RA",
+          "decDuration": "Délka korekce Dec",
+          "dither": "Dither"
+        }
+      },
       "phd2Path": "Cesta PHD2",
       "phd2ServerHost": "Název hostitele serveru PHD2",
       "phd2ServerPort": "Port serveru PHD2",
@@ -6190,6 +6206,9 @@
       "captureStart": "Snímek nelze spustit",
       "sequenceStart": "Sekvenci nelze spustit",
       "guidingStart": "Guiding nelze spustit",
+      "guidingStop": "Guiding nelze zastavit",
+      "guiderLoop": "Smyčku naváděcí kamery nelze spustit",
+      "guideStarSelect": "Nepodařilo se vybrat naváděcí hvězdu",
       "autofocusStart": "Autofokus nelze spustit",
       "autofocusStop": "Autofokus nelze zrušit",
       "binning": "Binning nelze změnit",

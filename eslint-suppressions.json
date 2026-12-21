@@ -31,7 +31,7 @@
   },
   "src/components/guider/PHD2/Phd2GuiderLayout.vue": {
     "tns/no-dead-axios-catch": {
-      "count": 3
+      "count": 1
     }
   },
   "src/components/mount/settings/ProxiskySettings.vue": {
