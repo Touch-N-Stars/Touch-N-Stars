@@ -296,7 +296,6 @@
           "Moon": "달"
         }
       },
-      "openFraminingModal": "프레이밍 어시스턴트에서 열기",
       "fovSettings": {
         "rotationAngle": "카메라 회전",
         "fov": "시야각"
@@ -318,7 +317,8 @@
       "rotationRuler": {
         "label": "회전 각도",
         "reset": "초기화"
-      }
+      },
+      "deprecated": "프레이밍 어시스턴트는 다음 버전 중 하나에서 제거됩니다. 중요한 기능은 모두 이미 SkyAtlas에서 사용할 수 있습니다. 앞으로 촬영 계획에는 SkyAtlas를 사용하세요."
     },
     "tutorial": {
       "previous": "이전",
@@ -539,7 +539,7 @@
         "saveFailed": "위치를 저장하지 못했습니다: {message}",
         "unsavedHint": "아직 저장되지 않았습니다. 다음을 누르면 자동으로 저장됩니다.",
         "savedHint": "위치가 저장되었습니다.",
-        "missingHint": "아직 위치가 설정되지 않았습니다. 극축 정렬과 스카이 아틀라스에 필요합니다."
+        "missingHint": "아직 위치가 설정되지 않았습니다. 극축 정렬과 SkyAtlas에 필요합니다."
       },
       "telescope": {
         "title": "망원경",
@@ -682,7 +682,7 @@
           },
           "warn": {
             "mount": "마운트가 선택되지 않음",
-            "location": "없음: 극축 정렬과 스카이 아틀라스에 필요",
+            "location": "없음: 극축 정렬과 SkyAtlas에 필요",
             "telescope": "초점 거리 없음: 플레이트 솔빙에 필요",
             "camera": "카메라가 선택되지 않음",
             "starDatabase": "설치되지 않음: 플레이트 솔빙을 할 수 없음"
@@ -1823,8 +1823,7 @@
         "dso": {
           "targetName": "대상 이름",
           "positionAngle": "포지션 앵글 (°)",
-          "loadFromFavorites": "즐겨찾기에서 불러오기",
-          "loadIntoFraming": "프레이밍 어시스턴트로 불러오기"
+          "loadFromFavorites": "즐겨찾기에서 불러오기"
         },
         "warmCamera": {
           "duration": "지속 시간 (분)"
@@ -1956,7 +1955,6 @@
         "ofTotal": "/ {total}",
         "search": "검색",
         "favorites": "즐겨찾기",
-        "framing": "프레이밍",
         "noFilter": "필터 변경 없음",
         "chooseFilter": "필터 선택",
         "exposureTime": "노출 (초)",
@@ -5771,7 +5769,7 @@
         "location_required": "하늘 가리키기에는 관측 위치가 필요합니다. 관측지를 설정하거나 위치 접근을 허용하세요.",
         "sensor_error": "센서 데이터를 사용할 수 없어 하늘 가리키기를 중지했습니다. 다시 시도하거나 직접 탐색하세요."
       },
-      "loading": "Celestia Atlas 로드 중…",
+      "loading": "SkyAtlas 로드 중…",
       "selected_object": {
         "title": "선택한 천체",
         "ra": "RA",
@@ -5849,7 +5847,7 @@
         "service_url_label": "서비스 URL",
         "landscape_list_load_failed": "풍경을 로드하지 못했습니다.",
         "comet_data_title": "혜성 데이터",
-        "comet_data_hint": "Celestia Atlas 릴리스에서 최신 궤도 요소를 다운로드합니다.",
+        "comet_data_hint": "SkyAtlas용 최신 궤도 요소를 다운로드합니다.",
         "refresh_comet_data": "새로 고침",
         "refreshing_comet_data": "새로 고치는 중…",
         "comet_data_updated": "혜성 {count}개를 업데이트했습니다.",
@@ -5862,7 +5860,7 @@
       },
       "survey": {
         "title": "사진 서베이 데이터",
-        "hint": "DSS 컬러 서베이는 @:{'general.backendName'} 호스트에 한 번 다운로드되어 그곳에서 Atlas에 제공됩니다. 오더가 높을수록 좁은 시야에 대한 세부 정보가 추가됩니다.",
+        "hint": "DSS 컬러 서베이는 @:{'general.backendName'} 호스트에 한 번 다운로드되어 그곳에서 SkyAtlas에 제공됩니다. 오더가 높을수록 좁은 시야에 대한 세부 정보가 추가됩니다.",
         "plugin_update_required": "하늘 서베이를 다운로드하려면 Touch'N'Stars 플러그인을 업데이트하세요.",
         "installed": "설치됨",
         "free_space": "호스트 여유 공간",
@@ -5887,11 +5885,11 @@
         "delete_keep_option": "{name} 유지, 나머지 삭제",
         "delete_all_option": "전체",
         "delete_confirm_title": "서베이 데이터를 삭제할까요?",
-        "delete_confirm": "@:{'general.backendName'} 호스트에서 다운로드된 하늘 서베이를 삭제할까요? 다시 다운로드할 때까지 Atlas에 사진 배경이 표시되지 않습니다.",
-        "delete_confirm_keep": "{name} 위의 모든 오더를 삭제할까요? {name}은(는) 설치된 상태로 유지되며 Atlas에 계속 표시됩니다.",
+        "delete_confirm": "@:{'general.backendName'} 호스트에서 다운로드된 하늘 서베이를 삭제할까요? 다시 다운로드할 때까지 SkyAtlas에 사진 배경이 표시되지 않습니다.",
+        "delete_confirm_keep": "{name} 위의 모든 오더를 삭제할까요? {name}은(는) 설치된 상태로 유지되며 SkyAtlas에 계속 표시됩니다.",
         "terms": "Digitized Sky Survey © STScI/NASA, CDS(CNRS/Unistra)에서 컬러화 및 HiPS 처리. 출처 표기 시 비상업적 용도로 무료 사용 가능하며, 타일은 사용자 자신의 @:{'general.backendName'} 호스트에 저장됩니다.",
         "terms_link": "이용 약관",
-        "offer_text": "사진 하늘 배경(DSS, 약 {size})을 지금 @:{'general.backendName'} 호스트에 다운로드할까요? 없으면 Atlas에는 별과 카탈로그 천체만 표시됩니다.",
+        "offer_text": "사진 하늘 배경(DSS, 약 {size})을 지금 @:{'general.backendName'} 호스트에 다운로드할까요? 없으면 SkyAtlas에는 별과 카탈로그 천체만 표시됩니다.",
         "offer_text_legacy": "다운로드된 하늘 배경이 오래된 형식을 사용합니다. 지금 다시 다운로드할까요 (약 {size})? 기존 파일은 교체됩니다.",
         "offer_accept": "다운로드",
         "offer_decline": "지금 안 함",
@@ -5901,7 +5899,7 @@
         "source_nsns": "NSNS 컬러",
         "source_dss_hint": "Digitized Sky Survey: 전천을 실제 색상으로 촬영한 사진 이미지입니다.",
         "source_nsns_hint": "Northern Sky Narrowband Survey: [OIII]는 빨강, Hα는 초록, [SII]는 파랑으로 표시되어 발광성운의 전체 범위를 보여줍니다. −16° 북쪽 하늘만 포함합니다.",
-        "hint_nsns": "NSNS 협대역 서베이는 @:{'general.backendName'} 호스트에 한 번만 다운로드되며 그곳에서 아틀라스로 제공됩니다. 높은 차수일수록 좁은 시야의 디테일이 늘어납니다.",
+        "hint_nsns": "NSNS 협대역 서베이는 @:{'general.backendName'} 호스트에 한 번만 다운로드되며 그곳에서 SkyAtlas로 제공됩니다. 높은 차수일수록 좁은 시야의 디테일이 늘어납니다.",
         "plugin_update_required_nsns": "NSNS 협대역 서베이를 다운로드하려면 Touch'N'Stars 플러그인을 업데이트하세요.",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg, CC BY-NC-SA 4.0 라이선스. 출처를 밝히면 비상업적 용도로 무료로 사용할 수 있으며, 타일은 사용자의 @:{'general.backendName'} 호스트에 남습니다.",
         "source_nsns_ha": "NSNS Hα",
@@ -5942,7 +5940,7 @@
         "target_name_placeholder": "대상 이름"
       },
       "toolbar": {
-        "label": "아틀라스 제어",
+        "label": "SkyAtlas 제어",
         "mount_center": "마운트 위치로 중심 이동",
         "mount_follow": "마운트 따라가기",
         "layers": "레이어",
@@ -5961,7 +5959,7 @@
       },
       "tonight": {
         "title": "오늘 밤 관측 가능",
-        "intro": "현재 위치에서 오늘 밤 가장 좋은 대상을 좋은 순서대로 보여 줍니다. 대상을 누르면 아틀라스에서 선택됩니다.",
+        "intro": "현재 위치에서 오늘 밤 가장 좋은 대상을 좋은 순서대로 보여 줍니다. 대상을 누르면 SkyAtlas에서 선택됩니다.",
         "noSite": "먼저 프로필에서 위치를 설정하면 오늘 밤 가장 좋은 대상이 여기에 표시됩니다.",
         "noDarkNight": "오늘 밤 현재 위치에서는 충분히 어두워지지 않습니다.",
         "nothing": "오늘 밤 충분히 높이 올라오는 대상이 없습니다.",
@@ -5974,6 +5972,19 @@
           "dark_nebula": "암흑 성운",
           "widefield": "광시야"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "SkyAtlas 열기",
+      "openInAtlas": "SkyAtlas에서 열기",
+      "invalidTarget": "이 대상에는 유효한 좌표가 없습니다.",
+      "sequenceEdit": {
+        "title": "{name} 편집 중",
+        "apply": "변경 적용",
+        "saved": "{name}의 구도를 변경했습니다.",
+        "changed": "그사이 대상이 변경되었습니다. 덮어쓴 내용은 없습니다. 편집하려면 취소한 후 다시 여세요.",
+        "gone": "대상이 더 이상 존재하지 않습니다. 변경된 내용은 없습니다.",
+        "unavailable": "변경 내용을 저장할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+        "connectionLost": "연결이 끊겨 편집을 종료했습니다. 더 이상 변경되는 내용은 없습니다."
       }
     },
     "profile": {
@@ -6296,10 +6307,10 @@
         },
         "target": {
           "title": "대상 선택",
-          "description": "스카이 아틀라스에서 대상을 선택해 플랜에 추가하세요. 촬영이 시작되면 플랜이 그곳으로 이동해 이미지로 대상을 센터링하고 가이딩을 시작합니다. 직접 할 일은 없습니다.",
-          "action": "스카이 아틀라스에서 대상 선택",
+          "description": "SkyAtlas에서 대상을 선택해 플랜에 추가하세요. 촬영이 시작되면 플랜이 그곳으로 이동해 이미지로 대상을 센터링하고 가이딩을 시작합니다. 직접 할 일은 없습니다.",
+          "action": "SkyAtlas에서 대상 선택",
           "another": "대상 추가",
-          "how": "스카이 아틀라스에서 대상을 누르거나 검색한 다음 \"{button}\"을(를) 누르세요.",
+          "how": "SkyAtlas에서 대상을 누르거나 검색한 다음 \"{button}\"을(를) 누르세요.",
           "coordinates": "RA {ra}° · Dec {dec}°",
           "summaryMany": "{name} 외 {count}개",
           "calibrationRisk": {
@@ -6314,7 +6325,7 @@
           "watch": "포커스 곡선 보기",
           "lastRun": "마지막 오토포커스: {time}",
           "lastFailed": "마지막 오토포커스({time}) 실패 - 별이 보이는지 확인하고 다시 시도하세요",
-          "pointAtStars": "망원경을 별로 향하게 하기(스카이 아틀라스)",
+          "pointAtStars": "망원경을 별로 향하게 하기(SkyAtlas)",
           "setupFirst": "이 망원경으로 첫 오토포커스를 하기 전에 한 번 설정하세요. 도우미가 포커서와 카메라를 측정해 작동하는 설정을 찾습니다. 그렇지 않으면 오토포커스가 실패하는 경우가 많습니다.",
           "cancelled": "오토포커스를 취소했습니다. 포커서가 이전 위치로 돌아갑니다.",
           "setup": "오토포커스 설정",
@@ -6528,7 +6539,7 @@
       "setupChecks": {
         "title": "첫 밤 전에",
         "locationTitle": "위치가 없습니다",
-        "locationText": "장비가 자신의 위치를 모릅니다. 위치 없이는 극축 정렬과 스카이 아틀라스가 작동하지 않습니다.",
+        "locationText": "장비가 자신의 위치를 모릅니다. 위치 없이는 극축 정렬과 SkyAtlas가 작동하지 않습니다.",
         "locationAction": "위치 설정",
         "databaseTitle": "설치된 별 지도 없음",
         "databaseText": "극축 정렬과 대상 센터링은 이미지를 별 지도와 비교합니다. 장비에 아직 별 지도가 없습니다.",
@@ -7508,8 +7519,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Sky Atlas에서 열기",
-      "openMosaic": "Sky Atlas에서 {name} 열기(패널 {count}개)",
+      "openAtlas": "SkyAtlas에서 열기",
+      "openMosaic": "SkyAtlas에서 {name} 열기(패널 {count}개)",
       "offlineInfo": "telescopius.com에서 개인 대상 목록을 불러와 오프라인에서 사용할 수 있도록 로컬에 저장합니다.",
       "landing": {
         "title": "Telescopius 플러그인",
@@ -7520,7 +7531,7 @@
           "features": {
             "loadLists": "Telescopius.com에서 대상 목록 불러오기",
             "navigate": "천체로 바로 이동",
-            "framingAssistant": "Sky Atlas에서 대상 열기",
+            "framingAssistant": "SkyAtlas에서 대상 열기",
             "offlineCache": "빠른 접근을 위한 오프라인 캐시"
           }
         },
@@ -7542,7 +7553,7 @@
             "autoImport": "자동 가져오기: 모든 대상 목록을 한 번에",
             "smartCache": "스마트 캐시: 빠른 오프라인 접근",
             "directNavigation": "바로 내비게이션: 한 번의 클릭으로 슬루",
-            "framingIntegration": "Sky Atlas에서 모자이크 패널 보기",
+            "framingIntegration": "SkyAtlas에서 모자이크 패널 보기",
             "locationBased": "위치 기반: 사용자 위치를 고려"
           }
         },
@@ -8068,7 +8079,7 @@
         "center_solve_label": "센터링 + 솔브",
         "center_solve_text": "플레이트 솔브 후 타깃 센터링 (마운트 연결 + 보정된 오프셋 필요).",
         "target_solve_label": "타깃 + 솔브",
-        "target_solve_text": "타깃으로 슬루 + 센터링 (마운트 연결 및 Celestia Atlas에서 타깃 선택 필요)."
+        "target_solve_text": "타깃으로 슬루 + 센터링 (마운트 연결 및 SkyAtlas에서 타깃 선택 필요)."
       },
       "progress": {
         "title": "솔브 진행",
@@ -9527,8 +9538,6 @@
       "colHost": "모은하",
       "colRA": "RA",
       "colDec": "Dec",
-      "frame": "프레임",
-      "frameTitle": "프레이밍 어시스턴트로 보내기",
       "fav": "즐겨찾기",
       "favTitle": "즐겨찾기에 추가",
       "favAdded": "{name}을(를) 즐겨찾기에 추가함",
@@ -10518,7 +10527,6 @@
       "tonightPicks": "오늘 밤 추천",
       "topForWindow": "선택한 시간대의 추천 대상",
       "preview": "미리보기",
-      "framing": "프레이밍",
       "topFmt": "상위 {n}개"
     },
     "filters": {
@@ -10565,7 +10573,6 @@
       "slewCenter": "슬루 + 센터링",
       "slewCenterPlatesolve": "슬루 + 센터링 (플레이트 솔브)",
       "sendToSequencer": "시퀀서로 보내기",
-      "openFraming": "프레이밍 어시스턴트 열기",
       "seqShort": "시퀀스"
     },
     "preview": {
@@ -10613,12 +10620,12 @@
       "filterNoBelowHorizon": "maxAlt <= 0°인 대상 필터링",
       "filterAzSector": "bestAzDeg(관측 구간 내 최고 고도에서의 방위각)로 필터링",
       "gpsUpdate": "GPS 위치 업데이트",
-      "openFramingFmt": "프레이밍 열기 · {ra} / {dec} · MaxAlt {maxAlt}°",
       "tonightScoreFmt": "오늘 밤 점수: {score} · MaxAlt {maxAlt}° · {hours}시간",
       "redrawChart": "차트 다시 그리기",
       "lazyVisibleOnly": "보이는 카드만 불러오기",
       "useCacheHint": "targetpic에 useCache 전달",
-      "previewReload": "미리보기 새로고침"
+      "previewReload": "미리보기 새로고침",
+      "openAtlasFmt": "SkyAtlas에서 열기 · {ra} / {dec} · MaxAlt {maxAlt}°"
     },
     "empty": {
       "noFavorites": "즐겨찾기가 없습니다."
@@ -10772,7 +10779,7 @@
     "monitoring": "모니터",
     "flatWizard": "플랫",
     "framing": "프레이밍",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "설정",
     "about": "정보",
@@ -10929,7 +10936,7 @@
       "autofocusEveryLabel": "간격(분)",
       "addToSequence": "시퀀스에 추가",
       "slewAndCenter": "슬루 및 중앙 정렬",
-      "slewAndCenterDescriptionRest": "현재 프레이밍 회전값을 사용해 마운트를 대상으로 향하게 하고 플레이트 솔빙으로 확인합니다 -- 다른 방법(예: Celestia Atlas)으로 아직 중앙 정렬을 하지 않았다면 먼저 이 작업을 수행하세요.",
+      "slewAndCenterDescriptionRest": "현재 프레이밍 회전값을 사용해 마운트를 대상으로 향하게 하고 플레이트 솔빙으로 확인합니다 -- 다른 방법(예: SkyAtlas)으로 아직 중앙 정렬을 하지 않았다면 먼저 이 작업을 수행하세요.",
       "slewAndCenterDone": "슬루 + 중앙 정렬 완료",
       "slewAndCenterFailed": "슬루 + 중앙 정렬 실패",
       "quickTrack": "Quick Track",

@@ -18,7 +18,7 @@ import {
 
 /** Navigation entries the simple mode keeps, in the order it shows them. */
 // Targets are picked in the sky atlas (`skyview`), which also slews, centers and hands the
-// target to the plan; the framing page and the monitor stay one tap away from the home page.
+// target to the plan; the monitor stays one tap away from the home page.
 // No camera page: the home page is the camera here - its stage shows every picture (test
 // pictures, focusing, the plan's frames), so there is one place to look at. The live stack
 // shows up only while its plugin is enabled, like everywhere else.

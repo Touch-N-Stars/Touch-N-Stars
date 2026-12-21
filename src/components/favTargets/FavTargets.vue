@@ -64,7 +64,7 @@
                 <td class="px-4 py-2">
                   {{ target.Name }}
                   <span
-                    v-if="target.MosaicCols > 1"
+                    v-if="target.MosaicCols * target.MosaicRows > 1"
                     class="ml-1 text-xs bg-accent-action text-white px-1 rounded"
                     >{{ target.MosaicCols }}×{{ target.MosaicRows }}</span
                   >
@@ -187,7 +187,7 @@ function loadTarget(target) {
     RA: target.Ra,
     Dec: target.Dec,
   };
-  if (target.MosaicCols > 1) {
+  if (target.MosaicCols * target.MosaicRows > 1) {
     framingStore.isMosaicMode = true;
     framingStore.mosaicCols = target.MosaicCols;
     framingStore.mosaicRows = target.MosaicRows;

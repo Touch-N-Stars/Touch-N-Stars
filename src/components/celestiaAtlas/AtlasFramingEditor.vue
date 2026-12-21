@@ -1,39 +1,71 @@
 <template>
   <div
-    class="editor-actions absolute inset-x-0 mx-auto flex max-w-sm items-center justify-between gap-1 rounded-control bg-surface-1/95 p-2 text-content shadow-lg"
+    ref="actionsBar"
+    class="editor-actions absolute inset-x-0 mx-auto grid max-w-sm gap-1 rounded-control bg-surface-1/95 p-2 text-content shadow-lg"
   >
-    <button
-      ref="cancelButton"
-      type="button"
-      class="tns-btn-ghost"
-      :aria-label="$t('common.cancel')"
-      @click="emit('cancel')"
+    <p v-if="sequenceTarget !== null" class="truncate px-1 text-sm font-semibold">
+      {{ $t('components.celestiaAtlas.sequenceEdit.title', { name: sequenceTarget }) }}
+    </p>
+    <div class="flex items-center justify-between gap-1">
+      <button
+        ref="cancelButton"
+        type="button"
+        :class="
+          sequenceTarget === null ? 'tns-btn-ghost' : 'tns-btn-secondary w-auto! shrink-0 px-2!'
+        "
+        :disabled="busy"
+        :aria-label="$t('common.cancel')"
+        @click="emit('cancel')"
+      >
+        <XMarkIcon v-if="sequenceTarget === null" class="size-6" />
+        <template v-else>{{ $t('common.cancel') }}</template>
+      </button>
+      <button
+        type="button"
+        class="tns-btn-ghost"
+        :aria-label="label('reset')"
+        :title="label('reset')"
+        :disabled="busy"
+        @click="emit('reset')"
+      >
+        <ArrowUturnLeftIcon class="size-6" />
+      </button>
+      <button
+        type="button"
+        class="tns-btn-ghost"
+        :aria-label="label('center')"
+        :title="label('center')"
+        :disabled="busy"
+        @click="emit('center')"
+      >
+        <ViewfinderCircleIcon class="size-6" />
+      </button>
+      <button
+        type="button"
+        class="tns-btn-primary w-auto! px-2! sm:px-3!"
+        :disabled="busy"
+        :aria-busy="busy"
+        @click="emit('apply')"
+      >
+        <Spinner v-if="busy" size="sm" />
+        {{
+          sequenceTarget === null
+            ? label('apply')
+            : $t('components.celestiaAtlas.sequenceEdit.apply')
+        }}
+      </button>
+    </div>
+    <p
+      v-if="message"
+      class="px-1 text-xs"
+      :class="messageIsError ? 'text-status-danger' : 'text-status-warn'"
+      :role="messageIsError ? 'alert' : 'status'"
     >
-      <XMarkIcon class="size-6" />
-    </button>
-    <button
-      type="button"
-      class="tns-btn-ghost"
-      :aria-label="label('reset')"
-      :title="label('reset')"
-      @click="emit('reset')"
-    >
-      <ArrowUturnLeftIcon class="size-6" />
-    </button>
-    <button
-      type="button"
-      class="tns-btn-ghost"
-      :aria-label="label('center')"
-      :title="label('center')"
-      @click="emit('center')"
-    >
-      <ViewfinderCircleIcon class="size-6" />
-    </button>
-    <button type="button" class="tns-btn-primary w-auto! px-3!" @click="emit('apply')">
-      {{ label('apply') }}
-    </button>
+      {{ message }}
+    </p>
   </div>
   <div
+    ref="controlsBar"
     class="editor absolute inset-x-0 mx-auto flex max-w-sm flex-col gap-1 rounded-control bg-surface-1/95 p-2 text-content shadow-lg"
   >
     <div class="flex items-center justify-between gap-1">
@@ -43,6 +75,7 @@
         type="button"
         class="tns-btn-ghost touch-none"
         :aria-label="label(key)"
+        :disabled="busy"
         @pointerdown="hold($event, x, y)"
         @pointerup="stop"
         @pointercancel="stop"
@@ -52,20 +85,39 @@
       >
         <component :is="icon" class="size-6" />
       </button>
-      <button type="button" class="tns-btn-secondary min-w-0 px-1! text-xs!" @click="fine = !fine">
+      <button
+        type="button"
+        class="tns-btn-secondary min-w-0 px-1! text-xs!"
+        :disabled="busy"
+        @click="fine = !fine"
+      >
         {{ label(fine ? 'fine' : 'coarse') }}
       </button>
     </div>
     <div class="flex items-end gap-1">
-      <button type="button" class="tns-btn-ghost" @click="angle = (angle + 359) % 360">−1°</button>
-      <RotationRuler v-model="angle" class="min-w-0 flex-1" />
-      <button type="button" class="tns-btn-ghost" @click="angle = (angle + 1) % 360">+1°</button>
+      <button
+        type="button"
+        class="tns-btn-ghost"
+        :disabled="busy"
+        @click="angle = (angle + 359) % 360"
+      >
+        −1°
+      </button>
+      <RotationRuler v-model="angle" class="min-w-0 flex-1" :disabled="busy" />
+      <button
+        type="button"
+        class="tns-btn-ghost"
+        :disabled="busy"
+        @click="angle = (angle + 1) % 360"
+      >
+        +1°
+      </button>
     </div>
     <p class="text-center text-xs text-content-muted">{{ label('hint') }}</p>
   </div>
 </template>
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from 'vue';
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   XMarkIcon,
@@ -77,12 +129,25 @@ import {
   ArrowDownIcon,
 } from '@heroicons/vue/24/outline';
 import RotationRuler from '@/components/framing/RotationRuler.vue';
+import Spinner from '@/components/helpers/Spinner.vue';
+
+const props = defineProps({
+  // Name of the sequence target being edited; null while the atlas frames its own view.
+  sequenceTarget: { type: String, default: null },
+  // The change is being written: what is written has to stay what is shown, and neither of the
+  // two ways out may run twice.
+  busy: { type: Boolean, default: false },
+  message: { type: String, default: '' },
+  messageIsError: { type: Boolean, default: false },
+});
 
 const emit = defineEmits(['apply', 'cancel', 'center', 'reset', 'move']);
 const angle = defineModel({ type: Number, required: true });
 const { t } = useI18n();
 const label = (key) => t('components.celestiaAtlas.editor.' + key);
 const cancelButton = ref(null);
+const actionsBar = ref(null);
+const controlsBar = ref(null);
 const fine = ref(true);
 const directions = [
   ['left', -1, 0, ArrowLeftIcon],
@@ -114,17 +179,23 @@ function step(event, x, y) {
   if (!repeated || !event.detail) move(x, y);
   repeated = false;
 }
-function escape(e) {
-  if (e.key === 'Escape') emit('cancel');
-}
+// A held button would go on moving: disabling it swallows the pointerup that ends the hold.
+watch(() => props.busy, stop);
+
+// The part of the sky between the two bars, in window coordinates
+defineExpose({
+  freeArea: () => ({
+    top: actionsBar.value.getBoundingClientRect().bottom,
+    bottom: controlsBar.value.getBoundingClientRect().top,
+  }),
+});
+
 onMounted(() => {
   cancelButton.value.focus({ preventScroll: true });
-  window.addEventListener('keydown', escape);
   window.addEventListener('blur', stop);
 });
 onBeforeUnmount(() => {
   stop();
-  window.removeEventListener('keydown', escape);
   window.removeEventListener('blur', stop);
 });
 </script>
@@ -151,7 +222,8 @@ onBeforeUnmount(() => {
   }
   .editor {
     padding-block: 0.25rem;
-    bottom: calc(var(--above-statusbar) - 0.5rem);
+    /* The sky ends 1.5rem (upright) or 2rem (sideways) above the edge of the screen already. */
+    bottom: calc(var(--above-statusbar) - 1.75rem);
   }
   .editor :deep(.ruler-header) {
     gap: 0.25rem;

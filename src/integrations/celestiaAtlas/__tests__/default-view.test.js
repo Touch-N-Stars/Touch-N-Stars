@@ -414,14 +414,13 @@ test('reuses the complete selected-target workflow at the Atlas J2000 command bo
   assert.match(selectedObject, /selection:[\s\S]*type: Object,[\s\S]*default: null/);
   assert.match(selectedObject, /<fieldset[\s\S]*:disabled="!actionsEnabled"/);
   assert.match(selectedObject, /<SaveFavTargets/);
-  assert.match(selectedObject, /@click="openFramingModal"/);
   assert.match(selectedObject, /<setSequenceTarget/);
   assert.match(selectedObject, /<ButtonSlewCenterRotate/);
   assert.match(selectedObject, /<ButtomSyncCoordinatesToMount/);
   assert.match(selectedObject, /<FavTargets variant="button"/);
   assert.match(selectedObject, /<FitsPlateSolve[\s\S]*variant="button"/);
-  assert.match(selectedObject, /\.\.\.\(props\.selection\?\.commandTarget \?\? \{\}\)/);
-  assert.match(selectedObject, /router\.push\('\/framing'\)/);
+  // The atlas is where framing happens; it does not send anyone to the framing assistant.
+  assert.doesNotMatch(selectedObject, /\/framing'/);
   assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub', 'edit'\]\)/);
   assert.match(sheet, /atlas-sheet-landscape/);
   assert.match(sheet, /overflow-y: auto/);

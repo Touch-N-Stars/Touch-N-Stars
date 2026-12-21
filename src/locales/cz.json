@@ -232,7 +232,6 @@
           "Moon": "Měsíc"
         }
       },
-      "openFraminingModal": "Spustť ve Snímkování",
       "fovSettings": {
         "rotationAngle": "Natočení kamery",
         "fov": "Zorné Pole"
@@ -277,7 +276,8 @@
       "rotationRuler": {
         "label": "Úhel rotace",
         "reset": "Obnovit"
-      }
+      },
+      "deprecated": "Framing Asistent bude v některé z příštích verzí odstraněn. Všechny důležité funkce už najdete ve SkyAtlasu. K plánování snímků proto od teď používejte SkyAtlas."
     },
     "tutorial": {
       "previous": "Předchozí",
@@ -498,7 +498,7 @@
         "saveFailed": "Polohu se nepodařilo uložit: {message}",
         "unsavedHint": "Zatím neuloženo. Po klepnutí na Další se uloží automaticky.",
         "savedHint": "Poloha uložena.",
-        "missingHint": "Poloha zatím není nastavena. Polární zarovnání a atlas oblohy ji potřebují."
+        "missingHint": "Poloha zatím není nastavena. Polární zarovnání a SkyAtlas ji potřebují."
       },
       "telescope": {
         "title": "Tvůj dalekohled",
@@ -641,7 +641,7 @@
           },
           "warn": {
             "mount": "Není vybrána montáž",
-            "location": "Chybí: polární zarovnání a atlas oblohy ji potřebují",
+            "location": "Chybí: polární zarovnání a SkyAtlas ji potřebují",
             "telescope": "Chybí ohnisková vzdálenost: plate solving ji potřebuje",
             "camera": "Není vybrána kamera",
             "starDatabase": "Není nainstalováno: plate solving nemůže fungovat"
@@ -1770,8 +1770,7 @@
         "dso": {
           "targetName": "Cílové jméno",
           "positionAngle": "Poziční úhel",
-          "loadFromFavorites": "Načíst z oblíbených",
-          "loadIntoFraming": "Načíst do Framing Asistentu"
+          "loadFromFavorites": "Načíst z oblíbených"
         },
         "warmCamera": {
           "duration": "Délka (min)"
@@ -1915,7 +1914,6 @@
         "ofTotal": "z {total}",
         "search": "Hledat",
         "favorites": "Oblíbené",
-        "framing": "Framing",
         "noFilter": "Bez změny filtru",
         "chooseFilter": "Vyber filtr",
         "exposureTime": "Expozice (s)",
@@ -5725,7 +5723,7 @@
         "location_required": "Míření na oblohu potřebuje stanoviště. Nastav své stanoviště nebo povol přístup k poloze.",
         "sensor_error": "Míření na oblohu se zastavilo, protože data senzorů nejsou k dispozici. Zkus to znovu nebo procházej ručně."
       },
-      "loading": "Načítání Celestia Atlas…",
+      "loading": "Načítání SkyAtlasu…",
       "selected_object": {
         "title": "Vybraný objekt",
         "ra": "RA",
@@ -5803,7 +5801,7 @@
         "service_url_label": "serviceUrl",
         "landscape_list_load_failed": "Krajiny se nepodařilo načíst.",
         "comet_data_title": "Data komet",
-        "comet_data_hint": "Stáhne nejnovější dráhové elementy z vydání Celestia Atlas.",
+        "comet_data_hint": "Stáhne nejnovější dráhové elementy pro SkyAtlas.",
         "refresh_comet_data": "Aktualizovat",
         "refreshing_comet_data": "Aktualizace…",
         "comet_data_updated": "Aktualizováno {count} komet.",
@@ -5816,7 +5814,7 @@
       },
       "survey": {
         "title": "Data fotografického přehledu",
-        "hint": "Barevný přehled DSS se jednorázově stáhne na hostitele @:{'general.backendName'} a odtud je poskytován Atlasu. Vyšší řády přidávají detail pro úzká zorná pole.",
+        "hint": "Barevný přehled DSS se jednorázově stáhne na hostitele @:{'general.backendName'} a odtud je poskytován SkyAtlasu. Vyšší řády přidávají detail pro úzká zorná pole.",
         "plugin_update_required": "Aktualizujte prosím plugin Touch'N'Stars, abyste mohli stáhnout přehled oblohy.",
         "installed": "Nainstalováno",
         "free_space": "Volné místo na hostiteli",
@@ -5841,11 +5839,11 @@
         "delete_keep_option": "Zachovat {name}, zbytek odstranit",
         "delete_all_option": "Vše",
         "delete_confirm_title": "Odstranit data přehledu?",
-        "delete_confirm": "Odstranit stažený přehled oblohy z hostitele @:{'general.backendName'}? Atlas nebude zobrazovat fotografické pozadí, dokud nebude znovu stažen.",
-        "delete_confirm_keep": "Odstranit každý řád nad {name}? {name} zůstane nainstalován a Atlas jej bude dál zobrazovat.",
+        "delete_confirm": "Odstranit stažený přehled oblohy z hostitele @:{'general.backendName'}? SkyAtlas nebude zobrazovat fotografické pozadí, dokud nebude znovu stažen.",
+        "delete_confirm_keep": "Odstranit každý řád nad {name}? {name} zůstane nainstalován a SkyAtlas jej bude dál zobrazovat.",
         "terms": "Digitized Sky Survey © STScI/NASA, obarveno a zpracováno do HiPS organizací CDS (CNRS/Unistra). Volné pro nekomerční použití s uvedením zdroje; dlaždice zůstávají na vašem vlastním hostiteli @:{'general.backendName'}.",
         "terms_link": "Podmínky použití",
-        "offer_text": "Stáhnout nyní fotografické pozadí oblohy (DSS, přibližně {size}) na hostitele @:{'general.backendName'}? Bez něj Atlas zobrazuje pouze hvězdy a katalogové objekty.",
+        "offer_text": "Stáhnout nyní fotografické pozadí oblohy (DSS, přibližně {size}) na hostitele @:{'general.backendName'}? Bez něj SkyAtlas zobrazuje pouze hvězdy a katalogové objekty.",
         "offer_text_legacy": "Stažené pozadí oblohy používá zastaralý formát. Stáhnout je nyní znovu (přibližně {size})? Staré soubory budou nahrazeny.",
         "offer_accept": "Stáhnout",
         "offer_decline": "Teď ne",
@@ -5855,7 +5853,7 @@
         "source_nsns": "NSNS barevný",
         "source_dss_hint": "Digitized Sky Survey: fotografické snímky celé oblohy ve skutečných barvách.",
         "source_nsns_hint": "Northern Sky Narrowband Survey: [OIII] červeně, Hα zeleně, [SII] modře, takže emisní mlhoviny ukážou celý svůj rozsah. Pokrývá jen oblohu severně od −16°.",
-        "hint_nsns": "Úzkopásmový survey NSNS se stáhne jednou na hostitele @:{'general.backendName'} a odtud se poskytuje Atlasu. Vyšší řády přidávají detaily pro úzká zorná pole.",
+        "hint_nsns": "Úzkopásmový survey NSNS se stáhne jednou na hostitele @:{'general.backendName'} a odtud se poskytuje SkyAtlasu. Vyšší řády přidávají detaily pro úzká zorná pole.",
         "plugin_update_required_nsns": "Pro stažení úzkopásmového surveye NSNS aktualizujte plugin Touch'N'Stars.",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg, licence CC BY-NC-SA 4.0. Zdarma pro nekomerční použití s uvedením autora; dlaždice zůstávají na vašem vlastním hostiteli @:{'general.backendName'}.",
         "source_nsns_ha": "NSNS Hα",
@@ -5896,7 +5894,7 @@
         "target_name_placeholder": "Název cíle"
       },
       "toolbar": {
-        "label": "Ovládání atlasu",
+        "label": "Ovládání SkyAtlasu",
         "mount_center": "Vycentrovat na montáž",
         "mount_follow": "Sledovat montáž",
         "layers": "Vrstvy",
@@ -5915,7 +5913,7 @@
       },
       "tonight": {
         "title": "Dnes v noci viditelné",
-        "intro": "Nejlepší cíle pro dnešní noc na vaší poloze, nejlepší první. Klepnutím cíl vyberete v atlasu.",
+        "intro": "Nejlepší cíle pro dnešní noc na vaší poloze, nejlepší první. Klepnutím cíl vyberete ve SkyAtlasu.",
         "noSite": "Nejprve nastavte svou polohu v profilu, pak se tu zobrazí nejlepší cíle pro dnešní noc.",
         "noDarkNight": "Dnes v noci nebude na vaší poloze dost tma.",
         "nothing": "Dnes v noci nevystoupí žádný cíl dostatečně vysoko na oblohu.",
@@ -5928,6 +5926,19 @@
           "dark_nebula": "Temná mlhovina",
           "widefield": "Široké pole"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "Otevřít SkyAtlas",
+      "openInAtlas": "Otevřít ve SkyAtlasu",
+      "invalidTarget": "Tento cíl nemá platné souřadnice.",
+      "sequenceEdit": {
+        "title": "Úprava: {name}",
+        "apply": "Použít změny",
+        "saved": "Kompozice cíle {name} byla změněna.",
+        "changed": "Cíl byl mezitím změněn. Nic nebylo přepsáno. Zrušte úpravu a otevřete ho znovu.",
+        "gone": "Cíl už neexistuje. Nic nebylo změněno.",
+        "unavailable": "Změnu se nepodařilo uložit. Zkontrolujte připojení a zkuste to znovu.",
+        "connectionLost": "Úprava skončila, protože se přerušilo připojení. Nic dalšího se nezmění."
       }
     },
     "profile": {
@@ -6296,10 +6307,10 @@
         },
         "target": {
           "title": "Vyberte cíl",
-          "description": "Vyberte objekt v atlasu oblohy a přidejte ho do plánu. Po zahájení snímání plán přejede k cíli, vycentruje ho snímkem a spustí pointaci – nemusíte nic dělat ručně.",
-          "action": "Vybrat cíl v atlasu oblohy",
+          "description": "Vyberte objekt ve SkyAtlasu a přidejte ho do plánu. Po zahájení snímání plán přejede k cíli, vycentruje ho snímkem a spustí pointaci – nemusíte nic dělat ručně.",
+          "action": "Vybrat cíl ve SkyAtlasu",
           "another": "Přidat další cíl",
-          "how": "Klepněte na svůj objekt v atlasu oblohy (nebo ho vyhledejte) a pak na „{button}“.",
+          "how": "Klepněte na svůj objekt ve SkyAtlasu (nebo ho vyhledejte) a pak na „{button}“.",
           "coordinates": "RA {ra}° · Dec {dec}°",
           "summaryMany": "{name} a {count} dalších",
           "calibrationRisk": {
@@ -6314,7 +6325,7 @@
           "watch": "Sledovat křivku ostření",
           "lastRun": "Poslední autofokus v {time}",
           "lastFailed": "Poslední autofokus v {time} selhal – zkontrolujte, zda jsou vidět hvězdy, a zkuste to znovu",
-          "pointAtStars": "Zamiřte dalekohled na hvězdy (atlas oblohy)",
+          "pointAtStars": "Zamiřte dalekohled na hvězdy (SkyAtlas)",
           "setupFirst": "Před prvním autofokusem s tímto dalekohledem ho jednou nastavte: asistent změří váš zaostřovač a kameru a najde funkční nastavení. Bez toho autofokus často selže.",
           "cancelled": "Autofokus zrušen. Fokuser se vrací tam, kde byl předtím.",
           "setup": "Nastavit autofokus",
@@ -6528,7 +6539,7 @@
       "setupChecks": {
         "title": "Před první nocí",
         "locationTitle": "Chybí vaše poloha",
-        "locationText": "Sestava neví, kde stojí. Polární zarovnání a atlas oblohy bez toho nemohou fungovat.",
+        "locationText": "Sestava neví, kde stojí. Polární zarovnání a SkyAtlas bez toho nemohou fungovat.",
         "locationAction": "Nastavit polohu",
         "databaseTitle": "Není nainstalována hvězdná mapa",
         "databaseText": "Polární zarovnání a centrování cíle porovnávají snímek s hvězdnou mapou. Sestava zatím žádnou nemá.",
@@ -7508,8 +7519,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Otevřít v Sky Atlasu",
-      "openMosaic": "Otevřít {name} v Sky Atlasu (počet polí: {count})",
+      "openAtlas": "Otevřít ve SkyAtlasu",
+      "openMosaic": "Otevřít {name} ve SkyAtlasu (počet polí: {count})",
       "offlineInfo": "Načítá osobní seznamy cílů z telescopius.com a ukládá je lokálně pro offline dostupnost.",
       "landing": {
         "title": "Zásuvný modul Telescopius",
@@ -7520,7 +7531,7 @@
           "features": {
             "loadLists": "Načíst seznamy cílů z Telescopius.com",
             "navigate": "Navigovat přímo k objektům",
-            "framingAssistant": "Otevřít cíle v Sky Atlasu",
+            "framingAssistant": "Otevřít cíle ve SkyAtlasu",
             "offlineCache": "Offline mezipaměť pro rychlý přístup"
           }
         },
@@ -7542,7 +7553,7 @@
             "autoImport": "Automatický import: Všechny seznamy cílů najednou",
             "smartCache": "Chytrá mezipaměť: Rychlý offline přístup",
             "directNavigation": "Přímá navigace: Namířit jedním kliknutím",
-            "framingIntegration": "Zobrazit pole mozaiky v Sky Atlasu",
+            "framingIntegration": "Zobrazit pole mozaiky ve SkyAtlasu",
             "locationBased": "Založeno na poloze: Zohledňuje vaši lokalitu"
           }
         },
@@ -7957,7 +7968,7 @@
         "center_solve_label": "Vycentrovat + vyřešit",
         "center_solve_text": "Platesolve a vycentrování cíle (vyžaduje připojenou montáž a kalibrovaný posun).",
         "target_solve_label": "Cíl + vyřešit",
-        "target_solve_text": "Najet na cíl a vycentrovat (vyžaduje připojenou montáž a nastavený cíl ve Stellariu – Framing Assistant)."
+        "target_solve_text": "Najet na cíl a vycentrovat (vyžaduje připojenou montáž a cíl vybraný ve SkyAtlasu)."
       },
       "progress": {
         "title": "Průběh řešení",
@@ -9527,8 +9538,6 @@
       "colHost": "Host galaxy",
       "colRA": "RA",
       "colDec": "Dec",
-      "frame": "Frame",
-      "frameTitle": "Send to framing assistant",
       "fav": "Favourite",
       "favTitle": "Add to favourites",
       "favAdded": "Added {name} to favourites",
@@ -10518,7 +10527,6 @@
       "tonightPicks": "Výběr na dnešek",
       "topForWindow": "Nejlepší cíle pro zvolené časové okno",
       "preview": "Náhled",
-      "framing": "Zarámování",
       "topFmt": "Top {n}"
     },
     "filters": {
@@ -10565,7 +10573,6 @@
       "slewCenter": "Přesunout + Vycentrovat",
       "slewCenterPlatesolve": "Přesunout + Vycentrovat (platesolve)",
       "sendToSequencer": "Odeslat do sekvenceru",
-      "openFraming": "Otevřít asistenta zarámování",
       "seqShort": "Seq"
     },
     "preview": {
@@ -10613,12 +10620,12 @@
       "filterNoBelowHorizon": "Filtruje cíle s maxAlt <= 0°",
       "filterAzSector": "Filtrovat podle bestAzDeg (azimut při nejvyšší výšce v okně)",
       "gpsUpdate": "Aktualizovat GPS polohu",
-      "openFramingFmt": "Otevřít zarámování · {ra} / {dec} · MaxAlt {maxAlt}°",
       "tonightScoreFmt": "Skóre na dnešek: {score} · MaxAlt {maxAlt}° · {hours}h",
       "redrawChart": "Překreslit graf",
       "lazyVisibleOnly": "Načíst pouze pro viditelné karty",
       "useCacheHint": "Předává useCache do targetpic",
-      "previewReload": "Znovu načíst náhled"
+      "previewReload": "Znovu načíst náhled",
+      "openAtlasFmt": "Otevřít ve SkyAtlasu · {ra} / {dec} · MaxAlt {maxAlt}°"
     },
     "empty": {
       "noFavorites": "Žádné oblíbené nenalezeny."
@@ -10670,7 +10677,7 @@
     "monitoring": "Monitor",
     "flatWizard": "Flaty",
     "framing": "Framing",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Nastav.",
     "about": "Info",
@@ -10929,7 +10936,7 @@
       "autofocusEveryLabel": "Každých (minut)",
       "addToSequence": "Přidat do Sekvence",
       "slewAndCenter": "Přejet a Vycentrovat",
-      "slewAndCenterDescriptionRest": "namíří montáž na cíl a potvrdí to plate solvingem s vaší aktuální rotací rámování -- udělejte to nejprve, pokud jste cíl ještě nezaměřili jinak (např. přes Celestia Atlas).",
+      "slewAndCenterDescriptionRest": "namíří montáž na cíl a potvrdí to plate solvingem s vaší aktuální rotací rámování -- udělejte to nejprve, pokud jste cíl ještě nezaměřili jinak (např. přes SkyAtlas).",
       "slewAndCenterDone": "Přejetí + vycentrování dokončeno",
       "slewAndCenterFailed": "Přejetí + vycentrování selhalo",
       "quickTrack": "Quick Track",

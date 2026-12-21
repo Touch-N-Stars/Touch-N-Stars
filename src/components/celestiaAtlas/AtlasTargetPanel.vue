@@ -172,13 +172,6 @@
         <p v-if="simpleMode && !framingStore.isMosaicMode" class="text-xs text-content-muted">
           {{ $t('components.simpleMode.slewOptional') }}
         </p>
-        <setSequenceTarget
-          v-if="!framingStore.isMosaicMode && !planLeads"
-          class="w-full"
-          :raAngle="raDeg"
-          :decAngle="decDeg"
-          :name="effectiveTargetName"
-        />
         <SaveFavTargets
           :name="effectiveTargetName"
           :ra="raDeg"
@@ -216,15 +209,6 @@
           :showFraming="false"
           :showSeqTarget="false"
         />
-        <button
-          class="tns-btn-secondary col-span-2"
-          type="button"
-          :disabled="!hasValidCoordinates"
-          @click="openFramingModal"
-        >
-          <ArrowTopRightOnSquareIcon class="h-5 w-5 shrink-0" />
-          <span>{{ $t('components.framing.openFraminingModal') }}</span>
-        </button>
       </div>
     </section>
 
@@ -242,12 +226,23 @@
         <p v-if="!store.mountInfo.Connected" class="pb-2 text-xs text-status-warn">
           {{ $t('components.mount.info.notConnected') }}
         </p>
-        <ButtonSlewCenterRotate
-          :raAngle="raDeg"
-          :decAngle="decDeg"
-          :name="effectiveTargetName"
-          :disabled="!hasMount || !hasValidCoordinates"
-        />
+        <!-- Room for long translations: the slew button shares its width with the gear -->
+        <div class="flex flex-wrap items-start gap-2 [&_button]:px-2!">
+          <setSequenceTarget
+            v-if="!framingStore.isMosaicMode"
+            class="min-w-24 flex-1"
+            :raAngle="raDeg"
+            :decAngle="decDeg"
+            :name="effectiveTargetName"
+          />
+          <ButtonSlewCenterRotate
+            class="min-w-38 flex-1"
+            :raAngle="raDeg"
+            :decAngle="decDeg"
+            :name="effectiveTargetName"
+            :disabled="!hasMount || !hasValidCoordinates"
+          />
+        </div>
       </template>
     </fieldset>
   </div>
@@ -256,10 +251,8 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { Capacitor } from '@capacitor/core';
 import {
-  ArrowTopRightOnSquareIcon,
   ExclamationTriangleIcon,
   MapPinIcon,
   ViewfinderCircleIcon,
@@ -303,7 +296,7 @@ const props = defineProps({
   },
   defaultTargetName: {
     type: String,
-    default: 'Celestia Atlas view',
+    default: 'SkyAtlas view',
   },
   // View-centre sampling only runs while the panel is visible and the Atlas is shown.
   active: {
@@ -342,7 +335,6 @@ const emit = defineEmits(['clear-selection', 'scrub', 'edit']);
 const store = apiStore();
 const framingStore = useFramingStore();
 const { active: simpleMode } = useSimpleMode();
-const router = useRouter();
 const { t, te } = useI18n();
 
 const hasSelection = computed(() => props.selection !== null);
@@ -600,21 +592,6 @@ const mosaicPanels = computed(() => {
   });
 });
 
-function openFramingModal() {
-  if (!hasValidCoordinates.value) return;
-  framingStore.RAangle = raDeg.value;
-  framingStore.DECangle = decDeg.value;
-  framingStore.RAangleString = raString.value;
-  framingStore.DECangleString = decString.value;
-  framingStore.selectedItem = {
-    ...(props.selection?.commandTarget ?? {}),
-    Name: props.selection?.commandTarget?.Name ?? effectiveTargetName.value,
-    RA: raDeg.value,
-    Dec: decDeg.value,
-  };
-  router.push('/framing');
-}
-
 // --- Preview image from the shared Framing Assistant cache ------------------------------
 const targetPreviewUrl = ref('');
 let targetPreviewRequest = 0;
@@ -720,10 +697,11 @@ onBeforeUnmount(() => {
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-line);
 }
-/* Over the padding of the sheet, so nothing shows beside or below it */
+/* Over the padding of the sheet, so nothing shows beside or below it, and over the icons of the
+   sky chart, which sit on layer 10 */
 .atlas-target-lead {
   position: sticky;
-  z-index: 1;
+  z-index: 11;
   bottom: -1rem;
   min-width: 0;
   margin: 0 -1rem -1rem;

@@ -3,6 +3,7 @@
 // connected, so this covers the app shell and each page's disconnected state only. The main
 // actions are checked against a simulated rig of their own (lib/mainActionChecks.mjs);
 // `--main-actions` runs only these, `--main-actions=cool,flats` only the named ones.
+// `--atlas-framing` runs only the framing of sequence targets in the sky atlas.
 //
 // Screenshots land in .cache/browser-tests/ for before/after comparisons of UI refactors.
 // Run `npm run build:app` first.
@@ -15,6 +16,7 @@ import { checkMainActions } from './lib/mainActionChecks.mjs';
 import { PINS_DAEMON_ROUTES } from './lib/pinsDaemonFixtures.mjs';
 import { SERIAL_PORTS, SERIAL_SETTINGS, createRig } from './lib/rigFixtures.mjs';
 import { checkDeviceProblems } from './lib/deviceProblemChecks.mjs';
+import { checkAtlasFraming } from './lib/atlasFramingChecks.mjs';
 import { SEQUENCE_ROUTES } from './lib/sequenceFixtures.mjs';
 
 const DIST_DIR = path.resolve('dist');
@@ -1554,7 +1556,8 @@ const failures = [];
 const mainActionsFlag = process.argv.find((arg) => arg.startsWith('--main-actions'));
 const onlyMainActions = mainActionsFlag?.split('=')[1]?.split(',') ?? null;
 const deviceProblemsFlag = process.argv.includes('--device-problems');
-const runAll = !mainActionsFlag && !deviceProblemsFlag;
+const atlasFramingFlag = process.argv.includes('--atlas-framing');
+const runAll = !mainActionsFlag && !deviceProblemsFlag && !atlasFramingFlag;
 
 try {
   for (const [viewportName, viewport] of runAll ? Object.entries(VIEWPORTS) : []) {
@@ -1606,6 +1609,10 @@ try {
     if (runAll || deviceProblemsFlag) {
       const screenshotDir = path.join(SCREENSHOT_DIR, 'device-problems');
       failures.push(...(await checkDeviceProblems({ ...options, screenshotDir })));
+    }
+    if (runAll || atlasFramingFlag) {
+      const screenshotDir = path.join(SCREENSHOT_DIR, 'atlas-framing');
+      failures.push(...(await checkAtlasFraming({ ...options, screenshotDir })));
     }
   } finally {
     await rigBackend.stop();

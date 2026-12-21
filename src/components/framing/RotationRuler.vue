@@ -6,8 +6,8 @@
       <button
         type="button"
         class="flex items-center gap-1 text-content hover:text-white transition-colors"
-        :disabled="displayAngle === 0"
-        :class="{ 'opacity-40': displayAngle === 0 }"
+        :disabled="disabled || displayAngle === 0"
+        :class="{ 'opacity-40': disabled || displayAngle === 0 }"
         @click="reset"
       >
         <ArrowUturnLeftIcon class="w-4 h-4" />
@@ -19,6 +19,8 @@
     <div
       ref="rulerRef"
       class="ruler-track relative h-9 overflow-hidden rounded cursor-ew-resize touch-none"
+      :class="{ 'opacity-50': disabled }"
+      :aria-disabled="disabled"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
@@ -46,7 +48,10 @@ import { useFramingStore } from '@/store/framingStore';
 
 // `scrub` is true while the ruler is being dragged, so a hosting sheet can get
 // out of the way and show the camera frame turning.
-const props = defineProps({ modelValue: Number });
+const props = defineProps({
+  modelValue: Number,
+  disabled: { type: Boolean, default: false },
+});
 const emit = defineEmits(['scrub', 'update:modelValue']);
 const framingStore = useFramingStore();
 const angle = computed(() => props.modelValue ?? framingStore.rotationAngle);
@@ -83,6 +88,8 @@ const ticks = computed(() => {
 });
 
 function setAngle(value) {
+  // Checked here, so it also ends a drag that has already begun
+  if (props.disabled) return;
   const normalized = ((value % 360) + 360) % 360;
   if (props.modelValue === undefined) framingStore.rotationAngle = normalized;
   else emit('update:modelValue', normalized);

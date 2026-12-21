@@ -216,9 +216,9 @@
             v-for="p in tonightPicks"
             :key="p._id"
             class="min-w-0 text-left px-3 py-2 rounded-control bg-surface-2 hover:bg-surface-3 border border-line text-content"
-            @click="openInFramingAssistant(p)"
+            @click="openInAtlas(p)"
             :title="
-              tp('tooltips.openFramingFmt', {
+              tp('tooltips.openAtlasFmt', {
                 ra: fmtRa(p.raDeg),
                 dec: fmtDec(p.decDeg),
                 maxAlt: fmtNum(p.maxAltDeg, 1),
@@ -435,13 +435,13 @@
 
             <button
               class="tns-btn-secondary"
-              @click="openInFramingAssistant(t)"
-              :disabled="!canOpenFraming(t)"
-              :title="tp('buttons.openFraming')"
-              :aria-label="tp('buttons.openFraming')"
+              @click="openInAtlas(t)"
+              :disabled="!canSlew(t)"
+              :title="tr('components.celestiaAtlas.openInAtlas')"
+              :aria-label="tr('components.celestiaAtlas.openInAtlas')"
             >
               <RectangleGroupIcon class="w-5 h-5 shrink-0 text-content-muted" />
-              <span>{{ tp('sections.framing') }}</span>
+              <span>{{ tr('components.celestiaAtlas.name') }}</span>
             </button>
 
             <button
@@ -482,13 +482,13 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import apiService from '../../../services/apiService';
 import { isBackendRefusal } from '@/utils/backendErrors';
 import seedTargets from '../components/astro_targets_seed.json';
 import SkyChart from '@/components/framing/SkyChart.vue';
 import toggleButton from '@/components/helpers/toggleButton.vue';
-import { useFramingStore } from '@/store/framingStore';
+import { useSkyAtlas } from '@/composables/useSkyAtlas';
+import { createAtlasTarget } from '@/integrations/celestiaAtlas/handoff';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { apiStore } from '@/store/store';
 import { useObservationPlanerStore } from '../store/observationPlanerStore';
@@ -509,13 +509,12 @@ import { useLocationStore, ninaCoords } from '../../../utils/location';
 
 const { t: tr } = useI18n();
 const tp = (key, params) => tr(`observationPlaner.${key}`, params);
-const router = useRouter();
 
 // --------------------------
 // State
 // --------------------------
 
-const framingStore = useFramingStore();
+const { openAtlas } = useSkyAtlas();
 const locationStore = useLocationStore?.() ?? null;
 const sequenceStore = useSequenceStore();
 const store = apiStore();
@@ -871,10 +870,6 @@ function isMountConnectedSync() {
   return store.mountInfo?.Connected === true;
 }
 
-function canOpenFraming(t) {
-  return canSlew(t);
-}
-
 function canSlewWithMountSync(t) {
   if (!canSlew(t)) return false;
   return isMountConnectedSync();
@@ -918,42 +913,16 @@ async function slewAndCenter(t) {
   }
 }
 
-async function openInFramingAssistant(t) {
+function openInAtlas(t) {
   selectTarget(t);
-  mountErr[t._id] = '';
-  mountMsg[t._id] = 'Öffne Framing Assistant…';
-
-  // Guard: valid coordinates required
-  if (!t || !Number.isFinite(t.raDeg) || !Number.isFinite(t.decDeg)) {
-    mountMsg[t?._id] = '';
-    mountErr[t?._id] = 'invalid Coordinates (RA/DEC missing)';
-    return;
-  }
-
-  try {
-    // 1) Übergabe an Framing Assistant (lokal via Store)
-    framingStore.RAangle = t.raDeg; // degrees
-    framingStore.DECangle = t.decDeg; // degrees
-    try {
-      framingStore.targetName = t.name || '';
-    } catch {}
-    try {
-      framingStore.rotation = t.rotation ?? 0;
-    } catch {}
-
-    // Optional: Backend synchronisieren
-    try {
-      await apiService.setFramingCoordinates(t.raDeg, t.decDeg);
-    } catch {}
-
-    // 2) open View
-    router.push('/framing');
-
-    mountMsg[t._id] = 'Framing Assistant is open';
-  } catch (e) {
-    mountMsg[t._id] = '';
-    mountErr[t._id] = extractErr(e, 'Open framing failed');
-  }
+  openAtlas(
+    createAtlasTarget({
+      name: t.name,
+      raDeg: t.raDeg,
+      decDeg: t.decDeg,
+      positionAngle: t.rotation,
+    })
+  );
 }
 
 // --------------------------

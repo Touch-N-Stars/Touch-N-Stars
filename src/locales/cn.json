@@ -232,7 +232,6 @@
           "Moon": "月球"
         }
       },
-      "openFraminingModal": "在取景助手中打开",
       "fovSettings": {
         "rotationAngle": "相机旋转角度",
         "fov": "视场角"
@@ -277,7 +276,8 @@
       "rotationRuler": {
         "label": "旋转角度",
         "reset": "重置"
-      }
+      },
+      "deprecated": "取景助手将在后续某个版本中移除。所有重要功能现已在 SkyAtlas 中提供。今后请使用 SkyAtlas 规划你的拍摄。"
     },
     "tutorial": {
       "previous": "上一步",
@@ -498,7 +498,7 @@
         "saveFailed": "无法保存位置：{message}",
         "unsavedHint": "尚未保存。点击下一步时会自动保存。",
         "savedHint": "位置已保存。",
-        "missingHint": "尚未设置位置。极轴校准和星图需要它。"
+        "missingHint": "尚未设置位置。极轴校准和 SkyAtlas 需要它。"
       },
       "telescope": {
         "title": "你的望远镜",
@@ -641,7 +641,7 @@
           },
           "warn": {
             "mount": "未选择赤道仪",
-            "location": "缺失：极轴校准和星图需要它",
+            "location": "缺失：极轴校准和 SkyAtlas 需要它",
             "telescope": "缺少焦距：板解算需要它",
             "camera": "未选择相机",
             "starDatabase": "未安装：板解算无法工作"
@@ -1770,8 +1770,7 @@
         "dso": {
           "targetName": "目标名称",
           "positionAngle": "位置角 (°)",
-          "loadFromFavorites": "从收藏夹加载",
-          "loadIntoFraming": "加载到取景助手"
+          "loadFromFavorites": "从收藏夹加载"
         },
         "warmCamera": {
           "duration": "持续时间（分钟）"
@@ -1915,7 +1914,6 @@
         "ofTotal": "/ {total}",
         "search": "搜索",
         "favorites": "收藏",
-        "framing": "构图",
         "noFilter": "不更换滤镜",
         "chooseFilter": "选择滤镜",
         "exposureTime": "曝光（秒）",
@@ -5725,7 +5723,7 @@
         "location_required": "指天模式需要观测地点。请设置观测地或允许访问位置。",
         "sensor_error": "由于无法获取传感器数据，指天模式已停止。请重试或手动浏览。"
       },
-      "loading": "正在加载 Celestia Atlas…",
+      "loading": "正在加载 SkyAtlas…",
       "selected_object": {
         "title": "已选对象",
         "ra": "赤经",
@@ -5803,7 +5801,7 @@
         "service_url_label": "serviceUrl",
         "landscape_list_load_failed": "加载地景失败。",
         "comet_data_title": "彗星数据",
-        "comet_data_hint": "从 Celestia Atlas 版本下载最新轨道根数。",
+        "comet_data_hint": "为 SkyAtlas 下载最新轨道根数。",
         "refresh_comet_data": "刷新",
         "refreshing_comet_data": "正在刷新…",
         "comet_data_updated": "已更新 {count} 颗彗星。",
@@ -5816,7 +5814,7 @@
       },
       "survey": {
         "title": "巡天照片数据",
-        "hint": "DSS 彩色巡天数据会一次性下载到 @:{'general.backendName'} 主机，并从那里提供给 Atlas。更高的阶数会为狭窄视场增加细节。",
+        "hint": "DSS 彩色巡天数据会一次性下载到 @:{'general.backendName'} 主机，并从那里提供给 SkyAtlas。更高的阶数会为狭窄视场增加细节。",
         "plugin_update_required": "请更新 Touch'N'Stars 插件以下载天空巡天数据。",
         "installed": "已安装",
         "free_space": "主机可用空间",
@@ -5841,11 +5839,11 @@
         "delete_keep_option": "保留 {name}，删除其余部分",
         "delete_all_option": "全部",
         "delete_confirm_title": "删除巡天数据？",
-        "delete_confirm": "删除已从 @:{'general.backendName'} 主机下载的天空巡天数据？在再次下载之前，Atlas 将不显示照片背景。",
-        "delete_confirm_keep": "删除 {name} 以上的所有阶数？{name} 将保持已安装状态，并继续在 Atlas 中显示。",
+        "delete_confirm": "删除已从 @:{'general.backendName'} 主机下载的天空巡天数据？在再次下载之前，SkyAtlas 将不显示照片背景。",
+        "delete_confirm_keep": "删除 {name} 以上的所有阶数？{name} 将保持已安装状态，并继续在 SkyAtlas 中显示。",
         "terms": "Digitized Sky Survey © STScI/NASA，由 CDS（CNRS/Unistra）上色并进行 HiPS 处理。在注明出处的前提下可免费用于非商业用途；图块保存在您自己的 @:{'general.backendName'} 主机上。",
         "terms_link": "使用条款",
-        "offer_text": "现在要将照片版天空背景（DSS，约 {size}）下载到 @:{'general.backendName'} 主机吗？没有它，Atlas 只会显示恒星和星表天体。",
+        "offer_text": "现在要将照片版天空背景（DSS，约 {size}）下载到 @:{'general.backendName'} 主机吗？没有它，SkyAtlas 只会显示恒星和星表天体。",
         "offer_text_legacy": "已下载的天空背景使用了过时的格式。现在重新下载吗（约 {size}）？旧文件将被替换。",
         "offer_accept": "下载",
         "offer_decline": "暂不",
@@ -5928,6 +5926,19 @@
           "dark_nebula": "暗星云",
           "widefield": "广角"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "打开 SkyAtlas",
+      "openInAtlas": "在 SkyAtlas 中打开",
+      "invalidTarget": "此目标没有有效坐标。",
+      "sequenceEdit": {
+        "title": "正在编辑 {name}",
+        "apply": "应用更改",
+        "saved": "{name} 的构图已更改。",
+        "changed": "目标在此期间已被更改，未覆盖任何内容。请取消并重新打开后再编辑。",
+        "gone": "目标已不存在，未做任何更改。",
+        "unavailable": "无法保存更改。请检查连接后重试。",
+        "connectionLost": "连接已断开，编辑已结束。不会再有任何更改。"
       }
     },
     "profile": {
@@ -6296,10 +6307,10 @@
         },
         "target": {
           "title": "选择目标",
-          "description": "在星图中选择你的天体并加入计划。开始拍摄时，计划会转到那里，用一张照片将目标居中并开始导星，这些都不需要你手动操作。",
-          "action": "在星图中选择目标",
+          "description": "在 SkyAtlas 中选择你的天体并加入计划。开始拍摄时，计划会转到那里，用一张照片将目标居中并开始导星，这些都不需要你手动操作。",
+          "action": "在 SkyAtlas 中选择目标",
           "another": "添加另一个目标",
-          "how": "在星图中点击你的天体（或搜索它），然后点击“{button}”。",
+          "how": "在 SkyAtlas 中点击你的天体（或搜索它），然后点击“{button}”。",
           "coordinates": "RA {ra}° · Dec {dec}°",
           "summaryMany": "{name} 等另外 {count} 个",
           "calibrationRisk": {
@@ -6314,7 +6325,7 @@
           "watch": "查看对焦曲线",
           "lastRun": "上次自动对焦：{time}",
           "lastFailed": "上次自动对焦（{time}）失败，请确认能看到星星后重试",
-          "pointAtStars": "将望远镜指向星星（星图）",
+          "pointAtStars": "将望远镜指向星星（SkyAtlas）",
           "setupFirst": "在此望远镜首次自动对焦前，请先设置一次：助手会测量你的调焦器和相机，并找到可用的设置。否则自动对焦常会失败。",
           "cancelled": "自动对焦已取消。调焦器会回到之前的位置。",
           "setup": "设置自动对焦",
@@ -6528,7 +6539,7 @@
       "setupChecks": {
         "title": "第一晚之前",
         "locationTitle": "缺少你的位置",
-        "locationText": "设备不知道自己在哪里。没有位置，极轴校准和星图无法工作。",
+        "locationText": "设备不知道自己在哪里。没有位置，极轴校准和 SkyAtlas 无法工作。",
         "locationAction": "设置位置",
         "databaseTitle": "未安装星图",
         "databaseText": "极轴校准和目标居中需要将照片与星图比对。设备目前还没有星图。",
@@ -7508,8 +7519,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "在 Sky Atlas 中打开",
-      "openMosaic": "在 Sky Atlas 中打开 {name}（{count} 个分幅）",
+      "openAtlas": "在 SkyAtlas 中打开",
+      "openMosaic": "在 SkyAtlas 中打开 {name}（{count} 个分幅）",
       "offlineInfo": "从 telescopius.com 加载个人目标列表并将其存储在本地以供离线使用。",
       "landing": {
         "title": "Telescopius 插件",
@@ -7520,7 +7531,7 @@
           "features": {
             "loadLists": "从 Telescopius.com 加载目标列表",
             "navigate": "直接导航到对象",
-            "framingAssistant": "在 Sky Atlas 中打开目标",
+            "framingAssistant": "在 SkyAtlas 中打开目标",
             "offlineCache": "离线缓存，快速访问"
           }
         },
@@ -7542,7 +7553,7 @@
             "autoImport": "自动导入：一次导入所有目标列表",
             "smartCache": "智能缓存：快速离线访问",
             "directNavigation": "直接导航：一键转动",
-            "framingIntegration": "在 Sky Atlas 中查看马赛克分幅",
+            "framingIntegration": "在 SkyAtlas 中查看马赛克分幅",
             "locationBased": "基于位置：考虑您的位置"
           }
         },
@@ -7957,7 +7968,7 @@
         "center_solve_label": "居中 + 解析",
         "center_solve_text": "进行天文定位解析并将目标居中（需要赤道仪已连接并且偏移已校准）。",
         "target_solve_label": "目标 + 解析",
-        "target_solve_text": "转向目标并居中（需要赤道仪已连接，并在 Celestia Atlas 中选择目标）。"
+        "target_solve_text": "转向目标并居中（需要赤道仪已连接，并在 SkyAtlas 中选择目标）。"
       },
       "progress": {
         "title": "解析进度",
@@ -9527,8 +9538,6 @@
       "colHost": "Host galaxy",
       "colRA": "RA",
       "colDec": "Dec",
-      "frame": "Frame",
-      "frameTitle": "Send to framing assistant",
       "fav": "Favourite",
       "favTitle": "Add to favourites",
       "favAdded": "Added {name} to favourites",
@@ -10518,7 +10527,6 @@
       "tonightPicks": "今晚推荐",
       "topForWindow": "所选时间窗口的最佳目标",
       "preview": "预览",
-      "framing": "构图",
       "topFmt": "前 {n} 个"
     },
     "filters": {
@@ -10565,7 +10573,6 @@
       "slewCenter": "指向 + 居中",
       "slewCenterPlatesolve": "指向 + 居中（解析）",
       "sendToSequencer": "发送到序列器",
-      "openFraming": "打开构图助手",
       "seqShort": "序列"
     },
     "preview": {
@@ -10613,12 +10620,12 @@
       "filterNoBelowHorizon": "筛选最大高度 <= 0° 的目标",
       "filterAzSector": "按 bestAzDeg（窗口内最高高度时的方位角）筛选",
       "gpsUpdate": "更新 GPS 位置",
-      "openFramingFmt": "打开构图 · {ra} / {dec} · 最大高度 {maxAlt}°",
       "tonightScoreFmt": "今晚评分: {score} · 最大高度 {maxAlt}° · {hours}h",
       "redrawChart": "重绘图表",
       "lazyVisibleOnly": "仅加载可见卡片",
       "useCacheHint": "将 useCache 传递给 targetpic",
-      "previewReload": "重新加载预览"
+      "previewReload": "重新加载预览",
+      "openAtlasFmt": "在 SkyAtlas 中打开 · {ra} / {dec} · 最大高度 {maxAlt}°"
     },
     "empty": {
       "noFavorites": "未找到收藏。"
@@ -10670,7 +10677,7 @@
     "monitoring": "监控",
     "flatWizard": "平场向导",
     "framing": "取景",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "设置",
     "about": "关于",
@@ -10929,7 +10936,7 @@
       "autofocusEveryLabel": "每隔（分钟）",
       "addToSequence": "添加到序列",
       "slewAndCenter": "转动并居中",
-      "slewAndCenterDescriptionRest": "使用当前构图旋转角度将赤道仪指向目标，并通过解析定位确认 -- 如果你还没有用其他方式（例如 Celestia Atlas）将目标居中，请先执行此操作。",
+      "slewAndCenterDescriptionRest": "使用当前构图旋转角度将赤道仪指向目标，并通过解析定位确认 -- 如果你还没有用其他方式（例如 SkyAtlas）将目标居中，请先执行此操作。",
       "slewAndCenterDone": "转动并居中已完成",
       "slewAndCenterFailed": "转动并居中失败",
       "quickTrack": "快速跟踪",

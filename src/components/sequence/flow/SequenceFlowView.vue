@@ -141,6 +141,7 @@ import { ChevronDownIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { apiStore } from '@/store/store';
 import {
   allSteps,
   buildFlowModel,
@@ -216,9 +217,12 @@ const panelSelection = computed(() => {
 const settingsStore = useSettingsStore();
 const sheetCollapsed = computed(() => !!settingsStore.sequence?.flowSheetCollapsed);
 const sheetOpen = ref(false);
-// The page hides this view with v-show on its settings tab, which does not reach the sheet,
-// the bar and the picker: they are teleported to body.
-const onSequenceTab = computed(() => sequenceStore.currentTab === 'showSequence');
+// The page hides this view with v-show on its settings tab and under the sky atlas, which does
+// not reach the sheet, the bar and the picker: they are teleported to body.
+const appStore = apiStore();
+const onSequenceTab = computed(
+  () => sequenceStore.currentTab === 'showSequence' && !appStore.showSkyAtlas
+);
 const sheetVisible = computed(
   () =>
     !wide.value &&

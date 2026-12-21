@@ -108,7 +108,7 @@ export async function startFakeBackend({
     }
     // Plugin routes answer reads only, so an edit sent to one of them stays unhandled.
     const pluginBody =
-      request.method === 'GET' ? pluginRoutes[pathname]?.(searchParams) : undefined;
+      request.method === 'GET' ? await pluginRoutes[pathname]?.(searchParams) : undefined;
     if (pluginBody !== undefined) return sendJson(response, pluginBody);
     if (body instanceof Refusal) {
       const { message: Error, status: StatusCode } = body;

@@ -296,7 +296,6 @@
           "Moon": "Moon"
         }
       },
-      "openFraminingModal": "Open in framing-assistant",
       "fovSettings": {
         "rotationAngle": "Camera rotation",
         "fov": "Field of View"
@@ -318,7 +317,8 @@
       "infoTargetImage": "If the image is only displayed in black, the “Offline Sky Map Cache“ must be set up in @:{'general.backendName'} or the “use @:{'general.backendName'} cache” option must be deactivated",
       "useCenter": "Center",
       "useRotate": "Rotate",
-      "customTarget": "Custom Target"
+      "customTarget": "Custom Target",
+      "deprecated": "The framing assistant will be removed in one of the next versions. All important functions are already available in the SkyAtlas. Please use the SkyAtlas for planning your images from now on."
     },
     "tutorial": {
       "previous": "Previous",
@@ -539,7 +539,7 @@
         "saveFailed": "Could not save the location: {message}",
         "unsavedHint": "Not saved yet. It is saved automatically when you tap Next.",
         "savedHint": "Location saved.",
-        "missingHint": "No location set yet. Polar alignment and the sky atlas need it."
+        "missingHint": "No location set yet. Polar alignment and the SkyAtlas need it."
       },
       "telescope": {
         "title": "Your telescope",
@@ -682,7 +682,7 @@
           },
           "warn": {
             "mount": "No mount selected",
-            "location": "Missing: polar alignment and the sky atlas need it",
+            "location": "Missing: polar alignment and the SkyAtlas need it",
             "telescope": "Focal length missing: plate solving needs it",
             "camera": "No camera selected",
             "starDatabase": "Not installed: plate solving cannot work"
@@ -1528,7 +1528,6 @@
         "ofTotal": "of {total}",
         "search": "Search",
         "favorites": "Favorites",
-        "framing": "Framing",
         "noFilter": "No filter change",
         "chooseFilter": "Choose a filter",
         "exposureTime": "Exposure (s)",
@@ -1942,8 +1941,7 @@
         "dso": {
           "targetName": "Target Name",
           "positionAngle": "Position Angle (°)",
-          "loadFromFavorites": "Load from favorites",
-          "loadIntoFraming": "Load into framing assistant"
+          "loadFromFavorites": "Load from favorites"
         },
         "warmCamera": {
           "duration": "Duration (min)"
@@ -5771,7 +5769,7 @@
         "location_required": "Sky pointing requires an observer location. Set your observing site or allow location access.",
         "sensor_error": "Sky pointing stopped because sensor data is unavailable. Try again or browse manually."
       },
-      "loading": "Loading Celestia Atlas…",
+      "loading": "Loading SkyAtlas…",
       "selected_object": {
         "title": "Selected object",
         "ra": "RA",
@@ -5877,7 +5875,7 @@
         "service_url_label": "serviceUrl",
         "landscape_list_load_failed": "Failed to load landscapes.",
         "comet_data_title": "Comet data",
-        "comet_data_hint": "Download the latest orbital elements from the Celestia Atlas release.",
+        "comet_data_hint": "Download the latest orbital elements for the SkyAtlas.",
         "refresh_comet_data": "Refresh",
         "refreshing_comet_data": "Refreshing…",
         "comet_data_updated": "Updated {count} comets.",
@@ -5890,7 +5888,7 @@
       },
       "survey": {
         "title": "Photographic survey data",
-        "hint": "The DSS colour survey is downloaded once to the @:{'general.backendName'} host and served to the Atlas from there. Higher orders add detail for narrow fields.",
+        "hint": "The DSS colour survey is downloaded once to the @:{'general.backendName'} host and served to the SkyAtlas from there. Higher orders add detail for narrow fields.",
         "plugin_update_required": "Please update the Touch'N'Stars plugin to download the sky survey.",
         "installed": "Installed",
         "free_space": "Free on host",
@@ -5915,11 +5913,11 @@
         "delete_keep_option": "Keep {name}, delete the rest",
         "delete_all_option": "Everything",
         "delete_confirm_title": "Delete survey data?",
-        "delete_confirm": "Delete the downloaded sky survey from the @:{'general.backendName'} host? The Atlas will show no photographic background until it is downloaded again.",
-        "delete_confirm_keep": "Delete every order above {name}? {name} stays installed and the Atlas keeps showing it.",
+        "delete_confirm": "Delete the downloaded sky survey from the @:{'general.backendName'} host? The SkyAtlas will show no photographic background until it is downloaded again.",
+        "delete_confirm_keep": "Delete every order above {name}? {name} stays installed and the SkyAtlas keeps showing it.",
         "terms": "Digitized Sky Survey © STScI/NASA, coloured and HiPS-processed by CDS (CNRS/Unistra). Free for non-commercial use with attribution; the tiles stay on your own @:{'general.backendName'} host.",
         "terms_link": "Usage terms",
-        "offer_text": "Download the photographic sky background (DSS, about {size}) to the @:{'general.backendName'} host now? Without it the Atlas shows stars and catalogue objects only.",
+        "offer_text": "Download the photographic sky background (DSS, about {size}) to the @:{'general.backendName'} host now? Without it the SkyAtlas shows stars and catalogue objects only.",
         "offer_text_legacy": "The downloaded sky background uses an outdated format. Download it again now (about {size})? The old files are replaced.",
         "offer_accept": "Download",
         "offer_decline": "Not now",
@@ -5929,7 +5927,7 @@
         "source_nsns": "NSNS colour",
         "source_dss_hint": "Digitized Sky Survey: true-colour photographic images of the whole sky.",
         "source_nsns_hint": "Northern Sky Narrowband Survey: [OIII] red, Hα green, [SII] blue, so emission nebulae show their full extent. Covers the sky north of −16° only.",
-        "hint_nsns": "The NSNS narrowband survey is downloaded once to the @:{'general.backendName'} host and served to the Atlas from there. Higher orders add detail for narrow fields.",
+        "hint_nsns": "The NSNS narrowband survey is downloaded once to the @:{'general.backendName'} host and served to the SkyAtlas from there. Higher orders add detail for narrow fields.",
         "plugin_update_required_nsns": "Please update the Touch'N'Stars plugin to download the NSNS narrowband survey.",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg, licensed CC BY-NC-SA 4.0. Free for non-commercial use with attribution; the tiles stay on your own @:{'general.backendName'} host.",
         "source_nsns_ha": "NSNS Hα",
@@ -5942,7 +5940,7 @@
         "source_nsns_cont_hint": "Northern Sky Narrowband Survey, continuum light only: red, green and blue continuum without the emission lines, stars partially removed. Brings out reflection nebulae and dark clouds. Covers the sky north of −16° only, detail up to order 5; a separate download."
       },
       "toolbar": {
-        "label": "Atlas controls",
+        "label": "SkyAtlas controls",
         "mount_center": "Centre on mount",
         "mount_follow": "Follow mount",
         "layers": "Layers",
@@ -5961,7 +5959,7 @@
       },
       "tonight": {
         "title": "Visible tonight",
-        "intro": "The best targets for tonight at your location, best first. Tap one to select it in the atlas.",
+        "intro": "The best targets for tonight at your location, best first. Tap one to select it in the SkyAtlas.",
         "noSite": "Set your location in the profile first, then the best targets for tonight show up here.",
         "noDarkNight": "It does not get dark enough tonight at your location.",
         "nothing": "No target gets high enough in the sky tonight.",
@@ -5974,6 +5972,19 @@
           "dark_nebula": "Dark nebula",
           "widefield": "Wide field"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "Open SkyAtlas",
+      "openInAtlas": "Open in SkyAtlas",
+      "invalidTarget": "This target has no valid coordinates.",
+      "sequenceEdit": {
+        "title": "Editing {name}",
+        "apply": "Apply changes",
+        "saved": "The framing of {name} has been changed.",
+        "changed": "The target was changed in the meantime. Nothing was overwritten. Cancel and open it again to edit it.",
+        "gone": "The target no longer exists. Nothing was changed.",
+        "unavailable": "The change could not be saved. Check the connection and try again.",
+        "connectionLost": "Editing ended because the connection was lost. Nothing further will be changed."
       }
     },
     "profile": {
@@ -6296,10 +6307,10 @@
         },
         "target": {
           "title": "Choose a target",
-          "description": "Pick your object in the sky atlas and add it to your plan. When the pictures start, the plan goes there, centers the target with a picture and starts guiding – you don't have to do any of it by hand.",
-          "action": "Choose a target in the sky atlas",
+          "description": "Pick your object in the SkyAtlas and add it to your plan. When the pictures start, the plan goes there, centers the target with a picture and starts guiding – you don't have to do any of it by hand.",
+          "action": "Choose a target in the SkyAtlas",
           "another": "Add another target",
-          "how": "Tap your object in the sky atlas (or search for it), then tap “{button}”.",
+          "how": "Tap your object in the SkyAtlas (or search for it), then tap “{button}”.",
           "coordinates": "RA {ra}° · Dec {dec}°",
           "summaryMany": "{name} and {count} more",
           "calibrationRisk": {
@@ -6314,7 +6325,7 @@
           "watch": "Watch the focus curve",
           "lastRun": "Last autofocus at {time}",
           "lastFailed": "Last autofocus at {time} failed – check that stars are visible and try again",
-          "pointAtStars": "Point the telescope at stars (sky atlas)",
+          "pointAtStars": "Point the telescope at stars (SkyAtlas)",
           "setupFirst": "Before the first autofocus with this telescope, set it up once: the assistant measures your focuser and camera and finds settings that work. Without it the autofocus often fails.",
           "cancelled": "Autofocus cancelled. The focuser goes back to where it was before.",
           "setup": "Set up autofocus",
@@ -6528,7 +6539,7 @@
       "setupChecks": {
         "title": "Before your first night",
         "locationTitle": "Your location is missing",
-        "locationText": "The rig does not know where it stands. Polar alignment and the sky atlas cannot work without it.",
+        "locationText": "The rig does not know where it stands. Polar alignment and the SkyAtlas cannot work without it.",
         "locationAction": "Set location",
         "databaseTitle": "No star map installed",
         "databaseText": "Polar alignment and centering a target compare a picture with a star map. The rig has none yet.",
@@ -7810,8 +7821,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Open in Sky Atlas",
-      "openMosaic": "Open {name} in Sky Atlas ({count} panels)",
+      "openAtlas": "Open in SkyAtlas",
+      "openMosaic": "Open {name} in SkyAtlas ({count} panels)",
       "offlineInfo": "Loads personal target lists from telescopius.com and stores them locally for offline availability.",
       "landing": {
         "title": "Telescopius Plugin",
@@ -7822,7 +7833,7 @@
           "features": {
             "loadLists": "Load target lists from Telescopius.com",
             "navigate": "Navigate directly to objects",
-            "framingAssistant": "Open targets in Sky Atlas",
+            "framingAssistant": "Open targets in SkyAtlas",
             "offlineCache": "Offline cache for fast access"
           }
         },
@@ -7844,7 +7855,7 @@
             "autoImport": "Automatic Import: All target lists at once",
             "smartCache": "Smart Cache: Fast offline access",
             "directNavigation": "Direct Navigation: Slew with one click",
-            "framingIntegration": "View mosaic panels in Sky Atlas",
+            "framingIntegration": "View mosaic panels in SkyAtlas",
             "locationBased": "Location-based: Considers your location"
           }
         },
@@ -8370,7 +8381,7 @@
         "center_solve_label": "Center + Solve",
         "center_solve_text": "platesolve and center the target (requires mount connected + a calibrated offset).",
         "target_solve_label": "Target + Solve",
-        "target_solve_text": "Slew to Target + Center (requires a connected mount and a target selected in Celestia Atlas)."
+        "target_solve_text": "Slew to Target + Center (requires a connected mount and a target selected in SkyAtlas)."
       },
       "progress": {
         "title": "Solve Progress",
@@ -9963,8 +9974,6 @@
       "colHost": "Host galaxy",
       "colRA": "RA",
       "colDec": "Dec",
-      "frame": "Frame",
-      "frameTitle": "Send to framing assistant",
       "fav": "Favourite",
       "favTitle": "Add to favourites",
       "favAdded": "Added {name} to favourites",
@@ -10518,7 +10527,6 @@
       "tonightPicks": "Tonight Picks",
       "topForWindow": "Top targets for selected time window",
       "preview": "Preview",
-      "framing": "Framing",
       "topFmt": "Top {n}"
     },
     "filters": {
@@ -10565,7 +10573,6 @@
       "slewCenter": "Slew + Center",
       "slewCenterPlatesolve": "Slew + Center (platesolve)",
       "sendToSequencer": "Send to Sequencer",
-      "openFraming": "Open Framing Assistant",
       "seqShort": "Seq"
     },
     "preview": {
@@ -10613,12 +10620,12 @@
       "filterNoBelowHorizon": "Filters targets with maxAlt <= 0°",
       "filterAzSector": "Filter by bestAzDeg (azimuth at highest altitude within window)",
       "gpsUpdate": "Update GPS location",
-      "openFramingFmt": "Open framing · {ra} / {dec} · MaxAlt {maxAlt}°",
       "tonightScoreFmt": "Tonight score: {score} · MaxAlt {maxAlt}° · {hours}h",
       "redrawChart": "Redraw chart",
       "lazyVisibleOnly": "Load only for visible cards",
       "useCacheHint": "Passes useCache to targetpic",
-      "previewReload": "Reload preview"
+      "previewReload": "Reload preview",
+      "openAtlasFmt": "Open in SkyAtlas · {ra} / {dec} · MaxAlt {maxAlt}°"
     },
     "empty": {
       "noFavorites": "No favorites found."
@@ -10890,7 +10897,7 @@
       "autofocusEveryLabel": "Every (minutes)",
       "addToSequence": "Add to Sequence",
       "slewAndCenter": "Slew & Center",
-      "slewAndCenterDescriptionRest": "points the mount at the target and plate-solves to confirm, using your existing framing rotation -- do this first if you haven't already found it another way (e.g. via Celestia Atlas).",
+      "slewAndCenterDescriptionRest": "points the mount at the target and plate-solves to confirm, using your existing framing rotation -- do this first if you haven't already found it another way (e.g. via SkyAtlas).",
       "slewAndCenterDone": "Slew + center completed",
       "slewAndCenterFailed": "Slew + center failed",
       "quickTrack": "Quick Track",
@@ -11007,7 +11014,7 @@
     "monitoring": "Monitor",
     "flatWizard": "Flats",
     "framing": "Framing",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Settings",
     "about": "About",

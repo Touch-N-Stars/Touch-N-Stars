@@ -129,7 +129,7 @@
                 :list="list"
                 :expanded="expandedLists.includes(list.id)"
                 @toggle="toggleListDetails(list.id)"
-                @mosaic="openAtlas"
+                @mosaic="showInAtlas"
                 @select="(obj, index) => openTargetModal(obj, list, index)"
               />
             </div>
@@ -149,7 +149,7 @@
                 :expanded="expandedLists.includes(list.id)"
                 removable
                 @toggle="toggleListDetails(list.id)"
-                @mosaic="openAtlas"
+                @mosaic="showInAtlas"
                 @select="(obj, index) => openTargetModal(obj, list, index)"
                 @remove="removeImportedList(list)"
               />
@@ -233,7 +233,7 @@
       :target="selectedTarget"
       :editable="isSelectedTargetEditable"
       @close="closeTargetModal"
-      @atlas="openAtlas(atlasTarget($event))"
+      @atlas="showInAtlas(atlasTarget($event))"
       @save="saveTargetEdit"
     />
   </div>
@@ -255,7 +255,7 @@ import telescopiusApiService from '../services/telescopiusApiService';
 import { apiStore } from '@/store/store';
 import { atlasTarget } from '../utils/atlasTargets';
 import { latitude, longitude, useLocationStore } from '@/utils/location';
-import { useFramingStore } from '@/store/framingStore';
+import { useSkyAtlas } from '@/composables/useSkyAtlas';
 
 const { t: $t } = useI18n();
 const toastStore = useToastStore();
@@ -269,7 +269,7 @@ const showIntroduction = computed(
 );
 const store = apiStore();
 const locationStore = useLocationStore();
-const framingStore = useFramingStore();
+const { openAtlas } = useSkyAtlas();
 const expandedLists = ref([]);
 const showTargetModal = ref(false);
 const selectedTarget = ref(null);
@@ -481,7 +481,7 @@ const saveTargetEdit = async (changes) => {
   }
 };
 
-function openAtlas(plan) {
+function showInAtlas(plan) {
   if (!plan) {
     toastStore.showToast({
       type: 'error',
@@ -490,10 +490,8 @@ function openAtlas(plan) {
     });
     return;
   }
-  framingStore.isMosaicMode = false;
-  store.skyAtlasPlan = plan;
   closeTargetModal();
-  store.showSkyAtlas = true;
+  openAtlas(plan);
 }
 
 onMounted(async () => {

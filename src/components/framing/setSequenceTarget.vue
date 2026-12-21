@@ -4,7 +4,7 @@
     <button
       type="button"
       :class="simple ? 'tns-btn-primary' : 'tns-btn-secondary'"
-      :disabled="busy"
+      :disabled="busy || disabled"
       @click="setSequenceTarget"
     >
       <Spinner v-if="busy" size="sm" />
@@ -51,6 +51,7 @@ const props = defineProps({
   raAngle: Number,
   decAngle: Number,
   name: String,
+  disabled: Boolean,
 });
 
 const framingStore = useFramingStore();

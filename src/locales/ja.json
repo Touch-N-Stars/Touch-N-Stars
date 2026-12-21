@@ -264,7 +264,6 @@
           "Moon": "月"
         }
       },
-      "openFraminingModal": "フレーミング・アシスタントで開く",
       "fovSettings": {
         "rotationAngle": "カメラ回転角",
         "fov": "画角 (FOV)"
@@ -286,7 +285,8 @@
       "rotationRuler": {
         "label": "回転角",
         "reset": "リセット"
-      }
+      },
+      "deprecated": "フレーミングアシスタントは今後のバージョンで削除されます。重要な機能はすべて SkyAtlas で利用できます。今後の撮影計画には SkyAtlas をご利用ください。"
     },
     "tutorial": {
       "previous": "前へ",
@@ -507,7 +507,7 @@
         "saveFailed": "観測地を保存できませんでした：{message}",
         "unsavedHint": "まだ保存されていません。「次へ」をタップすると自動で保存されます。",
         "savedHint": "場所を保存しました。",
-        "missingHint": "場所が未設定です。極軸合わせと星空アトラスに必要です。"
+        "missingHint": "場所が未設定です。極軸合わせとSkyAtlasに必要です。"
       },
       "telescope": {
         "title": "望遠鏡",
@@ -650,7 +650,7 @@
           },
           "warn": {
             "mount": "マウント未選択",
-            "location": "未設定: 極軸合わせと星空アトラスに必要です",
+            "location": "未設定: 極軸合わせとSkyAtlasに必要です",
             "telescope": "焦点距離なし: プレートソルブに必要です",
             "camera": "カメラ未選択",
             "starDatabase": "未インストール: プレートソルブは動作しません"
@@ -1788,8 +1788,7 @@
         "dso": {
           "targetName": "ターゲット名",
           "positionAngle": "位置角 (°)",
-          "loadFromFavorites": "お気に入りから読み込む",
-          "loadIntoFraming": "フレーミングアシスタントに読み込む"
+          "loadFromFavorites": "お気に入りから読み込む"
         },
         "warmCamera": {
           "duration": "時間 (分)"
@@ -1924,7 +1923,6 @@
         "ofTotal": "/ {total}",
         "search": "検索",
         "favorites": "お気に入り",
-        "framing": "フレーミング",
         "noFilter": "フィルター変更なし",
         "chooseFilter": "フィルターを選択",
         "exposureTime": "露出（秒）",
@@ -5734,7 +5732,7 @@
         "location_required": "空ポインティングには観測地が必要です。観測地を設定するか、位置情報へのアクセスを許可してください。",
         "sensor_error": "センサーデータを取得できないため、空ポインティングを停止しました。もう一度試すか、手動で操作してください。"
       },
-      "loading": "Celestia Atlas を読み込んでいます…",
+      "loading": "SkyAtlas を読み込んでいます…",
       "selected_object": {
         "title": "選択された天体",
         "ra": "赤経 (RA)",
@@ -5812,7 +5810,7 @@
         "service_url_label": "サービスURL",
         "landscape_list_load_failed": "風景の読み込みに失敗しました。",
         "comet_data_title": "彗星データ",
-        "comet_data_hint": "Celestia Atlas リリースから最新の軌道要素をダウンロードします。",
+        "comet_data_hint": "SkyAtlas 用の最新の軌道要素をダウンロードします。",
         "refresh_comet_data": "更新",
         "refreshing_comet_data": "更新中…",
         "comet_data_updated": "{count} 個の彗星を更新しました。",
@@ -5825,7 +5823,7 @@
       },
       "survey": {
         "title": "写真サーベイデータ",
-        "hint": "DSSカラーサーベイは一度だけ@:{'general.backendName'}ホストにダウンロードされ、そこからAtlasに提供されます。オーダーが高いほど、狭い視野の詳細が増えます。",
+        "hint": "DSSカラーサーベイは一度だけ@:{'general.backendName'}ホストにダウンロードされ、そこからSkyAtlasに提供されます。オーダーが高いほど、狭い視野の詳細が増えます。",
         "plugin_update_required": "空のサーベイをダウンロードするには、Touch'N'Starsプラグインを更新してください。",
         "installed": "インストール済み",
         "free_space": "ホストの空き容量",
@@ -5850,11 +5848,11 @@
         "delete_keep_option": "{name}を残し、残りを削除",
         "delete_all_option": "すべて",
         "delete_confirm_title": "サーベイデータを削除しますか？",
-        "delete_confirm": "@:{'general.backendName'}ホストからダウンロード済みの空サーベイを削除しますか？再度ダウンロードするまでAtlasに写真背景は表示されません。",
-        "delete_confirm_keep": "{name}より上のすべてのオーダーを削除しますか？{name}はインストールされたままで、Atlasに表示され続けます。",
+        "delete_confirm": "@:{'general.backendName'}ホストからダウンロード済みの空サーベイを削除しますか？再度ダウンロードするまでSkyAtlasに写真背景は表示されません。",
+        "delete_confirm_keep": "{name}より上のすべてのオーダーを削除しますか？{name}はインストールされたままで、SkyAtlasに表示され続けます。",
         "terms": "Digitized Sky Survey © STScI/NASA、CDS（CNRS/Unistra）によりカラー化・HiPS処理。非営利利用は帰属表示のもと無料です。タイルはご自身の@:{'general.backendName'}ホストに保存されます。",
         "terms_link": "利用規約",
-        "offer_text": "写真による空の背景（DSS、約{size}）を今すぐ@:{'general.backendName'}ホストにダウンロードしますか？ない場合、Atlasには星とカタログ天体のみが表示されます。",
+        "offer_text": "写真による空の背景（DSS、約{size}）を今すぐ@:{'general.backendName'}ホストにダウンロードしますか？ない場合、SkyAtlasには星とカタログ天体のみが表示されます。",
         "offer_text_legacy": "ダウンロード済みの空の背景は古い形式です。今すぐ再度ダウンロードしますか（約{size}）？古いファイルは置き換えられます。",
         "offer_accept": "ダウンロード",
         "offer_decline": "今はしない",
@@ -5864,7 +5862,7 @@
         "source_nsns": "NSNS カラー",
         "source_dss_hint": "Digitized Sky Survey：全天の実写トゥルーカラー画像。",
         "source_nsns_hint": "Northern Sky Narrowband Survey：[OIII] を赤、Hα を緑、[SII] を青で表示し、輝線星雲の全体像を示します。−16° より北の空のみが対象です。",
-        "hint_nsns": "NSNS 狭帯域サーベイは @:{'general.backendName'} ホストに一度だけダウンロードされ、そこからアトラスに配信されます。高いオーダーほど狭い視野の細部が増えます。",
+        "hint_nsns": "NSNS 狭帯域サーベイは @:{'general.backendName'} ホストに一度だけダウンロードされ、そこからSkyAtlasに配信されます。高いオーダーほど狭い視野の細部が増えます。",
         "plugin_update_required_nsns": "NSNS 狭帯域サーベイをダウンロードするには、Touch'N'Stars プラグインを更新してください。",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg、CC BY-NC-SA 4.0 ライセンス。出典を明記すれば非商用で無料で利用できます。タイルはお使いの @:{'general.backendName'} ホストに保存されます。",
         "source_nsns_ha": "NSNS Hα",
@@ -5905,7 +5903,7 @@
         "target_name_placeholder": "ターゲット名"
       },
       "toolbar": {
-        "label": "アトラス操作",
+        "label": "SkyAtlas操作",
         "mount_center": "架台位置に中央揃え",
         "mount_follow": "架台に追従",
         "layers": "レイヤー",
@@ -5924,7 +5922,7 @@
       },
       "tonight": {
         "title": "今夜見える",
-        "intro": "あなたの場所で今夜おすすめのターゲットを、良い順に表示します。タップすると、アトラスで選択されます。",
+        "intro": "あなたの場所で今夜おすすめのターゲットを、良い順に表示します。タップすると、SkyAtlasで選択されます。",
         "noSite": "まずプロファイルで場所を設定すると、今夜のおすすめターゲットがここに表示されます。",
         "noDarkNight": "今夜は、あなたの場所では十分に暗くなりません。",
         "nothing": "今夜は十分な高さまで昇るターゲットがありません。",
@@ -5937,6 +5935,19 @@
           "dark_nebula": "暗黒星雲",
           "widefield": "広視野"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "SkyAtlas を開く",
+      "openInAtlas": "SkyAtlas で開く",
+      "invalidTarget": "このターゲットには有効な座標がありません。",
+      "sequenceEdit": {
+        "title": "{name} を編集中",
+        "apply": "変更を適用",
+        "saved": "{name} の構図を変更しました。",
+        "changed": "ターゲットはその間に変更されました。上書きはしていません。編集するには、キャンセルしてからもう一度開いてください。",
+        "gone": "ターゲットはもう存在しません。何も変更していません。",
+        "unavailable": "変更を保存できませんでした。接続を確認して、もう一度お試しください。",
+        "connectionLost": "接続が切れたため、編集を終了しました。これ以上の変更は行われません。"
       }
     },
     "profile": {
@@ -6296,10 +6307,10 @@
         },
         "target": {
           "title": "ターゲットを選択",
-          "description": "星空アトラスで天体を選び、プランに追加します。撮影を開始すると、プランがそこへ移動し、画像でターゲットを中央に導入してガイドを開始します。手動での操作は不要です。",
-          "action": "星空アトラスでターゲットを選択",
+          "description": "SkyAtlasで天体を選び、プランに追加します。撮影を開始すると、プランがそこへ移動し、画像でターゲットを中央に導入してガイドを開始します。手動での操作は不要です。",
+          "action": "SkyAtlasでターゲットを選択",
           "another": "別のターゲットを追加",
-          "how": "星空アトラスで天体をタップ(または検索)してから、「{button}」をタップしてください。",
+          "how": "SkyAtlasで天体をタップ(または検索)してから、「{button}」をタップしてください。",
           "coordinates": "RA {ra}° · Dec {dec}°",
           "summaryMany": "{name}ほか{count}件",
           "calibrationRisk": {
@@ -6314,7 +6325,7 @@
           "watch": "フォーカスカーブを見る",
           "lastRun": "前回のオートフォーカス: {time}",
           "lastFailed": "前回のオートフォーカス({time})は失敗しました。星が写っているか確認して、もう一度お試しください",
-          "pointAtStars": "望遠鏡を星に向ける(星空アトラス)",
+          "pointAtStars": "望遠鏡を星に向ける(SkyAtlas)",
           "setupFirst": "この望遠鏡で最初のオートフォーカスを行う前に、1回セットアップしてください。アシスタントがフォーカサーとカメラを測定し、適切な設定を見つけます。これがないとオートフォーカスは失敗しがちです。",
           "cancelled": "オートフォーカスを中止しました。フォーカサーは元の位置に戻ります。",
           "setup": "オートフォーカスを設定",
@@ -6528,7 +6539,7 @@
       "setupChecks": {
         "title": "最初の夜の前に",
         "locationTitle": "場所が未設定です",
-        "locationText": "機材が自分の位置を認識していません。場所がないと、極軸合わせと星空アトラスは動作しません。",
+        "locationText": "機材が自分の位置を認識していません。場所がないと、極軸合わせとSkyAtlasは動作しません。",
         "locationAction": "場所を設定",
         "databaseTitle": "星図がインストールされていません",
         "databaseText": "極軸合わせとターゲットの導入は、画像を星図と照合します。機材にはまだ星図がありません。",
@@ -7508,8 +7519,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Sky Atlas で開く",
-      "openMosaic": "{name} を Sky Atlas で開く（{count} パネル）",
+      "openAtlas": "SkyAtlas で開く",
+      "openMosaic": "{name} を SkyAtlas で開く（{count} パネル）",
       "offlineInfo": "telescopius.comから個人のターゲットリストを読み込み、オフラインで利用できるようにローカルに保存します。",
       "landing": {
         "title": "Telescopiusプラグイン",
@@ -7520,7 +7531,7 @@
           "features": {
             "loadLists": "Telescopius.comからターゲットリストを読み込む",
             "navigate": "天体に直接ナビゲート",
-            "framingAssistant": "ターゲットを Sky Atlas で開く",
+            "framingAssistant": "ターゲットを SkyAtlas で開く",
             "offlineCache": "高速アクセスのためのオフラインキャッシュ"
           }
         },
@@ -7542,7 +7553,7 @@
             "autoImport": "自動インポート：すべてのターゲットリストを一括取得",
             "smartCache": "スマートキャッシュ：高速なオフラインアクセス",
             "directNavigation": "ダイレクトナビゲーション：ワンクリックでターゲットに移動",
-            "framingIntegration": "モザイクの各パネルを Sky Atlas で表示",
+            "framingIntegration": "モザイクの各パネルを SkyAtlas で表示",
             "locationBased": "位置情報対応：お使いの場所を考慮"
           }
         },
@@ -8068,7 +8079,7 @@
         "center_solve_label": "センタリング + ソルブ",
         "center_solve_text": "プレートソルブしてターゲットをセンタリングします（マウントの接続とキャリブレーション済みオフセットが必要）。",
         "target_solve_label": "ターゲット + ソルブ",
-        "target_solve_text": "ターゲットにスルーしてセンタリングします（マウントの接続と、Celestia Atlasで選択したターゲットが必要）。"
+        "target_solve_text": "ターゲットにスルーしてセンタリングします（マウントの接続と、SkyAtlasで選択したターゲットが必要）。"
       },
       "progress": {
         "title": "ソルブの進行状況",
@@ -9527,8 +9538,6 @@
       "colHost": "母銀河",
       "colRA": "赤経",
       "colDec": "赤緯",
-      "frame": "フレーミング",
-      "frameTitle": "フレーミングアシスタントに送る",
       "fav": "お気に入り",
       "favTitle": "お気に入りに追加",
       "favAdded": "{name} をお気に入りに追加しました",
@@ -10518,7 +10527,6 @@
       "tonightPicks": "今夜のおすすめ",
       "topForWindow": "選択した時間帯のベストターゲット",
       "preview": "プレビュー",
-      "framing": "フレーミング",
       "topFmt": "上位 {n} 件"
     },
     "filters": {
@@ -10565,7 +10573,6 @@
       "slewCenter": "スルー + センタリング",
       "slewCenterPlatesolve": "スルー + センタリング（プレートソルブ）",
       "sendToSequencer": "シーケンサーに送信",
-      "openFraming": "フレーミングアシスタントを開く",
       "seqShort": "シーケンス"
     },
     "preview": {
@@ -10613,12 +10620,12 @@
       "filterNoBelowHorizon": "最大高度 <= 0° のターゲットをフィルタリング",
       "filterAzSector": "bestAzDeg（時間帯内の最大高度時の方位角）でフィルタリング",
       "gpsUpdate": "GPS位置情報を更新",
-      "openFramingFmt": "フレーミングを開く · {ra} / {dec} · 最大高度 {maxAlt}°",
       "tonightScoreFmt": "今夜のスコア：{score} · 最大高度 {maxAlt}° · {hours}時間",
       "redrawChart": "グラフを再描画",
       "lazyVisibleOnly": "表示中のカードのみ読み込む",
       "useCacheHint": "useCacheをtargetpicに渡します",
-      "previewReload": "プレビューを再読み込み"
+      "previewReload": "プレビューを再読み込み",
+      "openAtlasFmt": "SkyAtlas で開く · {ra} / {dec} · 最大高度 {maxAlt}°"
     },
     "empty": {
       "noFavorites": "お気に入りが見つかりません。"
@@ -10670,7 +10677,7 @@
     "monitoring": "モニター",
     "flatWizard": "フラット",
     "framing": "フレーミング",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "設定",
     "about": "情報",
@@ -10929,7 +10936,7 @@
       "autofocusEveryLabel": "間隔（分）",
       "addToSequence": "シーケンスに追加",
       "slewAndCenter": "導入して中心合わせ",
-      "slewAndCenterDescriptionRest": "現在のフレーミング回転を使用してマウントをターゲットに向け、プレートソルブで確認します -- Celestia Atlasなど別の方法でまだ中心合わせをしていない場合は、最初にこれを行ってください。",
+      "slewAndCenterDescriptionRest": "現在のフレーミング回転を使用してマウントをターゲットに向け、プレートソルブで確認します -- SkyAtlasなど別の方法でまだ中心合わせをしていない場合は、最初にこれを行ってください。",
       "slewAndCenterDone": "導入＋中心合わせが完了しました",
       "slewAndCenterFailed": "導入＋中心合わせに失敗しました",
       "quickTrack": "Quick Track",

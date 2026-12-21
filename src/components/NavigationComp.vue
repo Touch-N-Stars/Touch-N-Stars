@@ -541,7 +541,7 @@ import CassiopeiaIcon from '@/components/icons/CassiopeiaIcon.vue';
 import PinsIcon from '@/components/icons/PinsIcon.vue';
 import { watch, computed, ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router';
 import { apiStore } from '@/store/store';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -561,6 +561,7 @@ const settingsStore = useSettingsStore();
 const pluginStore = usePluginStore();
 const cameraStore = useCameraStore();
 const route = useRoute();
+const router = useRouter();
 const appVersion = ref(version);
 const showAboutModal = ref(false);
 
@@ -729,7 +730,22 @@ onMounted(() => {
   }, 500);
 });
 
+// The atlas is an overlay on its own route: '/' normally, the home page in simple mode.
+const atlasPath = computed(() => (simpleModeActive.value ? '/start' : '/'));
+
+// Other pages open the atlas over themselves. Tapping the entry of that page navigates nowhere,
+// so the route watcher below stays silent, but the user wants the page back.
+const removeNavigationHook = router.afterEach((to, _from, failure) => {
+  if (
+    isNavigationFailure(failure, NavigationFailureType.duplicated) &&
+    to.path !== atlasPath.value
+  ) {
+    store.showSkyAtlas = false;
+  }
+});
+
 onBeforeUnmount(() => {
+  removeNavigationHook();
   window.removeEventListener('orientationchange', handleOrientationChange);
   window.removeEventListener('resize', handleOrientationChange);
 });
@@ -737,10 +753,11 @@ onBeforeUnmount(() => {
 watch(
   () => route.path,
   (newPath) => {
-    // The atlas is an overlay on its own route: '/' normally, the home page in simple mode.
-    const atlasPath = simpleModeActive.value ? '/start' : '/';
-    if (newPath !== atlasPath) {
+    if (newPath !== atlasPath.value) {
       store.showSkyAtlas = false;
+    } else if (store.skyAtlasPlan?.edit) {
+      // Editing a sequence target ends with leaving the page it was opened from.
+      store.skyAtlasPlan = null;
     }
     // Force icon visibility after route change
     nextTick(() => {

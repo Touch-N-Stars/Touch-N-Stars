@@ -119,7 +119,14 @@ export const PAGE_ACTIONS = [
   { name: 'mount-parked', route: '/mount', scenario: 'mount', action: 'Unpark' },
   { name: 'autofocus', route: '/autofocus', scenario: 'focus', action: 'Start autofocus' },
   { name: 'guider', route: '/guider', scenario: 'guide', action: 'Guide' },
-  { name: 'framing', route: '/framing', scenario: 'target', action: 'Slew' },
+  {
+    name: 'framing',
+    route: '/framing',
+    scenario: 'target',
+    // Without a position there is nothing to slew to
+    prepare: `${STORE('FramingStore')}.chooseTarget({ Name: 'M 31', RA: 10.6847, Dec: 41.2687 })`,
+    action: 'Slew',
+  },
   {
     name: 'atlas-target',
     route: '/equipment',
@@ -234,7 +241,7 @@ async function checkDoubleTap(options) {
   const atOnce = await page.evaluate(`(async () => {
     ${STORE('settings')}.setSimpleModeStepMark(${JSON.stringify(nightKey())}, 'polar', 'done');
     const button = () => document.querySelector('[data-testid="main-action"]');
-    for (let tries = 0; tries < 200 && !button().innerText.includes('sky atlas'); tries++) {
+    for (let tries = 0; tries < 200 && !button().innerText.includes('SkyAtlas'); tries++) {
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
     button().click();

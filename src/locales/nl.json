@@ -232,7 +232,6 @@
           "Moon": "Maan"
         }
       },
-      "openFraminingModal": "Open in framing-assistent",
       "fovSettings": {
         "rotationAngle": "Camera rotatie",
         "fov": "Gezichtsveld"
@@ -277,7 +276,8 @@
       "rotationRuler": {
         "label": "Rotatiehoek",
         "reset": "Herstellen"
-      }
+      },
+      "deprecated": "De framing-assistent verdwijnt in een van de volgende versies. Alle belangrijke functies zijn al beschikbaar in de SkyAtlas. Gebruik voortaan de SkyAtlas om je opnamen te plannen."
     },
     "tutorial": {
       "previous": "Vorige",
@@ -498,7 +498,7 @@
         "saveFailed": "De locatie kon niet worden opgeslagen: {message}",
         "unsavedHint": "Nog niet opgeslagen. Wordt automatisch opgeslagen als je op Volgende tikt.",
         "savedHint": "Locatie opgeslagen.",
-        "missingHint": "Nog geen locatie ingesteld. Pooluitlijning en de sterrenatlas hebben die nodig."
+        "missingHint": "Nog geen locatie ingesteld. Pooluitlijning en de SkyAtlas hebben die nodig."
       },
       "telescope": {
         "title": "Je telescoop",
@@ -641,7 +641,7 @@
           },
           "warn": {
             "mount": "Geen mount geselecteerd",
-            "location": "Ontbreekt: pooluitlijning en de sterrenatlas hebben die nodig",
+            "location": "Ontbreekt: pooluitlijning en de SkyAtlas hebben die nodig",
             "telescope": "Brandpuntsafstand ontbreekt: plate solving heeft die nodig",
             "camera": "Geen camera geselecteerd",
             "starDatabase": "Niet geïnstalleerd: plate solving kan niet werken"
@@ -1770,8 +1770,7 @@
         "dso": {
           "targetName": "Doelnaam",
           "positionAngle": "Positiehoek",
-          "loadFromFavorites": "Laden uit favorieten",
-          "loadIntoFraming": "Laden in Framing-assistent"
+          "loadFromFavorites": "Laden uit favorieten"
         },
         "warmCamera": {
           "duration": "Duur (min)"
@@ -1915,7 +1914,6 @@
         "ofTotal": "van {total}",
         "search": "Zoeken",
         "favorites": "Favorieten",
-        "framing": "Framing",
         "noFilter": "Geen filterwissel",
         "chooseFilter": "Kies een filter",
         "exposureTime": "Belichting (s)",
@@ -5725,7 +5723,7 @@
         "location_required": "Hemel aanwijzen heeft een waarnemingslocatie nodig. Stel je locatie in of sta locatietoegang toe.",
         "sensor_error": "Hemel aanwijzen is gestopt omdat er geen sensorgegevens zijn. Probeer het opnieuw of blader handmatig."
       },
-      "loading": "Celestia Atlas wordt geladen…",
+      "loading": "SkyAtlas wordt geladen…",
       "selected_object": {
         "title": "Geselecteerde object",
         "ra": "RA",
@@ -5803,7 +5801,7 @@
         "service_url_label": "serviceUrl",
         "landscape_list_load_failed": "Kan landschappen niet laden.",
         "comet_data_title": "Komeetgegevens",
-        "comet_data_hint": "Download de nieuwste baanelementen uit de Celestia Atlas-release.",
+        "comet_data_hint": "Download de nieuwste baanelementen voor de SkyAtlas.",
         "refresh_comet_data": "Vernieuwen",
         "refreshing_comet_data": "Vernieuwen…",
         "comet_data_updated": "{count} kometen bijgewerkt.",
@@ -5816,7 +5814,7 @@
       },
       "survey": {
         "title": "Fotografische surveygegevens",
-        "hint": "De DSS-kleursurvey wordt eenmalig naar de @:{'general.backendName'}-host gedownload en van daaruit aan de Atlas geleverd. Hogere orders voegen detail toe voor smalle velden.",
+        "hint": "De DSS-kleursurvey wordt eenmalig naar de @:{'general.backendName'}-host gedownload en van daaruit aan de SkyAtlas geleverd. Hogere orders voegen detail toe voor smalle velden.",
         "plugin_update_required": "Werk de Touch'N'Stars-plugin bij om de hemelsurvey te downloaden.",
         "installed": "Geïnstalleerd",
         "free_space": "Vrij op host",
@@ -5841,11 +5839,11 @@
         "delete_keep_option": "{name} behouden, rest verwijderen",
         "delete_all_option": "Alles",
         "delete_confirm_title": "Surveygegevens verwijderen?",
-        "delete_confirm": "De gedownloade hemelsurvey van de @:{'general.backendName'}-host verwijderen? De Atlas toont geen fotografische achtergrond meer totdat deze opnieuw is gedownload.",
-        "delete_confirm_keep": "Elke order boven {name} verwijderen? {name} blijft geïnstalleerd en wordt in de Atlas getoond.",
+        "delete_confirm": "De gedownloade hemelsurvey van de @:{'general.backendName'}-host verwijderen? De SkyAtlas toont geen fotografische achtergrond meer totdat deze opnieuw is gedownload.",
+        "delete_confirm_keep": "Elke order boven {name} verwijderen? {name} blijft geïnstalleerd en wordt in de SkyAtlas getoond.",
         "terms": "Digitized Sky Survey © STScI/NASA, gekleurd en HiPS-verwerkt door CDS (CNRS/Unistra). Vrij voor niet-commercieel gebruik met naamsvermelding; de tegels blijven op je eigen @:{'general.backendName'}-host.",
         "terms_link": "Gebruiksvoorwaarden",
-        "offer_text": "Nu de fotografische hemelachtergrond (DSS, ongeveer {size}) naar de @:{'general.backendName'}-host downloaden? Zonder deze toont de Atlas alleen sterren en catalogusobjecten.",
+        "offer_text": "Nu de fotografische hemelachtergrond (DSS, ongeveer {size}) naar de @:{'general.backendName'}-host downloaden? Zonder deze toont de SkyAtlas alleen sterren en catalogusobjecten.",
         "offer_text_legacy": "De gedownloade hemelachtergrond gebruikt een verouderd formaat. Nu opnieuw downloaden (ongeveer {size})? De oude bestanden worden vervangen.",
         "offer_accept": "Downloaden",
         "offer_decline": "Niet nu",
@@ -5855,7 +5853,7 @@
         "source_nsns": "NSNS kleur",
         "source_dss_hint": "Digitized Sky Survey: fotografische beelden in ware kleuren van de hele hemel.",
         "source_nsns_hint": "Northern Sky Narrowband Survey: [OIII] rood, Hα groen, [SII] blauw, zodat emissienevels hun volledige omvang tonen. Dekt alleen de hemel ten noorden van −16°.",
-        "hint_nsns": "De NSNS-smalbandsurvey wordt eenmalig naar de @:{'general.backendName'}-host gedownload en vanaf daar aan de Atlas geleverd. Hogere orders voegen detail toe voor smalle beeldvelden.",
+        "hint_nsns": "De NSNS-smalbandsurvey wordt eenmalig naar de @:{'general.backendName'}-host gedownload en vanaf daar aan de SkyAtlas geleverd. Hogere orders voegen detail toe voor smalle beeldvelden.",
         "plugin_update_required_nsns": "Werk de Touch'N'Stars-plug-in bij om de NSNS-smalbandsurvey te downloaden.",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg, gelicentieerd onder CC BY-NC-SA 4.0. Gratis voor niet-commercieel gebruik met bronvermelding; de tegels blijven op je eigen @:{'general.backendName'}-host.",
         "source_nsns_ha": "NSNS Hα",
@@ -5896,7 +5894,7 @@
         "target_name_placeholder": "Doelnaam"
       },
       "toolbar": {
-        "label": "Atlasbediening",
+        "label": "SkyAtlas-bediening",
         "mount_center": "Centreren op montering",
         "mount_follow": "Montering volgen",
         "layers": "Lagen",
@@ -5915,7 +5913,7 @@
       },
       "tonight": {
         "title": "Vannacht zichtbaar",
-        "intro": "De beste doelen voor vannacht op jouw locatie, de beste eerst. Tik op een doel om het in de atlas te selecteren.",
+        "intro": "De beste doelen voor vannacht op jouw locatie, de beste eerst. Tik op een doel om het in de SkyAtlas te selecteren.",
         "noSite": "Stel eerst je locatie in het profiel in, dan verschijnen hier de beste doelen voor vannacht.",
         "noDarkNight": "Vannacht wordt het op jouw locatie niet donker genoeg.",
         "nothing": "Vannacht komt geen enkel doel hoog genoeg aan de hemel.",
@@ -5928,6 +5926,19 @@
           "dark_nebula": "Donkere nevel",
           "widefield": "Groothoek"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "SkyAtlas openen",
+      "openInAtlas": "Openen in de SkyAtlas",
+      "invalidTarget": "Dit doel heeft geen geldige coördinaten.",
+      "sequenceEdit": {
+        "title": "{name} bewerken",
+        "apply": "Wijzigingen toepassen",
+        "saved": "De kadrering van {name} is gewijzigd.",
+        "changed": "Het doel is intussen gewijzigd. Er is niets overschreven. Annuleer en open het opnieuw om het te bewerken.",
+        "gone": "Het doel bestaat niet meer. Er is niets gewijzigd.",
+        "unavailable": "De wijziging kon niet worden opgeslagen. Controleer de verbinding en probeer het opnieuw.",
+        "connectionLost": "Het bewerken is beëindigd omdat de verbinding is verbroken. Er wordt verder niets gewijzigd."
       }
     },
     "profile": {
@@ -6296,10 +6307,10 @@
         },
         "target": {
           "title": "Kies een doel",
-          "description": "Kies je object in de sterrenatlas en voeg het toe aan je plan. Zodra de foto's beginnen, gaat het plan ernaartoe, centreert het doel met een opname en start guiding – dat hoef je niet handmatig te doen.",
-          "action": "Kies een doel in de sterrenatlas",
+          "description": "Kies je object in de SkyAtlas en voeg het toe aan je plan. Zodra de foto's beginnen, gaat het plan ernaartoe, centreert het doel met een opname en start guiding – dat hoef je niet handmatig te doen.",
+          "action": "Kies een doel in de SkyAtlas",
           "another": "Nog een doel toevoegen",
-          "how": "Tik op je object in de sterrenatlas (of zoek het) en tik dan op “{button}”.",
+          "how": "Tik op je object in de SkyAtlas (of zoek het) en tik dan op “{button}”.",
           "coordinates": "RA {ra}° · Dec {dec}°",
           "summaryMany": "{name} en {count} meer",
           "calibrationRisk": {
@@ -6314,7 +6325,7 @@
           "watch": "De focuscurve bekijken",
           "lastRun": "Laatste autofocus om {time}",
           "lastFailed": "Laatste autofocus om {time} mislukt – controleer of er sterren zichtbaar zijn en probeer opnieuw",
-          "pointAtStars": "Richt de telescoop op sterren (sterrenatlas)",
+          "pointAtStars": "Richt de telescoop op sterren (SkyAtlas)",
           "setupFirst": "Stel vóór de eerste autofocus met deze telescoop hem eenmalig in: de assistent meet je focuser en camera en vindt werkende instellingen. Zonder dit mislukt de autofocus vaak.",
           "cancelled": "Autofocus geannuleerd. De focuser gaat terug naar waar hij was.",
           "setup": "Autofocus instellen",
@@ -6528,7 +6539,7 @@
       "setupChecks": {
         "title": "Vóór je eerste nacht",
         "locationTitle": "Je locatie ontbreekt",
-        "locationText": "De setup weet niet waar hij staat. Pooluitlijning en de sterrenatlas kunnen niet werken zonder.",
+        "locationText": "De setup weet niet waar hij staat. Pooluitlijning en de SkyAtlas kunnen niet werken zonder.",
         "locationAction": "Locatie instellen",
         "databaseTitle": "Geen sterrenkaart geïnstalleerd",
         "databaseText": "Pooluitlijning en het centreren van een doel vergelijken een opname met een sterrenkaart. De setup heeft er nog geen.",
@@ -7508,8 +7519,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Openen in Sky Atlas",
-      "openMosaic": "{name} openen in Sky Atlas ({count} panelen)",
+      "openAtlas": "Openen in de SkyAtlas",
+      "openMosaic": "{name} openen in de SkyAtlas ({count} panelen)",
       "offlineInfo": "Laad persoonlijke objectenlijst vanuit telescopius.com en bewaar deze lokaal zodat deze offline beschikbaar zijn.",
       "landing": {
         "title": "Telescopius-plug-in",
@@ -7520,7 +7531,7 @@
           "features": {
             "loadLists": "Laad doelobjecten vanuit Telescopius.com",
             "navigate": "Navigeer direct naar objecten",
-            "framingAssistant": "Doelen openen in Sky Atlas",
+            "framingAssistant": "Doelen openen in de SkyAtlas",
             "offlineCache": "Offline cache voor snelle toegang"
           }
         },
@@ -7542,7 +7553,7 @@
             "autoImport": "Automatische Import: Alle object/doellijsten",
             "smartCache": "Smart Cache: Snelle offline toegang",
             "directNavigation": "Directe Navigatie: Slew met 1 click",
-            "framingIntegration": "Mozaïekpanelen bekijken in Sky Atlas",
+            "framingIntegration": "Mozaïekpanelen bekijken in de SkyAtlas",
             "locationBased": "Locatie-gebaseerd: Houdt rekening met je locatie"
           }
         },
@@ -7957,7 +7968,7 @@
         "center_solve_label": "Centreren + oplossen",
         "center_solve_text": "Platesolve en doel centreren (montering verbonden en offset gekalibreerd vereist).",
         "target_solve_label": "Doel + oplossen",
-        "target_solve_text": "Naar doel slewen en centreren (vereist een verbonden montering en een doel geselecteerd in Celestia Atlas)."
+        "target_solve_text": "Naar doel slewen en centreren (vereist een verbonden montering en een doel geselecteerd in de SkyAtlas)."
       },
       "progress": {
         "title": "Oplosvoortgang",
@@ -9527,8 +9538,6 @@
       "colHost": "Host galaxy",
       "colRA": "RA",
       "colDec": "Dec",
-      "frame": "Frame",
-      "frameTitle": "Send to framing assistant",
       "fav": "Favourite",
       "favTitle": "Add to favourites",
       "favAdded": "Added {name} to favourites",
@@ -10518,7 +10527,6 @@
       "tonightPicks": "Selectie van vanavond",
       "topForWindow": "Beste doelen voor het geselecteerde tijdvenster",
       "preview": "Voorbeeld",
-      "framing": "Kadrering",
       "topFmt": "Top {n}"
     },
     "filters": {
@@ -10565,7 +10573,6 @@
       "slewCenter": "Slew + Centreren",
       "slewCenterPlatesolve": "Slew + Centreren (platesolve)",
       "sendToSequencer": "Naar sequencer sturen",
-      "openFraming": "Kadreringsassistent openen",
       "seqShort": "Seq"
     },
     "preview": {
@@ -10613,12 +10620,12 @@
       "filterNoBelowHorizon": "Filtert doelen met maxAlt <= 0°",
       "filterAzSector": "Filteren op bestAzDeg (azimut bij hoogste hoogte in venster)",
       "gpsUpdate": "GPS-locatie bijwerken",
-      "openFramingFmt": "Kadrering openen · {ra} / {dec} · MaxAlt {maxAlt}°",
       "tonightScoreFmt": "Vanavond-score: {score} · MaxAlt {maxAlt}° · {hours}h",
       "redrawChart": "Grafiek hertekenen",
       "lazyVisibleOnly": "Alleen voor zichtbare kaarten laden",
       "useCacheHint": "Geeft useCache door aan targetpic",
-      "previewReload": "Voorbeeld herladen"
+      "previewReload": "Voorbeeld herladen",
+      "openAtlasFmt": "Openen in de SkyAtlas · {ra} / {dec} · MaxAlt {maxAlt}°"
     },
     "empty": {
       "noFavorites": "Geen favorieten gevonden."
@@ -10670,7 +10677,7 @@
     "monitoring": "Monitor",
     "flatWizard": "Flats",
     "framing": "Framing",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Instell.",
     "about": "Info",
@@ -10929,7 +10936,7 @@
       "autofocusEveryLabel": "Elke (minuten)",
       "addToSequence": "Toevoegen aan Sequentie",
       "slewAndCenter": "Slew & Centreer",
-      "slewAndCenterDescriptionRest": "richt de montering op het doel en bevestigt met plate solving, met je huidige beeldveldrotatie -- doe dit eerst als je het nog niet op een andere manier hebt gecentreerd (bijv. via Celestia Atlas).",
+      "slewAndCenterDescriptionRest": "richt de montering op het doel en bevestigt met plate solving, met je huidige beeldveldrotatie -- doe dit eerst als je het nog niet op een andere manier hebt gecentreerd (bijv. via de SkyAtlas).",
       "slewAndCenterDone": "Slew + centreren voltooid",
       "slewAndCenterFailed": "Slew + centreren mislukt",
       "quickTrack": "Quick Track",

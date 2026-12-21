@@ -108,18 +108,17 @@
       </div>
 
       <!-- Selected Item Details -->
-      <div
-        v-if="framingStore.selectedItem"
-        class="grid grid-cols-2 mt-4 p-4 border border-line rounded shadow"
-      >
+      <div v-if="showsDetails" class="grid grid-cols-2 mt-4 p-4 border border-line rounded shadow">
         <div class="flex flex-col justify-between">
           <div class="text-xs">
-            <p v-if="framingStore.selectedItem['Common names']">
+            <p v-if="framingStore.selectedItem?.['Common names']">
               <strong>Name:</strong>
               {{ framingStore.selectedItem['Common names'] }}
             </p>
-            <p>{{ framingStore.selectedItem.Name }}</p>
-            <p v-if="framingStore.selectedItem.M">
+            <p>
+              {{ framingStore.selectedItem?.Name ?? $t('components.framing.customTarget') }}
+            </p>
+            <p v-if="framingStore.selectedItem?.M">
               {{ framingStore.selectedItem.M }}
             </p>
           </div>
@@ -131,34 +130,38 @@
 
       <!-- Altitude chart -->
       <SkyChart
-        v-if="framingStore.selectedItem"
-        :target="{ RA: framingStore.selectedItem.RA, Dec: framingStore.selectedItem.Dec }"
+        v-if="showsDetails"
+        :target="{
+          RA: framingStore.selectedItem?.RA ?? framingStore.RAangle,
+          Dec: framingStore.selectedItem?.Dec ?? framingStore.DECangle,
+        }"
         :coordinates="{
           latitude: appStore.profileInfo?.AstrometrySettings?.Latitude ?? 0,
           longitude: appStore.profileInfo?.AstrometrySettings?.Longitude ?? 0,
         }"
       />
 
-      <!-- Open Framing Page Button -->
-      <div v-if="framingStore.selectedItem" class="mb-4">
-        <button @click="openFraming" class="tns-btn-secondary">
-          {{ $t('components.framing.openFraminingModal') }}
+      <!-- Plan the shot in the sky atlas -->
+      <div class="mb-4 mt-4">
+        <button
+          type="button"
+          class="tns-btn-secondary"
+          :disabled="!framingStore.hasPosition"
+          @click="openFramingTarget"
+        >
+          {{ $t('components.celestiaAtlas.openInAtlas') }}
         </button>
       </div>
 
       <div>
-        <slewAndCenter
-          v-model:RAangleString="framingStore.RAangleString"
-          v-model:DECangleString="framingStore.DECangleString"
-          @slew="slew"
-        />
+        <slewAndCenter />
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 import Papa from 'papaparse';
 import apiService from '@/services/apiService';
 import slewAndCenter from '@/components/framing/slewAndCenter.vue';
@@ -169,18 +172,25 @@ import SkyChart from '@/components/framing/SkyChart.vue';
 import FavTargets from '@/components/favTargets/FavTargets.vue';
 import SaveFavTargets from '@/components/favTargets/SaveFavTargets.vue';
 import FitsPlateSolve from '@/components/fitsPlatesolve/FitsPlateSolve.vue';
-import { raDecToAltAz, degreesToHMS, degreesToDMS } from '@/utils/utils';
+import { raDecToAltAz } from '@/utils/utils';
 import { timeSync } from '@/utils/timeSync';
 import { apiStore } from '@/store/store';
-import { useRouter } from 'vue-router';
+import { useSkyAtlas } from '@/composables/useSkyAtlas';
 
 const framingStore = useFramingStore();
 const appStore = apiStore();
-const router = useRouter();
+const { openFramingTarget } = useSkyAtlas();
 
-function openFraming() {
-  router.push('/framing');
-}
+// Picture and altitude chart of the chosen object. They stay for coordinates typed over it, so the
+// page does not jump away under the button that is tapped right after typing.
+const showsDetails = ref(Boolean(framingStore.selectedItem));
+watch(
+  () => [framingStore.selectedItem, framingStore.hasPosition],
+  ([selectedItem, hasPosition]) => {
+    showsDetails.value = Boolean(selectedItem) || (showsDetails.value && hasPosition);
+  }
+);
+
 const stars = ref([]);
 const selectedStar = ref(null);
 const currentSiderealTime = ref(0);
@@ -259,23 +269,7 @@ function selectTarget(item) {
     return;
   }
 
-  framingStore.selectedItem = item;
-  framingStore.RAangle = item.RA;
-  framingStore.DECangle = item.Dec;
-  framingStore.RAangleString = degreesToHMS(item.RA);
-  framingStore.DECangleString = degreesToDMS(item.Dec);
-
-  // Berechne und speichere auch Alt/Az
-  const { altitude, azimuth } = raDecToAltAz(
-    item.RA,
-    item.Dec,
-    appStore.profileInfo?.AstrometrySettings?.Latitude ?? 0,
-    appStore.profileInfo?.AstrometrySettings?.Longitude ?? 0
-  );
-  framingStore.ALTangle = altitude;
-  framingStore.AZangle = azimuth;
-  framingStore.ALTangleString = altitude.toFixed(3);
-  framingStore.AZangleString = azimuth.toFixed(3);
+  framingStore.chooseNewTarget(item);
 }
 
 let siderealTimeInterval = null;
@@ -354,26 +348,7 @@ function convertDECtoDegrees(dec) {
 // Applies a star as the current target — shared by the dropdown and the text search,
 // so both paths behave identically.
 async function applyStarSelection(star) {
-  framingStore.RAangleString = degreesToHMS(star.raDeg);
-  framingStore.DECangleString = degreesToDMS(star.decDeg);
-  framingStore.RAangle = star.raDeg;
-  framingStore.DECangle = star.decDeg;
-  framingStore.selectedItem = {
-    Name: star.name,
-    RA: star.raDeg,
-    Dec: star.decDeg,
-  };
-
-  const { altitude, azimuth } = raDecToAltAz(
-    star.raDeg,
-    star.decDeg,
-    appStore.profileInfo?.AstrometrySettings?.Latitude ?? 0,
-    appStore.profileInfo?.AstrometrySettings?.Longitude ?? 0
-  );
-  framingStore.ALTangle = altitude;
-  framingStore.AZangle = azimuth;
-  framingStore.ALTangleString = altitude.toFixed(3);
-  framingStore.AZangleString = azimuth.toFixed(3);
+  framingStore.chooseNewTarget({ Name: star.name, RA: star.raDeg, Dec: star.decDeg });
 
   try {
     await apiService.setFramingImageSource('SKYATLAS');
@@ -427,16 +402,5 @@ function updateSiderealTime() {
   const GMST = 18.697374558 + 24.06570982441908 * (JD - 2451545.0);
   currentSiderealTime.value =
     (GMST % 24) * 15 + (appStore.profileInfo?.AstrometrySettings?.Longitude ?? 0) / 15;
-}
-
-async function slew() {
-  let RA_deg, DEC_deg;
-  RA_deg = hmsToDegrees(framingStore.RAangleString);
-  DEC_deg = dmsToDegrees(framingStore.DECangleString);
-  try {
-    await apiService.setFramingCoordinates(RA_deg, DEC_deg);
-  } catch (error) {
-    console.error('Error during slew:', error);
-  }
 }
 </script>

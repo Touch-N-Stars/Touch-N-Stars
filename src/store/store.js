@@ -693,6 +693,8 @@ export const apiStore = defineStore('store', {
     },
 
     clearAllStates() {
+      // A sequence target being edited in the atlas belongs to this session.
+      if (this.skyAtlasPlan?.edit) this.showSkyAtlas = false;
       this.skyAtlasPlan = null;
       // The reset below writes defaults directly, bypassing the cache; without
       // clearing it, an identical post-reconnect payload would be skipped and
