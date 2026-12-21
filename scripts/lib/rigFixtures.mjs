@@ -57,7 +57,7 @@ export const SERIAL_PORTS = {
 
 export const RIG_PROFILE_ID = 'rig-profile';
 const EMPTY_PROFILE_SECTION = { Id: 'No_Device' };
-function profileFor({ profileId, devices, coolingPreset, guideCamera }) {
+function profileFor({ profileId, devices, coolingPreset, guideCamera, optics }) {
   const profile = {
     Id: profileId,
     Name: 'Main rig',
@@ -87,6 +87,11 @@ function profileFor({ profileId, devices, coolingPreset, guideCamera }) {
   });
   if (!guideCamera) profile.GuideCameraSettings = { ...EMPTY_PROFILE_SECTION };
   profile.FilterWheelSettings.FilterWheelFilters = FILTERS;
+  if (optics) {
+    profile.CameraSettings.PixelSize = 3.76;
+    profile.TelescopeSettings.FocalLength = 600;
+    profile.FramingAssistantSettings = { CameraWidth: 6248, CameraHeight: 4176 };
+  }
   return profile;
 }
 
@@ -175,6 +180,20 @@ const item = (Id, type, Status, extra = {}) => ({
   Status,
   ...extra,
 });
+
+/** The text the plugin sends for the target of a container: whole seconds, J2000. */
+export function targetText(raDeg, decDeg, rotation) {
+  const parts = (value) => {
+    const seconds = Math.round(value * 3600);
+    return [seconds / 3600, (seconds / 60) % 60, seconds % 60].map((part) =>
+      String(Math.floor(part)).padStart(2, '0')
+    );
+  };
+  const [hours, raMinutes, raSeconds] = parts(raDeg / 15);
+  const [degrees, decMinutes, decSeconds] = parts(Math.abs(decDeg));
+  const sign = decDeg < 0 ? '-' : '';
+  return `RA: ${hours}:${raMinutes}:${raSeconds}; Dec: ${sign}${degrees}° ${decMinutes}' ${decSeconds}"; Epoch: J2000; Position Angle: ${rotation}`;
+}
 
 /**
  * One target with one exposure row; `exposures: false` is a target without any, `flip: false` a
@@ -345,7 +364,7 @@ export const SCENARIOS = {
     marks: FOCUS_AND_POLAR,
     action: 'Calibrate once (about 3 min)',
   },
-  target: { ...PREPARED, marks: FOCUS_AND_POLAR, action: 'Choose a target in the sky atlas' },
+  target: { ...PREPARED, marks: FOCUS_AND_POLAR, action: 'Choose a target in the SkyAtlas' },
   'plan-incomplete': {
     ...PREPARED,
     marks: FOCUS_AND_POLAR,
@@ -438,6 +457,12 @@ const DEFAULTS = {
   guideCamera: true,
   hocusFocus: false,
   autofocusRunning: false,
+  // Pixel size, focal length and sensor size in the profile, so that a camera frame can be drawn
+  optics: false,
+  // An error text here refuses the change of a sequence target
+  refusesTarget: null,
+  // A promise here keeps the app waiting for the sequence
+  planGate: null,
 };
 
 // --- Fake backend -----------------------------------------------------------------------------------
@@ -476,11 +501,26 @@ export function createRig(readPicture) {
       query.get('count') === 'true' ? pictureList.length : pictureList
     ),
     '/v2/api/sequence/json': when(() => rig.plan),
+    // Like the real one: addresses the target by its position and leaves everything below it alone
+    '/v2/api/sequence/set-target': when((query) => {
+      if (rig.refusesTarget) return new Refusal(rig.refusesTarget, 409);
+      const [name, ra, dec, rotation, index] = ['name', 'ra', 'dec', 'rotation', 'index'].map(
+        (key) => (key === 'name' ? query.get(key) : Number(query.get(key)))
+      );
+      rig.targetWrites.push({ name, ra, dec, rotation, index });
+      const target = rig.plan.find((area) => area.Id === 'targets').Items[index];
+      target.Name = name;
+      target.Target = targetText(ra, dec, rotation);
+      return 'Target updated';
+    }),
   };
   // The plugin server answers with bare JSON, see startFakeBackend().
   const pluginRoutes = {
     '/api/version': () => (rig?.down ? undefined : { version: '99.0.0.0' }),
-    '/api/sequence/current': when(() => rig.plan),
+    '/api/sequence/current': when(async () => {
+      await rig.planGate;
+      return rig.plan;
+    }),
     '/api/sequence/status': when(() => ({
       Revision: rig.name,
       Running: rig.running,
@@ -549,7 +589,15 @@ export function createRig(readPicture) {
     current: () => rig,
     useScenario(name, changes = {}) {
       rig = name
-        ? { ...DEFAULTS, ...SCENARIOS[name], ...changes, name, events: [], connectRequests: [] }
+        ? {
+            ...DEFAULTS,
+            ...SCENARIOS[name],
+            ...changes,
+            name,
+            events: [],
+            connectRequests: [],
+            targetWrites: [],
+          }
         : null;
       if (rig) {
         rig.connected = [...rig.connected];

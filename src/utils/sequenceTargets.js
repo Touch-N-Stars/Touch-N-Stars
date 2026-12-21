@@ -91,6 +91,28 @@ export function dsoContainerDecString(item) {
   return `${sign}${deg}°${min}'${sec}"`;
 }
 
+/** Position angle of a DSO container in degrees; 0 when it carries none. */
+export function dsoContainerPositionAngle(item) {
+  const angle = Number(parseDsoTargetString(item?.Target)?.PositionAngle);
+  return Number.isFinite(angle) ? angle : 0;
+}
+
+/**
+ * Identifies the target of a DSO container beyond its Id: after a NINA restart or with another
+ * sequence loaded, the plugin hands out the same Ids again for other containers. Made of the
+ * values as they were sent, not of the rounded display texts; NINA keeps the name of the target
+ * apart from the name of its container.
+ */
+export function dsoTargetFingerprint(item) {
+  return JSON.stringify([
+    item?.Name ?? '',
+    item?.Target?.TargetName ?? null,
+    dsoContainerRaDegrees(item),
+    dsoContainerDecDegrees(item),
+    dsoContainerPositionAngle(item),
+  ]);
+}
+
 // Names NINA gives a DSO container before it has a target (its instruction set's type name).
 export const DEFAULT_CONTAINER_NAMES = [
   'Deep Sky Object Instruction Set',

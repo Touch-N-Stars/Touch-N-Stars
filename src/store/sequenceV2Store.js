@@ -1,3 +1,4 @@
+import { toRaw } from 'vue';
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from './store';
@@ -9,9 +10,14 @@ import { syncFolds } from '@/utils/sequenceFolds';
 import i18n from '@/i18n';
 import {
   collectDsoContainers,
+  dsoContainerDecDegrees,
+  dsoContainerPositionAngle,
+  dsoContainerRaDegrees,
+  dsoTargetFingerprint,
   findTargetAreaContainer,
   DSO_CONTAINER_TYPE,
 } from '@/utils/sequenceTargets';
+import { angularSeparationDeg } from '@/utils/astronomy';
 import {
   canKeepCurrentFilter,
   filterNameChoices,
@@ -77,6 +83,17 @@ function isVersionAtLeast(version, minimum) {
     if (diff !== 0) return diff > 0;
   }
   return true;
+}
+
+// Whether a container already carries these values. A target sent as text has its coordinates in
+// full seconds, which moves it by up to 8 arcsec; sent as an object it is exact.
+function hasDsoTarget(container, { raDeg, decDeg, rotation }) {
+  const ra = dsoContainerRaDegrees(container);
+  const dec = dsoContainerDecDegrees(container);
+  if (ra === null || dec === null) return false;
+  const turned = Math.abs(((dsoContainerPositionAngle(container) - rotation + 540) % 360) - 180);
+  const tolerance = (typeof container.Target === 'string' ? 8 : 0.1) / 3600;
+  return angularSeparationDeg(ra, dec, raDeg, decDeg) < tolerance && turned < 0.01;
 }
 
 export const useSequenceV2Store = defineStore('sequenceV2Store', {
@@ -163,8 +180,11 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     async loadCurrent() {
       const store = apiStore();
       if (!store.isBackendReachable) return false;
+      const epoch = store.connectionEpoch;
       try {
         const res = await apiService.fetchSequenceCurrent();
+        // The answer of the instance before a switch is not the sequence of the new one.
+        if (epoch !== store.connectionEpoch) return false;
         const items = res?.Data?.Items ?? (Array.isArray(res) ? res : null);
         if (Array.isArray(items)) {
           this.data = items;
@@ -699,6 +719,50 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       }
       await this.refresh();
       return result;
+    },
+
+    // Writes the framing of one target that was opened for editing earlier (sky atlas). The
+    // sequence may have changed since then, so it is read again first and only the very target
+    // the edit started from is written: same Id and still the same name, position and angle.
+    // edit is store.skyAtlasPlan.edit: once it is closed, or the connection or instance it was
+    // applied on is gone, nothing is written any more. Returns { ok, locked, error } like
+    // setDsoTarget().
+    async applyDsoTargetEdit(edit, { raDeg, decDeg, rotation }) {
+      const app = apiStore();
+      const settings = useSettingsStore();
+      const readSession = () =>
+        JSON.stringify([
+          app.connectionEpoch,
+          settings.selectedInstanceId,
+          settings.connection.ip,
+          settings.connection.port,
+        ]);
+      const session = readSession();
+      const isActive = () =>
+        app.isBackendReachable &&
+        app.showSkyAtlas &&
+        toRaw(app.skyAtlasPlan?.edit) === toRaw(edit) &&
+        readSession() === session;
+      const failed = (key) => ({
+        ok: false,
+        error: i18n.global.t(`components.celestiaAtlas.sequenceEdit.${key}`),
+      });
+      if (this._isControlsLocked()) return { ok: false, locked: true };
+      const loaded = isActive() && (await this.loadCurrent());
+      // Reading takes a moment, in which the user may have left or the connection may be gone.
+      // From here to the request in setDsoTarget() nothing waits any more.
+      if (!loaded || !isActive()) return failed('unavailable');
+
+      const container = collectDsoContainers(this.data).find((c) => c.Id === edit.id);
+      if (!container) return failed('gone');
+      if (dsoTargetFingerprint(container) !== edit.fingerprint) {
+        // A first try whose answer got lost has written these values already.
+        return hasDsoTarget(container, { raDeg, decDeg, rotation })
+          ? { ok: true }
+          : failed('changed');
+      }
+      const name = container.Target?.TargetName || container.Name || '';
+      return this.setDsoTarget(edit.id, name, raDeg, decDeg, rotation);
     },
 
     // Adds an empty DSO container. afterId is the DSO container to insert behind; null

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { nextTick, ref } from 'vue';
-import { useModalEscape } from '@/composables/useModalEscape';
+import { dismissTopModal, isOnTop, useModalEscape } from '@/composables/useModalEscape';
 import { mountComposable } from '../../test-helpers/pollingTestEnv.js';
 
 function fakeOverlay() {
@@ -123,4 +123,28 @@ test('the key listener lives only while a Modal is on screen', async (t) => {
 
   unmounted.unmount();
   assert.equal(listeners.size, 0);
+});
+
+test('the Android back button addresses the Modal on top and reports it', async (t) => {
+  const { screen, openModal } = setup(t);
+  const modal = await openModal();
+
+  screen.top = { parent: modal.overlay };
+  assert.equal(dismissTopModal(), true);
+  assert.equal(modal.dismissed, 1);
+
+  screen.top = { id: 'screen-lock' };
+  assert.equal(dismissTopModal(), false);
+  assert.equal(modal.dismissed, 1);
+});
+
+test('a surface is on top only while nothing covers it', (t) => {
+  const { screen } = setup(t);
+  const surface = fakeOverlay();
+
+  screen.top = { parent: surface };
+  assert.equal(isOnTop(surface), true);
+  screen.top = { id: 'dialog' };
+  assert.equal(isOnTop(surface), false);
+  assert.equal(isOnTop(null), false);
 });

@@ -56,20 +56,14 @@ export function dmsToDegrees(dmsString) {
   return sign * (degrees + minutes / 60 + seconds / 3600);
 }
 
+// Reads 12.5, 12,5 or 12:30:00 as degrees; null for anything else, also when it is incomplete.
 export function parseAngleInput(input) {
-  input = input.replace(',', '.').trim();
-  if (input.includes(':')) {
-    const parts = input.split(':').map(Number);
-    if (parts.length === 3) {
-      const [deg, min, sec] = parts;
-      return Math.sign(deg) * (Math.abs(deg) + min / 60 + sec / 3600);
-    }
-  }
-  const value = parseFloat(input);
-  if (!isNaN(value)) {
-    return value;
-  }
-  return null;
+  const text = input.replace(',', '.').trim();
+  if (/^[+-]?\d+(\.\d*)?$/.test(text)) return parseFloat(text);
+  const parts = /^([+-]?)(\d+):([0-5]?\d):([0-5]?\d(?:\.\d+)?)$/.exec(text);
+  if (!parts) return null;
+  const [, sign, deg, min, sec] = parts;
+  return (sign === '-' ? -1 : 1) * (Number(deg) + min / 60 + sec / 3600);
 }
 
 export function rad2deg(rad) {

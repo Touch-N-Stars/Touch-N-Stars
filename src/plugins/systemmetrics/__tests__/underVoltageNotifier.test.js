@@ -21,7 +21,7 @@ test('notifies once while PINS undervoltage remains active', () => {
   ]);
 });
 
-test('does not notify outside PINS mode or for historical undervoltage', () => {
+test('warns once for historical undervoltage only in PINS mode', () => {
   const toasts = [];
   const notify = createUnderVoltageNotifier({
     showToast: (toast) => toasts.push(toast),
@@ -29,8 +29,9 @@ test('does not notify outside PINS mode or for historical undervoltage', () => {
   });
 
   assert.equal(notify({ underVoltage: true }, false), false);
-  assert.equal(notify({ underVoltage: false, underVoltageOccurred: true }, true), false);
-  assert.deepEqual(toasts, []);
+  assert.equal(notify({ underVoltage: false, underVoltageOccurred: true }, true), true);
+  assert.equal(toasts[0].autoClose, true);
+  assert.equal(notify({ underVoltageOccurred: true }, true), false);
 });
 
 test('notifies again when undervoltage clears and recurs', () => {

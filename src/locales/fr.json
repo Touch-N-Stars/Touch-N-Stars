@@ -232,7 +232,6 @@
           "Moon": "Lune"
         }
       },
-      "openFraminingModal": "Ouvrir dans l'assistant de cadrage",
       "fovSettings": {
         "rotationAngle": "Rotation de la caméra",
         "fov": "Champ de vision"
@@ -277,7 +276,8 @@
       "rotationRuler": {
         "label": "Angle de rotation",
         "reset": "Réinitialiser"
-      }
+      },
+      "deprecated": "L'assistant de cadrage sera supprimé dans l'une des prochaines versions. Toutes les fonctions importantes sont déjà disponibles dans le SkyAtlas. Utilisez désormais le SkyAtlas pour planifier vos images."
     },
     "tutorial": {
       "previous": "Précédent",
@@ -498,7 +498,7 @@
         "saveFailed": "Impossible d'enregistrer le lieu : {message}",
         "unsavedHint": "Pas encore enregistré. Enregistré automatiquement quand vous appuyez sur Suivant.",
         "savedHint": "Position enregistrée.",
-        "missingHint": "Aucune position définie. L'alignement polaire et l'atlas du ciel en ont besoin."
+        "missingHint": "Aucune position définie. L'alignement polaire et le SkyAtlas en ont besoin."
       },
       "telescope": {
         "title": "Ton télescope",
@@ -641,7 +641,7 @@
           },
           "warn": {
             "mount": "Aucune monture sélectionnée",
-            "location": "Manquante : l'alignement polaire et l'atlas du ciel en ont besoin",
+            "location": "Manquante : l'alignement polaire et le SkyAtlas en ont besoin",
             "telescope": "Focale manquante : le plate solving en a besoin",
             "camera": "Aucune caméra sélectionnée",
             "starDatabase": "Non installée : le plate solving ne peut pas fonctionner"
@@ -1770,8 +1770,7 @@
         "dso": {
           "targetName": "Nom de la cible",
           "positionAngle": "Angle de position",
-          "loadFromFavorites": "Charger depuis les favoris",
-          "loadIntoFraming": "Charger dans l'Assistant de Cadrage"
+          "loadFromFavorites": "Charger depuis les favoris"
         },
         "warmCamera": {
           "duration": "Durée (min)"
@@ -1915,7 +1914,6 @@
         "ofTotal": "sur {total}",
         "search": "Recherche",
         "favorites": "Favoris",
-        "framing": "Framing",
         "noFilter": "Pas de changement de filtre",
         "chooseFilter": "Choisir un filtre",
         "exposureTime": "Pose (s)",
@@ -5701,6 +5699,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Modifier le cadrage",
+        "apply": "Appliquer",
+        "reset": "Rétablir le cadrage initial",
+        "center": "Centrer sur la cible",
+        "fine": "Fin",
+        "coarse": "Large",
+        "left": "Déplacer à gauche",
+        "right": "Déplacer à droite",
+        "up": "Déplacer vers le haut",
+        "down": "Déplacer vers le bas",
+        "hint": "Appui long sur la carte pour définir le centre."
+      },
       "invalidCoordinate": "Saisie incorrecte pour {axis}. Exemple : {example}",
       "selectCoordinates": "Sélectionner la cible",
       "orientation": {
@@ -5712,7 +5723,7 @@
         "location_required": "Le pointage du ciel a besoin d'un lieu d'observation. Définis ton site ou autorise l'accès à la position.",
         "sensor_error": "Le pointage du ciel s'est arrêté car les données des capteurs sont indisponibles. Réessaie ou navigue à la main."
       },
-      "loading": "Chargement de Celestia Atlas…",
+      "loading": "Chargement du SkyAtlas…",
       "selected_object": {
         "title": "Objet sélectionné",
         "ra": "RA",
@@ -5790,7 +5801,7 @@
         "service_url_label": "URL du service",
         "landscape_list_load_failed": "Échec du chargement des paysages.",
         "comet_data_title": "Données des comètes",
-        "comet_data_hint": "Télécharge les derniers éléments orbitaux de la version Celestia Atlas.",
+        "comet_data_hint": "Télécharge les derniers éléments orbitaux pour le SkyAtlas.",
         "refresh_comet_data": "Actualiser",
         "refreshing_comet_data": "Actualisation…",
         "comet_data_updated": "{count} comètes actualisées.",
@@ -5803,7 +5814,7 @@
       },
       "survey": {
         "title": "Données de relevé photographique",
-        "hint": "Le relevé couleur DSS est téléchargé une fois sur l'hôte @:{'general.backendName'} et fourni à l'Atlas depuis celui-ci. Les ordres supérieurs ajoutent des détails pour les champs étroits.",
+        "hint": "Le relevé couleur DSS est téléchargé une fois sur l'hôte @:{'general.backendName'} et fourni au SkyAtlas depuis celui-ci. Les ordres supérieurs ajoutent des détails pour les champs étroits.",
         "plugin_update_required": "Veuillez mettre à jour le plugin Touch'N'Stars pour télécharger le relevé du ciel.",
         "installed": "Installé",
         "free_space": "Libre sur l'hôte",
@@ -5828,11 +5839,11 @@
         "delete_keep_option": "Conserver {name}, supprimer le reste",
         "delete_all_option": "Tout",
         "delete_confirm_title": "Supprimer les données du relevé ?",
-        "delete_confirm": "Supprimer le relevé du ciel téléchargé depuis l'hôte @:{'general.backendName'} ? L'Atlas n'affichera plus de fond photographique tant qu'il ne sera pas téléchargé à nouveau.",
-        "delete_confirm_keep": "Supprimer tous les ordres au-dessus de {name} ? {name} reste installé et continue d'être affiché dans l'Atlas.",
+        "delete_confirm": "Supprimer le relevé du ciel téléchargé depuis l'hôte @:{'general.backendName'} ? Le SkyAtlas n'affichera plus de fond photographique tant qu'il ne sera pas téléchargé à nouveau.",
+        "delete_confirm_keep": "Supprimer tous les ordres au-dessus de {name} ? {name} reste installé et continue d'être affiché dans le SkyAtlas.",
         "terms": "Digitized Sky Survey © STScI/NASA, colorisé et traité en HiPS par le CDS (CNRS/Unistra). Utilisation gratuite non commerciale avec attribution ; les tuiles restent sur votre propre hôte @:{'general.backendName'}.",
         "terms_link": "Conditions d'utilisation",
-        "offer_text": "Télécharger le fond photographique du ciel (DSS, environ {size}) sur l'hôte @:{'general.backendName'} maintenant ? Sans lui, l'Atlas n'affiche que les étoiles et les objets du catalogue.",
+        "offer_text": "Télécharger le fond photographique du ciel (DSS, environ {size}) sur l'hôte @:{'general.backendName'} maintenant ? Sans lui, le SkyAtlas n'affiche que les étoiles et les objets du catalogue.",
         "offer_text_legacy": "Le fond du ciel téléchargé utilise un format obsolète. Le télécharger à nouveau maintenant (environ {size}) ? Les anciens fichiers seront remplacés.",
         "offer_accept": "Télécharger",
         "offer_decline": "Pas maintenant",
@@ -5842,7 +5853,7 @@
         "source_nsns": "NSNS couleur",
         "source_dss_hint": "Digitized Sky Survey : images photographiques en vraies couleurs de tout le ciel.",
         "source_nsns_hint": "Northern Sky Narrowband Survey : [OIII] rouge, Hα vert, [SII] bleu, pour que les nébuleuses à émission montrent toute leur étendue. Couvre uniquement le ciel au nord de −16°.",
-        "hint_nsns": "Le survey à bande étroite NSNS est téléchargé une seule fois sur l'hôte @:{'general.backendName'} et servi à l'Atlas depuis celui-ci. Les ordres supérieurs ajoutent du détail pour les champs étroits.",
+        "hint_nsns": "Le survey à bande étroite NSNS est téléchargé une seule fois sur l'hôte @:{'general.backendName'} et servi au SkyAtlas depuis celui-ci. Les ordres supérieurs ajoutent du détail pour les champs étroits.",
         "plugin_update_required_nsns": "Veuillez mettre à jour le plugin Touch'N'Stars pour télécharger le survey à bande étroite NSNS.",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg, sous licence CC BY-NC-SA 4.0. Gratuit pour un usage non commercial avec attribution ; les tuiles restent sur votre propre hôte @:{'general.backendName'}.",
         "source_nsns_ha": "NSNS Hα",
@@ -5883,7 +5894,7 @@
         "target_name_placeholder": "Nom de la cible"
       },
       "toolbar": {
-        "label": "Commandes de l'atlas",
+        "label": "Commandes du SkyAtlas",
         "mount_center": "Centrer sur la monture",
         "mount_follow": "Suivre la monture",
         "layers": "Calques",
@@ -5902,7 +5913,7 @@
       },
       "tonight": {
         "title": "Visible cette nuit",
-        "intro": "Les meilleures cibles de cette nuit à votre position, les meilleures en premier. Touchez-en une pour la sélectionner dans l'atlas.",
+        "intro": "Les meilleures cibles de cette nuit à votre position, les meilleures en premier. Touchez-en une pour la sélectionner dans le SkyAtlas.",
         "noSite": "Définissez d'abord votre position dans le profil : les meilleures cibles de la nuit s'afficheront ici.",
         "noDarkNight": "Il ne fait pas assez sombre cette nuit à votre position.",
         "nothing": "Aucune cible ne monte assez haut dans le ciel cette nuit.",
@@ -5915,6 +5926,19 @@
           "dark_nebula": "Nébuleuse obscure",
           "widefield": "Grand champ"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "Ouvrir le SkyAtlas",
+      "openInAtlas": "Ouvrir dans le SkyAtlas",
+      "invalidTarget": "Cette cible n'a pas de coordonnées valides.",
+      "sequenceEdit": {
+        "title": "Modification de {name}",
+        "apply": "Appliquer",
+        "saved": "Le cadrage de {name} a été modifié.",
+        "changed": "La cible a été modifiée entre-temps. Rien n'a été écrasé. Annulez puis rouvrez-la pour la modifier.",
+        "gone": "La cible n'existe plus. Rien n'a été modifié.",
+        "unavailable": "La modification n'a pas pu être enregistrée. Vérifiez la connexion et réessayez.",
+        "connectionLost": "La modification a pris fin car la connexion a été perdue. Plus rien ne sera modifié."
       }
     },
     "profile": {
@@ -6283,10 +6307,10 @@
         },
         "target": {
           "title": "Choisir une cible",
-          "description": "Choisissez votre objet dans l'atlas du ciel et ajoutez-le à votre plan. Au début des prises de vue, le plan s'y rend, centre la cible avec une image et démarre le guidage : vous n'avez rien à faire à la main.",
-          "action": "Choisir une cible dans l'atlas du ciel",
+          "description": "Choisissez votre objet dans le SkyAtlas et ajoutez-le à votre plan. Au début des prises de vue, le plan s'y rend, centre la cible avec une image et démarre le guidage : vous n'avez rien à faire à la main.",
+          "action": "Choisir une cible dans le SkyAtlas",
           "another": "Ajouter une autre cible",
-          "how": "Appuyez sur votre objet dans l'atlas du ciel (ou cherchez-le), puis sur « {button} ».",
+          "how": "Appuyez sur votre objet dans le SkyAtlas (ou cherchez-le), puis sur « {button} ».",
           "coordinates": "AD {ra}° · Déc {dec}°",
           "summaryMany": "{name} et {count} autres",
           "calibrationRisk": {
@@ -6301,7 +6325,7 @@
           "watch": "Suivre la courbe de mise au point",
           "lastRun": "Dernier autofocus à {time}",
           "lastFailed": "Dernier autofocus à {time} échoué : vérifiez que des étoiles sont visibles et réessayez",
-          "pointAtStars": "Pointer le télescope vers des étoiles (atlas du ciel)",
+          "pointAtStars": "Pointer le télescope vers des étoiles (SkyAtlas)",
           "setupFirst": "Avant le premier autofocus avec ce télescope, configurez-le une fois : l'assistant mesure votre focuser et votre caméra et trouve des réglages adaptés. Sans cela, l'autofocus échoue souvent.",
           "cancelled": "Autofocus annulé. Le focuseur revient à sa position précédente.",
           "setup": "Configurer l'autofocus",
@@ -6515,7 +6539,7 @@
       "setupChecks": {
         "title": "Avant votre première nuit",
         "locationTitle": "Votre position est manquante",
-        "locationText": "Le montage ne sait pas où il se trouve. L'alignement polaire et l'atlas du ciel ne peuvent pas fonctionner sans cela.",
+        "locationText": "Le montage ne sait pas où il se trouve. L'alignement polaire et le SkyAtlas ne peuvent pas fonctionner sans cela.",
         "locationAction": "Définir la position",
         "databaseTitle": "Aucune carte du ciel installée",
         "databaseText": "L'alignement polaire et le centrage d'une cible comparent une image à une carte du ciel. Le montage n'en a pas encore.",
@@ -7495,8 +7519,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Ouvrir dans Sky Atlas",
-      "openMosaic": "Ouvrir {name} dans Sky Atlas ({count} panneaux)",
+      "openAtlas": "Ouvrir dans le SkyAtlas",
+      "openMosaic": "Ouvrir {name} dans le SkyAtlas ({count} panneaux)",
       "offlineInfo": "Charge les listes de cibles personnelles depuis telescopius.com et les stocke localement pour une disponibilité hors ligne.",
       "landing": {
         "title": "Plugin Telescopius",
@@ -7507,7 +7531,7 @@
           "features": {
             "loadLists": "Charger les listes de cibles depuis Telescopius.com",
             "navigate": "Naviguer directement vers les objets",
-            "framingAssistant": "Ouvrir des cibles dans Sky Atlas",
+            "framingAssistant": "Ouvrir des cibles dans le SkyAtlas",
             "offlineCache": "Cache hors ligne pour un accès rapide"
           }
         },
@@ -7529,7 +7553,7 @@
             "autoImport": "Import automatique: Toutes les listes de cibles en une fois",
             "smartCache": "Cache intelligent: Accès rapide hors ligne",
             "directNavigation": "Navigation directe: Déplacer en un clic",
-            "framingIntegration": "Afficher les panneaux de la mosaïque dans Sky Atlas",
+            "framingIntegration": "Afficher les panneaux de la mosaïque dans le SkyAtlas",
             "locationBased": "Basé sur la localisation: Considère votre emplacement"
           }
         },
@@ -7944,7 +7968,7 @@
         "center_solve_label": "Centrer + Solve",
         "center_solve_text": "Platesolve et centrer la cible (nécessite monture connectée + offset calibré).",
         "target_solve_label": "Cibler + Résoudre",
-        "target_solve_text": "Aller vers la cible + Centrer (nécessite une monture connectée et une cible sélectionnée dans Celestia Atlas)."
+        "target_solve_text": "Aller vers la cible + Centrer (nécessite une monture connectée et une cible sélectionnée dans le SkyAtlas)."
       },
       "progress": {
         "title": "Progression Solve",
@@ -9514,8 +9538,6 @@
       "colHost": "Host galaxy",
       "colRA": "RA",
       "colDec": "Dec",
-      "frame": "Frame",
-      "frameTitle": "Send to framing assistant",
       "fav": "Favourite",
       "favTitle": "Add to favourites",
       "favAdded": "Added {name} to favourites",
@@ -9835,6 +9857,11 @@
       "firmwareFlags": "Indicateurs du micrologiciel",
       "underVoltageActive": "Sous-tension détectée",
       "underVoltageOccurred": "Sous-tension antérieure",
+      "usbOverCurrent": "Surintensité USB détectée",
+      "usbOverCurrentHelp": "Vérifiez les périphériques USB, les câbles et l’alimentation du concentrateur avant de vous reconnecter.",
+      "powerBlocked": "Les nouvelles connexions de périphériques sont bloquées pour éviter des dommages. Vérifiez le bloc d’alimentation et les câbles, puis relancez le contrôle.",
+      "checkPower": "Vérifier à nouveau",
+      "powerUnknown": "Impossible de confirmer la résolution du problème d’alimentation.",
       "powerHealthy": "Normal",
       "underVoltageActiveHelp": "Le Pi est actuellement sous-alimenté. Vérifiez l’alimentation, le câble et la charge des périphériques connectés.",
       "underVoltageHistoryHelp": "Une sous-tension s’est produite depuis le démarrage. Vérifiez l’alimentation et le câble si le système est instable.",
@@ -10500,7 +10527,6 @@
       "tonightPicks": "Sélection de ce soir",
       "topForWindow": "Meilleures cibles pour la fenêtre horaire sélectionnée",
       "preview": "Aperçu",
-      "framing": "Cadrage",
       "topFmt": "Top {n}"
     },
     "filters": {
@@ -10547,7 +10573,6 @@
       "slewCenter": "Slew + Centrer",
       "slewCenterPlatesolve": "Slew + Centrer (platesolve)",
       "sendToSequencer": "Envoyer au séquenceur",
-      "openFraming": "Ouvrir l'assistant de cadrage",
       "seqShort": "Séquence"
     },
     "preview": {
@@ -10595,12 +10620,12 @@
       "filterNoBelowHorizon": "Filtre les cibles avec alt. max. <= 0°",
       "filterAzSector": "Filtrer par bestAzDeg (azimut à l'altitude maximale dans la fenêtre)",
       "gpsUpdate": "Mettre à jour la localisation GPS",
-      "openFramingFmt": "Ouvrir le cadrage · {ra} / {dec} · Alt. max. {maxAlt}°",
       "tonightScoreFmt": "Score ce soir : {score} · Alt. max. {maxAlt}° · {hours}h",
       "redrawChart": "Redessiner le graphique",
       "lazyVisibleOnly": "Charger uniquement les cartes visibles",
       "useCacheHint": "Transmet useCache à targetpic",
-      "previewReload": "Recharger l'aperçu"
+      "previewReload": "Recharger l'aperçu",
+      "openAtlasFmt": "Ouvrir dans le SkyAtlas · {ra} / {dec} · Alt. max. {maxAlt}°"
     },
     "empty": {
       "noFavorites": "Aucun favori trouvé."
@@ -10652,7 +10677,7 @@
     "monitoring": "Moniteur",
     "flatWizard": "Flats",
     "framing": "Cadrage",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Réglages",
     "about": "Info",
@@ -10911,7 +10936,7 @@
       "autofocusEveryLabel": "Toutes les (minutes)",
       "addToSequence": "Ajouter à la séquence",
       "slewAndCenter": "Déplacer & Centrer",
-      "slewAndCenterDescriptionRest": "pointe la monture vers la cible et confirme par résolution astrométrique, en utilisant votre rotation de cadrage actuelle -- faites-le d'abord si vous ne l'avez pas déjà centrée autrement (via Celestia Atlas par exemple).",
+      "slewAndCenterDescriptionRest": "pointe la monture vers la cible et confirme par résolution astrométrique, en utilisant votre rotation de cadrage actuelle -- faites-le d'abord si vous ne l'avez pas déjà centrée autrement (via le SkyAtlas par exemple).",
       "slewAndCenterDone": "Déplacement + centrage terminé",
       "slewAndCenterFailed": "Échec du déplacement + centrage",
       "quickTrack": "Suivi rapide",

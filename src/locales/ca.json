@@ -296,7 +296,6 @@
           "Moon": "Lluna"
         }
       },
-      "openFraminingModal": "Obre a l'assistent d'enquadrament",
       "fovSettings": {
         "rotationAngle": "Rotació de la càmera",
         "fov": "Camp de visió"
@@ -318,7 +317,8 @@
       "rotationRuler": {
         "label": "Angle de rotació",
         "reset": "Restablir"
-      }
+      },
+      "deprecated": "L'assistent d'enquadrament s'eliminarà en una de les pròximes versions. Totes les funcions importants ja estan disponibles al SkyAtlas. A partir d'ara, fes servir el SkyAtlas per planificar les teves imatges."
     },
     "tutorial": {
       "previous": "Anterior",
@@ -539,7 +539,7 @@
         "saveFailed": "No s'ha pogut desar la ubicació: {message}",
         "unsavedHint": "Encara no desat. Es desa automàticament en tocar Següent.",
         "savedHint": "Ubicació desada.",
-        "missingHint": "Encara no hi ha ubicació. L'alineació polar i l'atles del cel la necessiten."
+        "missingHint": "Encara no hi ha ubicació. L'alineació polar i el SkyAtlas la necessiten."
       },
       "telescope": {
         "title": "El teu telescopi",
@@ -682,7 +682,7 @@
           },
           "warn": {
             "mount": "Cap muntura seleccionada",
-            "location": "Falta: l'alineació polar i l'atles del cel la necessiten",
+            "location": "Falta: l'alineació polar i el SkyAtlas la necessiten",
             "telescope": "Falta la distància focal: el plate solving la necessita",
             "camera": "Cap càmera seleccionada",
             "starDatabase": "No instal·lat: el plate solving no pot funcionar"
@@ -1823,8 +1823,7 @@
         "dso": {
           "targetName": "Nom de l'objectiu",
           "positionAngle": "Angle de posició (°)",
-          "loadFromFavorites": "Carrega des de preferits",
-          "loadIntoFraming": "Carrega a l'Assistent d'enquadrament"
+          "loadFromFavorites": "Carrega des de preferits"
         },
         "warmCamera": {
           "duration": "Durada (min)"
@@ -1956,7 +1955,6 @@
         "ofTotal": "de {total}",
         "search": "Cerca",
         "favorites": "Preferits",
-        "framing": "Framing",
         "noFilter": "Sense canvi de filtre",
         "chooseFilter": "Tria un filtre",
         "exposureTime": "Exposició (s)",
@@ -5747,6 +5745,19 @@
       }
     },
     "celestiaAtlas": {
+      "editor": {
+        "edit": "Edita l’enquadrament",
+        "apply": "Aplica",
+        "reset": "Restaura l’enquadrament inicial",
+        "center": "Centra en l’objectiu",
+        "fine": "Fi",
+        "coarse": "Gruixut",
+        "left": "Mou a l’esquerra",
+        "right": "Mou a la dreta",
+        "up": "Mou amunt",
+        "down": "Mou avall",
+        "hint": "Mantén premut un punt del mapa per fixar el centre."
+      },
       "invalidCoordinate": "Entrada no vàlida per a {axis}. Exemple: {example}",
       "selectCoordinates": "Selecciona l’objectiu",
       "orientation": {
@@ -5758,7 +5769,7 @@
         "location_required": "L'apuntament al cel necessita una ubicació d'observació. Defineix el teu lloc o permet l'accés a la ubicació.",
         "sensor_error": "L'apuntament al cel s'ha aturat perquè no hi ha dades dels sensors. Torna-ho a provar o navega manualment."
       },
-      "loading": "Carregant Celestia Atlas…",
+      "loading": "Carregant el SkyAtlas…",
       "selected_object": {
         "title": "Objecte seleccionat",
         "ra": "AR",
@@ -5836,7 +5847,7 @@
         "service_url_label": "urlServei",
         "landscape_list_load_failed": "No s'han pogut carregar els paisatges.",
         "comet_data_title": "Dades dels cometes",
-        "comet_data_hint": "Baixa els elements orbitals més recents de la versió de Celestia Atlas.",
+        "comet_data_hint": "Baixa els elements orbitals més recents per al SkyAtlas.",
         "refresh_comet_data": "Actualitza",
         "refreshing_comet_data": "S'està actualitzant…",
         "comet_data_updated": "S'han actualitzat {count} cometes.",
@@ -5849,7 +5860,7 @@
       },
       "survey": {
         "title": "Dades del rastreig fotogràfic",
-        "hint": "El rastreig en color DSS es descarrega una vegada a l'amfitrió @:{'general.backendName'} i es serveix a l'Atles des d'allà. Els ordres superiors afegeixen detall per a camps estrets.",
+        "hint": "El rastreig en color DSS es descarrega una vegada a l'amfitrió @:{'general.backendName'} i es serveix al SkyAtlas des d'allà. Els ordres superiors afegeixen detall per a camps estrets.",
         "plugin_update_required": "Actualitza el connector Touch'N'Stars per descarregar el rastreig del cel.",
         "installed": "Instal·lat",
         "free_space": "Lliure a l'amfitrió",
@@ -5874,11 +5885,11 @@
         "delete_keep_option": "Conserva {name}, suprimeix la resta",
         "delete_all_option": "Tot",
         "delete_confirm_title": "Suprimir les dades del rastreig?",
-        "delete_confirm": "Suprimir el rastreig del cel descarregat de l'amfitrió @:{'general.backendName'}? L'Atles no mostrarà fons fotogràfic fins que es torni a descarregar.",
-        "delete_confirm_keep": "Suprimir tots els ordres per sobre de {name}? {name} continua instal·lat i l'Atles el segueix mostrant.",
+        "delete_confirm": "Suprimir el rastreig del cel descarregat de l'amfitrió @:{'general.backendName'}? El SkyAtlas no mostrarà fons fotogràfic fins que es torni a descarregar.",
+        "delete_confirm_keep": "Suprimir tots els ordres per sobre de {name}? {name} continua instal·lat i el SkyAtlas el segueix mostrant.",
         "terms": "Digitized Sky Survey © STScI/NASA, acolorit i processat en HiPS pel CDS (CNRS/Unistra). Ús gratuït no comercial amb atribució; els mosaics romanen al teu propi amfitrió @:{'general.backendName'}.",
         "terms_link": "Condicions d'ús",
-        "offer_text": "Vols descarregar ara el fons fotogràfic del cel (DSS, uns {size}) a l'amfitrió @:{'general.backendName'}? Sense això, l'Atles només mostra estrelles i objectes de catàleg.",
+        "offer_text": "Vols descarregar ara el fons fotogràfic del cel (DSS, uns {size}) a l'amfitrió @:{'general.backendName'}? Sense això, el SkyAtlas només mostra estrelles i objectes de catàleg.",
         "offer_text_legacy": "El fons del cel descarregat fa servir un format obsolet. Vols tornar-lo a descarregar ara (uns {size})? Els fitxers antics seran substituïts.",
         "offer_accept": "Descarrega",
         "offer_decline": "Ara no",
@@ -5888,7 +5899,7 @@
         "source_nsns": "NSNS color",
         "source_dss_hint": "Digitized Sky Survey: imatges fotogràfiques en colors reals de tot el cel.",
         "source_nsns_hint": "Northern Sky Narrowband Survey: [OIII] vermell, Hα verd, [SII] blau, perquè les nebuloses d'emissió mostrin tota la seva extensió. Cobreix només el cel al nord de −16°.",
-        "hint_nsns": "El survey de banda estreta NSNS es descarrega una sola vegada a l'amfitrió @:{'general.backendName'} i s'ofereix a l'Atlas des d'allà. Els ordres superiors afegeixen detall per a camps estrets.",
+        "hint_nsns": "El survey de banda estreta NSNS es descarrega una sola vegada a l'amfitrió @:{'general.backendName'} i s'ofereix al SkyAtlas des d'allà. Els ordres superiors afegeixen detall per a camps estrets.",
         "plugin_update_required_nsns": "Actualitza el connector Touch'N'Stars per descarregar el survey de banda estreta NSNS.",
         "terms_nsns": "Northern Sky Narrowband Survey © Stefan Ziegenbalg, amb llicència CC BY-NC-SA 4.0. Gratuït per a ús no comercial amb atribució; les tessel·les es queden al teu propi amfitrió @:{'general.backendName'}.",
         "source_nsns_ha": "NSNS Hα",
@@ -5929,7 +5940,7 @@
         "target_name_placeholder": "Nom de l'objectiu"
       },
       "toolbar": {
-        "label": "Controls de l'atles",
+        "label": "Controls del SkyAtlas",
         "mount_center": "Centra en la muntura",
         "mount_follow": "Segueix la muntura",
         "layers": "Capes",
@@ -5948,7 +5959,7 @@
       },
       "tonight": {
         "title": "Visible aquesta nit",
-        "intro": "Els millors objectius d'aquesta nit a la teva ubicació, els millors primer. Toca'n un per seleccionar-lo a l'atles.",
+        "intro": "Els millors objectius d'aquesta nit a la teva ubicació, els millors primer. Toca'n un per seleccionar-lo al SkyAtlas.",
         "noSite": "Defineix primer la teva ubicació al perfil i aquí apareixeran els millors objectius d'aquesta nit.",
         "noDarkNight": "Aquesta nit no es fa prou fosc a la teva ubicació.",
         "nothing": "Cap objectiu arriba prou amunt al cel aquesta nit.",
@@ -5961,6 +5972,19 @@
           "dark_nebula": "Nebulosa fosca",
           "widefield": "Camp ampli"
         }
+      },
+      "name": "SkyAtlas",
+      "open": "Obre el SkyAtlas",
+      "openInAtlas": "Obre al SkyAtlas",
+      "invalidTarget": "Aquest objectiu no té coordenades vàlides.",
+      "sequenceEdit": {
+        "title": "Edició de {name}",
+        "apply": "Aplica els canvis",
+        "saved": "S'ha canviat l'enquadrament de {name}.",
+        "changed": "Mentrestant, l'objectiu ha canviat. No s'ha sobreescrit res. Cancel·la i torna'l a obrir per editar-lo.",
+        "gone": "L'objectiu ja no existeix. No s'ha canviat res.",
+        "unavailable": "No s'ha pogut desar el canvi. Comprova la connexió i torna-ho a provar.",
+        "connectionLost": "L'edició ha acabat perquè s'ha perdut la connexió. No es canviarà res més."
       }
     },
     "profile": {
@@ -6283,10 +6307,10 @@
         },
         "target": {
           "title": "Tria un objectiu",
-          "description": "Tria el teu objecte a l'atles del cel i afegeix-lo al pla. Quan comencin les imatges, el pla hi va, centra l'objectiu amb una imatge i inicia el guiatge: no cal que facis res a mà.",
-          "action": "Tria un objectiu a l'atles del cel",
+          "description": "Tria el teu objecte al SkyAtlas i afegeix-lo al pla. Quan comencin les imatges, el pla hi va, centra l'objectiu amb una imatge i inicia el guiatge: no cal que facis res a mà.",
+          "action": "Tria un objectiu al SkyAtlas",
           "another": "Afegeix un altre objectiu",
-          "how": "Toca el teu objecte a l'atles del cel (o cerca'l) i després toca \"{button}\".",
+          "how": "Toca el teu objecte al SkyAtlas (o cerca'l) i després toca \"{button}\".",
           "coordinates": "AR {ra}° · Dec {dec}°",
           "summaryMany": "{name} i {count} més",
           "calibrationRisk": {
@@ -6301,7 +6325,7 @@
           "watch": "Mira la corba de focus",
           "lastRun": "Últim autofocus a les {time}",
           "lastFailed": "Últim autofocus a les {time} fallit: comprova que es vegin estels i torna-ho a provar",
-          "pointAtStars": "Apunta el telescopi a estels (atles del cel)",
+          "pointAtStars": "Apunta el telescopi a estels (SkyAtlas)",
           "setupFirst": "Abans del primer autofocus amb aquest telescopi, configura'l una vegada: l'assistent mesura el teu enfocador i càmera i troba uns valors que funcionen. Sense això, l'autofocus sovint falla.",
           "cancelled": "Autoenfocament cancel·lat. L’enfocador torna on era abans.",
           "setup": "Configura l'autofocus",
@@ -6515,7 +6539,7 @@
       "setupChecks": {
         "title": "Abans de la primera nit",
         "locationTitle": "Falta la teva ubicació",
-        "locationText": "L'equip no sap on és. L'alineació polar i l'atles del cel no poden funcionar sense ella.",
+        "locationText": "L'equip no sap on és. L'alineació polar i el SkyAtlas no poden funcionar sense ella.",
         "locationAction": "Defineix la ubicació",
         "databaseTitle": "No hi ha cap mapa estel·lar instal·lat",
         "databaseText": "L'alineació polar i el centrat d'un objectiu comparen una imatge amb un mapa estel·lar. L'equip encara no en té cap.",
@@ -7586,8 +7610,8 @@
     },
     "telescopius": {
       "title": "Telescopius",
-      "openAtlas": "Obre al Sky Atlas",
-      "openMosaic": "Obre {name} al Sky Atlas ({count} panells)",
+      "openAtlas": "Obre al SkyAtlas",
+      "openMosaic": "Obre {name} al SkyAtlas ({count} panells)",
       "offlineInfo": "Carrega llistes de objectius personals de telescopius.com i les emmagatzema localment per a disponibilitat sense connexió.",
       "landing": {
         "title": "Connector de Telescopius",
@@ -7598,7 +7622,7 @@
           "features": {
             "loadLists": "Carrega llistes d'objectius de Telescopius.com",
             "navigate": "Navega directament als objectius",
-            "framingAssistant": "Obre objectius al Sky Atlas",
+            "framingAssistant": "Obre objectius al SkyAtlas",
             "offlineCache": "Memòria cau offline per a accés ràpid"
           }
         },
@@ -7620,7 +7644,7 @@
             "autoImport": "Importació automàtica: totes les llistes d'objectius alhora",
             "smartCache": "Memòria cau intel·ligent: accés offline ràpid",
             "directNavigation": "Navegació directa: desplaçament amb un sol clic",
-            "framingIntegration": "Mostra els panells del mosaic al Sky Atlas",
+            "framingIntegration": "Mostra els panells del mosaic al SkyAtlas",
             "locationBased": "Basat en la ubicació: considera la teva posició"
           }
         },
@@ -8146,7 +8170,7 @@
         "center_solve_label": "Centra + resol",
         "center_solve_text": "Plate solve i centra l'objectiu (requereix muntura connectada + offset calibrat).",
         "target_solve_label": "Objectiu + resol",
-        "target_solve_text": "Apunta a l'objectiu + centra (requereix muntura connectada i objectiu seleccionat a Celestia Atlas)."
+        "target_solve_text": "Apunta a l'objectiu + centra (requereix muntura connectada i objectiu seleccionat al SkyAtlas)."
       },
       "progress": {
         "title": "Progrés de la resolució",
@@ -9739,8 +9763,6 @@
       "colHost": "Galàxia amfitriona",
       "colRA": "AR",
       "colDec": "Dec",
-      "frame": "Enquadra",
-      "frameTitle": "Envia a l'assistent d'enquadrament",
       "fav": "Favorit",
       "favTitle": "Afegeix als favorits",
       "favAdded": "S'ha afegit {name} als favorits",
@@ -9835,6 +9857,11 @@
       "firmwareFlags": "Indicadors del microprogramari",
       "underVoltageActive": "S'ha detectat subtensió",
       "underVoltageOccurred": "Subtensió anterior",
+      "usbOverCurrent": "S'ha detectat sobreintensitat USB",
+      "usbOverCurrentHelp": "Comprova els dispositius USB, els cables i l'alimentació del concentrador abans de tornar a connectar.",
+      "powerBlocked": "Per evitar danys, s'han bloquejat les connexions noves de dispositius. Revisa la font d'alimentació i els cables i repeteix la comprovació.",
+      "checkPower": "Torna a comprovar",
+      "powerUnknown": "No s'ha pogut confirmar que el problema d'alimentació s'hagi resolt.",
       "powerHealthy": "Correcte",
       "underVoltageActiveHelp": "Actualment, el Pi no rep prou alimentació. Comproveu la font d'alimentació, el cable i la càrrega dels dispositius connectats.",
       "underVoltageHistoryHelp": "S'ha produït una subtensió des de l'arrencada. Comproveu la font d'alimentació i el cable si el sistema és inestable.",
@@ -10434,7 +10461,7 @@
     "monitoring": "Monitor",
     "flatWizard": "Flats",
     "framing": "Enquadrament",
-    "skyView": "Celestia Atlas",
+    "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Configuració",
     "about": "Quant a",
@@ -10641,7 +10668,6 @@
       "tonightPicks": "Selecció d'aquesta nit",
       "topForWindow": "Millors objectius per a la finestra de temps seleccionada",
       "preview": "Previsualització",
-      "framing": "Enquadrament",
       "topFmt": "Top {n}"
     },
     "filters": {
@@ -10688,7 +10714,6 @@
       "slewCenter": "Apunta + centra",
       "slewCenterPlatesolve": "Apunta + centra (plate solve)",
       "sendToSequencer": "Envia al seqüenciador",
-      "openFraming": "Obre l'assistent d'enquadrament",
       "seqShort": "Seq."
     },
     "preview": {
@@ -10736,12 +10761,12 @@
       "filterNoBelowHorizon": "Filtra els objectius amb altMax <= 0°",
       "filterAzSector": "Filtra per bestAzDeg (azimut a l'altitud màxima dins de la finestra)",
       "gpsUpdate": "Actualitza la ubicació GPS",
-      "openFramingFmt": "Obre l'enquadrament · {ra} / {dec} · AltMàx {maxAlt}°",
       "tonightScoreFmt": "Puntuació d'aquesta nit: {score} · AltMàx {maxAlt}° · {hours}h",
       "redrawChart": "Redibuixa el gràfic",
       "lazyVisibleOnly": "Carrega només per a les targetes visibles",
       "useCacheHint": "Passa useCache a targetpic",
-      "previewReload": "Recarrega la previsualització"
+      "previewReload": "Recarrega la previsualització",
+      "openAtlasFmt": "Obre al SkyAtlas · {ra} / {dec} · AltMàx {maxAlt}°"
     },
     "empty": {
       "noFavorites": "No s'han trobat favorits."
@@ -10911,7 +10936,7 @@
       "autofocusEveryLabel": "Cada (minuts)",
       "addToSequence": "Afegeix a la Seqüència",
       "slewAndCenter": "Desplaça i Centra",
-      "slewAndCenterDescriptionRest": "apunta la muntura cap a l'objectiu i ho confirma amb resolució de plaques, fent servir la teva rotació d'enquadrament actual -- fes-ho primer si encara no l'has centrat d'una altra manera (per exemple, amb Celestia Atlas).",
+      "slewAndCenterDescriptionRest": "apunta la muntura cap a l'objectiu i ho confirma amb resolució de plaques, fent servir la teva rotació d'enquadrament actual -- fes-ho primer si encara no l'has centrat d'una altra manera (per exemple, amb el SkyAtlas).",
       "slewAndCenterDone": "Desplaçament + centratge completats",
       "slewAndCenterFailed": "Ha fallat el desplaçament + centratge",
       "quickTrack": "Quick Track",

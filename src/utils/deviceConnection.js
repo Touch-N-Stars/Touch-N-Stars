@@ -5,6 +5,7 @@
 // dialog, so all run the same PINS workarounds. connectProfileDevice() connects what the profile
 // holds, for "connect all" (useEquipmentConnection). Both leave the outcome in the
 // deviceProblemStore, so a failure looks the same wherever the connect was started.
+import { PowerBlocked } from '@/services/pinsPower';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useDeviceProblemStore } from '@/store/deviceProblemStore';
@@ -28,6 +29,15 @@ const REPORTED_AT_DEVICE = { suppressErrorToast: true };
 
 // Attempts by apiAction, so cancelDeviceConnect() can mark the one it aborts.
 const runningAttempts = new Map();
+
+function connectConfig(apiAction) {
+  const attempt = runningAttempts.get(apiAction);
+  if (!apiStore().isPINS || !attempt) return REPORTED_AT_DEVICE;
+  return {
+    ...REPORTED_AT_DEVICE,
+    connectCancelled: () => attempt.cancelled || !useDeviceProblemStore().isCurrent(attempt),
+  };
+}
 
 /** A connect that came to nothing without being an error: nobody is to be told about it. */
 class ConnectCancelled extends Error {}
@@ -100,6 +110,10 @@ async function recordAttempt(apiAction, device, run) {
       : result;
   } catch (error) {
     // The connection to the backend is gone: the reconnect screen says so, not every device.
+    if (error instanceof PowerBlocked) {
+      problems.cancel(attempt);
+      return { status: 'cancelled', powerBlocked: true, device };
+    }
     const backendGone = error.noAnswer && !apiStore().isBackendReachable;
     if (attempt.cancelled || backendGone || error instanceof ConnectCancelled) {
       problems.cancel(attempt);
@@ -128,7 +142,7 @@ async function recordAttempt(apiAction, device, run) {
 export function connectProfileDevice(apiAction, { confirm = async () => true } = {}) {
   return recordAttempt(apiAction, null, async () => {
     await guardNativeOnStepXPort(apiAction, null);
-    requireConnected(await apiService[apiAction]('connect', REPORTED_AT_DEVICE));
+    requireConnected(await apiService[apiAction]('connect', connectConfig(apiAction)));
     if (!(await confirm())) throw new Error('The device did not report as connected');
     return { status: 'connected' };
   });
@@ -209,9 +223,9 @@ async function connectPicked(
   console.log('[deviceConnection] connect', apiAction, 'to', target?.DisplayName, 'ID:', deviceId);
   const response = await apiService[apiAction](
     'connect?to=' + encodeURIComponent(deviceId),
-    REPORTED_AT_DEVICE
+    connectConfig(apiAction)
   );
-  if (deviceId === 'PHD2_Single') {
+  if (deviceId === 'PHD2_Single' && response?.StatusCode !== 499) {
     // Once the guider is connected no help shows up, so a failure here needs its toast.
     await apiService.connectPHD2({ quiet: !response?.Success });
   }

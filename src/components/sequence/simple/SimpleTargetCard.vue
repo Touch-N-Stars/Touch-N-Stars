@@ -56,11 +56,11 @@
       <button
         type="button"
         class="tns-btn-secondary w-auto! px-3! text-xs!"
-        :disabled="!canLoadIntoFraming"
-        @click="loadIntoFraming"
+        :disabled="!canEditFraming"
+        @click="editFraming"
       >
         <CameraFramingIcon class="w-4 h-4 text-accent" />
-        {{ $t('components.sequence.simple.framing') }}
+        {{ $t('components.celestiaAtlas.editor.edit') }}
       </button>
       <button
         type="button"
@@ -79,7 +79,7 @@
 
     <!-- Altitude over the night -->
     <SkyChart
-      v-if="canLoadIntoFraming && siteCoordinates"
+      v-if="hasCoordinates && siteCoordinates"
       :target="{ RA: currentRaDeg, Dec: currentDecDeg }"
       :coordinates="siteCoordinates"
     />
@@ -233,8 +233,9 @@ const {
   currentDecDeg,
   setFromSearch,
   setFromFavorite,
-  canLoadIntoFraming,
-  loadIntoFraming,
+  hasCoordinates,
+  canEditFraming,
+  editFraming,
 } = useDsoContainerTarget(() => container.value);
 
 const showSearch = ref(false);

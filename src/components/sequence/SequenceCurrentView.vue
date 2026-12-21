@@ -1,7 +1,8 @@
 <template>
   <div class="space-y-3 pb-36">
+    <!-- Teleported, so the page being hidden under the sky atlas does not reach it -->
     <Teleport to="body">
-      <ControlSequence />
+      <ControlSequence v-show="!backendStore.showSkyAtlas" />
     </Teleport>
 
     <!-- Loading -->

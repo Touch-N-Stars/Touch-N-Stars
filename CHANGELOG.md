@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Equipment (PINS): New device connections pause when the Pi reports undervoltage or a USB hub reports overcurrent. Check the power supply and retry without disconnecting existing devices. USB detection and fresh readings require an updated PINS daemon.
+- SkyAtlas: Press and hold anywhere on the map to frame that point. Fine-tune the centre and rotation, then apply the framing or cancel to restore the previous view.
+- SkyAtlas, Sequence: Edit the framing of a target that is already in your sequence. "Edit framing" at the target opens it in the SkyAtlas, where you move and rotate the camera frame. "Apply changes" writes position and rotation back to exactly this target and returns to the sequence; "Cancel" changes nothing. Exposures, filters, triggers and conditions stay as they are, and nothing slews or rotates.
+
+### Changed
+
+- SkyAtlas: The atlas is now the central place for planning your images. Targets from the target search on the mount page, the Observation Planner and the Supernovae plugin open there instead of in the framing assistant, with their name and position. The view zooms so that the whole camera frame or mosaic fits.
+- SkyAtlas: "Set to sequence target" now stays in view at the bottom of the target sheet, next to Slew.
+- SkyAtlas: The atlas has the same name everywhere in the app now. Before, it was called Celestia Atlas in the navigation and Sky Atlas on buttons.
+
+### Deprecated
+
+- Framing assistant: It will be removed in one of the next versions. Until then it keeps working as before and stays in the navigation. A note on the page opens the SkyAtlas with the current target, rotation and mosaic.
+
+### Fixed
+
+- SkyAtlas: A target loaded from the favorites or a solved FITS file keeps its name. Before, the actions could still refer to the object selected earlier.
+- Android: Up to Android 15 the back button always asked whether to close the app. It now closes the full-screen image, does nothing while the screen is locked, and leaves the framing in the SkyAtlas without applying it. A dialog on top is closed first.
+- Favorites: Mosaics with a single column are now loaded as a mosaic instead of as a single frame.
+- PlateSolvePlus: "Target + Solve" slews to the target you chose last in the SkyAtlas, the target search or the favorites, at the position you framed. Without a target the button stays off. Before, it could slew to an earlier target or, without one, to the celestial pole.
+- PlateSolvePlus: "Target + Solve" starts centering only after the slew has succeeded. If the slew fails or is stopped, a message says so and the progress is reset. Before, it centered anyway.
+- Mount: Choosing another object in the target search no longer keeps the rotation and mosaic of the object before.
+- Mount: Coordinates typed in as RA/Dec or Alt/Az no longer keep the name, rotation and mosaic of the object chosen before. Once both values are complete they can be opened in the SkyAtlas, also without choosing an object first. Until then slewing and "Set to sequence target" stay off.
+
 ## [App6.8.0-beta7] - 2026-12-20
 
 ### Added

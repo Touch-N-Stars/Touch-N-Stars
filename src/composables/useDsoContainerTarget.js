@@ -1,12 +1,11 @@
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
-import { useFramingStore } from '@/store/framingStore';
-import { apiStore } from '@/store/store';
-import { raDecToAltAz, degreesToHMS, degreesToDMS } from '@/utils/utils';
+import { useSequenceStore } from '@/store/sequenceStore';
+import { useSkyAtlas } from '@/composables/useSkyAtlas';
 import {
   parseDsoTargetString,
   dsoContainerCoordinates,
+  dsoContainerHasTarget,
   dsoContainerRaString,
   dsoContainerDecString,
   DEFAULT_CONTAINER_NAMES,
@@ -21,9 +20,8 @@ import {
  */
 export function useDsoContainerTarget(getItem) {
   const store = useSequenceV2Store();
-  const framingStore = useFramingStore();
-  const appStore = apiStore();
-  const router = useRouter();
+  const sequenceStore = useSequenceStore();
+  const { editSequenceTarget } = useSkyAtlas();
 
   const parsedTarget = computed(() => parseDsoTargetString(getItem().Target, getItem().Name ?? ''));
   const coords = computed(() => dsoContainerCoordinates(getItem()));
@@ -87,39 +85,20 @@ export function useDsoContainerTarget(getItem) {
     return callSetTarget(target.Ra, target.Dec, target.Name, target.Rotation ?? 0);
   }
 
-  // Read-only direction: copy this container's target into the framing assistant.
-  // Nothing is written back to the sequence and no hardware is moved.
-  const canLoadIntoFraming = computed(() => parsedTarget.value !== null);
+  const hasCoordinates = computed(() => parsedTarget.value !== null);
 
-  function loadIntoFraming() {
-    if (!canLoadIntoFraming.value) return;
+  // The sky atlas writes back only what the user applies there, and only to this container. A
+  // container without a target has nothing to frame, a running or locked one cannot be changed.
+  const canEditFraming = computed(
+    () =>
+      hasCoordinates.value &&
+      dsoContainerHasTarget(getItem()) &&
+      getItem().Status !== 'RUNNING' &&
+      !sequenceStore.sequenceControlsLocked
+  );
 
-    const ra = currentRaDeg.value;
-    const dec = currentDecDeg.value;
-    const name = parsedTarget.value?.TargetName || getItem().Name || '';
-
-    framingStore.RAangle = ra;
-    framingStore.DECangle = dec;
-    // degreesToHMS/DMS so slewAndCenter.vue can parse the strings back.
-    framingStore.RAangleString = degreesToHMS(ra);
-    framingStore.DECangleString = degreesToDMS(dec);
-    framingStore.rotationAngle = parsedTarget.value?.PositionAngle ?? 0;
-    framingStore.isMosaicMode = false;
-    framingStore.selectedItem = { Name: name, RA: ra, Dec: dec };
-
-    const { altitude, azimuth } = raDecToAltAz(
-      ra,
-      dec,
-      appStore.profileInfo?.AstrometrySettings?.Latitude ?? 0,
-      appStore.profileInfo?.AstrometrySettings?.Longitude ?? 0
-    );
-    framingStore.ALTangle = altitude;
-    framingStore.AZangle = azimuth;
-    framingStore.ALTangleString = altitude.toFixed(3);
-    framingStore.AZangleString = azimuth.toFixed(3);
-
-    framingStore.framingReloadKey++;
-    router.push('/framing');
+  function editFraming() {
+    if (canEditFraming.value) editSequenceTarget(getItem());
   }
 
   return {
@@ -136,7 +115,8 @@ export function useDsoContainerTarget(getItem) {
     callSetTarget,
     setFromSearch,
     setFromFavorite,
-    canLoadIntoFraming,
-    loadIntoFraming,
+    hasCoordinates,
+    canEditFraming,
+    editFraming,
   };
 }

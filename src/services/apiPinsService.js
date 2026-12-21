@@ -112,13 +112,13 @@ export default {
     }
   },
 
-  async fetchSystemPowerStatus() {
+  async fetchSystemPowerStatus(fresh = false) {
     const { PINS_SYSTEM_URL } = getUrls();
     try {
       const response = await axios.get(`${PINS_SYSTEM_URL}/system/power-status`, {
-        headers: {
-          Authorization: `Bearer ${PINS_TOKEN}`,
-        },
+        params: fresh ? { fresh: true } : undefined,
+        suppressErrorToast: true,
+        headers: getPinsDaemonAuthHeaders(),
         timeout: 5000,
       });
       return response.data;

@@ -11,12 +11,18 @@
       </Suspense>
     </div>
 
+    <!-- Only the notes themselves take touches, the image between them stays usable -->
     <div
-      v-if="hasMissingEquipmentSettings"
-      class="missing-settings-warning absolute top-2 left-1/2 -translate-x-1/2 max-w-xl w-[min(100%,40rem)] bg-surface-1/95 border border-status-warn/50 text-content text-sm rounded-lg shadow-lg p-3 backdrop-blur-sm flex items-start gap-2"
+      class="framing-notes pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 grid w-[min(100%,40rem)] short:w-full gap-2 px-2 *:pointer-events-auto"
     >
-      <ExclamationTriangleIcon class="w-5 h-5 shrink-0 text-status-warn mt-0.5" />
-      <span>{{ $t('components.framing.missingEquipmentSettings') }}</span>
+      <FramingDeprecationNotice />
+      <div
+        v-if="hasMissingEquipmentSettings"
+        class="bg-surface-1/95 border border-status-warn/50 text-content text-sm rounded-lg shadow-lg p-3 backdrop-blur-sm flex items-start gap-2"
+      >
+        <ExclamationTriangleIcon class="w-5 h-5 shrink-0 text-status-warn mt-0.5" />
+        <span>{{ $t('components.framing.missingEquipmentSettings') }}</span>
+      </div>
     </div>
 
     <button
@@ -99,11 +105,16 @@
         class="w-full"
         :raAngle="framingStore.RAangle"
         :decAngle="framingStore.DECangle"
+        :disabled="!framingStore.hasPosition"
       />
 
       <!-- Row 3: Sekundäre Aktionen -->
       <div class="flex items-center gap-1.5">
-        <setSequenceTarget v-if="!framingStore.isMosaicMode" class="flex-1" />
+        <setSequenceTarget
+          v-if="!framingStore.isMosaicMode"
+          class="flex-1"
+          :disabled="!framingStore.hasPosition"
+        />
         <SaveFavTargets
           :class="{ 'flex-1': framingStore.isMosaicMode }"
           :show-label="framingStore.isMosaicMode"
@@ -156,6 +167,7 @@ import setSequenceTarget from '@/components/framing/setSequenceTarget.vue';
 import MosaicControls from '@/components/framing/MosaicControls.vue';
 import SaveFavTargets from '@/components/favTargets/SaveFavTargets.vue';
 import FavTargets from '@/components/favTargets/FavTargets.vue';
+import FramingDeprecationNotice from '@/components/framing/FramingDeprecationNotice.vue';
 import FitsPlateSolve from '@/components/fitsPlatesolve/FitsPlateSolve.vue';
 
 const { t } = useI18n();
@@ -263,6 +275,7 @@ watch(
 
 /* Controls-Panel über die Moveable-Handles legen — vue3-moveable rendert
    seine Drag-/Rotate-Griffe mit hohem z-index (bis ~3000). */
+.framing-notes,
 .controls-overlay,
 .controls-toggle {
   z-index: 9999;

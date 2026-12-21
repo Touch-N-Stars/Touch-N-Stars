@@ -176,6 +176,9 @@ export const apiStore = defineStore('store', {
     // its apiPort back nor tear down the freshly built session via its error
     // branches. Deliberately NOT reset in clearAllStates().
     connectionEpoch: 0,
+    pinsFaults: { underVoltage: false, usbOverCurrent: false },
+    showPowerFault: false,
+    powerUnconfirmed: false,
     isPINS: false,
     isPinsCheckDone: false,
     // Latches true after the PINS mode is resolved the first time and stays true
@@ -690,6 +693,8 @@ export const apiStore = defineStore('store', {
     },
 
     clearAllStates() {
+      // A sequence target being edited in the atlas belongs to this session.
+      if (this.skyAtlasPlan?.edit) this.showSkyAtlas = false;
       this.skyAtlasPlan = null;
       // The reset below writes defaults directly, bypassing the cache; without
       // clearing it, an identical post-reconnect payload would be skipped and
@@ -706,6 +711,9 @@ export const apiStore = defineStore('store', {
       this.lastEventHistoryFetch = 0;
       this.eventHistoryBaselineKnown = false;
       this.lastProfileFetch = 0;
+      this.showPowerFault = false;
+      this.pinsFaults = { underVoltage: false, usbOverCurrent: false };
+      this.powerUnconfirmed = false;
       this.isPINS = false;
       this.isPinsCheckDone = false;
       this.pinsCheckResolvedOnce = false;

@@ -7,6 +7,7 @@ import android.view.View;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.PluginListeners;
 
 public class MainActivity extends BridgeActivity {
 
@@ -58,8 +59,17 @@ public class MainActivity extends BridgeActivity {
         super.onDestroy(); 
     }
 
+    /**
+     * Up to Android 15 the back button arrives here, later versions go straight to the dispatcher
+     * below. The page goes first while it listens (atlas framing, full-screen image, screen lock).
+     */
     @Override
     public void onBackPressed() {
+        if (PluginListeners.has(getBridge(), "App", "backButton")) {
+            getOnBackPressedDispatcher().onBackPressed();
+            return;
+        }
+
         // Show confirmation dialog before exiting
         new android.app.AlertDialog.Builder(this)
             .setTitle("Exit Application")

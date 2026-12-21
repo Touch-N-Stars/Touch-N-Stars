@@ -1,12 +1,26 @@
 <template>
-  <div class="celestia-atlas-container" :class="containerClasses">
+  <div
+    ref="atlasContainer"
+    class="celestia-atlas-container"
+    :class="containerClasses"
+    :style="{ '--atlas-sky-inset': skyInset + 'px' }"
+  >
     <div
       ref="viewerContainer"
       class="celestia-atlas-viewer"
-      @pointerdown.capture="skyPan.down"
-      @pointermove.capture="skyPan.move"
-      @pointerup.capture="skyPan.end"
-      @pointercancel.capture="skyPan.end"
+      @contextmenu.prevent
+      @lostpointercapture.capture="framingGesture.end"
+      @pointerdown.capture="onSkyPointerDown"
+      @pointermove.capture="onSkyPointerMove"
+      @wheel.capture="holdSky"
+      @pointerup.capture="
+        skyPan.end($event);
+        framingGesture.end($event);
+      "
+      @pointercancel.capture="
+        skyPan.end($event);
+        framingGesture.end($event);
+      "
     />
     <canvas
       ref="secondaryFovCanvas"
@@ -14,8 +28,48 @@
       @contextrestored="restoreSecondaryFrame"
     />
 
+    <svg
+      v-if="press"
+      class="pointer-events-none fixed size-14 -translate-x-1/2 -translate-y-1/2 text-accent-action"
+      :style="{ left: press.x + 'px', top: press.y + 'px' }"
+      aria-hidden="true"
+    >
+      <circle
+        cx="28"
+        cy="28"
+        r="25"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="4"
+        pathLength="1"
+        stroke-dasharray="1"
+      >
+        <animate attributeName="stroke-dashoffset" from="1" to="0" dur="600ms" fill="freeze" />
+      </circle>
+    </svg>
+    <template v-if="original">
+      <div
+        class="celestia-atlas-crosshair pointer-events-none absolute inset-x-0 top-0 grid place-items-center text-accent-action text-2xl"
+        aria-hidden="true"
+      >
+        +
+      </div>
+      <AtlasFramingEditor
+        ref="framingEditor"
+        v-model="draftAngle"
+        :sequence-target="original.edit ? original.name : null"
+        :busy="editBusy"
+        :message="editMessage"
+        :message-is-error="Boolean(editError)"
+        @reset="resetDraft"
+        @center="focusPoint(original.target)"
+        @move="moveDraft"
+        @apply="applyDraft"
+        @cancel="cancelDraft"
+      />
+    </template>
     <button
-      v-for="{ panel, x, y } in panelMarkers"
+      v-for="{ panel, x, y } in original ? [] : panelMarkers"
       :key="panel.number"
       :style="{ left: x + 'px', top: y + 'px' }"
       :aria-label="panel.name"
@@ -29,7 +83,7 @@
     </button>
 
     <!-- Header: search and settings. Everything else lives in the toolbar below. -->
-    <div v-if="ready" class="celestia-atlas-header">
+    <div v-if="!original && ready" class="celestia-atlas-header">
       <div class="celestia-atlas-search-column">
         <div class="celestia-atlas-search">
           <div class="relative min-w-0 flex-1">
@@ -89,7 +143,7 @@
 
     <!-- One message slot above the toolbar: survey offer / progress, else landscape errors -->
     <div
-      v-if="orientationMessage"
+      v-if="!original && orientationMessage"
       class="celestia-atlas-toast"
       role="status"
       data-testid="atlas-orientation-status"
@@ -97,7 +151,7 @@
       {{ orientationMessage }}
     </div>
     <div
-      v-else-if="surveyBannerMode"
+      v-else-if="!original && surveyBannerMode"
       class="celestia-atlas-toast"
       role="status"
       data-testid="atlas-survey-offer"
@@ -152,7 +206,7 @@
       </template>
     </div>
     <div
-      v-else-if="landscapeErrorMessage"
+      v-else-if="!original && landscapeErrorMessage"
       class="celestia-atlas-toast celestia-atlas-toast-warning"
       role="status"
     >
@@ -161,7 +215,7 @@
 
     <!-- The one sheet: target, time or layers -->
     <AtlasSheet
-      v-if="ready"
+      v-if="!original && ready"
       :open="activeSheet !== null"
       :title="sheetTitle"
       :peek="rulerScrubbing"
@@ -177,7 +231,8 @@
         :missing-equipment-settings="hasMissingEquipmentSettings"
         :show-preview="surveyStore.installedOrder === null"
         :clock-utc-ms="clockMinuteUtcMs"
-        default-target-name="Celestia Atlas view"
+        default-target-name="SkyAtlas view"
+        @edit="beginDraft()"
         @clear-selection="hideSelectedTargetDetails"
         @scrub="rulerScrubbing = $event"
       />
@@ -242,7 +297,7 @@
     </AtlasSheet>
 
     <button
-      v-if="ready && settingsStore.celestiaAtlas.compassVisible !== false"
+      v-if="!original && ready && settingsStore.celestiaAtlas.compassVisible !== false"
       class="celestia-atlas-compass"
       type="button"
       :class="{
@@ -265,7 +320,7 @@
     </button>
 
     <AtlasToolbar
-      v-if="ready"
+      v-if="!original && ready"
       :mount-connected="Boolean(store.mountInfo.Connected)"
       :mount-follow="mountFollow"
       :clock-paused="clockPaused"
@@ -277,7 +332,6 @@
       @toggle-follow="toggleMountFollow"
       @toggle-sheet="toggleSheet"
     />
-
     <div v-if="errorMessage" class="celestia-atlas-error" role="alert">
       {{ errorMessage }}
     </div>
@@ -288,13 +342,18 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import AtlasFramingEditor from '@/components/celestiaAtlas/AtlasFramingEditor.vue';
+import { createFramingGesture, pointOnSky } from '@/integrations/celestiaAtlas/framingGesture';
+import { useHaptics } from '@/composables/useHaptics';
+import { dismissTopModal, isOnTop } from '@/composables/useModalEscape';
+import { shallowRef, toRaw, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   calculateCameraFieldOfView,
   createCelestiaAtlasViewer,
   equatorialToHorizontal,
 } from '@acocalypso/celestia-atlas';
 import { Capacitor } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { useI18n } from 'vue-i18n';
 import { useOrientation } from '@/composables/useOrientation';
 import { createOrientationSensorService } from '@/services/orientationSensorService';
@@ -305,6 +364,11 @@ import { clockCompassBearing } from '@/integrations/celestiaAtlas/compassBearing
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useSequenceV2Store } from '@/store/sequenceV2Store';
+import { useToastStore } from '@/store/toastStore';
+import { usePlanTerms } from '@/composables/usePlanTerms';
+import { angularSeparationDeg } from '@/utils/astronomy';
+import { createAtlasTarget, framingFovDeg } from '@/integrations/celestiaAtlas/handoff';
 import {
   atlasSearchResultToTarget,
   ninaMountToAtlas,
@@ -364,6 +428,9 @@ const store = apiStore();
 const framingStore = useFramingStore();
 const settingsStore = useSettingsStore();
 const horizonStore = useHorizonStore();
+const sequenceV2Store = useSequenceV2Store();
+const toastStore = useToastStore();
+const { seqT } = usePlanTerms();
 // The DSS store drives the first-open offer; the active store is the survey shown as background.
 const surveyStore = useCelestiaAtlasSurveyStore('dss');
 const activeSurveyId = computed(() =>
@@ -439,6 +506,302 @@ const skyOrientation = createSkyOrientationController({
 const skyPan = createSkyPanDetector(() => {
   if (orientationState.value !== 'DISABLED') void skyOrientation.disable();
 });
+
+// What a running framing edit started from; null while nothing is being framed. With `edit` set it
+// changes one target of the sequence (store.skyAtlasPlan.edit), otherwise the atlas' own frame.
+const original = shallowRef(null);
+// The edit whose change is being written. It belongs to that edit only: a slow answer to one that
+// was left meanwhile must not block the next.
+const savingDraft = shallowRef(null);
+const editBusy = computed(() => savingDraft.value !== null && savingDraft.value === original.value);
+const editError = ref('');
+const editMessage = computed(() => {
+  if (!original.value?.edit) return '';
+  if (editError.value) return editError.value;
+  return cameraFov.value ? '' : t('components.framing.missingEquipmentSettings');
+});
+const draftAngle = ref(0);
+const frameAngle = computed(() =>
+  original.value ? draftAngle.value : Number(framingStore.rotationAngle ?? 0)
+);
+const press = ref(null);
+const { tapLight } = useHaptics();
+const framingGesture = createFramingGesture(
+  (point) => {
+    press.value = point;
+  },
+  ({ x, y }) => {
+    if (!viewer || !atlasVisible.value || editBusy.value) return;
+    const center = pointOnSky(
+      viewer.getState(),
+      viewerContainer.value.getBoundingClientRect(),
+      x,
+      y
+    );
+    if (!center) return;
+    beginDraft(center);
+    void tapLight();
+  }
+);
+
+// While a change is being written the sky holds still, so that what is shown stays what is saved.
+// pointerup still gets through: the viewer has to end a pan that has already begun.
+function holdSky(event) {
+  if (!editBusy.value) return false;
+  event.preventDefault();
+  event.stopPropagation();
+  return true;
+}
+function onSkyPointerDown(event) {
+  if (holdSky(event)) return;
+  skyPan.down(event);
+  framingGesture.down(event);
+}
+function onSkyPointerMove(event) {
+  if (holdSky(event)) return;
+  skyPan.move(event);
+  framingGesture.move(event);
+}
+
+function focusPoint(center) {
+  if (!viewer || !center || editBusy.value) return;
+  viewer.focusTarget(center, viewer.getView().fovDeg);
+}
+
+function beginDraft(center) {
+  if (!original.value) {
+    const view = viewer.getView();
+    const selection = toRaw(selectedTarget.value);
+    const target = selection?.coordinates ?? view.center;
+    original.value = { view, selection, target, sheet: activeSheet.value, angle: frameAngle.value };
+    draftAngle.value = original.value.angle;
+    stopFollowing();
+    activeSheet.value = null;
+    selectedTarget.value = null;
+  }
+  focusPoint(center ?? original.value.target);
+}
+
+function moveDraft(dx, dy, pixels) {
+  const rect = viewerContainer.value.getBoundingClientRect();
+  focusPoint(
+    pointOnSky(
+      viewer.getState(),
+      rect,
+      rect.left + rect.width / 2 + dx * pixels,
+      rect.top + rect.height / 2 + dy * pixels
+    )
+  );
+}
+
+function resetDraft() {
+  if (editBusy.value) return;
+  draftAngle.value = original.value.angle;
+  if (original.value.edit) viewer.focusTarget(original.value.target, original.value.fovDeg);
+  else viewer.setView(original.value.view);
+}
+
+// Frames a target of the sequence instead of the atlas' own field. View, selection and sheet of
+// the normal atlas come back when the edit ends.
+function beginSequenceEdit(plan) {
+  editError.value = '';
+  original.value = {
+    view: viewer.getView(),
+    selection: toRaw(selectedTarget.value),
+    sheet: activeSheet.value,
+    target: plan.coordinates,
+    angle: plan.positionAngle ?? 0,
+    name: plan.name,
+    edit: plan.edit,
+    fovDeg: undefined,
+  };
+  draftAngle.value = original.value.angle;
+  stopFollowing();
+  activeSheet.value = null;
+  selectedTarget.value = null;
+  void fitSequenceEdit(plan.coordinates);
+}
+
+// Zooms so that the whole camera frame lies between the bars of the editor. Their size depends on
+// the screen and the language, so they are measured. On a phone the lower one is much higher and as
+// wide as the screen: there the sky ends behind it, which puts its centre between the two.
+const framingEditor = ref(null);
+const skyInset = ref(0);
+
+async function fitSequenceEdit(center) {
+  const draft = original.value;
+  viewer.focusTarget(center, draft.fovDeg);
+  await nextTick();
+  if (original.value !== draft || !framingEditor.value) return;
+  const sky = atlasContainer.value.getBoundingClientRect();
+  const { top, bottom } = framingEditor.value.freeArea();
+  const above = top - sky.top;
+  const below = sky.bottom - bottom;
+  skyInset.value = sky.width <= 480 ? Math.max(0, below - above) : 0;
+  const height = sky.height - skyInset.value;
+  draft.fovDeg = framingFovDeg({
+    cameraFov: cameraFov.value,
+    width: sky.width,
+    height,
+    free: Math.min(height / 2 - above, sky.height - below - height / 2),
+  });
+  await nextTick();
+  if (original.value === draft) viewer.focusTarget(center, draft.fovDeg);
+}
+
+function cancelDraft() {
+  if (!store.skyAtlasPlan?.edit) finishDraft(false);
+  else if (!editBusy.value) store.showSkyAtlas = false;
+}
+
+// Escape and the Android back button leave the framing like Cancel does, also while the atlas is
+// still loading. A dialog, the number pad or the screen lock above the atlas keeps it as it is.
+const atlasContainer = ref(null);
+let backButton = null;
+
+function cancelFromTop() {
+  if (isOnTop(atlasContainer.value)) cancelDraft();
+}
+function onFramingKeydown(event) {
+  // Holding the key down that closed a dialog must not leave the edit below it as well.
+  if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
+  cancelFromTop();
+}
+// Every listener hears the back button, so it has to find out itself what the user wants to leave.
+function onBackButton() {
+  if (!dismissTopModal()) cancelFromTop();
+}
+function listenForLeaving(active) {
+  if (active) {
+    window.addEventListener('keydown', onFramingKeydown);
+    // A registered listener replaces Capacitor's default, which leaves the page below.
+    if (Capacitor.getPlatform() === 'android') {
+      backButton ??= CapacitorApp.addListener('backButton', onBackButton);
+    }
+  } else {
+    window.removeEventListener('keydown', onFramingKeydown);
+    backButton?.then((handle) => handle.remove());
+    backButton = null;
+  }
+}
+watch(
+  () => store.showSkyAtlas && Boolean(original.value || store.skyAtlasPlan?.edit),
+  listenForLeaving,
+  { immediate: true }
+);
+
+function applyDraft() {
+  if (original.value?.edit) return applySequenceEdit();
+  finishDraft(true);
+}
+
+// Writes position and rotation of the one target the edit was opened for. Nothing is slewed or
+// rotated. After a failure the edit stays open, so the framing is not lost.
+async function applySequenceEdit() {
+  const draft = original.value;
+  if (editBusy.value) return;
+  const center = getAtlasViewCenter();
+  const rotation = draftAngle.value;
+  const moved =
+    angularSeparationDeg(center.raDeg, center.decDeg, draft.target.raDeg, draft.target.decDeg) >
+    1 / 3600;
+  if (!moved && rotation === draft.angle) {
+    store.showSkyAtlas = false;
+    return;
+  }
+
+  savingDraft.value = draft;
+  framingGesture.reset();
+  editError.value = '';
+  try {
+    // A target that was only rotated keeps its exact coordinates.
+    const { raDeg, decDeg } = moved ? center : draft.target;
+    const result = await sequenceV2Store.applyDsoTargetEdit(draft.edit, {
+      raDeg,
+      decDeg,
+      rotation,
+    });
+    const stillOpen = original.value === draft;
+    if (result.ok) {
+      showEditToast('success', 'saved', { name: draft.name });
+      if (stillOpen) store.showSkyAtlas = false;
+      return;
+    }
+    const message = result.locked
+      ? seqT('controlsLockedMessage')
+      : result.error || t('components.celestiaAtlas.sequenceEdit.unavailable');
+    if (stillOpen) editError.value = message;
+    // A lost connection has been reported already, see the watcher of the plan.
+    else if (store.isBackendReachable) {
+      toastStore.showToast({
+        type: 'error',
+        title: t('components.celestiaAtlas.editor.edit'),
+        message,
+      });
+    }
+  } finally {
+    if (savingDraft.value === draft) savingDraft.value = null;
+  }
+}
+
+function showEditToast(type, key, params) {
+  toastStore.showToast({
+    type,
+    title: t('components.celestiaAtlas.editor.edit'),
+    message: t(`components.celestiaAtlas.sequenceEdit.${key}`, params),
+  });
+}
+
+function finishDraft(apply) {
+  const before = original.value;
+  if (!before) return;
+  original.value = null;
+  if (skyInset.value) {
+    skyInset.value = 0;
+    void nextTick(() => drawSecondaryFieldOfView());
+  }
+  if (apply) {
+    framingStore.rotationAngle = draftAngle.value;
+    activeSheet.value = 'target';
+    queueViewPersistence(viewer.getView());
+    // What was framed is the target now, not the object it started from.
+    const framed = createAtlasTarget({
+      name: atlasSelectionToCommandModel(before.selection)?.names[0],
+      ...getAtlasViewCenter(),
+    });
+    chooseTarget(framed && { Name: framed.name, ...ninaPosition(framed.coordinates) });
+  } else {
+    viewer.setView(before.view);
+    if (before.selection) keepingTarget(() => viewer.select(before.selection));
+    selectedTarget.value = before.selection;
+    activeSheet.value = before.sheet;
+  }
+}
+
+// Hands what is picked in the atlas over to the rest of the app as the chosen target. Selecting
+// something again that the app has chosen or left already is not a pick, see keepingTarget().
+let keepsTarget = false;
+
+function ninaPosition({ raDeg, decDeg }) {
+  return { RA: raDeg, Dec: decDeg };
+}
+
+function chooseTarget(item) {
+  if (keepsTarget) return;
+  framingStore.chooseTarget(item);
+  // The framing assistant may be the page below. The atlas itself is there already.
+  framingStore.framingReloadKey++;
+  appliedFramingReloadKey = framingStore.framingReloadKey;
+}
+
+function keepingTarget(select) {
+  keepsTarget = true;
+  try {
+    select();
+  } finally {
+    keepsTarget = false;
+  }
+}
 
 function toggleSkyOrientation() {
   if (['ACTIVE', 'REQUESTING_PERMISSION', 'SUSPENDED'].includes(orientationState.value)) {
@@ -575,15 +938,17 @@ function updateFieldOfView() {
   viewer.setFieldOfView({
     widthDeg: fov.widthDeg,
     heightDeg: fov.heightDeg,
-    rotationDeg: Number(framingStore.rotationAngle ?? 0),
+    rotationDeg: frameAngle.value,
     rotationConvention: ATLAS_POSITION_ANGLE_CONVENTION,
-    mosaic: framingStore.isMosaicMode
-      ? {
-          columns: Number(framingStore.mosaicCols),
-          rows: Number(framingStore.mosaicRows),
-          overlapPercent: Number(framingStore.mosaicOverlap),
-        }
-      : undefined,
+    // A sequence target is a single field, whatever mosaic the atlas is set to.
+    mosaic:
+      framingStore.isMosaicMode && !original.value?.edit
+        ? {
+            columns: Number(framingStore.mosaicCols),
+            rows: Number(framingStore.mosaicRows),
+            overlapPercent: Number(framingStore.mosaicOverlap),
+          }
+        : undefined,
   });
 }
 
@@ -625,9 +990,7 @@ function drawSecondaryFieldOfView(atlasState) {
   }
 
   const hasSolved = framingStore.hasSolvedRotation;
-  const angleDeg = hasSolved
-    ? framingStore.solvedRotationAngle
-    : Number(framingStore.rotationAngle ?? 0);
+  const angleDeg = hasSolved ? framingStore.solvedRotationAngle : frameAngle.value;
   const frame = computeSecondaryFieldOfViewFrame({
     view: state.view,
     observer: state.observer,
@@ -662,7 +1025,17 @@ let framingFocusPending = false;
 
 const panelMarkers = ref([]);
 
-function selectPlanTarget(target) {
+// Zoom that shows the whole camera frame or mosaic of a plan
+function planFovDeg(plan) {
+  return framingFovDeg({
+    cameraFov: cameraFov.value,
+    mosaic: plan.mosaic,
+    width: viewerContainer.value.clientWidth,
+    height: viewerContainer.value.clientHeight,
+  });
+}
+
+function selectPlanTarget(target, fovDeg) {
   stopFollowing();
   framingStore.rotationAngle = target.positionAngle ?? 0;
   const selection = atlasSearchResultToTarget({
@@ -670,31 +1043,48 @@ function selectPlanTarget(target) {
     name: target.name,
     coordinates: target.coordinates,
   });
-  viewer.focusTarget(selection);
+  viewer.focusTarget(selection, fovDeg);
   viewer.select(selection);
 }
 
 watch(
   () => [ready.value, store.showSkyAtlas, store.skyAtlasPlan],
-  async () => {
+  async (_current, [, , previousPlan]) => {
     panelMarkers.value = [];
+    const plan = store.skyAtlasPlan;
+    // Closed, another target or another connection: whatever ends an edit leaves nothing behind.
+    if (original.value?.edit && original.value.edit !== plan?.edit) finishDraft(false);
+    if (previousPlan?.edit && !plan && !store.isBackendReachable) {
+      showEditToast('warning', 'connectionLost');
+    }
     if (!store.showSkyAtlas) {
-      if (store.skyAtlasPlan) closeSheet();
+      if (plan?.edit) {
+        finishDraft(false);
+        // The page below was hidden, which made the window forget how far it was scrolled. It
+        // only takes up its height again once v-show has been applied.
+        void nextTick(() => window.scrollTo(0, plan.edit.scrollY));
+      } else if (plan) {
+        closeSheet();
+      }
       store.skyAtlasPlan = null;
       return;
     }
-    const plan = store.skyAtlasPlan;
     if (!ready.value || !plan) return;
     // A cached atlas is still hidden until the parent applies v-show.
     await nextTick();
     if (disposed || !store.showSkyAtlas || plan !== store.skyAtlasPlan) return;
+    finishDraft(false);
+    if (plan.edit) {
+      beginSequenceEdit(plan);
+      return;
+    }
     closeSheet();
     selectedTarget.value = null;
     searchQuery.value = '';
     searchResults.value = [];
     showCoordinates.value = false;
     if (!plan.panels) {
-      selectPlanTarget(plan);
+      keepingTarget(() => selectPlanTarget(plan, planFovDeg(plan)));
       return;
     }
     stopFollowing();
@@ -724,6 +1114,10 @@ watch(
     ) {
       fitAtlasPanels(panels);
     }
+    // The camera frame of an edited target has to fit the turned screen as well.
+    if (original.value?.edit && store.showSkyAtlas) {
+      void fitSequenceEdit(viewer.getView().center);
+    }
   },
   { flush: 'post' }
 );
@@ -750,12 +1144,32 @@ function focusFramingTarget() {
     return;
   }
   stopFollowing();
+  // The name belongs to these coordinates only as long as nobody has moved on from them. Without
+  // it the panel would go on offering the object that was selected before.
+  const item = framingStore.selectedItem;
+  if (item?.Name && item.RA === framingStore.RAangle && item.Dec === framingStore.DECangle) {
+    const target = atlasSearchResultToTarget({
+      id: item.Name,
+      name: item.Name,
+      coordinates: center,
+    });
+    viewer.focusTarget(target);
+    keepingTarget(() => viewer.select(target));
+    return;
+  }
+  selectedTarget.value = null;
   viewer.focusTarget(center);
 }
 
 function applyFramingReload() {
   const key = framingStore.framingReloadKey;
   if (key === appliedFramingReloadKey) return;
+  // Comes after the edit of a sequence target, see updateVisibility()
+  if (original.value?.edit) {
+    framingFocusPending = true;
+    return;
+  }
+  finishDraft(false);
   if (!ready.value || !store.showSkyAtlas) {
     framingFocusPending = true;
     return;
@@ -862,6 +1276,9 @@ function updateMount() {
 
 function updateDisplayOptions() {
   if (!viewer) return;
+  // A plan is often made before its target has risen: while a sequence target is edited, neither
+  // the horizon nor the ground hides what is being framed.
+  const wholeSky = Boolean(original.value?.edit);
   viewer.setDisplayOptions({
     grid: Boolean(settingsStore.celestiaAtlas.equatorialLinesVisible),
     azimuthalGrid: Boolean(settingsStore.celestiaAtlas.azimuthalLinesVisible),
@@ -898,8 +1315,8 @@ function updateDisplayOptions() {
       catalogFacets.value.catalogueGroups
     ),
     deepSkyObjects: Boolean(settingsStore.celestiaAtlas.dsosVisible),
-    horizon: Boolean(settingsStore.celestiaAtlas.landscapesVisible),
-    hideBelowHorizon: settingsStore.celestiaAtlas.hideBelowHorizon !== false,
+    horizon: Boolean(settingsStore.celestiaAtlas.landscapesVisible) && !wholeSky,
+    hideBelowHorizon: settingsStore.celestiaAtlas.hideBelowHorizon !== false && !wholeSky,
   });
 }
 
@@ -1094,8 +1511,10 @@ function selectTonightPick(pick) {
   }
 }
 
+// Dropped by the user, so nothing else in the app may go on slewing to it either.
 function hideSelectedTargetDetails() {
   selectedTarget.value = null;
+  framingStore.selectedItem = null;
 }
 
 async function refreshCometData() {
@@ -1126,6 +1545,10 @@ function updateVisibility() {
     startSecondaryFovTimer();
     if (framingFocusPending) applyFramingReload();
   } else {
+    framingGesture.reset();
+    skyPan.reset();
+    // Switching to another app must not throw away the edit of a sequence target.
+    if (!original.value?.edit || !store.showSkyAtlas) finishDraft(false);
     viewer.pause();
     stopClockDisplay();
     stopSecondaryFovTimer();
@@ -1143,12 +1566,13 @@ watch(
     store.profileInfo?.TelescopeSettings?.FocalLength,
     store.profileInfo?.FramingAssistantSettings?.CameraWidth,
     store.profileInfo?.FramingAssistantSettings?.CameraHeight,
-    framingStore.rotationAngle,
+    frameAngle.value,
     framingStore.solvedRotationAngle,
     framingStore.isMosaicMode,
     framingStore.mosaicCols,
     framingStore.mosaicRows,
     framingStore.mosaicOverlap,
+    Boolean(original.value?.edit),
   ],
   () => {
     updateFieldOfView();
@@ -1234,6 +1658,7 @@ watch(
     settingsStore.celestiaAtlas.landscapesVisible,
     settingsStore.celestiaAtlas.hideBelowHorizon,
     settingsStore.celestiaAtlas.skySurveyVisible,
+    Boolean(original.value?.edit),
   ],
   updateDisplayOptions
 );
@@ -1298,15 +1723,24 @@ onMounted(async () => {
       milkyWayPanoramaUrl: null,
       skySurveySource: null,
       onSelect: (target) => {
+        if (original.value) {
+          // A stationary pointerup can still hit a catalogue object.
+          focusPoint(viewer.getView().center);
+          return;
+        }
         selectedTarget.value = target;
         activeSheet.value = 'target';
+        const command = atlasSelectionToCommandModel(target);
+        chooseTarget(
+          command?.commandTarget && { ...command.commandTarget, Name: command.names[0] }
+        );
       },
       onViewChange: (viewState) => {
         // The engine coalesces touch moves into one callback per painted view.
         // getState() deep-clones the entire viewer state, including survey data.
         const atlasState = updateCompass();
         if (orientationState.value === 'ACTIVE') return;
-        queueViewPersistence(viewState);
+        if (!original.value) queueViewPersistence(viewState);
         drawSecondaryFieldOfView(atlasState);
       },
       onError: (error) => {
@@ -1346,8 +1780,10 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true;
+  listenForLeaving(false);
   void skyOrientation.destroy();
   skyPan.reset();
+  framingGesture.reset();
   if (orientationMessageTimer !== null) clearTimeout(orientationMessageTimer);
   document.removeEventListener('visibilitychange', handleVisibilityChange);
   if (viewSaveTimer !== null) clearTimeout(viewSaveTimer);
@@ -1375,20 +1811,24 @@ onBeforeUnmount(() => {
      sheet body would be ~70 px tall on a 360 px phone. */
   --atlas-sheet-width: min(22rem, 50%);
   --atlas-side-inset: 0px;
+  background: #03060d;
 }
 .celestia-atlas-landscape.celestia-atlas-has-sheet {
   --atlas-side-inset: calc(var(--atlas-sheet-width) + 0.5rem);
 }
+.celestia-atlas-viewer,
+.celestia-atlas-secondary-fov,
+.celestia-atlas-crosshair {
+  height: calc(100% - var(--atlas-sky-inset));
+}
 .celestia-atlas-viewer {
   width: 100%;
-  height: 100%;
   background: #03060d;
 }
 .celestia-atlas-secondary-fov {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
   pointer-events: none;
 }
 .celestia-atlas-compass {

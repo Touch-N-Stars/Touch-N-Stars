@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
-import { wait } from '@/utils/utils';
+import { degreesToDMS, degreesToHMS, raDecToAltAz, wait } from '@/utils/utils';
 
 // Advanced API ids for /equipment/mount/tracking. Custom cannot be set there, so a mount
 // tracking at a custom rate falls back to sidereal.
@@ -17,14 +17,49 @@ async function restoreTracking(mode) {
   await apiService.setTrackingMode(mode);
 }
 
+function isSkyPosition(raDeg, decDeg) {
+  return (
+    Number.isFinite(raDeg) &&
+    raDeg >= 0 &&
+    raDeg <= 360 &&
+    Number.isFinite(decDeg) &&
+    Math.abs(decDeg) <= 90
+  );
+}
+
+// Where the store starts: at the pole, which nobody has chosen.
+const START_RA = 0;
+const START_DEC = 90;
+
+function applyPosition(framingStore, raDeg, decDeg) {
+  framingStore.RAangle = raDeg;
+  framingStore.DECangle = decDeg;
+  framingStore.RAangleString = degreesToHMS(raDeg);
+  framingStore.DECangleString = degreesToDMS(decDeg);
+
+  const site = apiStore().profileInfo?.AstrometrySettings;
+  const { altitude, azimuth } = raDecToAltAz(
+    raDeg,
+    decDeg,
+    site?.Latitude ?? 0,
+    site?.Longitude ?? 0
+  );
+  framingStore.ALTangle = altitude;
+  framingStore.AZangle = azimuth;
+  framingStore.ALTangleString = altitude.toFixed(3);
+  framingStore.AZangleString = azimuth.toFixed(3);
+}
+
 export const useFramingStore = defineStore('FramingStore', {
   state: () => ({
     framingInfo: [],
     searchQuery: '',
     targetSearchResult: [],
     selectedItem: null,
-    RAangle: 0,
-    DECangle: 90,
+    RAangle: START_RA,
+    DECangle: START_DEC,
+    // RAangle/DECangle were typed in (or given as Alt/Az), see setManualPosition()
+    positionTyped: false,
     RAangleString: '',
     DECangleString: '',
     ALTangle: 0,
@@ -64,6 +99,9 @@ export const useFramingStore = defineStore('FramingStore', {
     // Set by cancelSlewAndCenter until the next slew starts, so the answer of the cancelled
     // request ("Slew cancelled") is not reported as a failure.
     slewCancelled: false,
+    // Counts every stop or cancel sent from the app. NINA may report a stopped slew as finished,
+    // so whoever goes on after a slew compares it with the value from before.
+    slewStops: 0,
     isMosaicMode: false,
     mosaicCols: 2,
     mosaicRows: 2,
@@ -80,8 +118,68 @@ export const useFramingStore = defineStore('FramingStore', {
     // the rotator page can never disagree about it.
     hasSolvedRotation: (state) =>
       typeof state.solvedRotationAngle === 'number' && Number.isFinite(state.solvedRotationAngle),
+
+    // The target the user has chosen ({ name, raDeg, decDeg }, J2000), or null. Anything that
+    // slews to "the target" has to use this: RAangle/DECangle alone start at the pole, and
+    // selectedItem.RA/Dec stay at the object while its framing is moved.
+    chosenTarget: ({ selectedItem, RAangle, DECangle }) =>
+      selectedItem && isSkyPosition(RAangle, DECangle)
+        ? { name: selectedItem.Name || '', raDeg: RAangle, decDeg: DECangle }
+        : null,
+
+    // Whether RAangle/DECangle are a position someone gave: a target, the centre of a moved
+    // frame or typed coordinates, not the values the store starts with.
+    hasPosition: ({ selectedItem, positionTyped, RAangle, DECangle }) =>
+      isSkyPosition(RAangle, DECangle) &&
+      (Boolean(selectedItem) || positionTyped || RAangle !== START_RA || DECangle !== START_DEC),
   },
   actions: {
+    // Makes an object ({ Name, RA, Dec } in J2000 degrees) the target. Without a usable position
+    // there is no target afterwards, so the one before is never mistaken for it.
+    chooseTarget(item) {
+      if (!isSkyPosition(item?.RA, item?.Dec)) {
+        this.selectedItem = null;
+        return;
+      }
+      this.selectedItem = item;
+      this.positionTyped = false;
+      applyPosition(this, item.RA, item.Dec);
+    },
+
+    // Like chooseTarget(), for an object that was just looked up: rotation and mosaic belong to
+    // the target before it.
+    chooseNewTarget(item) {
+      this.rotationAngle = 0;
+      this.isMosaicMode = false;
+      this.chooseTarget(item);
+    },
+
+    // Coordinates given by hand (J2000 degrees). They are another place than the object chosen
+    // before, so that one is dropped together with its rotation and mosaic. There is no
+    // chosenTarget until they are opened in the atlas.
+    setManualPosition(raDeg, decDeg) {
+      this.clearTarget();
+      if (!isSkyPosition(raDeg, decDeg)) return;
+      this.positionTyped = true;
+      applyPosition(this, raDeg, decDeg);
+    },
+
+    // Back to no target and no position, e.g. while coordinates are only half typed in.
+    clearTarget() {
+      if (this.selectedItem) {
+        this.selectedItem = null;
+        this.rotationAngle = 0;
+        this.isMosaicMode = false;
+      }
+      this.positionTyped = false;
+      this.RAangle = START_RA;
+      this.DECangle = START_DEC;
+      this.RAangleString = '';
+      this.DECangleString = '';
+      this.ALTangleString = '';
+      this.AZangleString = '';
+    },
+
     // "Last value wins": a new solve overwrites the target angle too, so the
     // frame shows reality. A solve that was already applied is recognised by
     // its timestamp and never applied a second time.
@@ -164,6 +262,7 @@ export const useFramingStore = defineStore('FramingStore', {
     async slewStop() {
       console.log('slewStop');
       this.slewIsStopt = true;
+      this.slewStops++;
       try {
         const response = await apiService.slewStop();
         console.log('slewStop', response);
@@ -187,6 +286,7 @@ export const useFramingStore = defineStore('FramingStore', {
       const trackingMode = TRACKING_MODE_IDS[store.mountInfo.TrackingMode] ?? 0;
       this.slewIsStopt = true;
       this.slewCancelled = true;
+      this.slewStops++;
       try {
         await apiService.slewStop();
         if (wasTracking) await restoreTracking(trackingMode);
