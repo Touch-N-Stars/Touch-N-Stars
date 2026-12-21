@@ -1,7 +1,7 @@
 <template>
   <div
     ref="actionsBar"
-    class="editor-actions absolute inset-x-0 mx-auto grid max-w-sm gap-1 rounded-control bg-surface-1/95 p-2 text-content shadow-lg"
+    class="editor-actions absolute inset-x-0 mx-auto grid max-w-sm grid-cols-[minmax(0,1fr)] gap-1 rounded-control bg-surface-1/95 p-2 text-content shadow-lg"
   >
     <p v-if="sequenceTarget !== null" class="truncate px-1 text-sm font-semibold">
       {{ $t('components.celestiaAtlas.sequenceEdit.title', { name: sequenceTarget }) }}
@@ -11,7 +11,9 @@
         ref="cancelButton"
         type="button"
         :class="
-          sequenceTarget === null ? 'tns-btn-ghost' : 'tns-btn-secondary w-auto! shrink-0 px-2!'
+          sequenceTarget === null
+            ? 'tns-btn-ghost'
+            : 'tns-btn-secondary w-auto! shrink-0 px-2! max-[359px]:text-xs!'
         "
         :disabled="busy"
         :aria-label="$t('common.cancel')"
@@ -42,7 +44,7 @@
       </button>
       <button
         type="button"
-        class="tns-btn-primary w-auto! px-2! sm:px-3!"
+        class="tns-btn-primary w-auto! px-2! max-[359px]:px-1! max-[359px]:text-xs! sm:px-3!"
         :disabled="busy"
         :aria-busy="busy"
         @click="emit('apply')"

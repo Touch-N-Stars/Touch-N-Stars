@@ -33,6 +33,14 @@ function planWithTargets() {
 // Translations are up to twice as long as the English text; these sizes leave them the least room.
 const NARROW = ['320x568', '360x740', '844x390'];
 
+// The system font decides whether a label fits: DejaVu Sans on Linux is far wider than Segoe UI on
+// Windows. A wide one everywhere finds the same problems on every machine, and leaves room for a
+// larger font on a phone.
+const WIDE_FONT = `document.head.insertAdjacentHTML(
+  'beforeend',
+  '<style>* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }</style>'
+)`;
+
 // Labels that are cut off or run out of their element, and elements that leave the screen
 const READ_OVERFLOW = (root) => `(() => {
   const root = ${root};
@@ -68,6 +76,7 @@ async function checkLanguages(options, { screenshotDir, changes, expect }) {
       simpleMode: false,
       language,
     });
+    await page.evaluate(WIDE_FONT);
     const go = (route) =>
       page.evaluate(
         `document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('${route}')`

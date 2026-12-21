@@ -201,7 +201,7 @@
     <!-- Other ways to pick a target -->
     <section class="atlas-target-section">
       <h4 class="atlas-target-heading">{{ $t('components.celestiaAtlas.target.more') }}</h4>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2 max-[359px]:[&_button]:px-2!">
         <FavTargets variant="button" :showFramning="true" :showSeqTarget="false" />
         <FitsPlateSolve
           v-if="fitsPlateSolveAvailable"
@@ -226,17 +226,17 @@
         <p v-if="!store.mountInfo.Connected" class="pb-2 text-xs text-status-warn">
           {{ $t('components.mount.info.notConnected') }}
         </p>
-        <!-- Room for long translations: the slew button shares its width with the gear -->
+        <!-- Side by side only while the longest word of each label fits, otherwise below each other -->
         <div class="flex flex-wrap items-start gap-2 [&_button]:px-2!">
           <setSequenceTarget
             v-if="!framingStore.isMosaicMode"
-            class="min-w-24 flex-1"
+            class="min-w-min flex-1"
             :raAngle="raDeg"
             :decAngle="decDeg"
             :name="effectiveTargetName"
           />
           <ButtonSlewCenterRotate
-            class="min-w-38 flex-1"
+            class="min-w-min flex-1"
             :raAngle="raDeg"
             :decAngle="decDeg"
             :name="effectiveTargetName"
