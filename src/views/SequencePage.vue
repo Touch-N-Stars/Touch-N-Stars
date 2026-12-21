@@ -14,7 +14,7 @@
       :message="$t('components.sequence.loadingSequence')"
     />
 
-    <div class="fixed right-3 z-10" style="bottom: var(--above-statusbar)">
+    <div class="fixed bottom-above-statusbar right-3 z-10">
       <button
         @click="toggleEdit"
         class="p-2 min-h-touch min-w-touch flex items-center justify-center bg-surface-3 border border-line-strong rounded-full shadow-md"
@@ -30,19 +30,14 @@
       </button>
     </div>
 
-    <FavTargets
-      :show-framning="false"
-      class="fixed right-16 z-10"
-      style="bottom: var(--above-statusbar)"
-    />
+    <FavTargets :show-framning="false" class="fixed bottom-above-statusbar right-16 z-10" />
     <FitsPlateSolve
       v-if="
         store.isPINS || store.checkVersionNewerOrEqual(store.currentTnsPluginVersion, '1.2.7.0')
       "
       :showFraming="false"
       :showSeqTarget="true"
-      class="fixed right-28 z-10"
-      style="bottom: var(--above-statusbar)"
+      class="fixed bottom-above-statusbar right-28 z-10"
     />
 
     <controlSequence v-if="sequenceStore.sequenceIsLoaded" />

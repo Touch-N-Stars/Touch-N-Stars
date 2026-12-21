@@ -3,7 +3,11 @@
     ref="atlasContainer"
     class="celestia-atlas-container"
     :class="containerClasses"
-    :style="{ '--atlas-sky-inset': skyInset + 'px' }"
+    :style="{
+      '--atlas-sky-inset': skyInset + 'px',
+      '--atlas-width': atlasWidth + 'px',
+      '--atlas-height': atlasHeight + 'px',
+    }"
   >
     <div
       ref="viewerContainer"
@@ -124,11 +128,15 @@
           ref="coordinateInput"
           id="atlas-coordinates"
           v-show="showCoordinates"
-          class="mt-1"
+          class="celestia-atlas-coordinates mt-1"
           @keydown.esc.stop.prevent="toggleCoordinates"
           @select="selectSearchResult"
         />
-        <AtlasTonightPicks v-show="!showCoordinates" @select="selectTonightPick" />
+        <AtlasTonightPicks
+          v-show="!showCoordinates"
+          @select="selectTonightPick"
+          @toggle="tonightOpen = $event"
+        />
       </div>
       <CelestiaAtlasSettings
         :catalog-object-types="catalogFacets.objectTypes"
@@ -355,6 +363,7 @@ import {
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { useI18n } from 'vue-i18n';
+import { useElementSize } from '@vueuse/core';
 import { useOrientation } from '@/composables/useOrientation';
 import { createOrientationSensorService } from '@/services/orientationSensorService';
 import { createSkyOrientationController } from '@/integrations/celestiaAtlas/skyOrientationController';
@@ -365,6 +374,7 @@ import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
+import { useStatusBarStore } from '@/store/statusBarStore';
 import { useToastStore } from '@/store/toastStore';
 import { usePlanTerms } from '@/composables/usePlanTerms';
 import { angularSeparationDeg } from '@/utils/astronomy';
@@ -429,6 +439,7 @@ const framingStore = useFramingStore();
 const settingsStore = useSettingsStore();
 const horizonStore = useHorizonStore();
 const sequenceV2Store = useSequenceV2Store();
+const statusBarStore = useStatusBarStore();
 const toastStore = useToastStore();
 const { seqT } = usePlanTerms();
 // The DSS store drives the first-open offer; the active store is the survey shown as background.
@@ -448,6 +459,7 @@ const landscapeErrorMessage = ref('');
 const ninaHorizonPoints = ref([]);
 let ninaHorizonRequest = 0;
 const showCoordinates = ref(false);
+const tonightOpen = ref(false);
 const coordinateButton = ref(null);
 const coordinateInput = ref(null);
 
@@ -637,7 +649,8 @@ async function fitSequenceEdit(center) {
   const { top, bottom } = framingEditor.value.freeArea();
   const above = top - sky.top;
   const below = sky.bottom - bottom;
-  skyInset.value = sky.width <= 480 ? Math.max(0, below - above) : 0;
+  const lowOrNarrow = sky.width <= 480 || sky.height < TIGHT_HEIGHT;
+  skyInset.value = lowOrNarrow ? Math.max(0, below - above) : 0;
   const height = sky.height - skyInset.value;
   draft.fovDeg = framingFovDeg({
     cameraFov: cameraFov.value,
@@ -646,7 +659,9 @@ async function fitSequenceEdit(center) {
     free: Math.min(height / 2 - above, sky.height - below - height / 2),
   });
   await nextTick();
-  if (original.value === draft) viewer.focusTarget(center, draft.fovDeg);
+  if (original.value !== draft) return;
+  viewer.focusTarget(center, draft.fovDeg);
+  fittedView = viewer.getView();
 }
 
 function cancelDraft() {
@@ -841,7 +856,31 @@ let disposed = false;
 const VIEW_STATE_KEY = 'tns.celestia-atlas.view';
 const SEARCH_DEBOUNCE_MS = 120;
 
+const { width: atlasWidth, height: atlasHeight } = useElementSize(atlasContainer);
+
+// What opens over the sky needs height on a small screen. The guide graph then shrinks, if need
+// be to its header, and comes back when it closes.
+const SHEET_ROOM = { high: 430, low: 280 };
+const FRAMING_ROOM = { high: 430, low: 230 };
+const LOW_SCREEN = 520; // from here on sheets and framing editor are laid out flat
+const pageRoom = computed(() => {
+  if (!store.showSkyAtlas) return 0;
+  const screen = isLandscape.value && orientation.value.height <= LOW_SCREEN ? 'low' : 'high';
+  if (original.value) return FRAMING_ROOM[screen];
+  const opened =
+    activeSheet.value ||
+    showCoordinates.value ||
+    tonightOpen.value ||
+    searchResults.value.length ||
+    surveyBannerMode.value === 'offer';
+  return opened ? SHEET_ROOM[screen] : 0;
+});
+
+const TIGHT_HEIGHT = 300;
 const containerClasses = computed(() => ({
+  // A status bar panel is open: the sky ends right above it
+  'celestia-atlas-docked': statusBarStore.currentPanel !== null,
+  'celestia-atlas-tight': atlasHeight.value > 0 && atlasHeight.value < TIGHT_HEIGHT,
   'celestia-atlas-panels': Boolean(store.skyAtlasPlan?.panels),
   'celestia-atlas-portrait': !isLandscape.value,
   'celestia-atlas-landscape': isLandscape.value,
@@ -1097,26 +1136,41 @@ function fitAtlasPanels(panels) {
   const canvas = secondaryFovCanvas.value;
   const { center, fovDeg } = panelOverview(panels, canvas.clientWidth, canvas.clientHeight);
   viewer.focusTarget(center, fovDeg);
+  fittedView = viewer.getView();
 }
 
+// The mosaic and the camera frame of an edited target have to fit the turned screen as well, and
+// what a guide graph leaves of it. Unless the screen was turned, a view the user has zoomed or
+// moved since stays: a status bar panel may change its height at any time.
+let fittedView = null;
+let fittedSideways = null;
+const showsFittedZoom = () =>
+  Math.abs(viewer.getView().fovDeg / (fittedView?.fovDeg ?? Infinity) - 1) < 0.01;
+const showsFittedCenter = () => {
+  const { center } = viewer.getView();
+  const near = (key) => Math.abs(center[key] - (fittedView?.center[key] ?? Infinity)) < 0.001;
+  return near('raDeg') && near('decDeg');
+};
 watch(
-  orientation,
-  () => {
+  [atlasWidth, atlasHeight],
+  ([width, height]) => {
+    if (!width || !height || !ready.value || !store.showSkyAtlas) return;
+    const turned = fittedSideways !== null && fittedSideways !== isLandscape.value;
+    fittedSideways = isLandscape.value;
+    if (original.value?.edit) {
+      if (turned || showsFittedZoom()) void fitSequenceEdit(viewer.getView().center);
+      return;
+    }
     const panels = store.skyAtlasPlan?.panels;
     if (
-      ready.value &&
-      store.showSkyAtlas &&
       panels &&
       !activeSheet.value &&
       !selectedTarget.value &&
       !mountFollow.value &&
-      orientationState.value !== 'ACTIVE'
+      orientationState.value !== 'ACTIVE' &&
+      (turned || (showsFittedZoom() && showsFittedCenter()))
     ) {
       fitAtlasPanels(panels);
-    }
-    // The camera frame of an edited target has to fit the turned screen as well.
-    if (original.value?.edit && store.showSkyAtlas) {
-      void fitSequenceEdit(viewer.getView().center);
     }
   },
   { flush: 'post' }
@@ -1445,6 +1499,9 @@ const surveyBannerMode = computed(() => {
   }
   return installed === null ? 'offer' : null;
 });
+
+// Only here: the room depends on the survey offer above
+watch(pageRoom, (room) => (statusBarStore.pageRoom = room), { immediate: true });
 
 function acceptSurveyOffer() {
   void surveyStore.startDownload(DSS_SURVEY_BASE_ORDER);
@@ -1780,6 +1837,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true;
+  statusBarStore.pageRoom = 0;
   listenForLeaving(false);
   void skyOrientation.destroy();
   skyPan.reset();
@@ -1811,6 +1869,9 @@ onBeforeUnmount(() => {
      sheet body would be ~70 px tall on a 360 px phone. */
   --atlas-sheet-width: min(22rem, 50%);
   --atlas-side-inset: 0px;
+  /* What a camera cutout takes from the atlas itself, not from what stands beside it */
+  --atlas-safe-left: env(safe-area-inset-left, 0px);
+  --atlas-safe-right: env(safe-area-inset-right, 0px);
   background: #03060d;
 }
 .celestia-atlas-landscape.celestia-atlas-has-sheet {
@@ -1834,7 +1895,7 @@ onBeforeUnmount(() => {
 .celestia-atlas-compass {
   position: absolute;
   z-index: 12;
-  left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  left: calc(0.75rem + var(--atlas-safe-left));
   bottom: calc(var(--atlas-toolbar-clearance) + 0.5rem);
   display: flex;
   align-items: center;
@@ -1949,6 +2010,7 @@ onBeforeUnmount(() => {
   display: none !important;
 }
 .celestia-atlas-landscape {
+  --atlas-safe-left: 0px; /* part of --nav-width */
   top: 0;
   left: var(--nav-width);
   width: calc(100vw - var(--nav-width));
@@ -1959,6 +2021,43 @@ onBeforeUnmount(() => {
   left: 0;
   width: 100vw;
   height: calc(100dvh - 6.5rem - env(safe-area-inset-bottom, 0px));
+}
+/* The sky ends exactly at the open panel, so its own bars need no distance to the status bar. The
+   minimum keeps search and toolbar apart when a panel leaves less than both of them need. */
+.celestia-atlas-docked {
+  --above-statusbar: 0.5rem;
+  --atlas-editor-drop: 0rem;
+  --atlas-top: 0px;
+  height: max(
+    8.5rem,
+    calc(
+      100dvh - var(--atlas-top) - var(--statusbar-height) - env(safe-area-inset-bottom, 0px) -
+        var(--status-panel-height)
+    )
+  );
+}
+.celestia-atlas-docked.celestia-atlas-portrait {
+  --atlas-top: 5rem;
+}
+.celestia-atlas-docked.celestia-atlas-landscape {
+  width: calc(100vw - var(--nav-width));
+}
+/* Hardly any sky left: the compass goes next to "Visible tonight" */
+.celestia-atlas-docked.celestia-atlas-tight {
+  --atlas-toolbar-height: 3.5rem;
+}
+.celestia-atlas-tight .celestia-atlas-compass {
+  top: var(--atlas-header-clearance);
+  bottom: auto;
+  left: auto;
+  right: calc(0.75rem + var(--atlas-safe-right));
+  padding: 0;
+}
+.celestia-atlas-tight .celestia-atlas-compass-heading {
+  display: none;
+}
+.celestia-atlas-tight :deep(.atlas-tonight-toggle) {
+  max-width: calc(100% - 1rem);
 }
 .celestia-atlas-loading,
 .celestia-atlas-error {
@@ -1979,8 +2078,8 @@ onBeforeUnmount(() => {
   position: absolute;
   z-index: 25;
   top: calc(0.75rem + env(safe-area-inset-top, 0px));
-  left: calc(0.75rem + env(safe-area-inset-left, 0px));
-  right: calc(0.75rem + env(safe-area-inset-right, 0px) + var(--atlas-side-inset));
+  left: calc(0.75rem + var(--atlas-safe-left));
+  right: calc(0.75rem + var(--atlas-safe-right) + var(--atlas-side-inset));
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
@@ -2005,7 +2104,9 @@ onBeforeUnmount(() => {
 @media (max-height: 480px) {
   .celestia-atlas-panels {
     --atlas-toolbar-height: 3.75rem;
-    /* The landscape canvas already ends 2rem above the safe area. */
+  }
+  /* The landscape canvas already ends 2rem above the safe area. */
+  .celestia-atlas-panels:not(.celestia-atlas-docked) {
     --above-statusbar: 2rem;
   }
   .celestia-atlas-panels .celestia-atlas-search-column {
@@ -2050,11 +2151,15 @@ onBeforeUnmount(() => {
   top: calc(100% + 0.25rem);
   left: 0;
   right: 0;
-  max-height: 20rem;
+  max-height: min(20rem, calc(var(--atlas-height, 100vh) - var(--atlas-header-clearance) - 0.5rem));
   overflow-y: auto;
   background: rgb(17 24 39 / 96%);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-control);
+}
+.celestia-atlas-coordinates {
+  max-height: calc(var(--atlas-height, 100vh) - var(--atlas-header-clearance) - 0.25rem);
+  overflow-y: auto;
 }
 .celestia-atlas-result {
   display: block;
@@ -2104,6 +2209,10 @@ onBeforeUnmount(() => {
 }
 .celestia-atlas-has-compass .celestia-atlas-toast {
   bottom: calc(var(--atlas-toolbar-clearance) + 5.5rem);
+}
+/* The compass has gone to the top */
+.celestia-atlas-tight .celestia-atlas-toast {
+  bottom: var(--atlas-toolbar-clearance);
 }
 .celestia-atlas-toast-warning {
   background: rgba(120, 53, 15, 0.92);

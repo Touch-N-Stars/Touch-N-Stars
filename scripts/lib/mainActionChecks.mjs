@@ -44,9 +44,16 @@ export const READ_REACH = (elements) => `(() => {
   const insideScrollers = (element, x, y) => {
     for (let box = element.parentElement; box; box = box.parentElement) {
       if (box === document.body || box === document.documentElement) return true;
-      if (!/auto|scroll|hidden/.test(getComputedStyle(box).overflowY)) continue;
+      const { overflowY, position } = getComputedStyle(box);
       const rect = box.getBoundingClientRect();
-      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return false;
+      if (
+        /auto|scroll|hidden/.test(overflowY) &&
+        (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom)
+      ) {
+        return false;
+      }
+      // What is fixed to the screen is not clipped by the boxes it stands in
+      if (position === 'fixed') return true;
     }
     return true;
   };

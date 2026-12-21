@@ -64,7 +64,7 @@ async function setTracking(on) {
 }
 
 function openMountPage() {
-  statusBarStore.closePanel();
+  statusBarStore.dismissPanel('mount');
   store.mount.currentTab = 'showMount';
   router.push('/mount');
 }

@@ -2371,6 +2371,22 @@
       "clearGraph": "Graph leeren",
       "clearGraphConfirm": "Verlauf der Guide-Steps leeren? Der Graph startet leer, das Guiding läuft weiter.",
       "clearGraphError": "Der Graph konnte nicht geleert werden.",
+      "graphPanel": {
+        "show": "Guiding-Graph anzeigen",
+        "enlarge": "Guiding-Graph vergrößern",
+        "shrink": "Guiding-Graph verkleinern",
+        "hide": "Guiding-Graph ausblenden",
+        "settings": "Graph-Einstellungen",
+        "legend": "Datenreihen ein- und ausblenden",
+        "total": "Gesamt",
+        "series": {
+          "ra": "RA-Abweichung",
+          "dec": "Dec-Abweichung",
+          "raDuration": "RA-Korrekturdauer",
+          "decDuration": "Dec-Korrekturdauer",
+          "dither": "Dither"
+        }
+      },
       "phd2Path": "PHD2-Pfad",
       "phd2ServerHost": "Hostname des PHD2-Servers",
       "phd2ServerPort": "PHD2-Server-Port",
@@ -6190,6 +6206,9 @@
       "captureStart": "Aufnahme konnte nicht gestartet werden",
       "sequenceStart": "Sequenz konnte nicht gestartet werden",
       "guidingStart": "Guiding konnte nicht gestartet werden",
+      "guidingStop": "Guiding konnte nicht gestoppt werden",
+      "guiderLoop": "Loop der Guide-Kamera konnte nicht gestartet werden",
+      "guideStarSelect": "Es konnte kein Guide-Stern ausgewählt werden",
       "autofocusStart": "Autofokus konnte nicht gestartet werden",
       "autofocusStop": "Autofokus konnte nicht abgebrochen werden",
       "binning": "Binning konnte nicht geändert werden",

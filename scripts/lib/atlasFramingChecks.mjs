@@ -36,13 +36,13 @@ const NARROW = ['320x568', '360x740', '844x390'];
 // The system font decides whether a label fits: DejaVu Sans on Linux is far wider than Segoe UI on
 // Windows. A wide one everywhere finds the same problems on every machine, and leaves room for a
 // larger font on a phone.
-const WIDE_FONT = `document.head.insertAdjacentHTML(
+export const WIDE_FONT = `document.head.insertAdjacentHTML(
   'beforeend',
   '<style>* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }</style>'
 )`;
 
 // Labels that are cut off or run out of their element, and elements that leave the screen
-const READ_OVERFLOW = (root) => `(() => {
+export const READ_OVERFLOW = (root) => `(() => {
   const root = ${root};
   if (!root) return ['missing'];
   const problems = document.documentElement.scrollWidth > innerWidth ? ['page scrolls sideways'] : [];

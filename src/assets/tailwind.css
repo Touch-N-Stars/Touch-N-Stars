@@ -149,9 +149,8 @@
   }
 
   /* Bottom anchor for floating page elements above the StatusBar, including an
-     open status panel. Class variant of the inline style already used in
-     SequencePage.vue, controlSequence.vue and CaptureButton.vue — needed where
-     only a class name can be passed (e.g. ZoomableImage's controlsClass). */
+     open status panel. An anchor without the panel's height disappears behind it;
+     the ratchet metric floatingBehindPanel keeps new ones out. */
   .bottom-above-statusbar {
     bottom: calc(var(--above-statusbar) + var(--status-panel-height));
   }

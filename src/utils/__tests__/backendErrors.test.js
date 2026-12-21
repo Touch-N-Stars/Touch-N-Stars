@@ -79,6 +79,18 @@ test('reportBackendRefusal toasts the server reason', () => {
   assert.equal(toastStore.message, 'Camera is exposing');
 });
 
+test('a reason inside Response is shown, as the PHD2 routes of the plugin send it', () => {
+  freshPinia();
+  const refused = {
+    Success: false,
+    StatusCode: 400,
+    Response: { GuidingStopped: false, Error: 'PHD2 is not connected' },
+  };
+  assert.equal(reportBackendRefusal(refused, 'components.backendErrors.guidingStop'), true);
+  assert.equal(useToastStore().title, 'Guiding could not be stopped');
+  assert.equal(useToastStore().message, 'PHD2 is not connected');
+});
+
 test('the plugin autofocus start refusal is read from its message', () => {
   assert.equal(autofocusStartRefusal({ message: 'Autofokus gestartet' }), null);
   assert.equal(

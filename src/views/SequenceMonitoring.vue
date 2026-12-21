@@ -29,11 +29,10 @@
     </div>
 
     <div class="flex items-center justify-center mb-6 mx-2">
-      <div v-if="currentTab == 'showStats'">
+      <div v-if="currentTab == 'showStats'" class="min-w-0">
         <button
           type="button"
-          class="fixed right-4 z-10 flex items-center justify-center min-h-touch min-w-touch rounded-full bg-surface-3 border border-line-strong text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-          style="bottom: var(--above-statusbar)"
+          class="fixed bottom-above-statusbar right-4 z-10 flex items-center justify-center min-h-touch min-w-touch rounded-full bg-surface-3 border border-line-strong text-content focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           @click="showSettingsModal = true"
           :aria-label="$t('components.sequence.monitor.settings.title')"
         >
@@ -42,7 +41,7 @@
 
         <div
           v-if="hasImages || showsTimeline"
-          class="flex flex-col min-w-[80vw] w-full max-w-4xl justify-center items-center space-y-4"
+          class="flex flex-col min-w-[80vw] short:min-w-[70vw] w-full max-w-4xl justify-center items-center space-y-4"
         >
           <h2 v-if="sequenceStore.targetName">{{ sequenceStore.targetName }}</h2>
           <template v-if="hasImages">

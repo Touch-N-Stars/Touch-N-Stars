@@ -16,7 +16,8 @@ const DEG = Math.PI / 180;
 const MAX_MOSAIC_SIDE = 20;
 const MAX_MOSAIC_OVERLAP = 50;
 const FRAME_MARGIN = 8;
-const MIN_FRAME_RADIUS = 40;
+// Fits the 75 px that a phone 320 px high leaves between the bars of the editor under a guide graph
+const MIN_FRAME_RADIUS = 28;
 
 function mosaicSide(value) {
   const side = Number(value);

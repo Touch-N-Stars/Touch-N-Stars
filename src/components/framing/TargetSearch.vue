@@ -5,11 +5,7 @@
         {{ $t('components.framing.search.title') }}
       </h5>
 
-      <FavTargets
-        :showSeqTarget="false"
-        class="fixed right-5 z-20"
-        style="bottom: var(--above-statusbar)"
-      />
+      <FavTargets :showSeqTarget="false" class="fixed bottom-above-statusbar right-5 z-20" />
       <FitsPlateSolve
         v-if="
           appStore.isPINS ||
@@ -17,8 +13,7 @@
         "
         :showFraming="true"
         :showSeqTarget="false"
-        class="fixed right-16 z-20"
-        style="bottom: var(--above-statusbar)"
+        class="fixed bottom-above-statusbar right-16 z-20"
       />
       <!-- Search Input -->
       <div class="text-black mx-auto">

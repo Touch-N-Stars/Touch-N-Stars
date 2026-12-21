@@ -85,7 +85,8 @@ const props = defineProps({
   },
 });
 
-defineEmits(['close']);
+// resize: { width, height } of the camera picture, whenever a new one is shown
+const emit = defineEmits(['close', 'resize']);
 
 const store = apiStore();
 const settingsStore = useSettingsStore();
@@ -172,7 +173,9 @@ const handlePanzoomChange = () => {
 
 const resetZoom = () => {
   if (!panzoomInstance) return;
-  panzoomInstance.reset();
+  // A new picture starts Panzoom at the zoom of the one before, which reset() would go back to.
+  // Not animated: the markers are placed on the picture as it is right after the change.
+  panzoomInstance.reset({ startScale: 1, startX: 0, startY: 0, animate: false });
 };
 
 const handleWheel = (event) => {
@@ -193,7 +196,7 @@ const doubleTapZoom = (touch) => {
     const targetScale = 1 / fitScale;
     panzoomInstance.zoomToPoint(targetScale, { clientX: touch.clientX, clientY: touch.clientY });
   } else {
-    panzoomInstance.reset();
+    resetZoom();
   }
 };
 
@@ -266,6 +269,7 @@ const onImageLoad = () => {
       width: imageElement.value.naturalWidth,
       height: imageElement.value.naturalHeight,
     };
+    emit('resize', imageDimensions.value);
   }
   if (resizeObserver) {
     if (imageElement.value) resizeObserver.observe(imageElement.value);
@@ -287,6 +291,10 @@ const imageBoundsStyle = computed(() => {
   };
 });
 
+// A marker that shrinks below its own border is no longer centered on its star
+const MIN_LOCK_SIZE = 12;
+const MIN_STAR_SIZE = 8;
+
 const lockRectangleStyle = computed(() => {
   if (!lockPosition.value || !imageBounds.value) return {};
 
@@ -299,7 +307,7 @@ const lockRectangleStyle = computed(() => {
 
   // Lock position rectangle (typically 15x15 pixels around lock position)
   const rectSize = 30; // 30x30 pixel rectangle
-  const scaledSize = rectSize * Math.min(scaleX, scaleY);
+  const scaledSize = Math.max(MIN_LOCK_SIZE, rectSize * Math.min(scaleX, scaleY));
 
   const x = lockPosition.value.X * scaleX - scaledSize / 2;
   const y = lockPosition.value.Y * scaleY - scaledSize / 2;
@@ -338,7 +346,7 @@ const secondaryStarStyles = computed(() => {
   const renderedHeight = overlay.height;
   const scaleX = renderedWidth / imageDimensions.value.width;
   const scaleY = renderedHeight / imageDimensions.value.height;
-  const circleSize = 20 * Math.min(scaleX, scaleY);
+  const circleSize = Math.max(MIN_STAR_SIZE, 20 * Math.min(scaleX, scaleY));
   return secondaryStars.value.map((star) => {
     const cx = star.X * scaleX;
     const cy = star.Y * scaleY;

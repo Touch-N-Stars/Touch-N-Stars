@@ -723,6 +723,8 @@ const stageClasses = computed(() => ({
 }));
 
 const stageStyle = computed(() => ({
+  // Lets the end of a long page scroll out from under an open status bar panel
+  paddingBottom: 'var(--status-panel-height)',
   minHeight: isLandscape.value
     ? 'calc(100dvh - var(--stage-inset) - var(--subnav-offset) - var(--statusbar-height) - env(safe-area-inset-bottom) - var(--stage-inset))'
     : 'calc(100dvh - 82px - var(--subnav-offset) - var(--statusbar-height) - env(safe-area-inset-bottom) - var(--stage-inset))',
@@ -730,8 +732,8 @@ const stageStyle = computed(() => ({
 
 // Viewport rect of the frame mask. The panels sit above the mask (they are
 // children of the z-20 bar container), so the window has to yield to an open
-// status-bar panel instead. The sheet keeps its margins and simply scrolls on
-// beneath the panel.
+// status-bar panel instead. The sheet keeps its margins and scrolls on beneath
+// the panel, with padding of the panel's height at its end.
 const { stageWindowStyle: stageFrameStyle } = useStageWindow();
 
 // The frame mask paints with box-shadow, which needs a concrete color — read
