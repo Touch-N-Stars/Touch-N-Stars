@@ -2372,6 +2372,7 @@
       "clearGraphConfirm": "Verlauf der Guide-Steps leeren? Der Graph startet leer, das Guiding läuft weiter.",
       "clearGraphError": "Der Graph konnte nicht geleert werden.",
       "graphSettings": "Graph-Einstellungen",
+      "hideGraph": "Graph ausblenden",
       "graphSeries": {
         "label": "Datenreihen ein- oder ausblenden",
         "ra": "RA-Abweichung",

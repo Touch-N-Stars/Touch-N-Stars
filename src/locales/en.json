@@ -2372,6 +2372,7 @@
       "clearGraphConfirm": "Clear the guide step history? The graph starts empty and guiding itself keeps running.",
       "clearGraphError": "Could not clear the graph.",
       "graphSettings": "Graph settings",
+      "hideGraph": "Hide graph",
       "graphSeries": {
         "label": "Show or hide data series",
         "ra": "RA deviation",

@@ -356,6 +356,23 @@
   }
 }
 
+/* Arrow that points out a panel can be opened or closed. Stops after a few seconds and starts
+   again the next time it is shown. */
+@keyframes tns-panel-hint {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@utility tns-panel-hint {
+  color: var(--color-accent) !important; /* wins over the color of the arrow itself */
+  animation: tns-panel-hint 0.9s ease-in-out 6;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Expandable panel docked onto the status bar (guider graph, camera/mount/filter
    info, progress). Sits inside the stage rails with rounded top corners, so the
    .stage-frame mask can end above it - App.vue's stageFrameStyle adds

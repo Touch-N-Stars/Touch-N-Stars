@@ -2340,6 +2340,7 @@
       "clearGraphConfirm": "ガイドステップの履歴をクリアしますか？グラフは空から始まり、ガイド自体は継続します。",
       "clearGraphError": "グラフをクリアできませんでした。",
       "graphSettings": "グラフ設定",
+      "hideGraph": "グラフを隠す",
       "graphSeries": {
         "label": "データ系列の表示／非表示",
         "ra": "RA 偏差",

@@ -52,6 +52,16 @@
         >
           <Cog6ToothIcon class="w-5 h-5" />
         </button>
+        <button
+          v-if="collapsible"
+          type="button"
+          class="shrink-0 min-w-touch min-h-touch flex items-center justify-center text-content hover:text-accent"
+          :title="$t('components.guider.hideGraph')"
+          :aria-label="$t('components.guider.hideGraph')"
+          @click="$emit('collapse')"
+        >
+          <PanelChevron open class="w-6 h-6" :class="{ 'tns-panel-hint': collapseHint }" />
+        </button>
       </div>
       <!-- A phone held sideways has no room for the chart and its settings at once -->
       <div
@@ -85,8 +95,17 @@ import { useI18n } from 'vue-i18n';
 import { useToastStore } from '@/store/toastStore';
 import { apiStore } from '@/store/store';
 import Phd2GraphSettings from './PHD2/pins/Phd2GraphSettings.vue';
+import PanelChevron from '@/components/status/PanelChevron.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import { Cog6ToothIcon, TrashIcon } from '@heroicons/vue/24/outline';
+
+defineProps({
+  // Whether the graph can be closed here and opened again from the status bar
+  collapsible: { type: Boolean, default: false },
+  // Points out the close button to someone who has not used it yet
+  collapseHint: { type: Boolean, default: false },
+});
+defineEmits(['collapse']);
 
 const { t } = useI18n();
 const guiderStore = useGuiderStore();

@@ -11,10 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Guiding: The switches for RA, Dec, the correction pulses and dithers now sit in their own row above the guider graph and are large enough to tap on a phone.
 - Guiding (PINS): "Clear graph" has moved into the graph settings behind the gear icon. With the phone held sideways, the graph makes room while its settings are open.
+- Guiding: An arrow next to the guider graph hides it. The arrow stands out until you have used it once. If you hide the graph on the guiding page, it stays hidden there the next time you open the page.
+- Status bar: Small arrows show which entries open a panel, for example camera, mount and guiding, and whether it is open.
 
 ### Fixed
 
 - Guiding (PINS): On narrow phones the button to clear the guider graph no longer gets in the way of the switches for the RA and Dec curves.
+- Guiding (PHD2): With the phone held upright, the guider graph no longer covers the guide camera image. The image now ends above the graph, so the guide star and the curves are visible together.
 
 ## [App6.8.0-beta8] - 2026-12-21
 

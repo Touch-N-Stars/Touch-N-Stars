@@ -2372,6 +2372,7 @@
       "clearGraphConfirm": "가이드 스텝 기록을 지울까요? 그래프는 비어 있는 상태로 시작하며 가이딩은 계속됩니다.",
       "clearGraphError": "그래프를 지울 수 없습니다.",
       "graphSettings": "그래프 설정",
+      "hideGraph": "그래프 숨기기",
       "graphSeries": {
         "label": "데이터 계열 표시 또는 숨기기",
         "ra": "RA 편차",

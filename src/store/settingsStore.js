@@ -169,6 +169,12 @@ export const useSettingsStore = defineStore('settings', {
       },
     },
     celestiaAtlas: createDefaultCelestiaAtlasSettings(),
+    // Guider graph above the status bar, per device
+    guidingGraph: {
+      collapsedOnPage: false, // closed by the user on the guiding page: it stays closed there
+      closedOnce: false, // the arrows stop drawing attention once both were used
+      openedOnce: false,
+    },
     guider: {
       phd2ForceCalibration: false,
       phd2ImageGamma: 0.5,

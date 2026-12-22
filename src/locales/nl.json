@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "Geschiedenis van de guide steps wissen? De grafiek start leeg en het guiden loopt gewoon door.",
       "clearGraphError": "De grafiek kon niet worden gewist.",
       "graphSettings": "Grafiekinstellingen",
+      "hideGraph": "Grafiek verbergen",
       "graphSeries": {
         "label": "Gegevensreeksen tonen of verbergen",
         "ra": "RA-afwijking",

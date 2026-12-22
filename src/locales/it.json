@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "Cancellare la cronologia dei passi di guida? Il grafico riparte vuoto e la guida resta attiva.",
       "clearGraphError": "Impossibile cancellare il grafico.",
       "graphSettings": "Impostazioni grafico",
+      "hideGraph": "Nascondi grafico",
       "graphSeries": {
         "label": "Mostra o nascondi le serie di dati",
         "ra": "Deviazione RA",

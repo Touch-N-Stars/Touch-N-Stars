@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "Limpar o histórico de passos de guiagem? O gráfico recomeça vazio e a guiagem continua.",
       "clearGraphError": "Não foi possível limpar o gráfico.",
       "graphSettings": "Definições do gráfico",
+      "hideGraph": "Ocultar gráfico",
       "graphSeries": {
         "label": "Mostrar ou ocultar séries de dados",
         "ra": "Desvio RA",

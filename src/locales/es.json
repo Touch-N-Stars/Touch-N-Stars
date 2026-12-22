@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "¿Borrar el historial de pasos de guiado? El gráfico empezará vacío y el guiado seguirá activo.",
       "clearGraphError": "No se pudo borrar el gráfico.",
       "graphSettings": "Ajustes del gráfico",
+      "hideGraph": "Ocultar gráfico",
       "graphSeries": {
         "label": "Mostrar u ocultar series de datos",
         "ra": "Desviación RA",

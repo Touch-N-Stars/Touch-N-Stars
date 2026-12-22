@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "Effacer l'historique des pas de guidage ? Le graphique repart à vide et le guidage continue.",
       "clearGraphError": "Impossible d'effacer le graphique.",
       "graphSettings": "Réglages du graphique",
+      "hideGraph": "Masquer le graphique",
       "graphSeries": {
         "label": "Afficher ou masquer les séries de données",
         "ra": "Écart RA",

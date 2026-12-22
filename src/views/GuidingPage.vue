@@ -45,6 +45,7 @@
 <script setup>
 import { computed, defineAsyncComponent, h, ref, onMounted, onUnmounted, watch } from 'vue';
 import { apiStore } from '@/store/store';
+import { useSettingsStore } from '@/store/settingsStore';
 import { useStatusBarStore } from '@/store/statusBarStore';
 import Phd2GuiderLayout from '@/components/guider/PHD2/Phd2GuiderLayout.vue';
 import ControlGuider from '@/components/guider/ControlGuider.vue';
@@ -67,6 +68,7 @@ const NativeGuiderLayout = defineAsyncComponent({
 });
 
 const store = apiStore();
+const settingsStore = useSettingsStore();
 const statusBarStore = useStatusBarStore();
 const { t: $t } = useI18n();
 
@@ -75,6 +77,7 @@ const isNativeGuider = computed(() => isNativeGuiderInUse(store));
 // Open the guider graph panel while on this page. Leaving restores the panel
 // that was open before - unless the user switched panels in the meantime, then
 // their choice stays. Panel changes made by the page itself are not user choices.
+// A graph the user closed on this page stays closed on the next visit.
 // The native guider page has its own graph and needs the height, so in native
 // mode the panel is left alone.
 let panelToRestore = null;
@@ -104,12 +107,20 @@ watch(phd2Tab, (tab) => {
 
 function openGuiderPanel() {
   panelToRestore = statusBarStore.activePanel;
-  setPanelFromPage('guider');
+  // Without its status bar segment nothing could open the graph again
+  const canReopen = !settingsStore.statusbar?.hiddenItems?.includes('guider');
+  if (!(settingsStore.guidingGraph.collapsedOnPage && canReopen)) setPanelFromPage('guider');
 
   stopPanelWatch = watch(
     () => statusBarStore.activePanel,
-    (panel) => {
-      if (!settingPanelFromPage) panelToRestore = panel;
+    (panel, previous) => {
+      if (settingPanelFromPage) return;
+      panelToRestore = panel;
+      // On the settings tab the graph is hidden anyway, so that says nothing about the page
+      if (phd2Tab.value === 'showSettings') return;
+      if (panel === 'guider') settingsStore.guidingGraph.collapsedOnPage = false;
+      else if (panel === null && previous === 'guider')
+        settingsStore.guidingGraph.collapsedOnPage = true;
     },
     { flush: 'sync' }
   );

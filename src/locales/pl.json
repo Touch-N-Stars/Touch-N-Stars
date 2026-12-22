@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "Wyczyścić historię kroków naprowadzania? Wykres zacznie się od nowa, a naprowadzanie działa dalej.",
       "clearGraphError": "Nie udało się wyczyścić wykresu.",
       "graphSettings": "Ustawienia wykresu",
+      "hideGraph": "Ukryj wykres",
       "graphSeries": {
         "label": "Pokaż lub ukryj serie danych",
         "ra": "Odchylenie RA",

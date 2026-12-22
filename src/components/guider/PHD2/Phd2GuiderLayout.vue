@@ -462,13 +462,15 @@ const containerStyle = computed(() => {
       height: 'auto',
     };
   } else {
-    // Portrait: Full viewport minus navbar, SubNav and status bar
+    // Portrait: Full viewport minus navbar, SubNav, status bar and the open guider graph,
+    // so the picture is never behind the graph
     return {
       position: 'fixed',
       top: 'calc(82px + var(--subnav-offset))', // Start after navbar + SubNav
       left: '0',
       right: '0',
-      bottom: 'var(--above-statusbar)', // Stop before status bar
+      bottom:
+        'max(var(--above-statusbar), calc(env(safe-area-inset-bottom, 0px) + var(--statusbar-height) + var(--status-panel-height) + var(--stage-inset)))',
       width: 'auto',
       height: 'auto',
     };
@@ -530,12 +532,12 @@ const portraitContainerStyle = computed(() => ({
   paddingRight: `${PORTRAIT_BUTTON_COLUMN_WIDTH}px`, // Platz für die Button-Spalte am rechten Rand
 }));
 
-// Statusanzeige unten links. Der geöffnete Guider-Graph unten (StatusBar-Panel) wird
-// über --status-panel-height eingerechnet, damit die Anzeige nicht dahinter verschwindet.
+// Status display at the bottom left. In landscape the open guider graph (status bar panel) is
+// added through --status-panel-height, in portrait the container already ends above it.
 const statusPositionStyle = computed(() => ({
   bottom: isLandscape.value
     ? 'calc(var(--above-statusbar) + var(--status-panel-height) + 1rem)'
-    : 'calc(var(--status-panel-height) + 1rem)',
+    : '1rem',
 }));
 
 const landscapeContainerStyle = computed(() => ({

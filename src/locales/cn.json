@@ -2331,6 +2331,7 @@
       "clearGraphConfirm": "确定清除导星步骤的历史记录吗？图表将从空白开始，导星本身会继续运行。",
       "clearGraphError": "无法清除图表。",
       "graphSettings": "图表设置",
+      "hideGraph": "隐藏图表",
       "graphSeries": {
         "label": "显示或隐藏数据系列",
         "ra": "RA 偏差",
