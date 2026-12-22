@@ -1770,7 +1770,9 @@
         "dso": {
           "targetName": "Nazwa celu",
           "positionAngle": "Kąt pozycyjny",
-          "loadFromFavorites": "Załaduj z ulubionych"
+          "loadFromFavorites": "Załaduj z ulubionych",
+          "previewUnavailable": "Brak obrazu podglądu",
+          "previewFrameTooLarge": "Pole widzenia kamery jest większe niż ten obraz"
         },
         "warmCamera": {
           "duration": "Czas trwania (min)"

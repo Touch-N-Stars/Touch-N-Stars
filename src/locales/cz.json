@@ -1770,7 +1770,9 @@
         "dso": {
           "targetName": "Cílové jméno",
           "positionAngle": "Poziční úhel",
-          "loadFromFavorites": "Načíst z oblíbených"
+          "loadFromFavorites": "Načíst z oblíbených",
+          "previewUnavailable": "Náhled není k dispozici",
+          "previewFrameTooLarge": "Zorné pole kamery je větší než tento snímek"
         },
         "warmCamera": {
           "duration": "Délka (min)"

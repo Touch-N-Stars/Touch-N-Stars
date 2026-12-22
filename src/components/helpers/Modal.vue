@@ -59,7 +59,7 @@
              bordered card ends at the visible edge while its rows spill out below it. -->
         <div
           :class="[
-            'flex items-start justify-center-safe *:min-w-0 min-h-0 overflow-y-auto scrollbar-thin',
+            'flex items-start justify-center-safe *:min-w-0 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin',
             props.sheet ? '' : 'mb-4',
             props.bodyMaxHeight,
           ]"
@@ -106,6 +106,7 @@
 import { computed, ref, watch, onBeforeUnmount, useId } from 'vue';
 import { XMarkIcon } from '@heroicons/vue/24/outline';
 import { useModalEscape } from '@/composables/useModalEscape';
+import { useScrollGuard } from '@/composables/useScrollGuard';
 
 const props = defineProps({
   show: Boolean,
@@ -164,6 +165,7 @@ function handleBackdropClick(event) {
 
 const headerId = useId();
 const overlayElement = ref(null);
+useScrollGuard(overlayElement);
 
 // Escape is a backdrop tap on the keyboard, never more: closeOnBackdropClick="false" guards
 // dialogs whose close also ends a running operation, like the DialogModal for plate solving,

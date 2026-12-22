@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sequence: A target now shows a small sky image with your camera frame, in the target editor and in the simple view. Tap it to open the target in the SkyAtlas. The image needs internet on the N.I.N.A. computer or the sky map cache of N.I.N.A.
+
 ### Changed
 
+- Sequence: When you add an instruction, trigger or condition, the categories are visible right away again. The recommended entries are now a group you can open, and the list shows the last three entries you used.
 - Guiding: The switches for RA, Dec, the correction pulses and dithers now sit in their own row above the guider graph and are large enough to tap on a phone.
 - Guiding (PINS): "Clear graph" has moved into the graph settings behind the gear icon. With the phone held sideways, the graph makes room while its settings are open.
 - Guiding: An arrow next to the guider graph hides it. The arrow stands out until you have used it once. If you hide the graph on the guiding page, it stays hidden there the next time you open the page.
@@ -16,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dialogs: Scrolling in a dialog or in the list for adding instructions no longer moves the page behind it.
 - Guiding (PINS): On narrow phones the button to clear the guider graph no longer gets in the way of the switches for the RA and Dec curves.
 - On-screen keyboard: The field you are typing in now stays visible on normal pages too, not only in dialogs. While the keyboard is open, the status bar and an open panel such as the guider graph make room, with the phone held sideways the tabs as well, and the page scrolls the field into the middle.
 - Guiding (PHD2): With the phone held upright, the guider graph no longer covers the guide camera image. The image now ends above the graph, so the guide star and the curves are visible together.

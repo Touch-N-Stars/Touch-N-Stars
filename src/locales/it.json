@@ -1770,7 +1770,9 @@
         "dso": {
           "targetName": "Nome destinazione",
           "positionAngle": "Angolo di posizione (°)",
-          "loadFromFavorites": "Carica dai preferiti"
+          "loadFromFavorites": "Carica dai preferiti",
+          "previewUnavailable": "Nessuna anteprima disponibile",
+          "previewFrameTooLarge": "Il campo della camera è più grande di questa immagine"
         },
         "warmCamera": {
           "duration": "Durata (min)"

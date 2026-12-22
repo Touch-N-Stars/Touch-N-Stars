@@ -7,8 +7,9 @@ import { readStoredJson, writeStoredJson } from '@/utils/safeStorage';
 // Types without a category end up in this group.
 export const OTHER_CATEGORY = 'Sonstige';
 
-// How many recently used types a picker remembers per mode.
-export const RECENT_LIMIT = 5;
+// How many recently used types a picker remembers per mode. Few, so that the categories below
+// them are in view without scrolling.
+export const RECENT_LIMIT = 3;
 
 const RECENT_STORAGE_KEY = 'tns.sequence.recentTypes';
 
@@ -101,7 +102,10 @@ function pickByName(types, names) {
 // FullTypeNames of the recently picked types of a mode, newest first.
 export function readRecentTypeNames(mode, storage) {
   const names = readStoredJson(RECENT_STORAGE_KEY, {}, storage)[typeListMode(mode)];
-  return Array.isArray(names) ? names.filter((n) => typeof n === 'string') : [];
+  // Sliced on reading too: older versions stored more.
+  return Array.isArray(names)
+    ? names.filter((n) => typeof n === 'string').slice(0, RECENT_LIMIT)
+    : [];
 }
 
 export function rememberRecentType(mode, fullTypeName, storage) {

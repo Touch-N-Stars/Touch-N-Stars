@@ -16,6 +16,7 @@
     <Teleport to="body">
       <div
         v-if="open"
+        ref="dropdownRef"
         class="fixed z-top bg-surface-1 border border-line-strong rounded-lg shadow-xl w-64"
         :style="dropdownStyle"
         @click.stop
@@ -34,7 +35,7 @@
         </div>
 
         <!-- Type list -->
-        <div class="max-h-64 overflow-y-auto py-1">
+        <div class="max-h-64 overflow-y-auto overscroll-contain py-1">
           <TypePickerList :types="types" :mode="mode" :search="search" compact @pick="select" />
         </div>
       </div>
@@ -48,6 +49,7 @@ import { useI18n } from 'vue-i18n';
 import { PlusIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
+import { useScrollGuard } from '@/composables/useScrollGuard';
 import TypePickerList from './TypePickerList.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 
@@ -68,7 +70,9 @@ const open = ref(false);
 const loading = ref(false);
 const search = ref('');
 const rootRef = ref(null);
+const dropdownRef = ref(null);
 const dropdownStyle = ref({});
+useScrollGuard(dropdownRef);
 
 const label = computed(
   () =>

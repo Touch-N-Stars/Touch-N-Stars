@@ -1823,7 +1823,9 @@
         "dso": {
           "targetName": "Nom de l'objectiu",
           "positionAngle": "Angle de posició (°)",
-          "loadFromFavorites": "Carrega des de preferits"
+          "loadFromFavorites": "Carrega des de preferits",
+          "previewUnavailable": "No hi ha cap imatge de previsualització",
+          "previewFrameTooLarge": "El camp de la càmera és més gran que aquesta imatge"
         },
         "warmCamera": {
           "duration": "Durada (min)"
