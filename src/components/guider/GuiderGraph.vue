@@ -1,12 +1,30 @@
 <template>
-  <!-- Only the chart, as large as its parent makes it. The canvas is out of flow, otherwise it
-       keeps the box from getting smaller again. -->
-  <div class="relative w-full">
-    <div v-show="isLoading" class="absolute inset-0 grid place-items-center text-accent">
+  <div>
+    <div v-show="isLoading" class="flex items-center justify-center text-accent">
       <Spinner size="lg" />
     </div>
-    <div v-show="!isLoading" class="absolute inset-0">
+    <div v-show="!isLoading" class="w-full h-[25vh] min-h-40 relative">
       <canvas ref="rmsGraph"></canvas>
+      <button
+        v-if="store.isPINS"
+        @click="clearGraph"
+        :disabled="isClearing"
+        :title="$t('components.guider.clearGraph')"
+        :aria-label="$t('components.guider.clearGraph')"
+        class="absolute top-0 right-7 p-1 text-content-muted hover:text-content disabled:opacity-50"
+      >
+        <TrashIcon class="w-5 h-5" />
+      </button>
+      <button
+        v-if="store.isPINS"
+        @click="showSettings = !showSettings"
+        class="absolute top-0 right-0 p-1 text-content-muted hover:text-content"
+      >
+        <Cog6ToothIcon class="w-5 h-5" />
+      </button>
+    </div>
+    <div v-if="store.isPINS" v-show="showSettings" class="mt-2 p-3 bg-surface-2 rounded-control">
+      <Phd2GraphSettings />
     </div>
   </div>
 </template>
@@ -20,8 +38,9 @@ import { useGuiderStore } from '@/store/guiderStore';
 import { useI18n } from 'vue-i18n';
 import { useToastStore } from '@/store/toastStore';
 import { apiStore } from '@/store/store';
+import Phd2GraphSettings from './PHD2/pins/Phd2GraphSettings.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
-import { GUIDE_GRAPH_SERIES } from './guideGraphSeries';
+import { Cog6ToothIcon, TrashIcon } from '@heroicons/vue/24/outline';
 
 const { t } = useI18n();
 const guiderStore = useGuiderStore();
@@ -29,24 +48,76 @@ const toastStore = useToastStore();
 const store = apiStore();
 const isLoading = computed(() => !Array.isArray(guiderStore.chartInfo?.GuideSteps));
 const rmsGraph = ref(null);
+const showSettings = ref(false);
+const isClearing = ref(false);
 let chart = null;
 
-// Below this width the axes go without their titles, which would take the room of the lines.
-const AXIS_TITLE_MIN_WIDTH = 420;
+// Width of the trash + settings buttons overlaid on the top-right corner (PINS only).
+const LEGEND_BUTTON_GAP = 60;
 
-const isVisible = ({ id }) => !guiderStore.hiddenGraphSeries.includes(id);
+// Wrap the legend rows as if the legend were LEGEND_BUTTON_GAP narrower on
+// both sides. The centered rows then keep that gap free on the right, so on
+// narrow screens the labels move to a new row instead of under the buttons.
+// The plugin is always registered and reads store.isPINS on every layout,
+// because PINS detection usually finishes after this chart is created.
+// Relies on Chart.js Legend internals (fit/maxWidth/width), verified against 4.5.1.
+const legendButtonGapPlugin = {
+  id: 'legendButtonGap',
+  afterInit(chart) {
+    const legend = chart.legend;
+    if (!legend) return;
+    const originalFit = legend.fit.bind(legend);
+    legend.fit = function () {
+      if (!store.isPINS) {
+        originalFit();
+        return;
+      }
+      const fullWidth = this.maxWidth;
+      this.maxWidth = Math.max(fullWidth - 2 * LEGEND_BUTTON_GAP, 0);
+      originalFit();
+      this.maxWidth = fullWidth;
+      if (this.isHorizontal()) this.width = fullWidth;
+    };
+  },
+};
+
+async function clearGraph() {
+  const confirmed = await toastStore.showConfirmation(
+    t('components.guider.clearGraph'),
+    t('components.guider.clearGraphConfirm'),
+    t('components.guider.clearGraph'),
+    t('common.cancel')
+  );
+  if (!confirmed) return;
+
+  isClearing.value = true;
+  try {
+    await guiderStore.clearGraph();
+  } catch {
+    toastStore.showToast({
+      type: 'error',
+      title: t('components.guider.clearGraph'),
+      message: t('components.guider.clearGraphError'),
+    });
+  } finally {
+    isClearing.value = false;
+  }
+}
 
 const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) => {
   const ctx = rmsGraph.value.getContext('2d');
 
   chart = new Chart(ctx, {
     type: 'bar',
+    plugins: [legendButtonGapPlugin],
     data: {
       labels,
-      // In the order of GUIDE_GRAPH_SERIES. `order` is the drawing order, 1 on top.
       datasets: [
         {
           type: 'line',
+          label: 'RA "',
+          borderColor: 'rgba(70, 130, 180, 1)',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
           tension: 0,
           pointRadius: 0,
           data: raDist,
@@ -55,6 +126,9 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
         },
         {
           type: 'line',
+          label: 'Dec "',
+          borderColor: 'rgba(220, 20, 60, 1)',
+          backgroundColor: 'rgba(153, 102, 255, 0.2)',
           tension: 0,
           pointRadius: 0,
           data: decDist,
@@ -63,37 +137,43 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
         },
         {
           type: 'bar',
+          label: 'RA Duration',
+          backgroundColor: 'rgba(70, 130, 180, 0.4)',
           data: raDur,
           yAxisID: 'y1',
           order: 4,
         },
         {
           type: 'bar',
+          label: 'Dec Duration',
+          backgroundColor: 'rgba(220, 20, 60, 0.4)',
           data: decDur,
           yAxisID: 'y1',
           order: 5,
         },
         {
           type: 'scatter',
+          label: 'Dither',
           data: dither,
           yAxisID: 'y',
           showLine: false,
           pointRadius: 6,
           pointStyle: 'triangle',
+          backgroundColor: 'rgba(255, 165, 0, 1)',
           order: 1,
         },
-      ].map((dataset, index) => {
-        const { id, color } = GUIDE_GRAPH_SERIES[index];
-        return { ...dataset, label: id, borderColor: color, backgroundColor: color };
-      }),
+      ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        // GuideGraphLegend.vue instead
         legend: {
-          display: false,
+          display: true,
+          position: 'top',
+          labels: {
+            color: '#CCCCCC',
+          },
         },
         tooltip: {
           enabled: false,
@@ -114,12 +194,11 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
             color: 'rgba(248, 248, 255, 0.1)',
           },
           title: {
-            display: showAxisTitle,
+            display: true,
             color: '#CCCCCC',
             text: 'RA/Dec',
           },
           ticks: {
-            display: ({ chart }) => chart.height >= 56,
             color: '#e5e7eb', // <- Zahlen-Beschriftung auf Y-Achse
           },
         },
@@ -132,42 +211,41 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
             drawOnChartArea: false,
           },
           title: {
-            display: showAxisTitle,
+            display: true,
             color: '#CCCCCC',
             text: 'Duration (ms)',
           },
           ticks: {
-            display: ({ chart }) => chart.height >= 56,
             color: '#e5e7eb', // <- Zahlen-Beschriftung auf Y-Achse
           },
         },
       },
     },
   });
-  applyVisibility();
 };
-
-const showAxisTitle = ({ chart }) => chart.width >= AXIS_TITLE_MIN_WIDTH && chart.height >= 100;
-
-function applyVisibility() {
-  if (!chart) return;
-  GUIDE_GRAPH_SERIES.forEach((series, index) => {
-    chart.setDatasetVisibility(index, isVisible(series));
-  });
-  chart.update();
-}
-watch(() => guiderStore.hiddenGraphSeries, applyVisibility);
 
 // Each graph poll replaces chartInfo. Keep the last raw response so comparing
 // an unchanged history doesn't create reactive proxies for every guide step.
 let lastPlot = null;
+let lastPins;
 watch(
-  [rmsGraph, () => guiderStore.showGuiderGraph, isAppBackgrounded, () => guiderStore.chartInfo],
-  ([canvas, visible, backgrounded, info]) => {
+  [
+    rmsGraph,
+    () => guiderStore.showGuiderGraph,
+    isAppBackgrounded,
+    () => guiderStore.chartInfo,
+    () => store.isPINS,
+  ],
+  ([canvas, visible, backgrounded, info, pins]) => {
     if (!canvas || !visible || backgrounded || !Array.isArray(info?.GuideSteps)) return;
     const plot = toRaw(info);
-    if (sameGuidePlot(lastPlot, plot)) return;
+    if (sameGuidePlot(lastPlot, plot)) {
+      if (pins !== lastPins) chart.update();
+      lastPins = pins;
+      return;
+    }
     lastPlot = plot;
+    lastPins = pins;
     const { HistorySize: size, GuideSteps: steps } = plot;
     const raDist = Array(size).fill(null);
     const decDist = Array(size).fill(null);
@@ -244,7 +322,7 @@ watch(
   }
 );
 
-// The poller skips the graph fetch while the graph is folded away (the component
+// The poller skips the graph fetch while the flyout is closed (the component
 // stays mounted via v-show); refresh immediately when it opens so the chart
 // does not show stale data until the next poll tick.
 watch(
@@ -281,3 +359,5 @@ onBeforeUnmount(() => {
   }
 });
 </script>
+
+<style scoped></style>

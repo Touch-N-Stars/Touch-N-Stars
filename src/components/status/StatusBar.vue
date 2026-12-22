@@ -201,22 +201,14 @@
 
     <!-- Keep stateful controls and the guider chart mounted. Render the
          live mount readout only when its panel is visible. -->
-    <div
-      ref="panelRef"
-      :class="statusPanelClasses"
-      v-show="statusBarStore.currentPanel || statusBarStore.graphInPage"
-    >
-      <!-- One mounted chart preserves data and series visibility across pages. -->
-      <GuideGraphPanel
-        v-show="statusBarStore.currentPanel === 'guider' || statusBarStore.graphInPage"
-      >
-        <SimpleQualityInfo
-          v-if="simpleModeActive"
-          :quality="guidingQuality"
-          :brief="orientation.height < 600"
-          class="relative z-20 px-3 pt-2 shrink-0"
-        />
-      </GuideGraphPanel>
+    <div ref="panelRef" :class="statusPanelClasses" v-show="statusBarStore.activePanel">
+      <div v-show="statusBarStore.isPanelOpen('guider')">
+        <SimpleQualityInfo v-if="simpleModeActive" :quality="guidingQuality" class="px-5 pt-4" />
+        <GuiderGraph />
+        <div class="flex gap-2 ml-6 mb-2 overflow-x-auto scrollbar-hide">
+          <GuiderStats v-if="store.guiderInfo.Connected" />
+        </div>
+      </div>
       <div v-show="statusBarStore.isPanelOpen('camera')" class="p-5 flex flex-col gap-3">
         <SimpleQualityInfo
           v-if="simpleModeActive && coolingQuality.level"
@@ -279,11 +271,11 @@ import { apiStore } from '@/store/store';
 import { ref, computed, watchEffect } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
 import WeatherModal from '../WeatherModal.vue';
 import LogModal from './LogModal.vue';
 import InstanceSwitcherModal from './InstanceSwitcherModal.vue';
-import GuideGraphPanel from '../guider/GuideGraphPanel.vue';
+import GuiderGraph from '../guider/GuiderGraph.vue';
+import GuiderStats from '../guider/GuiderStats.vue';
 import { useGuiderStore } from '@/store/guiderStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useManualFocusStore } from '@/store/manualFocusStore';
@@ -305,7 +297,6 @@ import SimpleHfrTrend from '../simpleMode/SimpleHfrTrend.vue';
 import SimpleMountActions from '../simpleMode/SimpleMountActions.vue';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { fmt, LEVEL_STATE, useImagingQuality } from '@/composables/useImagingQuality';
-import { guideRms as guideRmsIn } from '@/utils/guideRms';
 
 const { t } = useI18n();
 const store = apiStore();
@@ -493,9 +484,13 @@ const guiderValue = computed(() => {
       ? `${fmt(guideRms.value.total)}″`
       : t('components.statusBar.guiding.idle');
   }
-  const rms = guideRmsIn(store, 'Total');
+  const rms = store.guiderInfo.RMSError?.Total;
   if (!rms) return t('components.statusBar.guiding.idle');
-  return rms.inArcseconds ? `${rms.text}"` : rms.text;
+  if (store.profileInfo?.GuiderSettings?.PHD2GuiderScale === 'ARCSECONDS') {
+    const arcsec = formatNumber(rms.Arcseconds, 2);
+    return arcsec !== null ? `${arcsec}"` : t('components.statusBar.guiding.idle');
+  }
+  return formatNumber(rms.Pixel, 2) ?? t('components.statusBar.guiding.idle');
 });
 
 // Park and slew share the same precedence as mountValue below, otherwise a
@@ -545,41 +540,26 @@ const activeInstanceName = computed(() => {
 checkStatusBarFeatureHighlight();
 
 // Check if in landscape mode
-const { isLandscape, orientation } = useOrientation();
-
-const route = useRoute();
-// Leave the capture controls their own lane on short landscape screens.
-const cameraDrawer = computed(
-  () =>
-    isLandscape.value &&
-    !store.showSkyAtlas &&
-    route.path === '/camera' &&
-    statusBarStore.currentPanel === 'guider' &&
-    orientation.value.height <= 900
-);
-
+const { isLandscape } = useOrientation();
 // Panels dock onto the bar inside the stage rails (see tns-status-panel), so the
 // stage frame can end above them with its rounded corners intact.
 const statusPanelClasses = computed(() => ({
   'tns-status-panel': true,
   'left-(--stage-inset)': !isLandscape.value,
   'left-[calc(var(--nav-width)+var(--stage-inset))]': isLandscape.value,
-  'camera-drawer': cameraDrawer.value,
 }));
 
 // Track the height of the open status-bar panel, so other fixed-positioned
 // overlays (e.g. controlSequence) can offset themselves above it. The wrapper
 // is hidden (height 0) while no panel is open.
 const panelRef = ref(null);
-const { height: panelHeight } = useElementSize(
-  panelRef,
-  { width: 0, height: 0 },
-  { box: 'border-box' }
-);
+const { height: activeStatusPanelHeight } = useElementSize(panelRef);
 
 watchEffect(() => {
-  const { style } = document.documentElement;
-  style.setProperty('--status-panel-height', `${panelHeight.value}px`);
+  document.documentElement.style.setProperty(
+    '--status-panel-height',
+    `${activeStatusPanelHeight.value}px`
+  );
 });
 
 function handleWeatherClick(event) {
@@ -601,10 +581,6 @@ function handleProgressClick() {
 
 <style scoped>
 @reference '../../assets/tailwind.css';
-
-.camera-drawer {
-  right: calc(var(--stage-right) + 7rem);
-}
 
 /* Segment typography: micro uppercase label above, prominent value line below */
 .chip-label {

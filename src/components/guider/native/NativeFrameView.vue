@@ -1,7 +1,7 @@
 <template>
   <div class="tns-card p-2! flex flex-col gap-2 min-w-0">
     <!-- Toolbar -->
-    <div class="flex items-center gap-2 min-w-0 overflow-x-auto">
+    <div class="flex items-center gap-2 min-w-0">
       <div class="flex flex-col min-w-0 text-xs leading-tight">
         <span class="text-content font-semibold tabular-nums truncate">
           {{ t('components.guider.native.frame.title') }}
@@ -53,8 +53,7 @@
     <!-- Frame -->
     <div
       ref="viewport"
-      data-testid="native-frame-viewport"
-      class="native-frame-viewport relative w-full overflow-hidden rounded-control bg-black"
+      class="relative w-full overflow-hidden rounded-control bg-black"
       :style="viewportStyle"
       @pointerdown.capture="onPointerDown"
       @click="onTap"
@@ -153,7 +152,7 @@
          frame so the button never takes part in panning -->
     <div
       v-if="selectTarget || selectMessage"
-      class="native-frame-selection flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
+      class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"
       data-testid="native-guider-select-star"
     >
       <button

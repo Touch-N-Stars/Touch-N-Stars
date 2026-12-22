@@ -2330,22 +2330,6 @@
       "clearGraph": "Limpar gráfico",
       "clearGraphConfirm": "Limpar o histórico de passos de guiagem? O gráfico recomeça vazio e a guiagem continua.",
       "clearGraphError": "Não foi possível limpar o gráfico.",
-      "graphPanel": {
-        "show": "Mostrar o gráfico de guiagem",
-        "enlarge": "Ampliar o gráfico de guiagem",
-        "shrink": "Reduzir o gráfico de guiagem",
-        "hide": "Ocultar o gráfico de guiagem",
-        "settings": "Definições do gráfico",
-        "legend": "Mostrar ou ocultar séries de dados",
-        "total": "Total",
-        "series": {
-          "ra": "Desvio RA",
-          "dec": "Desvio Dec",
-          "raDuration": "Duração da correção RA",
-          "decDuration": "Duração da correção Dec",
-          "dither": "Dither"
-        }
-      },
       "phd2Path": "Caminho PHD2",
       "phd2ServerHost": "Nome de host do servidor PHD2",
       "phd2ServerPort": "Porta do servidor PHD2",
@@ -6206,9 +6190,6 @@
       "captureStart": "Não foi possível iniciar a captura",
       "sequenceStart": "Não foi possível iniciar a sequência",
       "guidingStart": "Não foi possível iniciar o guiamento",
-      "guidingStop": "Não foi possível parar o guiamento",
-      "guiderLoop": "Não foi possível iniciar o ciclo da câmara guia",
-      "guideStarSelect": "Não foi possível selecionar uma estrela guia",
       "autofocusStart": "Não foi possível iniciar o autofoco",
       "autofocusStop": "Não foi possível cancelar o autofoco",
       "binning": "Não foi possível alterar o binning",

@@ -173,11 +173,6 @@ export const useSettingsStore = defineStore('settings', {
       phd2ForceCalibration: false,
       phd2ImageGamma: 0.5,
     },
-    // The global drawer and the guiding image remember their sizes independently.
-    guidingGraph: {
-      globalSize: 'minimal',
-      pageSize: 'minimal',
-    },
     instanceColorClasses: [
       'bg-gray-900/95',
       'bg-gray-800',

@@ -2339,22 +2339,6 @@
       "clearGraph": "グラフをクリア",
       "clearGraphConfirm": "ガイドステップの履歴をクリアしますか？グラフは空から始まり、ガイド自体は継続します。",
       "clearGraphError": "グラフをクリアできませんでした。",
-      "graphPanel": {
-        "show": "ガイドグラフを表示",
-        "enlarge": "ガイドグラフを拡大",
-        "shrink": "ガイドグラフを縮小",
-        "hide": "ガイドグラフを隠す",
-        "settings": "グラフの設定",
-        "legend": "データ系列の表示／非表示",
-        "total": "合計",
-        "series": {
-          "ra": "RAのずれ",
-          "dec": "Decのずれ",
-          "raDuration": "RAの補正時間",
-          "decDuration": "Decの補正時間",
-          "dither": "ディザリング"
-        }
-      },
       "phd2Path": "PHD2のパス",
       "phd2ServerHost": "PHD2サーバー・ホスト名",
       "phd2ServerPort": "PHD2サーバー・ポート",
@@ -6206,9 +6190,6 @@
       "captureStart": "撮影を開始できませんでした",
       "sequenceStart": "シーケンスを開始できませんでした",
       "guidingStart": "ガイドを開始できませんでした",
-      "guidingStop": "ガイドを停止できませんでした",
-      "guiderLoop": "ガイドカメラのループを開始できませんでした",
-      "guideStarSelect": "ガイド星を選択できませんでした",
       "autofocusStart": "オートフォーカスを開始できませんでした",
       "autofocusStop": "オートフォーカスを中止できませんでした",
       "binning": "ビニングを変更できませんでした",

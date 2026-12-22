@@ -12,7 +12,7 @@ const { apiFailure, apiNetworkFailure } = await import('@/test-helpers/apiFailur
 test('a failed graph poll keeps the last graph, the next good one replaces it', async (t) => {
   freshPinia();
   apiStore().isBackendReachable = true;
-  useStatusBarStore().setGraphStage('compact');
+  useStatusBarStore().openPanel('guider');
   const store = useGuiderStore();
   let answer;
   t.mock.method(apiService, 'guiderAction', async () => answer);
@@ -31,21 +31,4 @@ test('a failed graph poll keeps the last graph, the next good one replaces it', 
   answer = { Success: true, Response: { HistorySize: 20, GuideSteps: [] } };
   await store.fetchGraphInfos();
   assert.deepEqual(store.chartInfo.GuideSteps, []);
-});
-
-test('the RMS strip skips the guide history until the chart opens', async (t) => {
-  freshPinia();
-  apiStore().isBackendReachable = true;
-  const bar = useStatusBarStore();
-  const store = useGuiderStore();
-  const request = t.mock.method(apiService, 'guiderAction', async () => null);
-  bar.openPanel('guider');
-  await store.fetchGraphInfos();
-  assert.equal(request.mock.callCount(), 0);
-  bar.stepGraphStage(1);
-  await store.fetchGraphInfos();
-  assert.equal(request.mock.callCount(), 1);
-  bar.stepGraphStage(-1);
-  await store.fetchGraphInfos();
-  assert.equal(request.mock.callCount(), 1);
 });

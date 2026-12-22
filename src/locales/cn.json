@@ -2330,22 +2330,6 @@
       "clearGraph": "清除图表",
       "clearGraphConfirm": "确定清除导星步骤的历史记录吗？图表将从空白开始，导星本身会继续运行。",
       "clearGraphError": "无法清除图表。",
-      "graphPanel": {
-        "show": "显示导星图表",
-        "enlarge": "放大导星图表",
-        "shrink": "缩小导星图表",
-        "hide": "隐藏导星图表",
-        "settings": "图表设置",
-        "legend": "显示或隐藏数据系列",
-        "total": "总计",
-        "series": {
-          "ra": "RA 偏差",
-          "dec": "Dec 偏差",
-          "raDuration": "RA 修正时长",
-          "decDuration": "Dec 修正时长",
-          "dither": "抖动"
-        }
-      },
       "phd2Path": "PHD2路径",
       "phd2ServerHost": "PHD2 服务器主机名",
       "phd2ServerPort": "PHD2服务器端口",
@@ -6206,9 +6190,6 @@
       "captureStart": "无法开始拍摄",
       "sequenceStart": "无法启动序列",
       "guidingStart": "无法启动导星",
-      "guidingStop": "无法停止导星",
-      "guiderLoop": "无法启动导星相机的循环曝光",
-      "guideStarSelect": "无法选择导星星点",
       "autofocusStart": "无法启动自动对焦",
       "autofocusStop": "无法取消自动对焦",
       "binning": "无法更改像素合并",

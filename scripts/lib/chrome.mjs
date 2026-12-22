@@ -98,15 +98,10 @@ export async function launchChrome() {
   return {
     devTools,
     async close() {
-      // Let Chrome release the profile files before cleaning up on Windows.
-      if (chrome.exitCode === null && chrome.signalCode === null) {
-        const exited = new Promise((resolve) => chrome.once('exit', resolve));
-        const timeout = setTimeout(() => chrome.kill(), 5000);
-        devTools.send('Browser.close').catch(() => chrome.kill());
-        await exited;
-        clearTimeout(timeout);
-      }
       devTools.close();
+      const exited = new Promise((resolve) => chrome.once('exit', resolve));
+      chrome.kill();
+      await exited;
       fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
   };
@@ -175,24 +170,9 @@ export async function openPage(
     navigate: (url) => send('Page.navigate', { url }),
     setViewport: (size) =>
       send('Emulation.setDeviceMetricsOverride', { ...viewport, ...size, deviceScaleFactor: 1 }),
-    // What a notch and the home indicator take from the edges, for env(safe-area-inset-*)
-    setSafeArea: (insets) => send('Emulation.setSafeAreaInsetsOverride', { insets }),
-    // Presses at `from`, moves to `to` and lets go; a click when both are the same point.
-    async drag(from, to) {
-      const mouse = (type, { x, y }) =>
-        send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 });
-      await mouse('mousePressed', from);
-      if (from.x !== to.x || from.y !== to.y) await mouse('mouseMoved', to);
-      await mouse('mouseReleased', to);
-    },
     async pressEscape() {
       const key = { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 };
       await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...key });
-      await send('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
-    },
-    async pressEnter() {
-      const key = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 };
-      await send('Input.dispatchKeyEvent', { type: 'keyDown', text: '\r', ...key });
       await send('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
     },
     async waitFor(expression, description, timeoutMs = 15000) {
@@ -202,19 +182,6 @@ export async function openPage(
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
       throw new Error(`Timed out waiting for ${description}`);
-    },
-    // Colors [red, green, blue] of points on the page as they are painted, overlays included
-    async readPixels(points) {
-      const { data } = await send('Page.captureScreenshot', { format: 'png' });
-      return evaluate(`(async () => {
-        const image = new Image();
-        image.src = 'data:image/png;base64,${data}';
-        await image.decode();
-        const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
-        context.drawImage(image, 0, 0);
-        return ${JSON.stringify(points)}.map(({ x, y }) =>
-          [...context.getImageData(Math.floor(x), Math.floor(y), 1, 1).data].slice(0, 3));
-      })()`);
     },
     async screenshot(filePath) {
       const { data } = await send('Page.captureScreenshot', { format: 'png' });

@@ -1,12 +1,11 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 
-// Exported for stores; kept up to date while any component uses useOrientation()
-export const orientation = ref({
+const orientation = ref({
   width: window.innerWidth,
   height: window.innerHeight,
 });
 
-export const isLandscape = computed(() => orientation.value.width > orientation.value.height);
+const isLandscape = computed(() => orientation.value.width > orientation.value.height);
 
 let listeners = [];
 

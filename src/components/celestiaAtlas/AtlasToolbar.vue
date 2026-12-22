@@ -111,9 +111,9 @@ defineEmits(['focus-mount', 'toggle-follow', 'toggle-sheet']);
 .celestia-atlas-toolbar {
   position: absolute;
   z-index: 20;
-  left: calc(0.5rem + var(--atlas-safe-left));
+  left: calc(0.5rem + env(safe-area-inset-left, 0px));
   /* --atlas-side-inset keeps the bar clear of the landscape sheet column. */
-  right: calc(0.5rem + var(--atlas-safe-right) + var(--atlas-side-inset, 0px));
+  right: calc(0.5rem + env(safe-area-inset-right, 0px) + var(--atlas-side-inset, 0px));
   bottom: var(--above-statusbar);
   display: flex;
   align-items: center;
@@ -125,15 +125,12 @@ defineEmits(['focus-mount', 'toggle-follow', 'toggle-sheet']);
   background: rgb(17 24 39 / 92%);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-card);
-  /* The guide graph can take half of the width, so the screen's says little about the bar's */
-  container: atlas-toolbar / inline-size;
 }
 /* Every button gets an equal share of the row and shrinks with it, so the toolbar never
    grows past the screen; labels ellipsize inside their button instead of pushing it out. */
 .celestia-atlas-toolbar-group {
   display: flex;
   flex: 2 1 0;
-  height: 100%;
   min-width: 0;
   gap: 0.25rem;
 }
@@ -199,25 +196,11 @@ defineEmits(['focus-mount', 'toggle-follow', 'toggle-sheet']);
   .celestia-atlas-toolbar-group {
     gap: 0.125rem;
   }
-}
-@container atlas-toolbar (max-width: 380px) {
   .celestia-atlas-toolbar-clock-long {
     display: none;
   }
   .celestia-atlas-toolbar-clock-short {
     display: inline;
-  }
-}
-@container atlas-toolbar (max-width: 260px) {
-  .celestia-atlas-toolbar-button {
-    padding: 0;
-  }
-  .celestia-atlas-toolbar-label,
-  .celestia-atlas-toolbar-clock-label {
-    font-size: 0.5625rem;
-  }
-  .celestia-atlas-toolbar-clock-label {
-    letter-spacing: -0.05em;
   }
 }
 .celestia-atlas-toolbar-badge {
