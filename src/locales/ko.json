@@ -1823,7 +1823,9 @@
         "dso": {
           "targetName": "대상 이름",
           "positionAngle": "포지션 앵글 (°)",
-          "loadFromFavorites": "즐겨찾기에서 불러오기"
+          "loadFromFavorites": "즐겨찾기에서 불러오기",
+          "previewUnavailable": "미리보기 이미지가 없습니다",
+          "previewFrameTooLarge": "카메라 시야가 이 이미지보다 넓습니다"
         },
         "warmCamera": {
           "duration": "지속 시간 (분)"

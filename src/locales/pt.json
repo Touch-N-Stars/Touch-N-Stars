@@ -1770,7 +1770,9 @@
         "dso": {
           "targetName": "Nome do alvo",
           "positionAngle": "Ângulo da Posição",
-          "loadFromFavorites": "Carregar dos favoritos"
+          "loadFromFavorites": "Carregar dos favoritos",
+          "previewUnavailable": "Nenhuma imagem de pré-visualização disponível",
+          "previewFrameTooLarge": "O campo da câmara é maior do que esta imagem"
         },
         "warmCamera": {
           "duration": "Duração (min)"

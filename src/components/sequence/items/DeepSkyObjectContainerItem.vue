@@ -19,6 +19,8 @@
       <!-- Object search -->
       <TargetSearch @target-selected="handleTargetSelected" />
 
+      <DsoTargetPreview :item="item" />
+
       <!-- Load from favorites -->
       <div class="seq-field-row">
         <label class="tns-label shrink-0">{{
@@ -81,6 +83,7 @@ import { ref } from 'vue';
 import ItemShell from './ItemShell.vue';
 import DsoFavoritePickerModal from './DsoFavoritePickerModal.vue';
 import DsoCoordinateFields from './DsoCoordinateFields.vue';
+import DsoTargetPreview from './DsoTargetPreview.vue';
 import TextInput from '@/components/helpers/TextInput.vue';
 import TargetSearch from '@/plugins/sequence-creator/components/TargetSearch.vue';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';

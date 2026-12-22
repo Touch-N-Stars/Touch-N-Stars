@@ -73,8 +73,7 @@ test('shows selected-target images through the shared Framing Assistant cache', 
   assert.match(targetPanel, /Number\(framingStore\.fov\) \|\| 5/);
   assert.match(targetPanel, /props\.selection\.decDeg,\s*true/);
   assert.match(targetPanel, /URL\.revokeObjectURL/);
-  assert.match(targetPanel, /targetPreviewHasContent/);
-  assert.match(targetPanel, /document\.createElement\('canvas'\)/);
+  assert.match(targetPanel, /await imageHasContent\(url\)/);
   assert.match(targetPanel, /v-if="targetPreviewUrl"/);
   // The preview is redundant once the Atlas draws its own photographic survey.
   assert.match(targetPanel, /if \(!props\.showPreview \|\| !selectionValid\.value\) return;/);

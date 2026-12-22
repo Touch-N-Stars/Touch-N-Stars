@@ -1770,7 +1770,9 @@
         "dso": {
           "targetName": "Doelnaam",
           "positionAngle": "Positiehoek",
-          "loadFromFavorites": "Laden uit favorieten"
+          "loadFromFavorites": "Laden uit favorieten",
+          "previewUnavailable": "Geen voorbeeldafbeelding beschikbaar",
+          "previewFrameTooLarge": "Het cameraveld is groter dan deze afbeelding"
         },
         "warmCamera": {
           "duration": "Duur (min)"

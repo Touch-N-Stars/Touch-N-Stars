@@ -1788,7 +1788,9 @@
         "dso": {
           "targetName": "ターゲット名",
           "positionAngle": "位置角 (°)",
-          "loadFromFavorites": "お気に入りから読み込む"
+          "loadFromFavorites": "お気に入りから読み込む",
+          "previewUnavailable": "プレビュー画像がありません",
+          "previewFrameTooLarge": "カメラの視野がこの画像より広くなっています"
         },
         "warmCamera": {
           "duration": "時間 (分)"

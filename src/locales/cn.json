@@ -1770,7 +1770,9 @@
         "dso": {
           "targetName": "目标名称",
           "positionAngle": "位置角 (°)",
-          "loadFromFavorites": "从收藏夹加载"
+          "loadFromFavorites": "从收藏夹加载",
+          "previewUnavailable": "无可用预览图像",
+          "previewFrameTooLarge": "相机视场大于此图像"
         },
         "warmCamera": {
           "duration": "持续时间（分钟）"

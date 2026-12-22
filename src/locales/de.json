@@ -1826,7 +1826,9 @@
         "dso": {
           "targetName": "Zielname",
           "positionAngle": "Positionswinkel (°)",
-          "loadFromFavorites": "Aus Favoriten laden"
+          "loadFromFavorites": "Aus Favoriten laden",
+          "previewUnavailable": "Kein Vorschaubild verfügbar",
+          "previewFrameTooLarge": "Das Kamerafeld ist größer als dieses Bild"
         },
         "warmCamera": {
           "duration": "Dauer (min)"

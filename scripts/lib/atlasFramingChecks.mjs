@@ -709,6 +709,8 @@ export async function checkAtlasFraming({ screenshotDir, ...options }) {
     await page.screenshot(path.join(screenshotDir, size, 'framing-note.png'));
   }
   await page.setViewport(ACTION_VIEWPORTS['390x844']);
+  // Turning to portrait rebuilds the page, which would bring a note closed too early back
+  await page.evaluate(WAIT(300));
   await page.evaluate(`${NOTE}.querySelector('[aria-label="Close"]').click()`);
   await page.waitFor(`!${NOTE}`, 'the note to close');
   expect(true, 'the note can be closed');

@@ -77,6 +77,8 @@
     <TargetSearch v-if="showSearch" @target-selected="onSearchSelected" />
     <DsoCoordinateFields v-if="showCoordinates && !isRunning" :item="container" />
 
+    <DsoTargetPreview :item="container" />
+
     <!-- Altitude over the night -->
     <SkyChart
       v-if="hasCoordinates && siteCoordinates"
@@ -199,6 +201,7 @@ import SkyChart from '@/components/framing/SkyChart.vue';
 import TargetSearch from '@/plugins/sequence-creator/components/TargetSearch.vue';
 import DsoFavoritePickerModal from '@/components/sequence/items/DsoFavoritePickerModal.vue';
 import DsoCoordinateFields from '@/components/sequence/items/DsoCoordinateFields.vue';
+import DsoTargetPreview from '@/components/sequence/items/DsoTargetPreview.vue';
 import SimpleExposureRow from './SimpleExposureRow.vue';
 import SimpleTargetOptions from './SimpleTargetOptions.vue';
 import SimpleTimeBudget from './SimpleTimeBudget.vue';

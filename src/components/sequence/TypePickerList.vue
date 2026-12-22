@@ -25,52 +25,31 @@
     </template>
 
     <template v-else>
-      <!-- Recently used and recommended types, always open -->
-      <template v-for="group in quickGroups" :key="group.key">
-        <div :class="[headerClass, sizes.quickHeader]">
-          <ClockIcon v-if="group.key === 'recent'" :class="sizes.icon" aria-hidden="true" />
-          <StarIcon v-else :class="sizes.icon" aria-hidden="true" />
-          <span class="flex-1 truncate">
-            {{ $t(`components.sequence.addTypeButton.${group.key}`) }}
-          </span>
-        </div>
-        <button
-          v-for="type in group.types"
-          :key="`${group.key}-${type.FullTypeName}`"
-          type="button"
-          :class="[rowClass, sizes.row]"
-          @click="pick(type)"
-        >
-          <span class="flex-1 min-w-0">
-            <span class="block truncate">{{ type.Name }}</span>
-            <span v-if="type.Description" :class="descriptionClass">{{ type.Description }}</span>
-          </span>
-          <span v-if="isGeneric(type)" class="shrink-0 text-[10px] text-content-faint">
-            {{ $t('components.sequence.items.generic') }}
-          </span>
-        </button>
-      </template>
-
-      <div v-if="quickGroups.length" class="my-1 border-t border-line" />
-
-      <!-- All types by category -->
-      <template v-for="(group, category) in grouped" :key="category">
+      <!-- Every group folds. Only the recently used types start open, so the categories are in
+           view right away -->
+      <template v-for="group in groups" :key="group.key">
         <button
           type="button"
           :class="[headerClass, sizes.categoryHeader, 'hover:bg-surface-2 rounded-control']"
-          :aria-expanded="isExpanded(category)"
-          @click="toggleCategory(category)"
+          :aria-expanded="isOpen(group)"
+          @click="toggle(group)"
         >
           <ChevronRightIcon
-            :class="[sizes.icon, 'transition-transform', isExpanded(category) ? 'rotate-90' : '']"
+            :class="[sizes.icon, 'transition-transform', isOpen(group) ? 'rotate-90' : '']"
             aria-hidden="true"
           />
-          <span class="flex-1 truncate">{{ category }}</span>
-          <span class="font-normal text-content-faint">{{ group.length }}</span>
+          <span class="flex-1 truncate">{{ group.label }}</span>
+          <ClockIcon v-if="group.key === 'recent'" :class="sizes.icon" aria-hidden="true" />
+          <StarIcon
+            v-else-if="group.key === 'recommended'"
+            :class="sizes.icon"
+            aria-hidden="true"
+          />
+          <span class="font-normal text-content-faint">{{ group.types.length }}</span>
         </button>
-        <template v-if="isExpanded(category)">
+        <template v-if="isOpen(group)">
           <button
-            v-for="type in group"
+            v-for="type in group.types"
             :key="type.FullTypeName"
             type="button"
             :class="[rowClass, sizes.row]"
@@ -85,6 +64,7 @@
             </span>
           </button>
         </template>
+        <div v-if="group.endsQuick" class="my-1 border-t border-line" />
       </template>
     </template>
   </div>
@@ -92,16 +72,19 @@
 
 <script setup>
 // The type list of an add picker: ranked search results while a search is typed, otherwise the
-// recently used and recommended types above all types grouped by category. Remembers a pick
+// recently used types, the recommended ones and all types by category. Remembers a pick
 // as recently used before handing it on.
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ChevronRightIcon, ClockIcon, StarIcon } from '@heroicons/vue/24/outline';
 import {
   OTHER_CATEGORY,
   filterTypes,
   groupTypes,
   quickTypeGroups,
+  readRecentFolded,
   readRecentTypeNames,
+  rememberRecentFolded,
   rememberRecentType,
 } from '@/utils/sequenceTypes';
 import { ITEM_COMPONENTS } from './items/index.js';
@@ -116,12 +99,12 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['pick']);
+const { t } = useI18n();
 
 const SIZES = {
   compact: {
     row: 'pl-7 pr-3 py-1.5 text-xs',
     flatRow: 'px-3 py-1.5 text-xs',
-    quickHeader: 'px-3 py-1.5 text-xs',
     categoryHeader: 'px-3 py-1.5 text-xs',
     icon: 'w-3 h-3 shrink-0',
     empty: 'px-3 py-3 text-xs',
@@ -129,7 +112,6 @@ const SIZES = {
   touch: {
     row: 'min-h-touch pl-8 pr-2 py-1 text-sm',
     flatRow: 'min-h-touch px-2 py-1 text-sm',
-    quickHeader: 'min-h-touch px-2 text-xs',
     categoryHeader: 'min-h-touch px-2 text-xs',
     icon: 'w-4 h-4 shrink-0',
     empty: 'py-4 text-sm',
@@ -151,22 +133,34 @@ const recentNames = readRecentTypeNames(props.mode);
 
 const searching = computed(() => !!props.search.trim());
 const results = computed(() => filterTypes(props.types, props.search));
-const quickGroups = computed(() => quickTypeGroups(props.types, props.mode, recentNames));
-const grouped = computed(() => groupTypes(props.types));
+const groups = computed(() => {
+  const quick = quickTypeGroups(props.types, props.mode, recentNames).map((group, i, all) => ({
+    ...group,
+    label: t(`components.sequence.addTypeButton.${group.key}`),
+    endsQuick: i === all.length - 1,
+  }));
+  const categories = Object.entries(groupTypes(props.types)).map(([category, types], i, all) => ({
+    key: `category:${category}`,
+    label: category,
+    types,
+    // A single category has nothing to choose from.
+    alwaysOpen: all.length === 1,
+  }));
+  return [...quick, ...categories];
+});
 const hasResults = computed(() => results.value.length > 0);
 
-const expanded = ref(new Set());
+const expanded = ref(new Set(readRecentFolded() ? [] : ['recent']));
 
-// A single category is always open.
-function isExpanded(category) {
-  return Object.keys(grouped.value).length === 1 || expanded.value.has(category);
+function isOpen(group) {
+  return group.alwaysOpen || expanded.value.has(group.key);
 }
 
-function toggleCategory(category) {
+function toggle(group) {
   const next = new Set(expanded.value);
-  if (next.has(category)) next.delete(category);
-  else next.add(category);
+  if (!next.delete(group.key)) next.add(group.key);
   expanded.value = next;
+  if (group.key === 'recent') rememberRecentFolded(!next.has('recent'));
 }
 
 // Types without a dedicated component (mostly third-party plugin items) can still be added;

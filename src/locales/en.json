@@ -1941,7 +1941,9 @@
         "dso": {
           "targetName": "Target Name",
           "positionAngle": "Position Angle (°)",
-          "loadFromFavorites": "Load from favorites"
+          "loadFromFavorites": "Load from favorites",
+          "previewUnavailable": "No preview image available",
+          "previewFrameTooLarge": "The camera frame is larger than this image"
         },
         "warmCamera": {
           "duration": "Duration (min)"
