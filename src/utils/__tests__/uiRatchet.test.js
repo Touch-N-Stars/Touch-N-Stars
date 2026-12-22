@@ -11,7 +11,6 @@ const {
   rawOverlayZIndex,
   webkitSelectionBlocks,
   draggableWithoutFallbackOnBody,
-  floatingBehindPanel,
   forceFallback,
 } = METRICS;
 
@@ -113,25 +112,6 @@ test('draggables need fallbackOnBody, forceFallback is counted', () => {
   assert.equal(countMetric(forceFallback, 'a.vue', ':force-fallback="true"'), 1);
   assert.equal(countMetric(forceFallback, 'a.js', '{ forceFallback: true }'), 1);
   assert.equal(countMetric(forceFallback, 'a.vue', ':force-fallback="false"'), 0);
-});
-
-test('floating elements have to add the height of an open status bar panel', () => {
-  for (const source of [
-    'bottom: var(--above-statusbar);',
-    'bottom: calc(var(--above-statusbar) + 1rem);',
-    'class="fixed bottom-[calc(var(--above-statusbar)+1rem)]"',
-  ]) {
-    assert.equal(countMetric(floatingBehindPanel, 'a.vue', source), 1, source);
-  }
-  for (const source of [
-    'class="fixed bottom-above-statusbar"',
-    'bottom: calc(var(--status-panel-height, 0px) + var(--above-statusbar));',
-    'padding-bottom: 1rem; max-height: var(--above-statusbar);',
-  ]) {
-    assert.equal(countMetric(floatingBehindPanel, 'a.vue', source), 0, source);
-  }
-  const atlas = 'src/components/celestiaAtlas/AtlasSheet.vue';
-  assert.equal(countMetric(floatingBehindPanel, atlas, 'bottom: var(--above-statusbar)'), 0);
 });
 
 test('a metric missing from the baseline is held at zero', () => {

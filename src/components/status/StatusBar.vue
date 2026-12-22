@@ -36,10 +36,17 @@
       v-if="store.cameraInfo.Connected && !isStatusItemHidden('camera')"
       class="tns-status-seg"
       :class="segClass(cameraState, statusBarStore.isPanelOpen('camera'))"
+      :aria-expanded="statusBarStore.isPanelOpen('camera')"
       :style="{ order: getStatusOrder('camera') }"
       @click="handleCameraClickWithVisit"
     >
-      <span class="chip-label">{{ t('components.statusBar.labels.camera') }}</span>
+      <span class="chip-label chip-label-panel">
+        {{ t('components.statusBar.labels.camera') }}
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :open="statusBarStore.isPanelOpen('camera')"
+        />
+      </span>
       <span class="chip-value-line">
         <span
           v-if="ratedDot.camera || showDot(cameraState)"
@@ -54,10 +61,17 @@
       v-if="simpleModeActive && store.cameraInfo.Connected && !isStatusItemHidden('focus')"
       class="tns-status-seg"
       :class="segClass('idle', statusBarStore.isPanelOpen('focus'))"
+      :aria-expanded="statusBarStore.isPanelOpen('focus')"
       :style="{ order: getStatusOrder('focus') }"
       @click="statusBarStore.togglePanel('focus')"
     >
-      <span class="chip-label">{{ t('components.simpleMode.cockpit.focus') }}</span>
+      <span class="chip-label chip-label-panel">
+        {{ t('components.simpleMode.cockpit.focus') }}
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :open="statusBarStore.isPanelOpen('focus')"
+        />
+      </span>
       <span class="chip-value-line">
         <span class="tns-dot" :class="dotClass(ratedDot.focus)"></span>
         <span class="chip-value">{{ focusValue }}</span>
@@ -68,10 +82,17 @@
       v-if="store.filterInfo.Connected && !isStatusItemHidden('filter')"
       class="tns-status-seg"
       :class="segClass('idle', statusBarStore.isPanelOpen('filter'))"
+      :aria-expanded="statusBarStore.isPanelOpen('filter')"
       :style="{ order: getStatusOrder('filter') }"
       @click="handleFilterClickWithVisit"
     >
-      <span class="chip-label">{{ t('components.statusBar.labels.filter') }}</span>
+      <span class="chip-label chip-label-panel">
+        {{ t('components.statusBar.labels.filter') }}
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :open="statusBarStore.isPanelOpen('filter')"
+        />
+      </span>
       <span class="chip-value-line">
         <span class="tns-dot bg-content-faint"></span>
         <span class="chip-value">{{
@@ -84,10 +105,17 @@
       v-if="store.switchInfo.Connected && !isStatusItemHidden('switch')"
       class="tns-status-seg"
       :class="segClass(switchState, statusBarStore.isPanelOpen('switch'))"
+      :aria-expanded="statusBarStore.isPanelOpen('switch')"
       :style="{ order: getStatusOrder('switch') }"
       @click="handleSwitchClickWithVisit"
     >
-      <span class="chip-label">{{ t('components.statusBar.labels.switch') }}</span>
+      <span class="chip-label chip-label-panel">
+        {{ t('components.statusBar.labels.switch') }}
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :open="statusBarStore.isPanelOpen('switch')"
+        />
+      </span>
       <span class="chip-value-line">
         <span class="tns-dot" :class="dotClass(switchState)"></span>
         <span class="chip-value">{{ switchValue }}</span>
@@ -98,10 +126,17 @@
       v-if="store.mountInfo.Connected && !isStatusItemHidden('mount')"
       class="tns-status-seg"
       :class="segClass(mountState, statusBarStore.isPanelOpen('mount'))"
+      :aria-expanded="statusBarStore.isPanelOpen('mount')"
       :style="{ order: getStatusOrder('mount') }"
       @click="handleMountClickWithVisit"
     >
-      <span class="chip-label">{{ t('components.statusBar.labels.mount') }}</span>
+      <span class="chip-label chip-label-panel">
+        {{ t('components.statusBar.labels.mount') }}
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :open="statusBarStore.isPanelOpen('mount')"
+        />
+      </span>
       <span class="chip-value-line">
         <span v-if="showDot(mountState)" class="tns-dot" :class="dotClass(mountState)"></span>
         <span class="chip-value">{{ mountValue }}</span>
@@ -113,13 +148,21 @@
     </button>
     <!--Guider-->
     <button
-      v-if="store.guiderInfo.Connected && !isStatusItemHidden('guider')"
+      v-if="guiderSegmentVisible"
       class="tns-status-seg"
       :class="segClass(guiderState, statusBarStore.isPanelOpen('guider'))"
+      :aria-expanded="statusBarStore.isPanelOpen('guider')"
       :style="{ order: getStatusOrder('guider') }"
       @click="handleGuiderClickWithVisit"
     >
-      <span class="chip-label">{{ t('components.statusBar.labels.guiding') }}</span>
+      <span class="chip-label chip-label-panel">
+        {{ t('components.statusBar.labels.guiding') }}
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :class="{ 'tns-panel-hint': hintOpenGraph }"
+          :open="statusBarStore.isPanelOpen('guider')"
+        />
+      </span>
       <span class="chip-value-line">
         <span
           v-if="ratedDot.guider || showDot(guiderState)"
@@ -147,10 +190,17 @@
       v-if="store.isPINS && !isStatusItemHidden('progress')"
       class="tns-status-seg"
       :class="segClass('idle', statusBarStore.isPanelOpen('progress'))"
+      :aria-expanded="statusBarStore.isPanelOpen('progress')"
       :style="{ order: getStatusOrder('progress') }"
       @click.stop.prevent="handleProgressClick"
     >
-      <span class="chip-value">{{ t('components.statusBar.labels.progress') }}</span>
+      <span class="chip-value-line">
+        <span class="chip-value">{{ t('components.statusBar.labels.progress') }}</span>
+        <PanelChevron
+          class="w-3.5 h-3.5 -my-0.5 text-content"
+          :open="statusBarStore.isPanelOpen('progress')"
+        />
+      </span>
     </button>
     <!--Log -->
     <button
@@ -201,22 +251,18 @@
 
     <!-- Keep stateful controls and the guider chart mounted. Render the
          live mount readout only when its panel is visible. -->
-    <div
-      ref="panelRef"
-      :class="statusPanelClasses"
-      v-show="statusBarStore.currentPanel || statusBarStore.graphInPage"
-    >
-      <!-- One mounted chart preserves data and series visibility across pages. -->
-      <GuideGraphPanel
-        v-show="statusBarStore.currentPanel === 'guider' || statusBarStore.graphInPage"
-      >
-        <SimpleQualityInfo
-          v-if="simpleModeActive"
-          :quality="guidingQuality"
-          :brief="orientation.height < 600"
-          class="relative z-20 px-3 pt-2 shrink-0"
+    <div ref="panelRef" :class="statusPanelClasses" v-show="statusBarStore.activePanel">
+      <div v-show="statusBarStore.isPanelOpen('guider')">
+        <SimpleQualityInfo v-if="simpleModeActive" :quality="guidingQuality" class="px-5 pt-4" />
+        <GuiderGraph
+          :collapsible="guiderSegmentVisible"
+          :collapseHint="!settingsStore.guidingGraph.closedOnce"
+          @collapse="handleGuiderClickWithVisit"
         />
-      </GuideGraphPanel>
+        <div class="flex gap-2 ml-6 mb-2 overflow-x-auto scrollbar-hide">
+          <GuiderStats v-if="store.guiderInfo.Connected" />
+        </div>
+      </div>
       <div v-show="statusBarStore.isPanelOpen('camera')" class="p-5 flex flex-col gap-3">
         <SimpleQualityInfo
           v-if="simpleModeActive && coolingQuality.level"
@@ -279,11 +325,11 @@ import { apiStore } from '@/store/store';
 import { ref, computed, watchEffect } from 'vue';
 import { useElementSize } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
 import WeatherModal from '../WeatherModal.vue';
 import LogModal from './LogModal.vue';
 import InstanceSwitcherModal from './InstanceSwitcherModal.vue';
-import GuideGraphPanel from '../guider/GuideGraphPanel.vue';
+import GuiderGraph from '../guider/GuiderGraph.vue';
+import GuiderStats from '../guider/GuiderStats.vue';
 import { useGuiderStore } from '@/store/guiderStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useManualFocusStore } from '@/store/manualFocusStore';
@@ -296,6 +342,7 @@ import infoMount from '../mount/infoMount.vue';
 import InfoFilterwheel from '../filterwheel/InfoFilterwheel.vue';
 import changeFilter from '../filterwheel/changeFilter.vue';
 import infoProgress from './infoProgress.vue';
+import PanelChevron from './PanelChevron.vue';
 import ControlSwitch from '../switch/ControlSwitch.vue';
 import InfoSwitch from '../switch/InfoSwitch.vue';
 import { usePluginStore } from '@/store/pluginStore';
@@ -305,7 +352,6 @@ import SimpleHfrTrend from '../simpleMode/SimpleHfrTrend.vue';
 import SimpleMountActions from '../simpleMode/SimpleMountActions.vue';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { fmt, LEVEL_STATE, useImagingQuality } from '@/composables/useImagingQuality';
-import { guideRms as guideRmsIn } from '@/utils/guideRms';
 
 const { t } = useI18n();
 const store = apiStore();
@@ -359,7 +405,18 @@ const handleMountClickWithVisit = () => {
   markStatusBarAsVisited();
 };
 
+// Only this segment brings a closed graph back, so without it the graph offers no close button.
+const guiderSegmentVisible = computed(
+  () => store.guiderInfo.Connected && !isStatusItemHidden('guider')
+);
+// The arrows draw attention until the graph was closed and opened again once.
+const hintOpenGraph = computed(
+  () => !statusBarStore.isPanelOpen('guider') && !settingsStore.guidingGraph.openedOnce
+);
+
 const handleGuiderClickWithVisit = () => {
+  if (statusBarStore.isPanelOpen('guider')) settingsStore.guidingGraph.closedOnce = true;
+  else settingsStore.guidingGraph.openedOnce = true;
   statusBarStore.togglePanel('guider');
   markStatusBarAsVisited();
 };
@@ -493,9 +550,13 @@ const guiderValue = computed(() => {
       ? `${fmt(guideRms.value.total)}″`
       : t('components.statusBar.guiding.idle');
   }
-  const rms = guideRmsIn(store, 'Total');
+  const rms = store.guiderInfo.RMSError?.Total;
   if (!rms) return t('components.statusBar.guiding.idle');
-  return rms.inArcseconds ? `${rms.text}"` : rms.text;
+  if (store.profileInfo?.GuiderSettings?.PHD2GuiderScale === 'ARCSECONDS') {
+    const arcsec = formatNumber(rms.Arcseconds, 2);
+    return arcsec !== null ? `${arcsec}"` : t('components.statusBar.guiding.idle');
+  }
+  return formatNumber(rms.Pixel, 2) ?? t('components.statusBar.guiding.idle');
 });
 
 // Park and slew share the same precedence as mountValue below, otherwise a
@@ -545,41 +606,26 @@ const activeInstanceName = computed(() => {
 checkStatusBarFeatureHighlight();
 
 // Check if in landscape mode
-const { isLandscape, orientation } = useOrientation();
-
-const route = useRoute();
-// Leave the capture controls their own lane on short landscape screens.
-const cameraDrawer = computed(
-  () =>
-    isLandscape.value &&
-    !store.showSkyAtlas &&
-    route.path === '/camera' &&
-    statusBarStore.currentPanel === 'guider' &&
-    orientation.value.height <= 900
-);
-
+const { isLandscape } = useOrientation();
 // Panels dock onto the bar inside the stage rails (see tns-status-panel), so the
 // stage frame can end above them with its rounded corners intact.
 const statusPanelClasses = computed(() => ({
   'tns-status-panel': true,
   'left-(--stage-inset)': !isLandscape.value,
   'left-[calc(var(--nav-width)+var(--stage-inset))]': isLandscape.value,
-  'camera-drawer': cameraDrawer.value,
 }));
 
 // Track the height of the open status-bar panel, so other fixed-positioned
 // overlays (e.g. controlSequence) can offset themselves above it. The wrapper
 // is hidden (height 0) while no panel is open.
 const panelRef = ref(null);
-const { height: panelHeight } = useElementSize(
-  panelRef,
-  { width: 0, height: 0 },
-  { box: 'border-box' }
-);
+const { height: activeStatusPanelHeight } = useElementSize(panelRef);
 
 watchEffect(() => {
-  const { style } = document.documentElement;
-  style.setProperty('--status-panel-height', `${panelHeight.value}px`);
+  document.documentElement.style.setProperty(
+    '--status-panel-height',
+    `${activeStatusPanelHeight.value}px`
+  );
 });
 
 function handleWeatherClick(event) {
@@ -602,13 +648,13 @@ function handleProgressClick() {
 <style scoped>
 @reference '../../assets/tailwind.css';
 
-.camera-drawer {
-  right: calc(var(--stage-right) + 7rem);
-}
-
 /* Segment typography: micro uppercase label above, prominent value line below */
 .chip-label {
   @apply text-[10px] uppercase leading-none tracking-wide text-content-faint;
+}
+
+.chip-label-panel {
+  @apply flex items-center gap-1;
 }
 
 .chip-value-line {

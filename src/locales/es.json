@@ -2330,21 +2330,14 @@
       "clearGraph": "Borrar gráfico",
       "clearGraphConfirm": "¿Borrar el historial de pasos de guiado? El gráfico empezará vacío y el guiado seguirá activo.",
       "clearGraphError": "No se pudo borrar el gráfico.",
-      "graphPanel": {
-        "show": "Mostrar el gráfico de guiado",
-        "enlarge": "Ampliar el gráfico de guiado",
-        "shrink": "Reducir el gráfico de guiado",
-        "hide": "Ocultar el gráfico de guiado",
-        "settings": "Ajustes del gráfico",
-        "legend": "Mostrar u ocultar series de datos",
-        "total": "Total",
-        "series": {
-          "ra": "Desviación RA",
-          "dec": "Desviación Dec",
-          "raDuration": "Duración de corrección RA",
-          "decDuration": "Duración de corrección Dec",
-          "dither": "Dither"
-        }
+      "graphSettings": "Ajustes del gráfico",
+      "hideGraph": "Ocultar gráfico",
+      "graphSeries": {
+        "label": "Mostrar u ocultar series de datos",
+        "ra": "Desviación RA",
+        "dec": "Desviación Dec",
+        "raDuration": "Duración de la corrección RA",
+        "decDuration": "Duración de la corrección Dec"
       },
       "phd2Path": "Ruta PHD2",
       "phd2ServerHost": "Nombre de host del servidor PHD2",
@@ -6206,9 +6199,6 @@
       "captureStart": "No se pudo iniciar la captura",
       "sequenceStart": "No se pudo iniciar la secuencia",
       "guidingStart": "No se pudo iniciar el guiado",
-      "guidingStop": "No se pudo detener el guiado",
-      "guiderLoop": "No se pudo iniciar el bucle de la cámara guía",
-      "guideStarSelect": "No se pudo seleccionar una estrella guía",
       "autofocusStart": "No se pudo iniciar el autoenfoque",
       "autofocusStop": "No se pudo cancelar el autoenfoque",
       "binning": "No se pudo cambiar el binning",

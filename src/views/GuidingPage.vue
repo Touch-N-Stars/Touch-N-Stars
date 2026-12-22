@@ -3,7 +3,7 @@
     <!-- PINS native guider: rich page (frame, graph, stats, calibration, log, settings).
          Also shown while it is the selected but not yet connected guider, so the guide
          camera can be set up before the first connect. -->
-    <NativeGuiderLayout v-if="isNativeGuider" @tab="nativeTab = $event" />
+    <NativeGuiderLayout v-if="isNativeGuider" />
 
     <!-- PHD2 Mode: New layout with image background -->
     <Phd2GuiderLayout
@@ -43,8 +43,9 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent, h, ref, onBeforeUnmount, watch } from 'vue';
+import { computed, defineAsyncComponent, h, ref, onMounted, onUnmounted, watch } from 'vue';
 import { apiStore } from '@/store/store';
+import { useSettingsStore } from '@/store/settingsStore';
 import { useStatusBarStore } from '@/store/statusBarStore';
 import Phd2GuiderLayout from '@/components/guider/PHD2/Phd2GuiderLayout.vue';
 import ControlGuider from '@/components/guider/ControlGuider.vue';
@@ -67,41 +68,81 @@ const NativeGuiderLayout = defineAsyncComponent({
 });
 
 const store = apiStore();
+const settingsStore = useSettingsStore();
 const statusBarStore = useStatusBarStore();
 const { t: $t } = useI18n();
 
 const isNativeGuider = computed(() => isNativeGuiderInUse(store));
 
-const phd2Tab = ref('showGuiding');
+// Open the guider graph panel while on this page. Leaving restores the panel
+// that was open before - unless the user switched panels in the meantime, then
+// their choice stays. Panel changes made by the page itself are not user choices.
+// A graph the user closed on this page stays closed on the next visit.
+// The native guider page has its own graph and needs the height, so in native
+// mode the panel is left alone.
+let panelToRestore = null;
+let stopPanelWatch = null;
+let settingPanelFromPage = false;
 
-// Keep the native graph tab and dashboard free of a second graph. Only the
-// connected frame tab embeds the same drawer as the PHD2 camera.
-const nativeTab = ref(null);
-const guidingPageTab = computed(() => {
-  if (store.showSkyAtlas) return null;
-  if (isNativeGuider.value) {
-    return nativeTab.value === 'frame' && store.guiderInfo.Connected ? 'showGuiding' : 'native';
+function setPanelFromPage(id) {
+  settingPanelFromPage = true;
+  statusBarStore.activePanel = id;
+  settingPanelFromPage = false;
+}
+
+// The PHD2 settings tab needs the room, so the guider graph is hidden there and
+// shown again when returning to the guiding tab.
+const phd2Tab = ref('showGuiding');
+let graphHiddenForSettings = false;
+
+watch(phd2Tab, (tab) => {
+  if (tab === 'showSettings') {
+    graphHiddenForSettings = statusBarStore.activePanel === 'guider';
+    if (graphHiddenForSettings) setPanelFromPage(null);
+  } else if (graphHiddenForSettings) {
+    graphHiddenForSettings = false;
+    if (statusBarStore.activePanel === null) setPanelFromPage('guider');
   }
-  return store.guiderInfo.DeviceId === 'PHD2_Single' ? phd2Tab.value : null;
 });
 
-watch(guidingPageTab, (tab) => statusBarStore.setGuidingPageTab(tab), { immediate: true });
+function openGuiderPanel() {
+  panelToRestore = statusBarStore.activePanel;
+  // Without its status bar segment nothing could open the graph again
+  const canReopen = !settingsStore.statusbar?.hiddenItems?.includes('guider');
+  if (!(settingsStore.guidingGraph.collapsedOnPage && canReopen)) setPanelFromPage('guider');
 
-const showsOtherGuider = computed(
-  () =>
-    store.guiderInfo.Connected &&
-    !isNativeGuider.value &&
-    store.guiderInfo.DeviceId !== 'PHD2_Single'
-);
-watch(
-  showsOtherGuider,
-  (shown) => (shown ? statusBarStore.showGraphForPage() : statusBarStore.leaveGraphPage()),
-  { immediate: true }
-);
+  stopPanelWatch = watch(
+    () => statusBarStore.activePanel,
+    (panel, previous) => {
+      if (settingPanelFromPage) return;
+      panelToRestore = panel;
+      // On the settings tab the graph is hidden anyway, so that says nothing about the page
+      if (phd2Tab.value === 'showSettings') return;
+      if (panel === 'guider') settingsStore.guidingGraph.collapsedOnPage = false;
+      else if (panel === null && previous === 'guider')
+        settingsStore.guidingGraph.collapsedOnPage = true;
+    },
+    { flush: 'sync' }
+  );
+}
 
-// Before, not after: a page that replaces this one is set up before onUnmounted runs.
-onBeforeUnmount(() => {
-  statusBarStore.setGuidingPageTab(null);
-  statusBarStore.leaveGraphPage();
+function restorePanel() {
+  stopPanelWatch();
+  stopPanelWatch = null;
+  statusBarStore.activePanel = panelToRestore;
+}
+
+onMounted(() => {
+  if (!isNativeGuider.value) openGuiderPanel();
+
+  // The mode can change on the page, e.g. when the profile loads after a reload here.
+  watch(isNativeGuider, (native) => {
+    if (native && stopPanelWatch) restorePanel();
+    else if (!native && !stopPanelWatch) openGuiderPanel();
+  });
+});
+
+onUnmounted(() => {
+  if (stopPanelWatch) restorePanel();
 });
 </script>

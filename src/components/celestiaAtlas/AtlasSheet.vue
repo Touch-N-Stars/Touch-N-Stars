@@ -62,8 +62,8 @@ const { isLandscape } = useOrientation();
   box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
 }
 .atlas-sheet-portrait {
-  left: calc(0.5rem + var(--atlas-safe-left));
-  right: calc(0.5rem + var(--atlas-safe-right));
+  left: calc(0.5rem + env(safe-area-inset-left, 0px));
+  right: calc(0.5rem + env(safe-area-inset-right, 0px));
   bottom: var(--atlas-toolbar-clearance);
   max-height: calc(100% - var(--atlas-toolbar-clearance) - var(--atlas-header-clearance));
 }
@@ -71,7 +71,7 @@ const { isLandscape } = useOrientation();
    --atlas-side-inset, so no clearance is subtracted here. */
 .atlas-sheet-landscape {
   top: calc(0.75rem + env(safe-area-inset-top, 0px));
-  right: calc(0.75rem + var(--atlas-safe-right));
+  right: calc(0.75rem + env(safe-area-inset-right, 0px));
   bottom: var(--above-statusbar);
   width: var(--atlas-sheet-width, min(22rem, 50%));
 }

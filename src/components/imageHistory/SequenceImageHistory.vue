@@ -99,7 +99,7 @@
       <div
         v-if="selectionMode"
         class="fixed left-0 right-0 z-30 px-3 pointer-events-none"
-        style="bottom: calc(var(--above-statusbar) + var(--status-panel-height) + 0.5rem)"
+        style="bottom: calc(var(--above-statusbar) + 0.5rem)"
       >
         <div
           class="tns-card mx-auto max-w-3xl flex flex-wrap items-center gap-2 p-2 pointer-events-auto shadow-xl shadow-black/60"

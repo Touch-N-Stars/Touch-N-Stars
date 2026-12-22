@@ -2,10 +2,7 @@
   <div class="native-guider">
     <SubNav :items="tabs" v-model:activeItem="currentTab" />
 
-    <div
-      class="px-2 sm:px-3 py-3 mx-auto w-full max-w-7xl flex flex-col gap-3"
-      :class="{ 'native-frame-layout': currentTab === 'frame' && store.isAvailable }"
-    >
+    <div class="px-2 sm:px-3 py-3 mx-auto w-full max-w-7xl flex flex-col gap-3">
       <!-- Not connected: status + settings stay usable (camera setup before the first connect) -->
       <div
         v-if="!store.isAvailable"
@@ -21,10 +18,7 @@
 
       <template v-if="currentTab !== 'settings'">
         <NativeStateStrip />
-        <NativeGuiderControls
-          class="native-frame-controls short:order-first"
-          v-if="currentTab !== 'coach'"
-        />
+        <NativeGuiderControls v-if="currentTab !== 'coach'" class="short:order-first" />
       </template>
 
       <!-- A coach session runs while another tab is shown: one tap back to it -->
@@ -44,12 +38,7 @@
 
       <!-- Phone / small tablet: one panel per tab -->
       <template v-if="!isWide">
-        <NativeFrameView
-          class="native-frame-view"
-          v-if="currentTab === 'frame'"
-          :active="pageVisible"
-          max-height="min(62vh, max(5rem, 100dvh - var(--above-statusbar) - var(--status-panel-height) - var(--subnav-offset) - var(--frame-reserve, 2rem)))"
-        />
+        <NativeFrameView v-if="currentTab === 'frame'" :active="pageVisible" />
         <template v-else-if="currentTab === 'graph'">
           <NativeGuideGraph v-model:window="graphWindow" v-model:unit="graphUnit" />
           <NativeTargetPlot :window="graphWindow" :unit="graphUnit" :active="pageVisible" />
@@ -147,9 +136,7 @@ const isWide = computed(() => orientation.value.width >= WIDE_MIN_WIDTH);
 const pageVisible = computed(() => !isAppBackgrounded.value);
 // Declared before the tabs: the incidents tab's badge reads it, and picking the first tab
 // below reads the tabs. Its value is set once the tabs exist.
-const emit = defineEmits(['tab']);
 const currentTab = ref(null);
-watch(currentTab, (tab) => emit('tab', tab));
 
 // Incidents saved since the tab was last opened (none while it is open).
 const incidentsTab = computed(() => ({
@@ -231,46 +218,3 @@ watch(
 // A replay belongs to this page.
 onBeforeUnmount(() => store.closeReplay());
 </script>
-
-<style scoped>
-/* On phones, put the live frame and the controls before the statistics.
-   The viewport and its controls share the page's flex layout. */
-.native-frame-layout {
-  --frame-reserve: calc(82px + 10rem);
-  padding-top: 0;
-}
-.native-frame-layout .native-frame-view {
-  display: contents;
-}
-/* The confirmation of a tapped star stays right below the picture */
-.native-frame-layout :deep(.native-frame-viewport),
-.native-frame-layout :deep(.native-frame-selection) {
-  order: -2;
-}
-.native-frame-layout .native-frame-controls {
-  order: -1;
-}
-/* Keep the frame and stop control in the first row above the drawer. */
-@media (min-width: 560px) and (max-height: 480px) {
-  .native-frame-layout {
-    --frame-reserve: 2rem;
-    margin-top: -0.75rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) min(51%, 21rem);
-    align-items: start;
-    gap: 0.5rem;
-    padding-block: 0.25rem;
-  }
-  .native-frame-layout > * {
-    grid-column: 1 / -1;
-  }
-  .native-frame-layout .native-frame-view {
-    display: flex;
-    grid-area: 1 / 1;
-  }
-  .native-frame-layout .native-frame-controls {
-    grid-area: 1 / 2;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-</style>

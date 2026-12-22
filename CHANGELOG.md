@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Guiding: The switches for RA, Dec, the correction pulses and dithers now sit in their own row above the guider graph and are large enough to tap on a phone.
+- Guiding (PINS): "Clear graph" has moved into the graph settings behind the gear icon. With the phone held sideways, the graph makes room while its settings are open.
+- Guiding: An arrow next to the guider graph hides it. The arrow stands out until you have used it once. If you hide the graph on the guiding page, it stays hidden there the next time you open the page.
+- Status bar: Small arrows show which entries open a panel, for example camera, mount and guiding, and whether it is open.
+
 ### Fixed
 
+- Guiding (PINS): On narrow phones the button to clear the guider graph no longer gets in the way of the switches for the RA and Dec curves.
+- On-screen keyboard: The field you are typing in now stays visible on normal pages too, not only in dialogs. While the keyboard is open, the status bar and an open panel such as the guider graph make room, with the phone held sideways the tabs as well, and the page scrolls the field into the middle.
+- Guiding (PHD2): With the phone held upright, the guider graph no longer covers the guide camera image. The image now ends above the graph, so the guide star and the curves are visible together.
 - Android: With the phone held sideways, the strip beside the camera cutout is dark now. Before, it was white while the phone was in light mode. This needs a new app from the store or an APK; the update inside the app does not include it.
 
 ## [App6.8.0-beta8] - 2026-12-21
@@ -21,11 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Guiding: The graph opens at the bottom in both orientations. Tap or pull up the RMS bar to show the curves and enlarge the graph. Use the down arrow to return to the RMS values. The PINS native frame and PHD2 image share a size setting separate from the rest of the app. Leaving the guiding page restores the previous panel.
-- Guiding (PINS): The native Graph tab and tablet dashboard keep their own charts. On short landscape screens the controls sit next to the native frame.
-- Guiding (PHD2): The whole camera image stays visible on every screen size, also with the graph open. The buttons stand next to the image. On landscape screens up to 360 pixels high the gear button opens the guider settings.
-- Guiding graph: RA, Dec, RA and Dec correction duration and dither each have a button of their own now that shows or hides them, on every page and at every size. The RMS values, settings, "Clear graph" and hiding the graph are in one bar above the chart, so nothing lies over the curves any more.
-- SkyAtlas: Search, coordinates, Visible tonight, the toolbar, the sheets and the framing editor stay usable while the guiding graph is open. The graph stays below the sky, including on phones held sideways. When a sheet or the framing needs the height, the graph shrinks to its RMS values and comes back afterwards.
 - SkyAtlas: The atlas is now the central place for planning your images. Targets from the target search on the mount page, the Observation Planner and the Supernovae plugin open there instead of in the framing assistant, with their name and position. The view zooms so that the whole camera frame or mosaic fits.
 - SkyAtlas: "Set to sequence target" now stays in view at the bottom of the target sheet, next to Slew.
 - SkyAtlas: The atlas has the same name everywhere in the app now. Before, it was called Celestia Atlas in the navigation and Sky Atlas on buttons.
@@ -36,13 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Status bar: The end of a long page and the floating buttons on the sequence, monitoring, mount, framing and SkyAtlas pages no longer disappear behind an open panel.
-- Guiding graph (PINS): On narrow screens, tapping an entry of the legend could hide a different line than the one tapped.
-- Guiding (PHD2): After resetting the zoom, the marks of the lock position and the guide stars could stay where they were on the zoomed image. On large images they sat slightly beside their stars.
-- Guiding (PHD2): If stopping, looping or the automatic star selection fails, a message gives the reason. Before, nothing happened, and guiding could go on unnoticed after a failed stop.
-- Guiding graph (PINS): If the graph cannot be cleared, a message says so. Before, nothing happened.
-- Camera: On a phone held sideways the capture bar no longer covers some of the buttons for the captured image.
-- Monitoring: The page no longer scrolls sideways on small phones.
 - SkyAtlas: A target loaded from the favorites or a solved FITS file keeps its name. Before, the actions could still refer to the object selected earlier.
 - Android: Up to Android 15 the back button always asked whether to close the app. It now closes the full-screen image, does nothing while the screen is locked, and leaves the framing in the SkyAtlas without applying it. A dialog on top is closed first.
 - Favorites: Mosaics with a single column are now loaded as a mosaic instead of as a single frame.

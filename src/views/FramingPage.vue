@@ -27,7 +27,7 @@
 
     <button
       v-if="!controlsVisible"
-      class="controls-toggle absolute bottom-[calc(0.5rem+var(--status-panel-height))] left-1/2 -translate-x-1/2 bg-surface-1/80 border border-line rounded-full shadow-lg p-2 backdrop-blur-sm hover:bg-surface-2"
+      class="controls-toggle absolute bottom-2 left-1/2 -translate-x-1/2 bg-surface-1/80 border border-line rounded-full shadow-lg p-2 backdrop-blur-sm hover:bg-surface-2"
       @click="controlsVisible = true"
     >
       <ChevronUpIcon class="w-5 h-5 text-content" />
@@ -35,7 +35,7 @@
 
     <div
       v-show="controlsVisible"
-      class="controls-overlay absolute bottom-[calc(0.5rem+var(--status-panel-height))] left-1/2 -translate-x-1/2 flex flex-col w-[min(100%,22rem)] gap-1.5 bg-surface-1/85 border border-line rounded-lg shadow-lg p-2 backdrop-blur-sm max-h-[calc(100%-1rem-var(--status-panel-height))] overflow-y-auto"
+      class="controls-overlay absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-col w-[min(100%,22rem)] gap-1.5 bg-surface-1/85 border border-line rounded-lg shadow-lg p-2 backdrop-blur-sm max-h-[calc(100%-1rem)] overflow-y-auto"
       :class="{ 'controls-peek': rulerScrubbing }"
     >
       <!-- Row 1: Icon-Leiste -->

@@ -2371,21 +2371,14 @@
       "clearGraph": "그래프 지우기",
       "clearGraphConfirm": "가이드 스텝 기록을 지울까요? 그래프는 비어 있는 상태로 시작하며 가이딩은 계속됩니다.",
       "clearGraphError": "그래프를 지울 수 없습니다.",
-      "graphPanel": {
-        "show": "가이드 그래프 표시",
-        "enlarge": "가이드 그래프 확대",
-        "shrink": "가이드 그래프 축소",
-        "hide": "가이드 그래프 숨기기",
-        "settings": "그래프 설정",
-        "legend": "데이터 계열 표시 또는 숨기기",
-        "total": "전체",
-        "series": {
-          "ra": "RA 편차",
-          "dec": "Dec 편차",
-          "raDuration": "RA 보정 시간",
-          "decDuration": "Dec 보정 시간",
-          "dither": "디더링"
-        }
+      "graphSettings": "그래프 설정",
+      "hideGraph": "그래프 숨기기",
+      "graphSeries": {
+        "label": "데이터 계열 표시 또는 숨기기",
+        "ra": "RA 편차",
+        "dec": "Dec 편차",
+        "raDuration": "RA 보정 시간",
+        "decDuration": "Dec 보정 시간"
       },
       "phd2Path": "PHD2 경로",
       "phd2ServerHost": "PHD2 서버 호스트명",
@@ -6206,9 +6199,6 @@
       "captureStart": "촬영을 시작할 수 없습니다",
       "sequenceStart": "시퀀스를 시작할 수 없습니다",
       "guidingStart": "가이딩을 시작할 수 없습니다",
-      "guidingStop": "가이딩을 정지할 수 없습니다",
-      "guiderLoop": "가이드 카메라의 루프를 시작할 수 없습니다",
-      "guideStarSelect": "가이드 별을 선택할 수 없습니다",
       "autofocusStart": "오토포커스를 시작할 수 없습니다",
       "autofocusStop": "오토포커스를 취소할 수 없습니다",
       "binning": "비닝을 변경할 수 없습니다",

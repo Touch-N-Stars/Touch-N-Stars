@@ -1,6 +1,6 @@
 <template>
   <div
-    class="fixed flex items-center justify-center z-50 bg-ground/70 backdrop-blur-md p-3 short:p-1.5 rounded-card border border-line shadow-lg shadow-black transition-all duration-300"
+    class="fixed flex items-center justify-center z-50 bg-ground/70 backdrop-blur-md p-3 rounded-card border border-line shadow-lg shadow-black transition-all duration-300"
     :class="[containerClasses, gapClasses]"
     :style="containerStyle"
   >
@@ -294,14 +294,14 @@ const { isLandscape } = useOrientation();
 const containerClasses = computed(() => ({
   // Portrait mode - bottom center
   'right-1/2 translate-x-1/2 flex-row': !isLandscape.value,
-  // Landscape mode - vertical, --half-height is half of what the bar needs
-  '-translate-y-1/2 flex-col [--half-height:8.5rem] lg:[--half-height:10.5rem]': isLandscape.value,
+  // Landscape mode - left side vertical (changed from right to left)
+  'top-1/2 -translate-y-1/2 flex-col': isLandscape.value,
 }));
 
 // Gap classes for different orientations
 const gapClasses = computed(() => {
   if (isLandscape.value) {
-    return 'gap-3 short:gap-1.5'; // All landscape devices
+    return 'gap-3'; // All landscape devices
   }
   return 'gap-4'; // Portrait mode
 });
@@ -311,14 +311,14 @@ const gapClasses = computed(() => {
 // adds the height of whichever status bar panel (progress, camera/mount/filter
 // info, guider graph) is currently open, so the action bar never gets covered.
 // A panel docked at the stage bottom pushes the bar up past it in portrait. In
-// landscape the bar stays in the middle of what is left above the status bar; the docked
-// panel ends left of it instead.
+// landscape the bar stays put; the docked panel ends left of it instead.
 const containerStyle = computed(() => {
+  // Clear a camera cutout on the right in landscape (0 on devices without one).
   if (isLandscape.value) {
-    const free = '100% - var(--above-statusbar) - var(--status-panel-height)';
     return {
-      top: `max(var(--half-height), calc((${free}) / 2))`,
       right: 'calc(0.5rem + env(safe-area-inset-right, 0px))',
+      // Centred in what the on-screen keyboard leaves free, so the exposure time stays visible
+      top: 'calc((100% - var(--keyboard-inset)) / 2)',
     };
   }
   const offset = props.dockOffset;
@@ -387,8 +387,7 @@ const dropdownButtonClasses = computed(() => {
 // Dropdown positioning classes
 const dropdownClasses = computed(() => {
   if (isLandscape.value) {
-    // Beside the bar: above the input there is too little room on a phone held sideways
-    return 'right-full mr-5 top-1/2 -translate-y-1/2 w-40';
+    return 'bottom-full mb-2 right-0 w-40'; // Above input in landscape, aligned left (changed from right-0 to left-0)
   }
   return 'bottom-full mb-2 right-0 w-44'; // Above input in portrait (changed from top-full)
 });

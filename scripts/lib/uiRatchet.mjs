@@ -20,10 +20,6 @@ const RAW_OVERLAY_Z_RE =
   /(?<![\w-])z-(?:\[\d+\]|[4-9]0)(?![\w-])|\bz-index\s*:\s*(?:[4-9]\d|\d{3,})\b|\bzIndex\s*:\s*['"]?(?:[4-9]\d|\d{3,})\b/g;
 const WEBKIT_SELECTION_RE = /-webkit-(?:user-select|touch-callout)\s*:/g;
 
-// `bottom: var(--above-statusbar)`, also as class or inside calc() without the panel's height
-const BEHIND_PANEL_RE =
-  /\bbottom(?::\s*|-\[)(?:calc\()?(?![^;"\]]*--status-panel-height)[^;"\]]*var\(--above-statusbar\)/g;
-
 // Opening <draggable> tags, attribute values may contain `>` (arrow functions).
 const DRAGGABLE_TAG_RE = /<draggable\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const FORCE_FALLBACK_RE = /\bforce-?[fF]allback\b\s*[:=]\s*["']?true\b/g;
@@ -85,20 +81,6 @@ export const METRICS = {
     hint: 'Sortable.js misplaces the drag ghost on Android Chrome under backdrop-filter, see CLAUDE.md',
     extensions: ['.vue'],
     count: countDraggablesWithoutFallbackOnBody,
-  },
-  floatingBehindPanel: {
-    label: 'elements above the status bar that ignore its open panel',
-    hint: 'use the class bottom-above-statusbar, it adds --status-panel-height',
-    extensions: ['.vue'],
-    pattern: BEHIND_PANEL_RE,
-    // The atlas ends above the panel itself and sets --above-statusbar to match; the framing page
-    // fills the screen behind it and moves its controls up instead
-    excludeFiles: [
-      'src/views/FramingPage.vue',
-      'src/components/celestiaAtlas/AtlasFramingEditor.vue',
-      'src/components/celestiaAtlas/AtlasSheet.vue',
-      'src/components/celestiaAtlas/AtlasToolbar.vue',
-    ],
   },
   forceFallback: {
     label: 'forceFallback: true',

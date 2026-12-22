@@ -13,7 +13,7 @@
     >
       <span class="tns-dot shrink-0" :class="LEVEL_DOT[quality.level] ?? 'bg-content-faint'"></span>
       <span class="shrink-0 font-semibold text-content">{{ $t(`${base}.title`) }}</span>
-      <span v-if="quality.word" class="truncate text-content-muted">· {{ quality.word }}</span>
+      <span v-if="quality.word" class="shrink-0 text-content-muted">· {{ quality.word }}</span>
 
       <span class="relative flex-1 min-w-12 h-4 ml-1" aria-hidden="true">
         <span class="absolute inset-x-0 top-1 h-2 flex rounded-full overflow-hidden">
@@ -34,7 +34,7 @@
       />
     </button>
 
-    <p v-if="quality.now && (open || !brief)" class="text-content">{{ quality.now }}</p>
+    <p v-if="quality.now" class="text-content">{{ quality.now }}</p>
     <template v-if="open">
       <p class="text-content-muted">{{ quality.limits }}</p>
       <p class="text-content-muted">{{ $t(`${base}.what`) }}</p>
@@ -50,8 +50,6 @@ import { ChevronDownIcon } from '@heroicons/vue/24/outline';
 const props = defineProps({
   /** One of the qualities of useImagingQuality() */
   quality: { type: Object, required: true },
-  /** Only the header until it is opened, for a screen with little height */
-  brief: { type: Boolean, default: false },
 });
 
 const LEVEL_DOT = { good: 'bg-status-ok', ok: 'bg-status-warn', poor: 'bg-status-danger' };
