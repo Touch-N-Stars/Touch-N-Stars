@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Android: With the phone held sideways, the strip beside the camera cutout is dark now. Before, it was white while the phone was in light mode. This needs a new app from the store or an APK; the update inside the app does not include it.
+
 ## [App6.8.0-beta8] - 2026-12-21
 
 ### Added
