@@ -8,7 +8,9 @@ const {
   RECENT_LIMIT,
   RECOMMENDED_TYPES,
   quickTypeGroups,
+  readRecentFolded,
   readRecentTypeNames,
+  rememberRecentFolded,
   rememberRecentType,
   typeListMode,
 } = await import('@/utils/sequenceTypes');
@@ -100,6 +102,15 @@ test('readRecentTypeNames: broken storage gives an empty list', () => {
   assert.deepEqual(readRecentTypeNames('item', storage), []);
   storage.setItem('tns.sequence.recentTypes', 'not json');
   assert.deepEqual(readRecentTypeNames('item', storage), []);
+});
+
+test('recently used types: open until folded, and the choice is remembered', () => {
+  const storage = memoryStorage();
+  assert.equal(readRecentFolded(storage), false);
+  rememberRecentFolded(true, storage);
+  assert.equal(readRecentFolded(storage), true);
+  rememberRecentFolded(false, storage);
+  assert.equal(readRecentFolded(storage), false);
 });
 
 test('quickTypeGroups: recent first, recommended without them, unknown types dropped', () => {

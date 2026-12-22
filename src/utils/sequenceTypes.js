@@ -2,7 +2,7 @@
 // searched and ranked, grouped by category, plus the recently used and recommended types.
 // Shared by the full editor's AddTypeButton and the flow view's type picker.
 
-import { readStoredJson, writeStoredJson } from '@/utils/safeStorage';
+import { readStored, readStoredJson, writeStored, writeStoredJson } from '@/utils/safeStorage';
 
 // Types without a category end up in this group.
 export const OTHER_CATEGORY = 'Sonstige';
@@ -12,6 +12,7 @@ export const OTHER_CATEGORY = 'Sonstige';
 export const RECENT_LIMIT = 3;
 
 const RECENT_STORAGE_KEY = 'tns.sequence.recentTypes';
+const RECENT_FOLDED_STORAGE_KEY = 'tns.sequence.recentTypesFolded';
 
 // Hand-picked types most sequences need, per picker mode, in the order shown. A type the
 // connected NINA does not offer (missing plugin, other version) is simply left out.
@@ -115,6 +116,15 @@ export function rememberRecentType(mode, fullTypeName, storage) {
   const previous = readRecentTypeNames(listMode, storage).filter((n) => n !== fullTypeName);
   all[listMode] = [fullTypeName, ...previous].slice(0, RECENT_LIMIT);
   writeStoredJson(RECENT_STORAGE_KEY, all, storage);
+}
+
+// Whether the user folded the recently used types away; one choice for all pickers.
+export function readRecentFolded(storage) {
+  return readStored(RECENT_FOLDED_STORAGE_KEY, 'false', storage) === 'true';
+}
+
+export function rememberRecentFolded(folded, storage) {
+  writeStored(RECENT_FOLDED_STORAGE_KEY, folded, storage);
 }
 
 // The shortcut groups shown above the categories while nothing is searched: the recently

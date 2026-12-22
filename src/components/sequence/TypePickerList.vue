@@ -25,15 +25,10 @@
     </template>
 
     <template v-else>
-      <!-- The recently used types stay open; the recommended ones and every category fold, so
-           the categories are in view right away -->
+      <!-- Every group folds. Only the recently used types start open, so the categories are in
+           view right away -->
       <template v-for="group in groups" :key="group.key">
-        <div v-if="group.key === 'recent'" :class="[headerClass, sizes.quickHeader]">
-          <ClockIcon :class="sizes.icon" aria-hidden="true" />
-          <span class="flex-1 truncate">{{ group.label }}</span>
-        </div>
         <button
-          v-else
           type="button"
           :class="[headerClass, sizes.categoryHeader, 'hover:bg-surface-2 rounded-control']"
           :aria-expanded="isOpen(group)"
@@ -44,7 +39,12 @@
             aria-hidden="true"
           />
           <span class="flex-1 truncate">{{ group.label }}</span>
-          <StarIcon v-if="group.key === 'recommended'" :class="sizes.icon" aria-hidden="true" />
+          <ClockIcon v-if="group.key === 'recent'" :class="sizes.icon" aria-hidden="true" />
+          <StarIcon
+            v-else-if="group.key === 'recommended'"
+            :class="sizes.icon"
+            aria-hidden="true"
+          />
           <span class="font-normal text-content-faint">{{ group.types.length }}</span>
         </button>
         <template v-if="isOpen(group)">
@@ -82,7 +82,9 @@ import {
   filterTypes,
   groupTypes,
   quickTypeGroups,
+  readRecentFolded,
   readRecentTypeNames,
+  rememberRecentFolded,
   rememberRecentType,
 } from '@/utils/sequenceTypes';
 import { ITEM_COMPONENTS } from './items/index.js';
@@ -103,7 +105,6 @@ const SIZES = {
   compact: {
     row: 'pl-7 pr-3 py-1.5 text-xs',
     flatRow: 'px-3 py-1.5 text-xs',
-    quickHeader: 'px-3 py-1.5 text-xs',
     categoryHeader: 'px-3 py-1.5 text-xs',
     icon: 'w-3 h-3 shrink-0',
     empty: 'px-3 py-3 text-xs',
@@ -111,7 +112,6 @@ const SIZES = {
   touch: {
     row: 'min-h-touch pl-8 pr-2 py-1 text-sm',
     flatRow: 'min-h-touch px-2 py-1 text-sm',
-    quickHeader: 'min-h-touch px-2 text-xs',
     categoryHeader: 'min-h-touch px-2 text-xs',
     icon: 'w-4 h-4 shrink-0',
     empty: 'py-4 text-sm',
@@ -150,16 +150,17 @@ const groups = computed(() => {
 });
 const hasResults = computed(() => results.value.length > 0);
 
-const expanded = ref(new Set());
+const expanded = ref(new Set(readRecentFolded() ? [] : ['recent']));
 
 function isOpen(group) {
-  return group.key === 'recent' || group.alwaysOpen || expanded.value.has(group.key);
+  return group.alwaysOpen || expanded.value.has(group.key);
 }
 
 function toggle(group) {
   const next = new Set(expanded.value);
   if (!next.delete(group.key)) next.add(group.key);
   expanded.value = next;
+  if (group.key === 'recent') rememberRecentFolded(!next.has('recent'));
 }
 
 // Types without a dedicated component (mostly third-party plugin items) can still be added;

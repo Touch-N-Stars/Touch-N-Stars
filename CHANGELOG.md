@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Sequence: When you add an instruction, trigger or condition, the categories are visible right away again. The recommended entries are now a group you can open, and the list shows the last three entries you used.
+- Sequence: When you add an instruction, trigger or condition, the categories are visible right away again. The recommended entries are now a group you can open, and the list shows the last three entries you used. You can fold those away too, and the app remembers it.
 - Guiding: The switches for RA, Dec, the correction pulses and dithers now sit in their own row above the guider graph and are large enough to tap on a phone.
 - Guiding (PINS): "Clear graph" has moved into the graph settings behind the gear icon. With the phone held sideways, the graph makes room while its settings are open.
 - Guiding: An arrow next to the guider graph hides it. The arrow stands out until you have used it once. If you hide the graph on the guiding page, it stays hidden there the next time you open the page.
