@@ -314,7 +314,13 @@ const gapClasses = computed(() => {
 // landscape the bar stays put; the docked panel ends left of it instead.
 const containerStyle = computed(() => {
   // Clear a camera cutout on the right in landscape (0 on devices without one).
-  if (isLandscape.value) return { right: 'calc(0.5rem + env(safe-area-inset-right, 0px))' };
+  if (isLandscape.value) {
+    return {
+      right: 'calc(0.5rem + env(safe-area-inset-right, 0px))',
+      // Centred in what the on-screen keyboard leaves free, so the exposure time stays visible
+      top: 'calc((100% - var(--keyboard-inset)) / 2)',
+    };
+  }
   const offset = props.dockOffset;
   const dock = offset > 0 ? ` + var(--stage-inset) + ${offset}px + 0.5rem` : '';
   return { bottom: `calc(var(--above-statusbar) + var(--status-panel-height)${dock})` };

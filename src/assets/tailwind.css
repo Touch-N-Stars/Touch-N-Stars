@@ -119,6 +119,40 @@
   }
 }
 
+/* The on-screen keyboard is open for a field on a page (services/keyboardInset.js). The status bar
+   and its panel give up their room. Everything that ends above the status bar ends above the
+   keyboard instead, so the page can scroll its last field clear of it. !important beats the values
+   components write to the root element's style. */
+:root.keyboard-open {
+  --statusbar-height: var(--keyboard-inset);
+  --status-panel-height: 0px !important;
+  scroll-padding-top: calc(82px + var(--subnav-offset));
+  scroll-padding-bottom: calc(var(--statusbar-height) + env(safe-area-inset-bottom, 0px));
+
+  [data-status-bar] {
+    display: none;
+  }
+
+  /* The field is scrolled into view right away, which an animated layout would miss */
+  .stage-sheet,
+  .stage-frame {
+    transition: none;
+  }
+
+  @media (orientation: landscape) {
+    scroll-padding-top: var(--subnav-offset);
+  }
+
+  /* A phone held sideways: the tabs go as well */
+  @media (orientation: landscape) and (max-height: 500px) {
+    --subnav-offset: 0px !important;
+
+    .subnav {
+      display: none;
+    }
+  }
+}
+
 /* Safe Area Utilities for iOS devices */
 @layer utilities {
   .safe-area-top {
@@ -381,7 +415,7 @@
 @utility tns-status-panel {
   position: fixed;
   right: var(--stage-right);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--statusbar-height));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--statusbar-height) + var(--keyboard-inset));
   border: 1px solid var(--color-cyan-700);
   border-bottom: none;
   border-radius: var(--stage-radius) var(--stage-radius) 0 0;

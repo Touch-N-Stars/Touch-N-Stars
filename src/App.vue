@@ -78,7 +78,7 @@
         :style="stageFrameStyle"
       ></div>
       <!-- Footer -->
-      <div v-if="settingsStore.setupCompleted" :class="statusBarClasses">
+      <div v-if="settingsStore.setupCompleted" data-status-bar :class="statusBarClasses">
         <StatusBar />
       </div>
     </div>
@@ -715,7 +715,7 @@ const navContainerClasses = computed(() => ({
 // The sheet itself is square — rounding and border are drawn by the fixed
 // .stage-frame mask so the corners stay pinned while the sheet scrolls.
 const stageClasses = computed(() => ({
-  'bg-ground transition-all': true,
+  'stage-sheet bg-ground transition-all': true,
   'mt-[calc(82px+var(--subnav-offset))] mx-[var(--stage-inset)] mb-[calc(var(--statusbar-height)+env(safe-area-inset-bottom)+var(--stage-inset))]':
     !isLandscape.value,
   'ml-[calc(var(--nav-width)+var(--stage-inset))] mr-(--stage-right) mt-[calc(var(--stage-inset)+var(--subnav-offset))] mb-[calc(var(--statusbar-height)+env(safe-area-inset-bottom)+var(--stage-inset))]':
@@ -751,8 +751,8 @@ function updateFrameColor() {
 watch(frameColor, updateFrameColor);
 
 const statusBarClasses = computed(() => ({
-  'fixed bottom-0 w-full z-20': !isLandscape.value,
-  'fixed bottom-0 left-(--nav-width) right-0 z-20': isLandscape.value,
+  'fixed bottom-(--keyboard-inset) w-full z-20': !isLandscape.value,
+  'fixed bottom-(--keyboard-inset) left-(--nav-width) right-0 z-20': isLandscape.value,
 }));
 
 const shouldShowConnectionSplash = computed(() => {
