@@ -2330,6 +2330,14 @@
       "clearGraph": "Wyczyść wykres",
       "clearGraphConfirm": "Wyczyścić historię kroków naprowadzania? Wykres zacznie się od nowa, a naprowadzanie działa dalej.",
       "clearGraphError": "Nie udało się wyczyścić wykresu.",
+      "graphSettings": "Ustawienia wykresu",
+      "graphSeries": {
+        "label": "Pokaż lub ukryj serie danych",
+        "ra": "Odchylenie RA",
+        "dec": "Odchylenie Dec",
+        "raDuration": "Czas korekcji RA",
+        "decDuration": "Czas korekcji Dec"
+      },
       "phd2Path": "Ścieżka PHD2",
       "phd2ServerHost": "Nazwa hosta serwera PHD2",
       "phd2ServerPort": "Port serwera PHD2",

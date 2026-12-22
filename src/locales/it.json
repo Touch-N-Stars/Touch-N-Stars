@@ -2330,6 +2330,14 @@
       "clearGraph": "Cancella grafico",
       "clearGraphConfirm": "Cancellare la cronologia dei passi di guida? Il grafico riparte vuoto e la guida resta attiva.",
       "clearGraphError": "Impossibile cancellare il grafico.",
+      "graphSettings": "Impostazioni grafico",
+      "graphSeries": {
+        "label": "Mostra o nascondi le serie di dati",
+        "ra": "Deviazione RA",
+        "dec": "Deviazione Dec",
+        "raDuration": "Durata correzione RA",
+        "decDuration": "Durata correzione Dec"
+      },
       "phd2Path": "Percorso PHD2",
       "phd2ServerHost": "Nome host del server PHD2",
       "phd2ServerPort": "Porta del server PHD2",

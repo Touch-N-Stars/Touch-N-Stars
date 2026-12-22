@@ -2330,6 +2330,14 @@
       "clearGraph": "Borrar gráfico",
       "clearGraphConfirm": "¿Borrar el historial de pasos de guiado? El gráfico empezará vacío y el guiado seguirá activo.",
       "clearGraphError": "No se pudo borrar el gráfico.",
+      "graphSettings": "Ajustes del gráfico",
+      "graphSeries": {
+        "label": "Mostrar u ocultar series de datos",
+        "ra": "Desviación RA",
+        "dec": "Desviación Dec",
+        "raDuration": "Duración de la corrección RA",
+        "decDuration": "Duración de la corrección Dec"
+      },
       "phd2Path": "Ruta PHD2",
       "phd2ServerHost": "Nombre de host del servidor PHD2",
       "phd2ServerPort": "Puerto del servidor PHD2",

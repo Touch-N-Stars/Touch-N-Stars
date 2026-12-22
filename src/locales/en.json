@@ -2371,6 +2371,14 @@
       "clearGraph": "Clear graph",
       "clearGraphConfirm": "Clear the guide step history? The graph starts empty and guiding itself keeps running.",
       "clearGraphError": "Could not clear the graph.",
+      "graphSettings": "Graph settings",
+      "graphSeries": {
+        "label": "Show or hide data series",
+        "ra": "RA deviation",
+        "dec": "Dec deviation",
+        "raDuration": "RA correction duration",
+        "decDuration": "Dec correction duration"
+      },
       "phd2Path": "PHD2 Path",
       "phd2ServerHost": "PHD2 Server Hostname",
       "phd2ServerPort": "PHD2 Server Port",

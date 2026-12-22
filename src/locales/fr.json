@@ -2330,6 +2330,14 @@
       "clearGraph": "Effacer le graphique",
       "clearGraphConfirm": "Effacer l'historique des pas de guidage ? Le graphique repart à vide et le guidage continue.",
       "clearGraphError": "Impossible d'effacer le graphique.",
+      "graphSettings": "Réglages du graphique",
+      "graphSeries": {
+        "label": "Afficher ou masquer les séries de données",
+        "ra": "Écart RA",
+        "dec": "Écart Dec",
+        "raDuration": "Durée de correction RA",
+        "decDuration": "Durée de correction Dec"
+      },
       "phd2Path": "Chemin PHD2",
       "phd2ServerHost": "Nom d'hôte du serveur PHD2",
       "phd2ServerPort": "Port du serveur PHD2",

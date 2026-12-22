@@ -2371,6 +2371,14 @@
       "clearGraph": "Graph leeren",
       "clearGraphConfirm": "Verlauf der Guide-Steps leeren? Der Graph startet leer, das Guiding läuft weiter.",
       "clearGraphError": "Der Graph konnte nicht geleert werden.",
+      "graphSettings": "Graph-Einstellungen",
+      "graphSeries": {
+        "label": "Datenreihen ein- oder ausblenden",
+        "ra": "RA-Abweichung",
+        "dec": "Dec-Abweichung",
+        "raDuration": "RA-Korrekturdauer",
+        "decDuration": "Dec-Korrekturdauer"
+      },
       "phd2Path": "PHD2-Pfad",
       "phd2ServerHost": "Hostname des PHD2-Servers",
       "phd2ServerPort": "PHD2-Server-Port",

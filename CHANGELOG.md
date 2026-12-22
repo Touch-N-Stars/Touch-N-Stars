@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Guiding: The switches for RA, Dec, the correction pulses and dithers now sit in their own row above the guider graph and are large enough to tap on a phone.
+- Guiding (PINS): "Clear graph" has moved into the graph settings behind the gear icon. With the phone held sideways, the graph makes room while its settings are open.
+
+### Fixed
+
+- Guiding (PINS): On narrow phones the button to clear the guider graph no longer gets in the way of the switches for the RA and Dec curves.
+
 ## [App6.8.0-beta8] - 2026-12-21
 
 ### Added

@@ -2339,6 +2339,14 @@
       "clearGraph": "グラフをクリア",
       "clearGraphConfirm": "ガイドステップの履歴をクリアしますか？グラフは空から始まり、ガイド自体は継続します。",
       "clearGraphError": "グラフをクリアできませんでした。",
+      "graphSettings": "グラフ設定",
+      "graphSeries": {
+        "label": "データ系列の表示／非表示",
+        "ra": "RA 偏差",
+        "dec": "Dec 偏差",
+        "raDuration": "RA 補正時間",
+        "decDuration": "Dec 補正時間"
+      },
       "phd2Path": "PHD2のパス",
       "phd2ServerHost": "PHD2サーバー・ホスト名",
       "phd2ServerPort": "PHD2サーバー・ポート",

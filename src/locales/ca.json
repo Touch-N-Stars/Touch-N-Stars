@@ -2371,6 +2371,14 @@
       "clearGraph": "Neteja el gràfic",
       "clearGraphConfirm": "Vols netejar l'historial de passos de guiatge? El gràfic començarà buit i el guiatge continuarà.",
       "clearGraphError": "No s'ha pogut netejar el gràfic.",
+      "graphSettings": "Configuració del gràfic",
+      "graphSeries": {
+        "label": "Mostra o amaga les sèries de dades",
+        "ra": "Desviació RA",
+        "dec": "Desviació Dec",
+        "raDuration": "Durada de la correcció RA",
+        "decDuration": "Durada de la correcció Dec"
+      },
       "phd2Path": "Ruta de PHD2",
       "phd2ServerHost": "Nom d'amfitrió del servidor PHD2",
       "phd2ServerPort": "Port del servidor PHD2",

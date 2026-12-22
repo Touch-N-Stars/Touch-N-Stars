@@ -3,34 +3,80 @@
     <div v-show="isLoading" class="flex items-center justify-center text-accent">
       <Spinner size="lg" />
     </div>
-    <div v-show="!isLoading" class="w-full h-[25vh] min-h-40 relative">
-      <canvas ref="rmsGraph"></canvas>
-      <button
-        v-if="store.isPINS"
-        @click="clearGraph"
-        :disabled="isClearing"
-        :title="$t('components.guider.clearGraph')"
-        :aria-label="$t('components.guider.clearGraph')"
-        class="absolute top-0 right-7 p-1 text-content-muted hover:text-content disabled:opacity-50"
+    <div v-show="!isLoading">
+      <!-- Own row above the chart, so nothing overlaps on narrow screens -->
+      <div class="flex items-center gap-1 px-1">
+        <div
+          class="flex flex-1 min-w-0 overflow-x-auto scrollbar-hide"
+          role="group"
+          :aria-label="$t('components.guider.graphSeries.label')"
+        >
+          <!-- The button is as high as a finger needs, only the chip inside is drawn -->
+          <button
+            v-for="(entry, index) in series"
+            :key="entry.id"
+            type="button"
+            class="shrink-0 min-h-touch px-0.5 flex items-center rounded-chip focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+            :aria-pressed="!hiddenSeries[entry.id]"
+            :aria-label="entry.name"
+            :title="entry.name"
+            @click="toggleSeries(entry.id, index)"
+          >
+            <span
+              class="flex items-center gap-1 h-8 px-1.5 rounded-chip text-xs whitespace-nowrap"
+              :class="
+                hiddenSeries[entry.id]
+                  ? 'text-content-faint line-through'
+                  : 'bg-surface-3 text-content'
+              "
+            >
+              <span
+                class="shrink-0"
+                :class="[entry.mark, { 'opacity-30': hiddenSeries[entry.id] }]"
+                :style="{ backgroundColor: entry.color }"
+                aria-hidden="true"
+              ></span>
+              {{ entry.short }}
+            </span>
+          </button>
+        </div>
+        <button
+          v-if="store.isPINS"
+          type="button"
+          @click="showSettings = !showSettings"
+          :title="$t('components.guider.graphSettings')"
+          :aria-label="$t('components.guider.graphSettings')"
+          :aria-expanded="showSettings"
+          class="shrink-0 min-w-touch min-h-touch flex items-center justify-center hover:text-content"
+          :class="showSettings ? 'text-accent' : 'text-content-muted'"
+        >
+          <Cog6ToothIcon class="w-5 h-5" />
+        </button>
+      </div>
+      <!-- A phone held sideways has no room for the chart and its settings at once -->
+      <div
+        class="w-full h-[25vh] min-h-40 relative"
+        :class="{ 'short:hidden': store.isPINS && showSettings }"
       >
-        <TrashIcon class="w-5 h-5" />
-      </button>
-      <button
-        v-if="store.isPINS"
-        @click="showSettings = !showSettings"
-        class="absolute top-0 right-0 p-1 text-content-muted hover:text-content"
-      >
-        <Cog6ToothIcon class="w-5 h-5" />
-      </button>
+        <canvas ref="rmsGraph"></canvas>
+      </div>
     </div>
-    <div v-if="store.isPINS" v-show="showSettings" class="mt-2 p-3 bg-surface-2 rounded-control">
+    <div
+      v-if="store.isPINS"
+      v-show="showSettings"
+      class="mt-2 p-3 bg-surface-2 rounded-control max-h-[30vh] short:max-h-[40vh] overflow-y-auto"
+    >
       <Phd2GraphSettings />
+      <button type="button" class="tns-btn-danger mt-3" :disabled="isClearing" @click="clearGraph">
+        <TrashIcon class="w-5 h-5" />
+        {{ $t('components.guider.clearGraph') }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, toRaw, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, reactive, toRaw, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { sameGuidePlot } from './sameGuidePlot';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import Chart from 'chart.js/auto';
@@ -52,34 +98,56 @@ const showSettings = ref(false);
 const isClearing = ref(false);
 let chart = null;
 
-// Width of the trash + settings buttons overlaid on the top-right corner (PINS only).
-const LEGEND_BUTTON_GAP = 60;
+const LINE_MARK = 'w-3 h-0.5 rounded-full';
+const BAR_MARK = 'w-2 h-3';
+const TRIANGLE_MARK = 'w-2.5 h-2.5 [clip-path:polygon(50%_0,100%_100%,0_100%)]';
 
-// Wrap the legend rows as if the legend were LEGEND_BUTTON_GAP narrower on
-// both sides. The centered rows then keep that gap free on the right, so on
-// narrow screens the labels move to a new row instead of under the buttons.
-// The plugin is always registered and reads store.isPINS on every layout,
-// because PINS detection usually finishes after this chart is created.
-// Relies on Chart.js Legend internals (fit/maxWidth/width), verified against 4.5.1.
-const legendButtonGapPlugin = {
-  id: 'legendButtonGap',
-  afterInit(chart) {
-    const legend = chart.legend;
-    if (!legend) return;
-    const originalFit = legend.fit.bind(legend);
-    legend.fit = function () {
-      if (!store.isPINS) {
-        originalFit();
-        return;
-      }
-      const fullWidth = this.maxWidth;
-      this.maxWidth = Math.max(fullWidth - 2 * LEGEND_BUTTON_GAP, 0);
-      originalFit();
-      this.maxWidth = fullWidth;
-      if (this.isHorizontal()) this.width = fullWidth;
-    };
+// Same order as the datasets in initGraph: the index addresses the dataset.
+const series = computed(() => [
+  {
+    id: 'ra',
+    short: 'RA',
+    name: t('components.guider.graphSeries.ra'),
+    mark: LINE_MARK,
+    color: 'rgba(70, 130, 180, 1)',
   },
-};
+  {
+    id: 'dec',
+    short: 'Dec',
+    name: t('components.guider.graphSeries.dec'),
+    mark: LINE_MARK,
+    color: 'rgba(220, 20, 60, 1)',
+  },
+  {
+    id: 'raDuration',
+    short: 'RA ms',
+    name: t('components.guider.graphSeries.raDuration'),
+    mark: BAR_MARK,
+    color: 'rgba(70, 130, 180, 0.4)',
+  },
+  {
+    id: 'decDuration',
+    short: 'Dec ms',
+    name: t('components.guider.graphSeries.decDuration'),
+    mark: BAR_MARK,
+    color: 'rgba(220, 20, 60, 0.4)',
+  },
+  {
+    id: 'dither',
+    short: t('components.guider.native.graph.markers.dither'),
+    name: t('components.guider.native.graph.markers.dither'),
+    mark: TRIANGLE_MARK,
+    color: 'rgba(255, 165, 0, 1)',
+  },
+]);
+const hiddenSeries = reactive({});
+
+function toggleSeries(id, index) {
+  hiddenSeries[id] = !hiddenSeries[id];
+  if (!chart) return;
+  chart.setDatasetVisibility(index, !hiddenSeries[id]);
+  chart.update();
+}
 
 async function clearGraph() {
   const confirmed = await toastStore.showConfirmation(
@@ -109,7 +177,6 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
 
   chart = new Chart(ctx, {
     type: 'bar',
-    plugins: [legendButtonGapPlugin],
     data: {
       labels,
       datasets: [
@@ -169,11 +236,7 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          display: true,
-          position: 'top',
-          labels: {
-            color: '#CCCCCC',
-          },
+          display: false, // replaced by the buttons above the chart
         },
         tooltip: {
           enabled: false,
@@ -227,25 +290,13 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
 // Each graph poll replaces chartInfo. Keep the last raw response so comparing
 // an unchanged history doesn't create reactive proxies for every guide step.
 let lastPlot = null;
-let lastPins;
 watch(
-  [
-    rmsGraph,
-    () => guiderStore.showGuiderGraph,
-    isAppBackgrounded,
-    () => guiderStore.chartInfo,
-    () => store.isPINS,
-  ],
-  ([canvas, visible, backgrounded, info, pins]) => {
+  [rmsGraph, () => guiderStore.showGuiderGraph, isAppBackgrounded, () => guiderStore.chartInfo],
+  ([canvas, visible, backgrounded, info]) => {
     if (!canvas || !visible || backgrounded || !Array.isArray(info?.GuideSteps)) return;
     const plot = toRaw(info);
-    if (sameGuidePlot(lastPlot, plot)) {
-      if (pins !== lastPins) chart.update();
-      lastPins = pins;
-      return;
-    }
+    if (sameGuidePlot(lastPlot, plot)) return;
     lastPlot = plot;
-    lastPins = pins;
     const { HistorySize: size, GuideSteps: steps } = plot;
     const raDist = Array(size).fill(null);
     const decDist = Array(size).fill(null);

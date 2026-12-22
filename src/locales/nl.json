@@ -2330,6 +2330,14 @@
       "clearGraph": "Grafiek wissen",
       "clearGraphConfirm": "Geschiedenis van de guide steps wissen? De grafiek start leeg en het guiden loopt gewoon door.",
       "clearGraphError": "De grafiek kon niet worden gewist.",
+      "graphSettings": "Grafiekinstellingen",
+      "graphSeries": {
+        "label": "Gegevensreeksen tonen of verbergen",
+        "ra": "RA-afwijking",
+        "dec": "Dec-afwijking",
+        "raDuration": "Duur RA-correctie",
+        "decDuration": "Duur Dec-correctie"
+      },
       "phd2Path": "PHD2 pad",
       "phd2ServerHost": "PHD2 server hostnaam",
       "phd2ServerPort": "PHD2 server poort",
