@@ -2371,21 +2371,14 @@
       "clearGraph": "Neteja el gràfic",
       "clearGraphConfirm": "Vols netejar l'historial de passos de guiatge? El gràfic començarà buit i el guiatge continuarà.",
       "clearGraphError": "No s'ha pogut netejar el gràfic.",
-      "graphPanel": {
-        "show": "Mostra el gràfic de guiatge",
-        "enlarge": "Amplia el gràfic de guiatge",
-        "shrink": "Redueix el gràfic de guiatge",
-        "hide": "Amaga el gràfic de guiatge",
-        "settings": "Configuració del gràfic",
-        "legend": "Mostra o amaga les sèries de dades",
-        "total": "Total",
-        "series": {
-          "ra": "Desviació RA",
-          "dec": "Desviació Dec",
-          "raDuration": "Durada de la correcció RA",
-          "decDuration": "Durada de la correcció Dec",
-          "dither": "Dither"
-        }
+      "graphSettings": "Configuració del gràfic",
+      "hideGraph": "Amaga el gràfic",
+      "graphSeries": {
+        "label": "Mostra o amaga les sèries de dades",
+        "ra": "Desviació RA",
+        "dec": "Desviació Dec",
+        "raDuration": "Durada de la correcció RA",
+        "decDuration": "Durada de la correcció Dec"
       },
       "phd2Path": "Ruta de PHD2",
       "phd2ServerHost": "Nom d'amfitrió del servidor PHD2",
@@ -6206,9 +6199,6 @@
       "captureStart": "No s'ha pogut iniciar la captura",
       "sequenceStart": "No s'ha pogut iniciar la seqüència",
       "guidingStart": "No s'ha pogut iniciar el guiatge",
-      "guidingStop": "No s'ha pogut aturar el guiatge",
-      "guiderLoop": "No s'ha pogut iniciar el bucle de la càmera de guiatge",
-      "guideStarSelect": "No s'ha pogut seleccionar cap estrella de guiatge",
       "autofocusStart": "No s'ha pogut iniciar l'autoenfocament",
       "autofocusStop": "No s'ha pogut cancel·lar l'autoenfocament",
       "binning": "No s'ha pogut canviar el binning",

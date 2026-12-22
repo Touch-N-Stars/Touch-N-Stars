@@ -1,18 +1,92 @@
 <template>
-  <!-- Only the chart, as large as its parent makes it. The canvas is out of flow, otherwise it
-       keeps the box from getting smaller again. -->
-  <div class="relative w-full">
-    <div v-show="isLoading" class="absolute inset-0 grid place-items-center text-accent">
+  <div>
+    <div v-show="isLoading" class="flex items-center justify-center text-accent">
       <Spinner size="lg" />
     </div>
-    <div v-show="!isLoading" class="absolute inset-0">
-      <canvas ref="rmsGraph"></canvas>
+    <div v-show="!isLoading">
+      <!-- Own row above the chart, so nothing overlaps on narrow screens -->
+      <div class="flex items-center gap-1 px-1">
+        <div
+          class="flex flex-1 min-w-0 overflow-x-auto scrollbar-hide"
+          role="group"
+          :aria-label="$t('components.guider.graphSeries.label')"
+        >
+          <!-- The button is as high as a finger needs, only the chip inside is drawn -->
+          <button
+            v-for="(entry, index) in series"
+            :key="entry.id"
+            type="button"
+            class="shrink-0 min-h-touch px-0.5 flex items-center rounded-chip focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+            :aria-pressed="!hiddenSeries[entry.id]"
+            :aria-label="entry.name"
+            :title="entry.name"
+            @click="toggleSeries(entry.id, index)"
+          >
+            <span
+              class="flex items-center gap-1 h-8 px-1.5 rounded-chip text-xs whitespace-nowrap"
+              :class="
+                hiddenSeries[entry.id]
+                  ? 'text-content-faint line-through'
+                  : 'bg-surface-3 text-content'
+              "
+            >
+              <span
+                class="shrink-0"
+                :class="[entry.mark, { 'opacity-30': hiddenSeries[entry.id] }]"
+                :style="{ backgroundColor: entry.color }"
+                aria-hidden="true"
+              ></span>
+              {{ entry.short }}
+            </span>
+          </button>
+        </div>
+        <button
+          v-if="store.isPINS"
+          type="button"
+          @click="showSettings = !showSettings"
+          :title="$t('components.guider.graphSettings')"
+          :aria-label="$t('components.guider.graphSettings')"
+          :aria-expanded="showSettings"
+          class="shrink-0 min-w-touch min-h-touch flex items-center justify-center hover:text-content"
+          :class="showSettings ? 'text-accent' : 'text-content-muted'"
+        >
+          <Cog6ToothIcon class="w-5 h-5" />
+        </button>
+        <button
+          v-if="collapsible"
+          type="button"
+          class="shrink-0 min-w-touch min-h-touch flex items-center justify-center text-content hover:text-accent"
+          :title="$t('components.guider.hideGraph')"
+          :aria-label="$t('components.guider.hideGraph')"
+          @click="$emit('collapse')"
+        >
+          <PanelChevron open class="w-6 h-6" :class="{ 'tns-panel-hint': collapseHint }" />
+        </button>
+      </div>
+      <!-- A phone held sideways has no room for the chart and its settings at once -->
+      <div
+        class="w-full h-[25vh] min-h-40 relative"
+        :class="{ 'short:hidden': store.isPINS && showSettings }"
+      >
+        <canvas ref="rmsGraph"></canvas>
+      </div>
+    </div>
+    <div
+      v-if="store.isPINS"
+      v-show="showSettings"
+      class="mt-2 p-3 bg-surface-2 rounded-control max-h-[30vh] short:max-h-[40vh] overflow-y-auto"
+    >
+      <Phd2GraphSettings />
+      <button type="button" class="tns-btn-danger mt-3" :disabled="isClearing" @click="clearGraph">
+        <TrashIcon class="w-5 h-5" />
+        {{ $t('components.guider.clearGraph') }}
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, toRaw, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { computed, reactive, toRaw, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { sameGuidePlot } from './sameGuidePlot';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import Chart from 'chart.js/auto';
@@ -20,8 +94,18 @@ import { useGuiderStore } from '@/store/guiderStore';
 import { useI18n } from 'vue-i18n';
 import { useToastStore } from '@/store/toastStore';
 import { apiStore } from '@/store/store';
+import Phd2GraphSettings from './PHD2/pins/Phd2GraphSettings.vue';
+import PanelChevron from '@/components/status/PanelChevron.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
-import { GUIDE_GRAPH_SERIES } from './guideGraphSeries';
+import { Cog6ToothIcon, TrashIcon } from '@heroicons/vue/24/outline';
+
+defineProps({
+  // Whether the graph can be closed here and opened again from the status bar
+  collapsible: { type: Boolean, default: false },
+  // Points out the close button to someone who has not used it yet
+  collapseHint: { type: Boolean, default: false },
+});
+defineEmits(['collapse']);
 
 const { t } = useI18n();
 const guiderStore = useGuiderStore();
@@ -29,12 +113,83 @@ const toastStore = useToastStore();
 const store = apiStore();
 const isLoading = computed(() => !Array.isArray(guiderStore.chartInfo?.GuideSteps));
 const rmsGraph = ref(null);
+const showSettings = ref(false);
+const isClearing = ref(false);
 let chart = null;
 
-// Below this width the axes go without their titles, which would take the room of the lines.
-const AXIS_TITLE_MIN_WIDTH = 420;
+const LINE_MARK = 'w-3 h-0.5 rounded-full';
+const BAR_MARK = 'w-2 h-3';
+const TRIANGLE_MARK = 'w-2.5 h-2.5 [clip-path:polygon(50%_0,100%_100%,0_100%)]';
 
-const isVisible = ({ id }) => !guiderStore.hiddenGraphSeries.includes(id);
+// Same order as the datasets in initGraph: the index addresses the dataset.
+const series = computed(() => [
+  {
+    id: 'ra',
+    short: 'RA',
+    name: t('components.guider.graphSeries.ra'),
+    mark: LINE_MARK,
+    color: 'rgba(70, 130, 180, 1)',
+  },
+  {
+    id: 'dec',
+    short: 'Dec',
+    name: t('components.guider.graphSeries.dec'),
+    mark: LINE_MARK,
+    color: 'rgba(220, 20, 60, 1)',
+  },
+  {
+    id: 'raDuration',
+    short: 'RA ms',
+    name: t('components.guider.graphSeries.raDuration'),
+    mark: BAR_MARK,
+    color: 'rgba(70, 130, 180, 0.4)',
+  },
+  {
+    id: 'decDuration',
+    short: 'Dec ms',
+    name: t('components.guider.graphSeries.decDuration'),
+    mark: BAR_MARK,
+    color: 'rgba(220, 20, 60, 0.4)',
+  },
+  {
+    id: 'dither',
+    short: t('components.guider.native.graph.markers.dither'),
+    name: t('components.guider.native.graph.markers.dither'),
+    mark: TRIANGLE_MARK,
+    color: 'rgba(255, 165, 0, 1)',
+  },
+]);
+const hiddenSeries = reactive({});
+
+function toggleSeries(id, index) {
+  hiddenSeries[id] = !hiddenSeries[id];
+  if (!chart) return;
+  chart.setDatasetVisibility(index, !hiddenSeries[id]);
+  chart.update();
+}
+
+async function clearGraph() {
+  const confirmed = await toastStore.showConfirmation(
+    t('components.guider.clearGraph'),
+    t('components.guider.clearGraphConfirm'),
+    t('components.guider.clearGraph'),
+    t('common.cancel')
+  );
+  if (!confirmed) return;
+
+  isClearing.value = true;
+  try {
+    await guiderStore.clearGraph();
+  } catch {
+    toastStore.showToast({
+      type: 'error',
+      title: t('components.guider.clearGraph'),
+      message: t('components.guider.clearGraphError'),
+    });
+  } finally {
+    isClearing.value = false;
+  }
+}
 
 const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) => {
   const ctx = rmsGraph.value.getContext('2d');
@@ -43,10 +198,12 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
     type: 'bar',
     data: {
       labels,
-      // In the order of GUIDE_GRAPH_SERIES. `order` is the drawing order, 1 on top.
       datasets: [
         {
           type: 'line',
+          label: 'RA "',
+          borderColor: 'rgba(70, 130, 180, 1)',
+          backgroundColor: 'rgba(75, 192, 192, 0.2)',
           tension: 0,
           pointRadius: 0,
           data: raDist,
@@ -55,6 +212,9 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
         },
         {
           type: 'line',
+          label: 'Dec "',
+          borderColor: 'rgba(220, 20, 60, 1)',
+          backgroundColor: 'rgba(153, 102, 255, 0.2)',
           tension: 0,
           pointRadius: 0,
           data: decDist,
@@ -63,37 +223,39 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
         },
         {
           type: 'bar',
+          label: 'RA Duration',
+          backgroundColor: 'rgba(70, 130, 180, 0.4)',
           data: raDur,
           yAxisID: 'y1',
           order: 4,
         },
         {
           type: 'bar',
+          label: 'Dec Duration',
+          backgroundColor: 'rgba(220, 20, 60, 0.4)',
           data: decDur,
           yAxisID: 'y1',
           order: 5,
         },
         {
           type: 'scatter',
+          label: 'Dither',
           data: dither,
           yAxisID: 'y',
           showLine: false,
           pointRadius: 6,
           pointStyle: 'triangle',
+          backgroundColor: 'rgba(255, 165, 0, 1)',
           order: 1,
         },
-      ].map((dataset, index) => {
-        const { id, color } = GUIDE_GRAPH_SERIES[index];
-        return { ...dataset, label: id, borderColor: color, backgroundColor: color };
-      }),
+      ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        // GuideGraphLegend.vue instead
         legend: {
-          display: false,
+          display: false, // replaced by the buttons above the chart
         },
         tooltip: {
           enabled: false,
@@ -114,12 +276,11 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
             color: 'rgba(248, 248, 255, 0.1)',
           },
           title: {
-            display: showAxisTitle,
+            display: true,
             color: '#CCCCCC',
             text: 'RA/Dec',
           },
           ticks: {
-            display: ({ chart }) => chart.height >= 56,
             color: '#e5e7eb', // <- Zahlen-Beschriftung auf Y-Achse
           },
         },
@@ -132,31 +293,18 @@ const initGraph = ({ labels, raDist, decDist, raDur, decDur, dither, maxAbs }) =
             drawOnChartArea: false,
           },
           title: {
-            display: showAxisTitle,
+            display: true,
             color: '#CCCCCC',
             text: 'Duration (ms)',
           },
           ticks: {
-            display: ({ chart }) => chart.height >= 56,
             color: '#e5e7eb', // <- Zahlen-Beschriftung auf Y-Achse
           },
         },
       },
     },
   });
-  applyVisibility();
 };
-
-const showAxisTitle = ({ chart }) => chart.width >= AXIS_TITLE_MIN_WIDTH && chart.height >= 100;
-
-function applyVisibility() {
-  if (!chart) return;
-  GUIDE_GRAPH_SERIES.forEach((series, index) => {
-    chart.setDatasetVisibility(index, isVisible(series));
-  });
-  chart.update();
-}
-watch(() => guiderStore.hiddenGraphSeries, applyVisibility);
 
 // Each graph poll replaces chartInfo. Keep the last raw response so comparing
 // an unchanged history doesn't create reactive proxies for every guide step.
@@ -244,7 +392,7 @@ watch(
   }
 );
 
-// The poller skips the graph fetch while the graph is folded away (the component
+// The poller skips the graph fetch while the flyout is closed (the component
 // stays mounted via v-show); refresh immediately when it opens so the chart
 // does not show stale data until the next poll tick.
 watch(
@@ -281,3 +429,5 @@ onBeforeUnmount(() => {
   }
 });
 </script>
+
+<style scoped></style>

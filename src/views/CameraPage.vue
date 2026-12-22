@@ -32,7 +32,7 @@
             :showSolve="true"
             :loading="imageStore.isImageFetching || stretchRendering"
             height="100%"
-            :controlsClass="imageControlsClass"
+            controlsClass="top-2 right-2 portrait:left-20 landscape:left-40"
             altText="Captured Astrophoto"
             placeholderText="No image captured yet"
             @download="handleDownload"
@@ -490,7 +490,6 @@ import { ChartBarIcon } from '@heroicons/vue/24/outline';
 import { useRawStretch } from '@/composables/useRawStretch';
 import { useRegionStats } from '@/composables/useRegionStats';
 import { useSettingsStore } from '@/store/settingsStore';
-import { useStatusBarStore } from '@/store/statusBarStore';
 
 const store = apiStore();
 const cameraStore = useCameraStore();
@@ -500,7 +499,6 @@ useModalEscape(slewOverlay, () => {
 });
 const imageStore = useImagetStore();
 const settingsStore = useSettingsStore();
-const statusBarStore = useStatusBarStore();
 
 const isSaveEnabled = computed(() => store.profileInfo?.SnapShotControlSettings?.Save !== false);
 
@@ -569,13 +567,6 @@ const { height: histogramPanelHeight } = useElementSize(histogramPanel, undefine
   box: 'border-box',
 });
 const histogramDockOffset = computed(() => (histogramPanel.value ? histogramPanelHeight.value : 0));
-
-// On short landscape screens the capture controls extend along the right edge.
-const imageControlsClass = computed(() =>
-  isLandscape.value && statusBarStore.currentPanel === 'guider'
-    ? 'top-2 left-40 right-28 max-h-[calc(100%-1rem)] overflow-y-auto scrollbar-hide'
-    : 'top-2 right-2 short:right-28 portrait:left-20 landscape:left-40'
-);
 
 const captureButton = ref(null);
 const { width: captureButtonWidth } = useElementSize(captureButton, undefined, {

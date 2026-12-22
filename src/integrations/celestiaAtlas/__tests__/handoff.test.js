@@ -97,7 +97,6 @@ test('keeps the turned frame clear of controls that were measured', () => {
     [320, 396, 102],
     [360, 501, 156],
     [812, 358, 90],
-    [473, 146, 37],
   ]) {
     const fov = framingFovDeg({ cameraFov, width, height, free });
     const tan = (deg) => Math.tan((deg * Math.PI) / 180);

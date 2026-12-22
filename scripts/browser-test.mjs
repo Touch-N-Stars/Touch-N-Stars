@@ -4,8 +4,6 @@
 // actions are checked against a simulated rig of their own (lib/mainActionChecks.mjs);
 // `--main-actions` runs only these, `--main-actions=cool,flats` only the named ones.
 // `--atlas-framing` runs only the framing of sequence targets in the sky atlas.
-// `--guiding-graph` runs only the guide graph on the status bar and on the PHD2 guiding page,
-// `--guiding-graph=320x568,de,nina` only the named screen sizes, languages and variants.
 //
 // Screenshots land in .cache/browser-tests/ for before/after comparisons of UI refactors.
 // Run `npm run build:app` first.
@@ -19,8 +17,6 @@ import { PINS_DAEMON_ROUTES } from './lib/pinsDaemonFixtures.mjs';
 import { SERIAL_PORTS, SERIAL_SETTINGS, createRig } from './lib/rigFixtures.mjs';
 import { checkDeviceProblems } from './lib/deviceProblemChecks.mjs';
 import { checkAtlasFraming } from './lib/atlasFramingChecks.mjs';
-import { createGuidingRig } from './lib/guidingFixtures.mjs';
-import { checkGuidingGraph } from './lib/guidingGraphChecks.mjs';
 import { SEQUENCE_ROUTES } from './lib/sequenceFixtures.mjs';
 
 const DIST_DIR = path.resolve('dist');
@@ -1561,9 +1557,7 @@ const mainActionsFlag = process.argv.find((arg) => arg.startsWith('--main-action
 const onlyMainActions = mainActionsFlag?.split('=')[1]?.split(',') ?? null;
 const deviceProblemsFlag = process.argv.includes('--device-problems');
 const atlasFramingFlag = process.argv.includes('--atlas-framing');
-const guidingGraphFlag = process.argv.find((flag) => /^--guiding-graph(=|$)/.test(flag));
-const onlyGuidingGraph = guidingGraphFlag?.split('=')[1]?.split(',') ?? null;
-const runAll = !mainActionsFlag && !deviceProblemsFlag && !atlasFramingFlag && !guidingGraphFlag;
+const runAll = !mainActionsFlag && !deviceProblemsFlag && !atlasFramingFlag;
 
 try {
   for (const [viewportName, viewport] of runAll ? Object.entries(VIEWPORTS) : []) {
@@ -1622,29 +1616,6 @@ try {
     }
   } finally {
     await rigBackend.stop();
-  }
-
-  if (runAll || guidingGraphFlag) {
-    const guidingRig = createGuidingRig();
-    const guidingBackend = await startFakeBackend({
-      rootDir: DIST_DIR,
-      routes: guidingRig.routes,
-      pluginRoutes: guidingRig.pluginRoutes,
-    });
-    try {
-      failures.push(
-        ...(await checkGuidingGraph({
-          chrome,
-          backend: guidingBackend,
-          rig: guidingRig,
-          initScript: initScript(version),
-          screenshotDir: path.join(SCREENSHOT_DIR, 'guiding-graph'),
-          only: onlyGuidingGraph,
-        }))
-      );
-    } finally {
-      await guidingBackend.stop();
-    }
   }
 } finally {
   await chrome.close();

@@ -2330,21 +2330,14 @@
       "clearGraph": "Grafiek wissen",
       "clearGraphConfirm": "Geschiedenis van de guide steps wissen? De grafiek start leeg en het guiden loopt gewoon door.",
       "clearGraphError": "De grafiek kon niet worden gewist.",
-      "graphPanel": {
-        "show": "Guidinggrafiek tonen",
-        "enlarge": "Guidinggrafiek vergroten",
-        "shrink": "Guidinggrafiek verkleinen",
-        "hide": "Guidinggrafiek verbergen",
-        "settings": "Grafiekinstellingen",
-        "legend": "Gegevensreeksen tonen of verbergen",
-        "total": "Totaal",
-        "series": {
-          "ra": "RA-afwijking",
-          "dec": "Dec-afwijking",
-          "raDuration": "Duur van RA-correctie",
-          "decDuration": "Duur van Dec-correctie",
-          "dither": "Dither"
-        }
+      "graphSettings": "Grafiekinstellingen",
+      "hideGraph": "Grafiek verbergen",
+      "graphSeries": {
+        "label": "Gegevensreeksen tonen of verbergen",
+        "ra": "RA-afwijking",
+        "dec": "Dec-afwijking",
+        "raDuration": "Duur RA-correctie",
+        "decDuration": "Duur Dec-correctie"
       },
       "phd2Path": "PHD2 pad",
       "phd2ServerHost": "PHD2 server hostnaam",
@@ -6206,9 +6199,6 @@
       "captureStart": "Opname kon niet worden gestart",
       "sequenceStart": "Sequentie kon niet worden gestart",
       "guidingStart": "Guiding kon niet worden gestart",
-      "guidingStop": "Guiding kon niet worden gestopt",
-      "guiderLoop": "Loop van de guide-camera kon niet worden gestart",
-      "guideStarSelect": "Er kon geen guide-ster worden geselecteerd",
       "autofocusStart": "Autofocus kon niet worden gestart",
       "autofocusStop": "Autofocus kon niet worden geannuleerd",
       "binning": "Binning kon niet worden gewijzigd",

@@ -2330,21 +2330,14 @@
       "clearGraph": "Wyczyść wykres",
       "clearGraphConfirm": "Wyczyścić historię kroków naprowadzania? Wykres zacznie się od nowa, a naprowadzanie działa dalej.",
       "clearGraphError": "Nie udało się wyczyścić wykresu.",
-      "graphPanel": {
-        "show": "Pokaż wykres guidingu",
-        "enlarge": "Powiększ wykres guidingu",
-        "shrink": "Zmniejsz wykres guidingu",
-        "hide": "Ukryj wykres guidingu",
-        "settings": "Ustawienia wykresu",
-        "legend": "Pokaż lub ukryj serie danych",
-        "total": "Łącznie",
-        "series": {
-          "ra": "Odchylenie RA",
-          "dec": "Odchylenie Dec",
-          "raDuration": "Czas korekcji RA",
-          "decDuration": "Czas korekcji Dec",
-          "dither": "Dither"
-        }
+      "graphSettings": "Ustawienia wykresu",
+      "hideGraph": "Ukryj wykres",
+      "graphSeries": {
+        "label": "Pokaż lub ukryj serie danych",
+        "ra": "Odchylenie RA",
+        "dec": "Odchylenie Dec",
+        "raDuration": "Czas korekcji RA",
+        "decDuration": "Czas korekcji Dec"
       },
       "phd2Path": "Ścieżka PHD2",
       "phd2ServerHost": "Nazwa hosta serwera PHD2",
@@ -6206,9 +6199,6 @@
       "captureStart": "Nie udało się rozpocząć zdjęcia",
       "sequenceStart": "Nie udało się uruchomić sekwencji",
       "guidingStart": "Nie udało się uruchomić guidingu",
-      "guidingStop": "Nie udało się zatrzymać guidingu",
-      "guiderLoop": "Nie udało się uruchomić pętli kamery prowadzącej",
-      "guideStarSelect": "Nie udało się wybrać gwiazdy prowadzącej",
       "autofocusStart": "Nie udało się uruchomić autofokusu",
       "autofocusStop": "Nie udało się anulować autofokusu",
       "binning": "Nie udało się zmienić binningu",

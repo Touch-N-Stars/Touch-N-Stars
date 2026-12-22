@@ -14,8 +14,6 @@ export const useGuiderStore = defineStore('guiderStore', {
     raDuration: [],
     decDuration: [],
     chartInfo: [],
-    // Series the user switched off in the guide graph, see guideGraphSeries.js
-    hiddenGraphSeries: [],
 
     phd2Connection: [],
     phd2Status: [],
@@ -149,11 +147,10 @@ export const useGuiderStore = defineStore('guiderStore', {
     isDarkLibraryBuildActive(state) {
       return state.phd2DarkLibraryBuildStatus?.Active === true;
     },
-    // Whether the curves are visible, on the status bar or in the guiding page. Keep the old
-    // name so the poller and the graph components need not know about the status bar.
+    // The graph flyout is one of the status bar panels; keep the old name so
+    // the poller and the graph components need not know about the status bar.
     showGuiderGraph() {
-      const { graphStage, graphIsStrip } = useStatusBarStore();
-      return (graphStage === 'compact' || graphStage === 'expanded') && !graphIsStrip;
+      return useStatusBarStore().isPanelOpen('guider');
     },
   },
   actions: {
@@ -184,19 +181,12 @@ export const useGuiderStore = defineStore('guiderStore', {
       }
     },
 
-    toggleGraphSeries(id) {
-      this.hiddenGraphSeries = this.hiddenGraphSeries.includes(id)
-        ? this.hiddenGraphSeries.filter((hidden) => hidden !== id)
-        : [...this.hiddenGraphSeries, id];
-    },
-
     // PINS only: the official ninaAPI build has no graph/clear route.
     async clearGraph() {
       const store = apiStore();
       if (!store.isPINS) return;
       try {
-        const result = await apiService.guiderClearGraph();
-        if (!result?.Success) throw new Error(result?.Error || 'no answer');
+        await apiService.guiderClearGraph();
         // Refresh immediately so the chart empties without waiting for the 1s poll tick.
         await this.fetchGraphInfos();
       } catch (error) {

@@ -2371,21 +2371,14 @@
       "clearGraph": "Clear graph",
       "clearGraphConfirm": "Clear the guide step history? The graph starts empty and guiding itself keeps running.",
       "clearGraphError": "Could not clear the graph.",
-      "graphPanel": {
-        "show": "Show the guiding graph",
-        "enlarge": "Enlarge the guiding graph",
-        "shrink": "Shrink the guiding graph",
-        "hide": "Hide the guiding graph",
-        "settings": "Graph settings",
-        "legend": "Show or hide data series",
-        "total": "Total",
-        "series": {
-          "ra": "RA deviation",
-          "dec": "Dec deviation",
-          "raDuration": "RA correction duration",
-          "decDuration": "Dec correction duration",
-          "dither": "Dither"
-        }
+      "graphSettings": "Graph settings",
+      "hideGraph": "Hide graph",
+      "graphSeries": {
+        "label": "Show or hide data series",
+        "ra": "RA deviation",
+        "dec": "Dec deviation",
+        "raDuration": "RA correction duration",
+        "decDuration": "Dec correction duration"
       },
       "phd2Path": "PHD2 Path",
       "phd2ServerHost": "PHD2 Server Hostname",
@@ -6206,9 +6199,6 @@
       "captureStart": "Capture could not be started",
       "sequenceStart": "Sequence could not be started",
       "guidingStart": "Guiding could not be started",
-      "guidingStop": "Guiding could not be stopped",
-      "guiderLoop": "The guide camera could not start looping",
-      "guideStarSelect": "No guide star could be selected",
       "autofocusStart": "Autofocus could not be started",
       "autofocusStop": "Autofocus could not be cancelled",
       "binning": "Binning could not be changed",

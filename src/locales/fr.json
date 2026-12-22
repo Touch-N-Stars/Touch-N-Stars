@@ -2330,21 +2330,14 @@
       "clearGraph": "Effacer le graphique",
       "clearGraphConfirm": "Effacer l'historique des pas de guidage ? Le graphique repart à vide et le guidage continue.",
       "clearGraphError": "Impossible d'effacer le graphique.",
-      "graphPanel": {
-        "show": "Afficher le graphique de guidage",
-        "enlarge": "Agrandir le graphique de guidage",
-        "shrink": "Réduire le graphique de guidage",
-        "hide": "Masquer le graphique de guidage",
-        "settings": "Réglages du graphique",
-        "legend": "Afficher ou masquer les séries",
-        "total": "Total",
-        "series": {
-          "ra": "Écart RA",
-          "dec": "Écart Dec",
-          "raDuration": "Durée de correction RA",
-          "decDuration": "Durée de correction Dec",
-          "dither": "Dither"
-        }
+      "graphSettings": "Réglages du graphique",
+      "hideGraph": "Masquer le graphique",
+      "graphSeries": {
+        "label": "Afficher ou masquer les séries de données",
+        "ra": "Écart RA",
+        "dec": "Écart Dec",
+        "raDuration": "Durée de correction RA",
+        "decDuration": "Durée de correction Dec"
       },
       "phd2Path": "Chemin PHD2",
       "phd2ServerHost": "Nom d'hôte du serveur PHD2",
@@ -6206,9 +6199,6 @@
       "captureStart": "Impossible de démarrer la capture",
       "sequenceStart": "Impossible de démarrer la séquence",
       "guidingStart": "Impossible de démarrer le guidage",
-      "guidingStop": "Impossible d’arrêter le guidage",
-      "guiderLoop": "Impossible de démarrer la boucle de la caméra de guidage",
-      "guideStarSelect": "Impossible de sélectionner une étoile guide",
       "autofocusStart": "Impossible de démarrer l'autofocus",
       "autofocusStop": "Impossible d’annuler l’autofocus",
       "binning": "Impossible de modifier le binning",

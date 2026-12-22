@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keyboardOverlap, revealFocusedField } from '../keyboardInset.js';
+import {
+  barsMakeRoom,
+  keyboardOverlap,
+  keyboardTookHeight,
+  revealFocusedField,
+} from '../keyboardInset.js';
 
 test('no keyboard covers nothing', () => {
   assert.equal(keyboardOverlap(0, 800, 800), 0);
@@ -47,10 +52,35 @@ test('a focused search field goes to the top so its results stay visible', () =>
   assert.deepEqual(field.calls, [{ block: 'start' }]);
 });
 
-test('other fields only scroll as far as needed', () => {
+test('other fields go to the middle, clear of the bars', () => {
   const field = fakeField('text');
   revealFocusedField(fakeDoc(field));
-  assert.deepEqual(field.calls, [{ block: 'nearest' }]);
+  assert.deepEqual(field.calls, [{ block: 'center' }]);
+});
+
+function fieldInside(container) {
+  return {
+    matches: (selector) => selector.includes('input'),
+    closest: (selector) => (container && selector.includes(container) ? {} : null),
+  };
+}
+
+test('the bars make room for a field on a page only', () => {
+  assert.equal(barsMakeRoom(true, fieldInside(null)), true);
+  assert.equal(barsMakeRoom(false, fieldInside(null)), false);
+  assert.equal(barsMakeRoom(true, fieldInside('aria-modal')), false);
+  assert.equal(barsMakeRoom(true, fieldInside('data-status-bar')), false);
+  assert.equal(barsMakeRoom(true, null), false);
+});
+
+test('a browser page that loses height counts as keyboard only with a focused field', () => {
+  const field = fieldInside(null);
+  assert.equal(keyboardTookHeight(300, false, field), true);
+  assert.equal(keyboardTookHeight(300, false, null), false);
+  assert.equal(keyboardTookHeight(56, false, field), false); // address bar
+  // The focus may leave before the keyboard does
+  assert.equal(keyboardTookHeight(300, true, null), true);
+  assert.equal(keyboardTookHeight(0, true, field), false);
 });
 
 test('nothing happens without a focused field', () => {
