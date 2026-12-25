@@ -2,19 +2,20 @@
 
 Last updated: 2026-12-25
 
-**Current phase: before phase 0.** Rules, contract draft and plan are written. The camera prototype is being built.
+**Current phase: 0, and the start of 1.** The camera prototype runs on NINA and on the test Pi. Missing for phase 0: the
+one-hour comparison, cooling, a real phone. For phase 1 the code that the PINS fork lost from `develop` is being brought back.
 
 ## Phases
 
-| Phase | Content                                               | State |
-| ----- | ----------------------------------------------------- | ----- |
-| 0     | prototype with the camera only, for NINA 3.3 and PINS | open  |
-| 1     | one plugin code base for NINA 3.3 and PINS            | open  |
-| 2     | connection layer in the app (`src/services/rig/`)     | open  |
-| 3     | state and events from the plugin, polling as fallback | open  |
-| 4     | one address, the plugin forwards to the ninaAPI       | open  |
-| 5     | replace the ninaAPI area by area                      | open  |
-| 6     | remove the old paths                                  | open  |
+| Phase | Content                                               | State       |
+| ----- | ----------------------------------------------------- | ----------- |
+| 0     | prototype with the camera only, for NINA 3.3 and PINS | in progress |
+| 1     | one plugin code base for NINA 3.3 and PINS            | in progress |
+| 2     | connection layer in the app (`src/services/rig/`)     | open        |
+| 3     | state and events from the plugin, polling as fallback | open        |
+| 4     | one address, the plugin forwards to the ninaAPI       | open        |
+| 5     | replace the ninaAPI area by area                      | open        |
+| 6     | remove the old paths                                  | open        |
 
 ## Areas (phase 5)
 
@@ -40,12 +41,15 @@ Last updated: 2026-12-25
 One row per finished change. "yes" only for a test against the running program, with date and version;
 unit tests and fakes do not count. Write "no" and the reason otherwise.
 
-| Change                                                              | Repository | Reviewed                              | Tested on NINA                  | Tested on the PINS test Pi      |
-| ------------------------------------------------------------------- | ---------- | ------------------------------------- | ------------------------------- | ------------------------------- |
-| Rules, contract, plan and CI guard                                  | app        | no                                    | not applicable, no runtime code | not applicable, no runtime code |
-| Camera prototype: `/info`, `/state`, `/ws/events`                   | plugin     | yes, 2026-12-25, findings being fixed | no, in progress                 | no, in progress                 |
-| Flats without filter change on NINA 3.3 (wheel moved to position 0) | plugin     | no, in progress                       | no, in progress                 | no, in progress                 |
-| `tools/v3-probe.mjs`, compares v3 with the ninaAPI                  | plugin     | no                                    | no, in progress                 | no, in progress                 |
+| Change                                                              | Repository | Reviewed        | Tested on NINA                                                                           | Tested on the PINS test Pi                                                         |
+| ------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Rules, contract, plan and CI guard                                  | app        | no              | not applicable, no runtime code                                                          | not applicable, no runtime code                                                    |
+| One project for NINA 3.3 and PINS                                   | plugin     | yes, 2026-12-25 | partly, 2026-12-25, 3.3.0.1075: loads, 111 old GET addresses compared, differences below | partly, 2026-12-25, 3.3.0.1073: loads, 226 old GET addresses the same              |
+| Camera prototype: `/info`, `/state`, `/ws/events`                   | plugin     | yes, 2026-12-25 | yes, 2026-12-25, 3.3.0.1075, two simulators: S1, S2, S4, S6 (12 s), S7, S9; not cooling  | yes, 2026-12-25, 3.3.0.1073, simulator: S1, S2, S4, S6 (12 s), S7, S9; not cooling |
+| Flats without filter change on NINA 3.3 (wheel moved to position 0) | plugin     | yes, 2026-12-25 | yes, 2026-12-25: released plugin moves from 3 to 0, the new one stays at 3               | no: PINS had the fix before                                                        |
+| Test tools `tools/v3-*.mjs`, `endpoint-sweep`, `flats-filter-check` | plugin     | no              | used for the rows above                                                                  | used for the rows above                                                            |
+
+S numbers: [TESTING.md](TESTING.md). S3, S5 and S10 need the app, S8 is still open.
 
 ### Known problems of the merged plugin on NINA 3.3
 
@@ -56,6 +60,9 @@ To be fixed before it can replace the NINA plugin of today. Old `#if PINS` branc
 - Flats: `ImageSaveFailed` is not handled, sky flats do not report "too dim" or "too bright".
 - Image preview: Bayer offsets are ignored.
 - PHD2 camera and mount selection is missing; it was removed in the PINS fork.
+- Night Summary returns an empty list and other fields: the fork kept an old variant with internal types. More
+  code of `develop` was lost when the fork merged it, although git shows every commit as contained.
+- `/api/indi/*` answers 404 on NINA instead of a list.
 - `MinimumApplicationVersion` is still 3.1.2, so NINA 3.2 would accept the plugin and fail to load it.
 - The release workflows still package `net8.0-windows`.
 
