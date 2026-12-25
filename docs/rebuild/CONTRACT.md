@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**, nothing implemented yet. Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events` and the `camera` topic. Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -116,6 +116,7 @@ stable and is what the app translates; `message` is for logs.
 | ------ | ------------------------------------------------------------------- |
 | `400`  | invalid input                                                       |
 | `404`  | unknown address, job or image                                       |
+| `405`  | wrong method; `Allow` names the right ones                          |
 | `409`  | not possible in the current state, e.g. mount parked, not connected |
 | `500`  | unexpected error in the plugin or in NINA                           |
 | `501`  | capability not available on this rig                                |
