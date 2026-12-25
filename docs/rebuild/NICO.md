@@ -32,6 +32,9 @@ Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
       behoben, auch nicht im gemeinsamen Plugin. **Frage:** Behebt er es, oder machen wir das?
 - [ ] **Eine beschädigte Sequenzdatei löscht die globalen Variablen** der Sequenz, die geladen bleibt. Am Test-Pi
       nachgestellt, im gemeinsamen Plugin behoben. Gleiche Frage.
+- [ ] **Falsches Binning auf PINS.** Nach einem Wechsel auf 2x2 zeigt PINS 1x2 und nimmt auch so auf. Am Test-Pi mit
+      dem INDI-„CCD Simulator“ bei 12 von 12 Wechseln, mit echter Kamera nicht geprüft
+      ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 25). **Frage:** Kann er es mit einer echten Kamera nachstellen?
 
 ## Kurze Rückfragen
 
