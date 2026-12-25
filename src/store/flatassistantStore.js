@@ -6,6 +6,8 @@ import i18n from '@/i18n';
 import { createPoller } from '@/utils/poller';
 import { flatMaxADU } from '@/utils/flatAdu';
 import { useSettingsStore } from '@/store/settingsStore';
+import liveState from '@/services/rig/liveState';
+import { waitForState } from '@/utils/waitForState';
 import {
   isServerWorkflowStatus,
   mapFilterResults,
@@ -21,6 +23,9 @@ const IDLE_STATUS_INTERVAL_MS = 5000;
 // A plugin without the plugin-side flat run is asked again this rarely, so an
 // update of the plugin is picked up without reconnecting.
 const SERVER_WORKFLOW_REPROBE_MS = 60000;
+
+// v3 tells about a new run by itself, at most a second after it has started.
+const LIVE_START_TIMEOUT_MS = 3000;
 
 // How many reported flat run ids a device remembers (the plugin keeps only its last run).
 const SEEN_RUN_IDS_MAX = 20;
@@ -82,6 +87,7 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
   },
   actions: {
     async fetchFlatsInfos() {
+      if (liveState.sourceOf('flats') === 'v3') return;
       try {
         const store = apiStore();
 
@@ -191,6 +197,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         }
         return this.serverWorkflow === true;
       }
+      // v3 has taken over while this was under way.
+      if (liveState.sourceOf('flats') === 'v3') return true;
 
       if (!isServerWorkflowStatus(payload)) {
         // Older PINS plugin: its multi-mode endpoint has no dark flats and no per-filter results.
@@ -317,6 +325,7 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
      */
     async startServerRun({ mode, keepClosed, darkCount, filters, targetName }) {
       const settingsStore = useSettingsStore();
+      const previousRunId = this.serverRunId;
       this.startManagedRun(filters.length > 1 ? 'flats-multi' : 'flats');
       for (const filter of filters) {
         if (filter.filterId !== null && filter.filterId !== undefined) {
@@ -365,6 +374,10 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         return false;
       }
 
+      if (liveState.sourceOf('flats') === 'v3') {
+        await waitForState(() => this.serverRunId !== previousRunId, LIVE_START_TIMEOUT_MS);
+        return true;
+      }
       // Pick the new run up right away instead of waiting for the next idle tick.
       await this.fetchServerRunStatus({ force: true });
       return true;

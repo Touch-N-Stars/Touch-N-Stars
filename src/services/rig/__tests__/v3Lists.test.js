@@ -919,13 +919,15 @@ test('a message that comes while the app connects again stays on screen', async 
   rig.v3.topics.messages = [message(1)];
   const app = await openV3(t, rig, { dialogs: [] });
   await app.background();
+  // Long enough for the event history to be due again
+  await app.wait(20 * SECOND);
   rig.v3.change('messages', [message(1), message(2)]);
   // The pass of the polling that finds the rig again takes a while
-  rig.hold('/v2/api/image-history');
+  rig.hold('/v2/api/event-history');
   await app.foreground();
   await app.wait(SECOND);
   assert.equal(stores.api.closeErrorModal, false);
-  rig.release('/v2/api/image-history');
+  rig.release('/v2/api/event-history');
   await app.wait(4 * SECOND);
   assert.deepEqual([stores.toasts.newMessage, stores.toasts.message], [true, 'text 2']);
 });

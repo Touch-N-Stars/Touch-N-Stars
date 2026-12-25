@@ -1,16 +1,32 @@
-// The topics of the v3 contract that are lists instead of a device: how each gets into its store.
-// Only liveState.js calls this.
+// The topics of the v3 contract that are no device: lists, and what the rig is working on. How each
+// gets into its stores. Only liveState.js calls this.
 import { toRaw } from 'vue';
 import { apiStore } from '@/store/store';
 import { useDialogStore } from '@/store/dialogStore';
 import { useMessageboxStore } from '@/store/messageboxStore';
 import { useProgressStore } from '@/store/progressStore';
-import { DIALOG_TYPES, toDialog, toMessageBox, toNotification, toProgress } from './oldShapes';
+import { useSequenceStore } from '@/store/sequenceStore';
+import { useSequenceV2Store } from '@/store/sequenceV2Store';
+import { useAutofocusStore } from '@/store/autofocusStore';
+import { useFlatassistantStore } from '@/store/flatassistantStore';
+import { imageHistory } from './imageHistory';
+import {
+  DIALOG_TYPES,
+  toAutofocusInfo,
+  toAutofocusRun,
+  toDialog,
+  toMessageBox,
+  toNotification,
+  toProgress,
+} from './oldShapes';
 
 // After a long gap only the newest ones are worth interrupting the user.
 const MAX_POPUPS = 3;
 // As many as the plugin keeps
 const MAX_NOTED = 50;
+// The buttons say that the sequence runs or has stopped before NINA does. How long that may be wrong,
+// as long as it takes the polling to notice
+const BUTTON_AHEAD_MS = 5000;
 
 const messageKey = (time, text) => `${new Date(time).getTime()} ${text}`;
 
@@ -67,6 +83,9 @@ export const messagePopups = new MessagePopups();
 // stores hold too: others clear them, e.g. when the rig is lost.
 let writtenDialogs = {};
 let writtenProgress = {};
+const writtenSequence = {};
+let writtenAutofocus = {};
+let writtenFlats = {};
 
 function writeDialogs(list) {
   const { isPINS } = apiStore();
@@ -104,9 +123,83 @@ function writeProgress(list) {
   writtenProgress = { list, progresses };
 }
 
-/** Topic -> writes its list to the stores. Called again with the same list in every poll pass. */
+function writeSequence(topic) {
+  const store = useSequenceStore();
+  const { loaded, running, target, targetCount = 0, runningItems = [] } = topic;
+  // Different from what was known, also from the old way in between; or the store was emptied,
+  // e.g. because the rig was lost.
+  const isNews =
+    store.lastConfirmedSequenceRunning !== running || store.sequenceIsLoaded !== loaded;
+  let { aheadSince } = writtenSequence;
+  if (store.sequenceRunning === running) aheadSince = null;
+  else aheadSince ??= Date.now();
+  if (isNews || (aheadSince !== null && Date.now() - aheadSince >= BUTTON_AHEAD_MS)) {
+    aheadSince = null;
+    store.confirmSequenceRunning(running);
+  }
+  const isWritten = topic === writtenSequence.topic && store.sequenceIsLoaded === loaded;
+  writtenSequence.aheadSince = aheadSince;
+  if (isWritten) return;
+
+  const targetName = target?.name ?? '';
+  store.$patch((state) => {
+    state.sequenceIsLoaded = loaded;
+    state.targetName = targetName;
+    if (targetName) state.lastTargetName = targetName;
+    state.runningTargetIndex = target ? target.number - 1 : -1;
+    state.targetCount = targetCount;
+    state.runningItems = runningItems.map(({ name }) => name);
+    // Only the old sequence page shows them, and no rig with v3 has that page.
+    state.runningConditions = [];
+  });
+  writtenSequence.topic = topic;
+  // The tree is only kept up to date while somebody looks at it.
+  const treeStore = useSequenceV2Store();
+  if (treeStore.isFetching()) treeStore.fetchStatusUpdate();
+}
+
+function writeAutofocus(topic) {
+  const store = apiStore();
+  // Like the infos of the devices, see publish() in liveState.js
+  if (store.isFocuserConnected) {
+    // Only a new run: the one that was canceled may still be running for a moment.
+    if (topic.running && !store.focuserAfInfo?.autofocus_running) store.afCancelled = false;
+    store.writeInfo('focuserAfInfo', toAutofocusInfo(topic));
+  }
+  const autofocusStore = useAutofocusStore();
+  if (
+    topic === writtenAutofocus.topic &&
+    toRaw(autofocusStore.points) === writtenAutofocus.points
+  ) {
+    return;
+  }
+  const run = toAutofocusRun(topic);
+  autofocusStore.$patch((state) => Object.assign(state, run));
+  writtenAutofocus = { topic, points: run.points };
+}
+
+function writeFlats(topic) {
+  // Not reachable until now: the end of this poll pass would take away the result of a run and the
+  // question about the cover. The next one calls here once more.
+  if (!apiStore().closeErrorModal) return;
+  const store = useFlatassistantStore();
+  store.serverWorkflow = true;
+  if (topic !== writtenFlats.topic || toRaw(store.status) !== topic) {
+    store.applyServerStatus(topic);
+    writtenFlats = { topic };
+  } else if (topic.State === 'Running' && topic.WaitingForCover) {
+    // Asks once per run, and again if the answer did not get through
+    store.promptCoverConfirmation(topic.RunId);
+  }
+}
+
+/** Topic -> writes it to the stores. Called again with the same content in every poll pass. */
 export const LIST_TOPICS = {
   dialogs: writeDialogs,
   messages: (messages) => messagePopups.show(messages),
   progress: writeProgress,
+  sequence: writeSequence,
+  autofocus: writeAutofocus,
+  flats: writeFlats,
+  images: (images) => imageHistory.show(images),
 };

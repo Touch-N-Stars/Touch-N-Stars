@@ -4,6 +4,7 @@ import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
 import { slotForPath } from '@/utils/deviceSlots';
 import { LIST_TOPICS, messagePopups } from './listTopics';
+import { imageHistory } from './imageHistory';
 import { settleSources } from './rigConnections';
 import { TopicComparison } from './topicComparison';
 
@@ -129,6 +130,7 @@ class LiveState {
     this.#lists.clear();
     for (const [topic, data] of Object.entries(topics)) this.#set(topic, data);
     this.#tryList('messages', () => messagePopups.startSession(session, topics.messages));
+    imageHistory.startState(session);
     this.publish();
   }
 
@@ -137,6 +139,13 @@ class LiveState {
     this.#set(topic, data);
     this.#publishTopic(topic);
     if (LIST_TOPICS[topic]) settleSources();
+  }
+
+  /** A one-time event: something happened, whatever the topic says now. */
+  happened(topic, type, data) {
+    if (topic !== 'images' || type !== 'saved' || !this.delivered(topic)) return;
+    this.#tryList(topic, () => imageHistory.saved(data));
+    if (!this.#lists.has(topic)) settleSources();
   }
 
   /**
@@ -192,6 +201,7 @@ class LiveState {
   forget() {
     this.suspend();
     this.#lists.clear();
+    imageHistory.forget();
     this.#hasAnswered = false;
     this.session = null;
     settleSources();
@@ -207,6 +217,11 @@ class LiveState {
     return this.#hasAnswered ? 'old' : 'pending';
   }
 
+  /** The content of such a topic if v3 delivers it, for stores that load what is not in it. */
+  delivered(topic) {
+    return this.sourceOf(topic) === 'v3' ? this.#lists.get(topic) : undefined;
+  }
+
   /** A notification the hub of PINS has shown, so v3 does not show it again. */
   noteShown(notification) {
     messagePopups.noteShown(notification);
@@ -214,6 +229,8 @@ class LiveState {
 
   /** Whether v3 delivers this store field, so nobody else may ask for it or write it. */
   owns(infoKey) {
+    // The only one of them that is not about a device
+    if (infoKey === 'focuserAfInfo') return this.sourceOf('autofocus') === 'v3';
     if (this.#topics.size === 0 || rigConnectionMode() !== 'v3') return false;
     return [...this.#topics.keys()].some((topic) => infoKeyOf(topic) === infoKey);
   }

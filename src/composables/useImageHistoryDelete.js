@@ -1,9 +1,10 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useImagetStore } from '@/store/imageStore';
 import { useToastStore } from '@/store/toastStore';
-import { runDeleteBatch } from '@/utils/imageHistoryUtils';
+import { isSameImage, runDeleteBatch } from '@/utils/imageHistoryUtils';
 
 /**
  * Delete flow for image-history entries, shared by the history grid, the last
@@ -34,7 +35,11 @@ export function useImageHistoryDelete() {
   function request(items) {
     if (isDeleting.value) return;
     const list = (Array.isArray(items) ? items : [items]).filter(
-      (item) => item && Number.isInteger(item.index) && item.index >= 0 && item.stats?.Id
+      (item) =>
+        item &&
+        Number.isInteger(item.index) &&
+        item.index >= 0 &&
+        (item.stats?.Id || item.stats?.fromV3)
     );
     pending.value = list;
   }
@@ -44,8 +49,27 @@ export function useImageHistoryDelete() {
     pending.value = [];
   }
 
-  async function deleteOne(item) {
-    await imageStore.deleteHistoryImage({ absIdx: item.index, entry: item.stats });
+  // The history, asked for at most once per batch; null until an entry without an Id needs it
+  let history = null;
+
+  /** An image v3 told about (rig/imageHistory.js) has no Id. Deleted is only what is without doubt. */
+  async function idOf({ index, stats }) {
+    if (stats.Id) return stats.Id;
+    history ??= await apiService.imageHistoryAll();
+    const list = history?.Response ?? [];
+    // The same name can be there several times, with a folder per filter or target.
+    const isSameName = ({ Filename }) => Filename === stats.Filename;
+    const isAtIndex = list[index] && isSameImage(list[index], stats);
+    const matches = isAtIndex ? [list[index]] : list.filter(isSameName);
+    if (!stats.Filename || matches.length !== 1 || !matches[0].Id) {
+      throw new Error(t('components.sequence.imageHistoryDelete.errorGeneric'));
+    }
+    return matches[0].Id;
+  }
+
+  async function deleteOne({ index, stats }) {
+    const entry = { ...stats, Id: await idOf({ index, stats }) };
+    await imageStore.deleteHistoryImage({ absIdx: index, entry });
   }
 
   /**
@@ -58,6 +82,7 @@ export function useImageHistoryDelete() {
 
     isDeleting.value = true;
     progress.value = { done: 0, total: items.length };
+    history = null;
     let result;
     try {
       result = await runDeleteBatch(items, deleteOne, {

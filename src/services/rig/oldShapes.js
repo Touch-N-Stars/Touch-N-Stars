@@ -1,5 +1,5 @@
-// Turns the lists of the v3 contract (docs/rebuild/CONTRACT.md, "Dialogs, messages and progress")
-// into the shapes the stores and components know from the hubs of PINS and the polling of NINA.
+// Turns what the v3 contract (docs/rebuild/CONTRACT.md, "Dialogs, messages and progress" and "Running
+// work") delivers into the shapes the stores and components know from the hubs and the polling.
 // Where the two show the same thing differently today, both stay as they are: `isPINS` is only
 // about that.
 import i18n from '@/i18n';
@@ -135,5 +135,75 @@ export function toProgress({ source, time, lines }) {
     entry[`progress${suffix}`] = value;
     entry[`maxProgress${suffix}`] = max;
   }
+  return entry;
+}
+
+/**
+ * The runtime values of one step of a sequence, with the time left as text again.
+ * @param {number|null} now by the clock of the rig; null = not known yet, the time is left out
+ */
+export function toSequenceValues({ remainingUntil, ...values }, now) {
+  if (!remainingUntil || now === null) return values;
+  const hours = Math.max(0, Date.parse(remainingUntil) - now) / 3600000;
+  return { ...values, RemainingTime: toHms(hours) };
+}
+
+// What NINA logs for it. The log is where the plugin's autofocus info has its text from.
+const AUTOFOCUS_CANCELED = 'AutoFocus cancelled';
+
+/** The answer of the plugin's autofocus info. It counts a cancellation as an error, too. */
+export function toAutofocusInfo({ running, lastRun }) {
+  const result = running ? undefined : lastRun?.result;
+  return {
+    Success: true,
+    autofocus_running: running,
+    newAfGraph: result === 'succeeded',
+    afError: result === 'failed' || result === 'canceled',
+    afErrorText: result === 'canceled' ? AUTOFOCUS_CANCELED : ((result && lastRun.message) ?? ''),
+  };
+}
+
+/** What autofocusStore.js otherwise collects from the event history. */
+export function toAutofocusRun({ running, run, lastRun }) {
+  // Without a start it was over before the plugin was there, and the event history has none either.
+  const shown = run ?? (lastRun?.startedAt ? lastRun : null);
+  return {
+    isRunning: running,
+    isFinished: !running && lastRun?.result === 'succeeded',
+    lastStartTime: shown?.startedAt ?? null,
+    points: (shown?.points ?? []).map(({ position, value }) => ({
+      Position: position,
+      HFR: value,
+    })),
+  };
+}
+
+/**
+ * A saved image as the ninaAPI lists it, which has these values where v3 leaves something out. It
+ * has no `Id`: `fromV3` says that the list has to be asked for it.
+ */
+export function toHistoryEntry({ FocuserPosition, FocuserTemperature, ...image }, isPINS) {
+  const entry = {
+    CameraName: '',
+    TelescopeName: '',
+    Filter: '',
+    TargetName: '',
+    ExposureTime: 'NaN',
+    Temperature: 'NaN',
+    Gain: -1,
+    Offset: -1,
+    Stars: -1,
+    HFR: 'NaN',
+    HFRStDev: 'NaN',
+    ...image,
+    // Only the ninaAPI of PINS has them.
+    ...(isPINS && {
+      FocuserPosition: FocuserPosition ?? null,
+      FocuserTemperature: FocuserTemperature ?? null,
+      IsDeleted: false,
+    }),
+    fromV3: true,
+  };
+  delete entry.number;
   return entry;
 }

@@ -33,6 +33,18 @@ export function thumbnailCacheKey(typeIdx, imageType) {
   return `${imageType ?? 'ANY'}:${typeIdx}`;
 }
 
+// The ninaAPI and v3 note the time of an image one after the other. A name can come back, but not
+// that soon.
+const SAME_IMAGE_MS = 60000;
+
+/** Whether two entries, one from the ninaAPI and one from v3, are the same image. */
+export function isSameImage(a, b) {
+  // Patterns with a folder per filter or type have the same names side by side.
+  const isSame = (field) => (a[field] ?? '') === (b[field] ?? '');
+  if (!['Filename', 'Filter', 'ImageType'].every(isSame)) return false;
+  return Math.abs(Date.parse(a.Date) - Date.parse(b.Date)) < SAME_IMAGE_MS;
+}
+
 /**
  * Identity of a history entry that survives the list being rebuilt. The absolute
  * index alone is not enough: the Advanced API restarts its history at 0 when NINA is

@@ -8,7 +8,8 @@ import { fixture } from '../../../test-helpers/fakeRig.js';
 installBrowserGlobals();
 freshPinia();
 
-const { toDialog, toMessageBox, toNotification, toProgress } = await import('../oldShapes.js');
+const { toDialog, toHistoryEntry, toMessageBox, toNotification, toProgress } =
+  await import('../oldShapes.js');
 const { toManualRotatorView } = await import('@/utils/manualRotatorContent');
 
 const NINA = false;
@@ -167,4 +168,28 @@ test('progress: a line keeps its slot, without a value there is no bar', () => {
   });
   assert.equal(flip.status, 'Stopping autoguider');
   assert.ok(!(flip.progress >= 0));
+});
+
+test('an image of a camera that tells nothing about itself is as in the list of the ninaAPI', () => {
+  const known = { Filename: 'a.fits', ImageType: 'FLAT', Filter: 'r', HFR: 0 };
+  const image = { number: 78, ...known };
+  const unknown = {
+    CameraName: '',
+    TelescopeName: '',
+    TargetName: '',
+    ExposureTime: 'NaN',
+    Temperature: 'NaN',
+    Gain: -1,
+    Offset: -1,
+    Stars: -1,
+    HFRStDev: 'NaN',
+  };
+  const expected = { ...known, ...unknown, fromV3: true };
+  assert.deepEqual(toHistoryEntry(image, NINA), expected);
+  assert.deepEqual(toHistoryEntry(image, PINS), {
+    ...expected,
+    FocuserPosition: null,
+    FocuserTemperature: null,
+    IsDeleted: false,
+  });
 });

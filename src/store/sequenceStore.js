@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from './store';
+import liveState from '@/services/rig/liveState';
 import { createPoller } from '@/utils/poller';
 import { toastBackendError } from '@/utils/backendErrors';
 import { DSO_CONTAINER_TYPE } from '@/utils/sequenceTargets';
@@ -275,6 +276,10 @@ export const useSequenceStore = defineStore('sequenceStore', {
       const store = apiStore();
 
       if (!store.isBackendReachable) return;
+      if (liveState.delivered('sequence')) {
+        await this.loadSequenceContent();
+        return;
+      }
 
       if (this.firstLoad) {
         response = await this.getSequenceInfoJson();
@@ -311,6 +316,8 @@ export const useSequenceStore = defineStore('sequenceStore', {
         //console.log('Abfrage json');
         response = await this.getSequenceInfoJson();
       }
+      // v3 has taken over while this was under way.
+      if (liveState.delivered('sequence')) return;
 
       if (response?.Success) {
         const isEmptySequence = this.isSequenceResponseEmpty(response.Response);
@@ -363,6 +370,7 @@ export const useSequenceStore = defineStore('sequenceStore', {
         );
 
         await this.refreshRunningTarget(isRunning);
+        if (liveState.delivered('sequence')) return;
 
         // Collect all running items with their names from already-fetched response
         const oldRunningItems = this.runningItems;
@@ -388,6 +396,35 @@ export const useSequenceStore = defineStore('sequenceStore', {
         this.sequenceIsLoaded = false;
         this.setSequenceRunning(false);
       }
+    },
+
+    /**
+     * While v3 delivers the state of the sequence (listTopics.js), only its content is asked for:
+     * when something was added, removed or loaded, and after every command of this app.
+     */
+    async loadSequenceContent() {
+      const response = await this.getSequenceInfoJson();
+      if (!response?.Success) return false;
+      this.sequenceInfo = this.isSequenceResponseEmpty(response.Response) ? [] : response.Response;
+      if (this.sequenceIsEditable) this.generatePaths(this.sequenceInfo);
+      return true;
+    },
+
+    async pollSequenceInfo() {
+      const live = liveState.delivered('sequence');
+      if (!live) {
+        await this.getSequenceInfo();
+        return;
+      }
+      if (!live.loaded) {
+        if (this.sequenceInfo.length > 0) this.sequenceInfo = [];
+        return;
+      }
+      // Another session can use the same revision for something else.
+      const content = `${liveState.session} ${live.revision}`;
+      if (content === this._loadedContent && this.sequenceInfo.length > 0) return;
+      if (!apiStore().isBackendReachable) return;
+      if (await this.loadSequenceContent()) this._loadedContent = content;
     },
 
     isSequenceResponseEmpty(containers) {
@@ -619,6 +656,8 @@ export const useSequenceStore = defineStore('sequenceStore', {
       if (isRunning && this.collectTargetContainers(this.sequenceInfo).length === 0) {
         const sequenceV2Store = useSequenceV2Store();
         if (!sequenceV2Store.isFetching()) await sequenceV2Store.fetchStatusUpdate();
+        // v3 has taken over while this was under way.
+        if (liveState.delivered('sequence')) return;
         if (sequenceV2Store.loaded) {
           this.updateRunningTarget(sequenceV2Store.data);
           return;
@@ -678,7 +717,7 @@ export const useSequenceStore = defineStore('sequenceStore', {
     startFetching() {
       this.stopFetching(); // Stop any existing interval before starting a new one
       if (!this._sequencePoller) {
-        this._sequencePoller = createPoller(() => this.getSequenceInfo(), 5000, {
+        this._sequencePoller = createPoller(() => this.pollSequenceInfo(), 5000, {
           immediate: true,
         });
       }

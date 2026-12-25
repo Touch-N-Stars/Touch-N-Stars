@@ -520,15 +520,8 @@ export const apiStore = defineStore('store', {
           if (isNewSocket) {
             this.isWebSocketConnected = true;
             // Initial image history load after WS connect
-            try {
-              const historyResponse = await apiService.imageHistoryAll();
-              if (isStale()) return;
-              if (historyResponse?.Success) {
-                this.imageHistoryInfo = historyResponse.Response;
-              }
-            } catch (e) {
-              console.warn('[API Store] Could not load initial image history:', e.message);
-            }
+            await rigConnections.openImages();
+            if (isStale()) return;
           }
         } catch (error) {
           // Connect failed or timed out; the service will keep retrying via its
@@ -628,6 +621,21 @@ export const apiStore = defineStore('store', {
         this.closeErrorModal = true;
         console.log('Backend is reachable');
         toastStore.newMessage = false;
+      }
+    },
+
+    async loadImageHistory() {
+      const startEpoch = this.connectionEpoch;
+      try {
+        const historyResponse = await apiService.imageHistoryAll();
+        if (this.connectionEpoch !== startEpoch) return;
+        // v3 has taken over while this was under way.
+        if (liveState.sourceOf('images') === 'v3') return;
+        if (historyResponse?.Success) {
+          this.imageHistoryInfo = historyResponse.Response;
+        }
+      } catch (e) {
+        console.warn('[API Store] Could not load initial image history:', e.message);
       }
     },
 
@@ -1456,7 +1464,8 @@ export const apiStore = defineStore('store', {
 
       if (message.Response && message.Response.Event === 'IMAGE-SAVE') {
         const stats = message.Response.ImageStatistics;
-        if (stats && Array.isArray(this.imageHistoryInfo)) {
+        const isOld = liveState.sourceOf('images') !== 'v3';
+        if (isOld && stats && Array.isArray(this.imageHistoryInfo)) {
           this.imageHistoryInfo = [...this.imageHistoryInfo, stats];
         }
       }
@@ -1510,7 +1519,7 @@ export const apiStore = defineStore('store', {
           'AUTOFOCUS-FINISHED',
         ];
 
-        if (autofocusEvents.includes(event)) {
+        if (autofocusEvents.includes(event) && liveState.sourceOf('autofocus') !== 'v3') {
           // Fetch event history immediately for autofocus
           try {
             const eventHistoryResponse = await apiService.getEventHistory();
@@ -1623,8 +1632,9 @@ export const apiStore = defineStore('store', {
       if (!this.isSwitchConnected) this.writeInfo('switchInfo', { Connected: false });
 
       // Process autofocus events
-      const autofocusStore = useAutofocusStore();
-      autofocusStore.processAutofocusEvents(sortedEvents);
+      if (liveState.sourceOf('autofocus') !== 'v3') {
+        useAutofocusStore().processAutofocusEvents(sortedEvents);
+      }
       return true;
     },
 

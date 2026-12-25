@@ -206,6 +206,7 @@ class RigConnection {
     if (event.seq > this.#known.seq) {
       this.#known.seq = event.seq;
       if (event.type === 'changed') liveState.change(event.topic, event.data);
+      else liveState.happened(event.topic, event.type, event.data);
     }
     return true;
   }

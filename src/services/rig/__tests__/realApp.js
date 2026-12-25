@@ -129,7 +129,7 @@ function createV3(rig) {
       if (!v3.isThere || v3.fails[path]) return null;
       if (path === 'info') return fixture(`info.${platform}.json`);
       if (path !== 'state') return null;
-      return { session: v3.session, seq: v3.seq, topics: v3.topics };
+      return structuredClone({ session: v3.session, seq: v3.seq, topics: v3.topics });
     },
   };
   return v3;
@@ -166,6 +166,8 @@ export function addRig(host, { pins = false, events = [], guiderId = 'PHD2_Singl
     onAccepted: () => {},
     // What /api/dialogs/list says
     oldDialogs: { Dialogs: [], Count: 0 },
+    // More answers by path, or others than those of answerOf()
+    answers: {},
     // Every request as "METHOD path"
     requests: [],
     held,
@@ -202,7 +204,7 @@ function answerOf(rig, path) {
     '/api/logs': () => [],
     '/system/time': () => ({ iso: new Date().toISOString() }),
   };
-  return answers[path]?.() ?? null;
+  return (rig.answers[path] ?? answers[path])?.() ?? null;
 }
 
 // Set before any application module creates an axios instance of its own
@@ -379,6 +381,10 @@ const { useMountStore } = await import('@/store/mountStore');
 const { useTppaStore } = await import('@/store/tppaStore');
 const { useProgressStore } = await import('@/store/progressStore');
 const { useToastStore } = await import('@/store/toastStore');
+const { useSequenceStore } = await import('@/store/sequenceStore');
+const { useSequenceV2Store } = await import('@/store/sequenceV2Store');
+const { useAutofocusStore } = await import('@/store/autofocusStore');
+const { useFlatassistantStore } = await import('@/store/flatassistantStore');
 const { useNativeGuiderStore } = await import('@/store/nativeGuiderStore');
 setupErrorHandler();
 
@@ -391,6 +397,10 @@ export const stores = {
   tppa: useTppaStore(),
   progress: useProgressStore(),
   toasts: useToastStore(),
+  sequence: useSequenceStore(),
+  tree: useSequenceV2Store(),
+  autofocus: useAutofocusStore(),
+  flats: useFlatassistantStore(),
 };
 
 // Store fields that say something about the connections; every write to them is recorded

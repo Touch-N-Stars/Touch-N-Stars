@@ -15,6 +15,7 @@ import { useProgressStore } from '@/store/progressStore';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import rigClient from './rigClient';
 import liveState, { rigConnectionMode } from './liveState';
+import { imageHistory } from './imageHistory';
 import events from './legacy/websocketChannelSocket';
 import mountControl from './legacy/websocketMountControl';
 import tppa from './legacy/websocketTppa';
@@ -29,7 +30,8 @@ export { events, mountControl, tppa, nativeGuider, progress, dialogs, messagebox
 // --- Topics that v3 can take over ----------------------------------------------
 //
 // They have exactly one source at a time, liveState.sourceOf(). The old connections of a topic are
-// open only while it is 'old' and somebody has asked for the topic.
+// open only while it is 'old' and somebody has asked for the topic. The sequence, the autofocus and
+// the flats have none: their stores ask sourceOf() before they poll.
 
 const replaceable = {
   dialogs: {
@@ -56,6 +58,14 @@ const replaceable = {
     open: openOldProgress,
     close: () => progress.disconnect(),
     isActive: () => progress.isActive(),
+  },
+  // Not a connection of its own: the new images come through `events`.
+  images: {
+    isWanted: false,
+    source: 'old',
+    open: openOldImages,
+    close: () => {},
+    isActive: () => true,
   },
 };
 
@@ -118,6 +128,11 @@ function openOldNotifications() {
   notifications.connect().catch(() => {});
 }
 
+function openOldImages() {
+  imageHistory.forget();
+  return apiStore().loadImageHistory();
+}
+
 function openOldProgress() {
   if (progress.isSignalRConnected()) return;
   useProgressStore().dropV3();
@@ -165,6 +180,9 @@ export function openNotifications(onNotification) {
 export function openProgress() {
   want('progress');
 }
+
+/** The list of saved images, after the socket for new ones has opened. */
+export const openImages = () => want('images');
 
 /** Without v3 dialogs come through hubs on PINS and are polled on NINA. */
 export const openDialogs = () => want('dialogs');
