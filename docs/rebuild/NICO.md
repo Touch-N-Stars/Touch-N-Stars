@@ -37,8 +37,11 @@ Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
       ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 25). **Frage:** Kann er es mit einer echten Kamera nachstellen?
 - [ ] **Ein Dialog kann auf PINS in der App unsichtbar bleiben, die Sequenz wartet dann still.** Folgt auf einen
       beantworteten Dialog sofort der nächste gleicher Art, löscht die verspätete Meldung „schließen“ den neuen mit. Am
-      Test-Pi in 1 von 12 Läufen aufgetreten ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 58, kleinere Dialogfehler Nr. 47 bis
+      Test-Pi anfangs in 1 von 12 Läufen, bei einem späteren Test noch einmal ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 58, kleinere Dialogfehler Nr. 47 bis
       49). **Frage:** Behebt er es in PINS? Der neue Weg ist nicht betroffen, der alte bleibt aber noch lange in Benutzung.
+- [ ] **Zwei Fehler, die nur aus dem Quelltext bekannt sind.** Das Schließen der Kuppel kann als gelungen gemeldet werden,
+      obwohl das Dach offen steht (Nr. 64, betrifft auch NINA). Ein Sendefehler zum INDI-Server geht unter, sodass ein
+      Stoppbefehl verloren gehen kann (Nr. 65). **Frage:** Sieht er das auch so, und behebt er es in PINS?
 
 ## Kurze Rückfragen
 
