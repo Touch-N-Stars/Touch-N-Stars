@@ -1,6 +1,6 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 1,
+  "seq": 11,
   "capabilities": {
     "nativeGuider": false,
     "guideCamera": false
@@ -83,6 +83,324 @@
       "Battery": 77,
       "CanShowLiveView": true,
       "LiveViewEnabled": true
+    },
+    "mount": {
+      "Connected": true,
+      "Name": "Mount driver",
+      "DisplayName": "Mount",
+      "Description": "The Mount of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Mount.Simulator",
+      "SupportedActions": ["Beep"],
+      "Coordinates": {
+        "RA": 5.5,
+        "RAString": "05:30:00",
+        "RADegrees": 82.5,
+        "Dec": -5.25,
+        "DecString": "-05° 15' 00\"",
+        "Epoch": "J2000",
+        "DateTime": {
+          "Now": "2026-12-25T21:30:15.5Z",
+          "UtcNow": "2026-12-25T21:30:15.5Z"
+        }
+      },
+      "RightAscension": 5.5,
+      "RightAscensionString": "05:30:00",
+      "Declination": -5.25,
+      "DeclinationString": "-05° 15' 00\"",
+      "EquatorialSystem": "J2000",
+      "HasUnknownEpoch": true,
+      "Altitude": 35.5,
+      "AltitudeString": "35° 30' 00\"",
+      "Azimuth": 170.25,
+      "AzimuthString": "170° 15' 00\"",
+      "SideOfPier": "pierWest",
+      "SiderealTime": 5.25,
+      "SiderealTimeString": "05:15:00",
+      "HoursToMeridianString": "00:15:00",
+      "TimeToMeridianFlip": 0.5,
+      "TimeToMeridianFlipString": "00:30:00",
+      "UTCDate": "2026-12-25T21:30:15.5Z",
+      "Slewing": true,
+      "TargetCoordinates": {
+        "RA": 5.75,
+        "RAString": "05:45:00",
+        "RADegrees": 86.25,
+        "Dec": 10.5,
+        "DecString": "10° 30' 00\"",
+        "Epoch": "J2000",
+        "DateTime": {
+          "Now": "2026-12-25T21:30:15.5Z",
+          "UtcNow": "2026-12-25T21:30:15.5Z"
+        }
+      },
+      "TargetSideOfPier": "pierEast",
+      "AtPark": true,
+      "AtHome": true,
+      "IsPulseGuiding": true,
+      "TrackingEnabled": true,
+      "TrackingMode": "Custom",
+      "TrackingRate": {
+        "TrackingMode": "Custom",
+        "CustomRightAscensionRate": 0.01,
+        "CustomDeclinationRate": -0.02
+      },
+      "TrackingModes": ["Sidereal", "Custom", "Stopped"],
+      "PrimaryAxisRates": [
+        {
+          "Minimum": 0,
+          "Maximum": 0.5
+        },
+        {
+          "Minimum": 1,
+          "Maximum": 4
+        }
+      ],
+      "SecondaryAxisRates": [
+        {
+          "Minimum": 0,
+          "Maximum": 2
+        }
+      ],
+      "GuideRateRightAscensionArcsecPerSec": 7.5,
+      "GuideRateDeclinationArcsecPerSec": 7.25,
+      "SiteLatitude": 48.125,
+      "SiteLongitude": 11.5,
+      "SiteElevation": 520,
+      "AlignmentMode": "GermanPolar",
+      "CanFindHome": true,
+      "CanPark": true,
+      "CanSetPark": true,
+      "CanSetTrackingEnabled": true,
+      "CanSetDeclinationRate": true,
+      "CanSetRightAscensionRate": true,
+      "CanMovePrimaryAxis": true,
+      "CanMoveSecondaryAxis": true,
+      "CanPulseGuide": true,
+      "CanSetPierSide": true,
+      "CanSlew": true,
+      "CanSlewAltAz": true
+    },
+    "focuser": {
+      "Connected": true,
+      "Name": "Focuser driver",
+      "DisplayName": "Focuser",
+      "Description": "The Focuser of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Focuser.Simulator",
+      "SupportedActions": ["Beep"],
+      "Position": 12500,
+      "StepSize": 1.25,
+      "Temperature": 4.5,
+      "IsMoving": true,
+      "IsSettling": true,
+      "TempComp": true,
+      "TempCompAvailable": true
+    },
+    "filterwheel": {
+      "Connected": true,
+      "Name": "Filter wheel driver",
+      "DisplayName": "Filter wheel",
+      "Description": "The Filter wheel of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Filter wheel.Simulator",
+      "SupportedActions": ["Beep"],
+      "IsMoving": true,
+      "SelectedFilter": {
+        "Name": "Ha",
+        "Id": 1
+      },
+      "AvailableFilters": [
+        {
+          "Name": "L",
+          "Id": 0
+        },
+        {
+          "Name": "Ha",
+          "Id": 1
+        }
+      ]
+    },
+    "rotator": {
+      "Connected": true,
+      "Name": "Rotator driver",
+      "DisplayName": "Rotator",
+      "Description": "The Rotator of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Rotator.Simulator",
+      "SupportedActions": ["Beep"],
+      "CanReverse": true,
+      "Reverse": true,
+      "MechanicalPosition": 120.5,
+      "Position": 90.25,
+      "StepSize": 0.5,
+      "IsMoving": true,
+      "Synced": true
+    },
+    "dome": {
+      "Connected": true,
+      "Name": "Dome driver",
+      "DisplayName": "Dome",
+      "Description": "The Dome of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Dome.Simulator",
+      "SupportedActions": ["Beep"],
+      "ShutterStatus": "ShutterOpening",
+      "Azimuth": 180.5,
+      "AzimuthDMS": "180° 30' 00\"",
+      "Slewing": true,
+      "AtPark": true,
+      "AtHome": true,
+      "CanSetShutter": true,
+      "CanSetPark": true,
+      "CanSetAzimuth": true,
+      "CanSyncAzimuth": true,
+      "CanPark": true,
+      "CanFindHome": true,
+      "DriverCanFollow": true,
+      "DriverFollowing": true,
+      "Altitude": 45.25,
+      "AltitudeDMS": "45° 15' 00\"",
+      "ApplicationFollowing": true,
+      "FollowingType": "via Driver",
+      "IsFollowing": true,
+      "IsSynchronized": true
+    },
+    "switch": {
+      "Connected": true,
+      "Name": "Switch driver",
+      "DisplayName": "Switch",
+      "Description": "The Switch of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Switch.Simulator",
+      "SupportedActions": ["Beep"],
+      "WritableSwitches": [
+        {
+          "Minimum": 0,
+          "Maximum": 1,
+          "StepSize": 1,
+          "TargetValue": 1,
+          "Id": 0,
+          "Name": "Port 1",
+          "Description": "Port 1 of the tests",
+          "Value": 1
+        },
+        {
+          "Minimum": 0,
+          "Maximum": 255,
+          "StepSize": 5,
+          "TargetValue": 60,
+          "Id": 1,
+          "Name": "Dew heater",
+          "Description": "Dew heater of the tests",
+          "Value": 40
+        }
+      ],
+      "ReadonlySwitches": [
+        {
+          "Id": 2,
+          "Name": "Input voltage",
+          "Description": "Input voltage of the tests",
+          "Value": 12.25
+        }
+      ]
+    },
+    "flatdevice": {
+      "Connected": true,
+      "Name": "Flat device driver",
+      "DisplayName": "Flat device",
+      "Description": "The Flat device of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Flat device.Simulator",
+      "SupportedActions": ["Beep"],
+      "CoverState": "Closed",
+      "LocalizedCoverState": "Closed",
+      "LightOn": true,
+      "LocalizedLightOnState": "On",
+      "Brightness": 80,
+      "MinBrightness": 1,
+      "MaxBrightness": 255,
+      "SupportsOpenClose": true,
+      "SupportsOnOff": true
+    },
+    "weather": {
+      "Connected": true,
+      "Name": "Weather driver",
+      "DisplayName": "Weather",
+      "Description": "The Weather of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Weather.Simulator",
+      "SupportedActions": ["Beep"],
+      "AveragePeriod": 0.5,
+      "CloudCover": 12.5,
+      "DewPoint": 1.5,
+      "Humidity": 80.5,
+      "Pressure": 1013.25,
+      "RainRate": 0.25,
+      "SkyBrightness": 0.125,
+      "SkyQuality": "NaN",
+      "SkyTemperature": -18.5,
+      "StarFWHM": 2.5,
+      "Temperature": 4.75,
+      "WindDirection": 270,
+      "WindGust": 5.5,
+      "WindSpeed": 3.25
+    },
+    "safetymonitor": {
+      "Connected": true,
+      "Name": "Safety monitor driver",
+      "DisplayName": "Safety monitor",
+      "Description": "The Safety monitor of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Safety monitor.Simulator",
+      "SupportedActions": ["Beep"],
+      "IsSafe": true
+    },
+    "guider": {
+      "Connected": true,
+      "Name": "Guider driver",
+      "DisplayName": "Guider",
+      "Description": "The Guider of the tests",
+      "DriverInfo": "Simulator",
+      "DriverVersion": "1.0",
+      "DeviceId": "Guider.Simulator",
+      "SupportedActions": ["Beep"],
+      "State": "Guiding",
+      "PixelScale": 2,
+      "RMSError": {
+        "RA": {
+          "Pixel": 0.25,
+          "Arcseconds": 0.5
+        },
+        "Dec": {
+          "Pixel": 0.5,
+          "Arcseconds": 1
+        },
+        "Total": {
+          "Pixel": 0.75,
+          "Arcseconds": 1.5
+        },
+        "PeakRA": {
+          "Pixel": 1,
+          "Arcseconds": 2
+        },
+        "PeakDec": {
+          "Pixel": 1.5,
+          "Arcseconds": 3
+        }
+      },
+      "CanClearCalibration": true,
+      "CanSetShiftRate": true,
+      "CanGetLockPosition": true
     }
   }
 }

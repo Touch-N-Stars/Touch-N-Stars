@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "mount.readFailed",
+    "message": "driver gone"
+  }
+}

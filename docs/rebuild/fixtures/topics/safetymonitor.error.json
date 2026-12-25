@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "safetymonitor.readFailed",
+    "message": "driver gone"
+  }
+}

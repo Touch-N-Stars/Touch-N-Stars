@@ -1,0 +1,19 @@
+{
+  "Connected": true,
+  "Name": "Flat device driver",
+  "DisplayName": "Flat device",
+  "Description": "The Flat device of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Flat device.Simulator",
+  "SupportedActions": ["Beep"],
+  "CoverState": "Closed",
+  "LocalizedCoverState": "Closed",
+  "LightOn": true,
+  "LocalizedLightOnState": "On",
+  "Brightness": 80,
+  "MinBrightness": 1,
+  "MaxBrightness": 255,
+  "SupportsOpenClose": true,
+  "SupportsOnOff": true
+}

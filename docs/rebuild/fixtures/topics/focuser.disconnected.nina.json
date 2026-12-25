@@ -1,0 +1,10 @@
+{
+  "Connected": false,
+  "Position": 0,
+  "StepSize": 0,
+  "Temperature": "NaN",
+  "IsMoving": false,
+  "IsSettling": false,
+  "TempComp": false,
+  "TempCompAvailable": false
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "switch.readFailed",
+    "message": "driver gone"
+  }
+}

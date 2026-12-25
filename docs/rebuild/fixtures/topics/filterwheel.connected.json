@@ -1,0 +1,25 @@
+{
+  "Connected": true,
+  "Name": "Filter wheel driver",
+  "DisplayName": "Filter wheel",
+  "Description": "The Filter wheel of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Filter wheel.Simulator",
+  "SupportedActions": ["Beep"],
+  "IsMoving": true,
+  "SelectedFilter": {
+    "Name": "Ha",
+    "Id": 1
+  },
+  "AvailableFilters": [
+    {
+      "Name": "L",
+      "Id": 0
+    },
+    {
+      "Name": "Ha",
+      "Id": 1
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "filterwheel.readFailed",
+    "message": "driver gone"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "weather.readFailed",
+    "message": "driver gone"
+  }
+}

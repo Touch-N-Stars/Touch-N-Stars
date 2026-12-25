@@ -1,0 +1,11 @@
+{
+  "Connected": true,
+  "Name": "Safety monitor driver",
+  "DisplayName": "Safety monitor",
+  "Description": "The Safety monitor of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Safety monitor.Simulator",
+  "SupportedActions": ["Beep"],
+  "IsSafe": true
+}
