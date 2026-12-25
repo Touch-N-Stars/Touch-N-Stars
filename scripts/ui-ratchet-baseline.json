@@ -8,5 +8,7 @@
   "webkitSelectionBlocks": 17,
   "draggableWithoutFallbackOnBody": 2,
   "forceFallback": 4,
-  "orientationMediaQueries": 7
+  "orientationMediaQueries": 7,
+  "advancedApiCalls": 126,
+  "directConnections": 16
 }

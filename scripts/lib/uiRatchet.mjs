@@ -26,6 +26,12 @@ const FORCE_FALLBACK_RE = /\bforce-?[fF]allback\b\s*[:=]\s*["']?true\b/g;
 // A media query, not a key such as `orientation: 'landscape'`
 const ORIENTATION_MEDIA_RE = /\(\s*orientation\s*:\s*(?:landscape|portrait)\s*\)/g;
 
+// Connection rebuild (docs/rebuild/GUIDELINES.md). URLs built on the ninaAPI base or on a literal
+// /v2/ path; prose in comments does not match.
+const ADVANCED_API_RE = /\bBASE_URL\}|['"}]\/v2\//g;
+const DIRECT_CONNECTION_RE =
+  /\bnew\s+(?:\w+\.)?(?:WebSocket|ReconnectingWebSocket|EventSource|HubConnectionBuilder)\s*\(|\bcreateSignalRService\s*\(/g;
+
 function countDraggablesWithoutFallbackOnBody(source) {
   const tags = source.match(DRAGGABLE_TAG_RE) ?? [];
   return tags.filter((tag) => !/fallback-?[oO]n-?[bB]ody/.test(tag)).length;
@@ -96,12 +102,30 @@ export const METRICS = {
     extensions: ['.vue', '.js'],
     pattern: ORIENTATION_MEDIA_RE,
   },
+  advancedApiCalls: {
+    label: 'ninaAPI (/v2) URLs',
+    hint: "the ninaAPI is being replaced; add new backend functions to the Touch'N'Stars plugin, see docs/rebuild/GUIDELINES.md",
+    extensions: ['.vue', '.js'],
+    pattern: ADVANCED_API_RE,
+  },
+  directConnections: {
+    label: 'WebSocket/SignalR/EventSource connections outside src/services/rig/',
+    hint: 'no new connection types, see docs/rebuild/GUIDELINES.md',
+    extensions: ['.vue', '.js'],
+    pattern: DIRECT_CONNECTION_RE,
+    excludeDirs: ['src/services/rig/'],
+  },
 };
+
+function isInDir(normalizedPath, dir) {
+  return normalizedPath.startsWith(dir) || normalizedPath.includes(`/${dir}`);
+}
 
 export function countMetric(metric, filePath, source) {
   if (!metric.extensions.some((extension) => filePath.endsWith(extension))) return 0;
   const normalizedPath = filePath.replace(/\\/g, '/');
   if (metric.excludeFiles?.some((file) => normalizedPath.endsWith(file))) return 0;
+  if (metric.excludeDirs?.some((dir) => isInDir(normalizedPath, dir))) return 0;
   if (metric.count) return metric.count(source);
   return source.match(metric.pattern)?.length ?? 0;
 }

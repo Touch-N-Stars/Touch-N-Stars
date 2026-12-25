@@ -13,6 +13,8 @@ const {
   draggableWithoutFallbackOnBody,
   forceFallback,
   orientationMediaQueries,
+  advancedApiCalls,
+  directConnections,
 } = METRICS;
 
 test('legacy colors are found with variants, opacity and important modifiers', () => {
@@ -119,6 +121,28 @@ test('orientation media queries are counted, the root attribute is not', () => {
   const count = (source) => countMetric(orientationMediaQueries, 'a.vue', source);
   assert.equal(count('@media (max-height: 500px) and (orientation: landscape) {'), 1);
   assert.equal(count(":root[data-orientation='landscape'] .subnav {"), 0);
+});
+
+test('ninaAPI URLs are counted, plugin server URLs and comments are not', () => {
+  const count = (source) => countMetric(advancedApiCalls, 'a.js', source);
+  assert.equal(count('get(`${BASE_URL}/equipment/dome/info`)'), 1);
+  assert.equal(count('get(`${urls.BASE_URL}/time`)'), 1);
+  assert.equal(count("const path = '/v2/socket';"), 1);
+  assert.equal(count('`http://${host}:${port}/v2/api`'), 1);
+  assert.equal(count('get(`${API_URL}version`); get(`${host}/api/v3/state`)'), 0);
+  assert.equal(count('// the /v2/tppa socket reports `/v2/api` errors'), 0);
+});
+
+test('connections are counted outside the rig layer only', () => {
+  const count = (source, file = 'src/store/a.js') => countMetric(directConnections, file, source);
+  assert.equal(count('new WebSocket(url)'), 1);
+  assert.equal(count('new ReconnectingWebSocket({'), 1);
+  assert.equal(count('new EventSource(url)'), 1);
+  assert.equal(count('new signalR.HubConnectionBuilder()'), 1);
+  assert.equal(count("createSignalRService({ path: '/hubs/x' })"), 1);
+  assert.equal(count('new WebSocketTppaService()'), 0);
+  assert.equal(count('new WebSocket(url)', 'src/services/rig/eventSocket.js'), 0);
+  assert.equal(count('new WebSocket(url)', 'C:\\app\\src\\services\\rig\\eventSocket.js'), 0);
 });
 
 test('a metric missing from the baseline is held at zero', () => {
