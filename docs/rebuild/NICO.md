@@ -1,0 +1,54 @@
+# Mit Nico zu klären
+
+Punkte zum Umbau, die Johannes mit Nico (PINS, `nitr57`) abstimmen muss. Stand: 2026-12-25.
+Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
+
+## Vor der ersten Veröffentlichung auf PINS
+
+- [ ] **Night Summary auf 3.3.0 oder neuer bringen.** Sein Fork `nitr57/nina.plugin.nightsummary` steht bei 3.1.0.
+      Das gemeinsame Plugin braucht die offizielle Schnittstelle, die es erst ab 3.3.0 (08.08.2026) gibt. Sonst bleibt
+      die Night-Summary-Seite bei allen PINS-Nutzern auf „Lädt“ stehen. Aktuell ist 3.3.3.
+      **Frage:** Kann er den Fork aktualisieren, und wann? Wenn nicht, bauen wir für PINS den alten Zugriff als
+      Ersatz wieder ein.
+- [ ] **Beide Pakete zusammen ausliefern.** Das Paket `pins-plugin-touch-n-stars` verlangt bisher keine
+      Night-Summary-Version. **Frage:** Kann es zu einem älteren `pins-plugin-nightsummary` als unverträglich
+      eingetragen werden (`Breaks: pins-plugin-nightsummary (<< 3.3.0)`)?
+- [ ] **Ein Plugin statt zwei.** Der gemeinsame Stand baut auf seinem Branch `unstable` auf und enthält unseren
+      `develop`. Aus demselben Code entstehen ein Paket für NINA 3.3 und eins für PINS. **Fragen:**
+  - Ist er grundsätzlich einverstanden?
+  - Welches Repository ist künftig das gemeinsame, und was passiert mit seinem Fork?
+  - Wer darf Änderungen freigeben, und welche Branches gibt es?
+  - Wer veröffentlicht wann, und welche Versionsnummer bekommt die erste gemeinsame Ausgabe? Sie muss höher als
+    1.6.4.1 sein.
+- [ ] **Bau der PINS-Pakete umstellen.** Sein Paketbau muss den Code dann aus dem gemeinsamen Repository holen.
+
+## Jetzt schon wichtig, unabhängig vom Umbau
+
+- [ ] **Der Dashboard-Schlüssel von Night Summary geht im Klartext heraus.** In der Fassung auf PINS fehlt
+      `DashboardApiKey` in `SecretSettingsFields` (`NightSummaryController.cs`). Im gemeinsamen Plugin ist das behoben.
+      **Frage:** Will er es in der jetzigen PINS-Version vorab beheben?
+- [ ] **Eine beschädigte Sequenzdatei löscht die globalen Variablen** der Sequenz, die geladen bleibt. Am Test-Pi
+      nachgestellt, im gemeinsamen Plugin behoben. Gleiche Frage.
+
+## Kurze Rückfragen
+
+- [ ] **PHD2-Kamera und -Montierung.** Er hat die Adressen `/phd2/camera/list`, `/phd2/camera/selected` und
+      `/phd2/mount/selected` im Februar 2026 entfernt (`e49c934`), die App fragt sie auf PINS aber noch ab. **Frage:** Gibt
+      es einen Ersatz, oder nehmen wir die Abfragen aus der App?
+- [ ] **Umgang mit seinem Fork der ninaAPI.** Die App soll die ninaAPI am Ende nicht mehr brauchen. **Frage:** Nutzt auf
+      PINS noch etwas anderes die ninaAPI, sodass das Paket bleiben muss?
+
+## Schon entschieden, nur zur Info an Nico
+
+- Mindestversion ist 3.3.0.1073. Sein Paket verlangt das heute schon.
+- Beim Zurücksetzen eines Sequenz-Schritts gilt sein Verhalten: Nur der eine Schritt wird zurückgesetzt.
+
+## Ältere offene Punkte
+
+Aus früheren Notizen. Vor dem Gespräch prüfen, ob sie inzwischen erledigt sind.
+
+- [ ] **Flat-Darks mit falschem Filter** (Juli 2026): Im Mehrfach-Modus bekommen alle Flat-Darks den Filter des letzten
+      Flats. Die Behebung gehört in seinen Fork der ninaAPI (`Flat.cs`, Route `/flats/trained-dark-flat`). Die Beschreibung
+      hat er seit dem 16.07.2026.
+- [ ] **INDI-Geräte bleiben nach dem Start OFFLINE** (14.12.2026): Das System löscht `/tmp/indiFIFO` 15 Minuten nach dem
+      Start, weil der Pi mit alter Uhrzeit hochfährt. Vorschlag: eine Ausnahme `x /tmp/indiFIFO` in `tmpfiles.d`.

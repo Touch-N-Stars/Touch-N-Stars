@@ -90,6 +90,8 @@ of the PINS fork (repository, branches, releases) and a check of every existing 
 
 ## Open questions (maintainer decides)
 
+What has to be agreed with the maintainer of PINS is collected in [NICO.md](NICO.md) (German).
+
 1. How long does the app support NINA 3.2? Recommended: until some months after the stable NINA 3.3.
 2. Access protection for v3? Recommended: allow an optional token in the contract now and decide
    separately whether to require it.
