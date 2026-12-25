@@ -12,7 +12,9 @@ Verbindliche Regeln: [GUIDELINES.md](GUIDELINES.md). Fortschritt, Entscheidungen
 - NINA und PINS liefern denselben Vertrag. Unterschiede meldet das Plugin als Fähigkeit.
 - **Der neue Vertrag läuft nur ab NINA 3.3 (.NET 10) und auf PINS** (Entscheidung 2026-12-25). Für NINA 3.2 und älter bleibt der bisherige Plugin-Stand, er bekommt nur noch wichtige Fehlerkorrekturen.
 
-**Nicht Teil des Umbaus:** eigene Server einzelner Plugins (Perihelion 1899, PlateSolvePlus, AAPA, MCP-Chat), Sequence V1, UI-Umbauten.
+**Auch die einzelnen Plugins gehören dazu** (Entscheidung 2026-12-25): Night Summary, Hocus Focus, TPPA, Livestack, Telescopius, Target Scheduler, 10micron usw. und die mit eigenem Server (Perihelion 1899, PlateSolvePlus, AAPA, MCP-Chat). Die App erreicht am Ende auch sie nur über das Touch'N'Stars-Plugin. Ihre Server selbst baut niemand um. Für Plugins fremder Entwickler gilt [THIRD-PARTY.md](THIRD-PARTY.md).
+
+**Nicht Teil des Umbaus:** Sequence V1, UI-Umbauten.
 
 ## 2. Ausgangslage
 
@@ -121,20 +123,22 @@ Kann parallel zu Phase 1 laufen, braucht keine Plugin-Änderung.
 
 Pro Bereich ein PR im Plugin und einer in der App. Reihenfolge: vom Harmlosen zum Heiklen.
 
-| Nr. | Bereich                      | ninaAPI-Zeilen | Hinweis                                                                                |
-| --- | ---------------------------- | -------------: | -------------------------------------------------------------------------------------- |
-| 1   | Wetter, Sicherheit, Schalter |            516 | klein, zum Einüben des Ablaufs                                                         |
-| 2   | Filterrad, Fokussierer       |            883 | erster Auftrag: Autofokus                                                              |
-| 3   | Rotator, Kuppel              |          1.108 |                                                                                        |
-| 4   | Verbinden, Geräteliste       |            336 | alle Geräte betroffen; Skill `equipment` beachten                                      |
-| 5   | Profil, Anwendung            |            847 | PINS hat schon `ProfileController`; Profil-Fallen beachten                             |
-| 6   | Kamera                       |            951 | Aufnahme, Kühlen und Wärmen als Aufträge                                               |
-| 7   | Bilder, Verlauf              |          1.016 | Tempo und Speicher auf dem Pi messen                                                   |
-| 8   | Flat-Gerät, Flats            |          1.771 | `FlatDeviceController` deckt schon viel ab; Flat-Dark-Filter-Fehler gleich mit beheben |
-| 9   | Guider                       |            387 | PHD2 und nativer Guider sind schon im Plugin                                           |
-| 10  | Livestack, TPPA              |          1.304 | hängt an fremden NINA-Plugins; PINS hat eigene Controller                              |
-| 11  | Montierung, Framing          |          1.048 | heikel, siehe unten                                                                    |
-| 12  | Sequenz                      |            963 | V2-Editor ist schon im Plugin; fehlend sind v. a. Start, Stopp, Laden, Überspringen    |
+| Nr. | Bereich                      | ninaAPI-Zeilen | Hinweis                                                                                                                             |
+| --- | ---------------------------- | -------------: | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Wetter, Sicherheit, Schalter |            516 | klein, zum Einüben des Ablaufs                                                                                                      |
+| 2   | Filterrad, Fokussierer       |            883 | erster Auftrag: Autofokus                                                                                                           |
+| 3   | Rotator, Kuppel              |          1.108 |                                                                                                                                     |
+| 4   | Verbinden, Geräteliste       |            336 | alle Geräte betroffen; Skill `equipment` beachten                                                                                   |
+| 5   | Profil, Anwendung            |            847 | PINS hat schon `ProfileController`; Profil-Fallen beachten                                                                          |
+| 6   | Kamera                       |            951 | Aufnahme, Kühlen und Wärmen als Aufträge                                                                                            |
+| 7   | Bilder, Verlauf              |          1.016 | Tempo und Speicher auf dem Pi messen                                                                                                |
+| 8   | Flat-Gerät, Flats            |          1.771 | `FlatDeviceController` deckt schon viel ab; Flat-Dark-Filter-Fehler gleich mit beheben                                              |
+| 9   | Guider                       |            387 | PHD2 und nativer Guider sind schon im Plugin                                                                                        |
+| 10  | Livestack, TPPA              |          1.304 | hängt an fremden NINA-Plugins; PINS hat eigene Controller                                                                           |
+| 11  | Montierung, Framing          |          1.048 | heikel, siehe unten                                                                                                                 |
+| 12  | Sequenz                      |            963 | V2-Editor ist schon im Plugin; fehlend sind v. a. Start, Stopp, Laden, Überspringen                                                 |
+| 13  | Plugins über unseren Server  |              – | Night Summary, Hocus Focus, Telescopius, 10micron, Lucky Capture usw.: haben schon eigene Controller, nur auf den Vertrag umstellen |
+| 14  | Plugins mit eigenem Server   |              – | Perihelion, PlateSolvePlus, AAPA, MCP-Chat: Weiterleitung durch das Plugin, nur zu fest eingetragenen Zielen                        |
 
 **Ablauf je Bereich:**
 

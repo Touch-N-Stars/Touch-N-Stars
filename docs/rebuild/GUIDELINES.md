@@ -11,6 +11,7 @@ connections, backend calls, polling and live state they take precedence over
 | --------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
 | [STATUS.md](STATUS.md)      | current phase, progress, decisions and open questions | before any work on connections or backend calls |
 | [CONTRACT.md](CONTRACT.md)  | the `/api/v3` contract, the only definition of it     | before touching v3 code or its fixtures         |
+| [TESTING.md](TESTING.md)    | what every function is tested for, states included    | before calling anything done                    |
 | [PLAN.md](PLAN.md) (German) | phases with their exit criteria, risks                | before starting a phase or an area              |
 
 ## For every task, related to the rebuild or not
@@ -18,7 +19,8 @@ connections, backend calls, polling and live state they take precedence over
 1. **No new use of the ninaAPI.** No new `/v2/api` path, no new `/v2/*` socket. A new backend
    function goes into the plugin server under `/api`. If only the ninaAPI can do it, stop and ask.
 2. **No new connection type.** No new WebSocket, SignalR hub or EventSource outside
-   `src/services/rig/`. Servers of individual NINA plugins that the app already talks to stay.
+   `src/services/rig/`. Servers of individual NINA plugins that the app already talks to stay until
+   their area (14 in STATUS.md) is migrated.
 3. **Ask for capabilities, not for the runtime mode.** No new `isPINS` check for something NINA
    could offer too. Host functions (Wi-Fi, updates, time) may keep using it.
 4. **Bug fixes on the old paths are welcome.** Fix them where they are; do not migrate on the side.
@@ -57,6 +59,7 @@ not a new action name passed to an existing method: that is up to you and the re
   block a NINA callback.
 - Read the area in [NINAAPI-V3.md](NINAAPI-V3.md) and its source before you write commands or jobs. It says
   what we take over from the ninaAPI v3 and what we do not.
+- Plugins of other developers are reached only through an adapter as [THIRD-PARTY.md](THIRD-PARTY.md) describes.
 - Code taken from the ninaAPI keeps its MPL 2.0 header and author. The author gets credit in the
   CHANGELOG.
 
@@ -77,8 +80,9 @@ not a new action name passed to an existing method: that is up to you and the re
 2. One area per pull request, one pull request per repository. The plugin side comes first.
 3. Change CONTRACT.md and the fixtures first, then the code on both sides. A field or event that is
    not in CONTRACT.md does not exist.
-4. Test what breaks connections: missed event, plugin restart, dead socket, rig switch during a
-   request, app in the background.
+4. Test every function and every state in [TESTING.md](TESTING.md), above all closing and reopening the app, also
+   while the function runs. Test what breaks connections: missed event, plugin restart, dead socket, rig switch
+   during a request, app in the background.
 5. Test every change against a running NINA 3.3 **and** a real PINS host, not against fakes alone. If one
    of the two is not available, the change is not done; say so.
 6. An area is done when its tests pass, old and new path delivered the same values on NINA **and**

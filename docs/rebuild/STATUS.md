@@ -18,20 +18,22 @@ Last updated: 2026-12-25
 
 ## Areas (phase 5)
 
-| Nr. | Area                            | Plugin | App  | Checked on NINA | Checked on PINS |
-| --- | ------------------------------- | ------ | ---- | --------------- | --------------- |
-| 1   | weather, safety monitor, switch | open   | open | no              | no              |
-| 2   | filter wheel, focuser           | open   | open | no              | no              |
-| 3   | rotator, dome                   | open   | open | no              | no              |
-| 4   | connecting, device lists        | open   | open | no              | no              |
-| 5   | profile, application            | open   | open | no              | no              |
-| 6   | camera                          | open   | open | no              | no              |
-| 7   | images, image history           | open   | open | no              | no              |
-| 8   | flat device, flats              | open   | open | no              | no              |
-| 9   | guider                          | open   | open | no              | no              |
-| 10  | livestack, TPPA                 | open   | open | no              | no              |
-| 11  | mount, framing                  | open   | open | no              | no              |
-| 12  | sequence                        | open   | open | no              | no              |
+| Nr. | Area                               | Plugin | App  | Checked on NINA | Checked on PINS |
+| --- | ---------------------------------- | ------ | ---- | --------------- | --------------- |
+| 1   | weather, safety monitor, switch    | open   | open | no              | no              |
+| 2   | filter wheel, focuser              | open   | open | no              | no              |
+| 3   | rotator, dome                      | open   | open | no              | no              |
+| 4   | connecting, device lists           | open   | open | no              | no              |
+| 5   | profile, application               | open   | open | no              | no              |
+| 6   | camera                             | open   | open | no              | no              |
+| 7   | images, image history              | open   | open | no              | no              |
+| 8   | flat device, flats                 | open   | open | no              | no              |
+| 9   | guider                             | open   | open | no              | no              |
+| 10  | livestack, TPPA                    | open   | open | no              | no              |
+| 11  | mount, framing                     | open   | open | no              | no              |
+| 12  | sequence                           | open   | open | no              | no              |
+| 13  | plugins served by our plugin       | open   | open | no              | no              |
+| 14  | plugins with a server of their own | open   | open | no              | no              |
 
 ## Changes and tests
 
@@ -59,15 +61,18 @@ To be fixed before it can replace the NINA plugin of today. Old `#if PINS` branc
 
 ## Decisions
 
-| Date       | Decision                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------ |
-| 2026-12-25 | One contract through the Touch'N'Stars plugin; the ninaAPI is replaced completely                |
-| 2026-12-25 | The new contract supports NINA 3.3 or later (.NET 10) and PINS, not NINA 3.2                     |
-| 2026-12-25 | Every change is tested against a running NINA and the PINS test Pi                               |
-| 2026-12-25 | Code and names come from the ninaAPI v3 where they fit; event socket and mount control stay ours |
-| 2026-12-25 | v3 uses the HTTP methods properly; a `GET` never changes anything                                |
-| 2026-12-25 | One plugin for NINA and PINS instead of the plugin and its PINS fork                             |
-| 2026-12-25 | The prototype is based on the newest PINS branch of the plugin (`nitr57/unstable`)               |
+| Date       | Decision                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-25 | One contract through the Touch'N'Stars plugin; the ninaAPI is replaced completely                                     |
+| 2026-12-25 | The new contract supports NINA 3.3 or later (.NET 10) and PINS, not NINA 3.2                                          |
+| 2026-12-25 | Plugins of other developers get one adapter each that may fail alone ([THIRD-PARTY.md](THIRD-PARTY.md))               |
+| 2026-12-25 | The connections of the individual plugins are part of the rebuild too, those with a server of their own by forwarding |
+| 2026-12-25 | Every function is tested extensively, states after closing and reopening the app included ([TESTING.md](TESTING.md))  |
+| 2026-12-25 | Every change is tested against a running NINA and the PINS test Pi                                                    |
+| 2026-12-25 | Code and names come from the ninaAPI v3 where they fit; event socket and mount control stay ours                      |
+| 2026-12-25 | v3 uses the HTTP methods properly; a `GET` never changes anything                                                     |
+| 2026-12-25 | One plugin for NINA and PINS instead of the plugin and its PINS fork                                                  |
+| 2026-12-25 | The prototype is based on the newest PINS branch of the plugin (`nitr57/unstable`)                                    |
 
 **One plugin** means one code base and one place for changes. It still builds two packages, one for NINA
 3.3 on Windows and one for PINS on Linux. The base is `nitr57/unstable`, which already contains every
