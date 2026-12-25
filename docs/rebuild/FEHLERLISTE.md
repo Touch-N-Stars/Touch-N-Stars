@@ -1,0 +1,59 @@
+# Fehlerliste: Funde, die nichts mit dem Umbau zu tun haben
+
+Beim Umbau gefundene Fehler, die es schon vorher gab. Sie werden hier **nur gesammelt** und nicht
+nebenbei behoben. Fehler, die erst durch den Umbau entstanden sind, gehören nicht hierher, sondern in
+[STATUS.md](STATUS.md).
+
+**Beleg:** _live_ = am laufenden System gesehen. _Quelltext_ = im Code gelesen, noch nicht nachgestellt.
+
+## Touch'N'Stars-Plugin (veröffentlichte Version)
+
+| Nr. | Fehler                                                                                                                                                                                                                                  | Schwere | Beleg     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| 1   | **Flats ohne Filterwahl verstellen das Filterrad.** Unter NINA 3.3 fährt es auf Position 0, statt stehen zu bleiben. Im Test von 3 „Clear“ auf 0 „r“. Stelle: `FlatWizardService`, der Filter wird nur gesetzt, wenn einer gewählt ist. | hoch    | live      |
+| 2   | **Herunterfahren und Neustart sind ungeschützte GET-Aufrufe** (`/api/system/shutdown`, `/api/system/restart`). Eine fremde Webseite, die im selben Netz geöffnet ist und die Adresse kennt oder errät, könnte den Rechner ausschalten.  | hoch    | Quelltext |
+| 3   | Weitere GET-Aufrufe ändern etwas: `/flats/stop`, `/flats/confirm-cover`, `/filter-offset/stop`, `/filter-offset/discard`, `/sequence/load`.                                                                                             | mittel  | Quelltext |
+| 4   | Ist PHD2 nur nicht verbunden, antworten zehn PHD2-Adressen mit Fehler 500 und schreiben jedes Mal eine ERROR-Zeile ins Log.                                                                                                             | niedrig | live      |
+| 5   | Beim Beenden des Plugins gibt es nur eine gemeinsame Fehlerbehandlung. Scheitert ein früher Schritt, wird der Webserver nicht mehr sauber geschlossen.                                                                                  | niedrig | Quelltext |
+
+## PINS-Fork des Plugins
+
+| Nr. | Fehler                                                                                                                                                          | Schwere | Beleg                                                  |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------ |
+| 6   | **Der Dashboard-Schlüssel von Night Summary wird im Klartext ausgeliefert.** `DashboardApiKey` fehlt in der Liste der geheimen Felder (`SecretSettingsFields`). | hoch    | Quelltext; Feld live gesehen, Inhalt nicht angesehen   |
+| 7   | Die Night-Summary-Liste bleibt mit neueren Night-Summary-Versionen leer, ohne Fehlermeldung.                                                                    | mittel  | live, aber unter NINA mit dem zusammengeführten Plugin |
+| 8   | Das Skript `PostBuildLinux` kopiert `Microsoft.IO.RecyclableMemoryStream.dll` nicht mit. Betrifft nur Entwickler, die selbst bauen.                             | niedrig | Quelltext                                              |
+
+## ninaAPI v2 (heute in Benutzung)
+
+| Nr. | Fehler                                                                                                                                                                                                                                   | Schwere | Beleg     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| 9   | **Manuelles Schwenken: Ein schneller Richtungswechsel hält die Montierung an.** Bei Ost → West stoppt der verzögerte Halt der alten Richtung (2 s) die Achse, obwohl die neue Taste noch gedrückt ist. Danach läuft sie nicht wieder an. | mittel  | Quelltext |
+| 10  | Der automatische Halt beim manuellen Schwenken richtet sich nach der Uhrzeit. Springt die Uhr, zum Beispiel durch einen Zeitabgleich, kommt er zu früh oder zu spät. Im PINS-Fork behoben.                                               | mittel  | Quelltext |
+| 11  | „Zieltemperatur erreicht“ (`AtTargetTemp`) verlangt exakt gleiche Werte und ist bei echten Kameras daher meist falsch. Im PINS-Fork gilt ±1 °C.                                                                                          | mittel  | Quelltext |
+| 12  | `HasBattery` der Kamera ist immer `false`.                                                                                                                                                                                               | niedrig | Quelltext |
+
+## ninaAPI v3 von Christian (noch nicht veröffentlicht)
+
+Vor einer Meldung an Christian erst nachstellen.
+
+| Nr. | Fehler                                                                                                                            | Schwere | Beleg     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| 13  | **Während die Montierung schwenkt, ignoriert die Steuerung jede Nachricht, auch Stopp.**                                          | hoch    | Quelltext |
+| 14  | `/mount/slew/stop` antwortet mit 409, wenn die Montierung sich nicht als schwenkend meldet.                                       | mittel  | Quelltext |
+| 15  | Nach dem automatischen Halt bleibt die alte Geschwindigkeit gespeichert. Dieselbe Richtung bewegt die Montierung dann nicht mehr. | mittel  | Quelltext |
+| 16  | Gescheiterte und abgebrochene Vorgänge enden als `Finished`. Außer bei Aufnahmen werden Vorgänge nie aufgeräumt.                  | mittel  | Quelltext |
+| 17  | Flats ohne Filterwahl verstellen vermutlich auch hier das Filterrad (wie Nr. 1).                                                  | hoch    | Verdacht  |
+| 18  | Ereignisse gehen nacheinander an die Clients. Ein langsamer Client bremst alle anderen.                                           | niedrig | Quelltext |
+
+## NINA
+
+| Nr. | Fehler                                                                                                                                    | Schwere | Beleg     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- |
+| 19  | Nach dem Abbruch einer Aufnahme meldet die Kamera bis zur nächsten Abfrage weiter „belichtet“ (`IsExposing`). PINS setzt den Wert sofort. | niedrig | Quelltext |
+
+## Geprüft und kein Fehler
+
+- **Schwenkgeschwindigkeit auf deutschem Windows.** Die ninaAPI liest die Zahl abhängig von der
+  Spracheinstellung, aus „1.5“ würde auf Deutsch 15. NINA und PINS stellen das Zahlenformat beim Start
+  aber fest ein (`App.xaml.cs` beziehungsweise `Program.cs`), deshalb tritt es nicht auf.

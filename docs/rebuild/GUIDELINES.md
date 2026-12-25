@@ -24,6 +24,8 @@ connections, backend calls, polling and live state they take precedence over
 3. **Ask for capabilities, not for the runtime mode.** No new `isPINS` check for something NINA
    could offer too. Host functions (Wi-Fi, updates, time) may keep using it.
 4. **Bug fixes on the old paths are welcome.** Fix them where they are; do not migrate on the side.
+   A bug you merely come across during the rebuild and that has nothing to do with it is not fixed on the side:
+   add it to [FEHLERLISTE.md](FEHLERLISTE.md) (German) with its evidence.
 
 `npm run ratchet:check` catches new URLs and connections (`advancedApiCalls`, `directConnections`), but
 not a new action name passed to an existing method: that is up to you and the review. Never raise a limit to get a change through; an exception is a maintainer decision and goes into STATUS.md.
