@@ -66,8 +66,8 @@ class SignalRMessageboxesService {
     return this._service.isSignalRConnected();
   }
 
-  invoke(methodName, ...args) {
-    return this._service.sendMessage(methodName, ...args);
+  respond(id, result) {
+    return this._service.sendMessage('RespondToMessageBox', id, result);
   }
 }
 

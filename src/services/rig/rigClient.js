@@ -2,9 +2,7 @@
 // live state up to date as docs/rebuild/CONTRACT.md, "Connecting", says. Runs only while the
 // developer switch settingsStore.rigConnectionMode is not on 'legacy'.
 //
-// It has no lifecycle of its own. store.js drives it together with the other connections:
-// fetchAllInfos() connects, stopFetchingInfo() (background, rig switch) and clearAllStates()
-// (rig switch, lost backend) disconnect.
+// It has no lifecycle of its own: rigConnections.js drives it together with the other connections.
 import { rawHttp, getUrls } from '@/services/api/core';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import { createPoller } from '@/utils/poller';

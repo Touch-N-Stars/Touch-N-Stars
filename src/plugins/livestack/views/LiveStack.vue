@@ -122,7 +122,7 @@ import apiService from '@/services/apiService';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import { useStageWindow } from '@/composables/useStageWindow';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
-import websocketChannelService from '@/services/websocketChannelSocket.js';
+import { events as websocketChannelService } from '@/services/rig/rigConnections';
 import { useLivestackStore } from '../store/livestackStore.js';
 import { useRawStretch } from '@/composables/useRawStretch';
 import { useRegionStats } from '@/composables/useRegionStats';

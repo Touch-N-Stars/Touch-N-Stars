@@ -5,7 +5,7 @@
   </button>
 </template>
 <script setup>
-import websocketService from '@/services/websocketTppa';
+import { tppa as websocketService } from '@/services/rig/rigConnections';
 import { useTppaStore } from '@/store/tppaStore';
 import { PauseIcon, PlayIcon } from '@heroicons/vue/24/outline';
 

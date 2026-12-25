@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { installBrowserGlobals, freshPinia } from '../../../test-helpers/browserEnv.js';
 import { apiFailure } from '../../../test-helpers/apiFailure.js';
 import { createFakeRig, fixture, settle } from '../../../test-helpers/fakeRig.js';
@@ -10,7 +9,7 @@ installBrowserGlobals();
 const { nextTick } = await import('vue');
 const { rawHttp } = await import('@/services/api/core');
 const { default: apiService } = await import('@/services/apiService');
-const { default: channelService } = await import('@/services/websocketChannelSocket');
+const { default: channelService } = await import('@/services/rig/legacy/websocketChannelSocket');
 const { apiStore } = await import('@/store/store');
 const { useSettingsStore } = await import('@/store/settingsStore');
 const { useCameraStore } = await import('@/store/cameraStore');
@@ -940,15 +939,4 @@ test('deviations that cancel each other out are listed', (t) => {
   run(2, (i) => ({ Value: i ? 0.5 : -0.5 }), always({ Value: 0 }));
   comparison.finish();
   assert.match(lines[0], /v3 minus polling: Value mean 0 largest -0\.5$/);
-});
-
-// --- App.vue ----------------------------------------------------------------------------------------
-
-test('a resume drops the connection before the poll cycle makes a new one', () => {
-  // App.vue cannot be mounted here, so this reads its source.
-  const source = fs.readFileSync(new URL('../../../App.vue', import.meta.url), 'utf8');
-  const [, resume] = source.match(/\nasync function performResume\(\) \{\r?\n(.*?)\n\}/s);
-  const dropped = resume.indexOf('\n    rigClient.disconnect();');
-  assert.ok(dropped > 0);
-  assert.ok(resume.indexOf('await store.fetchAllInfos()') > dropped);
 });

@@ -6,11 +6,6 @@ import { usePinsStore } from '@/store/pinsStore';
 import { useToastStore } from '@/store/toastStore';
 import { useImagetStore } from './imageStore';
 import { useAutofocusStore } from '@/store/autofocusStore';
-import websocketChannelService from '@/services/websocketChannelSocket';
-import signalRNotificationService from '@/services/signalRNotificationService';
-import signalRProgressService from '@/services/signalRprogressService';
-import signalRDialogService from '@/services/signalRDialogService';
-import signalRMessageboxesService from '@/services/signalRMessageboxesService';
 import { useProgressStore } from '@/store/progressStore';
 import { useSessionTimelineStore } from '@/store/sessionTimelineStore';
 import { useSecureObservatoryStore } from '@/store/secureObservatoryStore';
@@ -24,9 +19,7 @@ import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useDialogStore } from '@/store/dialogStore';
 import { useLogStore } from '@/store/logStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
-import websocketMountControlService from '@/services/websocketMountControl';
-import websocketTppaService from '@/services/websocketTppa';
-import rigClient from '@/services/rig/rigClient';
+import * as rigConnections from '@/services/rig/rigConnections';
 import liveState from '@/services/rig/liveState';
 import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
 import { createPoller } from '@/utils/poller';
@@ -519,29 +512,12 @@ export const apiStore = defineStore('store', {
           if (isStale()) return;
         }
 
-        // Not awaited: the polling goes on whatever becomes of it.
-        rigClient.connect();
-
-        // Automatisch Channel WebSocket verbinden wenn Backend erreichbar ist
-        if (!websocketChannelService.isWebSocketConnected()) {
-          // Setup message callback for IMAGE-PREPARED handling
-          websocketChannelService.setMessageCallback((message) => {
-            this.handleWebSocketMessage(message);
-          });
-
-          // Register the subscription before connecting: subscribe() always
-          // adds to the replay registry regardless of connection state. If
-          // registered only after a successful connect() below, a timed-out
-          // first attempt would skip it - and once the internal reconnect loop
-          // opens the socket on its own later, it replays an empty registry,
-          // silently dropping IMAGE-SAVE events until a full clearAllStates().
-          websocketChannelService.subscribe('IMAGE-SAVE');
-
-          // The connect timeout is owned by the service (channel socket core);
-          // no need to pass one here.
-          try {
-            await websocketChannelService.connect();
-            if (isStale()) return;
+        try {
+          const isNewSocket = await rigConnections.openEvents((message) =>
+            this.handleWebSocketMessage(message)
+          );
+          if (isStale()) return;
+          if (isNewSocket) {
             this.isWebSocketConnected = true;
             // Initial image history load after WS connect
             try {
@@ -553,71 +529,16 @@ export const apiStore = defineStore('store', {
             } catch (e) {
               console.warn('[API Store] Could not load initial image history:', e.message);
             }
-          } catch (error) {
-            // Connect failed or timed out; the service will keep retrying via its
-            // own reconnect loop.
-            console.warn('[API Store] WebSocket connection failed or timeout:', error.message);
-            this.isWebSocketConnected = false;
           }
-        } else {
-          this.isWebSocketConnected = true;
-          // Socket looks connected: verify it isn't a silent zombie.
-          websocketChannelService.checkStaleness();
+        } catch (error) {
+          // Connect failed or timed out; the service will keep retrying via its
+          // own reconnect loop.
+          console.warn('[API Store] WebSocket connection failed or timeout:', error.message);
+          // Can still be true: the close of a replaced socket is reported late or never.
+          this.isWebSocketConnected = false;
         }
 
-        // Connect SignalR Notification Service
-        if (this.isPINS && !signalRNotificationService.isSignalRConnected()) {
-          // Setup callbacks for SignalR Notifications
-          signalRNotificationService.setStatusCallback((status) => {
-            console.log('[API Store] SignalR Status:', status);
-          });
-
-          signalRNotificationService.setNotificationCallback(async (notification) => {
-            //console.log('[API Store] SignalR Notification:', notification);
-
-            if (notification.message === 'Not a 10u mount. 10u utilities disabled.') {
-              return;
-            }
-
-            // NINA checks the location it sent to the mount to 0.001°, which a mount that
-            // stores its site rounded fails on every connect although the location arrived.
-            if (notification.type === 3 && (await this.isRoundedMountLocation(notification))) {
-              console.info('[API Store] Mount stores the location rounded:', notification.message);
-              return;
-            }
-
-            // Show toast notification
-            const toastStore = useToastStore();
-
-            // Determine toast type and autoClose based on notification.type
-            // 0 = info, 1 = success, 2 = warning, 3 = error
-            let toastType = 'info';
-            let autoClose = true;
-            let autoCloseDelay = notification.lifetimeMs ? notification.lifetimeMs : 5000;
-
-            if (notification.type === 1) {
-              toastType = 'success';
-            } else if (notification.type === 2) {
-              toastType = 'warning';
-              autoCloseDelay = 5000;
-            } else if (notification.type === 3) {
-              toastType = 'error';
-              autoClose = false; // Error toasts stay open
-            }
-
-            toastStore.showToast({
-              type: toastType,
-              title: notification.title || '',
-              message: notification.message,
-              autoClose: autoClose,
-              autoCloseDelay: autoCloseDelay,
-            });
-          });
-
-          // Fire-and-forget: SignalR has its own retry loop; awaiting would block fetchAllInfos()
-          // indefinitely because connect() never rejects while shouldReconnect is true.
-          signalRNotificationService.connect().catch(() => {});
-        }
+        rigConnections.openNotifications((notification) => this.showNotification(notification));
 
         // If all conditions are met, mark backend as reachable
         if (
@@ -802,18 +723,7 @@ export const apiStore = defineStore('store', {
       this.currentTnsPluginVersion = null;
       this.currentPinsVersion = null;
 
-      // Disconnect all transports unconditionally: a "connected" check would
-      // skip a service that is mid-reconnect, leaving its retry loop armed and
-      // pointed at the old instance. disconnect() is idempotent on all of them
-      // and also cancels pending reconnect/restart timers.
-      websocketChannelService.disconnect();
-      websocketMountControlService.disconnect();
-      websocketTppaService.disconnect();
-      rigClient.disconnect();
-      signalRNotificationService.disconnect();
-      signalRProgressService.disconnect();
-      signalRDialogService.disconnect();
-      signalRMessageboxesService.disconnect();
+      rigConnections.closeAll();
 
       // Clear progress data from the previous instance
       const progressStore = useProgressStore();
@@ -1067,9 +977,7 @@ export const apiStore = defineStore('store', {
       // Invalidate every in-flight fetchAllInfos cycle before the first await.
       const myEpoch = ++this.connectionEpoch;
       const wasPolling = !!this._infoPoller?.isRunning();
-      // Capture BEFORE clearAllStates() latches shouldReconnect to false.
-      const mountWasArmed = websocketMountControlService.shouldReconnect;
-      const tppaWasArmed = websocketTppaService.shouldReconnect;
+      const pageSockets = rigConnections.pageSockets();
 
       this.stopFetchingInfo();
       abortInFlightRequests('instance-switch');
@@ -1091,11 +999,7 @@ export const apiStore = defineStore('store', {
       // Another instance may run another plugin version and its own flat run.
       useFlatassistantStore().resetServerRun();
 
-      // Re-arm the sockets that were live before the switch. connect() with a
-      // null URL (apiPort is null right after teardown) arms the idle-recheck
-      // loop, which dials as soon as the new handshake sets apiPort.
-      if (mountWasArmed) websocketMountControlService.connect().catch(() => {});
-      if (tppaWasArmed) websocketTppaService.connect().catch(() => {});
+      rigConnections.reopen(pageSockets);
 
       // Startup (App.vue onMounted) and pause/resume own polling otherwise.
       if (!wasPolling) return;
@@ -1117,13 +1021,11 @@ export const apiStore = defineStore('store', {
     },
 
     stopFetchingInfo() {
-      // Also without a running poller: the first cycle after a start or resume runs before it.
-      rigClient.disconnect();
-      if (this._infoPoller?.isRunning()) {
+      const wasPolling = !!this._infoPoller?.isRunning();
+      rigConnections.pause({ wasPolling });
+      if (wasPolling) {
         this.attemptsToConnect = 0;
         this._infoPoller.stop();
-        websocketChannelService.disconnect();
-        signalRNotificationService.disconnect();
         console.log('Stopped fetching info interval');
       }
     },
@@ -1137,6 +1039,47 @@ export const apiStore = defineStore('store', {
       } catch (error) {
         console.error('Error fetching guider info:', error);
       }
+    },
+
+    /** A notification of NINA on PINS as a toast. */
+    async showNotification(notification) {
+      if (notification.message === 'Not a 10u mount. 10u utilities disabled.') {
+        return;
+      }
+
+      // NINA checks the location it sent to the mount to 0.001°, which a mount that
+      // stores its site rounded fails on every connect although the location arrived.
+      if (notification.type === 3 && (await this.isRoundedMountLocation(notification))) {
+        console.info('[API Store] Mount stores the location rounded:', notification.message);
+        return;
+      }
+
+      // Show toast notification
+      const toastStore = useToastStore();
+
+      // Determine toast type and autoClose based on notification.type
+      // 0 = info, 1 = success, 2 = warning, 3 = error
+      let toastType = 'info';
+      let autoClose = true;
+      let autoCloseDelay = notification.lifetimeMs ? notification.lifetimeMs : 5000;
+
+      if (notification.type === 1) {
+        toastType = 'success';
+      } else if (notification.type === 2) {
+        toastType = 'warning';
+        autoCloseDelay = 5000;
+      } else if (notification.type === 3) {
+        toastType = 'error';
+        autoClose = false; // Error toasts stay open
+      }
+
+      toastStore.showToast({
+        type: toastType,
+        title: notification.title || '',
+        message: notification.message,
+        autoClose: autoClose,
+        autoCloseDelay: autoCloseDelay,
+      });
     },
 
     /**

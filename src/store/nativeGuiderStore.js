@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import i18n from '@/i18n';
 import apiService from '@/services/apiService';
-import websocketNativeGuiderService from '@/services/websocketNativeGuider';
+import { nativeGuider as websocketNativeGuiderService } from '@/services/rig/rigConnections';
 import { useToastStore } from '@/store/toastStore';
 import {
   textOr,
@@ -202,10 +202,6 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
       websocketNativeGuiderService.disconnect();
       // The guider disconnected: live state of that session must not show on the next connect.
       this.resetLive();
-    },
-
-    resumeAfterBackground() {
-      if (this.feedActive) websocketNativeGuiderService.resumeAfterBackground();
     },
 
     // --- REST loads -------------------------------------------------------------

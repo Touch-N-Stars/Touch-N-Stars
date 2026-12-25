@@ -168,7 +168,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import websocketMountControl from '@/services/websocketMountControl';
+import { mountControl as websocketMountControl } from '@/services/rig/rigConnections';
 import { useMountStore } from '@/store/mountStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useKeepAwakeAfter } from '@/composables/useKeepAwake';

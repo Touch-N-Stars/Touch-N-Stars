@@ -13,6 +13,25 @@ const { rejectsOnFailedRequest } = JSON.parse(
   )
 );
 
+// The connections to the rig have one owner (docs/rebuild/GUIDELINES.md). New sockets and hubs are
+// counted by the ratchet (directConnections); this keeps everyone else away from their parts.
+const RIG_CONNECTIONS = [
+  {
+    group: ['**/rig/legacy/*', '@microsoft/signalr'],
+    message: 'Use the topics of src/services/rig/rigConnections.js.',
+  },
+];
+// no-restricted-imports does not see import().
+const RIG_CONNECTIONS_DYNAMIC = {
+  selector: String.raw`ImportExpression[source.value=/\u002Frig\u002Flegacy\u002F|^@microsoft\u002Fsignalr/]`,
+  message: RIG_CONNECTIONS[0].message,
+};
+const BACKEND_URLS = {
+  group: ['**/services/api/core', '**/services/api/core.js'],
+  importNames: ['getUrls'],
+  message: 'Backend URLs stay in src/services/: add the call to apiService.',
+};
+
 export default defineConfig([
   globalIgnores([
     '**/node_modules/**',
@@ -63,6 +82,8 @@ export default defineConfig([
           caughtErrors: 'none', // <- HIER
         },
       ],
+      'no-restricted-imports': ['error', { patterns: [...RIG_CONNECTIONS, BACKEND_URLS] }],
+      'no-restricted-syntax': ['error', RIG_CONNECTIONS_DYNAMIC],
       'no-restricted-properties': [
         'error',
         {
@@ -73,6 +94,42 @@ export default defineConfig([
         },
       ],
     },
+  },
+
+  {
+    files: ['src/services/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: RIG_CONNECTIONS }] },
+  },
+  {
+    files: ['src/services/rig/**', '**/__tests__/**'],
+    rules: { 'no-restricted-imports': 'off', 'no-restricted-syntax': 'off' },
+  },
+  // Frozen: they build backend URLs themselves until their area is migrated. Do not add files.
+  {
+    files: [
+      // Plugins that bring their own requests (areas 13 and 14 in docs/rebuild/STATUS.md).
+      'src/plugins/cone-error/api.js',
+      'src/plugins/luckycapture/services/luckycapture.js',
+      'src/plugins/mlastro-rpa/api.js',
+      'src/plugins/perihelion/utils/addTargetToSequence.js',
+      'src/plugins/perihelion/utils/fetchBrowseObjects.js',
+      'src/plugins/perihelion/utils/fetchCometActivity.js',
+      'src/plugins/perihelion/utils/fetchImportExport.js',
+      'src/plugins/perihelion/utils/fetchPath.js',
+      'src/plugins/perihelion/utils/fetchQuickTrackStatus.js',
+      'src/plugins/perihelion/utils/fetchRate.js',
+      'src/plugins/perihelion/utils/fetchSettings.js',
+      'src/plugins/perihelion/utils/perihelionPairing.js',
+      'src/plugins/perihelion/utils/quickTrack.js',
+      'src/plugins/perihelion/utils/syncComets.js',
+
+      // The job log of the PINS daemon, a socket of its own.
+      'src/store/ninaPluginInstallStore.js',
+
+      // Hands the address to the embedded renderer, which loads its data itself.
+      'src/views/CelestiaAtlasView.vue',
+    ],
+    rules: { 'no-restricted-imports': ['error', { patterns: RIG_CONNECTIONS }] },
   },
 
   // Deliberate exceptions to the useProfileSetting rule. Adding a file here should be a

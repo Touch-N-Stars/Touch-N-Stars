@@ -50,6 +50,8 @@ class WebSocketNativeGuiderService {
         if (this.messageCallback) this.messageCallback(message);
       },
     });
+    // The core starts armed. Nothing to resume before the first connect(), which arms it again.
+    this._rws.shouldReconnect = false;
   }
 
   setMessageCallback(callback) {

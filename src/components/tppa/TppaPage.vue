@@ -380,7 +380,7 @@ import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 const { t } = useI18n();
 const emit = defineEmits(['close']);
-import websocketService from '@/services/websocketTppa';
+import { tppa as websocketService } from '@/services/rig/rigConnections';
 import {
   ArrowDownIcon,
   ArrowUpIcon,

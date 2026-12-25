@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { apiStore } from '@/store/store';
-import signalRMessageboxesService from '@/services/signalRMessageboxesService';
+import { messageboxes as signalRMessageboxesService } from '@/services/rig/rigConnections';
 
 export const useMessageboxStore = defineStore('messageboxStore', {
   state: () => ({
@@ -18,7 +18,7 @@ export const useMessageboxStore = defineStore('messageboxStore', {
             result
           );
 
-          await signalRMessageboxesService.invoke('RespondToMessageBox', messageBoxId, result);
+          await signalRMessageboxesService.respond(messageBoxId, result);
 
           console.log('[messageboxStore] MessageBox response sent successfully');
           return { Success: true };

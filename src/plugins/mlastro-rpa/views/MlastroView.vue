@@ -571,7 +571,7 @@ import { onMounted, onBeforeUnmount, ref, watch, computed } from 'vue';
 import { apiStore } from '@/store/store';
 import { useTppaStore } from '@/store/tppaStore';
 import apiService from '@/services/apiService';
-import websocket from '@/services/websocketTppa';
+import { tppa as websocket } from '@/services/rig/rigConnections';
 import { buildTppaStartMessage, slewToTppaStart } from '@/utils/tppaStart';
 import { rpaRequest } from '../api';
 import { startAutomaticAlignment } from '../workflow';

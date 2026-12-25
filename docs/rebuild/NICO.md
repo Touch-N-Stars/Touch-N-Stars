@@ -35,6 +35,10 @@ Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
 - [ ] **Falsches Binning auf PINS.** Nach einem Wechsel auf 2x2 zeigt PINS 1x2 und nimmt auch so auf. Am Test-Pi mit
       dem INDI-„CCD Simulator“ bei 12 von 12 Wechseln, mit echter Kamera nicht geprüft
       ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 25). **Frage:** Kann er es mit einer echten Kamera nachstellen?
+- [ ] **Ein Dialog kann auf PINS in der App unsichtbar bleiben, die Sequenz wartet dann still.** Folgt auf einen
+      beantworteten Dialog sofort der nächste gleicher Art, löscht die verspätete Meldung „schließen“ den neuen mit. Am
+      Test-Pi in 1 von 12 Läufen aufgetreten ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 58, kleinere Dialogfehler Nr. 47 bis
+      49). **Frage:** Behebt er es in PINS? Der neue Weg ist nicht betroffen, der alte bleibt aber noch lange in Benutzung.
 
 ## Kurze Rückfragen
 

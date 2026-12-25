@@ -1,5 +1,5 @@
 import * as signalR from '@microsoft/signalr';
-import { useSettingsStore } from '../store/settingsStore';
+import { useSettingsStore } from '@/store/settingsStore';
 
 const backendProtokol = 'http';
 const backendPort = 4782; // NINA server port

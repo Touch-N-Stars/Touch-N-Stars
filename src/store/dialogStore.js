@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
-import signalRDialogService from '@/services/signalRDialogService';
+import { dialogs as signalRDialogService } from '@/services/rig/rigConnections';
 import { useFramingStore } from '@/store/framingStore';
 import { createPoller } from '@/utils/poller';
 
@@ -79,11 +79,7 @@ export const useDialogStore = defineStore('dialogStore', {
               currentDialog.ContentType,
               buttonName
             );
-            await signalRDialogService.invoke(
-              'ClickDialogButton',
-              currentDialog.ContentType,
-              buttonName
-            );
+            await signalRDialogService.clickButton(currentDialog.ContentType, buttonName);
             return { Success: true };
           } else {
             console.warn('[dialogStore] No dialog found to click button on');

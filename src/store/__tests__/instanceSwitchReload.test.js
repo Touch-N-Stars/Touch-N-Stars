@@ -10,8 +10,8 @@ window.location.reload = () => {};
 
 const { apiStore } = await import('@/store/store');
 const { useSettingsStore } = await import('@/store/settingsStore');
-const { default: tppaService } = await import('@/services/websocketTppa');
-const { default: mountService } = await import('@/services/websocketMountControl');
+const { default: tppaService } = await import('@/services/rig/legacy/websocketTppa');
+const { default: mountService } = await import('@/services/rig/legacy/websocketMountControl');
 
 const INSTANCE_A = { id: 'a', name: 'Instance A', ip: '10.0.0.5', port: 5000 };
 const INSTANCE_B = { id: 'b', name: 'Instance B', ip: '10.0.0.9', port: 5000 };

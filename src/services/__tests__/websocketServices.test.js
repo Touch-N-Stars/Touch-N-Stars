@@ -13,9 +13,11 @@ installBrowserGlobals();
 
 // Import AFTER the globals exist: the services instantiate their
 // ReconnectingWebSocket at module load.
-const { default: channelService } = await import('@/services/websocketChannelSocket');
-const { default: mountService } = await import('@/services/websocketMountControl');
-const { default: tppaService } = await import('@/services/websocketTppa');
+const { default: channelService } = await import('@/services/rig/legacy/websocketChannelSocket');
+const { default: mountService } = await import('@/services/rig/legacy/websocketMountControl');
+const { default: tppaService } = await import('@/services/rig/legacy/websocketTppa');
+const { default: nativeGuiderService } =
+  await import('@/services/rig/legacy/websocketNativeGuider');
 const { useSettingsStore } = await import('@/store/settingsStore');
 const { apiStore } = await import('@/store/store');
 
@@ -40,6 +42,20 @@ function setup(t) {
   });
   return { settingsStore, store };
 }
+
+// First: what counts is that nobody has used the service yet.
+test('a resume does not open the feed of the native guider before its first use', async (t) => {
+  setup(t);
+  // Before the first assertion: an open socket keeps the process alive when one fails.
+  t.after(() => nativeGuiderService.disconnect());
+  nativeGuiderService.resumeAfterBackground();
+  assert.equal(liveSockets().length, 0);
+  nativeGuiderService.connect();
+  lastSocket().emitOpen();
+  nativeGuiderService.resumeAfterBackground();
+  assert.equal(liveSockets().length, 2, 'dialed again');
+  assert.equal(lastSocket().url, 'ws://10.0.0.5:5000/ws/internal-guider');
+});
 
 // --- URL wiring per instance ------------------------------------------------
 

@@ -26,7 +26,7 @@ import { computed, onMounted, onUnmounted, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useProgressStore } from '@/store/progressStore';
 import { apiStore } from '@/store/store';
-import signalRProgressService from '@/services/signalRprogressService';
+import { openProgress, progress as signalRProgressService } from '@/services/rig/rigConnections';
 
 const progressStore = useProgressStore();
 const store = apiStore();
@@ -98,12 +98,7 @@ const handleReconnect = () => {
 
 onMounted(() => {
   signalRProgressService.setReconnectCallback(handleReconnect);
-
-  if (!signalRProgressService.isSignalRConnected()) {
-    signalRProgressService.connect().catch((err) => {
-      console.error('Failed to connect to progress service:', err);
-    });
-  }
+  openProgress();
 });
 
 // When the backend becomes reachable again (e.g. after an instance switch that
@@ -111,12 +106,7 @@ onMounted(() => {
 watch(
   () => store.isBackendReachable,
   (reachable) => {
-    if (reachable && !signalRProgressService.isSignalRConnected()) {
-      console.log('[infoProgress] Backend reachable – reconnecting progress service');
-      signalRProgressService.connect().catch((err) => {
-        console.error('[infoProgress] Failed to reconnect progress service:', err);
-      });
-    }
+    if (reachable) openProgress();
   }
 );
 

@@ -123,7 +123,7 @@ The guider itself, including the Guiding Coach and the flight recorder, was deve
 
 | Part                                              | File                                                                                                     |
 | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| REST client and live feed                         | `src/services/api/nativeGuider.js`, `src/services/websocketNativeGuider.js`                              |
+| REST client and live feed                         | `src/services/api/nativeGuider.js`, `src/services/rig/legacy/websocketNativeGuider.js`                   |
 | State, feed lifecycle, toasts                     | `src/store/nativeGuiderStore.js` (loaded and fed by `src/App.vue` on the first native connect)           |
 | Pure helpers: page, Coach, incidents              | `src/utils/nativeGuider.js`, `nativeGuiderCoach.js`, `nativeGuiderIncidents.js`                          |
 | Which guider, which guide camera                  | `isNativeGuiderInUse`, `usesGuideCameraSlot`, `equipmentInUse` in `src/utils/nativeGuider.js`            |

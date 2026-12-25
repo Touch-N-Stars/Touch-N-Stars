@@ -67,8 +67,8 @@ class SignalRDialogService {
     return this._service.isSignalRConnected();
   }
 
-  invoke(methodName, ...args) {
-    return this._service.sendMessage(methodName, ...args);
+  clickButton(contentType, buttonName) {
+    return this._service.sendMessage('ClickDialogButton', contentType, buttonName);
   }
 }
 

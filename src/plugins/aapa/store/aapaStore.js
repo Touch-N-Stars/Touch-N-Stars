@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { useTppaStore } from '@/store/tppaStore';
 import apiService from '@/services/apiService';
-import websocketTppa from '@/services/websocketTppa';
+import { tppa as websocketTppa } from '@/services/rig/rigConnections';
 import { buildTppaStartMessage, slewToTppaStart, unparkMountForTppa } from '@/utils/tppaStart';
 import {
   DEFAULT_WS_PORT,

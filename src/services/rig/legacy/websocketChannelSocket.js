@@ -1,4 +1,4 @@
-import { useSettingsStore } from '../store/settingsStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { ReconnectingWebSocket } from '@/utils/reconnectingWebSocket';
 
