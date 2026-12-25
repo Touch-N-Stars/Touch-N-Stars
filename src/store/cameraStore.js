@@ -846,6 +846,10 @@ export const useCameraStore = defineStore('cameraStore', () => {
     }
   }
 
+  // When the exposure ends, NaN without one. The ninaAPI and v3 write the same moment in different
+  // time zones; whoever starts the countdown anew has to compare this and not the text.
+  const exposureEndMs = computed(() => Date.parse(store.cameraInfo.ExposureEndTime));
+
   // Countdown for status display with server time synchronization
   async function updateCountdown() {
     const exposureEndTime = store.cameraInfo.ExposureEndTime;
@@ -966,6 +970,7 @@ export const useCameraStore = defineStore('cameraStore', () => {
     plateSolveResult,
     exposureCountdown,
     exposureProgress,
+    exposureEndMs,
     countdownRunning,
     binningMode,
     readoutMode,

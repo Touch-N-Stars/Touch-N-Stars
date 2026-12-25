@@ -1,0 +1,204 @@
+// The single writer of the live state that comes from the plugin's v3 contract
+// (docs/rebuild/CONTRACT.md). Fed by rigClient.js.
+import { apiStore } from '@/store/store';
+import { useSettingsStore } from '@/store/settingsStore';
+import { slotForPath } from '@/utils/deviceSlots';
+import { TopicComparison } from './topicComparison';
+
+const CAMERA = {
+  ignore: ['HasBattery'], // the ninaAPI always says false
+  times: { ExposureEndTime: 0 },
+  tolerance: { Temperature: 0.5, CoolerPower: 5, Battery: 1 },
+};
+
+// How far a value that moves with the sky may be apart, as in the plugin's tools/v3-client.mjs
+const HOURS = 0.003; // 10 s of the sky
+const DEGREES = 0.1; // the azimuth is faster than the sky, close to the zenith much more
+const SECONDS = 10;
+const MOUNT_MOVES = {
+  RightAscension: HOURS,
+  RightAscensionString: HOURS,
+  Declination: DEGREES,
+  DeclinationString: DEGREES,
+  Altitude: DEGREES,
+  AltitudeString: DEGREES,
+  Azimuth: DEGREES,
+  AzimuthString: DEGREES,
+  SiderealTime: HOURS,
+  SiderealTimeString: HOURS,
+  HoursToMeridianString: HOURS,
+  TimeToMeridianFlip: HOURS,
+  TimeToMeridianFlipString: HOURS,
+  'Coordinates.RA': HOURS,
+  'Coordinates.RAString': HOURS,
+  'Coordinates.RADegrees': DEGREES,
+  'Coordinates.Dec': DEGREES,
+  'Coordinates.DecString': DEGREES,
+};
+// Values that start again at 0
+const MOUNT_CIRCLES = {
+  RightAscension: 24,
+  RightAscensionString: 24,
+  SiderealTime: 24,
+  SiderealTimeString: 24,
+  Azimuth: 360,
+  AzimuthString: 360,
+  'Coordinates.RA': 24,
+  'Coordinates.RAString': 24,
+  'Coordinates.RADegrees': 360,
+};
+
+/**
+ * The topics the app takes over. They are named like the `path` in deviceSlots.js, which knows
+ * the store field. The value is what the comparison mode has to know, see differences(); the
+ * reasons are the places marked "differs" in CONTRACT.md.
+ */
+export const TOPICS = {
+  camera: CAMERA,
+  guidecamera: CAMERA,
+  mount: {
+    // Empty objects in the ninaAPI
+    ignore: ['TrackingRate', 'PrimaryAxisRates', 'SecondaryAxisRates'],
+    times: {
+      UTCDate: SECONDS,
+      // v3: when the coordinates were read, ninaAPI: when it was asked
+      'Coordinates.DateTime.Now': SECONDS,
+      'Coordinates.DateTime.UtcNow': SECONDS,
+      'TargetCoordinates.DateTime.Now': SECONDS,
+      'TargetCoordinates.DateTime.UtcNow': SECONDS,
+    },
+    tolerance: MOUNT_MOVES,
+    circle: MOUNT_CIRCLES,
+    // Two moments of a slew have nothing in common.
+    pauseWhile: 'Slewing',
+  },
+  focuser: {},
+  filterwheel: {},
+  rotator: {},
+  // The ninaAPI does not copy these: always "NaN", false and "Off"
+  dome: { ignore: ['Altitude', 'AltitudeDMS', 'ApplicationFollowing', 'FollowingType'] },
+  switch: {},
+  flatdevice: {},
+  weather: {},
+  safetymonitor: {},
+  guider: {
+    leftOut: {
+      // On NINA the ninaAPI keeps the last step of a guider that was disconnected.
+      LastGuideStep: (ours) => ours.State !== 'Guiding',
+      State: (ours) => !ours.Connected,
+      RMSError: (ours) => !ours.Connected,
+    },
+    // Steps can be faster than the topic, so nothing follows from values that never agree.
+    movingSamples: Infinity,
+  },
+};
+
+const infoKeyOf = (topic) => slotForPath(topic).infoKey;
+
+/** 'legacy' (default), 'compare' or 'v3'; anything else counts as 'legacy'. */
+export function rigConnectionMode() {
+  const mode = useSettingsStore().rigConnectionMode;
+  return ['compare', 'v3'].includes(mode) ? mode : 'legacy';
+}
+
+class LiveState {
+  // Topic -> last data. Holds only what is known right now: no failed topic, nothing old.
+  #topics = new Map();
+  // Topic -> its error as logged, so a state read every 2 s does not repeat it
+  #errors = new Map();
+  // Whether the plugin delivers at all; #topics can be empty while it does
+  #isConnected = false;
+  #comparison = new TopicComparison();
+
+  /** The complete state. A topic that is not in it is not known. */
+  replace({ topics }) {
+    this.#isConnected = true;
+    this.#topics.clear();
+    for (const [topic, data] of Object.entries(topics)) this.#set(topic, data);
+    this.publish();
+  }
+
+  /** The new content of one topic. */
+  change(topic, data) {
+    this.#set(topic, data);
+    this.#publishTopic(topic);
+  }
+
+  #set(topic, data) {
+    if (!TOPICS[topic] || !data) return;
+    if (data.error) {
+      // Unknown, not disconnected: the store keeps its value and the polling takes over.
+      const text = `${data.error.code} ${data.error.message}`;
+      if (this.#errors.get(topic) !== text) console.warn(`[Rig] topic ${topic} failed: ${text}`);
+      this.#errors.set(topic, text);
+      this.#topics.delete(topic);
+    } else {
+      this.#errors.delete(topic);
+      this.#topics.set(topic, data);
+    }
+  }
+
+  /** The connection is gone: from here on the polling delivers everything again. */
+  release() {
+    this.#isConnected = false;
+    this.#topics.clear();
+  }
+
+  /** Whether v3 delivers this store field, so nobody else may ask for it or write it. */
+  owns(infoKey) {
+    if (this.#topics.size === 0 || rigConnectionMode() !== 'v3') return false;
+    return [...this.#topics.keys()].some((topic) => infoKeyOf(topic) === infoKey);
+  }
+
+  /**
+   * Writes the known topics into the store. Like with the polling, the event history decides
+   * whether a device is connected: its info is written only then. The poll cycle calls this too,
+   * for a device whose flag changed after its topic had arrived.
+   */
+  publish() {
+    for (const topic of this.#topics.keys()) this.#publishTopic(topic);
+  }
+
+  #publishTopic(topic) {
+    const data = this.#topics.get(topic);
+    if (!data || rigConnectionMode() !== 'v3') return;
+    const store = apiStore();
+    const { infoKey, connectedKey } = slotForPath(topic);
+    if (store[connectedKey]) store.writeInfo(infoKey, data);
+  }
+
+  /**
+   * Comparison mode: one sample per poll cycle.
+   * @param {Record<string, object>} responses what fetchDeviceInfos() got, { cameraResponse, ... };
+   *   a device that was not asked because it counts as disconnected is missing
+   */
+  compare(responses) {
+    if (rigConnectionMode() !== 'compare') return;
+    for (const [topic, rules] of Object.entries(TOPICS)) {
+      const ours = this.#topics.get(topic);
+      const answer = responses[infoKeyOf(topic).replace(/Info$/, 'Response')];
+      // Neither side has it, e.g. the guide camera on NINA: nothing is missing.
+      if (!ours && !answer) continue;
+      if (!this.#isConnected) {
+        this.#comparison.skip(topic, 'v3 not connected');
+      } else if (!ours) {
+        this.#comparison.skip(topic, 'topic missing or failed');
+      } else if (!answer) {
+        this.#comparison.sampleDisconnected(topic, ours);
+      } else if (!answer.Success || !answer.Response) {
+        this.#comparison.skip(topic, 'polling failed');
+      } else {
+        this.#comparison.sample(topic, ours, answer.Response, rules);
+      }
+    }
+    this.#comparison.summarizeIfDue();
+  }
+
+  /** The rig, the app or the backend goes away: logs what was compared and starts afresh. */
+  finishComparison() {
+    this.#comparison.finish();
+  }
+}
+
+const liveState = new LiveState();
+export default liveState;

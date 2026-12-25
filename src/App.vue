@@ -375,6 +375,7 @@ import { useImageMonitorStore } from '@/plugins/multi-image-monitor/store/imageM
 import { usePinsAllSkyStore } from '@/plugins/pins-allsky/store/pinsAllskyStore';
 import { useNightSummaryStore } from '@/plugins/nightsummary/store/nightsummaryStore';
 import websocketChannelService from '@/services/websocketChannelSocket';
+import rigClient from '@/services/rig/rigClient';
 import websocketTppaService from '@/services/websocketTppa';
 import websocketMountControlService from '@/services/websocketMountControl';
 import {
@@ -1005,6 +1006,8 @@ async function performResume() {
     // shouldReconnect, so we re-enable it right after to allow a fresh connect.
     websocketChannelService.disconnect();
     websocketChannelService.shouldReconnect = true;
+    // fetchAllInfos() below makes a new one.
+    rigClient.disconnect();
 
     // Same for the TPPA/mount sockets, which reconnect via their internal loop
     // instead of fetchAllInfos: drop any backoff built up while backgrounded

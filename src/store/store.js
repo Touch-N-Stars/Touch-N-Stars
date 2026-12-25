@@ -26,6 +26,8 @@ import { useLogStore } from '@/store/logStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import websocketMountControlService from '@/services/websocketMountControl';
 import websocketTppaService from '@/services/websocketTppa';
+import rigClient from '@/services/rig/rigClient';
+import liveState from '@/services/rig/liveState';
 import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
 import { createPoller } from '@/utils/poller';
 import { isMountLocationSyncError, mountSiteDiffers } from '@/utils/profileLocation';
@@ -150,6 +152,7 @@ const defaultProfileInfo = () => ({
 
 // Device info polled on every tick while the device is connected:
 // [connection flag, response key for handleApiResponses, request].
+// The store field of a response is named after its key: cameraResponse -> cameraInfo.
 const DEVICE_INFO_REQUESTS = [
   ['isCameraConnected', 'cameraResponse', () => apiService.cameraAction('info')],
   ['isGuideCameraConnected', 'guideCameraResponse', () => apiService.guideCameraAction('info')],
@@ -165,6 +168,7 @@ const DEVICE_INFO_REQUESTS = [
   ['isWeatherConnected', 'weatherResponse', () => apiService.weatherAction('info')],
   ['isSwitchConnected', 'switchResponse', () => apiService.switchAction('info')],
 ];
+const infoKeyOf = (responseKey) => responseKey.replace(/Response$/, 'Info');
 
 export const apiStore = defineStore('store', {
   state: () => ({
@@ -316,10 +320,12 @@ export const apiStore = defineStore('store', {
      * Each response is keyed by what was requested, not by the connection flags afterwards:
      * a CONNECTED/DISCONNECTED event can flip a flag while the requests are in flight (e.g. the
      * native guider connecting its guide camera) and would shift every later response onto the
-     * wrong device.
+     * wrong device. A device whose state v3 delivers is not asked.
      */
     async fetchDeviceInfos() {
-      const pending = DEVICE_INFO_REQUESTS.filter(([flag]) => this[flag]);
+      const pending = DEVICE_INFO_REQUESTS.filter(
+        ([flag, key]) => this[flag] && !liveState.owns(infoKeyOf(key))
+      );
       const responses = await Promise.all(pending.map(([, , request]) => request()));
       return Object.fromEntries(pending.map(([, key], index) => [key, responses[index]]));
     },
@@ -333,7 +339,8 @@ export const apiStore = defineStore('store', {
       const [flag, key, request] = DEVICE_INFO_REQUESTS.find(
         ([, responseKey]) => responseKey === `${device}Response`
       );
-      if (!this[flag]) return;
+      // v3 sends a change by itself, at most a second after NINA knows it.
+      if (!this[flag] || liveState.owns(infoKeyOf(key))) return;
       const response = await request();
       if (this.connectionEpoch !== startEpoch || !this[flag]) return;
       this.handleApiResponses({ [key]: response });
@@ -512,6 +519,9 @@ export const apiStore = defineStore('store', {
           if (isStale()) return;
         }
 
+        // Not awaited: the polling goes on whatever becomes of it.
+        rigClient.connect();
+
         // Automatisch Channel WebSocket verbinden wenn Backend erreichbar ist
         if (!websocketChannelService.isWebSocketConnected()) {
           // Setup message callback for IMAGE-PREPARED handling
@@ -658,6 +668,7 @@ export const apiStore = defineStore('store', {
           if (this.processEventHistory(eventHistoryResponse)) this.lastEventHistoryFetch = now;
         }
 
+        liveState.publish();
         const deviceResponses = await this.fetchDeviceInfos();
         if (isStale()) return;
 
@@ -681,6 +692,8 @@ export const apiStore = defineStore('store', {
 
         this.handleApiResponses(responseData);
         this.noteConnectedDevices();
+        // Last: nothing the user sees may depend on it.
+        liveState.compare(deviceResponses);
       } catch (error) {
         console.error('Error fetching information:', error);
       }
@@ -697,9 +710,16 @@ export const apiStore = defineStore('store', {
       }
     },
 
+    // For everything that was asked from the ninaAPI. A device v3 delivers has one writer,
+    // liveState.js: an answer that was still under way must not win over it.
+    setInfoIfChanged(key, payload) {
+      if (liveState.owns(key)) return false;
+      return this.writeInfo(key, payload);
+    },
+
     // Writes only when the payload differs from the last written one; returns
     // whether a write happened so callers can skip derived updates too.
-    setInfoIfChanged(key, payload) {
+    writeInfo(key, payload) {
       const json = JSON.stringify(payload);
       if (lastWrittenInfoJson[key] === json) return false;
       lastWrittenInfoJson[key] = json;
@@ -789,6 +809,7 @@ export const apiStore = defineStore('store', {
       websocketChannelService.disconnect();
       websocketMountControlService.disconnect();
       websocketTppaService.disconnect();
+      rigClient.disconnect();
       signalRNotificationService.disconnect();
       signalRProgressService.disconnect();
       signalRDialogService.disconnect();
@@ -1096,6 +1117,8 @@ export const apiStore = defineStore('store', {
     },
 
     stopFetchingInfo() {
+      // Also without a running poller: the first cycle after a start or resume runs before it.
+      rigClient.disconnect();
       if (this._infoPoller?.isRunning()) {
         this.attemptsToConnect = 0;
         this._infoPoller.stop();
@@ -1623,39 +1646,38 @@ export const apiStore = defineStore('store', {
       this.eventHistoryBaselineKnown = true;
       this.noteDroppedDevices(wasConnected, sortedEvents, latestEvents);
 
-      // Clear data for disconnected devices. Must go through setInfoIfChanged:
+      // Clear data for disconnected devices. Must go through writeInfo:
       // a direct write would leave the cache holding the pre-disconnect payload,
       // and a reconnect returning identical data would then be skipped, leaving
       // the state stuck at the cleared defaults.
       if (!this.isCameraConnected)
-        this.setInfoIfChanged('cameraInfo', { Connected: false, IsExposing: false });
+        this.writeInfo('cameraInfo', { Connected: false, IsExposing: false });
       if (!this.isGuideCameraConnected)
-        this.setInfoIfChanged('guideCameraInfo', {
+        this.writeInfo('guideCameraInfo', {
           Connected: false,
           IsExposing: false,
           BinningModes: [],
         });
       if (!this.isMountConnected)
-        this.setInfoIfChanged('mountInfo', { Connected: false, TrackingMode: null });
-      if (!this.isFilterConnected) this.setInfoIfChanged('filterInfo', { Connected: false });
-      if (!this.isRotatorConnected) this.setInfoIfChanged('rotatorInfo', { Connected: false });
+        this.writeInfo('mountInfo', { Connected: false, TrackingMode: null });
+      if (!this.isFilterConnected) this.writeInfo('filterInfo', { Connected: false });
+      if (!this.isRotatorConnected) this.writeInfo('rotatorInfo', { Connected: false });
       if (!this.isFocuserConnected) {
-        this.setInfoIfChanged('focuserInfo', { Connected: false });
-        this.setInfoIfChanged('focuserAfInfo', { Connected: false });
+        this.writeInfo('focuserInfo', { Connected: false });
+        this.writeInfo('focuserAfInfo', { Connected: false });
       }
       if (!this.isGuiderConnected) {
-        if (this.setInfoIfChanged('guiderInfo', { Connected: false })) {
+        if (this.writeInfo('guiderInfo', { Connected: false })) {
           this.afCurveData = [];
           this.afTimestampLastStart = null;
         }
       }
-      if (!this.isFlatdeviceConnected)
-        this.setInfoIfChanged('flatdeviceInfo', { Connected: false });
-      if (!this.isDomeConnected) this.setInfoIfChanged('domeInfo', { Connected: false });
+      if (!this.isFlatdeviceConnected) this.writeInfo('flatdeviceInfo', { Connected: false });
+      if (!this.isDomeConnected) this.writeInfo('domeInfo', { Connected: false });
       if (!this.isSafetyConnected)
-        this.setInfoIfChanged('safetyInfo', { Connected: false, IsSafe: false });
-      if (!this.isWeatherConnected) this.setInfoIfChanged('weatherInfo', { Connected: false });
-      if (!this.isSwitchConnected) this.setInfoIfChanged('switchInfo', { Connected: false });
+        this.writeInfo('safetyInfo', { Connected: false, IsSafe: false });
+      if (!this.isWeatherConnected) this.writeInfo('weatherInfo', { Connected: false });
+      if (!this.isSwitchConnected) this.writeInfo('switchInfo', { Connected: false });
 
       // Process autofocus events
       const autofocusStore = useAutofocusStore();
