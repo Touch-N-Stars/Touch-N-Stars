@@ -80,6 +80,8 @@ To be fixed before it can replace the NINA plugin of today. Old `#if PINS` branc
 | 2026-12-25 | v3 uses the HTTP methods properly; a `GET` never changes anything                                                     |
 | 2026-12-25 | One plugin for NINA and PINS instead of the plugin and its PINS fork                                                  |
 | 2026-12-25 | The prototype is based on the newest PINS branch of the plugin (`nitr57/unstable`)                                    |
+| 2026-12-25 | The merged plugin requires NINA or PINS 3.3.0.1073 or later                                                           |
+| 2026-12-25 | Resetting a sequence item resets only that item, not the ones after it (behavior of the PINS fork)                    |
 
 **One plugin** means one code base and one place for changes. It still builds two packages, one for NINA
 3.3 on Windows and one for PINS on Linux. The base is `nitr57/unstable`, which already contains every
@@ -91,11 +93,7 @@ of the PINS fork (repository, branches, releases) and a check of every existing 
 1. How long does the app support NINA 3.2? Recommended: until some months after the stable NINA 3.3.
 2. Access protection for v3? Recommended: allow an optional token in the contract now and decide
    separately whether to require it.
-3. Which version does the merged plugin require at least? Set for now: 3.3.0.1073, the PINS version on the test
-   Pi. PINS checks the same value, so older PINS installations would be refused.
-4. Resetting a sequence item: only the item itself (PINS fork, 2026-06-01, a bug fix) or also everything after it
-   (NINA `develop`)? The merged plugin resets only the item for now. Recommended: ask Nico for the reason first.
-5. Which Night Summary version do PINS users have? The merged plugin needs one with the public interface that
+3. Which Night Summary version do PINS users have? The merged plugin needs one with the public interface that
    exists since 2026-07-23; with an older one the page says that the plugin is not loaded.
 
 ## Sources
