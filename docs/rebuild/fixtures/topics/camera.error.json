@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "camera.readFailed",
+    "message": "driver gone"
+  }
+}

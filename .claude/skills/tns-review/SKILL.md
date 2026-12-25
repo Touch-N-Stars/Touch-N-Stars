@@ -49,8 +49,14 @@ Every agent prompt must carry these constraints verbatim:
 > behavior). A finding you cannot back with one is not a finding — drop it.
 > State for each finding whether you verified it in the code or are inferring it.
 
+Give every agent `docs/rebuild/GUIDELINES.md` to read as well. A violation of these rules is a
+finding, and for connections and live state they win over the checklists below.
+
 ### Agent 1 — Functionality
 
+- **Rebuild rules.** No new ninaAPI path or socket, no connection outside `src/services/rig/`, no new
+  `isPINS` check for something NINA could offer. v3 code matches `docs/rebuild/CONTRACT.md`, and
+  STATUS.md was updated.
 - **Both runtime modes.** Does this work in NINA *and* PINS mode? A field that
   only one stack reports must be feature-detected on the payload, not branched
   on `store.isPINS` — the pattern is `src/store/cameraStore.js:109`

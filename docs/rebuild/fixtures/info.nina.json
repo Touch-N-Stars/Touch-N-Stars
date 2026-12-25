@@ -1,0 +1,8 @@
+{
+  "contractVersion": 0,
+  "pluginVersion": "1.6.4.0",
+  "capabilities": {
+    "nativeGuider": false,
+    "guideCamera": false
+  }
+}

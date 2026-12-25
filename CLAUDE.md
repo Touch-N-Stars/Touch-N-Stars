@@ -11,6 +11,17 @@ Guidance for AI agents working in this repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules, i18n requirements.
 - [src/plugins/plugins.md](src/plugins/plugins.md) — plugin authoring.
 
+## Active rebuild: binding for every task
+
+The connections to the backends are being rebuilt and the ninaAPI is being replaced. The rules below
+are loaded automatically; read [docs/rebuild/STATUS.md](docs/rebuild/STATUS.md) before any work on
+connections, backend calls, polling or live state. Pass both on to every subagent that writes or
+reviews code.
+
+@docs/rebuild/GUIDELINES.md
+
+## About this file
+
 This file collects hard-won, non-obvious facts that are easy to get wrong and are not
 derivable from reading the code quickly. Keep it high-signal; verify before relying on it.
 
@@ -29,7 +40,8 @@ npm run test:run
 that has a shared building block grows beyond `scripts/ui-ratchet-baseline.json`: legacy color
 classes, raw `type="number"` inputs, `setInterval`, `animate-spin` outside `Spinner`,
 `fixed inset-0` outside `Modal`, raw overlay z-index values, per-component `-webkit-user-select`,
-`<draggable>` without `fallbackOnBody`, `forceFallback`, `@media (orientation: …)` (definitions in
+`<draggable>` without `fallbackOnBody`, `forceFallback`, `@media (orientation: …)`, ninaAPI URLs and
+connections outside `src/services/rig/` (definitions in
 `scripts/lib/uiRatchet.mjs`). After a migration lower the limits with `npm run ratchet:update`,
 never raise them to get a PR through. ESLint works the same way for
 `tns/no-dead-axios-catch`: `eslint-suppressions.json` freezes the existing hits, a fixed hit
@@ -81,6 +93,9 @@ NINA's `/v2/socket` WebSocket does **not** deliver every equipment/state change.
 polling (`fetchAllInfos` in `src/store/store.js`) must not be replaced by WebSocket events.
 Battery/performance work has to keep the polling and optimize elsewhere: adaptive intervals,
 dropping unchanged payloads before store writes, batched backend endpoints.
+
+This is about the ninaAPI socket. The new `/ws/events` will make polling the fallback, but only once
+`docs/rebuild/STATUS.md` marks phase 3 as done.
 
 ## Skills: the deep procedures live outside this file
 

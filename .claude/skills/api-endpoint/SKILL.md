@@ -5,6 +5,11 @@ description: Add or change an API call between the app and its backends — the 
 
 # Adding an API endpoint
 
+> **Rebuild in progress.** `docs/rebuild/GUIDELINES.md` wins over this skill. No new ninaAPI path
+> (`BASE_URL`) and no new socket: a new backend function goes into the plugin server. For `/api/v3`
+> follow `docs/rebuild/CONTRACT.md`; the error contract, the 2 s poll and the facade described here
+> are the old paths.
+
 A new endpoint usually spans two repositories. Both are configured as working
 directories:
 

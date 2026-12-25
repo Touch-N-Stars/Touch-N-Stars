@@ -1,0 +1,101 @@
+# Rebuild status
+
+Last updated: 2026-12-25
+
+**Current phase: before phase 0.** Rules, contract draft and plan are written. The camera prototype is being built.
+
+## Phases
+
+| Phase | Content                                               | State |
+| ----- | ----------------------------------------------------- | ----- |
+| 0     | prototype with the camera only, for NINA 3.3 and PINS | open  |
+| 1     | one plugin code base for NINA 3.3 and PINS            | open  |
+| 2     | connection layer in the app (`src/services/rig/`)     | open  |
+| 3     | state and events from the plugin, polling as fallback | open  |
+| 4     | one address, the plugin forwards to the ninaAPI       | open  |
+| 5     | replace the ninaAPI area by area                      | open  |
+| 6     | remove the old paths                                  | open  |
+
+## Areas (phase 5)
+
+| Nr. | Area                            | Plugin | App  | Checked on NINA | Checked on PINS |
+| --- | ------------------------------- | ------ | ---- | --------------- | --------------- |
+| 1   | weather, safety monitor, switch | open   | open | no              | no              |
+| 2   | filter wheel, focuser           | open   | open | no              | no              |
+| 3   | rotator, dome                   | open   | open | no              | no              |
+| 4   | connecting, device lists        | open   | open | no              | no              |
+| 5   | profile, application            | open   | open | no              | no              |
+| 6   | camera                          | open   | open | no              | no              |
+| 7   | images, image history           | open   | open | no              | no              |
+| 8   | flat device, flats              | open   | open | no              | no              |
+| 9   | guider                          | open   | open | no              | no              |
+| 10  | livestack, TPPA                 | open   | open | no              | no              |
+| 11  | mount, framing                  | open   | open | no              | no              |
+| 12  | sequence                        | open   | open | no              | no              |
+
+## Changes and tests
+
+One row per finished change. "yes" only for a test against the running program, with date and version;
+unit tests and fakes do not count. Write "no" and the reason otherwise.
+
+| Change                                                              | Repository | Reviewed                              | Tested on NINA                  | Tested on the PINS test Pi      |
+| ------------------------------------------------------------------- | ---------- | ------------------------------------- | ------------------------------- | ------------------------------- |
+| Rules, contract, plan and CI guard                                  | app        | no                                    | not applicable, no runtime code | not applicable, no runtime code |
+| Camera prototype: `/info`, `/state`, `/ws/events`                   | plugin     | yes, 2026-12-25, findings being fixed | no, in progress                 | no, in progress                 |
+| Flats without filter change on NINA 3.3 (wheel moved to position 0) | plugin     | no, in progress                       | no, in progress                 | no, in progress                 |
+| `tools/v3-probe.mjs`, compares v3 with the ninaAPI                  | plugin     | no                                    | no, in progress                 | no, in progress                 |
+
+### Known problems of the merged plugin on NINA 3.3
+
+To be fixed before it can replace the NINA plugin of today. Old `#if PINS` branches treat 3.3 like 3.1.2:
+
+- Sequence editor: linked templates are neither detected nor resolved, user symbols of the old sequence stay
+  after loading, a move is not marked as an unsaved change.
+- Flats: `ImageSaveFailed` is not handled, sky flats do not report "too dim" or "too bright".
+- Image preview: Bayer offsets are ignored.
+- PHD2 camera and mount selection is missing; it was removed in the PINS fork.
+- `MinimumApplicationVersion` is still 3.1.2, so NINA 3.2 would accept the plugin and fail to load it.
+- The release workflows still package `net8.0-windows`.
+
+## Decisions
+
+| Date       | Decision                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| 2026-12-25 | One contract through the Touch'N'Stars plugin; the ninaAPI is replaced completely                |
+| 2026-12-25 | The new contract supports NINA 3.3 or later (.NET 10) and PINS, not NINA 3.2                     |
+| 2026-12-25 | Every change is tested against a running NINA and the PINS test Pi                               |
+| 2026-12-25 | Code and names come from the ninaAPI v3 where they fit; event socket and mount control stay ours |
+| 2026-12-25 | v3 uses the HTTP methods properly; a `GET` never changes anything                                |
+| 2026-12-25 | One plugin for NINA and PINS instead of the plugin and its PINS fork                             |
+| 2026-12-25 | The prototype is based on the newest PINS branch of the plugin (`nitr57/unstable`)               |
+
+**One plugin** means one code base and one place for changes. It still builds two packages, one for NINA
+3.3 on Windows and one for PINS on Linux. The base is `nitr57/unstable`, which already contains every
+commit of the NINA `develop`. Needed before it replaces the two of today: agreement with the maintainer
+of the PINS fork (repository, branches, releases) and a check of every existing feature on both hosts.
+
+## Open questions (maintainer decides)
+
+1. How long does the app support NINA 3.2? Recommended: until some months after the stable NINA 3.3.
+2. Access protection for v3? Recommended: allow an optional token in the contract now and decide
+   separately whether to require it.
+
+## Sources
+
+NINA and PINS use different repositories. Compare each side with its own one, never with a local checkout
+of unknown age.
+
+| Component | NINA                                                         | PINS                                                   |
+| --------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| Plugin    | `Touch-N-Stars/N.I.N.A-Plugin-for-Touch-N-Stars` (`develop`) | `nitr57/N.I.N.A-Plugin-for-Touch-N-Stars` (`unstable`) |
+| ninaAPI   | `christian-photo/ninaAPI`                                    | `nitr57/ninaAPI` (`unstable`)                          |
+| Host      | `isbeorn/nina`                                               | `nitr57/pins` (`unstable`)                             |
+
+The ninaAPI also has a branch `v3`, our template for phase 5: [NINAAPI-V3.md](NINAAPI-V3.md).
+
+Known to exist in the PINS fork of the ninaAPI only: `TempChangeRunning` (camera), `CanReverse`, `Reverse`,
+`CanSetMaxStep`, `MaxStep` (focuser), `/equipment/guidecamera/*`, `/mlastro/*`, `/version/pins`.
+
+## Exceptions to the rules
+
+None.

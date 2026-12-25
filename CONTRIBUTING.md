@@ -67,6 +67,12 @@ The current Celestia Atlas boundary and its release checks are documented in
   `src/services/__tests__/apiServiceErrorContract.snapshot.json` reject.
   ESLint reports the dead pattern (`tns/no-dead-axios-catch`).
 
+- The connections to the backends are being rebuilt. Do not add new uses of the
+  ninaAPI (`/v2/api`, `/v2/*` sockets) or new WebSocket/SignalR connections; new
+  backend functions belong into the Touch'N'Stars plugin. The rules are in
+  [docs/rebuild/GUIDELINES.md](docs/rebuild/GUIDELINES.md), `npm run ratchet:check`
+  enforces them.
+
 Prettier enforces single quotes, semicolons, and two-space indentation. ESLint
 checks `src`, Vite configuration, and its own configuration with a persistent
 cache under `.cache/eslint`; generated build and cache trees are excluded.

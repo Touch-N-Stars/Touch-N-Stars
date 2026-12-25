@@ -1,0 +1,4 @@
+{
+  "code": "request.unknownAddress",
+  "message": "Unknown address: GET /api/v3/nothing"
+}

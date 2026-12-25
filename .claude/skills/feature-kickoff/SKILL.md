@@ -53,7 +53,8 @@ Read enough to make the criteria concrete rather than generic. Typically:
 
 If the feature needs a backend endpoint that does not exist yet, that is an
 acceptance criterion of its own and a dependency on the plugin-server repo —
-name it explicitly. Load the `api-endpoint` skill when that is the case.
+name it explicitly. Load the `api-endpoint` skill when that is the case. It belongs into the plugin
+server, never into new ninaAPI calls (`docs/rebuild/GUIDELINES.md`).
 
 ## Step 3 — write criteria that can fail
 
