@@ -27,6 +27,9 @@ Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
 - [ ] **Der Dashboard-Schlüssel von Night Summary geht im Klartext heraus.** In der Fassung auf PINS fehlt
       `DashboardApiKey` in `SecretSettingsFields` (`NightSummaryController.cs`). Im gemeinsamen Plugin ist das behoben.
       **Frage:** Will er es in der jetzigen PINS-Version vorab beheben?
+- [ ] **Auch Ground Station gibt Zugangsschlüssel im Klartext heraus**: Telegram, Slack, Pushover und IFTTT
+      (`GroundStationController.cs`). Die Passwörter für E-Mail und MQTT lässt er schon aus. Das ist noch nirgends
+      behoben, auch nicht im gemeinsamen Plugin. **Frage:** Behebt er es, oder machen wir das?
 - [ ] **Eine beschädigte Sequenzdatei löscht die globalen Variablen** der Sequenz, die geladen bleibt. Am Test-Pi
       nachgestellt, im gemeinsamen Plugin behoben. Gleiche Frage.
 

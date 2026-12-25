@@ -41,30 +41,28 @@ one-hour comparison, cooling, a real phone. For phase 1 the code that the PINS f
 One row per finished change. "yes" only for a test against the running program, with date and version;
 unit tests and fakes do not count. Write "no" and the reason otherwise.
 
-| Change                                                              | Repository | Reviewed        | Tested on NINA                                                                           | Tested on the PINS test Pi                                                         |
-| ------------------------------------------------------------------- | ---------- | --------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Rules, contract, plan and CI guard                                  | app        | no              | not applicable, no runtime code                                                          | not applicable, no runtime code                                                    |
-| One project for NINA 3.3 and PINS                                   | plugin     | yes, 2026-12-25 | partly, 2026-12-25, 3.3.0.1075: loads, 111 old GET addresses compared, differences below | partly, 2026-12-25, 3.3.0.1073: loads, 226 old GET addresses the same              |
-| Camera prototype: `/info`, `/state`, `/ws/events`                   | plugin     | yes, 2026-12-25 | yes, 2026-12-25, 3.3.0.1075, two simulators: S1, S2, S4, S6 (12 s), S7, S9; not cooling  | yes, 2026-12-25, 3.3.0.1073, simulator: S1, S2, S4, S6 (12 s), S7, S9; not cooling |
-| Flats without filter change on NINA 3.3 (wheel moved to position 0) | plugin     | yes, 2026-12-25 | yes, 2026-12-25: released plugin moves from 3 to 0, the new one stays at 3               | no: PINS had the fix before                                                        |
-| Test tools `tools/v3-*.mjs`, `endpoint-sweep`, `flats-filter-check` | plugin     | no              | used for the rows above                                                                  | used for the rows above                                                            |
+| Change                                                                                              | Repository | Reviewed               | Tested on NINA                                                                                                                                                                              | Tested on the PINS test Pi                                                                                                                      |
+| --------------------------------------------------------------------------------------------------- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rules, contract, plan and CI guard                                                                  | app        | no                     | not applicable, no runtime code                                                                                                                                                             | not applicable, no runtime code                                                                                                                 |
+| One project for NINA 3.3 and PINS                                                                   | plugin     | yes, 2026-12-25        | yes, 2026-12-25, 3.3.0.1075: loads, 90 of 111 old GET addresses the same; the rest has added fields or was removed on purpose                                                               | yes, 2026-12-25, 3.3.0.1073: loads, 222 of 226 the same, 3 differ because Night Summary there is too old, 1 only until the first exposure       |
+| Merge repair: Night Summary, sequence editor, flats, Bayer offsets, file names, version             | plugin     | yes, 2026-12-25, twice | partly, 2026-12-25: Night Summary, load, clear, reset, damaged files, linked templates, flats without filter; not sky flats, a full disk, Bayer offsets, the question about unsaved changes | partly, 2026-12-25: load, clear, reset, damaged files, linked templates; Night Summary 3.1.0 is reported as too old                             |
+| Camera prototype: `/info`, `/state`, `/ws/events`                                                   | plugin     | yes, 2026-12-25        | yes, 2026-12-25, 3.3.0.1075, three simulators: S1, S2, S4, S6 (12 s), S7 with a pulled cable, S9, cooling; one hour with 86 exposures: 1787 comparisons, no difference                      | yes, 2026-12-25, 3.3.0.1073, simulator: S1, S2, S4, S6 (12 s), S7, S9; one hour with 78 exposures: 1664 comparisons, no difference; not cooling |
+| Flats without filter change on NINA 3.3 (wheel moved to position 0)                                 | plugin     | yes, 2026-12-25        | yes, 2026-12-25: released plugin moves from 3 to 0, the new one stays at 3                                                                                                                  | no: PINS had the fix before                                                                                                                     |
+| Test tools `tools/v3-*.mjs`, `endpoint-sweep`, `flats-filter-check`, `sequence-check`, `alpaca-sim` | plugin     | no                     | used for the rows above                                                                                                                                                                     | used for the rows above                                                                                                                         |
 
 S numbers: [TESTING.md](TESTING.md). S3, S5 and S10 need the app, S8 is still open.
 
-### Known problems of the merged plugin on NINA 3.3
+### Known problems of the merged plugin
 
-To be fixed before it can replace the NINA plugin of today. Old `#if PINS` branches treat 3.3 like 3.1.2:
-
-- Sequence editor: linked templates are neither detected nor resolved, user symbols of the old sequence stay
-  after loading, a move is not marked as an unsaved change.
-- Flats: `ImageSaveFailed` is not handled, sky flats do not report "too dim" or "too bright".
-- Image preview: Bayer offsets are ignored.
-- PHD2 camera and mount selection is missing; it was removed in the PINS fork.
-- Night Summary returns an empty list and other fields: the fork kept an old variant with internal types. More
-  code of `develop` was lost when the fork merged it, although git shows every commit as contained.
-- `/api/indi/*` answers 404 on NINA instead of a list.
-- `MinimumApplicationVersion` is still 3.1.2, so NINA 3.2 would accept the plugin and fail to load it.
+- PINS: Night Summary 3.1.0, which PINS ships, is too old (open question 3).
+- PHD2 camera and mount selection stays removed as in the PINS fork; the app still asks for it on PINS
+  ([FEHLERLISTE.md](FEHLERLISTE.md) no. 20).
+- `/api/indi/{device}` answers 404 on NINA instead of a fixed list. The app needs it on PINS only; the setup wizard and
+  the simple mode were not checked for that.
 - The release workflows still package `net8.0-windows`.
+
+For area 6 (camera commands): a new cooling or warming has to wait until the canceled one has ended, otherwise the
+old one overwrites the target temperature ([FEHLERLISTE.md](FEHLERLISTE.md) no. 23).
 
 ## Decisions
 
