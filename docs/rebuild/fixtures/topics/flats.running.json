@@ -1,0 +1,49 @@
+{
+  "Workflow": 2,
+  "RunId": "3f0c8a5be2d14b7b9f3e5a1c6d7e8f90",
+  "State": "Running",
+  "Phase": "flats",
+  "Type": "flats",
+  "Mode": "AutoExposure",
+  "StopRequested": false,
+  "WaitingForCover": false,
+  "TotalIterations": 20,
+  "CompletedIterations": 7,
+  "TotalFilters": 2,
+  "CompletedFilters": 1,
+  "CurrentFilterId": 1,
+  "CurrentFilterName": "Ha",
+  "CurrentADU": 32110.5,
+  "BitDepth": 16,
+  "DarkCount": 10,
+  "StartedAt": "2026-12-25T21:30:00Z",
+  "Filters": [
+    {
+      "FilterId": 0,
+      "FilterName": "L",
+      "State": "success",
+      "Completed": 20,
+      "SaveFailed": 0,
+      "Count": 20,
+      "ExposureTime": 1.25,
+      "Brightness": 40,
+      "LastADU": 32750,
+      "DarkState": "pending",
+      "DarkCompleted": 0,
+      "DarkSaveFailed": 0,
+      "DarkCount": 10
+    },
+    {
+      "FilterId": 1,
+      "FilterName": "Ha",
+      "State": "running",
+      "Completed": 7,
+      "SaveFailed": 1,
+      "Count": 20,
+      "DarkState": "pending",
+      "DarkCompleted": 0,
+      "DarkSaveFailed": 0,
+      "DarkCount": 10
+    }
+  ]
+}

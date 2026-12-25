@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "sequence.readFailed",
+    "message": "driver gone"
+  }
+}

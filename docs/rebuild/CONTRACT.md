@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices and [dialogs, messages and progress](#dialogs-messages-and-progress). Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress) and the [running work](#running-work). Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -367,6 +367,140 @@ done. For display only: a client must not conclude from it whether a job runs or
 | `lines`  | one to three, each with its `slot` (1 to 3) and `text` in NINA's language. A slot keeps its place when another one is empty, so a client can tell the lines apart by it. `value` and `max` are left out if the progress is not known; `value / max` is the share that is done, `max` is greater than 0, and 1 if NINA counts in percent |
 
 Like every topic it changes at most once per second. Steps in between are skipped, the last one is not.
+
+## Running work
+
+What the rig is working on: `sequence`, `autofocus`, `flats` and `images`. Four objects that are always there, the same on NINA and
+PINS, so the fixtures have no platform in their name: `topics/<topic>.<state>.json`, `events/images.saved.json`. There is no
+`"NaN"` in them; an unknown value is left out.
+
+The plugin only watches. After a restart of the plugin, or of NINA, some of it is gone; the sections say what.
+
+### `sequence`
+
+What changes while a sequence of the advanced sequencer runs. Its content, with names, settings and order, is **not** in here: it stays a
+request, until phase 6 `GET /api/sequence/current`. The simple sequencer is not covered. The plugin looks twice a second.
+
+| Field              | Definition                                                                                                                                                                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `loaded`           | there is a sequence with at least one item, trigger or condition. False for the empty one NINA shows after its start                                                                                                                          |
+| `running`          | NINA is executing it                                                                                                                                                                                                                          |
+| `revision`         | text; changes when something was added, removed, moved or loaded. The `Revision` of the content. Left out, like everything below, while NINA has no sequence at all                                                                           |
+| `targetCount`      | number of targets, disabled ones included. A target within another one does not count                                                                                                                                                         |
+| `target`           | the target being worked on: `id`, `name` and `number`, counted from 1 in the order of the sequence. Left out between two targets                                                                                                              |
+| `runningItems`     | the innermost items and triggers that run, each with `id`, `name` and `type`, its .NET type. Several only if they run side by side. A container is in the list only while nothing in it runs. What a trigger does shows as the trigger itself |
+| `activeConditions` | the conditions of all running containers, from the outside in, with the same three fields. Disabled ones are left out                                                                                                                         |
+| `status`           | object, `id` → status: `RUNNING`, `FINISHED`, `FAILED`, `SKIPPED`, `DISABLED`. An item that is missing has not run yet (`CREATED`)                                                                                                            |
+| `values`           | object, `id` → values that change by themselves, for example of a loop or a waiting time, see below                                                                                                                                           |
+
+- An `id` is the `Id` of the content, for items, triggers and conditions alike. It is valid for this `session` as long as the item is there.
+- A client loads the content when `revision` differs from that of the content it has, and with a new `session`. An id it does not know
+  means the same: its content is out of date. A changed name or setting does **not** change `revision`.
+- NINA has no progress for a single item. An exposure can be counted down with `ExposureEndTime` of the `camera`, and
+  on PINS `progress` shows what is being done.
+
+The fields in `values` have the names of NINA; they are read from every item, trigger and condition that has them, those of plugins included.
+
+| Field                                                                                    | Definition                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Iterations`, `CompletedIterations`                                                      | of a loop                                                                                                                                                                                                                                         |
+| `remainingUntil`                                                                         | when a countdown that is going on will end. The client calculates the time left, no event is sent for it                                                                                                                                          |
+| `RemainingTime`                                                                          | text `hh:mm:ss`; a countdown that stands still. There is either this or `remainingUntil`. **Differs**: a day and more is counted in hours, such as `49:30:00`, where `/api/sequence/status` drops the days; other fields with a duration likewise |
+| `CurrentAltitude`, `TargetAltitude`                                                      | degrees, with one decimal                                                                                                                                                                                                                         |
+| `expectedAt`                                                                             | when the altitude will be reached, to the minute; left out once it is, or if it never will be                                                                                                                                                     |
+| `ExpectedTime`                                                                           | the same as NINA shows it: text in the time zone and the language of NINA, such as `03:12`, or a word that says that it is reached. **Differs**: without the hourglass NINA adds while it calculates                                              |
+| `CurrentMoonIllumination`, `UserMoonIllumination`                                        | %, one decimal for the first; the second is the limit the user has set                                                                                                                                                                            |
+| `InterruptReason`                                                                        | text; what it means if this condition ends early                                                                                                                                                                                                  |
+| `CurrentIllumination`, `TargetIllumination`, `TargetTime`, `ExpectedTimeStr`, `Progress` | only of plugins: text of at most 200 characters, a number with at most four decimals, true or false, or a time. Lists and objects are left out, they are part of the content                                                                      |
+
+### `autofocus`
+
+The run that is going on and how the last one ended, for the autofocus of NINA and Hocus Focus alike.
+
+| Field     | Definition                                                                                                                                           |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `running` | false as soon as the result is known. NINA may still be busy after that: moving the focuser back, changing the filter, starting to guide again       |
+| `run`     | only while `running` is true: `startedAt`, `startedBy`, `attempt` (from 1; NINA starts again if a result looks bad) and the `points` of this attempt |
+| `lastRun` | the last one that ended; left out if there is none. Stays while the next one runs                                                                    |
+
+| Field of `lastRun`                | Definition                                                                                                                                                                                                                                                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `result`                          | `succeeded`, `failed` or `canceled`. **Left out if nobody saw the end**, see below: a client must not take that for a success                                                                                                                                                                                     |
+| `message`                         | why it failed, as in NINA's log, usually in English, at most 300 characters                                                                                                                                                                                                                                       |
+| `startedAt`, `endedAt`            | `startedAt` is left out if the plugin was started later                                                                                                                                                                                                                                                           |
+| `startedBy`                       | `sequence`, its triggers and meridian flip included; `app`, a client of the plugin; `filterOffsets`, the measurement of the filter offsets. Left out if not known, such as on the computer                                                                                                                        |
+| `position`, `value`               | the focus found. Only with `succeeded`, and without a `result` if the run is known from its report alone                                                                                                                                                                                                          |
+| `initialPosition`, `initialValue` | before the run; the value only if NINA measured it                                                                                                                                                                                                                                                                |
+| `temperature`, `filter`           | °C, and the filter used for the run                                                                                                                                                                                                                                                                               |
+| `method`                          | `STARHFR` or `CONTRASTDETECTION`                                                                                                                                                                                                                                                                                  |
+| `fit`                             | the curve NINA used: `HYPERBOLIC`, `PARABOLIC`, `TRENDHYPERBOLIC`, `TRENDPARABOLIC`, `TRENDLINES` or `GAUSSIAN`                                                                                                                                                                                                   |
+| `points`                          | all measured points                                                                                                                                                                                                                                                                                               |
+| `fits`                            | the curves NINA calculated: `hyperbolic`, `quadratic` and `gaussian`, each with `position` and `value` of its lowest point (`gaussian`: highest), `rSquared` and `formula`; `trendLines` with `position` and `value` where the two lines meet, and `leftRSquared`, `rightRSquared`, `leftFormula`, `rightFormula` |
+
+- A point has a `position` in steps and a `value`: the HFR in pixels with `STARHFR`, the contrast with `CONTRASTDETECTION`. 0 means that no
+  stars were found. `error` is the uncertainty, in `lastRun` only. Sorted by `position`, one per position, at most 200.
+- What is only in the report NINA writes, that is everything from `value` on except `temperature` and `filter`, can follow a few seconds after the end. Without a
+  report, for example after a cancellation, it stays away and `points` are those seen during the run.
+- NINA only broadcasts the start, the points and a success. Failures and cancellations are taken from its log, which has to include warnings;
+  otherwise `running` ends without a `result`, or with the start of the next run. The `result` can still be added a moment later.
+- When Hocus Focus replays a saved run, it looks like a run that ends without a `result`: Hocus Focus does not say that it is a replay.
+- **After a start of the plugin in the middle of a run** the run is seen at once if a sequence or Hocus Focus is at it, otherwise, also during a meridian flip, with its next
+  point. `startedAt` and the points before are missing until the report is there. A run that was over before the plugin was started comes from the
+  newest report, without a `result`.
+
+### `flats`
+
+The flat run of the plugin, with the fields of `GET /api/flats/status`. **Differs**: a field without a value is left out, and times are always UTC.
+
+| Field                                    | Definition                                                                                                                                                                                               |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `State`                                  | `Idle` (none since the start of NINA), `Running`, `Finished`, also if it was stopped or failed                                                                                                           |
+| `RunId`                                  | text, new for every run; left out with `Idle`                                                                                                                                                            |
+| `Phase`                                  | `idle`, `flats`, `waiting-for-cover` (somebody has to cover the telescope, then `WaitingForCover` is true), `darks`, `done`                                                                              |
+| `Type`                                   | `flats` or `darks`, what the counters below count                                                                                                                                                        |
+| `Mode`                                   | the mode the run was started with                                                                                                                                                                        |
+| `StopRequested`, `Error`                 | somebody has stopped it; why it ended early, in English                                                                                                                                                  |
+| `TotalIterations`, `CompletedIterations` | images of the current filter; of all filters while there is none                                                                                                                                         |
+| `TotalFilters`, `CompletedFilters`       | filters of this phase; `CompletedFilters` is -1 while no filter is being worked on                                                                                                                       |
+| `CurrentFilterId`, `CurrentFilterName`   | left out while there is none                                                                                                                                                                             |
+| `CurrentADU`, `BitDepth`                 | mean of the last image, and the bits it was measured with                                                                                                                                                |
+| `DarkCount`, `StartedAt`, `FinishedAt`   | dark flats per filter; times                                                                                                                                                                             |
+| `Filters`                                | for each filter `FilterId`, `FilterName`, `State`, `Completed`, `SaveFailed`, `Count`, `ExposureTime` (s), `Brightness`, `LastADU`, `Error`, `DarkState`, `DarkCompleted`, `DarkSaveFailed`, `DarkCount` |
+| `Workflow`                               | version of the way the run is started and confirmed, as in `/api/flats`                                                                                                                                  |
+
+The run lives in the plugin: a restart of NINA ends and forgets it.
+
+### `images`
+
+| Field   | Definition                                                       |
+| ------- | ---------------------------------------------------------------- |
+| `count` | images NINA has saved in this `session`                          |
+| `last`  | the newest one, with the fields below; left out if there is none |
+
+The one-time event `saved` carries the same fields for every image, also if several are saved within a second.
+
+| Field                                                | Definition                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `number`                                             | counts the images of a `session` from 1                                                                             |
+| `Date`                                               | when it was saved                                                                                                   |
+| `Filename`                                           | without the folder. The one field that is the same everywhere: the ninaAPI, whose `Date` differs a little, included |
+| `ImageType`, `TargetName`, `Filter`                  | `LIGHT`, `FLAT`, `DARK`, `BIAS`, `DARKFLAT`, `SNAPSHOT`; names                                                      |
+| `ExposureTime`                                       | s                                                                                                                   |
+| `CameraName`, `Temperature`, `Gain`, `Offset`        | `Temperature` of the sensor in °C. **Differs**: left out where the ninaAPI has -1 or `"NaN"`                        |
+| `TelescopeName`, `FocalLength`                       | mm                                                                                                                  |
+| `FocuserPosition`, `FocuserTemperature`              | steps, °C; left out if the focuser does not tell. The names of the ninaAPI on PINS; the one on NINA has neither     |
+| `RmsText`                                            | guiding error during the exposure, as NINA shows it                                                                 |
+| `Stars`, `HFR`, `HFRStDev`                           | left out if the stars were not measured. In pixels, unless the star detection of a plugin measures in arcseconds    |
+| `Mean`, `Median`, `StDev`, `Min`, `Max`, `IsBayered` | statistics in ADU                                                                                                   |
+
+- A client that shows a list loads it once and then adds what `saved` brings. It loads the list again with a new `session`, or when `number` or
+  `count` jumps by more than one. Until there is a list in v3 that is the one of the ninaAPI.
+- On PINS the entries of that list also have `Id` and `IsDeleted`, which are the ninaAPI's own and unknown to v3. An entry added from `saved` has neither.
+  So until v3 has its own list, a client that wants to delete an image loads the list again first, finds the entry by its `Filename`
+  and uses its `Id`. If there is none, or more than one, it does not delete anything.
+- After a start of the plugin in the middle, `last` is the newest image in NINA's history, without `number`, `CameraName`, `Temperature`, `Gain`, `Offset`,
+  `TelescopeName`, `FocalLength`, `FocuserTemperature` and `HFRStDev`, and `Date` is about when it was taken. `count` begins with 0.
+- Only what was saved counts: no snapshots that are not saved, no images of an autofocus or a plate solve. Deleting a file changes nothing here.
 
 ## Changing the contract
 

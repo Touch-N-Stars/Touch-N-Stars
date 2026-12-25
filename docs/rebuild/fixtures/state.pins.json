@@ -1,6 +1,6 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 15,
+  "seq": 19,
   "capabilities": {
     "nativeGuider": true,
     "guideCamera": true,
@@ -489,6 +489,30 @@
       "CanGetLockPosition": true
     },
     "dialogs": [],
+    "sequence": {
+      "loaded": false,
+      "running": false
+    },
+    "autofocus": {
+      "running": false
+    },
+    "flats": {
+      "Workflow": 2,
+      "State": "Idle",
+      "Phase": "idle",
+      "Type": "flats",
+      "StopRequested": false,
+      "WaitingForCover": false,
+      "TotalIterations": 0,
+      "CompletedIterations": 0,
+      "TotalFilters": 0,
+      "CompletedFilters": -1,
+      "DarkCount": 0,
+      "Filters": []
+    },
+    "images": {
+      "count": 0
+    },
     "messages": [],
     "progress": []
   }

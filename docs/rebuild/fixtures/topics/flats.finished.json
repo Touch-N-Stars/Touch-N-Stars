@@ -1,0 +1,35 @@
+{
+  "Workflow": 2,
+  "RunId": "3f0c8a5be2d14b7b9f3e5a1c6d7e8f90",
+  "State": "Finished",
+  "Phase": "done",
+  "Type": "flats",
+  "Mode": "AutoExposure",
+  "StopRequested": false,
+  "WaitingForCover": false,
+  "Error": "Stopped because a sequence started",
+  "TotalIterations": 20,
+  "CompletedIterations": 7,
+  "TotalFilters": 1,
+  "CompletedFilters": -1,
+  "DarkCount": 0,
+  "StartedAt": "2026-12-25T21:30:00Z",
+  "FinishedAt": "2026-12-25T21:35:00Z",
+  "Filters": [
+    {
+      "FilterId": 0,
+      "FilterName": "L",
+      "State": "stopped",
+      "Completed": 7,
+      "SaveFailed": 0,
+      "Count": 20,
+      "ExposureTime": 1.25,
+      "Brightness": 40,
+      "LastADU": 32750,
+      "DarkState": "none",
+      "DarkCompleted": 0,
+      "DarkSaveFailed": 0,
+      "DarkCount": 0
+    }
+  ]
+}

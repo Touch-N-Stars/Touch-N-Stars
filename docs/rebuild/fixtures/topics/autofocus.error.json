@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "autofocus.readFailed",
+    "message": "driver gone"
+  }
+}
