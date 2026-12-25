@@ -3,6 +3,8 @@
   "pluginVersion": "1.6.4.0",
   "capabilities": {
     "nativeGuider": true,
-    "guideCamera": true
+    "guideCamera": true,
+    "messages": true,
+    "progress": true
   }
 }

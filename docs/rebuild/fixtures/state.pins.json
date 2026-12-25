@@ -1,9 +1,11 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 12,
+  "seq": 15,
   "capabilities": {
     "nativeGuider": true,
-    "guideCamera": true
+    "guideCamera": true,
+    "messages": true,
+    "progress": true
   },
   "topics": {
     "camera": {
@@ -485,6 +487,9 @@
       "CanClearCalibration": true,
       "CanSetShiftRate": true,
       "CanGetLockPosition": true
-    }
+    },
+    "dialogs": [],
+    "messages": [],
+    "progress": []
   }
 }

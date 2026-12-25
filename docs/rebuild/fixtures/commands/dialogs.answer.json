@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/api/v3/dialogs/b1f0c2d4e6a8-2/answer",
+  "body": {
+    "requestId": "5b0f6f0e-6f0b-4a0c-8a53-0d7a3f1c2b11",
+    "button": "Cancel"
+  },
+  "status": 200,
+  "answer": {}
+}

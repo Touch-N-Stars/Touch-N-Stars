@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events` and the [topics](#topics) of the devices. Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices and [dialogs, messages and progress](#dialogs-messages-and-progress). Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -37,7 +37,15 @@ The ninaAPI does everything with `GET`, even moving the mount. v3 uses the metho
 - A wrong method answers `405` with an `Allow` header.
 - Answers of `GET` carry `Cache-Control: no-store`; images with a fixed address may be cached.
 
-`/info` answers `contractVersion` (integer, 0 while this is a draft), `pluginVersion` and `capabilities`.
+`/info` answers `contractVersion` (integer, 0 while this is a draft), `pluginVersion` and `capabilities`. A capability
+that is false or missing means that this rig does not have it; its topics never appear and its commands answer `501`.
+
+| Capability     | Meaning                                                               |
+| -------------- | --------------------------------------------------------------------- |
+| `nativeGuider` | the guider built into PINS                                            |
+| `guideCamera`  | the second camera, topic `guidecamera`                                |
+| `messages`     | the topic `messages`; PINS only, NINA does not hand its messages over |
+| `progress`     | the topic `progress`; PINS only, NINA does not hand its progress over |
 
 ## State
 
@@ -64,7 +72,7 @@ The ninaAPI does everything with `GET`, even moving the mount. v3 uses the metho
   never merges the two.
 - NaN and infinity are sent as the strings `"NaN"`, `"Infinity"` and `"-Infinity"`.
 - Device field names stay as the ninaAPI delivers them, so stores and components need not move at
-  the same time.
+  the same time. Fields this contract defines itself start with a lower case letter.
 
 ## Events
 
@@ -75,7 +83,7 @@ The ninaAPI does everything with `GET`, even moving the mount. v3 uses the metho
 - `seq` increases by exactly one per event, for all clients alike.
 - `changed` carries the **whole** topic, never a partial update. It is sent on a real change only, at
   most once per second and topic, and always ends with the latest value.
-- Every other type is a one-time event (image saved, job failed, dialog opened). One-time events are
+- Every other type is a one-time event (image saved, job failed). One-time events are
   never merged or skipped.
 - The order of a topic change and a one-time event of the same moment is not defined, only `seq` counts.
 - A heartbeat is sent as the first message after connecting and then every 5 s: `{ "session", "seq", "type": "heartbeat" }`. It repeats the last
@@ -95,12 +103,15 @@ returns from the background. After 12 s without any message the socket counts as
 reads `/state` every 2 s until the socket is back.
 
 One-time events missed during a gap are not sent again. Whatever must survive a gap therefore has to
-be part of the state: open dialogs, running and recently finished jobs, the last image.
+be part of the state: open dialogs, the last messages, running and recently finished jobs, the last image.
 
 ## Commands and jobs
 
-- The body carries a `requestId` chosen by the client. The plugin executes the same `requestId` once
-  and answers a repetition with the first result.
+- The body carries a `requestId` chosen by the client, a text that is new for every command. The plugin executes the same
+  `requestId` once and answers a repetition with the first result, also when that was an error or is still being worked on.
+  So a user who tries again needs a new `requestId`. A `requestId` that was used for a different command answers `400`.
+  The plugin remembers the last 1000 and forgets them when it restarts.
+- A body has at most 64 KB, a `requestId` or a name in it, such as that of a button, at most 200 characters. More answers `400`.
 - A command that finishes quickly answers `200` with its result. A long one answers `202` with
   `{ "jobId": "af-17" }` and continues when the app closes.
 - A job has a `state`: `running`, `succeeded`, `failed` or `canceled`. Progress and result arrive in
@@ -115,7 +126,7 @@ stable and is what the app translates; `message` is for logs.
 | Status | Meaning                                                             |
 | ------ | ------------------------------------------------------------------- |
 | `400`  | invalid input                                                       |
-| `404`  | unknown address, job or image                                       |
+| `404`  | unknown address, job or image; dialog that is not open              |
 | `405`  | wrong method; `Allow` names the right ones                          |
 | `409`  | not possible in the current state, e.g. mount parked, not connected |
 | `500`  | unexpected error in the plugin or in NINA                           |
@@ -260,6 +271,102 @@ connected has to be treated as not safe.
 NINA does not poll guiders: a `changed` event follows a guide step, a change of `State` or connecting and disconnecting.
 Steps faster than one per second are merged like every other change, and a step with exactly the values of the last one is
 no event. This topic is therefore not a complete record of the steps; a guiding graph that needs one needs its own source.
+
+## Dialogs, messages and progress
+
+Three lists, always complete. An empty list means that there is nothing. Fixtures: `topics/<topic>.open.json`, with `.nina` or
+`.pins` before `.json` where the platforms differ, `topics/<topic>.error.json` and `commands/dialogs.<command>.json`.
+
+### `dialogs`
+
+The dialogs and message boxes that are open in NINA right now, the oldest first. A dialog that is answered, on the computer or by any
+client, or that closes by itself, is no longer in the list. There is no one-time event for opening or closing: the list is
+in the state, and dialogs are told apart by their `id`. The plugin looks twice a second.
+
+| Field           | Definition                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | text; never given to another dialog, not even after a restart                                                                                                                                                                                                                                                                                                                                                    |
+| `type`          | what kind of dialog it is: the .NET type of its content, the same on NINA and PINS, e.g. `NINA.Core.MyMessageBox.MyMessageBox` for a message box                                                                                                                                                                                                                                                                 |
+| `title`         | in NINA's language                                                                                                                                                                                                                                                                                                                                                                                               |
+| `text`          | the question or message, or what is being done at the moment; left out if there is none. On NINA the texts of an unknown dialog are collected from its window, one per line, unless it has more than 20 of them                                                                                                                                                                                                  |
+| `buttons`       | those that can be pressed now, each with `id`, `text`, `isDefault` and `isCancel`. NINA often marks neither, for example in the message box of a sequence, so a client shows all buttons with their text and never guesses which one goes on. An `id` is unique within its dialog and keeps its meaning while the dialog is open. `text` is in NINA's language, on PINS in English. On NINA at most the first 20 |
+| `canClose`      | `close`, see below, is possible now. False for message boxes: PINS has nothing to close them with, and the X they have on NINA is the same as `No` or `Cancel`                                                                                                                                                                                                                                                   |
+| `plateSolving`  | with `type` `NINA.WPF.Base.ViewModel.PlateSolvingStatusVM` only                                                                                                                                                                                                                                                                                                                                                  |
+| `meridianFlip`  | with `type` `NINA.WPF.Base.ViewModel.MeridianFlipVM` only                                                                                                                                                                                                                                                                                                                                                        |
+| `manualRotator` | with `type` `NINA.Equipment.Equipment.MyRotator.ManualRotator` only                                                                                                                                                                                                                                                                                                                                              |
+
+- `plateSolving.solves`: the results so far, the oldest first, each with `time`, `success`, `rotation` (position angle, degrees) and,
+  once it was compared with the target, `raError`, `decError`, `distance` (arcseconds) and `bearing` (degrees).
+- `meridianFlip`: `remainingSeconds` of the current waiting time and `steps`, each with `id`, `title` (in NINA's language),
+  `finished` and `isCurrent`.
+- `manualRotator`: `position`, `targetPosition` and `rotation`, the angle still to turn, in degrees; `direction` in NINA's language.
+
+On NINA a modal dialog blocks the windows that were open before it, for the mouse and for v3 alike: as long as it is open, they have no
+`buttons` and `canClose` is false. So a client shows the newest dialog first and lets it be answered before the others.
+
+Windows of Windows itself, such as those for choosing a file, are not in the list, but they block the others as well. PINS closes a message box after 5 minutes with
+its default button. PINS lists every button of a dialog, because it does not know which of them can be pressed at the moment.
+
+Until phase 6 the old dialog hub of PINS stays open for older apps. The plugin does not know about its answers: if one arrives there at the
+same moment as one through v3, both may be carried out, or v3 answers `200` although the other one counted.
+
+| Command                            | Body                             | Does                                          |
+| ---------------------------------- | -------------------------------- | --------------------------------------------- |
+| `POST /api/v3/dialogs/<id>/answer` | `requestId`, `button` (its `id`) | presses this button                           |
+| `POST /api/v3/dialogs/<id>/close`  | `requestId`                      | the same as the close button in the title bar |
+
+Both answer `200` with `{}` once the button is pressed. Whether that closes the dialog is up to the dialog: some have buttons
+that only do something. What the button started may still be running. There is no command for "the current dialog" or for all of them.
+
+`close` is not harmless. What it means is up to the dialog, on NINA and PINS alike, so a client says so before it offers it:
+
+- Meridian flip: cancels the flip like its `Cancel` button. The sequence goes on, and what was switched off for the flip, such as
+  tracking and guiding, is **not** switched on again.
+- The message box instruction of a sequence (`type` `NINA.Sequencer.SequenceItem.Utility.MessageBoxResult`): the sequence goes on, as with
+  `Continue`.
+- Plate solving: only the window goes, the solving continues.
+
+| Error                   | Status | Meaning                                                                                                       |
+| ----------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
+| `dialogs.notOpen`       | `404`  | not open, or not any more: somebody else was faster, it closed by itself, or it belongs to a previous session |
+| `dialogs.noSuchButton`  | `409`  | the dialog has no such button, or it cannot be pressed at the moment                                          |
+| `dialogs.cannotClose`   | `409`  | `canClose` is false, so it has to be answered                                                                 |
+| `dialogs.beingAnswered` | `409`  | another command is pressing a button of this dialog right now                                                 |
+| `dialogs.notResponding` | `500`  | NINA's user interface did not react for 5 s. The button was not pressed and will not be pressed later         |
+
+After any of these errors nothing was pressed. After `server.unexpected` that is not certain.
+
+### `messages`
+
+What NINA shows as a notification for a while. Only with the capability `messages`. The last 50 since the plugin was started, the oldest
+first.
+
+| Field            | Definition                                           |
+| ---------------- | ---------------------------------------------------- |
+| `id`             | number; grows with every message of a session        |
+| `time`           | when it was shown                                    |
+| `type`           | `information`, `success`, `warning`, `error`         |
+| `title`          | left out for most messages                           |
+| `text`           | in NINA's language                                   |
+| `displaySeconds` | how long NINA wants it to be shown; 86400 for errors |
+
+A client pops up a message only if its `id` is higher than the last one it has seen in the same `session`. What the first state after the start of
+the client or after a new `session` contains counts as seen: it may be listed, but does not pop up. That way a message that arrived during a gap is
+shown once and an old one never again. There is no one-time event.
+After a long gap in the same `session` it pops up only the newest 3 of the new ones; the others are just in the list.
+
+### `progress`
+
+What NINA is working on, as in its status bar. Only with the capability `progress`. Sorted by `source`. An entry disappears when the work is
+done. For display only: a client must not conclude from it whether a job runs or has succeeded.
+
+| Field    | Definition                                                                                                                                                                                                                                                                                                                              |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `source` | who reports; unique in the list                                                                                                                                                                                                                                                                                                         |
+| `time`   | of the last report                                                                                                                                                                                                                                                                                                                      |
+| `lines`  | one to three, each with its `slot` (1 to 3) and `text` in NINA's language. A slot keeps its place when another one is empty, so a client can tell the lines apart by it. `value` and `max` are left out if the progress is not known; `value / max` is the share that is done, `max` is greater than 0, and 1 if NINA counts in percent |
+
+Like every topic it changes at most once per second. Steps in between are skipped, the last one is not.
 
 ## Changing the contract
 

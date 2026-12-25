@@ -1,0 +1,31 @@
+[
+  {
+    "id": 1,
+    "time": "2026-12-25T21:30:00Z",
+    "type": "information",
+    "text": "Sequence started",
+    "displaySeconds": 5
+  },
+  {
+    "id": 2,
+    "time": "2026-12-25T21:31:00Z",
+    "type": "success",
+    "title": "Autofocus",
+    "text": "Finished at 12000",
+    "displaySeconds": 5
+  },
+  {
+    "id": 3,
+    "time": "2026-12-25T21:32:00Z",
+    "type": "warning",
+    "text": "Guide star lost",
+    "displaySeconds": 10
+  },
+  {
+    "id": 4,
+    "time": "2026-12-25T21:33:00.5Z",
+    "type": "error",
+    "text": "Failed to download image",
+    "displaySeconds": 86400
+  }
+]

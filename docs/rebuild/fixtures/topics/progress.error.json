@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "progress.readFailed",
+    "message": "driver gone"
+  }
+}

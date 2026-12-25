@@ -1,0 +1,9 @@
+{
+  "method": "POST",
+  "path": "/api/v3/dialogs/b1f0c2d4e6a8-2/close",
+  "body": {
+    "requestId": "c2a1e9d4-0d51-4a39-b7b5-93f6b1f0a7e2"
+  },
+  "status": 200,
+  "answer": {}
+}
