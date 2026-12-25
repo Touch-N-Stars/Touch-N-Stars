@@ -93,8 +93,11 @@ of the PINS fork (repository, branches, releases) and a check of every existing 
 1. How long does the app support NINA 3.2? Recommended: until some months after the stable NINA 3.3.
 2. Access protection for v3? Recommended: allow an optional token in the contract now and decide
    separately whether to require it.
-3. Which Night Summary version do PINS users have? The merged plugin needs one with the public interface that
-   exists since 2026-07-23; with an older one the page says that the plugin is not loaded.
+3. Night Summary on PINS: the merged plugin needs Night Summary 3.3.0 (2026-08-08) or later, the first release with
+   the public interface. PINS ships its own build from `nitr57/nina.plugin.nightsummary`, which is still at 3.1.0
+   (2026-05-19, checked 2026-12-25; the test Pi has it too). Released like this, the Night Summary page would stop
+   working for every PINS user. Recommended: Nico updates that fork first and PINS ships both packages together.
+   The alternative is to keep the old access to the internal types as a fallback for PINS.
 
 ## Sources
 
