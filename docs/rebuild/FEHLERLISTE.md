@@ -52,6 +52,12 @@ Vor einer Meldung an Christian erst nachstellen.
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------- |
 | 19  | Nach dem Abbruch einer Aufnahme meldet die Kamera bis zur nächsten Abfrage weiter „belichtet“ (`IsExposing`). PINS setzt den Wert sofort. | niedrig | Quelltext |
 
+## App
+
+| Nr. | Fehler                                                                                                                                                                                                                                                                          | Schwere | Beleg                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------ |
+| 20  | Auf PINS fragt die App die gewählte PHD2-Kamera und -Montierung über Adressen ab, die es im Plugin seit Februar 2026 nicht mehr gibt (`/phd2/camera/list`, `/phd2/camera/selected`, `/phd2/mount/selected`). Die Aufrufe laufen ins Leere (`PHD2Profil.vue`, `guiderStore.js`). | niedrig | Adressen live geprüft (404), Aufruf im Quelltext |
+
 ## Geprüft und kein Fehler
 
 - **Schwenkgeschwindigkeit auf deutschem Windows.** Die ninaAPI liest die Zahl abhängig von der

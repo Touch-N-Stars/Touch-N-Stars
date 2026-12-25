@@ -91,6 +91,12 @@ of the PINS fork (repository, branches, releases) and a check of every existing 
 1. How long does the app support NINA 3.2? Recommended: until some months after the stable NINA 3.3.
 2. Access protection for v3? Recommended: allow an optional token in the contract now and decide
    separately whether to require it.
+3. Which version does the merged plugin require at least? Set for now: 3.3.0.1073, the PINS version on the test
+   Pi. PINS checks the same value, so older PINS installations would be refused.
+4. Resetting a sequence item: only the item itself (PINS fork, 2026-06-01, a bug fix) or also everything after it
+   (NINA `develop`)? The merged plugin resets only the item for now. Recommended: ask Nico for the reason first.
+5. Which Night Summary version do PINS users have? The merged plugin needs one with the public interface that
+   exists since 2026-07-23; with an older one the page says that the plugin is not loaded.
 
 ## Sources
 
