@@ -2,20 +2,21 @@
 
 Last updated: 2026-12-25
 
-**Current phase: 0, and the start of 1.** The camera prototype runs on NINA and on the test Pi. Missing for phase 0: the
-one-hour comparison, cooling, a real phone. For phase 1 the code that the PINS fork lost from `develop` is being brought back.
+**Current phase: 2 and the first part of 3.** Phase 0 has met its exit criteria on NINA and on the test Pi. Phase 1 is finished on
+the branch; merging and releasing it waits for the agreement with the maintainer of PINS ([NICO.md](NICO.md)). In progress: the
+connection layer of the app, for now only compared with the old path, and the topics of the other devices.
 
 ## Phases
 
-| Phase | Content                                               | State       |
-| ----- | ----------------------------------------------------- | ----------- |
-| 0     | prototype with the camera only, for NINA 3.3 and PINS | in progress |
-| 1     | one plugin code base for NINA 3.3 and PINS            | in progress |
-| 2     | connection layer in the app (`src/services/rig/`)     | open        |
-| 3     | state and events from the plugin, polling as fallback | open        |
-| 4     | one address, the plugin forwards to the ninaAPI       | open        |
-| 5     | replace the ninaAPI area by area                      | open        |
-| 6     | remove the old paths                                  | open        |
+| Phase | Content                                               | State                           |
+| ----- | ----------------------------------------------------- | ------------------------------- |
+| 0     | prototype with the camera only, for NINA 3.3 and PINS | done                            |
+| 1     | one plugin code base for NINA 3.3 and PINS            | done on the branch, merge waits |
+| 2     | connection layer in the app (`src/services/rig/`)     | in progress                     |
+| 3     | state and events from the plugin, polling as fallback | in progress                     |
+| 4     | one address, the plugin forwards to the ninaAPI       | open                            |
+| 5     | replace the ninaAPI area by area                      | open                            |
+| 6     | remove the old paths                                  | open                            |
 
 ## Areas (phase 5)
 
@@ -48,6 +49,7 @@ unit tests and fakes do not count. Write "no" and the reason otherwise.
 | Merge repair: Night Summary, sequence editor, flats, Bayer offsets, file names, version                                 | plugin     | yes, 2026-12-25, twice | partly, 2026-12-25: Night Summary, load, clear, reset, damaged files, linked templates, flats without filter; not sky flats, a full disk, Bayer offsets, the question about unsaved changes | partly, 2026-12-25: load, clear, reset, damaged files, linked templates; Night Summary 3.1.0 is reported as too old                                                     |
 | Camera prototype: `/info`, `/state`, `/ws/events`                                                                       | plugin     | yes, 2026-12-25        | yes, 2026-12-25, 3.3.0.1075, three simulators: S1, S2, S4, S6 (12 s), S7 with a pulled cable, S8, S9, cooling; one hour with 86 exposures: 1787 comparisons, no difference                  | yes, 2026-12-25, 3.3.0.1073, simulator: S1, S2, S4, S6 (12 s), S7, S8, S9, cooling with the INDI simulator; one hour with 78 exposures: 1664 comparisons, no difference |
 | Flats without filter change on NINA 3.3 (wheel moved to position 0)                                                     | plugin     | yes, 2026-12-25        | yes, 2026-12-25: released plugin moves from 3 to 0, the new one stays at 3                                                                                                                  | no: PINS had the fix before                                                                                                                                             |
+| Tests of both builds on every pull request, release workflows for .NET 10                                               | plugin     | no                     | not applicable; the steps ran from fresh clones                                                                                                                                             | not applicable; the steps ran from fresh clones                                                                                                                         |
 | Test tools `tools/v3-*.mjs`, `endpoint-sweep`, `flats-filter-check`, `sequence-check`, `v3-profile-check`, `alpaca-sim` | plugin     | no                     | used for the rows above                                                                                                                                                                     | used for the rows above                                                                                                                                                 |
 
 S numbers: [TESTING.md](TESTING.md). S3, S5 and S10 need the app.
@@ -59,7 +61,8 @@ S numbers: [TESTING.md](TESTING.md). S3, S5 and S10 need the app.
   ([FEHLERLISTE.md](FEHLERLISTE.md) no. 20).
 - `/api/indi/{device}` answers 404 on NINA instead of a fixed list. The app needs it on PINS only; the setup wizard and
   the simple mode were not checked for that.
-- The release workflows still package `net8.0-windows`.
+- The test workflow needs `docs/rebuild/fixtures` on `develop` of the app, so the app side has to be merged first. The changed
+  release workflows were only run by hand on a computer, not on GitHub.
 
 For area 6 (camera commands): a new cooling or warming has to wait until the canceled one has ended, otherwise the
 old one overwrites the target temperature ([FEHLERLISTE.md](FEHLERLISTE.md) no. 23).
