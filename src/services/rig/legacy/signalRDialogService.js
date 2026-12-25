@@ -67,6 +67,10 @@ class SignalRDialogService {
     return this._service.isSignalRConnected();
   }
 
+  isActive() {
+    return this._service.isActive();
+  }
+
   clickButton(contentType, buttonName) {
     return this._service.sendMessage('ClickDialogButton', contentType, buttonName);
   }

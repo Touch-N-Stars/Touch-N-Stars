@@ -5,6 +5,8 @@
     @close="handleClose"
     @restore="toggleMinimize"
     :closeOnBackdropClick="false"
+    :disableClose="!canLeave"
+    :closeBusy="isLocked"
     :isMinimized="isMinimized"
     :title="currentDialog?.Title || 'Dialog'"
   >
@@ -74,7 +76,8 @@
           <button
             v-for="(button, index) in visibleCommands"
             :key="index"
-            @click="handleButtonClick(button.text)"
+            @click="handleButtonClick(button)"
+            :disabled="isLocked"
             class="tns-btn-secondary flex-1 px-4 py-3 rounded-lg font-medium transition-all"
           >
             {{ button.displayText }}
@@ -103,6 +106,7 @@ import { MinusIcon, Square2StackIcon } from '@heroicons/vue/24/outline';
 import SlewStopBar from '@/components/mount/SlewStopBar.vue';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { useSlewStop } from '@/composables/useSlewStop';
+import { useDialogTaps } from '@/composables/useDialogTaps';
 
 const dialogStore = useDialogStore();
 const store = apiStore();
@@ -122,8 +126,9 @@ const {
 
 // NINA takes several seconds to close its plate solving window after the stop.
 async function stopSlewAndDismiss() {
+  const seen = isPlateSolvingDialog.value ? currentDialog.value : undefined;
   if ((await stopSlew()) && isPlateSolvingDialog.value) {
-    await dialogStore.dismissPlateSolvingDialog();
+    await dialogStore.dismissPlateSolvingDialog(seen);
   }
 }
 
@@ -170,11 +175,29 @@ const isPlateSolvingDialog = computed(() => {
   return currentDialog.value?.ContentType === 'NINA.WPF.Base.ViewModel.PlateSolvingStatusVM';
 });
 
-// Check if using SignalR (for choosing correct plate solving component)
-const isSignalRPlateSolvingDialog = computed(() => {
-  if (!isPlateSolvingDialog.value) return false;
-  return store.isPINS;
+const { isAnswered, tap } = useDialogTaps(currentDialog);
+
+// Closing the plate solving window also stops the slew, and that must always be possible.
+const isLocked = computed(() => isAnswered.value && !isPlateSolvingDialog.value);
+
+// Without a way out there is no X. On plate solving and autofocus it does more than closing.
+const canLeave = computed(() => {
+  const { canClose, buttons } = currentDialog.value?.v3 ?? { canClose: true };
+  return (
+    canClose ||
+    buttons.length === 1 ||
+    isPlateSolvingDialog.value ||
+    AUTOFOCUS_DIALOG_TYPES.includes(currentDialog.value.ContentType)
+  );
 });
+
+// The components for PINS also show what v3 delivers, on NINA too (oldShapes.js).
+const hasSignalRShape = computed(() => store.isPINS || Boolean(currentDialog.value?.v3));
+
+// Check if using SignalR (for choosing correct plate solving component)
+const isSignalRPlateSolvingDialog = computed(
+  () => isPlateSolvingDialog.value && hasSignalRShape.value
+);
 
 // Manual Rotator Dialog Detection
 const isManualRotatorDialog = computed(() => {
@@ -199,28 +222,25 @@ const isMeridianFlipDialog = computed(() => {
 });
 
 // Check if using SignalR (for choosing correct meridian flip component)
-const isSignalRMeridianFlipDialog = computed(() => {
-  if (!isMeridianFlipDialog.value) return false;
-  return store.isPINS;
-});
+const isSignalRMeridianFlipDialog = computed(
+  () => isMeridianFlipDialog.value && hasSignalRShape.value
+);
 
 // Filtere PART_* und UnnamedButton Commands heraus
+const realCommands = computed(() =>
+  (currentDialog.value?.AvailableCommands ?? [])
+    .filter((cmd) => !cmd.startsWith('PART_') && cmd !== 'UnnamedButton')
+    .map((text) => ({ text }))
+);
+
 const visibleCommands = computed(() => {
-  if (!currentDialog.value?.AvailableCommands) return [];
-
-  return currentDialog.value.AvailableCommands.map((cmd, index) => {
-    // Map display text: show "ok" for "cancel" on SignalR Plate Solving dialogs
-    let displayText = cmd;
-    if (isSignalRRotatorDialog.value && cmd.toLowerCase() === 'cancel') {
-      displayText = 'ok';
-    }
-
-    return {
-      text: cmd,
-      displayText: displayText,
-      originalIndex: index,
-    };
-  }).filter((cmd) => !cmd.text.startsWith('PART_') && cmd.text !== 'UnnamedButton');
+  // v3 names its buttons by id and delivers only real ones
+  const buttons = currentDialog.value?.v3?.buttons ?? realCommands.value;
+  return buttons.map((button) => {
+    // Map display text: show "ok" for "cancel" on SignalR rotator dialogs
+    const isOk = isSignalRRotatorDialog.value && button.text.toLowerCase() === 'cancel';
+    return { ...button, displayText: isOk ? 'ok' : button.text };
+  });
 });
 
 // Dialog ID for minimize state tracking
@@ -238,21 +258,33 @@ function toggleMinimize() {
   dialogStore.toggleMinimizedDialog(dialogId.value);
 }
 
-async function handleButtonClick(buttonName) {
-  const windowTitle = currentDialog.value?.Title;
-  console.log('Clicking button:', buttonName, 'Window Title:', windowTitle);
+async function handleButtonClick(button) {
+  const dialog = currentDialog.value;
+  // Answered elsewhere in this moment
+  if (!dialog) return;
+  console.log('Clicking button:', button.text, 'Window Title:', dialog.Title);
 
   // If clicking Cancel on Plate Solving dialog, use centralized cleanup
-  if (isPlateSolvingDialog.value && buttonName.toLowerCase().includes('cancel')) {
+  const isCancel = button.isCancel || button.text.toLowerCase().includes('cancel');
+  if (isPlateSolvingDialog.value && isCancel) {
     console.log('Cancel button clicked on Plate Solving dialog - triggering cleanup');
-    await dialogStore.closePlateSolvingDialog();
+    await handleClose();
     return;
   }
 
-  await dialogStore.clickButton(buttonName, windowTitle);
+  if (dialog.v3) await tap(() => dialogStore.pressButton(dialog, button));
+  else await dialogStore.pressButton(dialog, button);
 }
 
 async function handleClose() {
+  const dialog = currentDialog.value;
+  if (dialog?.v3) {
+    const isStop = isPlateSolvingDialog.value;
+    const isTaken = await tap(() => dialogStore.closeV3Dialog(dialog));
+    if (!isTaken && isStop) await dialogStore.stopSlewOfPlateSolving();
+    return;
+  }
+
   // Handle Plate Solving Dialog - centralized cleanup
   if (isPlateSolvingDialog.value) {
     await dialogStore.closePlateSolvingDialog();
@@ -285,16 +317,10 @@ async function handleClose() {
 
   // Default close logic for any other dialogs
   const windowTitle = currentDialog.value?.Title;
-  const availableCommands = currentDialog.value?.AvailableCommands || [];
-
-  // Filter out PART_* and UnnamedButton to find real buttons
-  const realButtons = availableCommands.filter(
-    (cmd) => !cmd.startsWith('PART_') && cmd !== 'UnnamedButton'
-  );
 
   // If exactly one real button exists, click it
-  if (realButtons.length === 1) {
-    const buttonName = realButtons[0];
+  if (realCommands.value.length === 1) {
+    const buttonName = realCommands.value[0].text;
     console.log('Closing dialog with single button:', buttonName, 'Window Title:', windowTitle);
     await dialogStore.clickButton(buttonName, windowTitle);
   } else {

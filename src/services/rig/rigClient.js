@@ -14,6 +14,9 @@ export const STATE_POLL_MS = 2000;
 export const START_OVER_MS = 1000;
 const START_OVER_MAX_MS = 10000;
 const REQUEST_TIMEOUT_MS = 5000;
+// Failed readings in a row after which v3 counts as gone. Less would open and close all hubs again
+// and again on a bad network.
+export const MAX_FAILED_READS = 3;
 
 // 0 is the draft, which becomes version 1.
 const CONTRACT_VERSIONS = [0, 1];
@@ -51,6 +54,8 @@ class RigConnection {
   #buffer = null;
   // Raised when an outage is over: a state requested during it is outdated then.
   #outage = 0;
+  // Since the last state that was read. What has never delivered is given up at once.
+  #failedReads = MAX_FAILED_READS;
   #silenceTimer = null;
   // Set while a new dial is waiting
   #startOverTimer = null;
@@ -86,19 +91,25 @@ class RigConnection {
       const status = error.response?.status;
       // No answer or a failing server says nothing about the plugin.
       if (!status || status >= 500) this.#askAgain();
-      else console.log(`[Rig] no v3 contract (HTTP ${status}), using the old paths`);
+      else this.#useOldPaths(`no v3 contract (HTTP ${status})`);
       return;
     }
     if (this.#closed) return;
     // An older plugin may answer an unknown address with the start page of the app.
     if (!CONTRACT_VERSIONS.includes(info?.contractVersion)) {
-      console.log('[Rig] no known v3 contract, using the old paths');
+      this.#useOldPaths('no known v3 contract');
       return;
     }
     console.log(`[Rig] v3 contract ${info.contractVersion}, mode ${rigConnectionMode()}`);
     this.#dial();
   }
 
+  #useOldPaths(reason) {
+    console.log(`[Rig] ${reason}, using the old paths`);
+    liveState.release();
+  }
+
+  /** Leaves it to the caller what becomes of the live state. */
   close() {
     this.#closed = true;
     this.#outage++;
@@ -108,7 +119,6 @@ class RigConnection {
     clearTimeout(this.#startOverTimer);
     this.#statePoller.stop();
     this.#socket.disconnect();
-    this.#release();
   }
 
   async #get(url) {
@@ -125,13 +135,8 @@ class RigConnection {
   #take(state) {
     if (state.session === this.#known?.session && state.seq < this.#known.seq) return;
     this.#known = { session: state.session, seq: state.seq };
+    this.#failedReads = 0;
     liveState.replace(state);
-  }
-
-  /** Until the next state the polling delivers. */
-  #release() {
-    this.#known = null;
-    liveState.release();
   }
 
   #dial() {
@@ -220,7 +225,8 @@ class RigConnection {
     this.#socket.disconnect();
     // Only the first loss: what has been read during the outage stays valid while dials fail.
     if (this.#statePoller.isRunning()) return;
-    this.#release();
+    this.#known = null;
+    liveState.suspend();
     this.#statePoller.start();
   }
 
@@ -231,9 +237,12 @@ class RigConnection {
       if (outage === this.#outage) this.#take(state);
     } catch (error) {
       if (outage !== this.#outage) return;
-      this.#release();
+      this.#known = null;
+      this.#failedReads++;
       // The plugin answers but no longer knows v3.
       if (error.response?.status === 404) this.#askAgain();
+      else if (this.#failedReads >= MAX_FAILED_READS) liveState.release();
+      else liveState.suspend();
     }
   }
 }
@@ -257,6 +266,7 @@ class RigClient {
     if (this.#connection || this.#waitTimer || isAppBackgrounded.value) return;
     const connection = new RigConnection(this.#pause, () => {
       connection.close();
+      liveState.release();
       this.#connection = null;
       this.#waitTimer = setTimeout(() => (this.#waitTimer = null), this.#pause.next());
     });
@@ -267,6 +277,7 @@ class RigClient {
   disconnect() {
     this.#connection?.close();
     this.#connection = null;
+    liveState.forget();
     clearTimeout(this.#waitTimer);
     this.#waitTimer = null;
     this.#pause.reset();

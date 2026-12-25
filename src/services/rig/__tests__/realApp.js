@@ -17,7 +17,7 @@ import {
 } from '../../../test-helpers/browserEnv.js';
 import { HubConnectionBuilder, HubConnectionState } from '../../../test-helpers/fakeSignalR.js';
 
-const fixture = (name) =>
+export const fixture = (name) =>
   JSON.parse(
     fs.readFileSync(new URL(`../../../../docs/rebuild/fixtures/${name}`, import.meta.url))
   );
@@ -91,6 +91,50 @@ const TOPICS = {
 // SignalR notices a silent server after this time (serverTimeoutInMilliseconds)
 const HUB_TIMEOUT_MS = 30000;
 
+let sessions = 0;
+/** The v3 side of a plugin. Every rig has one, only the modes 'compare' and 'v3' use it. */
+function createV3(rig) {
+  const platform = rig.pins ? 'pins' : 'nina';
+  const { session, seq, topics } = fixture(`state.${platform}.json`);
+  const v3 = {
+    // Without it, the plugin is an older one
+    isThere: true,
+    // Of its own: the app remembers the last one beyond a test
+    session: `${session}-${++sessions}`,
+    seq,
+    topics,
+    // HTTP status by path while it cannot be read: { info: 500, state: 500 }
+    fails: {},
+    // What the app sent, as { path, body }
+    commands: [],
+    /** Answers a command with { status, data }, or null to stay silent about it (no network). */
+    onCommand: () => ({ status: 200, data: {} }),
+
+    /** The topic has a new content; undefined takes it out, as in a plugin that does not know it. */
+    change(topic, data) {
+      v3.topics = { ...v3.topics, [topic]: data };
+      v3.seq += 1;
+      v3.send({ topic, type: 'changed', data });
+    },
+    restart(changes = {}) {
+      v3.session += '-next';
+      v3.seq = 0;
+      v3.topics = { ...v3.topics, ...changes };
+    },
+    send: (message) =>
+      connections
+        .findLast(({ topic, host }) => topic === 'v3' && host === rig.host)
+        ?.send({ session: v3.session, seq: v3.seq, ...message }),
+    answer(path) {
+      if (!v3.isThere || v3.fails[path]) return null;
+      if (path === 'info') return fixture(`info.${platform}.json`);
+      if (path !== 'state') return null;
+      return { session: v3.session, seq: v3.seq, topics: v3.topics };
+    },
+  };
+  return v3;
+}
+
 let log = [];
 let rigs = new Map();
 // Every socket and hub of the running test, closed ones included
@@ -114,8 +158,16 @@ export function addRig(host, { pins = false, events = [], guiderId = 'PHD2_Singl
     state: 'up',
     // Topics whose connections are refused although the rig is up
     refuses: [],
+    // Topics it neither accepts nor refuses
+    ignores: [],
+    // Hubs whose start fails only this long after they were stopped, as with a dead network
+    stopDelay: 0,
     /** Called with the topic right after the rig has accepted a connection. */
     onAccepted: () => {},
+    // What /api/dialogs/list says
+    oldDialogs: { Dialogs: [], Count: 0 },
+    // Every request as "METHOD path"
+    requests: [],
     held,
     /** The answers of this path wait until release(). */
     hold: (path) => held.set(path, []),
@@ -125,6 +177,7 @@ export function addRig(host, { pins = false, events = [], guiderId = 'PHD2_Singl
       waiting.forEach((answer) => answer());
     },
   };
+  rig.v3 = createV3(rig);
   rigs.set(host, rig);
   return rig;
 }
@@ -134,8 +187,10 @@ function answerOf(rig, path) {
   const answers = {
     '/api/version': () => ({ version: '9.0.0.0' }),
     '/api/get-api-port': () => 1888,
-    '/api/v3/info': () => fixture('info.nina.json'),
-    '/api/v3/state': () => fixture('state.nina.json'),
+    '/api/v3/info': () => rig.v3.answer('info'),
+    '/api/v3/state': () => rig.v3.answer('state'),
+    '/api/dialogs/list': () => ok(rig.oldDialogs),
+    '/api/dialogs/click-button': () => ok({}),
     '/v2/api/version': () => ok('9.0.0.0'),
     '/v2/api/version/pins': () => (rig.pins ? ok('3.3.0') : null),
     '/v2/api/event-history': () => ok(rig.events),
@@ -163,10 +218,23 @@ axios.defaults.adapter = (config) =>
     if (config.timeout) setTimeout(() => fail('timeout', 'ECONNABORTED'), config.timeout);
     if (rig?.state === 'silent') return;
     if (rig?.state !== 'up') return fail('refused', 'ERR_NETWORK');
-    const data = answerOf(rig, pathname);
-    const response = { status: data === null ? 404 : 200, data, headers: {}, config };
+    const method = config.method.toUpperCase();
+    rig.requests.push(`${method} ${pathname}`);
+    let status = 200;
+    let data;
+    if (method === 'POST' && pathname.startsWith('/api/v3/')) {
+      const command = { path: pathname, body: JSON.parse(config.data) };
+      rig.v3.commands.push(command);
+      const result = rig.v3.onCommand(command);
+      if (!result) return fail('no answer', 'ERR_NETWORK');
+      ({ status, data } = result);
+    } else {
+      data = answerOf(rig, pathname);
+      if (data === null) status = rig.v3.fails[pathname.replace('/api/v3/', '')] ?? 404;
+    }
+    const response = { status, data, headers: {}, config };
     const answer = () =>
-      data === null ? fail('HTTP 404', 'ERR_BAD_REQUEST', response) : resolve(response);
+      status >= 400 ? fail(`HTTP ${status}`, 'ERR_BAD_REQUEST', response) : resolve(response);
     if (rig.held.has(pathname)) rig.held.get(pathname).push(answer);
     else answer();
   });
@@ -248,7 +316,10 @@ HubConnectionBuilder.prototype.build = function () {
     }
     clearTimeout(retryTimer);
     await stop.call(hub);
-    hub.rejectStart(new Error('stopped before the handshake'));
+    const fail = () => hub.rejectStart(new Error('stopped before the handshake'));
+    const { stopDelay = 0 } = rigs.get(connection.host) ?? {};
+    if (stopDelay) setTimeout(fail, stopDelay);
+    else fail();
     if (wasStarted) hub.emitClose();
   };
   return hub;
@@ -268,12 +339,17 @@ function serveConnections() {
       }
     } else if (isRefused) {
       if (connection.isPending() || connection.isOpen()) connection.drop();
+    } else if (rig.ignores.includes(connection.topic)) {
+      continue;
     } else if (connection.isPending()) {
       connection.accept();
       rig.onAccepted(connection.topic);
     } else if (connection.topic === 'v3') {
-      const { session, seq } = fixture('state.nina.json');
-      connection.send({ ...fixture('events/heartbeat.json'), session, seq });
+      connection.send({
+        ...fixture('events/heartbeat.json'),
+        session: rig.v3.session,
+        seq: rig.v3.seq,
+      });
     } else if (connection.topic === 'nativeGuider') {
       connection.send({ type: 'heartbeat' });
     }
@@ -351,6 +427,10 @@ const { createApp } = createRenderer({
   setElementText() {},
 });
 
+// Every test has a day of its own: the app remembers beyond a test when something happened.
+const DAY_MS = 86400000;
+let startTime = 1800000000000;
+
 /**
  * Opens the app, connected to `rig`. It is closed again after the test. Only the first app of a file
  * is a freshly loaded one: the connections are singletons and keep what earlier tests left behind.
@@ -358,7 +438,7 @@ const { createApp } = createRenderer({
  */
 export async function openApp(t, rig, { mode = 'legacy' } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, () => {});
-  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 1800000000000 });
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: (startTime += DAY_MS) });
   log = [];
   Object.assign(stores.settings.connection, { ip: rig.host, port: 5000 });
   stores.settings.rigConnectionMode = mode;

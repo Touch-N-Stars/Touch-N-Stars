@@ -66,6 +66,10 @@ class SignalRMessageboxesService {
     return this._service.isSignalRConnected();
   }
 
+  isActive() {
+    return this._service.isActive();
+  }
+
   respond(id, result) {
     return this._service.sendMessage('RespondToMessageBox', id, result);
   }

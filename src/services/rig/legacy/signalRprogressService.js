@@ -74,6 +74,10 @@ class SignalRProgressService {
   isSignalRConnected() {
     return this._service.isSignalRConnected();
   }
+
+  isActive() {
+    return this._service.isActive();
+  }
 }
 
 const signalRProgressService = new SignalRProgressService();

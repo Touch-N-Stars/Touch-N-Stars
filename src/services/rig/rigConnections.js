@@ -5,14 +5,16 @@
 // polling ends (pause), when the rig is lost or another one is chosen (closeAll, pageSockets,
 // reopen); App.vue after the background (resume) and for the dialogs.
 //
-// Each topic below is an adapter of the old way; stores and components know only the topic. To
-// take one from the v3 contract, putting another object in its place is not enough: whether a rig
-// speaks v3 is known only at runtime, so the choice has to be made per rig, and dialogStore still
-// decides by isPINS how a dialog is answered.
+// Each topic below is an adapter of the old way; stores and components know only the topic. Whether
+// a rig speaks v3 is known only at runtime, so for what v3 can deliver the choice is made there,
+// see "Topics that v3 can take over".
 import { apiStore } from '@/store/store';
 import { useDialogStore } from '@/store/dialogStore';
 import { useMessageboxStore } from '@/store/messageboxStore';
+import { useProgressStore } from '@/store/progressStore';
+import { isAppBackgrounded } from '@/utils/appLifecycle';
 import rigClient from './rigClient';
+import liveState, { rigConnectionMode } from './liveState';
 import events from './legacy/websocketChannelSocket';
 import mountControl from './legacy/websocketMountControl';
 import tppa from './legacy/websocketTppa';
@@ -24,6 +26,106 @@ import messageboxes from './legacy/signalRMessageboxesService';
 
 export { events, mountControl, tppa, nativeGuider, progress, dialogs, messageboxes };
 
+// --- Topics that v3 can take over ----------------------------------------------
+//
+// They have exactly one source at a time, liveState.sourceOf(). The old connections of a topic are
+// open only while it is 'old' and somebody has asked for the topic.
+
+const replaceable = {
+  dialogs: {
+    isWanted: false,
+    source: 'old',
+    open: openOldDialogs,
+    close: closeOldDialogs,
+    isActive: () =>
+      apiStore().isPINS
+        ? dialogs.isActive() && messageboxes.isActive()
+        : useDialogStore().isPolling,
+  },
+  messages: {
+    isWanted: false,
+    source: 'old',
+    open: openOldNotifications,
+    close: () => notifications.disconnect(),
+    // Asked for in every pass anyway
+    isActive: () => true,
+  },
+  progress: {
+    isWanted: false,
+    source: 'old',
+    open: openOldProgress,
+    close: () => progress.disconnect(),
+    isActive: () => progress.isActive(),
+  },
+};
+
+/** Opens and closes the old connections after a source has changed. Called by liveState.js too. */
+export function settleSources() {
+  for (const [name, topic] of Object.entries(replaceable)) {
+    const source = liveState.sourceOf(name);
+    if (source === topic.source) continue;
+    topic.source = source;
+    if (source === 'v3') topic.close();
+    else if (source === 'old' && topic.isWanted) topic.open();
+  }
+}
+
+/**
+ * A hub that was closed by v3 while it was still opening stays closed when it is asked for again in
+ * that moment, see connect() in signalRServiceFactory.js.
+ */
+function reopenLost() {
+  if (rigConnectionMode() !== 'v3' || !apiStore().isBackendReachable || isAppBackgrounded.value) {
+    return;
+  }
+  for (const topic of Object.values(replaceable)) {
+    if (topic.isWanted && topic.source === 'old' && !topic.isActive()) topic.open();
+  }
+}
+
+async function want(name) {
+  replaceable[name].isWanted = true;
+  if (liveState.sourceOf(name) === 'old') await replaceable[name].open();
+}
+
+async function openOldDialogs() {
+  const dialogStore = useDialogStore();
+  const messageboxStore = useMessageboxStore();
+  // The hub has other ids for the same boxes.
+  messageboxStore.dropV3();
+  if (apiStore().isPINS) {
+    dialogStore.stopPolling();
+    await dialogStore.initializeDialogSignalR();
+    // Meanwhile v3 can have taken over.
+    if (liveState.sourceOf('dialogs') !== 'old') return;
+    await messageboxStore.initializeMessageboxSignalR();
+  } else {
+    dialogStore.startPolling();
+  }
+}
+
+// Both ways: PINS can have been taken for NINA at first.
+function closeOldDialogs() {
+  useDialogStore().stopPolling();
+  useDialogStore().disconnectDialogSignalR();
+  useMessageboxStore().disconnectMessageboxSignalR();
+}
+
+function openOldNotifications() {
+  // On NINA the plugin has no such hub.
+  if (!apiStore().isPINS || notifications.isSignalRConnected()) return;
+  // Not awaited: the hub retries on its own and connect() can stay pending meanwhile.
+  notifications.connect().catch(() => {});
+}
+
+function openOldProgress() {
+  if (progress.isSignalRConnected()) return;
+  useProgressStore().dropV3();
+  progress.connect().catch((err) => {
+    console.error('[rigConnections] Failed to connect to the progress hub:', err);
+  });
+}
+
 // --- Called on every pass, open only what is not open yet ----------------------
 
 /**
@@ -33,6 +135,9 @@ export { events, mountControl, tppa, nativeGuider, progress, dialogs, messagebox
 export async function openEvents(onEvent) {
   // Not awaited: the polling goes on whatever becomes of it.
   rigClient.connect();
+  // The developer switch can have been changed.
+  settleSources();
+  reopenLost();
 
   if (events.isWebSocketConnected()) {
     apiStore().isWebSocketConnected = true;
@@ -48,34 +153,24 @@ export async function openEvents(onEvent) {
   return true;
 }
 
-/** PINS only; on NINA the plugin has no such hub. */
+/** PINS only. */
 export function openNotifications(onNotification) {
-  if (!apiStore().isPINS || notifications.isSignalRConnected()) return;
-  notifications.setNotificationCallback(onNotification);
-  // Not awaited: the hub retries on its own and connect() can stay pending meanwhile.
-  notifications.connect().catch(() => {});
+  notifications.setNotificationCallback((notification) => {
+    liveState.noteShown(notification);
+    onNotification(notification);
+  });
+  want('messages');
 }
 
 export function openProgress() {
-  if (progress.isSignalRConnected()) return;
-  progress.connect().catch((err) => {
-    console.error('[rigConnections] Failed to connect to the progress hub:', err);
-  });
+  want('progress');
 }
 
-/** Dialogs come through hubs on PINS and are polled on NINA. */
-export async function openDialogs() {
-  const dialogStore = useDialogStore();
-  if (apiStore().isPINS) {
-    dialogStore.stopPolling();
-    await dialogStore.initializeDialogSignalR();
-    await useMessageboxStore().initializeMessageboxSignalR();
-  } else {
-    dialogStore.startPolling();
-  }
-}
+/** Without v3 dialogs come through hubs on PINS and are polled on NINA. */
+export const openDialogs = () => want('dialogs');
 
 export async function closeDialogs() {
+  replaceable.dialogs.isWanted = false;
   if (apiStore().isPINS) {
     await useDialogStore().disconnectDialogSignalR();
     await useMessageboxStore().disconnectMessageboxSignalR();
@@ -120,6 +215,7 @@ export function resume() {
  * guider follows the guider's state instead, which is reset together with this call.
  */
 export function closeAll() {
+  for (const topic of Object.values(replaceable)) topic.isWanted = false;
   events.disconnect();
   mountControl.disconnect();
   tppa.disconnect();
@@ -128,6 +224,7 @@ export function closeAll() {
   progress.disconnect();
   dialogs.disconnect();
   messageboxes.disconnect();
+  useMessageboxStore().dropV3();
 }
 
 /** The sockets that pages have in use. Ask before closeAll(), hand them to reopen() afterwards. */

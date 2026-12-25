@@ -47,7 +47,9 @@
         </div>
         <div class="bg-surface-2 p-3 rounded-lg border border-line">
           <p class="tns-label mb-1">{{ $t('dialogs.plateSolving.rotation') }}</p>
-          <p class="text-content font-semibold">{{ Math.round(currentMeasurement.rotation) }}°</p>
+          <p class="text-content font-semibold">
+            {{ formatRotation(currentMeasurement.rotation) }}
+          </p>
         </div>
       </div>
 
@@ -80,7 +82,7 @@
               <td class="px-2 py-2 text-content">
                 {{ extractDistance(measurement.errorDistance) }}
               </td>
-              <td class="px-2 py-2 text-content">{{ Math.round(measurement.rotation) }}°</td>
+              <td class="px-2 py-2 text-content">{{ formatRotation(measurement.rotation) }}</td>
             </tr>
           </tbody>
         </table>
@@ -167,6 +169,10 @@ const isErrorWithinThreshold = computed(() => {
     !isNaN(numericError) && !isNaN(numericThreshold) && Math.abs(numericError) < numericThreshold
   );
 });
+
+// v3 says null when it is not known
+const formatRotation = (rotation) =>
+  props.dialog?.v3 && rotation === null ? '--' : `${Math.round(rotation)}°`;
 
 function parseErrorDistance(errorDistance) {
   if (!errorDistance || typeof errorDistance !== 'string') {

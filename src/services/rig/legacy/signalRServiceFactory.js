@@ -177,6 +177,14 @@ export function createSignalRService({ name, path, registerHandlers, emitStatus,
     );
   }
 
+  /** Connected, or trying to on its own. */
+  function isActive() {
+    return (
+      state.shouldReconnect &&
+      Boolean(state.connection || state.connectingPromise || state.restartTimeoutId)
+    );
+  }
+
   function sendMessage(methodName, ...args) {
     if (state.connection && state.isConnected) {
       return state.connection
@@ -198,6 +206,7 @@ export function createSignalRService({ name, path, registerHandlers, emitStatus,
     connect,
     disconnect,
     isSignalRConnected,
+    isActive,
     sendMessage,
     getConnection: () => state.connection,
   };

@@ -3,6 +3,8 @@
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
 import { slotForPath } from '@/utils/deviceSlots';
+import { LIST_TOPICS, messagePopups } from './listTopics';
+import { settleSources } from './rigConnections';
 import { TopicComparison } from './topicComparison';
 
 const CAMERA = {
@@ -104,17 +106,29 @@ export function rigConnectionMode() {
 class LiveState {
   // Topic -> last data. Holds only what is known right now: no failed topic, nothing old.
   #topics = new Map();
+  // The same for the topics in LIST_TOPICS. Unlike the devices they stay while only the socket is
+  // gone: the state is read meanwhile, and nobody else would deliver them in between.
+  #lists = new Map();
+  // Whether the rig has said by now if it delivers v3
+  #hasAnswered = false;
   // Topic -> its error as logged, so a state read every 2 s does not repeat it
   #errors = new Map();
   // Whether the plugin delivers at all; #topics can be empty while it does
   #isConnected = false;
   #comparison = new TopicComparison();
 
+  /** The session of the plugin that delivers or did so last, null before. */
+  session = null;
+
   /** The complete state. A topic that is not in it is not known. */
-  replace({ topics }) {
+  replace({ session, topics }) {
     this.#isConnected = true;
+    this.#hasAnswered = true;
+    this.session = session;
     this.#topics.clear();
+    this.#lists.clear();
     for (const [topic, data] of Object.entries(topics)) this.#set(topic, data);
+    this.#tryList('messages', () => messagePopups.startSession(session, topics.messages));
     this.publish();
   }
 
@@ -122,26 +136,80 @@ class LiveState {
   change(topic, data) {
     this.#set(topic, data);
     this.#publishTopic(topic);
+    if (LIST_TOPICS[topic]) settleSources();
+  }
+
+  /**
+   * What cannot be converted must not take the other topics along: this one counts as failed, and
+   * the old way delivers it.
+   * @returns {boolean} whether it worked
+   */
+  #tryList(topic, action) {
+    const key = `write ${topic}`;
+    try {
+      action();
+      return true;
+    } catch (error) {
+      if (this.#errors.get(key) !== error.message) {
+        console.error(`[Rig] topic ${topic} cannot be shown:`, error);
+      }
+      this.#errors.set(key, error.message);
+      this.#lists.delete(topic);
+      return false;
+    }
   }
 
   #set(topic, data) {
-    if (!TOPICS[topic] || !data) return;
+    if ((!TOPICS[topic] && !LIST_TOPICS[topic]) || !data) return;
+    const known = LIST_TOPICS[topic] ? this.#lists : this.#topics;
     if (data.error) {
       // Unknown, not disconnected: the store keeps its value and the polling takes over.
       const text = `${data.error.code} ${data.error.message}`;
       if (this.#errors.get(topic) !== text) console.warn(`[Rig] topic ${topic} failed: ${text}`);
       this.#errors.set(topic, text);
-      this.#topics.delete(topic);
+      known.delete(topic);
     } else {
       this.#errors.delete(topic);
-      this.#topics.set(topic, data);
+      known.set(topic, data);
     }
   }
 
-  /** The connection is gone: from here on the polling delivers everything again. */
-  release() {
+  /** The socket is gone, the state will be read instead: the polling helps out for the devices. */
+  suspend() {
     this.#isConnected = false;
     this.#topics.clear();
+  }
+
+  /** The rig does not deliver, or not any more: from here on the old ways do everything. */
+  release() {
+    this.suspend();
+    this.#lists.clear();
+    this.#hasAnswered = true;
+    settleSources();
+  }
+
+  /** The connection was closed on purpose, or it is another rig: it has to be asked again. */
+  forget() {
+    this.suspend();
+    this.#lists.clear();
+    this.#hasAnswered = false;
+    this.session = null;
+    settleSources();
+  }
+
+  /**
+   * Who delivers a topic of LIST_TOPICS: 'v3' or 'old', or 'pending' until the rig has said
+   * whether it can, so that nothing is opened just to be closed again.
+   */
+  sourceOf(topic) {
+    if (rigConnectionMode() !== 'v3') return 'old';
+    if (this.#lists.has(topic)) return 'v3';
+    return this.#hasAnswered ? 'old' : 'pending';
+  }
+
+  /** A notification the hub of PINS has shown, so v3 does not show it again. */
+  noteShown(notification) {
+    messagePopups.noteShown(notification);
   }
 
   /** Whether v3 delivers this store field, so nobody else may ask for it or write it. */
@@ -156,12 +224,19 @@ class LiveState {
    * for a device whose flag changed after its topic had arrived.
    */
   publish() {
-    for (const topic of this.#topics.keys()) this.#publishTopic(topic);
+    for (const topic of [...this.#topics.keys(), ...this.#lists.keys()]) this.#publishTopic(topic);
+    // Only now it is certain what v3 delivers.
+    settleSources();
   }
 
   #publishTopic(topic) {
+    if (rigConnectionMode() !== 'v3') return;
+    if (this.#lists.has(topic)) {
+      const isWritten = this.#tryList(topic, () => LIST_TOPICS[topic](this.#lists.get(topic)));
+      if (isWritten) this.#errors.delete(`write ${topic}`);
+    }
     const data = this.#topics.get(topic);
-    if (!data || rigConnectionMode() !== 'v3') return;
+    if (!data) return;
     const store = apiStore();
     const { infoKey, connectedKey } = slotForPath(topic);
     if (store[connectedKey]) store.writeInfo(infoKey, data);
