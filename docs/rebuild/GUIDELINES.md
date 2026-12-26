@@ -19,8 +19,8 @@ connections, backend calls, polling and live state they take precedence over
 1. **No new use of the ninaAPI.** No new `/v2/api` path, no new `/v2/*` socket. A new backend
    function goes into the plugin server under `/api`. If only the ninaAPI can do it, stop and ask.
 2. **No new connection type.** No new WebSocket, SignalR hub or EventSource outside
-   `src/services/rig/`. Servers of individual NINA plugins that the app already talks to stay until
-   their area (14 in STATUS.md) is migrated.
+   `src/services/rig/`. Plugins with an API of their own (Perihelion, PlateSolvePlus, AAPA, MCP chat,
+   Target Scheduler, Allsky) are not part of the rebuild: the app keeps talking to them directly.
 3. **Ask for capabilities, not for the runtime mode.** No new `isPINS` check for something NINA
    could offer too. Host functions (Wi-Fi, updates, time) may keep using it.
 4. **Bug fixes on the old paths are welcome.** Fix them where they are; do not migrate on the side.

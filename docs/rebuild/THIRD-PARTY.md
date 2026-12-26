@@ -1,8 +1,10 @@
 # Plugins that are not ours
 
-Night Summary, Hocus Focus, TPPA, Livestack, Target Scheduler, Ground Station, 10micron, Perihelion, PlateSolvePlus,
-AAPA and others belong to other developers. We cannot change them, they are often not installed, and any update can
+Night Summary, Hocus Focus, TPPA, Livestack, Ground Station, 10micron, Lucky Capture and others belong to other developers. We cannot change them, they are often not installed, and any update can
 break us. The app must not notice more of that than: this one feature is not available, and why.
+
+Plugins with an API of their own (Perihelion, PlateSolvePlus, AAPA, MCP chat, Target Scheduler, Allsky) are not part of
+this: the app keeps talking to them directly (decision 2026-12-26).
 
 ## One adapter per plugin
 

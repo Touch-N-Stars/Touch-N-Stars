@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/api/v3/mount/slew",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000202",
+    "rightAscension": 83.8221,
+    "declination": -5.3911,
+    "center": true,
+    "positionAngle": 45.5
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

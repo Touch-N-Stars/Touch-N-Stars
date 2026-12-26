@@ -1,0 +1,12 @@
+{
+  "tppa": {
+    "installed": true,
+    "version": "2.2.7.0",
+    "status": "ready"
+  },
+  "livestack": {
+    "installed": true,
+    "version": "9.9.0.0",
+    "status": "untested"
+  }
+}

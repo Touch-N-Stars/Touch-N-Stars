@@ -1,0 +1,12 @@
+{
+  "tppa": {
+    "installed": true,
+    "version": "2.2.7.0",
+    "status": "incompatible",
+    "message": "Its window does not listen to messages"
+  },
+  "livestack": {
+    "installed": false,
+    "status": "notInstalled"
+  }
+}

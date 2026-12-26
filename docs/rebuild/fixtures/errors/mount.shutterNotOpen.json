@@ -1,0 +1,4 @@
+{
+  "code": "mount.shutterNotOpen",
+  "message": "The profile wants an open shutter before the mount is unparked"
+}

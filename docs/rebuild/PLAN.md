@@ -12,9 +12,9 @@ Verbindliche Regeln: [GUIDELINES.md](GUIDELINES.md). Fortschritt, Entscheidungen
 - NINA und PINS liefern denselben Vertrag. Unterschiede meldet das Plugin als Fähigkeit.
 - **Der neue Vertrag läuft nur ab NINA 3.3 (.NET 10) und auf PINS** (Entscheidung 2026-12-25). Für NINA 3.2 und älter bleibt der bisherige Plugin-Stand, er bekommt nur noch wichtige Fehlerkorrekturen.
 
-**Auch die einzelnen Plugins gehören dazu** (Entscheidung 2026-12-25): Night Summary, Hocus Focus, TPPA, Livestack, Telescopius, Target Scheduler, 10micron usw. und die mit eigenem Server (Perihelion 1899, PlateSolvePlus, AAPA, MCP-Chat). Die App erreicht am Ende auch sie nur über das Touch'N'Stars-Plugin. Ihre Server selbst baut niemand um. Für Plugins fremder Entwickler gilt [THIRD-PARTY.md](THIRD-PARTY.md).
+**Auch die einzelnen Plugins gehören dazu** (Entscheidung 2026-12-25): Night Summary, Hocus Focus, TPPA, Livestack, Telescopius, 10micron, Lucky Capture usw. Die App erreicht sie am Ende nur über das Touch'N'Stars-Plugin. Für Plugins fremder Entwickler gilt [THIRD-PARTY.md](THIRD-PARTY.md).
 
-**Nicht Teil des Umbaus:** Sequence V1, UI-Umbauten.
+**Nicht Teil des Umbaus:** Sequence V1, UI-Umbauten und Plugins mit eigener API (Entscheidung 2026-12-26): Perihelion (Port 1899), PlateSolvePlus, AAPA, MCP-Chat, Target Scheduler, Allsky. Die App spricht weiter direkt mit ihnen.
 
 ## 2. Ausgangslage
 
@@ -138,7 +138,7 @@ Pro Bereich ein PR im Plugin und einer in der App. Reihenfolge: vom Harmlosen zu
 | 11  | Montierung, Framing          |          1.048 | heikel, siehe unten                                                                                                                 |
 | 12  | Sequenz                      |            963 | V2-Editor ist schon im Plugin; fehlend sind v. a. Start, Stopp, Laden, Überspringen                                                 |
 | 13  | Plugins über unseren Server  |              – | Night Summary, Hocus Focus, Telescopius, 10micron, Lucky Capture usw.: haben schon eigene Controller, nur auf den Vertrag umstellen |
-| 14  | Plugins mit eigenem Server   |              – | Perihelion, PlateSolvePlus, AAPA, MCP-Chat: Weiterleitung durch das Plugin, nur zu fest eingetragenen Zielen                        |
+| 14  | Plugins mit eigener API      |              – | **entfällt** (Entscheidung 2026-12-26): Perihelion, PlateSolvePlus, AAPA, MCP-Chat, Target Scheduler, Allsky bleiben, wie sie sind  |
 
 **Ablauf je Bereich:**
 

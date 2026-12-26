@@ -1,0 +1,15 @@
+{
+  "state": "running",
+  "inSequence": false,
+  "startedAt": "2026-12-25T21:30:00Z",
+  "status": "Solving image",
+  "progress": 0.5,
+  "last": {
+    "number": 2,
+    "date": "2026-12-25T21:33:00Z",
+    "AzimuthError": 0.25,
+    "AltitudeError": -0.125,
+    "TotalError": 0.2795,
+    "AlignmentTolerance": 1
+  }
+}

@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands) (of the mount only connecting), [flats](#taking-flats), [images](#image-commands), the [profile](#profile-commands), the [application](#application), [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands), [flats](#taking-flats), [images](#image-commands), the [mount](#mount-commands), the [sequence](#sequence-commands), [TPPA and Livestack](#plugins-of-others), the [profile](#profile-commands), the [application](#application), [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -144,15 +144,15 @@ Codes used by every area: `request.unknownAddress` (404), `request.methodNotAllo
 Everything that takes longer than an answer may. The topic `jobs` is a list of the running and the recently finished ones, the oldest first, empty if
 there are none.
 
-| Field                  | Definition                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| `id`                   | contains the `session`, so an id of before a restart is never a job of today       |
-| `type`                 | area and command, such as `focuser.move`                                           |
-| `state`                | `running`, `succeeded`, `failed` or `canceled`                                     |
-| `startedAt`, `endedAt` | `endedAt` once it has ended                                                        |
-| `progress`             | only while it runs and only for jobs that define one: capture, cooling and warming |
-| `result`               | only with `succeeded` and only for jobs that define one                            |
-| `error`                | only with `failed`: `code` and `message` as in [errors](#errors)                   |
+| Field                  | Definition                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| `id`                   | contains the `session`, so an id of before a restart is never a job of today                     |
+| `type`                 | area and command, such as `focuser.move`                                                         |
+| `state`                | `running`, `succeeded`, `failed` or `canceled`                                                   |
+| `startedAt`, `endedAt` | `endedAt` once it has ended                                                                      |
+| `progress`             | only while it runs and only for jobs that define one: capture, cooling and warming, `mount.slew` |
+| `result`               | only with `succeeded` and only for jobs that define one                                          |
+| `error`                | only with `failed`: `code` and `message` as in [errors](#errors)                                 |
 
 - `GET /api/v3/jobs/<id>` answers one of them, `DELETE /api/v3/jobs/<id>` cancels it. `DELETE` takes no body and answers `{}` at once; the job is over
   when the topic says so. Canceling one that has ended changes nothing. It may end as `succeeded` if it was done before the cancellation arrived.
@@ -164,39 +164,47 @@ there are none.
   longer waited for; until it returns its device stays `busy`, except for a command that replaces: that one starts beside it. Only `dome.close` waits
   for `dome.home` and `dome.park` until they have really returned. Canceling an autofocus takes up to
   3 minutes, as NINA moves the focuser and the filter back first; the job is `running` until then.
+- A job of the mount that was canceled or timed out, and whose driver does not return within 45 s, ends as `canceled` or `mount.timeout` only if the mount stands at that
+  moment, otherwise as failed with `mount.stopNotConfirmed`. See [the stop of the mount](#stop).
 - A job of the dome is not canceled while that would stop a closing shutter, see [dome commands](#dome-commands). `DELETE` answers `dome.shutterClosing` then, and a
   timeout ends only the job: the dome goes on and stays `busy`.
 
 Two jobs never use the same device. The second one answers `<area>.busy`, except where a newer command replaces the one before: that one ends as `canceled`.
 
-| Job                                         | Uses                                                                                          | Is replaced by                                   | Refused while NINA is busy (1) |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------ |
-| `<topic>.connect`, `.disconnect`, `.rescan` | the connection of this device, not the device                                                 | -                                                | no                             |
-| `filterwheel.changeFilter`                  | filter wheel; the focuser too with filter offsets                                             | -                                                | yes                            |
-| `focuser.move`                              | focuser                                                                                       | itself                                           | yes                            |
-| `focuser.autofocus`                         | focuser, camera, filter wheel, rotator                                                        | -                                                | yes                            |
-| `rotator.move`, `rotator.moveMechanical`    | rotator                                                                                       | each other                                       | yes                            |
-| `dome.open`                                 | shutter; not with `dome.park` or `dome.home`                                                  | `dome.close`                                     | no                             |
-| `dome.close`                                | shutter; begins after `dome.park` has ended                                                   | -                                                | no                             |
-| `dome.slew`, `dome.sync`                    | dome                                                                                          | each other, `dome.home`, `dome.park`             | no                             |
-| `dome.home`                                 | dome; if it has a shutter, not with `dome.open`                                               | itself, the two above, `dome.park`, `dome.close` | no                             |
-| `dome.park`                                 | dome; if it has a shutter, not with `dome.open`                                               | only without a shutter: the three above, itself  | no                             |
-| `dome.follow`                               | following                                                                                     | itself                                           | no                             |
-| `switch.set`                                | this one switch                                                                               | itself                                           | no                             |
-| `profile.switch`                            | the profile; cannot be canceled                                                               | -                                                | yes, see below                 |
-| `flatdevice.open`                           | cover                                                                                         | `.close`                                         | yes                            |
-| `flatdevice.close`                          | cover                                                                                         | `.open`                                          | yes                            |
-| `flatdevice.light`, `flatdevice.brightness` | light of the panel; one waits for the other                                                   | itself                                           | yes                            |
-| `flats.start`                               | camera, filter wheel, cover and light of the flat device; the focuser too with filter offsets | -                                                | yes                            |
-| `guider.start`                              | guider                                                                                        | -                                                | yes                            |
-| `<camera>.capture`                          | this camera; `camera.capture` begins after `filterwheel.changeFilter`                         | -                                                | yes, see [capture](#capture)   |
-| `<camera>.cool`, `<camera>.warm`            | the temperature of this camera, not the camera                                                | each other                                       | no                             |
-| `images.solve`                              | solving a picture in memory                                                                   | -                                                | no                             |
+| Job                                                                   | Uses                                                                                          | Is replaced by                                   | Refused while NINA is busy (1)  |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------- |
+| `<topic>.connect`, `.disconnect`, `.rescan`                           | the connection of this device, not the device                                                 | -                                                | no                              |
+| `filterwheel.changeFilter`                                            | filter wheel; the focuser too with filter offsets                                             | -                                                | yes                             |
+| `focuser.move`                                                        | focuser                                                                                       | itself                                           | yes                             |
+| `focuser.autofocus`                                                   | focuser, camera, filter wheel, rotator                                                        | -                                                | yes                             |
+| `rotator.move`, `rotator.moveMechanical`                              | rotator                                                                                       | each other                                       | yes                             |
+| `dome.open`                                                           | shutter; not with `dome.park` or `dome.home`                                                  | `dome.close`                                     | no                              |
+| `dome.close`                                                          | shutter; begins after `dome.park` has ended                                                   | -                                                | no                              |
+| `dome.slew`, `dome.sync`                                              | dome                                                                                          | each other, `dome.home`, `dome.park`             | no                              |
+| `dome.home`                                                           | dome; if it has a shutter, not with `dome.open`                                               | itself, the two above, `dome.park`, `dome.close` | no                              |
+| `dome.park`                                                           | dome; if it has a shutter, not with `dome.open`                                               | only without a shutter: the three above, itself  | no                              |
+| `dome.follow`                                                         | following                                                                                     | itself                                           | no                              |
+| `switch.set`                                                          | this one switch                                                                               | itself                                           | no                              |
+| `profile.switch`                                                      | the profile; cannot be canceled                                                               | -                                                | yes, see below                  |
+| `flatdevice.open`                                                     | cover                                                                                         | `.close`                                         | yes                             |
+| `flatdevice.close`                                                    | cover                                                                                         | `.open`                                          | yes                             |
+| `flatdevice.light`, `flatdevice.brightness`                           | light of the panel; one waits for the other                                                   | itself                                           | yes                             |
+| `flats.start`                                                         | camera, filter wheel, cover and light of the flat device; the focuser too with filter offsets | -                                                | yes                             |
+| `guider.start`                                                        | guider                                                                                        | -                                                | yes                             |
+| `<camera>.capture`                                                    | this camera; `camera.capture` begins after `filterwheel.changeFilter`                         | -                                                | yes, see [capture](#capture)    |
+| `<camera>.cool`, `<camera>.warm`                                      | the temperature of this camera, not the camera                                                | each other                                       | no                              |
+| `mount.slew`                                                          | mount; with `center` also camera and filter wheel; with `positionAngle` also rotator          | -                                                | yes                             |
+| `mount.park`, `mount.home`, `mount.unpark`                            | mount                                                                                         | -                                                | yes                             |
+| `sequence.stop`                                                       | nothing; cannot be canceled                                                                   | itself                                           | no                              |
+| `tppa.align`                                                          | camera, mount, filter wheel, guider                                                           | -                                                | yes, also by a running sequence |
+| `livestack.reset`, `livestack.combine`, `livestack.removeCombination` | livestack                                                                                     | -                                                | no                              |
+| `images.solve`                                                        | solving a picture in memory                                                                   | -                                                | no                              |
 
 `<camera>` is `camera` or `guidecamera`.
 
 (1) While an autofocus is running, whoever started it, or the shutdown at the end of the night or another activity of the plugin that uses the device. The `message`
 names it. A running sequence is no reason: users focus by hand while it waits for an answer. What else somebody does by hand in NINA at the same moment is not noticed.
+An alignment with TPPA counts, whoever has started it: camera, mount and filter wheel are refused, over the old addresses too. So does a job of the mount for `guider.start`.
 If NINA logs errors only, the end of an autofocus that was started elsewhere and failed is not noticed, and the devices stay `busy` for up to 30 minutes.
 
 | Code                | Status | Meaning                                                                 |
@@ -910,7 +918,8 @@ Never waits behind anything. It ends the picture of a client, on whatever device
 | nothing exposes                                          | `200`, nothing happens                                                                               |
 
 `others` ends one exposure, not the work it belongs to. A sequence goes on: on PINS it skips the instruction, on NINA it usually waits for the time of the exposure and then treats it as failed.
-To end the work, stop the sequence, cancel the job `focuser.autofocus` or stop the flats. So a client asks the user before it sends `others`.
+To end the work, stop the sequence, cancel the job `focuser.autofocus` or stop the flats. So a client asks the user before it sends `others`. The app does not ask yet: as before its button
+ends every exposure while no capture of a client is running, and only that capture otherwise.
 
 #### Cooling and warming
 
@@ -1023,7 +1032,7 @@ Older pictures get a sixteenth of the memory of the computer, 512 MB at most (12
   notice that a client has gone, so a list loads thumbnails only, and only those that are in view.
 - A picture in memory can be gone when its turn comes: `404` `images.notFound`. Renaming and deleting wait only while a file is being read, 8 s at most, then `images.busy`.
 - `solve` starts to look where the mount pointed during the exposure, which the picture knows, otherwise where it points now. Without both the blind solver is used.
-- `statistics` has `Width`, `Height`, `BitDepth`, `IsBayered`, `Mean`, `Median`, `StDev`, `MedianAbsoluteDeviation`, `Min`, `MinOccurrences`, `Max`, `MaxOccurrences` in ADU and `Histogram`,
+- `statistics` has `Width`, `Height`, `BitDepth`, `IsBayered`, `Mean`, `Median`, `StDev`, `MedianAbsoluteDeviation`, `Min`, `MinOccurrences`, `Max`, `MaxOccurrences` in ADU, `Gain` and `Offset`, left out if unknown, and `Histogram`,
   a list of points `X` and `Y`. `X` is the position of the bar.
 - **The list ends with the `session`**: it is empty after a restart of the plugin or of its web server. The files are still there but have no address any more. The list of the ninaAPI survived a restart of the web server.
 
@@ -1033,7 +1042,7 @@ Older pictures get a sixteenth of the memory of the computer, 512 MB at most (12
 
 | Field                           | Definition                                                      |
 | ------------------------------- | --------------------------------------------------------------- |
-| `rightAscension`, `declination` | center, hours and degrees, J2000                                |
+| `rightAscension`, `declination` | center, both in degrees, J2000                                  |
 | `positionAngle`                 | degrees                                                         |
 | `pixelScale`                    | arcseconds per pixel of this picture, its binning included      |
 | `radius`                        | degrees, center to corner; left out if the solver does not tell |
@@ -1051,6 +1060,325 @@ Older pictures get a sixteenth of the memory of the computer, 512 MB at most (12
 
 Fixtures: `commands/camera.*.json`, `commands/guidecamera.capture.json`, `commands/images.*.json` (the `Histogram` of `images.statistics` is cut after three points),
 `topics/jobs.capture.*.json`, `topics/jobs.cooling.json`, `topics/jobs.images.solve.json`, `topics/images.prepared.json` and the errors named above.
+
+## Mount commands
+
+### Coordinates in commands
+
+Every `rightAscension` and `declination` in a body is **J2000, both in degrees**, from 0 to 360 and from -90 to 90. NINA converts them to the
+epoch of the mount. `positionAngle` is in degrees from 0 to 360, counted from north to east, as `images.solve` delivers it.
+A value outside or `NaN` is `request.invalid`: the client has to bring an angle into the range itself.
+The result of `images.solve` is in the same units and can be sent as it is. Careful: `RightAscension` of the topic `mount` is in **hours** and in the epoch named there.
+
+| Command                                | Body                                                                  | Answer                                                      |
+| -------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `POST /api/v3/mount/slew`              | `rightAscension`, `declination`, `center`, optionally `positionAngle` | **job** `mount.slew`                                        |
+| `POST /api/v3/mount/stop`              | -                                                                     | `200` when the mount stands and the next movement may begin |
+| `POST /api/v3/mount/park`              | -                                                                     | **job** `mount.park`, result `atPark`                       |
+| `POST /api/v3/mount/unpark`            | -                                                                     | **job** `mount.unpark`                                      |
+| `POST /api/v3/mount/home`              | -                                                                     | **job** `mount.home`                                        |
+| `PUT /api/v3/mount/tracking`           | `mode`: `Sidereal`, `Lunar`, `Solar`, `King` or `Stopped`             | `200`                                                       |
+| `POST /api/v3/mount/set-park-position` | -                                                                     | `200`; where the mount points now becomes its park position |
+| `POST /api/v3/mount/sync`              | `rightAscension`, `declination`                                       | `200`; the mount takes this as the place it points at       |
+
+Moving by hand is `/ws/mount`. The guide rate stays `/api/equipment/mount/guiderate`, the settings of INDI stay `/api/indi/mount/*`.
+
+### Slew
+
+- `center: false` slews. `center: true` also takes pictures, solves them and corrects until the target is within the tolerance of the
+  profile. With a `positionAngle`, which needs `center: true`, the rotator is turned first. These are NINA's own instructions "Slew and
+  center" and "Slew, center and rotate", with the settings for plate solving of the profile.
+- `progress` is `{ step }`: `slewing`, `solving` (exposure and solving), `centering` (syncing and correcting), `rotating`. The steps can repeat.
+- `succeeded` means **at the target**: NINA has confirmed it, and after every slew the mount itself reports a place within 1° of where it was sent. So a stop in NINA itself ends a centering too (`mount.notReached`).
+- What NINA does along with it stays: it switches tracking on, waits for the settle time and lets the dome follow. Centering and rotating also stop the
+  guider, change to the filter for plate solving and back, sync the mount (unless the profile forbids it) and the rotator, and start the guider
+  again. After a cancellation, and after a centering without angle that failed, the guider stays stopped, also if NINA had just begun to start it again.
+
+### Rules
+
+- `/ws/mount`: a `move` is `mount.slewing` as long as a job of the mount is at work, also between two movements of a
+  centering. `stop` also cancels the job. The messages themselves stay as they are.
+- `dome.close` is not refused because of a job of the mount and does not wait for it. A job that has not ended sends no further slew then.
+- One movement at a time. **Nothing is queued and nothing is replaced**: a slew, a park or a way home is refused while another one is at work, while NINA or the hand
+  controller moves the mount (`mount.slewing`), while a job of the mount is at work, somebody holds a press or the mount still brakes after one (`mount.busy`).
+- Also refused, as `mount.busy`: during flats, an autofocus, the shutdown at the end of the night and any activity of the plugin that uses the mount or the camera.
+  With `center` also while something takes pictures. A plain slew is not refused because of the capture of a client: it spoils the picture.
+- While the roof closes, only `park` is accepted. `slew` and `home` are `mount.busy`, `unpark` is `mount.shutterNotOpen`. A centering that is at work
+  ends with `mount.busy` before its next slew.
+- A running sequence is no reason for a refusal, as before. The other way round, no sequence starts while a job moves the mount.
+- Centering holds NINA's lock of the camera until its end, so nothing in NINA takes pictures or starts a sequence meanwhile.
+- A parked mount is only unparked by `unpark`, which NINA follows by switching tracking off.
+- A job belongs to the mount it began with. If NINA is connected to another one meanwhile, or anew, it sends nothing more and ends with `mount.notConnected`.
+- `sync` and `set-park-position` are `mount.slewing` while the driver says that the mount moves.
+- A mount that is parked, unparked or at home already gets no command; the job succeeds at once.
+- A mount without a park position is slewed to the pole and its tracking stopped, as NINA does it. The result is then `atPark: false`.
+- No movement is ever sent twice, whatever a client repeats.
+
+### Stop
+
+- There is **one** stop: `POST /api/v3/mount/stop` does the same as `stop` on [`/ws/mount`](#manual-slewing-wsmount), whose section "The stop button" applies. It ends slews, centering, park,
+  home, unpark and presses, whoever started them, and never waits behind anything.
+- `DELETE /api/v3/jobs/<id>`, the timeout of a job and the shutdown at the end of the night send the same stop. Only waiting less would leave most mounts moving.
+- The job ends as `canceled` when the mount stands. The mount is watched until NINA has returned from the command: a movement the driver begins only after the
+  abort is aborted at once. After a stop, a centering sends neither a sync nor a slew any more.
+- A stop that arrives after a command was accepted wins in any case.
+- With some INDI drivers the stop also ends tracking. The plugin does not switch it on again; the client decides.
+- Once the shutdown parks the mount, a job that was canceled before leaves it alone.
+- The answer can take up to 45 s, and waits only for the movements that were at work when it was asked. A client that wants to know earlier watches the topic. The next stop does not wait for the answer to the last one.
+- A movement goes on when the client is gone and when the server of the plugin restarts; after a restart the job is not known any more, but the
+  stop still ends it, a centering included, and until then other movements are `mount.busy` and a press is `mount.slewing`.
+
+### Error codes
+
+| Code                                                                  | Status     | Meaning                                                                                                                     |
+| --------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `mount.notConnected`                                                  | `409`, job | not connected, or lost on the way                                                                                           |
+| `mount.parked`                                                        | `409`, job | the mount is parked                                                                                                         |
+| `mount.slewing`                                                       | `409`      | it moves for another reason                                                                                                 |
+| `mount.busy`                                                          | `409`      | see the rules; `message` names who                                                                                          |
+| `mount.notSupported`                                                  | `501`      | the mount cannot do that, or does not know this tracking mode                                                               |
+| `mount.shutterNotOpen`                                                | `409`      | the roof is closing, or the profile wants an open shutter before unparking (also without a connected dome, as NINA does it) |
+| `mount.syncDisabled`                                                  | `409`      | the profile forbids to sync                                                                                                 |
+| `camera.notConnected`, `rotator.notConnected`, `images.noFocalLength` | `409`      | centering or rotating needs them                                                                                            |
+| `mount.slewFailed`                                                    | job        | the mount or NINA has refused or given up the slew, for example below the horizon limit; `message` is the reason of the log |
+| `mount.notReached`                                                    | job        | it stopped elsewhere, does not report that it is parked or at home, or the angle was not reached in 10 attempts             |
+| `mount.solveFailed`                                                   | job        | no picture could be solved, or the target was not reached with the attempts of the profile                                  |
+| `mount.timeout`                                                       | job        | not done after 12 min, with `center` 1 h; the mount was stopped                                                             |
+| `mount.stopFailed`, `mount.stopNotConfirmed`                          | `500`, job | as on `/ws/mount`. The user has to look                                                                                     |
+| `mount.failed`, `mount.notResponding`                                 | `500`, job | an error of the driver; no answer from it                                                                                   |
+
+### Instead of the ninaAPI
+
+| ninaAPI                    | now                        | Differs                                                                                                                             |
+| -------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `mount/slew`               | `mount/slew`               | a job with a true end; a second slew is refused instead of replacing the first; `rotate` and `rotationAngle` became `positionAngle` |
+| `mount/slew/stop`          | `mount/stop`               | also ends park and home; answers when the mount stands                                                                              |
+| `mount/park`, `mount/home` | `mount/park`, `mount/home` | jobs; refused during a slew instead of ending it; "already parked" is a success of the job                                          |
+| `mount/unpark`             | `mount/unpark`             | job; the rule for the roof is a code of its own                                                                                     |
+| `mount/tracking?mode=0..4` | `mount/tracking`           | by name; a mode the mount does not have is refused                                                                                  |
+| `mount/set-park-position`  | `mount/set-park-position`  | an error of the driver is one                                                                                                       |
+| `mount/sync?ra=&dec=`      | `mount/sync`               | coordinates are required; solving and syncing in one is not used by the app: `images.solve`, then `sync`                            |
+| `mount/flip`               | -                          | not used                                                                                                                            |
+
+Fixtures: `topics/jobs.mount.slew.json` (its progress), `commands/mount.*.json`, `errors/mount.*.json`.
+
+The framing assistant of NINA has nothing in v3: the size of the sensor it was asked for is in the profile (`FramingAssistantSettings-CameraWidth`, `-CameraHeight`).
+
+## Sequence commands
+
+The advanced sequencer. Its state is the topic `sequence`. Its content, editing included, stays `/api/sequence/*` until phase 6.
+
+| Command                          | Body                                                                       | Answer                                                                                     |
+| -------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST /api/v3/sequence/start`    | `skipValidation`                                                           | `200` when it really runs                                                                  |
+| `POST /api/v3/sequence/stop`     | -                                                                          | **job** `sequence.stop`, ends when nothing of the sequence runs any more                   |
+| `POST /api/v3/sequence/skip`     | `to`: `next` (what runs now is skipped) or `end` (on to the end area)      | `200`                                                                                      |
+| `POST /api/v3/sequence/reset`    | -                                                                          | `200`; the progress of all items is cleared                                                |
+| `GET /api/v3/sequence/available` |                                                                            | `sequences`: names of the files in the sequence folder of the profile, subfolders with `/` |
+| `POST /api/v3/sequence/load`     | either `name`, one of these, or `content`, the JSON of a file as an object | `200`                                                                                      |
+| `PUT /api/v3/sequence/target`    | `index` (from 0), `name`, `rightAscension`, `declination`, `positionAngle` | `200`                                                                                      |
+
+- **Start**: with `skipValidation: false` problems NINA finds, also inside linked templates, are the error `sequence.hasIssues`. NINA itself would open a message box and wait.
+  A client shows them and starts again with `true`.
+- Start is refused while it runs, without any content, during an autofocus, the shutdown at the end of the night, an activity of the plugin that moves the mount or a switch of the profile, and while something in NINA holds
+  the camera. Also refused while any job moves the mount (`mount.slew`, `.park`, `.unpark`, `.home`). Not because of a capture of a client, and not because of flats, which make way.
+- **Stop** is a job because the end may take minutes: an autofocus first moves everything back. NINA is told at once, before the answer. A stop
+  during the start wins. Without a running sequence the job succeeds at once.
+- The end of the app or of the plugin's server never changes a sequence.
+- **Load**: up to 16 MB, for this command only. A target or template is put into a new sequence, as in NINA. If it fails, the sequence before stays as it is.
+- **Target**: also while the sequence runs, as before. What has begun already is not changed. `index` counts all targets in the order of the sequence.
+
+| Code                                        | Status | Meaning                                                                              |
+| ------------------------------------------- | ------ | ------------------------------------------------------------------------------------ |
+| `sequence.notReady`                         | `409`  | NINA has not set up its sequencer yet                                                |
+| `sequence.running`, `sequence.notRunning`   | `409`  | it runs, or does not                                                                 |
+| `sequence.empty`                            | `409`  | nothing to start                                                                     |
+| `sequence.hasIssues`                        | `409`  | `message` has them, separated by `; `, in NINA's language                            |
+| `sequence.busy`                             | `409`  | see start; or another command of the sequence is at work                             |
+| `sequence.startCanceled`                    | `409`  | a stop came first                                                                    |
+| `sequence.startFailed`                      | `500`  | NINA ended it before it ran; `message` is the reason of the log                      |
+| `sequence.notFound`                         | `404`  | no such file in the folder of the profile                                            |
+| `sequence.notLoaded`                        | `422`  | NINA does not know it as a sequence, target or template                              |
+| `sequence.noSuchTarget`                     | `409`  | there is no target with this index                                                   |
+| `sequence.failed`, `sequence.notResponding` | `500`  | an error in NINA; no answer from it. After a start without an answer the topic tells |
+
+| ninaAPI                            | now                  | Differs                                                                                                     |
+| ---------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `sequence/start`                   | `sequence/start`     | answers when it runs; a start that fails is an error; no message box                                        |
+| `sequence/stop`                    | `sequence/stop`      | a job until it has ended                                                                                    |
+| `sequence/reset`                   | `sequence/reset`     | -                                                                                                           |
+| `sequence/skip?type=`              | `sequence/skip`      | `CurrentItems` is `next`, `ToEnd` is `end`, with NINA's own button; `ToImaging` is not used                 |
+| `sequence/list-available`          | `sequence/available` | an object with a list                                                                                       |
+| `sequence/load`, `GET` and `POST`  | `sequence/load`      | the title is that of the file                                                                               |
+| `sequence/set-target`              | `sequence/target`    | all fields are required                                                                                     |
+| `sequence/state`, `/json`, `/edit` | -                    | topic `sequence` and `/api/sequence/current`, `/api/sequence/*` for editing, which every plugin with v3 has |
+
+Fixtures: `commands/sequence.*.json`, `errors/sequence.*.json`.
+
+## Plugins of others
+
+What we take from them is defined here and goes through adapters in our plugin, see [THIRD-PARTY.md](THIRD-PARTY.md). Every command for one of them answers these
+codes before anything else, and the topic `plugins` tells it beforehand.
+
+| Code                  | Status | Meaning                                                                                         |
+| --------------------- | ------ | ----------------------------------------------------------------------------------------------- |
+| `plugin.notInstalled` | `501`  | NINA has not loaded such a plugin                                                               |
+| `plugin.incompatible` | `501`  | it is there, but something we need is missing in this version; `message` names it, for the logs |
+
+### Topic `plugins`
+
+An object with one entry for every plugin of others we have an adapter for. At present `tppa` and `livestack`; more will follow, so a client skips
+names it does not know.
+
+| Field       | Definition                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `installed` | NINA has loaded it. False also for the first moments after the start of NINA                                                                                                                      |
+| `version`   | such as `"2.2.7.0"`; left out if it is not installed                                                                                                                                              |
+| `status`    | `ready`; `untested`: everything we need is there, but it is newer than what we have seen; `incompatible`: something is missing, or it does not respond; `notInstalled`. The first two can be used |
+| `message`   | only with `incompatible`: what is missing, in English                                                                                                                                             |
+
+Fixtures: `topics/plugins.found.json`, `topics/plugins.missing.json`.
+
+### Topic `tppa`
+
+Three Point Polar Alignment. The topic tells the truth also if it was started, paused or stopped at the computer, and after a restart of the plugin.
+
+| Field                  | Definition                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state`                | `notAvailable` (see `plugins`), `idle`, `running`, `pausing` (asked to; it goes on until the next picture), `paused`                                          |
+| `inSequence`           | true: the instruction of a sequence. It can be paused, but only ends with the sequence                                                                        |
+| `startedAt`, `endedAt` | times; left out while there is none                                                                                                                           |
+| `result`               | how the last one ended: `finished` (within the tolerance), `stopped`, `failed`. Left out while one runs, before the first one and after one in a sequence     |
+| `status`               | TPPA's own text on what it is doing, in the language of TPPA. Left out while it says nothing, for example during the first slew                               |
+| `progress`             | of that step, 0 to 1. **Differs** from the ninaAPI, which passes on -1 for none: left out                                                                     |
+| `last`                 | the last measurement, left out before the first one. **It stays after the end**, until the next alignment begins, so an app that is opened again still has it |
+
+`last`:
+
+| Field                                                                                                                                                 | Definition                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `number`, `date`                                                                                                                                      | counts the measurements of this alignment from 1; when it arrived |
+| `AzimuthError`, `AltitudeError`, `TotalError`                                                                                                         | **degrees**, signed except the total                              |
+| `AlignmentTolerance`                                                                                                                                  | **arcminutes**; 0: TPPA never ends by itself                      |
+| `InitialErrorLarge`, `InitialErrorHuge`, `DeclinationSpreadLarge`, `DeclinationSpreadArcsec`, `NearEastWest`, `DistanceToEastWest` (as TPPA sends it) | only TPPA for PINS                                                |
+
+A value that is missing or not finite is left out. The topic changes at most once per second, a measurement takes longer.
+
+- The instruction of a sequence is asked as well, so the topic knows it from its beginning to its end.
+- After a restart of the plugin during a pause the state stays `pausing`, and the measurements of before are gone.
+
+Fixtures: `topics/tppa.{notAvailable,idle,running,paused,finished,error}.json`.
+
+### TPPA commands
+
+| Command                    | Body  | Answer                                                                             |
+| -------------------------- | ----- | ---------------------------------------------------------------------------------- |
+| `POST /api/v3/tppa/start`  | below | **job** `tppa.align`, result: `last` of the topic                                  |
+| `POST /api/v3/tppa/stop`   | -     | `200` once the alignment has ended, also if none runs; after 8 s `tppa.notStopped` |
+| `POST /api/v3/tppa/pause`  | -     | `200` when TPPA has been told. It **stands when the topic says `paused`**          |
+| `POST /api/v3/tppa/resume` | -     | `200`; without a pause it does nothing                                             |
+
+The settings of TPPA stay `/api/tppa/info`, `/options` and `/reset`.
+
+#### `tppa/start`
+
+| Field                      | Definition                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `manualMode`               | **required**. true: the user moves the mount; the only way without a mount   |
+| `startFromCurrentPosition` | **required**. false: TPPA first slews to its starting point next to the pole |
+| `eastDirection`            | optional, true: the next points are to the east                              |
+| `exposureTime`             | optional, s, 0.001 to 3600                                                   |
+| `gain`                     | optional, from -1; -1: that of the driver                                    |
+| `binning`                  | optional, whole number from 1 to 100, for both directions                    |
+| `filter`                   | optional, the **name** of a filter of the profile                            |
+
+**What is left out stays as it was last set**, by an earlier start or in TPPA's window; that is how TPPA does it. The two fields that decide where
+the mount goes are required for this reason.
+
+- The job runs until TPPA ends: `succeeded` when the error is within the tolerance, `canceled` when it was stopped, here or at the computer. Up to 6 hours, then it is stopped with `tppa.timeout`.
+  Closing the app does not end it.
+- It has no `progress`: look at the topic.
+- Neither parks nor unparks. TPPA stops the guiding, and may switch tracking off at its end (a setting of TPPA).
+- A start is never repeated. If TPPA only gets to it after the job has failed with `tppa.notResponding`, it is stopped at once.
+
+#### Stopping
+
+- `tppa/stop`, `DELETE jobs/<id>` and the shutdown at the end of the night all stop it, `tppa/stop` also what was started at the computer. It works during the start too, and does not wait for anything else.
+- The stop is sent again every 2 s until TPPA has ended. The answer `tppa.notStopped` after 8 s means **still running**: the mount or the camera may only need longer. The topic tells the end. The job ends as `failed` with the same code if TPPA has not ended after 60 s.
+- With `manualMode` TPPA does not notice a stop while it waits for the user to turn the mount. From the second stop on it is paused as well, which lets it end; the topic may say `pausing` for a moment.
+- With `plugin.incompatible` and `tppa.notResponding` the stop **was sent**, but nobody knows whether it has worked.
+- It ends the alignment, not a slew that somebody else has started. The stop of the mount (`/ws/mount`, `mount/stop`) in turn ends the alignment too: it would slew again otherwise.
+
+| Code                                                   | Status     | Meaning                                                                                                                                     |
+| ------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `camera.notConnected`, `mount.notConnected`            | `409`      | the mount only without `manualMode`                                                                                                         |
+| `filterwheel.notConnected`, `filterwheel.noSuchFilter` | `409`      | only with `filter`                                                                                                                          |
+| `mount.parked`, `mount.slewing`                        | `409`      | also with `manualMode`, if a mount is connected                                                                                             |
+| `tppa.busy`                                            | `409`, job | an alignment, a sequence, a job or an activity uses one of the devices, the camera takes pictures, or somebody holds a press on `/ws/mount` |
+| `tppa.notRunning`                                      | `409`      | pause, resume: there is nothing to pause                                                                                                    |
+| `tppa.inSequence`                                      | `409`      | stop: it belongs to the sequence. Stop that                                                                                                 |
+| `tppa.refused`                                         | job        | TPPA's own check: `message` has its reasons in the language of NINA, such as a missing location or a gain out of range                      |
+| `tppa.notStarted`                                      | job        | TPPA has taken the message, but nothing has begun after 15 s                                                                                |
+| `tppa.notResponding`                                   | `500`, job | the plugin hangs                                                                                                                            |
+| `tppa.notStopped`                                      | `500`, job | see above. The user has to look                                                                                                             |
+| `tppa.failed`                                          | job        | TPPA gave up, the log of NINA has the reason; or it did not take `manualMode` or `startFromCurrentPosition` and was stopped                 |
+
+Fixtures: `commands/tppa.<command>.json`, `errors/tppa.<code>.json`.
+
+### Topic `livestack`
+
+| Field     | Definition                                                                                                                            |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `state`   | `notAvailable` (see `plugins`), `stopped`, `running`, `stopping` (it works off the frame it has begun; a start is refused until then) |
+| `targets` | the stacks by target, in the order of the tabs in NINA. **They stay after a stop**, until a reset                                     |
+
+Each target: `target` (the name, may be empty), `stacks`, and `suggested`: the filters for `red`, `green`, `blue` that Livestack's own assistant would propose, left out while there
+is no stack. Two colors can have the same filter.
+
+Each stack:
+
+| Field                                 | Definition                                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `filter`                              | the name; a color camera has `R_OSC`, `G_OSC` and `B_OSC`; a color combination has `RGB`                                      |
+| `isColor`                             | true: a color combination, at most one per target                                                                             |
+| `count`                               | frames in the stack; left out for a color combination                                                                         |
+| `redCount`, `greenCount`, `blueCount` | only of a color combination: the frames its picture was made of                                                               |
+| `imageId`                             | **another one whenever the picture is another one**, also after a change of the stretch in NINA. Left out while there is none |
+
+So a client loads a picture when `imageId` has changed, and needs no event. A frame Livestack does not take, such as one with too few stars, changes nothing, and Livestack does not say so.
+
+A color combination is made again when one of its stacks has got another frame, whether or not its tab is in front in NINA.
+
+Fixtures: `topics/livestack.{notAvailable,running,stopped,error}.json`.
+
+### Livestack commands
+
+| Command                                     | Body                             | Answer                                                                                                |
+| ------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `POST /api/v3/livestack/start`              | -                                | `200` when it runs, also if it did already                                                            |
+| `POST /api/v3/livestack/stop`               | -                                | `200` when it has stopped or is `stopping`, also if it did not run                                    |
+| `POST /api/v3/livestack/reset`              | -                                | **job** `livestack.reset`: removes all stacks. If it runs it goes on and begins new ones              |
+| `POST /api/v3/livestack/combine`            | `target`, `red`, `green`, `blue` | **job** `livestack.combine`: a color combination of three stacks; replaces the one of this target     |
+| `POST /api/v3/livestack/remove-combination` | `target`                         | **job** `livestack.removeCombination`                                                                 |
+| `GET /api/v3/livestack/images/<imageId>`    | -                                | JPEG; `maxDimension` and `quality` as for `images/<id>`. It never changes, so the browser may keep it |
+
+- **Livestack takes no pictures.** While it runs it stacks every light and every snapshot NINA **saves**, of a sequence, of the buttons in NINA and of `camera/capture` with `save`.
+  A capture that is not saved is not stacked. It keeps nobody from using the camera, and nobody keeps it from starting.
+- `target` and the filters are compared exactly, as they are in the topic. A target without a name cannot be combined.
+- The jobs wait until Livestack has finished the frame it works on. Each takes at most 5 minutes.
+- Only the current picture of a stack can be loaded. For an older `imageId` the answer is `404`: look at the topic again.
+- Raw pixels, statistics and settings stay `/api/raw-image/livestack…` and `/api/livestack/*`.
+
+| Code                      | Status     | Meaning                                                                                                                                             |
+| ------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `livestack.busy`          | `409`, job | it is just stopping; another job of Livestack runs; it is still stacking a frame of this target after 60 s; a picture: too many others are rendered |
+| `livestack.noSuchStack`   | `409`, job | no such target or filter, or no color combination to remove                                                                                         |
+| `livestack.combineFailed` | job        | Livestack could not make the picture, for example of stacks of different size. The old combination stays                                            |
+| `livestack.notResponding` | `500`      | the message had no effect within 8 s. A dialog that is open at the computer can be the reason, and it may still start or stop afterwards            |
+| `livestack.notFound`      | `404`      | no such picture, or not any more                                                                                                                    |
+| `livestack.failed`        | `500`, job | everything else; `message` says what                                                                                                                |
+
+Fixtures: `commands/livestack.<command>.json`, `errors/livestack.<code>.json`.
 
 ## Profile commands
 
@@ -1298,8 +1626,9 @@ axis is stopped already. `stopping` lasts 3 s or more there, because PINS report
 - It aborts **always**, also when neither a movement nor a target is reported. Some drivers report a movement late or never, and
   asking first could take as long as the driver likes. The price: with some INDI drivers an abort also ends tracking, so a stop of a
   standing mount can switch tracking off. That can be seen and undone; a stop that does nothing while the mount moves cannot.
+- It also cancels the job that moves the mount, and ends TPPA unless that runs with `manualMode`, where the user moves the mount.
 - So `stop` is for the stop button only. The end of a press is `release`, which never aborts.
-- It is meant for what moves at that moment. The abort is sent once per `stop`, and a slew that starts afterwards is not touched. The
+- It is meant for what moves at that moment. The abort is sent once per `stop`, and a slew that somebody else starts afterwards is not touched. The
   axis stops are repeated as after a press.
 - The client gets an error if it cannot be sent: `mount.notConnected` or `mount.stopFailed`.
 - Always send the number of the last press with it. Without it, a `move` that was swapped with the `stop` on the way starts after

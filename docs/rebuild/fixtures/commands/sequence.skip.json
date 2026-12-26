@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/api/v3/sequence/skip",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-00000000020c",
+    "to": "next"
+  },
+  "status": 200,
+  "answer": {}
+}
