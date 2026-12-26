@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v3/profile/add",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000062"
+  },
+  "status": 200,
+  "answer": {
+    "id": "00000003-0000-0000-0000-000000000000"
+  }
+}

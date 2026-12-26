@@ -15,6 +15,7 @@
   "DewHeaterOn": false,
   "TargetTemp": -10,
   "AtTargetTemp": true,
+  "TempChangeRunning": false,
   "Gain": -1,
   "DefaultGain": -1,
   "GainMin": 0,

@@ -43,17 +43,25 @@ const isPaused = (ours, theirs, { pauseWhile }) => Boolean(ours[pauseWhile] || t
  * A missing field and null are the same: the contract leaves out a field without a value.
  *
  * Rules: `ignore` names fields that are never compared; `leftOut` tells when a field may be missing
- * in v3 although the polling has it; `times` are written in different ways and may be this many
- * seconds apart; `tolerance` is for values that move, because both sides are read at different
+ * in v3 although the polling has it; `onlyInV3` names fields the polling does not have everywhere;
+ * `times` are written in different ways and may be this many seconds apart; `tolerance` is for values that move, because both sides are read at different
  * moments, `circle` for those of them that start again at 0, and `pauseWhile` names the flag that
  * keeps them from being compared; `movingSamples` replaces MOVING_SAMPLES.
  * @param {{ ignore?: string[], leftOut?: Record<string, (ours: object) => boolean>,
+ *   onlyInV3?: string[],
  *   times?: Record<string, number>, tolerance?: Record<string, number>,
  *   circle?: Record<string, number>, pauseWhile?: string, movingSamples?: number }} rules
  * @param {(field: string, deviation: number) => void} [measure] gets every field with a tolerance
  */
 export function differences(ours, theirs, rules = {}, measure = () => {}) {
-  const { ignore = [], leftOut = {}, times = {}, tolerance = {}, circle = {} } = rules;
+  const {
+    ignore = [],
+    leftOut = {},
+    onlyInV3 = [],
+    times = {},
+    tolerance = {},
+    circle = {},
+  } = rules;
   const paused = isPaused(ours, theirs, rules);
   const found = new Map();
   const isSame = (a, b, field, rule) => {
@@ -74,6 +82,7 @@ export function differences(ours, theirs, rules = {}, measure = () => {}) {
       if (ignore.includes(rule) || (paused && rule in tolerance)) continue;
       const [a, b] = [left[key] ?? null, right[key] ?? null];
       if (a === null && leftOut[rule]?.(ours)) continue;
+      if (b === null && onlyInV3.includes(rule)) continue;
       const comparable = isObject(a) && isObject(b) && Array.isArray(a) === Array.isArray(b);
       if (comparable && (!Array.isArray(a) || a.length === b.length)) walk(a, b, `${field}.`);
       else if (!isSame(a, b, field, rule)) found.set(field, { ours: a, theirs: b });

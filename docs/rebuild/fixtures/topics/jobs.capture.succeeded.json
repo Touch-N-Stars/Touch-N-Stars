@@ -1,0 +1,38 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "camera.capture",
+    "state": "succeeded",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "endedAt": "2026-12-25T21:30:30Z",
+    "result": {
+      "image": "b1f0c2d4e6a8-p1",
+      "stars": {
+        "state": "succeeded",
+        "result": {
+          "count": 812,
+          "hfr": 2.25,
+          "hfrStDev": 0.5
+        }
+      },
+      "save": {
+        "state": "succeeded",
+        "result": {
+          "number": 1,
+          "filename": "2026-12-25_22-25-14_Ha_300.00s_0002.fits"
+        }
+      },
+      "solve": {
+        "state": "succeeded",
+        "result": {
+          "rightAscension": 20.75,
+          "declination": 44.5,
+          "positionAngle": 90.25,
+          "pixelScale": 3.25,
+          "radius": 1.5,
+          "flipped": false
+        }
+      }
+    }
+  }
+]

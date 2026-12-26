@@ -1,0 +1,14 @@
+{
+  "method": "PUT",
+  "path": "/api/v3/profile/value",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000060",
+    "path": "TelescopeSettings-FocalLength",
+    "value": 530
+  },
+  "status": 200,
+  "answer": {
+    "path": "TelescopeSettings-FocalLength",
+    "value": 530
+  }
+}

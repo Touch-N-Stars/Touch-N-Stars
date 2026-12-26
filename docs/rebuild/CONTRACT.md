@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands) except camera, mount, guider and flat device beyond connecting, [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands) (of the mount only connecting), [flats](#taking-flats), [images](#image-commands), the [profile](#profile-commands), the [application](#application), [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -14,7 +14,7 @@ All on the port of the Touch'N'Stars plugin server.
 | `WS /ws/events`                               | state changes and one-time events                                             |
 | `POST`, `PUT`, `DELETE /api/v3/<area>/…`      | commands and settings, see [HTTP methods](#http-methods)                      |
 | `GET /api/v3/jobs/<id>`, `DELETE …/jobs/<id>` | read or cancel a long-running job                                             |
-| `GET /api/v3/images/…`                        | images, streamed, never sent through the event socket                         |
+| `GET /api/v3/images/…`                        | [images](#image-commands), never sent through the event socket                |
 | `WS /ws/mount`                                | [manual slewing](#manual-slewing-wsmount), with a dead-man stop on the server |
 | `/api/nina/…`                                 | `/v2/api/…` of the ninaAPI, until phase 6, see [the ninaAPI](#the-ninaapi)    |
 | `WS /ws/nina/socket`, `/ws/nina/tppa`         | `/v2/socket` and `/v2/tppa` of the ninaAPI                                    |
@@ -37,7 +37,7 @@ The ninaAPI does everything with `GET`, even moving the mount. v3 uses the metho
 - Turning something on or off is one `PUT` with the wanted value. There is no "toggle": a repetition would
   undo it.
 - A wrong method answers `405` with an `Allow` header.
-- Answers of `GET` carry `Cache-Control: no-store`; images with a fixed address may be cached.
+- Answers of `GET` carry `Cache-Control: no-store`, except pictures, see [images](#image-commands).
 
 `/info` answers `contractVersion` (integer, 0 while this is a draft), `pluginVersion` and `capabilities`. A capability
 that is false or missing means that this rig does not have it; its topics never appear and its commands answer `501`.
@@ -150,7 +150,7 @@ there are none.
 | `type`                 | area and command, such as `focuser.move`                                           |
 | `state`                | `running`, `succeeded`, `failed` or `canceled`                                     |
 | `startedAt`, `endedAt` | `endedAt` once it has ended                                                        |
-| `progress`             | only while it runs and only for jobs that define one; none of the jobs so far does |
+| `progress`             | only while it runs and only for jobs that define one: capture, cooling and warming |
 | `result`               | only with `succeeded` and only for jobs that define one                            |
 | `error`                | only with `failed`: `code` and `message` as in [errors](#errors)                   |
 
@@ -169,20 +169,31 @@ there are none.
 
 Two jobs never use the same device. The second one answers `<area>.busy`, except where a newer command replaces the one before: that one ends as `canceled`.
 
-| Job                                         | Uses                                              | Is replaced by                                   | Refused while NINA is busy (1) |
-| ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ | ------------------------------ |
-| `<topic>.connect`, `.disconnect`, `.rescan` | the connection of this device, not the device     | -                                                | no                             |
-| `filterwheel.changeFilter`                  | filter wheel; the focuser too with filter offsets | -                                                | yes                            |
-| `focuser.move`                              | focuser                                           | itself                                           | yes                            |
-| `focuser.autofocus`                         | focuser, camera, filter wheel, rotator            | -                                                | yes                            |
-| `rotator.move`, `rotator.moveMechanical`    | rotator                                           | each other                                       | yes                            |
-| `dome.open`                                 | shutter; not with `dome.park` or `dome.home`      | `dome.close`                                     | no                             |
-| `dome.close`                                | shutter; begins after `dome.park` has ended       | -                                                | no                             |
-| `dome.slew`, `dome.sync`                    | dome                                              | each other, `dome.home`, `dome.park`             | no                             |
-| `dome.home`                                 | dome; if it has a shutter, not with `dome.open`   | itself, the two above, `dome.park`, `dome.close` | no                             |
-| `dome.park`                                 | dome; if it has a shutter, not with `dome.open`   | only without a shutter: the three above, itself  | no                             |
-| `dome.follow`                               | following                                         | itself                                           | no                             |
-| `switch.set`                                | this one switch                                   | itself                                           | no                             |
+| Job                                         | Uses                                                                                          | Is replaced by                                   | Refused while NINA is busy (1) |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------ |
+| `<topic>.connect`, `.disconnect`, `.rescan` | the connection of this device, not the device                                                 | -                                                | no                             |
+| `filterwheel.changeFilter`                  | filter wheel; the focuser too with filter offsets                                             | -                                                | yes                            |
+| `focuser.move`                              | focuser                                                                                       | itself                                           | yes                            |
+| `focuser.autofocus`                         | focuser, camera, filter wheel, rotator                                                        | -                                                | yes                            |
+| `rotator.move`, `rotator.moveMechanical`    | rotator                                                                                       | each other                                       | yes                            |
+| `dome.open`                                 | shutter; not with `dome.park` or `dome.home`                                                  | `dome.close`                                     | no                             |
+| `dome.close`                                | shutter; begins after `dome.park` has ended                                                   | -                                                | no                             |
+| `dome.slew`, `dome.sync`                    | dome                                                                                          | each other, `dome.home`, `dome.park`             | no                             |
+| `dome.home`                                 | dome; if it has a shutter, not with `dome.open`                                               | itself, the two above, `dome.park`, `dome.close` | no                             |
+| `dome.park`                                 | dome; if it has a shutter, not with `dome.open`                                               | only without a shutter: the three above, itself  | no                             |
+| `dome.follow`                               | following                                                                                     | itself                                           | no                             |
+| `switch.set`                                | this one switch                                                                               | itself                                           | no                             |
+| `profile.switch`                            | the profile; cannot be canceled                                                               | -                                                | yes, see below                 |
+| `flatdevice.open`                           | cover                                                                                         | `.close`                                         | yes                            |
+| `flatdevice.close`                          | cover                                                                                         | `.open`                                          | yes                            |
+| `flatdevice.light`, `flatdevice.brightness` | light of the panel; one waits for the other                                                   | itself                                           | yes                            |
+| `flats.start`                               | camera, filter wheel, cover and light of the flat device; the focuser too with filter offsets | -                                                | yes                            |
+| `guider.start`                              | guider                                                                                        | -                                                | yes                            |
+| `<camera>.capture`                          | this camera; `camera.capture` begins after `filterwheel.changeFilter`                         | -                                                | yes, see [capture](#capture)   |
+| `<camera>.cool`, `<camera>.warm`            | the temperature of this camera, not the camera                                                | each other                                       | no                             |
+| `images.solve`                              | solving a picture in memory                                                                   | -                                                | no                             |
+
+`<camera>` is `camera` or `guidecamera`.
 
 (1) While an autofocus is running, whoever started it, or the shutdown at the end of the night or another activity of the plugin that uses the device. The `message`
 names it. A running sequence is no reason: users focus by hand while it waits for an answer. What else somebody does by hand in NINA at the same moment is not noticed.
@@ -224,7 +235,7 @@ With these definitions:
 | Field               | Definition                                                                                   |
 | ------------------- | -------------------------------------------------------------------------------------------- |
 | `TargetTemp`        | target temperature of NINA's cooling control; `TemperatureSetPoint` is what the camera holds |
-| `TempChangeRunning` | a cooling or warming ramp is running; PINS only, left out on NINA                            |
+| `TempChangeRunning` | a cooling or warming ramp is running                                                         |
 | `AtTargetTemp`      | NINA: temperature equals the set point. PINS: cooler on, no ramp running, within 1 °C        |
 | `HasBattery`        | the real value; the ninaAPI always says false                                                |
 | `ExposureEndTime`   | UTC                                                                                          |
@@ -331,6 +342,22 @@ connected has to be treated as not safe.
 NINA does not poll guiders: a `changed` event follows a guide step, a change of `State` or connecting and disconnecting.
 Steps faster than one per second are merged like every other change, and a step with exactly the values of the last one is
 no event. This topic is therefore not a complete record of the steps; a guiding graph that needs one needs its own source.
+
+### `profile`
+
+The active profile of NINA. Not a device; always there.
+
+| Field      | Definition                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| `id`       | of the active profile                                                                                               |
+| `name`     | of the active profile                                                                                               |
+| `revision` | integer, larger after every change of the active profile or of the list of profiles, whoever made it, NINA included |
+
+- Reading is the job of the client: if `revision` is larger than that of its last `GET /profile`, or `id` is another one, it reads again. Polling the profile is not needed.
+- Many changes in a row arrive as one event. `revision` starts at 1 with every `session`; compare it only within one.
+- `revision` also grows when NINA writes something the client does not show, and by the client's own commands.
+
+Fixtures: `topics/profile.active.json`, `topics/profile.error.json`.
 
 ## Dialogs, messages and progress
 
@@ -537,6 +564,16 @@ The run lives in the plugin: a restart of NINA ends and forgets it.
 | `count` | images NINA has saved in this `session`                          |
 | `last`  | the newest one, with the fields below; left out if there is none |
 
+Added to `count` and `last`:
+
+| Field      | Definition                                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `prepared` | the picture NINA has shown last, saved or not, also one of an autofocus or a plate solve: `id` and `date`. Left out until there is one. A capture of a client has the same `id` as in its job |
+| `revision` | goes up by one when an image was renamed or deleted; left out until then. A client that shows the list loads it again                                                                         |
+
+- `last` stays the image saved last, also when its file was deleted. When it was renamed it has the new name.
+- The `id` of a saved image is `<session>-<number>`, for example `b1f0c2d4e6a8-3`.
+
 The one-time event `saved` carries the same fields for every image, also if several are saved within a second.
 
 | Field                                                | Definition                                                                                                          |
@@ -554,14 +591,10 @@ The one-time event `saved` carries the same fields for every image, also if seve
 | `Mean`, `Median`, `StDev`, `Min`, `Max`, `IsBayered` | statistics in ADU                                                                                                   |
 
 - A client that shows a list loads it once and then adds what `saved` brings. It loads the list again with a new `session`, or when `number` or
-  `count` jumps by more than one. Until there is a list in v3 that is the one of the ninaAPI.
-- On PINS the entries of that list also have `Id` and `IsDeleted`, which are the ninaAPI's own and unknown to v3. An entry added from `saved` has neither.
-  So until v3 has its own list, a client that wants to delete an image loads the list again first, finds the entry by its `Filename`
-  and uses its `Id`. If there is none, it does not delete anything. Several of the same name: only the one at the same place, and only if name, filter,
-  type and time are the same.
+  `count` jumps by more than one, or when `revision` has changed. The list is `GET /api/v3/images`, see [image commands](#image-commands).
 - After a start of the plugin in the middle, `last` is the newest image in NINA's history, without `number`, `CameraName`, `Temperature`, `Gain`, `Offset`,
   `TelescopeName`, `FocalLength`, `FocuserTemperature` and `HFRStDev`, and `Date` is about when it was taken. `count` begins with 0.
-- Only what was saved counts: no snapshots that are not saved, no images of an autofocus or a plate solve. Deleting a file changes nothing here.
+- Only what was saved counts: no snapshots that are not saved, no images of an autofocus or a plate solve. Deleting a file does not change `count` or `last`.
 
 ## Device commands
 
@@ -613,20 +646,24 @@ A device has `Id`, `Name`, `DisplayName`, `Category`, `HasSetupDialog` and `Driv
 
 ### Driver settings
 
-What only some drivers have, most of them of PINS. For `focuser`, `filterwheel` and `rotator`.
+What only some drivers have, most of them of PINS. For `focuser`, `filterwheel`, `rotator`, `flatdevice`, `camera` and `guidecamera`.
 
 | Command                        | Body            | Answer                                                                       |
 | ------------------------------ | --------------- | ---------------------------------------------------------------------------- |
 | `GET /api/v3/<topic>/settings` | -               | the settings the driver has, by name. Those that cannot be read are left out |
 | `PUT /api/v3/<topic>/settings` | `name`, `value` | sets one; `value` is `true`, `false`, a number or a text                     |
 
-| Topic         | Can be set                                                                                                                    | Read-only                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `focuser`     | `FocuserAlias`, `BeepOnMove`, `BeepOnStartup`, `StallDetection`, `Heating`, `HeatingTemperature`, `MotorSpeed`, `USBCapacity` | `StepSize`, `MaxStep`, `BoardTemperature`, `DcPower`, `HeatingPower`, `IsStalled`, `HasMotorSpeedControl`, `MotorSpeeds`, `USBCapacities` |
-| `filterwheel` | `FilterWheelAlias`, `Speed`, `TurboMode`, `Autorun`                                                                           | `BoardTemperature`, `Counter`, `State`, `States`, `Speeds`, `HasTurboMode`                                                                |
-| `rotator`     | `Backlash`, degrees                                                                                                           | -                                                                                                                                         |
+| Topic                   | Can be set                                                                                                                                                                   | Read-only                                                                                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `focuser`               | `FocuserAlias`, `BeepOnMove`, `BeepOnStartup`, `StallDetection`, `Heating`, `HeatingTemperature`, `MotorSpeed`, `USBCapacity`                                                | `StepSize`, `MaxStep`, `BoardTemperature`, `DcPower`, `HeatingPower`, `IsStalled`, `HasMotorSpeedControl`, `MotorSpeeds`, `USBCapacities`                          |
+| `filterwheel`           | `FilterWheelAlias`, `Speed`, `TurboMode`, `Autorun`                                                                                                                          | `BoardTemperature`, `Counter`, `State`, `States`, `Speeds`, `HasTurboMode`                                                                                         |
+| `rotator`               | `Backlash`, degrees                                                                                                                                                          | -                                                                                                                                                                  |
+| `flatdevice`            | `HeaterPower` 0 to 3, `OpenPositionAngle` and `ClosePositionAngle` 0 to 360°                                                                                                 | `CurrentPositionAngle`                                                                                                                                             |
+| `camera`, `guidecamera` | `BinAverageEnabled`, `LowNoiseMode`, `HighFullwellMode`, `BadPixelCorrection`, `BadPixelCorrectionThreshold`; at any time `LEDLights`, `FanSpeed`, `TargetDewHeaterStrength` | `HasLowNoiseMode`, `HasHighFullwell`, `CanSetLEDLights`, `MinBadPixelCorrectionThreshold`, `MaxBadPixelCorrectionThreshold`, `MaxFanSpeed`, `MaxDewHeaterStrength` |
 
 `<topic>.noSuchSetting` (`404`) for any other name, `<topic>.notSupported` if this driver does not have it, `request.invalid` for a value of the wrong type.
+
+"At any time" means also during an exposure; the others answer `<camera>.busy` then. The USB limit and the readout modes have commands of their own.
 
 ### Filter wheel commands
 
@@ -725,7 +762,392 @@ NINA decides whether the shutter may move, by the settings of the profile. If it
 
 `switch.noSuchSwitch` (`409`, job): there is no writable switch with this `id`. `switch.outOfRange` (`409`): `value` is not between `Minimum` and `Maximum`.
 
+### Flat device commands
+
+The state is in the topic `flatdevice`.
+
+| Command                             | Body                                                               | Answer                                                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v3/flatdevice/open`      | -                                                                  | **job** `flatdevice.open`                                                                                                                 |
+| `POST /api/v3/flatdevice/close`     | -                                                                  | **job** `flatdevice.close`. **The cover closes in front of the telescope**; ends an opening                                               |
+| `PUT /api/v3/flatdevice/light`      | `enabled`                                                          | **job** `flatdevice.light`                                                                                                                |
+| `PUT /api/v3/flatdevice/brightness` | `brightness`, 0 or `MinBrightness` to `MaxBrightness` of the topic | **job** `flatdevice.brightness` with the result `brightness`: what the panel has now, some round it. With 0 NINA also turns the light off |
+| `GET /api/v3/flatdevice/settings`   | -                                                                  | driver settings as for the focuser                                                                                                        |
+| `PUT /api/v3/flatdevice/settings`   | `name`, `value`                                                    | `HeaterPower` 0 to 3, `OpenPositionAngle` and `ClosePositionAngle` 0 to 360°. Read-only: `CurrentPositionAngle`                           |
+
+- A cover job succeeds only when `CoverState` is `Open` or `Closed`. NINA itself says nothing when a cover gets stuck, the driver fails or the wait is canceled; here that is
+  `flatdevice.notReached` with the state in `message`, up to 10 s after NINA has given up. Here the driver itself is
+  asked, as the topic can be a few seconds old; without an answer there is no success. Light and brightness are checked by NINA's next poll.
+- **Canceling ends the waiting. Whether the cover stops depends on the driver**: it may go on to the end or stop halfway (`NeitherOpenNorClosed`). After `canceled`, `failed` or `timeout` look at `CoverState`,
+  and never take the telescope for closed without `Closed`. There is no command to halt a cover, because NINA has none.
+- An opening is replaced by a closing and the other way round: the new one begins when NINA has given up the old one, after at most 10 s. An opening that
+  had to wait fails with `flatdevice.busy` if the shutdown at the end of the night has begun meanwhile.
+- Light and cover do not wait for each other. The light may be on while the cover opens: turn it off first.
+- `flatdevice.notSupported` (`501`): `SupportsOpenClose` or `SupportsOnOff` is false. `flatdevice.outOfRange` (`409`): brightness; NINA would quietly take the nearest one.
+- `flatdevice.busy`: flats are being taken, an autofocus runs, or the shutdown at the end of the night. That one closes the cover itself, after it has stopped a running `flatdevice.open`; a closing
+  that is under way is not interrupted.
+
+Fixtures: `commands/flatdevice.<command>.json`, `errors/flatdevice.<code>.json`.
+
+### Guider commands
+
+For PHD2, the native guider of PINS and every other guider of NINA. The state is in the topic `guider`.
+
+| Command                            | Body        | Answer                                                                                                                       |
+| ---------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v3/guider/start`        | `calibrate` | **job** `guider.start`; succeeded when it guides. `calibrate` true: with a new calibration; false: the guider decides itself |
+| `POST /api/v3/guider/stop`         | -           | stops guiding, a calibration and a start, whoever started them. `{}` also if there was nothing to stop                       |
+| `POST /api/v3/guider/clear-graph`  | -           | empties NINA's graph and its RMS, not the history                                                                            |
+| `GET /api/v3/guider/graph`         | -           | NINA's graph with the fields of `equipment/guider/graph`: `GuideSteps`, `RMS`, `PixelScale`, `MaxY` …                        |
+| `GET /api/v3/guider/history?after` | -           | the steps with an `id` above `after`                                                                                         |
+
+- A start takes from seconds to many minutes. **Canceling it really stops the guider**, also during a calibration; NINA would only stop waiting and leave PHD2 at it. The job is `running` until the guider has stopped.
+  If it does not stop, the job ends as `failed` with `guider.notStopped`, not as `canceled`: **it may still be guiding**.
+- Stop is never kept waiting by a start and ends its job as `canceled`. It answers when the guider has stopped, **normally within seconds, up to about 30 s later**: a client needs a longer timeout than for other
+  commands. `guider.notStopped`: it goes on, or the start has not ended. Right after the answer a new start is possible.
+- `guider.isGuiding` (`409`): `calibrate` true while it guides. PHD2 would go on guiding without a calibration and report success; stop first. With `calibrate` false a start while guiding succeeds at once.
+- `guider.busy` (`409`): it is calibrating, a start is running, or an autofocus or the shutdown at the end of the night is.
+- If the program of the guider is closed during a start, the job fails with `guider.notConnected`.
+
+| Code                 | Status     | Meaning                                                                                      |
+| -------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| `guider.isGuiding`   | `409`      | see above                                                                                    |
+| `guider.startFailed` | job        | it does not guide; `message` is the last error of the guider in NINA's log, or a general one |
+| `guider.notStopped`  | `500`, job | it does not stop; `message` has its state                                                    |
+
+#### History
+
+`session`, `PixelScale` (arcseconds per pixel, `"NaN"` if unknown), `Count` (kept steps), `MaxSize` (50000) and `Steps`: `id` (from 1), `Time` (UTC), `RADistanceRaw` and
+`DECDistanceRaw` in pixels of the guide camera, `RADuration` and `DECDuration` in ms, and only with PHD2 `SNR`, `StarMass` and `HFD`.
+
+- As with the events: ask with the last `id`; when `session` is another one, begin again without `after`.
+- It begins with the start of the plugin's server, and stopping, clearing the graph or connecting again does not empty it.
+
+Fixtures: `commands/guider.<command>.json`, `errors/guider.<code>.json`.
+
+### Camera commands
+
+For `camera`, and on PINS also for `guidecamera`. On NINA every command of `guidecamera` answers `501` `guidecamera.notAvailable`.
+
+| Command                                       | Body                                                          | Answer                                                                   |
+| --------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `POST /api/v3/camera/capture`                 | see [capture](#capture)                                       | **job** `camera.capture`                                                 |
+| `POST /api/v3/camera/abort-exposure`          | `others`, default `false`                                     | see [abort](#abort)                                                      |
+| `POST /api/v3/camera/cool`                    | `temperature`, °C, -100 to 50; `minutes`, 0 to 1440, optional | **job** `camera.cool`                                                    |
+| `POST /api/v3/camera/warm`                    | `minutes`, 0 to 1440, optional                                | **job** `camera.warm`; switches the cooler off at the end                |
+| `POST /api/v3/camera/stop-temperature-change` | -                                                             | ends cooling and warming at the present temperature, the cooler stays on |
+| `PUT /api/v3/camera/dew-heater`               | `enabled`                                                     | only with `HasDewHeater`                                                 |
+| `PUT /api/v3/camera/usb-limit`                | `limit`, from `USBLimitMin` to `USBLimitMax`                  | only with `CanSetUSBLimit`                                               |
+| `PUT /api/v3/camera/binning`                  | `x`, `y`: one of `BinningModes`                               | when the driver reports it, after 3 s at most                            |
+| `PUT /api/v3/camera/readout-mode`             | `mode`: the position in `ReadoutModes`, from 0                | the mode of the camera now                                               |
+| `PUT /api/v3/camera/readout-mode/images`      | `mode`                                                        | the one for the images of a sequence                                     |
+| `PUT /api/v3/camera/readout-mode/snapshots`   | `mode`                                                        | the one for snapshots                                                    |
+
+- Binning, readout modes and most driver settings are `camera.busy` while the camera exposes or something takes pictures. During a running sequence only its exposures count.
+- On PINS NINA sets the readout mode for images or for snapshots before every exposure, so there `readout-mode` lasts only until the next one. On NINA it stays.
+
+#### Capture
+
+| Field         | Definition                                                                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `duration`    | s, 0 to 86400. Required                                                                                                                            |
+| `gain`        | 0 or more; left out for the one set in NINA. `camera.notSupported` if `CanSetGain` is false, `camera.outOfRange` outside of `GainMin` to `GainMax` |
+| `save`        | saves it as NINA saves its images; it then also appears in the topic `images` and the list                                                         |
+| `solve`       | solves it with the plate solver of the profile. Needs no mount: without one the blind solver is used                                               |
+| `detectStars` | counts and measures the stars. Takes a Raspberry Pi several seconds                                                                                |
+| `targetName`  | for the name of the file, default `Snapshot`                                                                                                       |
+
+`guidecamera` takes `duration` and `gain` only. The picture has the binning the camera is set to and the type `SNAPSHOT`. The filter wheel is not moved.
+
+`progress` while the job runs:
+
+| Field            | Definition                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `step`           | `waiting` (until the camera starts; a sequence may be exposing), `exposing`, `downloading`, `processing`, `saving`, `solving`. Steps that were not asked for or were too short are left out |
+| `exposureEndsAt` | with `exposing`. A client counts down to it by itself                                                                                                                                       |
+| `image`          | from `processing` on: the id of the [picture](#image-commands). It can be shown while the rest still goes on                                                                                |
+
+`result`:
+
+| Field   | Definition                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------ |
+| `image` | the id of the picture                                                                                        |
+| `stars` | with `detectStars`. Its `result`: `count`, `hfr`, `hfrStDev`, the last two in pixels and left out if unknown |
+| `save`  | with `save`. Its `result`: `number` and `filename`, as in the topic `images`                                 |
+| `solve` | with `solve`. Its `result` as [below](#solving)                                                              |
+
+`stars`, `save` and `solve` have a `state` of their own, `succeeded`, `failed` or `canceled`, with `result` or `error`. **The job succeeds as soon as there is a picture**, whatever
+became of the three. `save` can also be `running`: the job was canceled after NINA had taken the image into its queue, and NINA writes it nevertheless.
+
+| Code                                                     | Where      | Meaning                                                                                                                                              |
+| -------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `camera.busy`                                            | `409`, job | the camera exposes, whoever started it; an autofocus, the flats, the flat wizard, another capture or the shutdown at the end of the night is at work |
+| `camera.failed`                                          | job        | the driver reported an error or delivered no picture                                                                                                 |
+| `images.processingFailed`                                | `stars`    | NINA or the star detection could not process it                                                                                                      |
+| `images.saveFailed`, `images.diskFull`, `images.timeout` | `save`     | `message` is the reason; `images.timeout` if NINA has not saved it after 10 minutes                                                                  |
+| `images.solveFailed`, `images.noFocalLength`             | `solve`    | not found or no solver; the profile has no focal length of the telescope                                                                             |
+
+- **During a running sequence** a capture is accepted as long as the sequence is not exposing at that moment, as before. It is taken in between: if the sequence starts its next exposure
+  first, the step is `waiting` until that has ended, and the sequence waits for this one in turn. A client that does not want that asks the topic `sequence` first.
+- **A sequence can be started at any time**, also while a client exposes: the capture of `camera` does not lock the camera in NINA. The exposure of the client goes on, and the first one
+  of the sequence waits until it has ended and was downloaded. Everything else the sequence does begins at once: a slew, a filter change or a move of the focuser spoils the picture of the
+  client. A client that does not want to delay the sequence aborts its capture first.
+- The same goes for whatever is started with NINA's buttons meanwhile. An autofocus of a client answers `focuser.busy` instead.
+- `guidecamera` is locked during a capture, as before: the guider would expose at the same time otherwise. Guiding cannot be started until then.
+- When an exposure fails, such as a driver that never delivers, the plugin aborts it, so that the camera is not shown as exposing for ever. It leaves the exposure of a sequence alone that has begun meanwhile.
+- An app that comes back finds the job, running or finished, in the topic `jobs`. The last one stays there for 12 hours, its picture for one hour at least.
+- It ends with `camera.timeout` one hour after the exposure should have ended.
+
+#### Abort
+
+Never waits behind anything. It ends the picture of a client, on whatever device that was started, as canceling the job does. With a picture already taken, only the rest is canceled and the job succeeds.
+
+| Situation                                                | Answer                                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| a job `camera.capture` is running                        | `200`; the job ends as `canceled`. If the camera still exposes after 3 s the driver is told directly |
+| something else exposes: sequence, autofocus, flats, NINA | `409` `camera.exposureOfOthers`, nothing happens                                                     |
+| the same, with `others: true`                            | `200`, the exposure is aborted                                                                       |
+| nothing exposes                                          | `200`, nothing happens                                                                               |
+
+`others` ends one exposure, not the work it belongs to. A sequence goes on: on PINS it skips the instruction, on NINA it usually waits for the time of the exposure and then treats it as failed.
+To end the work, stop the sequence, cancel the job `focuser.autofocus` or stop the flats. So a client asks the user before it sends `others`.
+
+#### Cooling and warming
+
+- `progress` has `done`, 0 to 1. The temperature itself is in the topic of the camera.
+- Without `minutes` it takes the time set in NINA, or none if there is none. With 0 the camera cools as fast as it can.
+- The newest wins: a new `cool` or `warm` cancels the one before and begins **after it has really ended**, as NINA then sets the target to the present temperature.
+  One started with the buttons of NINA is ended as well. That of a sequence cannot be ended: `camera.busy` (job, and `409` for the stop).
+- `camera.notReached` (job): NINA gave up, the target was not reached. NINA does so only when the cooler is at its limit and the temperature has hardly changed for 2 minutes.
+- `camera.timeout` (job): an hour after the time that was asked for it is still not there. Only the job ends. The camera goes on to the wanted temperature, and
+  `stop-temperature-change`, `cool` and `warm` still work.
+- Canceling the job and `stop-temperature-change` do the same: the present temperature becomes the target.
+- `camera.notSupported` with `CanSetTemperature` false. Cooling keeps nobody from taking pictures.
+
+| Code                      | Status | Meaning                                                                          |
+| ------------------------- | ------ | -------------------------------------------------------------------------------- |
+| `camera.outOfRange`       | `409`  | the camera has no such binning, gain, limit or mode; `message` names what it has |
+| `camera.exposureOfOthers` | `409`  | abort: no client has started this exposure                                       |
+
 Fixtures: `commands/<area>.<command>.json` with address, body and answer, one for `camera` standing for all devices, and `errors/<code>.json`.
+
+## Taking flats
+
+| Command                                     | Body                                                                     | Answer                                                                           |
+| ------------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `POST /api/v3/flats/start`                  | below                                                                    | **job** `flats.start` with the result `runId`, that of the topic                 |
+| `POST /api/v3/flats/stop`                   | -                                                                        | asks the run to stop, whoever started it, and answers at once. `{}` if none runs |
+| `GET /api/v3/flats/trained-settings`        | -                                                                        | `settings`: `Filter`, `Binning`, `Gain`, `Offset`, `Brightness`, `Time` (s)      |
+| `POST /api/v3/flats/add-trained-setting`    | -                                                                        | adds an empty one at the end; answers its `index`                                |
+| `PUT /api/v3/flats/trained-setting`         | `index` and all fields of `GET`; of `Binning` only `X` and `Y`, 1 to 100 | replaces the values                                                              |
+| `POST /api/v3/flats/remove-trained-setting` | `index`                                                                  | removes it. **Those behind it move up**                                          |
+
+`Filter` is a position or -1 for none, `Gain` and `Offset` -1 for that of the driver.
+
+### `flats/start`
+
+The fields of `POST /api/flats/multimode`:
+
+| Field        | Definition                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| `mode`       | `AutoExposure`, `AutoBrightness` or `SkyFlat`. **Differs**: required, any other value is refused |
+| `filters`    | 1 or more, worked off in this order                                                              |
+| `darkCount`  | dark flats for each filter, 0 to 10000, default 0; not with `SkyFlat`                            |
+| `keepClosed` | default false: the cover is opened at the end                                                    |
+| `targetName` | optional, name of the target in the files                                                        |
+
+Each filter:
+
+| Field                            | Definition                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `filterId`                       | index of the filter in the profile, from 0; left out or `null`: no change of the filter                                        |
+| `count`                          | flats, 1 to 10000, default 20                                                                                                  |
+| `binning`                        | `"2x2"`, default `"1x1"`                                                                                                       |
+| `gain`, `offset`                 | default -1: that of the driver                                                                                                 |
+| `histogramMean`, `meanTolerance` | target and tolerance, **percent**, 0 to 100, default 50 and 10. The profile and `FlatWizardFilterSettings` have fractions of 1 |
+| `minExposure`, `maxExposure`     | s, 0 to 3600, default 0.01 and 20; `AutoExposure` and `SkyFlat`                                                                |
+| `exposureTime`                   | s, 0 to 3600, default 2; `AutoBrightness`                                                                                      |
+| `brightness`                     | of the panel, default 50; `AutoExposure`                                                                                       |
+| `minBrightness`, `maxBrightness` | of the panel, default 0 and 32000; `AutoBrightness`                                                                            |
+
+- The job runs until the last frame is saved and the cover has done what it should, or until everything has been cleaned up. The app may be closed: afterwards `jobs` and the topic `flats` both show it. Details
+  and counters are only in the topic. Both tell the end within about a second of each other; for "may I start again" the **job** counts.
+- When dark flats need the telescope covered, the topic says `WaitingForCover`; confirming stays `POST /api/flats/confirm-cover` until that address is migrated.
+- Only one run at a time: `flats.busy`. A run started over the old address has no job, but it is in the topic, keeps others from starting and can be stopped here.
+- Stopping, by `flats/stop`, `DELETE jobs/<id>`, the old address or the shutdown at the end of the night: the exposure is aborted, the **light is turned off and the cover stays where it is**. Flats already
+  taken stay. The job is `running` until then, normally a few seconds, at most 2 minutes, and ends as `canceled`.
+- A run that fails also turns the light off. A single filter that fails does not end the run; the others are taken, and the job then fails with `flats.incomplete`.
+- A restart of the plugin's web server alone does not end the run: it goes on without a job, the topic shows it. A restart of NINA ends it; light and cover then stay as they were.
+
+| Code                         | Status     | Meaning                                                                                                                                                      |
+| ---------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `camera.notConnected`        | `409`      | flats need the camera                                                                                                                                        |
+| `flats.busy`                 | `409`, job | flats are being taken, or something else uses camera, filter wheel or panel; a running sequence counts here. Trained settings: the profile is being switched |
+| `flats.stoppedBySequence`    | job        | a sequence was started, and the run made way for it                                                                                                          |
+| `flats.failed`               | job        | it ended early; `message` says why                                                                                                                           |
+| `flats.incomplete`           | job        | it went to the end, but not every filter has all its flats and dark flats; `message` is the first one. Dark flats the user has declined are not missing      |
+| `flats.noSuchTrainedSetting` | `409`      | no trained setting with this `index`                                                                                                                         |
+
+`request.invalid` also for a filter that does not exist, a wrong `binning` and dark flats with `SkyFlat`.
+
+Fixtures: `commands/flats.<command>.json`, `errors/flats.<code>.json`.
+
+## Image commands
+
+There are two kinds of pictures with an address of the same form:
+
+| Kind                    | `id`              | How long                                                                                                                                                                             |
+| ----------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| a **saved image**       | `b1f0c2d4e6a8-3`  | until its file is deleted or the `session` ends                                                                                                                                      |
+| a **picture in memory** | `b1f0c2d4e6a8-p3` | the one NINA showed last until the next; the last capture of each camera until the next one, at most an hour once another picture comes. Older ones while there is room, four in all |
+
+Older pictures get a sixteenth of the memory of the computer, 512 MB at most (128 MB with 2 GB); the three kept in any case can be more than that. After that `404` `images.notFound`.
+
+| Command                              | Parameters or body                                                   | Answer                                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `GET /api/v3/images`                 | -                                                                    | `images`: all saved images of this `session`, the oldest first, with the fields of `last` |
+| `GET /api/v3/images/<id>`            | `maxDimension`, pixels, 16 to 20000; `quality`, 1 to 100, default 90 | the picture as `image/jpeg`                                                               |
+| `GET /api/v3/images/<id>/thumbnail`  | -                                                                    | saved images only: `image/jpeg`, the longer side 256 pixels                               |
+| `GET /api/v3/images/<id>/statistics` | -                                                                    | pictures in memory only, see below                                                        |
+| `POST /api/v3/images/<id>/solve`     | -                                                                    | pictures in memory only: **job** `images.solve`                                           |
+| `POST /api/v3/images/<id>/prefix`    | `prefix`, without `\ / : * ? " < > \|` and control characters        | puts it in front of the name of the file, such as `BAD_`                                  |
+| `DELETE /api/v3/images/<id>`         | -                                                                    | **deletes the file** and takes the image off the list                                     |
+
+- `maxDimension` is the longer side; the picture is never enlarged. Without it the full size is sent.
+- Stretch, black clipping and debayering are those set in NINA, as NINA itself shows the picture. A saved color image is always in color.
+- A picture has an `ETag` and `Cache-Control: private, no-cache`: it looks different once NINA is set differently, so the browser asks each time and gets `304` without a
+  body if nothing has changed. A thumbnail never changes (`immutable`).
+- One picture is rendered at a time, and the same one only once for all who ask. The others wait, a minute at most: then `409` `images.busy`, and the client may ask again. The plugin does not
+  notice that a client has gone, so a list loads thumbnails only, and only those that are in view.
+- A picture in memory can be gone when its turn comes: `404` `images.notFound`. Renaming and deleting do not wait for pictures.
+- `solve` starts to look where the mount pointed during the exposure, which the picture knows, otherwise where it points now. Without both the blind solver is used.
+- `statistics` has `Width`, `Height`, `BitDepth`, `IsBayered`, `Mean`, `Median`, `StDev`, `MedianAbsoluteDeviation`, `Min`, `MinOccurrences`, `Max`, `MaxOccurrences` in ADU and `Histogram`,
+  a list of points `X` and `Y`. `X` is the position of the bar.
+- **The list ends with the `session`**: it is empty after a restart of the plugin or of its web server. The files are still there but have no address any more. The list of the ninaAPI survived a restart of the web server.
+
+### Solving
+
+`result` of `images.solve`:
+
+| Field                           | Definition                                                      |
+| ------------------------------- | --------------------------------------------------------------- |
+| `rightAscension`, `declination` | center, hours and degrees, J2000                                |
+| `positionAngle`                 | degrees                                                         |
+| `pixelScale`                    | arcseconds per pixel of this picture, its binning included      |
+| `radius`                        | degrees, center to corner; left out if the solver does not tell |
+| `flipped`                       | mirrored                                                        |
+
+| Code                                         | Status | Meaning                                                                                                           |
+| -------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------- |
+| `images.notFound`                            | `404`  | no such image, not in memory any more, of a previous session, or its file is gone. Deleting: it is gone, no error |
+| `images.fileExists`                          | `409`  | prefix: there is a file of that name                                                                              |
+| `images.failed`                              | `500`  | the file could not be renamed or deleted; `message` is the reason. The image stays on the list                    |
+| `images.busy`                                | `409`  | solve: another picture is being solved for a client. Reading a picture: too many others were to be rendered first |
+| `images.guideScopeUnknown`                   | `409`  | solve: a picture of `guidecamera`; NINA does not know the focal length in front of it                             |
+| `images.solveFailed`, `images.noFocalLength` | job    | as with [capture](#capture)                                                                                       |
+| `images.timeout`                             | job    | not solved after 15 minutes                                                                                       |
+
+Fixtures: `commands/camera.*.json`, `commands/guidecamera.capture.json`, `commands/images.*.json` (the `Histogram` of `images.statistics` is cut after three points),
+`topics/jobs.capture.*.json`, `topics/jobs.cooling.json`, `topics/jobs.images.solve.json`, `topics/images.prepared.json` and the errors named above.
+
+## Profile commands
+
+The topic is [`profile`](#profile).
+
+### Commands
+
+| Command                       | Body            | Answer                                                                                                                    |
+| ----------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v3/profile`         | -               | the active profile with the fields of `profile/show?active=true` of the ninaAPI, and `revision` from before it was read   |
+| `GET /api/v3/profile/list`    | -               | `profiles`, each with `Id`, `Name`, `Description`, `IsActive`, `LastUsed`                                                 |
+| `GET /api/v3/profile/horizon` | -               | `Azimuths` and `Altitudes`, degrees, same length; both empty without a horizon. NINA adds a point at 360 if there is none |
+| `PUT /api/v3/profile/value`   | `path`, `value` | changes one value of the active profile; answers `path` and `value` **as stored**                                         |
+| `PUT /api/v3/profile/active`  | `id`            | **job** `profile.switch` with the result `id`. Succeeds at once if it is active already                                   |
+| `POST /api/v3/profile/add`    | -               | a new one with NINA's defaults; answers its `id`. It is not active                                                        |
+| `POST /api/v3/profile/clone`  | `id`            | a copy; answers the `id` of the copy, which NINA names `<name> Copy`                                                      |
+| `DELETE /api/v3/profile/<id>` | -               | removes it for good. No body                                                                                              |
+
+**Differs** from the ninaAPI: `GuideCameraSettings` is only there on PINS, `PluginSettings` never. The list has no `Location`, the path of the file.
+
+**Secrets**: `PlateSolveSettings.AstrometryAPIKey` and `.PinPointAllSkyApiKey` are left out and cannot be set (`profile.noSuchSetting`): the app does not use them. **Differs** from the
+ninaAPI. `OpenWeatherMapAPIKey`, `TheWeatherCompanyAPIKey` and `WeatherUndergroundAPIKey` in `WeatherDataSettings` are there as plain text for everybody in the network, as the app shows and
+writes them.
+
+#### `PUT /profile/value`
+
+`path` is the way through the answer of `GET /profile`, joined with `-`; the entry of a list is its index from 0:
+`TelescopeSettings-FocalLength`, `FilterWheelSettings-FilterWheelFilters-0-FlatWizardFilterSettings-Gain`. Besides those with two and more parts there are only `Name` and `Description`.
+
+`value` has the type of the present value. **A text such as `"3.76"` or `"true"` is not a number or a boolean** (the ninaAPI took texts only):
+
+| Present value | `value`                                                                                                                          |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| number        | a number, a whole one where NINA stores whole ones. `null` where NINA leaves it to the driver, e.g. `CameraSettings-Gain`        |
+| boolean       | `true` or `false`                                                                                                                |
+| text          | a text, `""` to clear it; `Name` must not be empty                                                                               |
+| enum          | its name, or its number                                                                                                          |
+| filter        | its name or its position in the profile, `null` for none; the answer contains the whole filter. Only `PlateSolveSettings-Filter` |
+
+- `400 request.invalid`: wrong type, not a finite number, no such enum value or filter, or out of range. `message` says what the path takes. Ranges are wide and keep out only
+  what can never be meant, among others: latitude ±90°, longitude ±180°, elevation -1000 to 10000 m, pixel size 0 to 1000 µm, binning 1 to 100, temperatures -273 to 100 °C, ratios and histogram
+  values 0 to 1, times 0 to 86400 s, `GuiderSettings-PHD2HistorySize` from 1. Several setters of NINA round or limit further: use `value` of the answer.
+- `AstrometrySettings-Latitude`, `-Longitude` and `-Elevation` also tell the rest of NINA. The mount is not changed.
+- `AstrometrySettings-HorizonFilePath` is a path on the computer of NINA. The file is loaded first: if it cannot be read, the old horizon stays. `""` removes the horizon.
+- Changing the `<Section>-Id` of a device chooses nothing in NINA's lists; use `connect` with a `deviceId`.
+- Values of plugins and `ApplicationSettings`, `ColorSchemaSettings` cannot be set.
+
+#### Switching
+
+- NINA loads the other profile and all its parts take over the new settings; this takes about a second. NINA drops changes it has not saved yet, so the
+  job first waits until the last change is 1.5 s old. Connected devices stay connected, as when switching in NINA itself; disconnect them first if the
+  profiles belong to different equipment.
+- `profile.busy` (`409`) while a sequence runs (the advanced or the simple one), while any other job of `/api/v3` runs, or while an autofocus, flats, the shutdown at the end of the night or
+  another activity of the plugin runs. It is **not** refused because of something done by hand in NINA. While it switches, new jobs are not refused, but changes of
+  values and of trained flat settings are.
+- It cannot be canceled (`jobs.cannotCancel`). Read the profile again when the topic has the new `id`.
+
+| Code                       | Status     | Meaning                                                                                                                                                                                             |
+| -------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile.noSuchSetting`    | `404`      | no such `path`, or one that cannot be set                                                                                                                                                           |
+| `profile.horizonNotLoaded` | `409`      | the file does not exist or is no horizon; `message` is NINA's reason                                                                                                                                |
+| `profile.notFound`         | `404`, job | no profile with this `id`                                                                                                                                                                           |
+| `profile.isActive`         | `409`      | the active profile cannot be removed                                                                                                                                                                |
+| `profile.inUse`            | `409`      | remove, clone: another NINA has it open                                                                                                                                                             |
+| `profile.notLoaded`        | job        | NINA could not load it, because another NINA has it open or its file is damaged. The old one stays active                                                                                           |
+| `profile.busy`             | `409`, job | see above; for all other changes: another change has not ended for 8 s. As the error of the job: the profile was changed without a pause for 30 s                                                   |
+| `profile.notResponding`    | `500`      | NINA did not answer for 10 s, probably because a window blocks its user interface. The change **may still be made**                                                                                 |
+| `profile.failed`           | `500`, job | NINA reported an error; `message` is its text. For a switch also: the new profile **is** active, but not all parts of NINA have followed, and changes are no longer saved. NINA has to be restarted |
+
+Fixtures: `commands/profile.<command>.json`, `errors/profile.<code>.json`.
+
+## Application
+
+| Command                                | Answer                                                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v3/application`              | `version` of NINA, or of the NINA in PINS; `startedAt`; `time`, the clock of the computer. Times in UTC                                           |
+| `GET /api/v3/application/plugins`      | `plugins`: names of the folders of the installed plugins, sorted. NINA has no list for plugins; one that was only just removed may still be in it |
+| `GET /api/v3/application/events?after` | `session` and `events` with an `id` above `after`, the oldest first; all of them without `after`                                                  |
+
+`time` is for comparing clocks, so take the duration of the request into account. Whether the plugin can be reached is told by `/info`, not by a version of NINA.
+
+An event has `id` (from 1), `Event`, `Time` (UTC), with `GUIDER-STATE` a `State`, and with `MOUNT-SLEWED` `To` with `RAString` and `DecString`:
+
+| `Event`                                                                                                                                                                 | When                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<D>-CONNECTED`, `<D>-DISCONNECTED` with `CAMERA`, `GUIDECAMERA`, `MOUNT`, `FOCUSER`, `FILTERWHEEL`, `ROTATOR`, `DOME`, `SWITCH`, `FLAT`, `WEATHER`, `SAFETY`, `GUIDER` | the connection of a device                                                                                                                                                  |
+| `MOUNT-SLEWED`                                                                                                                                                          | the end of every goto over NINA                                                                                                                                             |
+| `MOUNT-SLEW-START`, `MOUNT-SLEW-STOP`                                                                                                                                   | seen at the mount, whoever moved it. NINA only asks it now and then, so they are late and a short slew has none                                                             |
+| `MOUNT-TRACKING-START`, `MOUNT-TRACKING-STOP`                                                                                                                           | seen at the mount                                                                                                                                                           |
+| `MOUNT-PARKED`, `MOUNT-UNPARKED`, `MOUNT-BEFORE-FLIP`, `MOUNT-AFTER-FLIP`                                                                                               | over NINA                                                                                                                                                                   |
+| `GUIDER-START`, `GUIDER-STOP`, `GUIDER-DITHER`, `GUIDER-STATE`                                                                                                          | `State` in the words of the guider, as in the topic                                                                                                                         |
+| `AUTOFOCUS-STARTING`, `AUTOFOCUS-POINT-ADDED`, `AUTOFOCUS-FINISHED`, `ERROR-AF`                                                                                         | `ERROR-AF`: it failed                                                                                                                                                       |
+| `PLATESOLVE-START`, `PLATESOLVE-SUCCESS`, `PLATESOLVE-FAILED`, `ERROR-PLATESOLVE`, `MOUNT-CENTER`                                                                       | from NINA's log, and only if it logs with the level Info or finer. With blind failover the failed solve and the blind one are two pairs. Two solves at once can be mixed up |
+
+- The list begins with the start of the plugin's server and keeps the newest 10000. **It is another list when `session` changes**: forget the old `id`s and ask without `after`.
+- There is no event on the socket that tells of a new entry. Ask while a view needs it, with the last `id`.
+- Other events of the ninaAPI are missing: the app does not use them.
+
+Fixtures: `commands/application.info.json`, `commands/application.events.json`.
 
 ## The ninaAPI
 

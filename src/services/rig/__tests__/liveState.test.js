@@ -27,12 +27,13 @@ const store = apiStore();
 const settingsStore = useSettingsStore();
 
 const V3 = fixture('topics/camera.connected.nina.json');
-// The same camera as the ninaAPI describes it: local time, and never a battery (CONTRACT.md)
+// The same camera as the ninaAPI describes it: local time, never a battery (CONTRACT.md), and nothing about a ramp
 const NINA_API = {
   ...V3,
   ExposureEndTime: '2026-12-25T22:30:15.5+01:00',
   HasBattery: false,
 };
+delete NINA_API.TempChangeRunning;
 const history = (...events) => ({
   Success: true,
   Response: events.map((Event, minute) => ({
@@ -288,7 +289,7 @@ for (const mode of ['legacy', 'v3']) {
     const env = setup(t, mode);
     const warm = { CoolerOn: false, Temperature: 15, TemperatureSetPoint: 15, TargetTemp: 15 };
     env.backend.camera = { ...NINA_API, ...warm };
-    env.rig.topics = { camera: { ...V3, ...warm } };
+    env.rig.topics = { camera: { ...V3, ...warm, TempChangeRunning: false } };
     env.backend.history = GONE;
     await env.cycle();
     if (mode === 'v3') await env.rig.accept();

@@ -11,6 +11,7 @@ import { TopicComparison } from './topicComparison';
 
 const CAMERA = {
   ignore: ['HasBattery'], // the ninaAPI always says false
+  onlyInV3: ['TempChangeRunning'], // the ninaAPI for NINA does not have it
   times: { ExposureEndTime: 0 },
   tolerance: { Temperature: 0.5, CoolerPower: 5, Battery: 1 },
 };

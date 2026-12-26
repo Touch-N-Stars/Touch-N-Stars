@@ -1,0 +1,12 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "camera.capture",
+    "state": "running",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "progress": {
+      "step": "exposing",
+      "exposureEndsAt": "2026-12-25T21:30:05Z"
+    }
+  }
+]

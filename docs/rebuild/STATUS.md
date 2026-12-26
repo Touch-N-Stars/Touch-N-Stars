@@ -29,11 +29,11 @@ guiding graph, TPPA and livestack, then several real nights in comparison mode. 
 | 2   | filter wheel, focuser              | done   | in progress | plugin          | plugin          |
 | 3   | rotator, dome                      | done   | in progress | plugin          | plugin          |
 | 4   | connecting, device lists           | done   | in progress | plugin          | plugin          |
-| 5   | profile, application               | open   | open        | no              | no              |
-| 6   | camera                             | open   | open        | no              | no              |
-| 7   | images, image history              | open   | open        | no              | no              |
-| 8   | flat device, flats                 | open   | open        | no              | no              |
-| 9   | guider                             | open   | open        | no              | no              |
+| 5   | profile, application               | built  | open        | no              | no              |
+| 6   | camera                             | built  | open        | no              | no              |
+| 7   | images, image history              | built  | open        | no              | no              |
+| 8   | flat device, flats                 | built  | open        | no              | no              |
+| 9   | guider                             | built  | open        | no              | no              |
 | 10  | livestack, TPPA                    | open   | open        | no              | no              |
 | 11  | mount, framing                     | open   | open        | no              | no              |
 | 12  | sequence                           | open   | open        | no              | no              |

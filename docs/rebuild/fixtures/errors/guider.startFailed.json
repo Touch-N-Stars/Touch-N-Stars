@@ -1,0 +1,4 @@
+{
+  "code": "guider.startFailed",
+  "message": "Failed to start guiding. No star found"
+}

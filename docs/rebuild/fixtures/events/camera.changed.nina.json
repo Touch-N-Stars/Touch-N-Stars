@@ -1,6 +1,6 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 18,
+  "seq": 19,
   "topic": "camera",
   "type": "changed",
   "data": {
@@ -27,6 +27,7 @@
     "DewHeaterOn": true,
     "TargetTemp": -10,
     "AtTargetTemp": true,
+    "TempChangeRunning": true,
     "Gain": 100,
     "DefaultGain": 90,
     "GainMin": 0,

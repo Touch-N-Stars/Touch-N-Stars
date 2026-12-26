@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/v3/flatdevice/settings",
+  "status": 200,
+  "answer": {
+    "HeaterPower": 1,
+    "OpenPositionAngle": 180,
+    "ClosePositionAngle": 5,
+    "CurrentPositionAngle": 5
+  }
+}

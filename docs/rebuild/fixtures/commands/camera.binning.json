@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/api/v3/camera/binning",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000406",
+    "x": 2,
+    "y": 2
+  },
+  "status": 200,
+  "answer": {}
+}

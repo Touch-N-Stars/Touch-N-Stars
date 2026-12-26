@@ -1,6 +1,6 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 20,
+  "seq": 21,
   "capabilities": {
     "nativeGuider": true,
     "guideCamera": true,
@@ -518,6 +518,11 @@
       "count": 0
     },
     "messages": [],
-    "progress": []
+    "progress": [],
+    "profile": {
+      "id": "00000001-0000-0000-0000-000000000000",
+      "name": "Default",
+      "revision": 1
+    }
   }
 }

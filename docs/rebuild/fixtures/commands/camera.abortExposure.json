@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/api/v3/camera/abort-exposure",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000401",
+    "others": false
+  },
+  "status": 200,
+  "answer": {}
+}
