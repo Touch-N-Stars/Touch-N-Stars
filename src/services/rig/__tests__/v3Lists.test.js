@@ -229,7 +229,7 @@ for (const [name, pins] of PLATFORMS) {
 }
 
 for (const [name, pins] of PLATFORMS) {
-  test(`${name}: single failures do not open the old way, but the devices are polled`, async (t) => {
+  test(`${name}: single failures change nothing: not even the devices are polled`, async (t) => {
     const rig = addRig('a', { pins, events: [{ Event: 'MOUNT-CONNECTED', Time: '2026-12-25' }] });
     const app = await openV3(t, rig);
     app.takeLog();
@@ -249,7 +249,8 @@ for (const [name, pins] of PLATFORMS) {
       .takeLog()
       .filter((entry) => HUBS.some((hub) => entry.includes(`open ${hub} `)));
     assert.deepEqual(opened, []);
-    assert.equal(isMountPolled(), true);
+    assert.equal(isMountPolled(), false);
+    assert.equal(stores.api.isMountConnected, true);
   });
 
   test(`${name}: v3 that cannot be read from the start keeps nobody waiting`, async (t) => {

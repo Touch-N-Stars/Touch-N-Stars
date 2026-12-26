@@ -1,6 +1,7 @@
 {
   "contractVersion": 0,
   "pluginVersion": "1.6.4.0",
+  "host": { "name": "NINA", "version": "3.3.0.1073" },
   "capabilities": {
     "nativeGuider": false,
     "guideCamera": false,

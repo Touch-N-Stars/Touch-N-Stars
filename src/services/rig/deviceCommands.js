@@ -127,7 +127,16 @@ async function connect(topic, deviceId, config) {
   }
 }
 
+/** The device as it is now, for whoever cannot wait for the topic to change. */
+async function readInfo(topic) {
+  const info = (await readRig('state')).topics?.[topic];
+  if (info && !info.error) return info;
+  const { code = `${topic}.unknown`, message = 'not known yet' } = info?.error ?? {};
+  throw new RigCommandError({ code, status: 503, message });
+}
+
 const CONNECTING = {
+  info: (topic) => !liveState.isUnreadable(topic) && (() => readInfo(topic)),
   'list-devices': (topic) => () => readDevices(topic),
   rescan: (topic) => () => rescan(topic),
   connect:
@@ -281,6 +290,7 @@ const COMMANDS = {
       })[command],
     ...settingsOf('focuser'),
     'autofocus-start': () => post('focuser/autofocus'),
+    'last-af': () => !liveState.isGivenUp && (() => readRig('focuser/last-report')),
     // One that v3 did not start is no job: the old address knows whom to ask.
     'autofocus-stopp': () => (rigJobs.running(AUTOFOCUS) || isStarting(AUTOFOCUS)) && stopAutofocus,
   },

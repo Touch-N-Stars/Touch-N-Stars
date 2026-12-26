@@ -119,22 +119,41 @@ test('other modes and rigs without v3 commands keep the old way', async (t) => {
 
 test('what the contract does not have keeps the old way', async (t) => {
   const rig = setup(t);
-  await apiService.cameraAction('info');
-  await apiService.focusAction('info');
   await apiService.cameraAction('set-setting?settingName=Fan&newValue=1');
   await apiService.flatassistantAction('status');
   await apiService.guiderAction('clear-calibration');
   await apiService.mountAction('flip');
-  await apiService.flatdeviceAction('info');
   await apiService.focusAction('set-setting?settingName=Unknown&newValue=1');
   await apiService.focusAction('send-command?command=Unknown');
   // A capability this rig does not have
   await apiService.guideCameraAction('list-devices');
-  assert.deepEqual([rig.old.length, rig.requests.length], [10, 0]);
+  assert.deepEqual([rig.old.length, rig.requests.length], [7, 0]);
   rig.read([], { capabilities: { guideCamera: true } });
   rig.onRequest = () => ({ status: 200, data: { devices: [] } });
   await apiService.guideCameraAction('list-devices');
   assert.deepEqual(rig.paths(), ['GET /api/v3/guidecamera/devices']);
+});
+
+test('a device and the last autofocus are read from the rig', async (t) => {
+  const focuser = { Connected: true, Position: 12003 };
+  const topics = { focuser, camera: { error: { code: 'camera.readFailed', message: 'gone' } } };
+  const report = { Method: 'STARHFR', CalculatedFocusPoint: { Position: 12003 } };
+  const rig = setup(t, {
+    onRequest: ({ path }) => ({
+      status: 200,
+      data: path.endsWith('/state') ? { session: 'x', topics } : report,
+    }),
+  });
+  assert.deepEqual((await apiService.focusAction('info')).Response, focuser);
+  assert.deepEqual((await apiService.focuserLastAf()).Response, report);
+  assert.deepEqual(rig.paths(), ['GET /api/v3/state', 'GET /api/v3/focuser/last-report']);
+  // Not readable, or not there yet
+  assert.equal((await apiService.cameraAction('info')).Success, false);
+  assert.equal((await apiService.flatdeviceAction('info')).Success, false);
+  rig.onRequest = () => ({ status: 404, data: fixture('errors/focuser.noReport.json') });
+  const { Success, StatusCode } = await apiService.focuserLastAf();
+  assert.deepEqual([Success, StatusCode], [false, 404]);
+  assert.deepEqual(rig.old, []);
 });
 
 test('a refusal says why and is not sent again', async (t) => {

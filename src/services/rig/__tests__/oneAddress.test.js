@@ -1,10 +1,12 @@
 // The way to the ninaAPI: through the plugin only (CONTRACT.md, "The ninaAPI"), or as before.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addRig, loadComponent, openApp, stores } from './realApp.js';
+import { addRig, fixture, loadComponent, openApp, stores } from './realApp.js';
 import apiService from '@/services/apiService';
 import { getUrls } from '@/services/api/core';
 import { ASK_AGAIN_MS } from '../rigConnections.js';
+
+const { watch } = await import('vue');
 
 const TppaPage = await loadComponent('@/components/tppa/TppaPage.vue');
 const SECOND = 1000;
@@ -16,9 +18,30 @@ const switchTo = (host) => {
 };
 const pathsOf = (app) => ['events', 'tppa'].map((topic) => app.connection(topic)?.path);
 const OLD = ['/v2/socket', '/v2/tppa'];
-const NEW = ['/ws/nina/socket', '/ws/nina/tppa'];
+// A plugin that has v3 but fails to read its state: the only case that still takes the way through the
+// plugin to the ninaAPI. TPPA_TOPIC lets it deliver the alignment too.
+const FORWARDED = ['/ws/nina/socket', '/ws/nina/tppa'];
+const giveUpV3 = (rig) => {
+  rig.v3.fails = { state: 500 };
+  rig.refuses = ['v3'];
+};
+const bringBackV3 = (rig) => {
+  rig.v3.fails = {};
+  rig.refuses = [];
+};
+/** Values only the ninaAPI has */
+const nameTheOldMount = (rig) => {
+  const info = { Connected: true, Name: 'over the ninaAPI' };
+  const answer = { Success: true, StatusCode: 200, Response: info };
+  rig.answers['/v2/api/equipment/mount/info'] = () => answer;
+};
+/** What went to the ninaAPI, whichever way */
+const askedNina = (rig) => rig.requests.filter((entry) => entry.includes('/v2/'));
+const oldSockets = (app) => app.openConnections().filter((entry) => !/^(v3|mount) /.test(entry));
 
 async function open(t, rig, mode = 'v3') {
+  // The page asks for the alignment.
+  rig.v3.topics.tppa ??= fixture('topics/tppa.idle.json');
   const app = await openApp(t, rig, { mode });
   await app.wait(5 * SECOND);
   await app.show(TppaPage);
@@ -26,33 +49,159 @@ async function open(t, rig, mode = 'v3') {
   return app;
 }
 
-test('v3: not a single request or socket goes to the ninaAPI itself', async (t) => {
+for (const [name, pins] of [
+  ['NINA', false],
+  ['PINS', true],
+]) {
+  test(`${name} without the ninaAPI: everything works, and nobody asks for it`, async (t) => {
+    const rig = addRig('a', { pins, events });
+    rig.noNinaApi = { status: 503, data: { code: 'ninaApi.notRunning', message: 'nobody' } };
+    rig.answers['/api/get-api-port'] = () => -1;
+    const app = await open(t, rig);
+    const { api } = stores;
+    const check = () => {
+      assert.equal(api.isBackendReachable, true);
+      assert.equal(api.connectionIssue, null);
+      assert.deepEqual([api.isWebSocketConnected, api.isApiConnected], [true, true]);
+      assert.deepEqual([api.isPINS, api.currentPinsVersion], [pins, pins ? '3.3.0.1073' : null]);
+      assert.equal(api.isMountConnected, true);
+      assert.equal(api.mountInfo.Name, rig.v3.topics.mount.Name);
+      assert.deepEqual([askedNina(rig), oldSockets(app)], [[], []]);
+    };
+    check();
+    await app.background();
+    await app.wait(60 * SECOND);
+    await app.foreground();
+    await app.wait(20 * SECOND);
+    check();
+    // A dead socket for as long as the state can be read
+    rig.refuses = ['v3'];
+    app.connection('v3').drop();
+    app.takeLog();
+    await app.wait(30 * SECOND);
+    check();
+    assert.ok(!app.takeLog().includes('reachable=false'));
+    rig.refuses = [];
+    await app.wait(20 * SECOND);
+    // The rig restarts
+    rig.state = 'refusing';
+    await app.wait(20 * SECOND);
+    assert.equal(api.isBackendReachable, false);
+    rig.v3.restart();
+    rig.state = 'up';
+    await app.wait(20 * SECOND);
+    check();
+  });
+}
+
+test('without the ninaAPI, and v3 cannot be read: it is told, and over once it can', async (t) => {
   const rig = addNina();
+  rig.noNinaApi = { status: 503, data: { code: 'ninaApi.notRunning', message: 'nobody' } };
+  rig.answers['/api/get-api-port'] = () => -1;
   const app = await open(t, rig);
-  assert.equal(stores.api.isBackendReachable, true);
-  assert.equal(getUrls().BASE_URL, 'http://a:5000/api/nina');
-  assert.deepEqual(pathsOf(app), NEW);
-  await app.background();
-  await app.foreground();
+  giveUpV3(rig);
+  app.connection('v3').drop();
   await app.wait(20 * SECOND);
+  assert.equal(stores.api.isBackendReachable, false);
+  assert.equal(stores.api.connectionIssue.type, 'api');
+  bringBackV3(rig);
+  await app.wait(30 * SECOND);
+  assert.equal(stores.api.isBackendReachable, true);
+  assert.equal(stores.api.connectionIssue, null);
+});
+
+test('v3 gives up while the ninaAPI is there: the way through the plugin, and back', async (t) => {
+  const rig = addNina();
+  nameTheOldMount(rig);
+  const app = await open(t, rig);
+  assert.equal(getUrls().BASE_URL, 'http://a:5000/api/nina');
+  for (let round = 0; round < 2; round++) {
+    giveUpV3(rig);
+    app.connection('v3').drop();
+    await app.wait(20 * SECOND);
+    assert.equal(stores.api.isBackendReachable, true);
+    assert.equal(stores.api.worksWithoutNinaApi, false);
+    assert.deepEqual(pathsOf(app), FORWARDED);
+    assert.deepEqual(
+      app.openConnections().filter((entry) => /events|tppa/.test(entry)),
+      ['events a', 'tppa a']
+    );
+    assert.equal(stores.api.mountInfo.Name, 'over the ninaAPI');
+    assert.equal((await apiService.mountAction('info')).Response.Name, 'over the ninaAPI');
+    bringBackV3(rig);
+    await app.wait(40 * SECOND);
+    assert.equal(stores.api.mountInfo.Name, rig.v3.topics.mount.Name);
+    assert.deepEqual(oldSockets(app), []);
+    const { length } = askedNina(rig);
+    await app.wait(20 * SECOND);
+    assert.equal(askedNina(rig).length, length);
+    assert.equal(stores.api.isBackendReachable, true);
+  }
   assert.equal(rig.direct, 0);
-  assert.ok(rig.forwarded > 0);
-  assert.deepEqual(pathsOf(app), NEW);
+});
+
+test('v3 cannot read one device: the ninaAPI is asked for that one, if there is one', async (t) => {
+  const rig = addNina();
+  nameTheOldMount(rig);
+  const app = await open(t, rig);
+  const { mount } = rig.v3.topics;
+  rig.v3.change('mount', { error: { code: 'mount.readFailed', message: 'gone' } });
+  await app.wait(6 * SECOND);
+  assert.equal(stores.api.mountInfo.Name, 'over the ninaAPI');
+  assert.deepEqual([...new Set(askedNina(rig))], ['GET /v2/api/equipment/mount/info']);
+  assert.deepEqual(oldSockets(app), []);
+  // Without one the last values stay, and the rest goes on.
+  rig.noNinaApi = { status: 503, data: { code: 'ninaApi.notRunning', message: 'nobody' } };
+  await app.wait(6 * SECOND);
+  assert.equal(stores.api.mountInfo.Name, 'over the ninaAPI');
+  assert.equal(stores.api.isBackendReachable, true);
+  rig.v3.change('mount', mount);
+  await app.settle();
+  assert.equal(stores.api.mountInfo.Name, mount.Name);
+  const { length } = askedNina(rig);
+  await app.wait(10 * SECOND);
+  assert.equal(askedNina(rig).length, length);
+});
+
+test('PINS, v3 cannot be read and there is no ninaAPI: nothing flickers', async (t) => {
+  const rig = addRig('a', { pins: true, events });
+  rig.noNinaApi = { status: 503, data: { code: 'ninaApi.notRunning', message: 'nobody' } };
+  rig.answers['/api/get-api-port'] = () => -1;
+  giveUpV3(rig);
+  let changes = 0;
+  t.after(
+    watch(
+      () => stores.api.isPINS,
+      () => changes++,
+      { flush: 'sync' }
+    )
+  );
+  const app = await openApp(t, rig, { mode: 'v3' });
+  await app.wait(30 * SECOND);
+  assert.ok(changes <= 1, `${changes} changes`);
+  assert.equal(stores.api.connectionIssue.type, 'api');
+  bringBackV3(rig);
+  await app.wait(30 * SECOND);
+  assert.equal(stores.api.isPINS, true);
+});
+
+test('the rig takes its time with the first state: nothing old is opened meanwhile', async (t) => {
+  const rig = addNina();
+  rig.hold('/api/v3/state');
+  const app = await openApp(t, rig, { mode: 'v3' });
+  await app.wait(4 * SECOND);
+  assert.equal(stores.api.isBackendReachable, false);
+  assert.deepEqual([askedNina(rig), oldSockets(app)], [[], []]);
+  rig.release('/api/v3/state');
+  await app.wait(5 * SECOND);
+  assert.equal(stores.api.isBackendReachable, true);
+  assert.deepEqual([askedNina(rig), oldSockets(app)], [[], []]);
 });
 
 for (const [name, mode, change] of [
   ['the old mode', 'legacy', () => {}],
   ['the comparison mode', 'compare', () => {}],
   ['v3 with an older plugin', 'v3', (rig) => (rig.v3.isThere = false)],
-  [
-    'v3 without the capability',
-    'v3',
-    (rig) =>
-      (rig.answers['/api/v3/info'] = () => ({
-        ...rig.v3.answer('info'),
-        capabilities: { ninaApi: false },
-      })),
-  ],
 ]) {
   test(`${name}: everything as before`, async (t) => {
     const rig = addNina();
@@ -68,9 +217,9 @@ for (const [name, mode, change] of [
 test('the mode is changed and back: no request and no socket stays on the former way', async (t) => {
   const rig = addNina();
   const app = await open(t, rig);
-  for (const [mode, paths, counter] of [
-    ['legacy', OLD, 'forwarded'],
-    ['v3', NEW, 'direct'],
+  for (const [mode, sockets, counter] of [
+    ['legacy', ['events a', 'tppa a'], 'forwarded'],
+    ['v3', [], 'direct'],
   ]) {
     stores.settings.rigConnectionMode = mode;
     // The next pass of the polling notices it.
@@ -78,46 +227,46 @@ test('the mode is changed and back: no request and no socket stays on the former
     const former = rig[counter];
     await app.wait(20 * SECOND);
     assert.equal(rig[counter], former);
-    assert.deepEqual(pathsOf(app), paths);
     assert.deepEqual(
       app.openConnections().filter((entry) => /events|tppa/.test(entry)),
-      ['events a', 'tppa a']
+      sockets
     );
     assert.equal(stores.api.isBackendReachable, true);
   }
 });
 
-const SOLVE = '/v2/api/prepared-image/solve';
+// Not in the contract, so it takes the way to the ninaAPI in every mode.
+const REQUEST = '/v2/api/equipment/guider/clear-calibration';
 /** A long request the rig works on until finish(): both tell what the app got for it so far. */
-async function startSolve(app, rig) {
-  rig.answers[SOLVE] = () => ({ Success: true, StatusCode: 200, Response: 'solved' });
-  rig.hold(SOLVE);
+async function startRequest(app, rig) {
+  rig.answers[REQUEST] = () => ({ Success: true, StatusCode: 200, Response: 'done' });
+  rig.hold(REQUEST);
   let answer = null;
-  apiService.solvePreparedImage().then((result) => (answer = result));
+  apiService.guiderAction('clear-calibration').then((result) => (answer = result));
   await app.settle();
   return {
     answer: () => answer,
     async finish() {
-      rig.release(SOLVE);
+      rig.release(REQUEST);
       await app.settle();
       return answer;
     },
   };
 }
 
-for (const [from, to, path] of [
-  ['v3', 'legacy', OLD[0]],
-  ['legacy', 'v3', NEW[0]],
+for (const [from, to] of [
+  ['v3', 'legacy'],
+  ['legacy', 'v3'],
 ]) {
   test(`${from} is changed to ${to}: a request under way still delivers its answer`, async (t) => {
     const rig = addNina();
     const app = await open(t, rig, from);
-    const solve = await startSolve(app, rig);
+    const solve = await startRequest(app, rig);
     stores.settings.rigConnectionMode = to;
     await app.wait(5 * SECOND);
-    assert.equal(app.connection('events').path, path);
+    assert.equal(stores.api.worksWithoutNinaApi, to === 'v3');
     assert.equal(solve.answer(), null);
-    assert.equal((await solve.finish())?.Response, 'solved');
+    assert.equal((await solve.finish())?.Response, 'done');
   });
 }
 
@@ -125,7 +274,7 @@ test('another rig is chosen: a request under way is given up', async (t) => {
   addNina('b');
   const rig = addNina('a');
   const app = await open(t, rig);
-  const solve = await startSolve(app, rig);
+  const solve = await startRequest(app, rig);
   switchTo('b');
   await app.settle();
   assert.equal(solve.answer()?.StatusCode, 499);
@@ -175,8 +324,7 @@ test('another rig decides for itself', async (t) => {
   assert.equal(old.forwarded, 0);
   switchTo('a');
   await app.wait(20 * SECOND);
-  assert.deepEqual(pathsOf(app), NEW);
-  assert.equal(rig.direct, 0);
+  assert.deepEqual([askedNina(rig), oldSockets(app)], [[], []]);
 });
 
 test('a late answer of the former rig decides nothing', async (t) => {
@@ -230,26 +378,28 @@ test('a plugin that fails has not said what it can: usable, and asked again now 
   assert.equal(stores.api.connectionIssue, null);
   rig.held.delete('/api/v3/info');
   rig.v3.fails = {};
-  const solve = await startSolve(app, rig);
+  const solve = await startRequest(app, rig);
   await app.wait(2 * ASK_AGAIN_MS);
-  assert.equal((await solve.finish())?.Response, 'solved');
+  assert.equal((await solve.finish())?.Response, 'done');
   const { direct } = rig;
   await app.wait(10 * SECOND);
   assert.equal(getUrls().BASE_URL, 'http://a:5000/api/nina');
   assert.equal(rig.direct, direct);
-  assert.deepEqual(pathsOf(app), NEW);
+  assert.equal(stores.api.worksWithoutNinaApi, true);
   assert.equal(stores.api.isBackendReachable, true);
 });
 
 test('the ninaAPI is not running: like today when it cannot be reached, without toasts', async (t) => {
   const rig = addNina();
+  giveUpV3(rig);
   const app = await open(t, rig);
+  const solve = () => apiService.solvePreparedImage();
   for (const [status, code] of [
     [503, 'ninaApi.notRunning'],
     [502, 'ninaApi.noAnswer'],
   ]) {
     rig.noNinaApi = { status, data: { code, message: 'nobody answers' } };
-    const answer = await apiService.cameraAction('info');
+    const answer = await solve();
     assert.deepEqual([answer.Success, answer.StatusCode], [false, 500]);
     assert.match(answer.Error, /^Connection failed:/);
     const image = { status, data: new Blob([JSON.stringify(rig.noNinaApi.data)]) };
@@ -270,6 +420,7 @@ test('the ninaAPI is not running: like today when it cannot be reached, without 
 
 test('an error of the ninaAPI itself stays as it is', async (t) => {
   const rig = addNina();
+  giveUpV3(rig);
   await open(t, rig);
   rig.noNinaApi = { status: 503, data: { Success: false, StatusCode: 503, Error: 'busy' } };
   const answer = await apiService.solvePreparedImage();
@@ -294,9 +445,11 @@ test('the plugin was replaced by an older one meanwhile: back to the old way', a
   const app = await open(t, rig);
   rig.v3.isThere = false;
   rig.noNinaApi = { status: 200, data: '<!DOCTYPE html>' };
+  rig.refuses = ['v3'];
+  app.connection('v3').drop();
   await app.wait(20 * SECOND);
   assert.equal(stores.api.isBackendReachable, true);
-  assert.deepEqual(app.connection('events').path, OLD[0]);
+  assert.equal(app.connection('events').path, OLD[0]);
 });
 
 test('a resume opens only what a page has opened (FEHLERLISTE.md no. 53)', async (t) => {
@@ -305,11 +458,12 @@ test('a resume opens only what a page has opened (FEHLERLISTE.md no. 53)', async
   await app.background();
   await app.foreground();
   await app.wait(5 * SECOND);
-  assert.deepEqual(app.openConnections(), ['events a', 'v3 a']);
+  assert.deepEqual(app.openConnections(), ['v3 a']);
 });
 
 test('long requests under way: a slew goes out at once, what waits does not outlive the rig', async (t) => {
   const rig = addNina();
+  giveUpV3(rig);
   const app = await open(t, rig);
   rig.hold('/v2/api/prepared-image/solve');
   const solves = [1, 2, 3].map(() => apiService.solvePreparedImage());

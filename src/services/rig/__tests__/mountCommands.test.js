@@ -176,11 +176,21 @@ test('the camera size of the framing assistant comes from the profile', async (t
   assert.deepEqual(rig.old, ['/v2/api/framing/info']);
 });
 
-test('the content and the state of the sequence still take the old way', async (t) => {
+test('the content of the sequence comes from the plugin', async (t) => {
+  const tree = [{ Id: 'id_1', Name: 'Targets', Items: [] }];
   const rig = setup(t);
-  await apiService.sequenceAction('json');
-  await apiService.sequenceAction('state');
-  assert.deepEqual(rig.old, ['/v2/api/sequence/json', '/v2/api/sequence/state']);
+  rig.oldAnswer = tree;
+  for (const action of ['json', 'state']) {
+    const { Success, Response } = await apiService.sequenceAction(action);
+    assert.deepEqual([Success, Response], [true, tree]);
+  }
+  assert.deepEqual(rig.old, ['/api/sequence/current', '/api/sequence/current']);
+  // None is loaded: that is an answer, not a failure.
+  rig.oldAnswer = { Success: false, StatusCode: 400, Error: 'No sequence loaded' };
+  assert.deepEqual((await apiService.sequenceAction('json')).Response, []);
+  rig.oldAnswer = { Success: false, StatusCode: 500, Error: 'broken' };
+  const { Success, Error } = await apiService.sequenceAction('json');
+  assert.deepEqual([Success, Error], [false, 'broken']);
 });
 
 for (const command of ['park', 'home']) {

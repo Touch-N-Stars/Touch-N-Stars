@@ -48,6 +48,8 @@ export function setup(
     // What v3 got, { method, path, body }, and the old addresses
     requests: [],
     old: [],
+    // What an old address answers, as the global axios instance hands it on
+    oldAnswer: { Success: true, Response: 'old' },
     shown,
     session,
     onRequest,
@@ -74,7 +76,7 @@ export function setup(
   });
   t.mock.method(axios, 'get', async (url) => {
     rig.old.push(new URL(url).pathname + new URL(url).search);
-    return { data: { Success: true, Response: 'old' } };
+    return { data: rig.oldAnswer };
   });
   liveState.forget();
   if (mode !== 'legacy') liveState.replace(state());

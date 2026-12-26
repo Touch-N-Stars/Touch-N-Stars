@@ -114,6 +114,10 @@ class LiveState {
   #lists = new Map();
   // Whether the rig has said by now if it delivers v3
   #hasAnswered = false;
+  // Who waits for that, see untilAnswered()
+  #waiting = new Set();
+  // The devices whose topic v3 reports as failed right now
+  #failed = new Set();
   // Topic -> its error as logged, so a state read every 2 s does not repeat it
   #errors = new Map();
   // Whether the plugin delivers at all; #topics can be empty while it does
@@ -132,14 +136,15 @@ class LiveState {
     this.#isConnected = true;
     this.#capabilities = capabilities;
     this.#commandUrl = null;
-    this.#hasAnswered = true;
     this.session = session;
     this.#topics.clear();
     this.#lists.clear();
+    this.#failed.clear();
     for (const [topic, data] of Object.entries(topics)) this.#set(topic, data);
     this.#tryList('messages', () => messagePopups.startSession(session, topics.messages));
     imageHistory.startState(session);
     this.publish();
+    this.#noteAnswer();
   }
 
   /** The new content of one topic. */
@@ -185,15 +190,17 @@ class LiveState {
       if (this.#errors.get(topic) !== text) console.warn(`[Rig] topic ${topic} failed: ${text}`);
       this.#errors.set(topic, text);
       known.delete(topic);
+      this.#failed.add(topic);
     } else {
       this.#errors.delete(topic);
+      this.#failed.delete(topic);
       known.set(topic, data);
       // A plugin without jobs has no commands either.
       if (topic === 'jobs') this.#commandUrl = getUrls().API_URL;
     }
   }
 
-  /** The socket is gone, the state will be read instead: the polling helps out for the devices. */
+  /** The socket is gone, the state will be read instead. */
   suspend() {
     this.#isConnected = false;
     this.#topics.clear();
@@ -207,13 +214,33 @@ class LiveState {
     if (hasNoV3) this.#commandUrl = null;
     this.suspend();
     this.#lists.clear();
-    this.#hasAnswered = true;
+    this.#noteAnswer();
     settleSources();
+  }
+
+  #noteAnswer() {
+    this.#hasAnswered = true;
+    for (const goOn of this.#waiting) goOn();
+  }
+
+  /** Waits until the rig has said whether it delivers v3, but no longer than `ms`. */
+  async untilAnswered(ms) {
+    if (this.#hasAnswered) return;
+    let goOn;
+    let timer;
+    await new Promise((resolve) => {
+      goOn = resolve;
+      this.#waiting.add(goOn);
+      timer = setTimeout(resolve, ms);
+    });
+    clearTimeout(timer);
+    this.#waiting.delete(goOn);
   }
 
   /** The connection was closed on purpose, or it is another rig: it has to be asked again. */
   forget() {
     this.suspend();
+    this.#failed.clear();
     this.#lists.clear();
     imageHistory.forget();
     this.#hasAnswered = false;
@@ -250,6 +277,21 @@ class LiveState {
   takesCommands(topic) {
     if (rigConnectionMode() !== 'v3' || this.#commandUrl !== getUrls().API_URL) return false;
     return topic !== 'guidecamera' || this.#capabilities.guideCamera === true;
+  }
+
+  /** Whether v3 was given up, so that reading over it leads nowhere. */
+  get isGivenUp() {
+    return this.sourceOf('jobs') === 'old';
+  }
+
+  /** Whether v3 cannot say anything about this device, but the ninaAPI may. */
+  isUnreadable(topic) {
+    return this.isGivenUp || this.#failed.has(topic);
+  }
+
+  /** The same for a store field. */
+  hasFailed(infoKey) {
+    return [...this.#failed].some((topic) => TOPICS[topic] && infoKeyOf(topic) === infoKey);
   }
 
   /** Whether a device is connected, undefined if v3 does not say it right now. */

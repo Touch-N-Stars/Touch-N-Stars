@@ -7,9 +7,9 @@ import { apiStore } from '@/store/store';
  * @param {'socket'|'tppa'} name
  */
 export function ninaSocketUrl(name) {
+  if (isNinaApiForwarded()) return getPluginSocketUrl(`/ws/nina/${name}`);
   const port = apiStore().apiPort;
   if (port === null || port === undefined) return null;
-  if (isNinaApiForwarded()) return getPluginSocketUrl(`/ws/nina/${name}`);
   const host = useSettingsStore().connection.ip || window.location.hostname;
   return `ws://${host}:${port}/v2/${name}`;
 }

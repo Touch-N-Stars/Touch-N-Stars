@@ -21,6 +21,7 @@ import { useLogStore } from '@/store/logStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import * as rigConnections from '@/services/rig/rigConnections';
 import liveState from '@/services/rig/liveState';
+import { rigInfo } from '@/services/rig/rigInfo';
 import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
 import { createPoller } from '@/utils/poller';
 import { isMountLocationSyncError, mountSiteDiffers } from '@/utils/profileLocation';
@@ -179,6 +180,8 @@ const infoKeyOf = (responseKey) => responseKey.replace(/Response$/, 'Info');
 export const apiStore = defineStore('store', {
   state: () => ({
     apiPort: null,
+    // See setWorksWithoutNinaApi()
+    worksWithoutNinaApi: false,
     // Bumped by switchBackend(), i.e. whenever the endpoint changes in place
     // (onboarding; post-onboarding switches reload the page instead).
     // fetchAllInfos() cycles capture it at entry and bail after each await once
@@ -329,8 +332,14 @@ export const apiStore = defineStore('store', {
      * wrong device. A device whose state v3 delivers is not asked.
      */
     async fetchDeviceInfos() {
+      // While v3 delivers, the ninaAPI is asked only for a device v3 cannot read; there may be none. The
+      // autofocus has an address of our own plugin.
+      const isAskable = (key) =>
+        !this.worksWithoutNinaApi ||
+        key === 'focuserAfResponse' ||
+        liveState.hasFailed(infoKeyOf(key));
       const pending = DEVICE_INFO_REQUESTS.filter(
-        ([flag, key]) => this[flag] && !liveState.owns(infoKeyOf(key))
+        ([flag, key]) => this[flag] && isAskable(key) && !liveState.owns(infoKeyOf(key))
       );
       const responses = await Promise.all(pending.map(([, , request]) => request()));
       return Object.fromEntries(pending.map(([, key], index) => [key, responses[index]]));
@@ -346,7 +355,7 @@ export const apiStore = defineStore('store', {
         ([, responseKey]) => responseKey === `${device}Response`
       );
       // v3 sends a change by itself, at most a second after NINA knows it.
-      if (!this[flag] || liveState.owns(infoKeyOf(key))) return;
+      if (!this[flag] || this.worksWithoutNinaApi || liveState.owns(infoKeyOf(key))) return;
       const response = await request();
       if (this.connectionEpoch !== startEpoch || !this[flag]) return;
       this.handleApiResponses({ [key]: response });
@@ -447,7 +456,15 @@ export const apiStore = defineStore('store', {
           return;
         }
 
-        if (!this.apiPort) {
+        const source = await rigConnections.whoDelivers();
+        if (isStale()) return;
+        // Known within seconds: either the state arrives or the attempt to read it fails.
+        if (source === 'pending') return;
+        this.setWorksWithoutNinaApi(source === 'v3');
+        // Else in checkForPINS(), once the ninaAPI has answered as well
+        if (source === 'v3') this.takeHost(rigInfo.host);
+
+        if (!this.apiPort && !this.worksWithoutNinaApi) {
           //fetch API Port
           //const response = await apiService.fetchApiPort();
           const response = await tryWithRetry(
@@ -478,7 +495,7 @@ export const apiStore = defineStore('store', {
         }
 
         // Prüfe API-Version bei jedem Durchlauf (validiert auch dass API erreichbar ist)
-        if (this.apiPort) {
+        if (!this.worksWithoutNinaApi) {
           //const responseApoVersion = await apiService.fetchApiVersion();
           const responseApiVersion = await tryWithRetry(
             () => apiService.fetchApiVersion(probeTimeout),
@@ -692,6 +709,7 @@ export const apiStore = defineStore('store', {
       this.isApiVersionNewerOrEqual = false;
       this.isTnsPluginVersionNewerOrEqual = false;
       this.apiPort = null;
+      this.worksWithoutNinaApi = false;
       this.attemptsToConnect = 0;
       this.lastEventHistoryFetch = 0;
       this.eventHistoryBaselineKnown = false;
@@ -1310,12 +1328,39 @@ export const apiStore = defineStore('store', {
       this.isVersionNewerOrEqual = true;
       return true;
     },
+    /**
+     * Whether v3 delivers everything. The ninaAPI is not asked for anything then, not even whether it
+     * is there. If v3 is given up later, it has to be looked for from the beginning.
+     */
+    setWorksWithoutNinaApi(value) {
+      if (value) {
+        this.isApiConnected = true;
+        this.isApiVersionNewerOrEqual = true;
+      } else if (this.worksWithoutNinaApi) {
+        this.isApiConnected = false;
+        this.isApiVersionNewerOrEqual = false;
+        this.isWebSocketConnected = false;
+      }
+      this.worksWithoutNinaApi = value;
+    },
+
+    /** The plugin says itself whether it runs in NINA or PINS, so nobody has to try. */
+    takeHost(host) {
+      if (!host) return;
+      this.isPINS = host.name === 'PINS';
+      this.currentPinsVersion = this.isPINS ? host.version : null;
+      this.isPinsCheckDone = true;
+      this.pinsCheckResolvedOnce = true;
+    },
+
     async checkForPINS() {
+      this.takeHost(rigInfo.host);
       if (this.isPinsCheckDone) {
         if (this.isPINS) {
           await this.syncSystemTime();
           return;
         }
+        if (rigInfo.host) return;
         // A negative result isn't permanent: re-probe periodically instead of
         // staying silenced for the rest of the session (PINS may come up after
         // NINA, or the earlier negative may have been a transient hiccup).

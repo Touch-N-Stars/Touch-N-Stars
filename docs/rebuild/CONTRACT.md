@@ -9,7 +9,7 @@ All on the port of the Touch'N'Stars plugin server.
 
 | Address                                       | Purpose                                                                       |
 | --------------------------------------------- | ----------------------------------------------------------------------------- |
-| `GET /api/v3/info`                            | contract version, plugin version, capabilities                                |
+| `GET /api/v3/info`                            | contract version, plugin version, host, capabilities                          |
 | `GET /api/v3/state`                           | the complete current state                                                    |
 | `WS /ws/events`                               | state changes and one-time events                                             |
 | `POST`, `PUT`, `DELETE /api/v3/<area>/…`      | commands and settings, see [HTTP methods](#http-methods)                      |
@@ -39,8 +39,9 @@ The ninaAPI does everything with `GET`, even moving the mount. v3 uses the metho
 - A wrong method answers `405` with an `Allow` header.
 - Answers of `GET` carry `Cache-Control: no-store`, except pictures, see [images](#image-commands).
 
-`/info` answers `contractVersion` (integer, 0 while this is a draft), `pluginVersion` and `capabilities`. A capability
-that is false or missing means that this rig does not have it; its topics never appear and its commands answer `501`.
+`/info` answers `contractVersion` (integer, 0 while this is a draft), `pluginVersion`, `host` and `capabilities`. `host` is the program the
+plugin runs in: `name`, `NINA` or `PINS`, and its `version`. It says whether there is a PINS daemon for Wi-Fi, updates and the like; for
+everything else ask the capabilities. A capability that is false or missing means that this rig does not have it; its topics never appear and its commands answer `501`.
 
 | Capability       | Meaning                                                                                                |
 | ---------------- | ------------------------------------------------------------------------------------------------------ |
@@ -698,11 +699,14 @@ the wheel: it turns to the end.
 | `PUT /api/v3/focuser/max-step`        | `maxStep`, steps, 1 or more  | PINS only, and only with `CanSetMaxStep`                                                                                |
 | `POST /api/v3/focuser/clear-stall`    | -                            | only for drivers that can; also during a move                                                                           |
 | `POST /api/v3/focuser/reset-position` | -                            | only for drivers that can                                                                                               |
+| `GET /api/v3/focuser/last-report`     | -                            | the newest report of an autofocus, see below                                                                            |
 
 - Stop always halts the focuser at once, whoever moves it, and ends a move of a client or by hand in NINA. It answers as soon as it is sure, up to about 3 s later: `focuser.busy` if the focuser
   still moves then. An autofocus, a filter change or a sequence goes on after a stop, sends the focuser on its way again and has to be stopped itself.
 - An autofocus is canceled as a job. How it went, with its points and the reason of a failure, is in the topic `autofocus`. It also needs the camera: `camera.notConnected`,
   or `camera.busy` (`409`) while it exposes or something other than a running sequence, the advanced or the simple one, takes pictures. `focuser.autofocusFailed` (job): it ended without a result.
+- `last-report` answers the newest report file, with NINA's field names like `equipment/focuser/last-af` of the ninaAPI. A canceled run writes none, so the report can be
+  older than `lastRun` of the topic `autofocus`. `focuser.noReport` (`404`): there is none. `focuser.failed` (`500`): it cannot be read.
 - Until the job has ended, its clean-up included, the old `POST /api/sequence/start` answers `409` with `Success: false`, as the autofocus holds the camera.
 
 ### Rotator commands

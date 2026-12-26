@@ -71,12 +71,13 @@ async function askOnceMore(question, timeout) {
   else question.askAgainAt = Date.now() + ASK_AGAIN_MS;
 }
 
-/** @returns {Promise<object | null>} { capabilities, isCertain }, null without any answer */
+/** @returns {Promise<object | null>} { capabilities, host, isCertain }, null without any answer */
 async function readInfo(mode, timeout) {
   if (mode !== 'v3') return { capabilities: null, isCertain: true };
   try {
     const { data } = await rawHttp.get(`${getUrls().API_URL}v3/info`, { timeout });
-    return { capabilities: (knowsContract(data) && data.capabilities) || {}, isCertain: true };
+    const { capabilities = {}, host = null } = knowsContract(data) ? data : {};
+    return { capabilities, host, isCertain: true };
   } catch (error) {
     const status = error.response?.status;
     // Below 500 the plugin does not have it.
@@ -94,6 +95,7 @@ function decide(question, answer) {
   question.later = null;
   question.askAgainAt = answer.isCertain ? Infinity : Date.now() + ASK_AGAIN_MS;
   rigInfo.capabilities = answer.capabilities;
+  rigInfo.host = answer.host ?? null;
   const wasForwarded = isForwarded;
   isForwarded = isNinaApiForwarded();
   if (wasForwarded !== null && wasForwarded !== isForwarded) leaveFormerWay();
@@ -115,6 +117,26 @@ function forgetRig() {
   asked = null;
   isForwarded = null;
   rigInfo.capabilities = null;
+  rigInfo.host = null;
+  isAlone = false;
+}
+
+// How long one pass of the polling waits for the first state
+const FIRST_STATE_MS = 3000;
+// Whether v3 delivers everything, as openEvents() has found it last
+let isAlone = false;
+
+/**
+ * Who delivers the live state, asked in every pass after askRig(). With 'v3' nothing at all is asked
+ * from the ninaAPI, which need not be installed then.
+ * @returns {Promise<'v3' | 'old' | 'pending'>} 'pending' while the rig has not said it yet
+ */
+export async function whoDelivers() {
+  if (rigConnectionMode() !== 'v3') return 'old';
+  rigClient.connect();
+  // The jobs are there in every state. They stay known during a short outage: the state is read then.
+  await liveState.untilAnswered(FIRST_STATE_MS);
+  return liveState.sourceOf('jobs');
 }
 
 // --- Topics that v3 can take over ----------------------------------------------
@@ -243,7 +265,8 @@ function openOldProgress() {
 
 /**
  * @param {(message: object) => void} onEvent
- * @returns {Promise<boolean>} true when the socket is new, so what came before it has to be loaded
+ * @returns {Promise<boolean>} true when the socket is new, so what came before it has to be loaded;
+ *   also when v3 has just taken over
  */
 export async function openEvents(onEvent) {
   // Not awaited: the polling goes on whatever becomes of it.
@@ -253,6 +276,14 @@ export async function openEvents(onEvent) {
   mountControl.settle();
   reopenLost();
 
+  const wasAlone = isAlone;
+  isAlone = liveState.sourceOf('jobs') === 'v3';
+  if (isAlone) {
+    if (!wasAlone) events.disconnect();
+    // In every pass: the close can be reported late.
+    apiStore().isWebSocketConnected = true;
+    return !wasAlone;
+  }
   if (events.isWebSocketConnected()) {
     apiStore().isWebSocketConnected = true;
     // Socket looks connected: verify it isn't a silent zombie.
@@ -317,8 +348,8 @@ export function resume() {
   // These two are opened again by the next pass of the polling.
   events.disconnect();
   // Armed again: a browser reports the close later, and that starts the redialing even if the next
-  // pass fails before it gets to openEvents().
-  events.shouldReconnect = true;
+  // pass fails before it gets to openEvents(). Not needed where v3 delivers.
+  events.shouldReconnect = !isAlone;
   rigClient.disconnect();
 
   // These redial on their own: drop the pause built up in the background and dial now. No-op for

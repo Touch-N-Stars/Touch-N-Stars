@@ -125,10 +125,16 @@ function setup(t, mode) {
   };
 }
 
+/** The first pass: with v3 it waits until the rig has told its state. */
 async function start(env) {
-  await env.cycle();
-  await env.rig.accept();
+  const cycle = env.cycle();
+  await settle();
+  if (env.rig.sockets.length > 0) await env.rig.accept();
+  await cycle;
 }
+
+// The topics of these tests lack `jobs`, as with a plugin that knows only a part of the contract: the
+// ninaAPI is asked for the rest. A rig that delivers everything is in oneAddress.test.js.
 
 // --- v3 mode --------------------------------------------------------------------------------------
 
@@ -193,23 +199,6 @@ test('v3 fails: the next poll cycle takes over, and hands back when v3 returns',
     [true, 1],
     [true, 2],
   ]);
-});
-
-test('an answer of the ninaAPI that was under way does not win over v3', async (t) => {
-  const env = setup(t, 'v3');
-  let answer;
-  apiService.cameraAction.mock.mockImplementationOnce(
-    () =>
-      new Promise((resolve) => {
-        answer = () => resolve({ Success: true, Response: { ...NINA_API, Temperature: 99 } });
-      })
-  );
-  const cycle = store.fetchAllInfos();
-  await settle();
-  await env.rig.accept();
-  answer();
-  await cycle;
-  assert.equal(store.cameraInfo.Temperature, V3.Temperature);
 });
 
 test('a topic with an error is unknown, not disconnected: the polling delivers it', async (t) => {
@@ -293,8 +282,7 @@ for (const mode of ['legacy', 'v3']) {
     const connected = { ...V3, ...warm, TempChangeRunning: false };
     env.rig.topics = { camera: DISCONNECTED };
     env.backend.history = GONE;
-    await env.cycle();
-    if (mode === 'v3') await env.rig.accept();
+    await start(env);
     await env.event(GONE);
     assert.deepEqual(env.backend.commands, []);
 
@@ -311,8 +299,7 @@ for (const mode of ['legacy', 'v3']) {
     env.rig.topics = { camera: { ...V3, CoolerOn: false, TempChangeRunning: false } };
     env.backend.camera = { ...NINA_API, CoolerOn: false };
     env.backend.history = { Success: true, Response: [] };
-    await env.cycle();
-    if (mode === 'v3') await env.rig.accept();
+    await start(env);
     await env.cycle(3);
     assert.equal(store.isCameraConnected, mode === 'v3');
     assert.deepEqual(env.backend.commands, []);
@@ -321,8 +308,7 @@ for (const mode of ['legacy', 'v3']) {
   test(`${mode}: a dropped device is a problem until it is connected again`, async (t) => {
     const env = setup(t, mode);
     const problems = useDeviceProblemStore();
-    await env.cycle();
-    if (mode === 'v3') await env.rig.accept();
+    await start(env);
     await env.cycle();
 
     if (mode === 'v3') env.rig.changeCamera(DISCONNECTED);

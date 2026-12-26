@@ -1,6 +1,7 @@
 {
   "contractVersion": 0,
   "pluginVersion": "1.6.4.0",
+  "host": { "name": "PINS", "version": "3.3.0.1073" },
   "capabilities": {
     "nativeGuider": true,
     "guideCamera": true,

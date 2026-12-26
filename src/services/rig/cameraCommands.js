@@ -210,9 +210,16 @@ function toMinutes(minutes) {
 /** The picture NINA has shown last. Without one the plugin was started after it: the old way knows. */
 const preparedId = () => liveState.delivered('images')?.prepared?.id;
 
+/** For an image v3 does not know: the old way may, if it is in use at all. */
+const notThere = () =>
+  apiStore().worksWithoutNinaApi &&
+  (async () => {
+    throw new RigCommandError({ code: 'images.notFound', status: 404, message: 'no such image' });
+  });
+
 const withPrepared = (work) => () => {
   const id = preparedId();
-  return id && (() => work(id));
+  return id ? () => work(id) : notThere();
 };
 
 /** The entry of the list at a place, counted within its type if there is one. */
@@ -242,13 +249,14 @@ export const imageCommands = {
     return images.map((image) => toHistoryEntry(image, isPINS, liveState.session));
   },
   delete: ({ id }) =>
-    apiStore().imageHistoryInfo?.some(({ Id, fromV3 }) => fromV3 && Id === id) &&
-    (() => start(`images/${id}`, undefined, { method: 'DELETE', type: 'images.delete' })),
+    apiStore().imageHistoryInfo?.some(({ Id, fromV3 }) => fromV3 && Id === id)
+      ? () => start(`images/${id}`, undefined, { method: 'DELETE', type: 'images.delete' })
+      : notThere(),
   prefix: ({ index, prefix }) => {
     const entry = entryAt(index);
-    return (
-      entry && (() => start(`images/${entry.Id}/prefix`, { prefix }, { type: 'images.prefix' }))
-    );
+    return entry
+      ? () => start(`images/${entry.Id}/prefix`, { prefix }, { type: 'images.prefix' })
+      : notThere();
   },
   statistics: withPrepared((id) => readRig(`images/${id}/statistics`)),
   solve: withPrepared(async (id) => {
@@ -262,14 +270,14 @@ export const pictureCommands = {
   prepared: (values) => withPrepared((id) => toPicture(id, values))(),
   saved: ({ index, ...values }) => {
     const entry = entryAt(index);
-    return entry && (() => toPicture(entry.Id, values));
+    return entry ? () => toPicture(entry.Id, values) : notThere();
   },
   livestack: ({ quality, ...values }) =>
     livestackPicture(values, (size) => ({ quality, maxDimension: toMaxDimension(size) })),
   thumbnail: ({ index, imageType }) => {
     const entry = entryAt(index, imageType);
-    return (
-      entry && (async () => ({ status: 200, data: await readRigPicture(`${entry.Id}/thumbnail`) }))
-    );
+    return entry
+      ? async () => ({ status: 200, data: await readRigPicture(`${entry.Id}/thumbnail`) })
+      : notThere();
   },
 };

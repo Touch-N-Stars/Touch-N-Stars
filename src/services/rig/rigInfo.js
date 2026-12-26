@@ -7,4 +7,6 @@ export const rigInfo = {
    * a v3 contract.
    */
   capabilities: null,
+  /** { name: 'NINA' | 'PINS', version }, null as long as and where `capabilities` says nothing. */
+  host: null,
 };

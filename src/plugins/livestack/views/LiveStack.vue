@@ -355,7 +355,9 @@ onMounted(async () => {
 
   // Ensure WebSocket is connected
   try {
-    if (!websocketChannelService.isWebSocketConnected()) {
+    // While v3 delivers the rest, nobody would close it again.
+    const isNeeded = !livestack.isDelivered() && !store.worksWithoutNinaApi;
+    if (isNeeded && !websocketChannelService.isWebSocketConnected()) {
       console.log('WebSocket not connected, attempting to connect...');
       await websocketChannelService.connect();
     }

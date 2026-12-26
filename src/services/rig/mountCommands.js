@@ -3,8 +3,10 @@
 // deviceCommands.js for what an entry returns. Moving by hand is in mountSteering.js.
 //
 // None of them is ever sent twice, and the stop waits for nothing.
+import { getUrls, simpleGetRequest } from '@/services/api/core';
 import { apiStore } from '@/store/store';
 import { finish, post, put, start } from './commandRunner';
+import liveState from './liveState';
 import { readRig, RigCommandError } from './rigCommands';
 import rigJobs from './rigJobs';
 
@@ -57,7 +59,20 @@ export const framingCommands = {
   'set-coordinates': () => async () => '',
 };
 
+/** The content as the editor reads it. The callers look for steps, targets and what is running. */
+async function readSequence() {
+  const answer = await simpleGetRequest(`${getUrls().API_URL}sequence/current`, {
+    suppressErrorToast: true,
+  });
+  if (Array.isArray(answer)) return answer;
+  // None is loaded.
+  if (answer?.StatusCode === 400) return [];
+  throw new RigCommandError({ status: answer?.StatusCode, message: answer?.Error ?? 'no answer' });
+}
+
 export const sequenceCommands = {
+  json: () => !liveState.isGivenUp && readSequence,
+  state: () => !liveState.isGivenUp && readSequence,
   start: () => async () => {
     try {
       return await start(

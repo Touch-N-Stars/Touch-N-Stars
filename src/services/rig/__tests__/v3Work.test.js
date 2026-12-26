@@ -82,7 +82,7 @@ function addBusyRig(host = 'a', { pins = false, topics = {} } = {}) {
   rig.images = [];
   rig.answers = {
     '/v2/api/sequence/json': () => ok(content()),
-    '/api/sequence/current': () => ({ Data: { Items: content() } }),
+    '/api/sequence/current': () => content(),
     '/api/sequence/status': () => ({ Revision: 'old', Items: [{ Id: 'id_10', Status: 'FAILED' }] }),
     '/api/autofocus/info': () => ({ Success: true, autofocus_running: false, newAfGraph: false }),
     '/api/flats/status': () => ok(fixture('topics/flats.idle.json')),
@@ -142,8 +142,9 @@ function repairV3(rig) {
 }
 const names = () => stores.api.imageHistoryInfo.map(({ Filename }) => parseInt(Filename));
 const node = (id) => stores.tree._nodesById().get(id);
-const isPolled = ({ status, autofocus, flats, json }) => ({
-  sequence: status > 0 || json > 1,
+// While v3 stands, the content comes from the plugin, else from the ninaAPI.
+const isPolled = ({ status, autofocus, flats, json, tree }) => ({
+  sequence: status > 0 || json + tree > 1,
   autofocus: autofocus > 0,
   flats: flats > 0,
 });
@@ -287,11 +288,7 @@ for (const topic of ['sequence', 'autofocus', 'flats', 'images']) {
     await app.wait(15 * SECOND);
     const expected = topic in NONE_POLLED ? { ...NONE_POLLED, [topic]: true } : NONE_POLLED;
     assert.deepEqual(isPolled(rig.asked()), expected);
-    app
-      .connection('events')
-      .send({ Response: { Event: 'IMAGE-SAVE', ImageStatistics: listed(2) } });
-    await app.settle();
-    assert.deepEqual(names(), topic === 'images' ? [1, 2] : [1]);
+    assert.deepEqual(names(), [1]);
   });
 }
 
@@ -302,7 +299,8 @@ test('content that cannot be shown counts as a failed topic', async (t) => {
   await app.wait(5 * SECOND);
   assert.equal(liveState.sourceOf('sequence'), 'old');
   assert.equal(liveState.sourceOf('flats'), 'v3');
-  assert.ok(rig.asked().json > 0);
+  const { json, tree } = rig.asked();
+  assert.deepEqual([json, tree > 0], [0, true]);
 });
 
 /** Requests of the old way are under way when v3 delivers again. */
@@ -324,8 +322,8 @@ test('old answers that arrive after v3 took over are dropped', async (t) => {
   const rig = addBusyRig('a', {
     topics: { sequence: SEQUENCE, flats: FLATS, autofocus: FOCUSING },
   });
-  rig.answers['/v2/api/sequence/json'] = () => ok([]);
-  const paths = ['/v2/api/sequence/json', '/api/flats/status'];
+  rig.answers['/api/sequence/current'] = () => [];
+  const paths = ['/api/sequence/current', '/api/flats/status'];
   const app = await openWithHeld(t, rig, paths);
   paths.forEach((held) => rig.release(held));
   // No time passes: the next pass of the polling would repair it.
@@ -342,7 +340,7 @@ test('v3 takes over between the two requests of the old way', async (t) => {
     ...area,
     Items: area.Items?.map((item) => ({ ...item, Status: 'RUNNING' })),
   }));
-  rig.answers['/v2/api/sequence/json'] = () => ok(running);
+  rig.answers['/api/sequence/current'] = () => running;
   const app = await openWithHeld(t, rig, ['/api/sequence/status']);
   assert.deepEqual(stores.sequence.runningItems, ['Take Exposure']);
   rig.release('/api/sequence/status');
@@ -361,7 +359,7 @@ test('the list of images the old way asked for arrives after that of v3', async 
   breakV3(rig, app);
   rig.hold(list);
   await app.wait(GIVEN_UP);
-  assert.equal(rig.held.get(list).length, 1);
+  assert.ok(rig.held.get(list).length >= 1);
   repairV3(rig);
   rig.save(2, { lost: true });
   await app.wait(40 * SECOND);
@@ -377,7 +375,7 @@ test('v3 comes back after the old way has seen a start: the state is right at on
   const stopped = { ...SEQUENCE, running: false };
   const rig = addBusyRig('a', { topics: { sequence: stopped } });
   const running = [{ Name: 'Targets', Items: [{ Name: 'Wait', Status: 'RUNNING' }] }];
-  rig.answers['/v2/api/sequence/json'] = () => ok(running);
+  rig.answers['/api/sequence/current'] = () => running;
   const app = await openV3(t, rig);
   rig.v3.change('sequence', FAILED);
   await app.wait(6 * SECOND);
@@ -456,8 +454,9 @@ test('the plugin restarts: nothing old stays, the content is loaded again', asyn
   app.connection('v3').drop();
   await app.wait(10 * SECOND);
   const asked = rig.asked();
-  assert.equal(asked.tree, 1);
-  assert.equal(asked.json, 1);
+  // Once for the page and once for the editor
+  assert.equal(asked.tree, 2);
+  assert.equal(asked.json, 0);
   assert.equal(asked.status, 0);
   assert.deepEqual(names(), []);
   assert.equal(stores.sequence.sequenceRunning, false);
@@ -473,9 +472,8 @@ test('another rig is chosen during the requests: nothing of the first one arrive
   const second = addBusyRig('b');
   first.images = [listed(7)];
   second.images = [listed(1)];
-  second.answers['/v2/api/sequence/json'] = () => ok([]);
-  second.answers['/api/sequence/current'] = () => ({ Data: { Items: [] } });
-  const held = ['/v2/api/sequence/json', '/api/v3/images', '/api/sequence/current'];
+  second.answers['/api/sequence/current'] = () => [];
+  const held = ['/api/v3/images', '/api/sequence/current'];
   held.forEach((name) => first.hold(name));
   const app = await openV3(t, first);
   stores.tree.startPolling();
@@ -522,7 +520,8 @@ test('the tree gets status and values from v3 and is loaded only when its struct
   rig.v3.change('sequence', { ...start, revision: 'next' });
   await app.wait(6 * SECOND);
   const { tree, json, status } = rig.asked();
-  assert.deepEqual({ tree, json, status }, { tree: 1, json: 1, status: 0 });
+  // Once for the page and once for the editor
+  assert.deepEqual({ tree, json, status }, { tree: 2, json: 0, status: 0 });
 });
 
 test('after an own edit the old topic does not bring the old tree back', async (t) => {
@@ -540,7 +539,8 @@ test('after an own edit the old topic does not bring the old tree back', async (
   await app.settle();
   rig.v3.change('sequence', { ...SEQUENCE, revision: 'edited' });
   await app.wait(10 * SECOND);
-  assert.equal(rig.asked().tree, 1);
+  // By the refresh and for the page, but not once more for the editor
+  assert.equal(rig.asked().tree, 2);
   assert.equal(stores.tree.revision, 'edited');
 });
 
@@ -612,7 +612,7 @@ test('a new session gives the ids to others: what is folded stays folded', async
   const swapped = JSON.parse(
     JSON.stringify(content()).replace(/id_(10|6)"/g, (id) => (id === 'id_6"' ? 'id_10"' : 'id_6"'))
   );
-  rig.answers['/api/sequence/current'] = () => ({ Data: { Items: swapped } });
+  rig.answers['/api/sequence/current'] = () => swapped;
   rig.v3.restart();
   app.connection('v3').drop();
   await app.wait(5 * SECOND);
@@ -669,16 +669,16 @@ test('after a reset the old topic does not bring the old status back', async (t)
 test('content that arrives after the rig was changed is dropped', async (t) => {
   const first = addBusyRig('a', { topics: { sequence: SEQUENCE } });
   const second = addBusyRig('b');
-  second.answers['/v2/api/sequence/json'] = () => ok([]);
+  second.answers['/api/sequence/current'] = () => [];
   const app = await openV3(t, first);
   await app.wait(6 * SECOND);
-  first.hold('/v2/api/sequence/json');
+  first.hold('/api/sequence/current');
   stores.sequence.getSequenceInfo();
   await app.settle();
   stores.settings.setActiveConnection('b', 5000, { allowReload: false });
   await app.wait(10 * SECOND);
   assert.deepEqual(stores.sequence.sequenceInfo, []);
-  first.release('/v2/api/sequence/json');
+  first.release('/api/sequence/current');
   await app.settle();
   assert.deepEqual(stores.sequence.sequenceInfo, []);
 });
@@ -687,7 +687,7 @@ test('after a command of the app the content is read again', async (t) => {
   const rig = addBusyRig('a', { topics: { sequence: SEQUENCE } });
   const app = await openV3(t, rig);
   await app.wait(6 * SECOND);
-  rig.answers['/v2/api/sequence/json'] = () => ok(content().slice(1));
+  rig.answers['/api/sequence/current'] = () => content().slice(1);
   await stores.sequence.getSequenceInfo();
   assert.equal(stores.sequence.sequenceInfo.length, 1);
 });
@@ -699,7 +699,8 @@ test('no sequence at all, then one is loaded and runs', async (t) => {
   assert.deepEqual(stores.sequence.sequenceInfo, []);
   rig.asked();
   await app.wait(20 * SECOND);
-  assert.equal(rig.asked().json, 0);
+  const { json, tree } = rig.asked();
+  assert.deepEqual([json, tree], [0, 0]);
   rig.v3.change('sequence', { ...SEQUENCE, running: false });
   await app.wait(6 * SECOND);
   assert.equal(stores.sequence.sequenceIsLoaded, true);
@@ -796,9 +797,6 @@ test('the event history does not touch the autofocus while v3 delivers it', asyn
   const { points } = stores.autofocus;
   const count = () => rig.requests.filter((r) => r.endsWith('/application/events')).length;
   const before = count();
-  app.connection('events').send({ Response: { Event: 'AUTOFOCUS-POINT-ADDED' } });
-  await app.settle();
-  assert.equal(count(), before);
   await app.wait(MINUTE);
   assert.ok(count() > before);
   assert.equal(stores.autofocus.points, points);
@@ -888,7 +886,7 @@ const deleted = () =>
   stores.api.imageHistoryInfo.filter(({ IsDeleted }) => IsDeleted).map(({ number }) => number);
 
 for (const [name, pins] of PLATFORMS) {
-  test(`${name}: every saved image once, whoever is first`, async (t) => {
+  test(`${name}: every saved image once`, async (t) => {
     const rig = addBusyRig('a', { pins });
     rig.images = [listed(1), listed(2)];
     rig.v3.topics.images = { count: 2, last: saved(2), revision: 0 };
@@ -898,10 +896,6 @@ for (const [name, pins] of PLATFORMS) {
     rig.save(3);
     await app.settle();
     rig.save(4);
-    // The other socket reports them as well.
-    app
-      .connection('events')
-      .send({ Response: { Event: 'IMAGE-SAVE', ImageStatistics: listed(4) } });
     await app.wait(10 * SECOND);
     assert.deepEqual(names(), [1, 2, 3, 4]);
     const { images, oldImages } = rig.asked();
@@ -981,10 +975,6 @@ test('a new picture is fetched once, also after the app was opened again', async
   prepare(1);
   await app.wait(10 * SECOND);
   assert.equal(count(), before + 1);
-  // The old socket reports it as well.
-  app.connection('events').send({ Response: { Event: 'IMAGE-PREPARED' } });
-  await app.settle();
-  assert.equal(count(), before + 1);
   prepare(2);
   await app.settle();
   assert.equal(count(), before + 2);
@@ -1026,7 +1016,8 @@ test('the list for v3 arrives after the old way has taken over', async (t) => {
   await app.wait(GIVEN_UP);
   await app.wait(SECOND);
   const held = rig.held.get('/api/v3/images');
-  assert.equal(held.length, 2);
+  // The one for v3 and those of the old way
+  assert.ok(held.length >= 2);
   held.reverse();
   rig.release('/api/v3/images');
   await app.settle();

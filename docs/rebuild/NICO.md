@@ -54,6 +54,9 @@ Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
       es einen Ersatz, oder nehmen wir die Abfragen aus der App?
 - [ ] **Umgang mit seinem Fork der ninaAPI.** Die App soll die ninaAPI am Ende nicht mehr brauchen. **Frage:** Nutzt auf
       PINS noch etwas anderes die ninaAPI, sodass das Paket bleiben muss?
+- [ ] **MLAstro RPA braucht als einziges Plugin noch die ninaAPI.** Die App steuert es über `/v2/api/mlastro/…`, das nur sein
+      Fork der ninaAPI hat. Alles andere läuft im neuen Weg ohne ninaAPI. **Frage:** Kann das MLAstro-Plugin eine eigene kleine
+      Schnittstelle anbieten, oder sollen wir die Befehle in unser Plugin holen, wie bei TPPA und Livestack?
 
 ## Schon entschieden, nur zur Info an Nico
 

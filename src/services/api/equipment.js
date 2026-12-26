@@ -166,7 +166,9 @@ export default {
 
   focuserLastAf() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/focuser/last-af`);
+    return (
+      overV3('focuser', 'last-af') ?? simpleGetRequest(`${BASE_URL}/equipment/focuser/last-af`)
+    );
   },
 
   async moveFocuser(position) {

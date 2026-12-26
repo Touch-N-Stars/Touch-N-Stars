@@ -464,6 +464,20 @@ test('the app is opened again during a capture: the statistics are there when it
 
 // --- Pictures ------------------------------------------------------------------
 
+test('without the ninaAPI nobody else is asked for a picture v3 does not know', async (t) => {
+  const { imageHistoryInfo } = store;
+  t.after(() => Object.assign(store, { worksWithoutNinaApi: false, imageHistoryInfo }));
+  const rig = setup(t, { topics: { images: { count: 0 } } });
+  store.imageHistoryInfo = [];
+  await apiService.solvePreparedImage();
+  assert.equal(rig.old.length, 1);
+  rig.requests.length = 0;
+  store.worksWithoutNinaApi = true;
+  const { Success, StatusCode } = await apiService.solvePreparedImage();
+  assert.deepEqual([Success, StatusCode], [false, 404]);
+  assert.deepEqual([rig.old.length, rig.requests.length], [1, 0]);
+});
+
 const PREPARED = { count: 0, revision: 0, prepared: { id: PICTURE, date: '2026-12-25T21:30:15Z' } };
 
 test('the picture NINA shows: its address, its size, and an error in place of it', async (t) => {
