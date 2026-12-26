@@ -1383,6 +1383,8 @@ function startCapture() {
       sequenceStore.setSequenceRunning(false);
       return;
     }
+    // Stopped before it ran, or nobody knows
+    if (response?.Success === false) sequenceStore.setSequenceRunning(false);
     await sequenceStore.getSequenceInfo();
   });
 }

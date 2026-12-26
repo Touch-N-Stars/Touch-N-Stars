@@ -60,6 +60,8 @@ export function useSequenceStart() {
         sequenceStore.setSequenceRunning(false);
         return;
       }
+      // Stopped before it ran, or nobody knows
+      if (data?.Success === false) sequenceStore.setSequenceRunning(false);
       await sequenceStore.getSequenceInfo();
     } catch (error) {
       console.log('Error:', error);

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { DEFAULT_TIMEOUT, getUrls, simpleGetRequest } from './core';
+import { DEFAULT_TIMEOUT, getUrls, overV3, simpleGetRequest } from './core';
 
 export default {
   async setLanguage(languageCode, timeout = DEFAULT_TIMEOUT) {
@@ -100,18 +100,18 @@ export default {
   //------------------------------------------- time -------------------------------------------------
   async fetchNinaTime() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/time`);
+    return overV3('application', 'time') ?? simpleGetRequest(`${BASE_URL}/time`);
   },
 
   async fetchApplicationStart() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/application-start`);
+    return overV3('application', 'start') ?? simpleGetRequest(`${BASE_URL}/application-start`);
   },
 
   //------------------------------------------- event-history -------------------------------------------------
   async getEventHistory() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/event-history`);
+    return overV3('application', 'events') ?? simpleGetRequest(`${BASE_URL}/event-history`);
   },
 
   //------------------------------------------- Proxy -------------------------------------------------
@@ -125,7 +125,7 @@ export default {
 
   async getPlugins() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/application/plugins`);
+    return overV3('application', 'plugins') ?? simpleGetRequest(`${BASE_URL}/application/plugins`);
   },
 
   //-------------------------------------  Dialog ---------------------------------------

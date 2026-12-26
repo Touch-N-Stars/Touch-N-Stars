@@ -20,17 +20,18 @@ import liveState, { rigConnectionMode } from './liveState';
 import './deviceCommands';
 import { imageHistory } from './imageHistory';
 import events from './legacy/websocketChannelSocket';
+import { livestackTopic as livestack } from './livestackOverV3';
 import { dropWaiting } from './longRequests';
 import mountControl from './mountSteering';
 import { rigInfo } from './rigInfo';
-import tppa from './legacy/websocketTppa';
+import tppa from './tppaConnection';
 import nativeGuider from './legacy/websocketNativeGuider';
 import notifications from './legacy/signalRNotificationService';
 import progress from './legacy/signalRprogressService';
 import dialogs from './legacy/signalRDialogService';
 import messageboxes from './legacy/signalRMessageboxesService';
 
-export { events, mountControl, tppa, nativeGuider, progress, dialogs, messageboxes };
+export { events, livestack, mountControl, tppa, nativeGuider, progress, dialogs, messageboxes };
 
 // --- What the rig can do, and the way to the ninaAPI ----------------------------
 
@@ -148,6 +149,14 @@ const replaceable = {
     close: () => progress.disconnect(),
     isActive: () => progress.isActive(),
   },
+  tppa: {
+    source: 'old',
+    // The pages connect it, so it knows itself whether it is wanted.
+    decidesItself: true,
+    open: () => tppa.useOld(),
+    close: () => tppa.useV3(),
+    isActive: () => true,
+  },
   // Not a connection of its own: the new images come through `events`.
   images: {
     isWanted: false,
@@ -165,7 +174,7 @@ export function settleSources() {
     if (source === topic.source) continue;
     topic.source = source;
     if (source === 'v3') topic.close();
-    else if (source === 'old' && topic.isWanted) topic.open();
+    else if (source === 'old' && (topic.isWanted || topic.decidesItself)) topic.open();
   }
 }
 

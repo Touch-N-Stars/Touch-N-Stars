@@ -5561,6 +5561,8 @@
         "noLocation": "The rig does not know its location. Set latitude and longitude first, the calculation depends on them.",
         "noDatabase": "No star map is installed, so no picture can be plate solved. Install one and start again.",
         "notSent": "The start did not reach the rig. Check the connection and tap Start again.",
+        "failed": "The polar alignment failed",
+        "commandFailed": "The polar alignment did not carry out the command",
         "startSlewFailed": "The telescope could not move to the start position. Check the mount and tap Start again."
       },
       "trackingOffAfterStop": "Polar alignment switched tracking off when it stopped.",
@@ -6302,6 +6304,9 @@
       "capture": "Capture failed",
       "captureAbort": "Could not stop the exposure",
       "captureStart": "Capture could not be started",
+      "captureSave": "The picture could not be saved",
+      "cooling": "Cooling failed",
+      "warming": "Warming failed",
       "sequenceStart": "Sequence could not be started",
       "guidingStart": "Guiding could not be started",
       "autofocusStart": "Autofocus could not be started",

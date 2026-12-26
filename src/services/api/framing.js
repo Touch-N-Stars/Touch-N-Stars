@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest, getWithParams } from './core';
+import { getUrls, overV3, simpleGetRequest, getWithParams } from './core';
 
 export default {
   //------------------------------------- Fav Targets ------------------------------------------
@@ -51,10 +51,12 @@ export default {
   //-------------------------------------  Framing ---------------------------------------
   framingAction(action) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/framing/${action}`);
+    return overV3('framing', action) ?? simpleGetRequest(`${BASE_URL}/framing/${action}`);
   },
 
   async setFramingImageSource(source) {
+    const v3 = overV3('framing', 'set-source');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/framing/set-source`, {
@@ -68,6 +70,8 @@ export default {
   },
 
   async setFramingCoordinates(RAangle, DECangle) {
+    const v3 = overV3('framing', 'set-coordinates');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/framing/set-coordinates`, {
@@ -81,6 +85,8 @@ export default {
   },
 
   async slewAndCenter(ra, dec, Center = false, rotate = false, rotationAngle) {
+    const v3 = overV3('mount', 'slew', { ra, dec, center: Center, rotate, rotationAngle });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/mount/slew`, {
@@ -101,6 +107,8 @@ export default {
     }
   },
   async slewStop() {
+    const v3 = overV3('mount', 'slew/stop');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/mount/slew/stop`);

@@ -184,9 +184,9 @@ test('an image of a camera that tells nothing about itself is as in the list of 
     Stars: -1,
     HFRStDev: 'NaN',
   };
-  const expected = { ...known, ...unknown, fromV3: true };
-  assert.deepEqual(toHistoryEntry(image, NINA), expected);
-  assert.deepEqual(toHistoryEntry(image, PINS), {
+  const expected = { ...image, ...unknown, Id: 's1-78', fromV3: true };
+  assert.deepEqual(toHistoryEntry(image, NINA, 's1'), expected);
+  assert.deepEqual(toHistoryEntry(image, PINS, 's1'), {
     ...expected,
     FocuserPosition: null,
     FocuserTemperature: null,

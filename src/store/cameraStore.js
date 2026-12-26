@@ -9,6 +9,7 @@ import { useMountStore } from './mountStore';
 import { useSequenceStore } from './sequenceStore';
 import { useToastStore } from './toastStore';
 import apiService from '@/services/apiService';
+import liveState from '@/services/rig/liveState';
 import i18n from '@/i18n';
 import { positionAngleFromNinaPlateSolve } from '@/integrations/celestiaAtlas/positionAngle';
 import { isBackendRefusal, reportBackendRefusal, toastBackendError } from '@/utils/backendErrors';
@@ -337,6 +338,16 @@ export const useCameraStore = defineStore('cameraStore', () => {
     }
   }
 
+  /**
+   * Ends a ramp before the next one: cool and warm share one CancellationTokenSource in ninaAPI, see
+   * waitForRampIdle() for why the start has to wait. With v3 the plugin does both.
+   */
+  async function endRamp(stop) {
+    if (liveState.takesCommands('camera')) return;
+    await stop();
+    await waitForRampIdle();
+  }
+
   async function startCooling(temperature, minutes) {
     clearHeuristicLatches();
     // Within 1°C of the target NINA skips the ramp and returns at once, so
@@ -350,10 +361,7 @@ export const useCameraStore = defineStore('cameraStore', () => {
       setCoolingPending('cooling');
     }
     try {
-      // Cancel first: cool and warm share one CancellationTokenSource in
-      // ninaAPI, see waitForRampIdle() for why the start has to wait.
-      await apiService.stopCameraWarming();
-      await waitForRampIdle();
+      await endRamp(() => apiService.stopCameraWarming());
       const response = await apiService.startCameraCooling(temperature, minutes ?? 10);
       if (isBackendRefusal(response)) resetCoolingIntent();
       return response;
@@ -373,8 +381,7 @@ export const useCameraStore = defineStore('cameraStore', () => {
       deadline: Date.now() + ((minutes ?? 10) + 15) * 60000 + 20000,
     };
     try {
-      await apiService.stopCameraCooling();
-      await waitForRampIdle();
+      await endRamp(() => apiService.stopCameraCooling());
       await apiService.startCameraWarming(minutes ?? 10);
     } catch (error) {
       resetCoolingIntent();
@@ -555,8 +562,15 @@ export const useCameraStore = defineStore('cameraStore', () => {
     }
   }
 
-  // Start capture + image fetch
-  async function capturePhoto(apiService, exposureTime, gain, solve = false) {
+  // Start capture + image fetch. `measureStars`: the caller needs HFR and star count afterwards; on
+  // PINS the camera page shows them for every capture.
+  async function capturePhoto(
+    apiService,
+    exposureTime,
+    gain,
+    solve = false,
+    { measureStars = false } = {}
+  ) {
     if (exposureTime <= 0) {
       exposureTime = 2; // Default value
       return;
@@ -583,7 +597,8 @@ export const useCameraStore = defineStore('cameraStore', () => {
         solve,
         true,
         save,
-        targetName
+        targetName,
+        measureStars || store.isPINS
       );
       if (reportBackendRefusal(started, 'components.backendErrors.captureStart')) {
         isLooping.value = false;
@@ -659,7 +674,7 @@ export const useCameraStore = defineStore('cameraStore', () => {
       // Continuous loop?
       if (isLooping.value && !isAbort.value) {
         console.log('[cameraStore] Starting next looped exposure...');
-        capturePhoto(apiService, exposureTime, gain, solve, false, save);
+        capturePhoto(apiService, exposureTime, gain, solve, { measureStars });
         console.log('[cameraStore] save value in loop: ', save);
       }
     }
@@ -739,11 +754,12 @@ export const useCameraStore = defineStore('cameraStore', () => {
    * then the running exposure goes on to its end, but no further one follows.
    */
   async function abortExposure(apiService) {
+    // Before the answer: the picture may arrive meanwhile, and the next capture would begin.
+    isLooping.value = false;
     try {
       console.log('[cameraStore] Canceling exposure...');
       const response = await apiService.cameraAction('abort-exposure');
       if (!response || response.Success === false) {
-        isLooping.value = false;
         // Not for a request the app itself cancelled
         if (!response || isBackendRefusal(response)) {
           toastBackendError(response, 'components.backendErrors.captureAbort');
@@ -754,7 +770,6 @@ export const useCameraStore = defineStore('cameraStore', () => {
       isAbort.value = true;
       isLoadingImage.value = false;
       await nextTick(); // Force DOM update for Safari
-      isLooping.value = false;
 
       // Clear timeout if running
       if (loadingTimeout.value) {
@@ -765,7 +780,6 @@ export const useCameraStore = defineStore('cameraStore', () => {
       loading.value = false;
       return true;
     } catch (error) {
-      isLooping.value = false;
       toastBackendError({ Error: error.message }, 'components.backendErrors.captureAbort');
       return false;
     }

@@ -2,16 +2,22 @@
 // and that none is ever sent twice.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { installBrowserGlobals, freshPinia } from '../../../test-helpers/browserEnv.js';
 import { createFakeRig, fixture, settle } from '../../../test-helpers/fakeRig.js';
-
-installBrowserGlobals();
+import {
+  checkCommands,
+  failed,
+  JOB,
+  job,
+  noAnswer,
+  settings,
+  setup,
+  started,
+  store,
+  watch,
+} from './commandRig.js';
 
 const { default: axios } = await import('axios');
 const { rawHttp } = await import('@/services/api/core');
-const { apiStore } = await import('@/store/store');
-const { useSettingsStore } = await import('@/store/settingsStore');
-const { useToastStore } = await import('@/store/toastStore');
 const { default: apiService } = await import('@/services/apiService');
 const { default: apiPinsService } = await import('@/services/apiPinsService');
 const { takeDisconnectIntent } = await import('@/services/api/disconnectIntents');
@@ -26,81 +32,6 @@ const { autofocusStartRefusal, autofocusStopRefusal } = await import('@/utils/ba
 const { default: liveState } = await import('../liveState.js');
 const { default: rigClient } = await import('../rigClient.js');
 const { default: rigJobs, JOB_POLL_MS, MAX_MISSES } = await import('../rigJobs.js');
-
-freshPinia();
-const store = apiStore();
-const settings = useSettingsStore();
-const toasts = useToastStore();
-
-const JOB = 'b1f0c2d4e6a8-1';
-const started = { status: 202, data: { jobId: JOB } };
-const job = (type, state = 'running', more = {}) => ({ id: JOB, type, state, ...more });
-const failed = (type, code, message = 'for the log') =>
-  job(type, 'failed', { error: { code, message } });
-const noAnswer = () => Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' });
-
-let sessions = 0;
-/**
- * @param {(request: object) => object} [onRequest] { status, data } of the rig, or throws
- */
-function setup(t, { mode = 'v3', onRequest = () => ({ status: 200, data: {} }), topics } = {}) {
-  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: 1800000000000 });
-  Object.assign(settings.connection, { ip: `rig${++sessions}`, port: 5000 });
-  settings.rigConnectionMode = mode;
-  Object.assign(store, { apiPort: 1888, isPINS: false, closeErrorModal: true });
-  isAppBackgrounded.value = false;
-  toasts.newMessage = false;
-  const shown = [];
-  t.mock.method(toasts, 'showToast', (toast) => shown.push(toast));
-  const session = `session${sessions}`;
-  const state = (more = {}) => ({ session, topics: { jobs: [], ...topics }, ...more });
-  const rig = {
-    // What v3 got, { method, path, body }, and the old addresses
-    requests: [],
-    old: [],
-    shown,
-    session,
-    onRequest,
-    jobs: (...jobs) => liveState.change('jobs', jobs),
-    /** The complete state is read, as after a resume or while the socket is down. */
-    read: (jobs, more) => liveState.replace(state({ topics: { jobs }, ...more })),
-    paths: () => rig.requests.map(({ method, path }) => `${method} ${path}`),
-    async wait(ms) {
-      for (let passed = 0; passed < ms; passed += 500) {
-        t.mock.timers.tick(500);
-        await settle();
-      }
-    },
-  };
-  t.mock.method(rawHttp, 'request', async ({ method, url, data }) => {
-    const { pathname, host } = new URL(url);
-    const request = { method, path: pathname, body: data, host };
-    rig.requests.push(request);
-    const answer = await rig.onRequest(request);
-    if (answer.status >= 400) {
-      throw Object.assign(new Error(`HTTP ${answer.status}`), { response: answer });
-    }
-    return answer;
-  });
-  t.mock.method(axios, 'get', async (url) => {
-    rig.old.push(new URL(url).pathname + new URL(url).search);
-    return { data: { Success: true, Response: 'old' } };
-  });
-  liveState.forget();
-  if (mode !== 'legacy') liveState.replace(state());
-  t.after(() => liveState.forget());
-  return rig;
-}
-
-/** Whether a promise is still open, and what came of it. */
-function watch(promise) {
-  const seen = { isOpen: true };
-  promise.then(
-    (value) => Object.assign(seen, { isOpen: false, value }),
-    (error) => Object.assign(seen, { isOpen: false, error })
-  );
-  return seen;
-}
 
 store.switchInfo = {
   WritableSwitches: [
@@ -145,33 +76,8 @@ const COMMANDS = [
   ['switch.value', () => apiService.setSwitch(1, '60'), 'switch.set'],
 ];
 
-test('every command has the address, the method and the body of the contract', async (t) => {
-  let answer;
-  const rig = setup(t, { onRequest: () => answer });
-  for (const [name, send, waitsFor] of COMMANDS) {
-    const { method, path, body, status, answer: data } = fixture(`commands/${name}.json`);
-    answer = { status, data };
-    const result = watch(send());
-    // At once, not after some other question
-    assert.equal(rig.requests.length, 1, name);
-    await settle();
-    const sent = rig.requests.pop();
-    assert.deepEqual([sent.method, sent.path], [method, path], name);
-    assert.deepEqual({ ...sent.body, requestId: '' }, { ...body, requestId: '' }, name);
-    assert.equal(result.isOpen, Boolean(waitsFor), name);
-    if (waitsFor) {
-      rig.jobs(job(waitsFor));
-      await settle();
-      assert.equal(result.isOpen, true, name);
-      rig.jobs(job(waitsFor, 'succeeded'));
-      await settle();
-    }
-    assert.deepEqual([result.value?.Success, result.value?.Error], [true, ''], name);
-    assert.equal(rig.requests.length, 0, name);
-    rig.jobs();
-  }
-  assert.deepEqual([rig.old, rig.shown], [[], []]);
-});
+test('every command has the address, the method and the body of the contract', (t) =>
+  checkCommands(t, COMMANDS));
 
 test('other modes and rigs without v3 commands keep the old way', async (t) => {
   const rig = setup(t, { mode: 'legacy' });
@@ -215,10 +121,10 @@ test('what the contract does not have keeps the old way', async (t) => {
   const rig = setup(t);
   await apiService.cameraAction('info');
   await apiService.focusAction('info');
-  await apiService.cameraAction('abort-exposure');
   await apiService.cameraAction('set-setting?settingName=Fan&newValue=1');
-  await apiService.guiderAction('stop');
-  await apiService.mountAction('park');
+  await apiService.flatassistantAction('status');
+  await apiService.guiderAction('clear-calibration');
+  await apiService.mountAction('flip');
   await apiService.flatdeviceAction('info');
   await apiService.focusAction('set-setting?settingName=Unknown&newValue=1');
   await apiService.focusAction('send-command?command=Unknown');
@@ -438,7 +344,7 @@ test('closed and opened again in between: the same job is waited for', async (t)
   rig.jobs(job('camera.connect', 'succeeded'));
   await settle();
   assert.equal(result.value.Success, true);
-  assert.equal(rig.requests.length, 1);
+  assert.equal(rig.requests.filter(({ method }) => method === 'POST').length, 1);
 });
 
 test('a stop goes out at once, whatever else is under way, also during an outage', async (t) => {
@@ -856,5 +762,5 @@ test('through the real connection: the socket dies, the state is read, the job e
   server.topics = { ...server.topics, jobs: [job('dome.slew', 'succeeded')] };
   await rig.wait(2500);
   assert.equal(result.value.Success, true);
-  assert.equal(rig.requests.length, 1);
+  assert.equal(rig.requests.filter(({ method }) => method === 'POST').length, 1);
 });

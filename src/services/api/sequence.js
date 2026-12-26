@@ -1,9 +1,11 @@
 import axios from 'axios';
-import { getUrls, rawHttp, simpleGetRequest } from './core';
+import { getUrls, overV3, rawHttp, simpleGetRequest } from './core';
 
 export default {
   //-------------------------------------  sequence ---------------------------------------
   sequenceAction(action) {
+    const v3 = overV3('sequence', action);
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     if (action === 'start') {
       return simpleGetRequest(`${BASE_URL}/sequence/start?skipValidation=true`);
@@ -158,6 +160,8 @@ export default {
   },
 
   async sequenceLoadJson(sequenceName) {
+    const v3 = overV3('sequence', 'load-content', { content: sequenceName });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.post(`${BASE_URL}/sequence/load`, sequenceName);
@@ -206,12 +210,16 @@ export default {
   },
 
   async sequenceSkipToEnd() {
+    const v3 = overV3('sequence', 'skip', { type: 'ToEnd' });
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     const response = await axios.get(`${BASE_URL}/sequence/skip?type=ToEnd`);
     return response.data;
   },
 
   async sequenceSkipCurrentItem() {
+    const v3 = overV3('sequence', 'skip', { type: 'CurrentItems' });
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     const response = await axios.get(`${BASE_URL}/sequence/skip?type=CurrentItems`);
     return response.data;
@@ -226,6 +234,8 @@ export default {
 
   //sequence/set-target?name=Orion Nebula&ra=83.822083&dec=-5.391111&rotation=5&index=0
   async sequnceTargetSet(name, ra, dec, rotation, index) {
+    const v3 = overV3('sequence', 'set-target', { name, ra, dec, rotation, index });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/sequence/set-target?`, {

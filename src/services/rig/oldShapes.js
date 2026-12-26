@@ -179,11 +179,38 @@ export function toAutofocusRun({ running, run, lastRun }) {
 }
 
 /**
- * A saved image as the ninaAPI lists it, which has these values where v3 leaves something out. It
- * has no `Id`: `fromV3` says that the list has to be asked for it.
+ * What a plate solve found, as the ninaAPI has it.
+ * @param {{ state: string, result?: object }} solve
  */
-export function toHistoryEntry({ FocuserPosition, FocuserTemperature, ...image }, isPINS) {
-  const entry = {
+export function toPlateSolveResult({ state, result }) {
+  if (state !== 'succeeded') return { Success: false };
+  const { rightAscension, declination, positionAngle, pixelScale, radius, flipped } = result;
+  const hours = rightAscension / DEGREES_PER_HOUR;
+  return {
+    Success: true,
+    Coordinates: {
+      RA: hours,
+      RADegrees: rightAscension,
+      RAString: toHms(hours),
+      Dec: declination,
+      DecString: toDms(declination),
+      Epoch: 'J2000',
+    },
+    PositionAngle: positionAngle,
+    Orientation: positionAngle,
+    Pixscale: pixelScale,
+    Radius: radius,
+    Flipped: flipped,
+  };
+}
+
+/**
+ * A saved image as the ninaAPI lists it, which has these values where v3 leaves something out.
+ * `fromV3` says that its `Id` is that of the contract.
+ */
+export function toHistoryEntry({ FocuserPosition, FocuserTemperature, ...image }, isPINS, session) {
+  return {
+    Id: `${session}-${image.number}`,
     CameraName: '',
     TelescopeName: '',
     Filter: '',
@@ -204,6 +231,4 @@ export function toHistoryEntry({ FocuserPosition, FocuserTemperature, ...image }
     }),
     fromV3: true,
   };
-  delete entry.number;
-  return entry;
 }

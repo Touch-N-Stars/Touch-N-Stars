@@ -29,7 +29,8 @@ const path = {
   status: 'GET /api/sequence/status',
   autofocus: 'GET /api/autofocus/info',
   flats: 'GET /api/flats/status',
-  images: 'GET /v2/api/image-history',
+  images: 'GET /api/v3/images',
+  oldImages: 'GET /v2/api/image-history',
 };
 
 /** The sequence of the fixture, as the content the app asks for */
@@ -77,16 +78,18 @@ const saved = (number, more = {}) => ({
 function addBusyRig(host = 'a', { pins = false, topics = {} } = {}) {
   const rig = addRig(host, { pins, events: FOCUSER });
   Object.assign(rig.v3.topics, topics);
-  // What the ninaAPI has in its list
+  // What the ninaAPI has in its list, v3 has the same
   rig.images = [];
   rig.answers = {
     '/v2/api/sequence/json': () => ok(content()),
     '/api/sequence/current': () => ({ Data: { Items: content() } }),
     '/api/sequence/status': () => ({ Revision: 'old', Items: [{ Id: 'id_10', Status: 'FAILED' }] }),
-    '/v2/api/time': () => ok(new Date().toISOString()),
     '/api/autofocus/info': () => ({ Success: true, autofocus_running: false, newAfGraph: false }),
     '/api/flats/status': () => ok(fixture('topics/flats.idle.json')),
     '/v2/api/image-history': () => ok(rig.images),
+    '/api/v3/images': () => ({
+      images: rig.images.map(({ Filename }) => saved(parseInt(Filename))),
+    }),
   };
   /** How often it was asked since the last call */
   let seen = 0;
@@ -97,10 +100,11 @@ function addBusyRig(host = 'a', { pins = false, topics = {} } = {}) {
       Object.entries(path).map(([name, key]) => [name, requests.filter((r) => r === key).length])
     );
   };
-  /** NINA saves an image: `lost` keeps it from the app, `listLate` the ninaAPI does not have it yet. */
-  rig.save = (number, { lost = false, listLate = false } = {}) => {
-    if (!listLate) rig.images = [...rig.images, listed(number, pins ? { Id: `i${number}` } : {})];
-    const topic = { count: number, last: saved(number) };
+  let revision = 0;
+  /** NINA saves an image, `lost` keeps it from the app. */
+  rig.save = (number, { lost = false } = {}) => {
+    rig.images = [...rig.images, listed(number, pins ? { Id: `i${number}` } : {})];
+    const topic = { count: number, last: saved(number), revision };
     if (lost) {
       rig.v3.topics.images = topic;
       return;
@@ -108,6 +112,13 @@ function addBusyRig(host = 'a', { pins = false, topics = {} } = {}) {
     rig.v3.change('images', topic);
     rig.v3.seq += 1;
     rig.v3.send({ topic: 'images', type: 'saved', data: saved(number) });
+  };
+  /** Somebody deletes an image. */
+  rig.remove = (number, { lost = false } = {}) => {
+    rig.images = rig.images.filter(({ Filename }) => Filename !== `${number}.fits`);
+    const topic = { ...rig.v3.topics.images, revision: ++revision };
+    if (lost) rig.v3.topics.images = topic;
+    else rig.v3.change('images', topic);
   };
   return rig;
 }
@@ -154,7 +165,15 @@ for (const [name, pins] of PLATFORMS) {
     rig.asked();
     await app.wait(MINUTE);
     const asked = rig.asked();
-    assert.deepEqual(asked, { json: 0, tree: 0, status: 0, autofocus: 0, flats: 0, images: 0 });
+    assert.deepEqual(asked, {
+      json: 0,
+      tree: 0,
+      status: 0,
+      autofocus: 0,
+      flats: 0,
+      images: 0,
+      oldImages: 0,
+    });
 
     const { sequence, api, autofocus, flats } = stores;
     assert.equal(sequence.sequenceRunning, true);
@@ -185,11 +204,11 @@ for (const mode of ['legacy', 'compare']) {
     await app.wait(5 * SECOND);
     rig.asked();
     await app.wait(30 * SECOND);
-    const { images, ...polled } = rig.asked();
+    const { images, oldImages, ...polled } = rig.asked();
     // The bounds of the intervals: 5 s, 2 s, 2 s and 5 s while idle
     assert.equal(polled.json, 6);
     assert.ok(polled.status >= 14 && polled.autofocus >= 14 && polled.flats >= 5);
-    assert.equal(images, 0);
+    assert.deepEqual([images, oldImages], [0, 0]);
     assert.equal(stores.sequence.sequenceRunning, false);
     assert.equal(stores.api.focuserAfInfo.autofocus_running, false);
     assert.equal(stores.autofocus.isRunning, false);
@@ -333,9 +352,9 @@ test('v3 takes over between the two requests of the old way', async (t) => {
   assert.deepEqual(stores.sequence.runningItems, ['Take Exposure']);
 });
 
-test('the old list of images arrives after that of v3', async (t) => {
+test('the list of images the old way asked for arrives after that of v3', async (t) => {
   const rig = addBusyRig('a');
-  const list = '/v2/api/image-history';
+  const list = '/api/v3/images';
   rig.images = [listed(1)];
   rig.v3.topics.images = { count: 1, last: saved(1) };
   const app = await openV3(t, rig);
@@ -346,7 +365,8 @@ test('the old list of images arrives after that of v3', async (t) => {
   repairV3(rig);
   rig.save(2, { lost: true });
   await app.wait(40 * SECOND);
-  assert.equal(rig.held.get(list).length, 2);
+  // The first one was given up meanwhile, and v3 asks as long as there is no answer.
+  assert.ok(rig.held.get(list).length >= 2);
   rig.held.get(list).reverse();
   rig.release(list);
   await app.settle();
@@ -455,7 +475,7 @@ test('another rig is chosen during the requests: nothing of the first one arrive
   second.images = [listed(1)];
   second.answers['/v2/api/sequence/json'] = () => ok([]);
   second.answers['/api/sequence/current'] = () => ({ Data: { Items: [] } });
-  const held = ['/v2/api/sequence/json', '/v2/api/image-history', '/api/sequence/current'];
+  const held = ['/v2/api/sequence/json', '/api/v3/images', '/api/sequence/current'];
   held.forEach((name) => first.hold(name));
   const app = await openV3(t, first);
   stores.tree.startPolling();
@@ -606,20 +626,23 @@ test('the time left needs the clock of the rig', async (t) => {
   t.after(forgetClock);
   const AHEAD = 60 * MINUTE;
   const rig = addBusyRig('a');
-  rig.answers['/v2/api/time'] = () => ok(new Date(Date.now() + AHEAD).toISOString());
+  rig.answers['/api/v3/application'] = () => ({
+    startedAt: '2026-12-25T20:00:00Z',
+    time: new Date(Date.now() + AHEAD).toISOString(),
+  });
   const app = await openV3(t, rig);
   await stores.tree.startPolling();
   t.after(() => stores.tree.stopPolling());
   await app.wait(4 * SECOND);
   forgetClock();
-  rig.hold('/v2/api/time');
+  rig.hold('/api/v3/application');
   const remainingUntil = new Date(Date.now() + AHEAD + 5 * MINUTE).toISOString();
   rig.v3.change('sequence', { ...SEQUENCE, values: { id_8: { remainingUntil } } });
   await app.wait(2 * SECOND);
   // What the content says
   assert.equal(node('id_8').RemainingTime, '01:00:00');
   assert.equal(node('id_10').Status, 'RUNNING');
-  rig.release('/v2/api/time');
+  rig.release('/api/v3/application');
   await app.wait(3 * SECOND);
   assert.match(node('id_8').RemainingTime, /^00:0[45]:\d\d$/);
 });
@@ -703,13 +726,20 @@ test('only a start v3 has shown locks the controls', async (t) => {
   assert.equal(stores.sequence.sequenceControlsLocked, true);
 });
 
-test('stopping: the button is right at once, the stop is sent once', async (t) => {
+test('stopping: the button is right as soon as it has ended, the stop is sent once', async (t) => {
   const rig = addBusyRig('a', { topics: { sequence: SEQUENCE } });
-  rig.answers['/v2/api/sequence/stop'] = () => ok('stopped');
+  const job = { id: 'b1f0c2d4e6a8-7', type: 'sequence.stop' };
+  rig.v3.onCommand = () => ({ status: 202, data: { jobId: job.id } });
   const app = await openV3(t, rig);
-  await stores.sequence.stopSequence();
-  assert.equal(stores.sequence.sequenceRunning, false);
+  stores.sequence.stopSequence();
+  await app.settle();
+  rig.v3.change('jobs', [{ ...job, state: 'running' }]);
   await app.wait(2 * SECOND);
+  // It says so when the last step has ended
+  assert.equal(stores.sequence.sequenceRunning, true);
+  rig.v3.change('jobs', [{ ...job, state: 'succeeded' }]);
+  await app.settle();
+  assert.equal(stores.sequence.sequenceRunning, false);
   rig.v3.change('sequence', { ...SEQUENCE, running: false });
   await app.wait(10 * SECOND);
   assert.equal(stores.sequence.sequenceRunning, false);
@@ -764,7 +794,7 @@ test('the event history does not touch the autofocus while v3 delivers it', asyn
   const rig = addBusyRig('a', { topics: { autofocus: FOCUSING } });
   const app = await openV3(t, rig);
   const { points } = stores.autofocus;
-  const count = () => rig.requests.filter((r) => r.endsWith('/event-history')).length;
+  const count = () => rig.requests.filter((r) => r.endsWith('/application/events')).length;
   const before = count();
   app.connection('events').send({ Response: { Event: 'AUTOFOCUS-POINT-ADDED' } });
   await app.settle();
@@ -802,12 +832,13 @@ test('a flat run waits for the cover: asked once, and again when the answer was 
 
 /** v3 is there before the first pass of the polling ends, which takes every toast away. */
 async function openWithSlowPass(t, rig) {
-  rig.hold('/v2/api/event-history');
+  const histories = ['/v2/api/event-history', '/api/v3/application/events'];
+  histories.forEach((name) => rig.hold(name));
   const app = await openApp(t, rig, { mode: 'v3' });
   await app.wait(2 * SECOND);
   assert.equal(liveState.sourceOf('flats'), 'v3');
   assert.equal(stores.api.closeErrorModal, false);
-  rig.release('/v2/api/event-history');
+  histories.forEach((name) => rig.release(name));
   await app.wait(4 * SECOND);
 }
 
@@ -852,31 +883,123 @@ test('starting flats waits for the run v3 shows instead of asking', async (t) =>
 
 // --- Images ------------------------------------------------------------------
 
+const entry = (number) => stores.api.imageHistoryInfo.find(({ number: n }) => n === number);
+const deleted = () =>
+  stores.api.imageHistoryInfo.filter(({ IsDeleted }) => IsDeleted).map(({ number }) => number);
+
 for (const [name, pins] of PLATFORMS) {
   test(`${name}: every saved image once, whoever is first`, async (t) => {
     const rig = addBusyRig('a', { pins });
     rig.images = [listed(1), listed(2)];
-    rig.v3.topics.images = { count: 2, last: saved(2) };
+    rig.v3.topics.images = { count: 2, last: saved(2), revision: 0 };
     const app = await openV3(t, rig);
     assert.deepEqual(names(), [1, 2]);
     rig.asked();
     rig.save(3);
     await app.settle();
-    rig.save(4, { listLate: true });
+    rig.save(4);
     // The other socket reports them as well.
     app
       .connection('events')
       .send({ Response: { Event: 'IMAGE-SAVE', ImageStatistics: listed(4) } });
     await app.wait(10 * SECOND);
     assert.deepEqual(names(), [1, 2, 3, 4]);
-    assert.equal(rig.asked().images, 0);
-    const added = stores.api.imageHistoryInfo[2];
+    const { images, oldImages } = rig.asked();
+    assert.deepEqual([images, oldImages], [0, 0]);
+    const added = entry(3);
     assert.equal(added.HFR, 2.25);
+    assert.equal(added.Id, `${rig.v3.session}-3`);
     assert.equal(added.FocuserPosition, pins ? 12003 : undefined);
     assert.equal(added.IsDeleted, pins ? false : undefined);
-    assert.equal('number' in added, false);
+    // From the list or from the event: the same entry
+    assert.deepEqual(Object.keys(added).sort(), Object.keys(entry(1)).sort());
   });
 }
+
+test('an image is deleted: it keeps its place and is marked', async (t) => {
+  const rig = addBusyRig('a', { pins: true });
+  const app = await openV3(t, rig);
+  [1, 2, 3].forEach((number) => rig.save(number));
+  await app.settle();
+  rig.remove(2);
+  await app.settle();
+  assert.deepEqual(names(), [1, 2, 3]);
+  assert.deepEqual(deleted(), [2]);
+  rig.save(4);
+  await app.settle();
+  rig.remove(4, { lost: true });
+  app.connection('v3').drop();
+  await app.wait(5 * SECOND);
+  assert.deepEqual(names(), [1, 2, 3, 4]);
+  assert.deepEqual(deleted(), [2, 4]);
+});
+
+test('an image is deleted while the app is closed: it is not listed', async (t) => {
+  const rig = addBusyRig('a', { pins: true });
+  const app = await openV3(t, rig);
+  [1, 2].forEach((number) => rig.save(number));
+  await app.settle();
+  await app.close();
+  stores.api.clearAllStates();
+  rig.remove(1, { lost: true });
+  await app.open();
+  await app.wait(5 * SECOND);
+  assert.deepEqual(names(), [2]);
+  assert.deepEqual(deleted(), []);
+});
+
+test('an image is deleted while the list is read', async (t) => {
+  const rig = addBusyRig('a', { pins: true });
+  const app = await openV3(t, rig);
+  [1, 2, 3].forEach((number) => rig.save(number));
+  await app.settle();
+  rig.hold('/api/v3/images');
+  rig.remove(1);
+  await app.settle();
+  rig.remove(2);
+  await app.settle();
+  rig.release('/api/v3/images');
+  await app.wait(5 * SECOND);
+  assert.deepEqual(names(), [1, 2, 3]);
+  assert.deepEqual(deleted(), [1, 2]);
+});
+
+test('a new picture is fetched once, also after the app was opened again', async (t) => {
+  const rig = addBusyRig('a');
+  const refreshed = t.mock.method(stores.images, 'refreshImageIfChanged', async () => {
+    stores.images.preparedImageFingerprint = `${rig.v3.topics.images.prepared.id}|90|1`;
+  });
+  const prepare = (number) =>
+    rig.v3.change('images', {
+      count: 0,
+      revision: 0,
+      prepared: { id: `${rig.v3.session}-p${number}`, date: '2026-12-25T21:30:15Z' },
+    });
+  const app = await openV3(t, rig);
+  const count = () => refreshed.mock.callCount();
+  const before = count();
+  prepare(1);
+  await app.wait(10 * SECOND);
+  assert.equal(count(), before + 1);
+  // The old socket reports it as well.
+  app.connection('events').send({ Response: { Event: 'IMAGE-PREPARED' } });
+  await app.settle();
+  assert.equal(count(), before + 1);
+  prepare(2);
+  await app.settle();
+  assert.equal(count(), before + 2);
+});
+
+test('a new picture did not arrive: it is asked for again, but not for ever', async (t) => {
+  const rig = addBusyRig('a');
+  const refreshed = t.mock.method(stores.images, 'refreshImageIfChanged', async () => {});
+  const app = await openV3(t, rig);
+  const before = refreshed.mock.callCount();
+  const prepared = { id: `${rig.v3.session}-p1`, date: '2026-12-25T21:30:15Z' };
+  rig.v3.change('images', { count: 0, revision: 0, prepared });
+  await app.wait(30 * SECOND);
+  assert.equal(refreshed.mock.callCount(), before + 3);
+});
 
 test('images missed: the list is read again', async (t) => {
   const rig = addBusyRig('a');
@@ -892,94 +1015,20 @@ test('images missed: the list is read again', async (t) => {
   assert.equal(rig.asked().images, 1);
 });
 
-test('a list that is several images behind is read until it is complete', async (t) => {
-  const rig = addBusyRig('a');
-  const all = Array.from({ length: 12 }, (_, i) => listed(i + 1));
-  rig.images = all.slice(0, 8);
-  rig.v3.topics.images = { count: 10, last: saved(10) };
-  const app = await openV3(t, rig);
-  assert.deepEqual(names(), [1, 2, 3, 4, 5, 6, 7, 8]);
-  rig.save(11, { listLate: true });
-  await app.wait(4 * SECOND);
-  // Nothing is filled in: the position is the address of the thumbnail.
-  assert.equal(names().length, 8);
-  // The last one is there, one before it is not.
-  rig.images = all.filter((_, i) => i !== 8 && i < 11);
-  await app.wait(4 * SECOND);
-  rig.images = all.slice(0, 11);
-  await app.wait(4 * SECOND);
-  assert.deepEqual(names(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-  rig.asked();
-  rig.save(12, { listLate: true });
-  await app.wait(10 * SECOND);
-  assert.deepEqual(names().slice(-2), [11, 12]);
-  assert.equal(rig.asked().images, 0);
-});
-
-test('a list with images from before the plugin that lacks the last one is not complete', async (t) => {
-  const rig = addBusyRig('a');
-  const all = [listed(1), listed(2), listed(3), listed(4)];
-  rig.images = all.slice(0, 3);
-  // Number 1 of this session is the fourth of the list.
-  rig.v3.topics.images = { count: 1, last: { ...saved(4), number: 1 } };
-  const app = await openV3(t, rig);
-  rig.images = all;
-  await app.wait(4 * SECOND);
-  assert.deepEqual(names(), [1, 2, 3, 4]);
-});
-
-test('an image the ninaAPI never gets: the list is accepted after a while', async (t) => {
-  const rig = addBusyRig('a');
-  rig.images = [listed(1)];
-  rig.v3.topics.images = { count: 3, last: saved(3) };
-  const app = await openV3(t, rig);
-  await app.wait(25 * SECOND);
-  rig.asked();
-  await app.wait(20 * SECOND);
-  assert.equal(rig.asked().images, 0);
-  assert.deepEqual(names(), [1]);
-  rig.save(4);
-  await app.settle();
-  assert.deepEqual(names(), [1, 4]);
-});
-
-test('PINS: the first image is announced before it is in the list', async (t) => {
-  const rig = addBusyRig('a', { pins: true });
-  const app = await openV3(t, rig);
-  assert.deepEqual(names(), []);
-  rig.save(1, { listLate: true });
-  await app.wait(4 * SECOND);
-  assert.deepEqual(names(), []);
-  rig.images = [listed(1, { Id: 'i1' })];
-  await app.wait(4 * SECOND);
-  assert.deepEqual(names(), [1]);
-  // Without an entry that has one, nothing can be deleted.
-  assert.equal(stores.api.imageHistoryInfo[0].Id, 'i1');
-});
-
-test('the list has an image already that is announced afterwards', async (t) => {
-  const rig = addBusyRig('a');
-  rig.images = [listed(1), listed(2)];
-  rig.v3.topics.images = { count: 1, last: saved(1) };
-  const app = await openV3(t, rig);
-  rig.save(2, { listLate: true });
-  await app.settle();
-  assert.deepEqual(names(), [1, 2]);
-});
-
 test('the list for v3 arrives after the old way has taken over', async (t) => {
   const rig = addBusyRig('a');
-  const list = '/v2/api/image-history';
   rig.images = [listed(1)];
-  rig.v3.topics.images = { count: 1, last: saved(1) };
-  rig.hold(list);
+  rig.v3.topics.images = { count: 1, last: saved(1), revision: 0 };
+  rig.hold('/api/v3/images');
   const app = await openV3(t, rig);
   rig.images = [listed(1), listed(2)];
-  rig.v3.change('images', FAILED);
-  await app.settle();
-  assert.equal(rig.held.get(list).length, 2);
-  rig.held.get(list).reverse();
-  rig.release(list);
+  breakV3(rig, app);
+  await app.wait(GIVEN_UP);
+  await app.wait(SECOND);
+  const held = rig.held.get('/api/v3/images');
+  assert.equal(held.length, 2);
+  held.reverse();
+  rig.release('/api/v3/images');
   await app.settle();
   assert.deepEqual(names(), [1, 2]);
 });
@@ -988,13 +1037,13 @@ test('images missed while the list is read are not forgotten', async (t) => {
   const rig = addBusyRig('a');
   rig.images = [listed(1)];
   rig.v3.topics.images = { count: 1, last: saved(1) };
-  rig.hold('/v2/api/image-history');
+  rig.hold('/api/v3/images');
   const app = await openV3(t, rig);
   loseSocket(rig, app);
   rig.save(2, { lost: true });
   rig.save(3, { lost: true });
   await app.wait(4 * SECOND);
-  rig.release('/v2/api/image-history');
+  rig.release('/api/v3/images');
   await app.wait(5 * SECOND);
   assert.deepEqual(names(), [1, 2, 3]);
 });
@@ -1003,10 +1052,11 @@ test('the list cannot be read at first', async (t) => {
   const rig = addBusyRig('a');
   rig.images = [listed(1)];
   rig.v3.topics.images = { count: 1, last: saved(1) };
-  rig.answers['/v2/api/image-history'] = () => null;
+  const answer = rig.answers['/api/v3/images'];
+  rig.answers['/api/v3/images'] = () => null;
   const app = await openV3(t, rig);
   assert.equal(stores.api.imageHistoryInfo, null);
-  rig.answers['/v2/api/image-history'] = () => ok(rig.images);
+  rig.answers['/api/v3/images'] = answer;
   await app.wait(3 * SECOND);
   assert.deepEqual(names(), [1]);
 });

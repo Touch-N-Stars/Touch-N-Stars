@@ -15,6 +15,7 @@ import {
   freshPinia,
   FakeWebSocket,
 } from '../../../test-helpers/browserEnv.js';
+import { stateOf } from '../../../test-helpers/fakeRig.js';
 import { HubConnectionBuilder, HubConnectionState } from '../../../test-helpers/fakeSignalR.js';
 
 export const fixture = (name) =>
@@ -98,7 +99,7 @@ let sessions = 0;
 /** The v3 side of a plugin. Every rig has one, only the modes 'compare' and 'v3' use it. */
 function createV3(rig) {
   const platform = rig.pins ? 'pins' : 'nina';
-  const { session, seq, topics } = fixture(`state.${platform}.json`);
+  const { session, seq, topics } = stateOf(platform);
   const v3 = {
     // Without it, the plugin is an older one
     isThere: true,
@@ -228,13 +229,24 @@ export function addRig(host, { pins = false, events = [], guiderId = 'PHD2_Singl
   return rig;
 }
 
-function answerOf(rig, path) {
+const STARTED = '2026-12-25T20:00:00Z';
+
+function answerOf(rig, path, query = new URLSearchParams()) {
   const ok = (Response) => ({ Success: true, StatusCode: 200, Response });
   const answers = {
     '/api/version': () => ({ version: '9.0.0.0' }),
     '/api/get-api-port': () => 1888,
     '/api/v3/info': () => rig.v3.answer('info'),
     '/api/v3/state': () => rig.v3.answer('state'),
+    '/api/v3/application': () => ({ startedAt: STARTED, time: new Date().toISOString() }),
+    '/api/v3/application/events': () => ({
+      session: rig.v3.session,
+      events: rig.events
+        .map((event, i) => ({ id: i + 1, ...event }))
+        .filter(({ id }) => id > Number(query.get('after') ?? 0)),
+    }),
+    '/api/v3/profile': () => ({ Id: rig.host }),
+    '/api/v3/images': () => ({ images: [] }),
     '/api/dialogs/list': () => ok(rig.oldDialogs),
     '/api/dialogs/click-button': () => ok({}),
     '/v2/api/version': () => ok('9.0.0.0'),
@@ -282,7 +294,7 @@ axios.defaults.adapter = (config) =>
       if (!result) return fail('no answer', 'ERR_NETWORK');
       ({ status, data } = result);
     } else {
-      data = answerOf(rig, pathname);
+      data = answerOf(rig, pathname, url.searchParams);
       if (data === null) status = rig.v3.fails[pathname.replace('/api/v3/', '')] ?? 404;
     }
     const response = { status, data, headers: {}, config };
@@ -451,6 +463,7 @@ const { useSequenceStore } = await import('@/store/sequenceStore');
 const { useSequenceV2Store } = await import('@/store/sequenceV2Store');
 const { useAutofocusStore } = await import('@/store/autofocusStore');
 const { useFlatassistantStore } = await import('@/store/flatassistantStore');
+const { useImagetStore } = await import('@/store/imageStore');
 const { useNativeGuiderStore } = await import('@/store/nativeGuiderStore');
 setupErrorHandler();
 
@@ -467,6 +480,7 @@ export const stores = {
   tree: useSequenceV2Store(),
   autofocus: useAutofocusStore(),
   flats: useFlatassistantStore(),
+  images: useImagetStore(),
 };
 
 // Store fields that say something about the connections; every write to them is recorded

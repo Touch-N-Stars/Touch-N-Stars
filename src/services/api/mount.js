@@ -20,6 +20,8 @@ export default {
   },
 
   async setTrackingMode(TrackingMode) {
+    const v3 = overV3('mount', 'tracking', { mode: TrackingMode });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/mount/tracking`, {

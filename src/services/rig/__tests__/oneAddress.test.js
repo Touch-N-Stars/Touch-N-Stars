@@ -87,18 +87,18 @@ test('the mode is changed and back: no request and no socket stays on the former
   }
 });
 
-const SLEW = '/v2/api/equipment/mount/slew';
-/** A slew the rig carries out until finish(): both tell what the app got for it so far. */
-async function startSlew(app, rig) {
-  rig.answers[SLEW] = () => ({ Success: true, StatusCode: 200, Response: 'centered' });
-  rig.hold(SLEW);
+const SOLVE = '/v2/api/prepared-image/solve';
+/** A long request the rig works on until finish(): both tell what the app got for it so far. */
+async function startSolve(app, rig) {
+  rig.answers[SOLVE] = () => ({ Success: true, StatusCode: 200, Response: 'solved' });
+  rig.hold(SOLVE);
   let answer = null;
-  apiService.slewAndCenter(1, 2, true).then((result) => (answer = result));
+  apiService.solvePreparedImage().then((result) => (answer = result));
   await app.settle();
   return {
     answer: () => answer,
     async finish() {
-      rig.release(SLEW);
+      rig.release(SOLVE);
       await app.settle();
       return answer;
     },
@@ -109,26 +109,26 @@ for (const [from, to, path] of [
   ['v3', 'legacy', OLD[0]],
   ['legacy', 'v3', NEW[0]],
 ]) {
-  test(`${from} is changed to ${to}: a slew under way still delivers its answer`, async (t) => {
+  test(`${from} is changed to ${to}: a request under way still delivers its answer`, async (t) => {
     const rig = addNina();
     const app = await open(t, rig, from);
-    const slew = await startSlew(app, rig);
+    const solve = await startSolve(app, rig);
     stores.settings.rigConnectionMode = to;
     await app.wait(5 * SECOND);
     assert.equal(app.connection('events').path, path);
-    assert.equal(slew.answer(), null);
-    assert.equal((await slew.finish())?.Response, 'centered');
+    assert.equal(solve.answer(), null);
+    assert.equal((await solve.finish())?.Response, 'solved');
   });
 }
 
-test('another rig is chosen: a slew under way is given up', async (t) => {
+test('another rig is chosen: a request under way is given up', async (t) => {
   addNina('b');
   const rig = addNina('a');
   const app = await open(t, rig);
-  const slew = await startSlew(app, rig);
+  const solve = await startSolve(app, rig);
   switchTo('b');
   await app.settle();
-  assert.equal(slew.answer()?.StatusCode, 499);
+  assert.equal(solve.answer()?.StatusCode, 499);
 });
 
 test('a late answer of the old polling does not win over v3', async (t) => {
@@ -230,9 +230,9 @@ test('a plugin that fails has not said what it can: usable, and asked again now 
   assert.equal(stores.api.connectionIssue, null);
   rig.held.delete('/api/v3/info');
   rig.v3.fails = {};
-  const slew = await startSlew(app, rig);
+  const solve = await startSolve(app, rig);
   await app.wait(2 * ASK_AGAIN_MS);
-  assert.equal((await slew.finish())?.Response, 'centered');
+  assert.equal((await solve.finish())?.Response, 'solved');
   const { direct } = rig;
   await app.wait(10 * SECOND);
   assert.equal(getUrls().BASE_URL, 'http://a:5000/api/nina');
@@ -279,14 +279,14 @@ test('an error of the ninaAPI itself stays as it is', async (t) => {
 test('a command without an answer is not sent again', async (t) => {
   const rig = addNina();
   const app = await open(t, rig);
-  rig.answers['/v2/api/equipment/mount/slew'] = () => ({});
+  rig.answers['/v2/api/equipment/guider/clear-calibration'] = () => ({});
   rig.noNinaApi = { status: 502, data: { code: 'ninaApi.noAnswer', message: 'gone' } };
-  const slew = apiService.slewAndCenter(1, 2);
+  const command = apiService.guiderAction('clear-calibration');
   await app.settle();
   rig.noNinaApi = null;
-  await slew;
+  await command;
   await app.wait(30 * SECOND);
-  assert.equal(rig.requests.filter((entry) => entry.endsWith('/mount/slew')).length, 1);
+  assert.equal(rig.requests.filter((entry) => entry.endsWith('/clear-calibration')).length, 1);
 });
 
 test('the plugin was replaced by an older one meanwhile: back to the old way', async (t) => {
@@ -313,17 +313,17 @@ test('long requests under way: a slew goes out at once, what waits does not outl
   const app = await open(t, rig);
   rig.hold('/v2/api/prepared-image/solve');
   const solves = [1, 2, 3].map(() => apiService.solvePreparedImage());
-  const isSent = (path) => rig.requests.includes(`GET /v2/api/equipment/${path}`);
+  const count = (path) => rig.requests.filter((entry) => entry.endsWith(path)).length;
   apiService.slewAndCenter(1, 2);
   await app.settle();
-  assert.ok(isSent('mount/slew'));
+  assert.equal(count('/mount/slew'), 1);
 
   // The rig is lost, or the app goes to the background: what waits leaves the queue.
   for (const lose of [() => stores.api.clearAllStates(), () => app.background()]) {
     let code = null;
-    apiService.getPlatesovle(1, 100).then((answer) => (code = answer.StatusCode));
+    apiService.solvePreparedImage().then((answer) => (code = answer.StatusCode));
     await app.settle();
-    assert.equal(isSent('camera/capture'), false);
+    assert.equal(count('/prepared-image/solve'), 3);
     await lose();
     await app.settle();
     assert.equal(code, 499);
@@ -331,5 +331,5 @@ test('long requests under way: a slew goes out at once, what waits does not outl
   }
   rig.release('/v2/api/prepared-image/solve');
   await Promise.all(solves);
-  assert.equal(isSent('camera/capture'), false);
+  assert.equal(count('/prepared-image/solve'), 3);
 });

@@ -275,6 +275,8 @@ export default {
 
   // PINS only. Every guide step since the API started; `after` is the Id of the last known step.
   guiderHistory(after = null) {
+    const v3 = overV3('guider', 'history', { after });
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     const url = `${BASE_URL}/equipment/guider/history`;
     return after ? getWithParams(url, { after }) : simpleGetRequest(url);
@@ -282,12 +284,16 @@ export default {
 
   // PINS only: not available in the official ninaAPI build.
   guiderClearGraph() {
+    const v3 = overV3('guider', 'clear-graph');
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/equipment/guider/graph/clear`);
   },
 
   async guiderStart(calibrate) {
     //calibrate = true or false
+    const v3 = overV3('guider', 'start', { calibrate });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/guider/start`, {

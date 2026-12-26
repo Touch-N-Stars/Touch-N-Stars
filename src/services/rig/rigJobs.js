@@ -21,16 +21,31 @@ export const MAX_MISSES = 10;
 const STARTED_MS = 10000;
 
 const AUTOFOCUS = 'focuser.autofocus';
+const CAPTURE = 'camera.capture';
 
 // Nobody waits for these. The ninaAPI reports their failure as an event to every client, this is the
 // event of the same meaning.
 const FAILURE_EVENTS = {
   'filterwheel.changeFilter': { Event: 'FILTERWHEEL-CHANGE-FAILED' },
   'focuser.move': { Event: 'FOCUSER-MOVE-FAILED' },
+  'mount.park': { Event: 'MOUNT-PARK-FAILED' },
+  'mount.home': { Event: 'MOUNT-HOME-FAILED' },
   'rotator.move': { Event: 'ROTATOR-MOVE-FAILED' },
   'rotator.moveMechanical': { Event: 'ROTATOR-MOVE-FAILED' },
+  'flatdevice.open': { Event: 'FLATDEVICE-COVER-FAILED' },
+  'flatdevice.close': { Event: 'FLATDEVICE-COVER-FAILED' },
+  'flatdevice.light': { Event: 'FLATDEVICE-LIGHT-FAILED' },
+  'flatdevice.brightness': { Event: 'FLATDEVICE-BRIGHTNESS-FAILED' },
   'dome.open': { Event: 'DOME-SHUTTER-FAILED', Action: 'opening' },
   'dome.close': { Event: 'DOME-SHUTTER-FAILED', Action: 'closing' },
+};
+
+// The old way does not tell about these at all.
+const FAILURE_TITLES = {
+  'camera.cool': 'components.backendErrors.cooling',
+  'camera.warm': 'components.backendErrors.warming',
+  'guidecamera.cool': 'components.backendErrors.cooling',
+  'guidecamera.warm': 'components.backendErrors.warming',
 };
 
 const isRunning = (job) => job.state === 'running';
@@ -63,7 +78,7 @@ class RigJobs {
     this.#url = currentUrl();
     this.#jobs = new Map(jobs.map((job) => [job.id, job]));
     for (const id of this.#jobs.keys()) this.#forgetStarted(id);
-    this.#tellFailures();
+    this.#tellEnds();
     for (const waiter of [...this.#waiting]) {
       if (waiter.url !== this.#url || (waiter.session ?? session) !== session) {
         this.#giveUp(waiter, 'the rig or its session has changed');
@@ -101,6 +116,20 @@ class RigJobs {
     if (waiter) return waiter.id;
     const started = this.#started.get(type);
     return started && Date.now() - started.at <= STARTED_MS ? started.id : undefined;
+  }
+
+  /** A job of the topic by its id, undefined if it does not show it. */
+  get(id) {
+    return this.#url === currentUrl() ? this.#shown.find((job) => job.id === id) : undefined;
+  }
+
+  /** The job of a type that was started last, running or not. */
+  last(type) {
+    if (this.#url !== currentUrl()) return undefined;
+    return this.#shown
+      .filter((job) => job.type === type)
+      .sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt))
+      .at(-1);
   }
 
   /** The list as far as it is known: a topic that failed or is gone says nothing about any job. */
@@ -194,14 +223,25 @@ class RigJobs {
     if (this.#waiting.has(waiter)) this.#take(waiter, job);
   }
 
-  #tellFailures() {
+  #tellEnds() {
     // Not reachable until now: the end of this poll pass would take the toast away again.
     if (!apiStore().closeErrorModal) return;
     const ended = [...this.#jobs.values()].filter((job) => !isRunning(job));
     const known = this.#ended;
     this.#ended = new Set(ended.map(({ id }) => id));
     if (!known) return;
-    ended.filter(({ id, state }) => state === 'failed' && !known.has(id)).forEach(tellFailure);
+    const news = ended.filter(({ id }) => !known.has(id));
+    news.filter(({ state }) => state === 'failed').forEach(tellFailure);
+    // The capture itself succeeds as soon as there is a picture.
+    for (const { result } of news) {
+      if (result?.save?.state !== 'failed') continue;
+      const Error = rigErrorText(result.save.error);
+      toastBackendError({ Error }, 'components.backendErrors.captureSave');
+    }
+    // Its stars are known only now, the picture was shown long ago.
+    if (news.some(({ type, result }) => type === CAPTURE && result?.stars)) {
+      apiStore().fetchLastImageStats();
+    }
   }
 }
 
@@ -210,6 +250,8 @@ function tellFailure({ id, type, error }) {
   const Error = rigErrorText(error);
   if (FAILURE_EVENTS[type]) {
     handleFailureEvent({ ...FAILURE_EVENTS[type], Error });
+  } else if (FAILURE_TITLES[type]) {
+    toastBackendError({ Error }, FAILURE_TITLES[type]);
   } else if (type === AUTOFOCUS && error?.code !== 'focuser.autofocusFailed') {
     // That one is in the topic `autofocus`, with its reason.
     toastBackendError({ Error }, 'components.backendErrors.autofocusRun');

@@ -6,6 +6,16 @@ import { FakeWebSocket, liveSockets, resetSockets } from './browserEnv.js';
 const FIXTURES = new URL('../../docs/rebuild/fixtures/', import.meta.url);
 export const fixture = (name) => JSON.parse(fs.readFileSync(new URL(name, FIXTURES), 'utf8'));
 
+/**
+ * The state of a rig without the plugins of others: their topics are missing, as with an older
+ * plugin. A test that needs one of them adds it.
+ */
+export function stateOf(platform) {
+  const state = fixture(`state.${platform}.json`);
+  for (const topic of ['plugins', 'tppa', 'livestack']) delete state.topics[topic];
+  return state;
+}
+
 const settleOnce = () => new Promise((resolve) => setImmediate(resolve));
 export async function settle() {
   for (let i = 0; i < 5; i++) await settleOnce();
@@ -18,7 +28,7 @@ const httpError = (status) =>
 
 export function createFakeRig(t, rawHttp) {
   resetSockets();
-  const state = fixture('state.nina.json');
+  const state = stateOf('nina');
   const heartbeat = fixture('events/heartbeat.json');
   const rig = {
     session: state.session,
@@ -81,6 +91,12 @@ export function createFakeRig(t, rawHttp) {
     if (!isInfo && rig.hold === 'answer') await held();
     if (fails !== null) throw httpError(fails);
     return { status: 200, data };
+  });
+  // The lists the app reads besides the state
+  const { request } = rawHttp;
+  t.mock.method(rawHttp, 'request', async (config) => {
+    if (config.url.endsWith('/images')) return { status: 200, data: { images: [] } };
+    return request.call(rawHttp, config);
   });
   return rig;
 }

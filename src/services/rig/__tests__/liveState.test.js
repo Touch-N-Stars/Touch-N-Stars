@@ -27,6 +27,7 @@ const store = apiStore();
 const settingsStore = useSettingsStore();
 
 const V3 = fixture('topics/camera.connected.nina.json');
+const DISCONNECTED = fixture('topics/camera.disconnected.nina.json');
 // The same camera as the ninaAPI describes it: local time, never a battery (CONTRACT.md), and nothing about a ramp
 const NINA_API = {
   ...V3,
@@ -265,22 +266,22 @@ test('switched by hand while running: v3 shows its value with the next cycle, le
 
 // --- side effects that hang on the event history and the polled info --------------------------------
 
-test('v3: the event history decides whether the device counts as connected', async (t) => {
+test('v3: the topic decides whether the device counts as connected', async (t) => {
   const env = setup(t, 'v3');
   await start(env);
 
   // The event overtakes the topic.
   await env.event(GONE);
-  assert.equal(store.isCameraConnected, false);
-  assert.deepEqual(store.cameraInfo, { Connected: false, IsExposing: false });
+  assert.equal(store.isCameraConnected, true);
   env.rig.changeCamera(fixture('topics/camera.disconnected.nina.json'));
+  await settle();
+  assert.equal(store.isCameraConnected, false);
   assert.deepEqual(store.cameraInfo, { Connected: false, IsExposing: false });
 
   // Now the topic is first, with the very same content as before the disconnect.
   env.rig.changeCamera(V3);
-  assert.equal(store.cameraInfo.Connected, false);
-  await env.event(BACK);
-  await env.cycle();
+  await settle();
+  assert.equal(store.isCameraConnected, true);
   assert.deepEqual(store.cameraInfo, V3);
 });
 
@@ -289,17 +290,32 @@ for (const mode of ['legacy', 'v3']) {
     const env = setup(t, mode);
     const warm = { CoolerOn: false, Temperature: 15, TemperatureSetPoint: 15, TargetTemp: 15 };
     env.backend.camera = { ...NINA_API, ...warm };
-    env.rig.topics = { camera: { ...V3, ...warm, TempChangeRunning: false } };
+    const connected = { ...V3, ...warm, TempChangeRunning: false };
+    env.rig.topics = { camera: DISCONNECTED };
     env.backend.history = GONE;
     await env.cycle();
     if (mode === 'v3') await env.rig.accept();
+    await env.event(GONE);
     assert.deepEqual(env.backend.commands, []);
 
+    if (mode === 'v3') env.rig.changeCamera(connected);
     await env.event(BACK);
     await env.cycle(2);
     await nextTick();
     await settle();
     assert.deepEqual(env.backend.commands, [[-10, 5]]);
+  });
+
+  test(`${mode}: a camera connected before the event history began is not a new one`, async (t) => {
+    const env = setup(t, mode);
+    env.rig.topics = { camera: { ...V3, CoolerOn: false, TempChangeRunning: false } };
+    env.backend.camera = { ...NINA_API, CoolerOn: false };
+    env.backend.history = { Success: true, Response: [] };
+    await env.cycle();
+    if (mode === 'v3') await env.rig.accept();
+    await env.cycle(3);
+    assert.equal(store.isCameraConnected, mode === 'v3');
+    assert.deepEqual(env.backend.commands, []);
   });
 
   test(`${mode}: a dropped device is a problem until it is connected again`, async (t) => {
@@ -309,11 +325,13 @@ for (const mode of ['legacy', 'v3']) {
     if (mode === 'v3') await env.rig.accept();
     await env.cycle();
 
+    if (mode === 'v3') env.rig.changeCamera(DISCONNECTED);
     await env.event(GONE);
     assert.equal(problems.problemOf('cameraAction')?.kind, 'lost');
     await env.cycle();
     assert.equal(problems.problemOf('cameraAction')?.kind, 'lost');
 
+    if (mode === 'v3') env.rig.changeCamera(V3);
     await env.event(BACK);
     await env.cycle();
     assert.equal(problems.problemOf('cameraAction'), null);

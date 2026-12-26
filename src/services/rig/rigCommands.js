@@ -6,6 +6,9 @@ import liveState from './liveState';
 
 // Longer than the plugin itself waits for NINA, so its answer is not missed.
 const TIMEOUT_MS = 15000;
+// One picture is rendered after the other, and a full one takes a Raspberry Pi some seconds. The
+// plugin itself gives up after a minute.
+const PICTURE_TIMEOUT_MS = 90000;
 // The pauses before the second and the third attempt
 const REPEAT_PAUSES_MS = [500, 1500];
 // Afterwards the user no longer expects anything to happen.
@@ -75,6 +78,34 @@ export async function readRig(path, { timeout = TIMEOUT_MS } = {}) {
   return data;
 }
 
+/**
+ * Reads a picture.
+ * @param {string} path below the folder, its id
+ * @param {{ maxDimension?: number, quality?: number }} [params]
+ * @param {string} [folder] below /api/v3/
+ * @returns {Promise<Blob>}
+ * @throws {RigCommandError}
+ */
+export async function readRigPicture(path, params = {}, folder = 'images') {
+  const { API_URL } = getUrls();
+  const { data } = await rawHttp
+    .request({
+      method: 'GET',
+      url: `${API_URL}v3/${folder}/${path}`,
+      params,
+      responseType: 'blob',
+      timeout: PICTURE_TIMEOUT_MS,
+    })
+    .catch(async (error) => {
+      // The refusal comes as a blob as well.
+      const refusal = await error.response?.data?.text?.().then(JSON.parse, () => null);
+      if (refusal) error.response.data = refusal;
+      throw toError(error, API_URL !== getUrls().API_URL);
+    });
+  if (API_URL !== getUrls().API_URL) throw toError(null, true);
+  return data;
+}
+
 // Not crypto.randomUUID(): the app is served over http, where browsers do not offer it.
 const newRequestId = () =>
   Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) =>
@@ -90,10 +121,15 @@ const newRequestId = () =>
  *   same requestId, so the plugin executes it once. It forgets the requestIds when it restarts, so
  *   a command that moves or switches hardware may ask for this only if it means nothing to the next
  *   session, like the answer to a dialog. All others, such as a slew, are never repeated.
+ * @param {number} [options.timeout] ms, for what the contract says takes longer
  * @returns {Promise<object>} the result
  * @throws {RigCommandError}
  */
-export async function sendCommand(path, body = {}, { method = 'POST', repeat = false } = {}) {
+export async function sendCommand(
+  path,
+  body = {},
+  { method = 'POST', repeat = false, timeout = TIMEOUT_MS } = {}
+) {
   const rig = currentRig();
   const url = `${rig.url}v3/${path}`;
   const data = method === 'DELETE' ? undefined : { ...body, requestId: newRequestId() };
@@ -101,7 +137,7 @@ export async function sendCommand(path, body = {}, { method = 'POST', repeat = f
 
   for (let attempt = 0; ; attempt++) {
     const { answer, error } = await rawHttp
-      .request({ method, url, data, timeout: TIMEOUT_MS })
+      .request({ method, url, data, timeout })
       .then((response) => ({ answer: response.data }))
       .catch((error) => ({ error }));
 

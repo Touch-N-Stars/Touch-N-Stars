@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { useSettingsStore } from '@/store/settingsStore';
+import liveState from '@/services/rig/liveState';
 
 // Older versions persisted the complete store state for ALL instances under
 // this one global key; kept only as a read-once migration fallback.
@@ -72,7 +73,8 @@ export const useTppaStore = defineStore('tppaStore', {
     async fetchInfo() {
       try {
         const response = await apiService.getTppaInfo();
-        if (response?.Success) {
+        // The topic knows it better: this one takes a paused alignment for none at all.
+        if (response?.Success && liveState.sourceOf('tppa') !== 'v3') {
           this.setRunning(!!response.IsRunning);
         }
       } catch (error) {

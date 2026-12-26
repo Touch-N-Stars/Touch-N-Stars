@@ -18,9 +18,9 @@ const LONG_PATHS = [
 ];
 const WAITING_PARAMS = ['waitForResult', 'waitToFinish'];
 // Whatever moves or switches hardware is sent at once or not at all: nobody expects the mount to
-// slew minutes after the tap.
+// slew minutes after the tap, or a sequence to start after its stop.
 const HARDWARE_PATH =
-  /\/framing\/|\/equipment\/(?:mount|dome|rotator|focuser|filterwheel|flatdevice|switch|guider)\/(?!(?:connect|rescan)$)/;
+  /\/framing\/|\/v3\/sequence\/|\/equipment\/(?:mount|dome|rotator|focuser|filterwheel|flatdevice|switch|guider)\/(?!(?:connect|rescan)$)/;
 const STOP_PATH = /\/(?:stop|abort|cancel)[a-z-]*$/;
 
 let underWay = 0;

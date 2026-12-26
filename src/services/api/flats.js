@@ -21,6 +21,8 @@ export default {
   },
 
   async flatdeviceSetLight(on) {
+    const v3 = overV3('flatdevice', 'set-light', { on });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/set-light`, {
@@ -34,6 +36,8 @@ export default {
   },
 
   async flatdeviceSetCover(closed) {
+    const v3 = overV3('flatdevice', 'set-cover', { closed });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/set-cover`, {
@@ -47,6 +51,8 @@ export default {
   },
 
   async flatdeviceSetBrightness(brightness) {
+    const v3 = overV3('flatdevice', 'set-brightness', { brightness });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/set-brightness`, {
@@ -60,6 +66,8 @@ export default {
   },
 
   async flatdeviceSetHeater(power) {
+    const v3 = overV3('flatdevice', 'set-heater', { power });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/set-heater`, {
@@ -72,6 +80,8 @@ export default {
   },
 
   async flatdeviceGetHeater() {
+    const v3 = overV3('flatdevice', 'get-heater');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/get-heater`);
@@ -82,6 +92,8 @@ export default {
   },
 
   async flatdeviceSetOpenPosition(angle) {
+    const v3 = overV3('flatdevice', 'set-openposition', { angle });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/set-openposition`, {
@@ -94,6 +106,8 @@ export default {
   },
 
   async flatdeviceGetOpenPosition() {
+    const v3 = overV3('flatdevice', 'get-openposition');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/get-openposition`);
@@ -104,6 +118,8 @@ export default {
   },
 
   async flatdeviceSetClosedPosition(angle) {
+    const v3 = overV3('flatdevice', 'set-closedposition', { angle });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/set-closedposition`, {
@@ -116,6 +132,8 @@ export default {
   },
 
   async flatdeviceGetClosedPosition() {
+    const v3 = overV3('flatdevice', 'get-closedposition');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/get-closedposition`);
@@ -126,6 +144,8 @@ export default {
   },
 
   async flatdeviceGetCurrentPosition() {
+    const v3 = overV3('flatdevice', 'get-currentposition');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/flatdevice/get-currentposition`);
@@ -136,6 +156,8 @@ export default {
   },
 
   async getTrainedFlatSettings() {
+    const v3 = overV3('flats', 'trained-settings');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/flats/trained-settings`);
@@ -146,6 +168,8 @@ export default {
   },
 
   async addTrainedFlatSetting() {
+    const v3 = overV3('flats', 'add-trained-setting');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/flats/add-trained-setting`);
@@ -156,6 +180,16 @@ export default {
   },
 
   async updateTrainedFlatSetting(index, filterId, binning, gain, offset, brightness, time) {
+    const v3 = overV3('flats', 'update-trained-setting', {
+      index,
+      filterId,
+      binning,
+      gain,
+      offset,
+      brightness,
+      time,
+    });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/flats/update-trained-setting`, {
@@ -168,6 +202,8 @@ export default {
   },
 
   async removeTrainedFlatSetting(index) {
+    const v3 = overV3('flats', 'remove-trained-setting', { index });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/flats/remove-trained-setting`, {
@@ -324,6 +360,8 @@ export default {
 
   //multimode
   async flatMultiMode(payload) {
+    const v3 = overV3('flats', 'start', payload);
+    if (v3) return v3;
     try {
       const { API_URL } = getUrls();
       const response = await axios.post(`${API_URL}flats/multimode`, payload);
@@ -339,6 +377,8 @@ export default {
   },
 
   async flatMultiStop() {
+    const v3 = overV3('flats', 'stop');
+    if (v3) return v3;
     const { API_URL } = getUrls();
     return simpleGetRequest(`${API_URL}flats/stop`);
   },

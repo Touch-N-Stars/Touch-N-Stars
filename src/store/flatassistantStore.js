@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
+import { isBackendRefusal } from '@/utils/backendErrors';
 import i18n from '@/i18n';
 import { createPoller } from '@/utils/poller';
 import { flatMaxADU } from '@/utils/flatAdu';
@@ -366,7 +367,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
       try {
         const response = await apiService.flatMultiMode(payload);
         if (response?.Success === false) {
-          this.notifyOperationIssue(response, 'warning');
+          // Not for a request the app itself has given up
+          if (isBackendRefusal(response)) this.notifyOperationIssue(response, 'warning');
           return false;
         }
       } catch (error) {
@@ -675,6 +677,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
 
     async stopWorkflow() {
       this.workflowStopRequested = true;
+      // v3 stops a run whoever started it.
+      if (liveState.takesCommands('flats')) return Promise.allSettled([apiService.flatMultiStop()]);
       return Promise.allSettled([
         apiService.flatassistantAction('stop'),
         apiService.flatMultiStop(),

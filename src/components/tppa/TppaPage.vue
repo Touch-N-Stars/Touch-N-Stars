@@ -539,7 +539,7 @@ function formatMessage(message) {
         tppaStore.azimuthCorDirectionLeft = AzimuthError > 0 ? true : false;
         tppaStore.altitudeCorDirectionTop = AltitudeError < 0 ? true : false;
         // Check if in southern hemisphere
-        tppaStore.isSouthernHemisphere = store.profileInfo.AstrometrySettings.Latitude < 0;
+        tppaStore.isSouthernHemisphere = store.profileInfo?.AstrometrySettings?.Latitude < 0;
         if (tppaStore.isSouthernHemisphere) {
           console.log('isSouthernHemisphere');
         }
@@ -833,7 +833,7 @@ onMounted(() => {
     }
 
     // Only set timeout if not paused - when paused, no messages come for longer periods
-    if (message.Response) {
+    if (message.Response && !websocketService.tellsEnd) {
       if (!tppaStore.isPause) {
         // Reset timeout for stop detection - if no message for 30 seconds, assume stopped
         if (lastMessageTimeout) {

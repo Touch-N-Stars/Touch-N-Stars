@@ -61,6 +61,19 @@ let timeSyncGeneration = 0;
 // this interval only bounds how long a change made elsewhere (NINA UI, another
 // client) takes to show up.
 const PROFILE_REFRESH_INTERVAL_MS = 10000;
+let loadedProfileVersion = null;
+// The running request of refreshConnections()
+let connectionsRequest = null;
+// Whether v3 said last whether the camera is connected, or only the event history
+let isCameraKnownByV3 = false;
+// Devices v3 has reported as gone before the event history had it
+const dropsWithoutEvent = new Set();
+
+/** Which state of the profile v3 announces, null while it does not. */
+function profileVersion() {
+  const topic = liveState.delivered('profile');
+  return topic ? `${liveState.session} ${topic.id} ${topic.revision}` : null;
+}
 
 // Initial profileInfo shape. Also used by switchBackend() to drop the previous
 // instance's profile (readers like capturePhoto's SnapShotControlSettings.Save
@@ -620,7 +633,7 @@ export const apiStore = defineStore('store', {
         console.error('Error fetching information:', error);
       }
       if (isStale()) return;
-      if (takeProfileStale() || Date.now() - this.lastProfileFetch >= PROFILE_REFRESH_INTERVAL_MS) {
+      if (this.isProfileOutdated()) {
         await this.fetchProfilInfos();
         if (isStale()) return;
       }
@@ -1132,8 +1145,19 @@ export const apiStore = defineStore('store', {
       return false;
     },
 
+    /** Whether the profile has to be read again. v3 says when it has changed, whoever did it. */
+    isProfileOutdated() {
+      const isStale = takeProfileStale();
+      if (isStale || this.lastProfileFetch === 0) return true;
+      const version = profileVersion();
+      if (version) return version !== loadedProfileVersion;
+      return Date.now() - this.lastProfileFetch >= PROFILE_REFRESH_INTERVAL_MS;
+    },
+
     async fetchProfilInfos() {
       const epoch = this.connectionEpoch;
+      // Before it is read: a change meanwhile only means that it is read once more.
+      const version = profileVersion();
       try {
         const profileInfoResponse = await apiService.profileAction('show?active=true');
         // The answer of the instance before a switch must not count as the new one's profile.
@@ -1141,6 +1165,7 @@ export const apiStore = defineStore('store', {
 
         if (profileInfoResponse && profileInfoResponse.Response) {
           this.lastProfileFetch = Date.now();
+          loadedProfileVersion = version;
           // imageSavePath and existingEquipmentList are derived purely from the
           // profile, so they only need recomputing when the profile changed.
           if (this.setInfoIfChanged('profileInfo', profileInfoResponse.Response)) {
@@ -1454,7 +1479,8 @@ export const apiStore = defineStore('store', {
       //console.log('Handling WebSocket message:', message);
       const imageStore = useImagetStore();
       // Check if message has the expected structure with Response.Event
-      if (message.Response && message.Response.Event === 'IMAGE-PREPARED') {
+      const isImageFromV3 = liveState.sourceOf('images') === 'v3';
+      if (message.Response?.Event === 'IMAGE-PREPARED' && !isImageFromV3) {
         console.log('[WS] IMAGE-PREPARED received, isImageFetching =', imageStore.isImageFetching);
         // Verhindere mehrfache gleichzeitige Anfragen
         if (imageStore.isImageFetching) {
@@ -1473,8 +1499,7 @@ export const apiStore = defineStore('store', {
 
       if (message.Response && message.Response.Event === 'IMAGE-SAVE') {
         const stats = message.Response.ImageStatistics;
-        const isOld = liveState.sourceOf('images') !== 'v3';
-        if (isOld && stats && Array.isArray(this.imageHistoryInfo)) {
+        if (!isImageFromV3 && stats && Array.isArray(this.imageHistoryInfo)) {
           this.imageHistoryInfo = [...this.imageHistoryInfo, stats];
         }
       }
@@ -1541,6 +1566,24 @@ export const apiStore = defineStore('store', {
       }
     },
 
+    /**
+     * v3 says that a device was connected or disconnected: takes that over at once, with the events
+     * that tell when. Before the first look at the events that is up to fetchAllInfos().
+     */
+    refreshConnections() {
+      if (!this.eventHistoryBaselineKnown || connectionsRequest) return;
+      const epoch = this.connectionEpoch;
+      connectionsRequest = apiService
+        .getEventHistory()
+        .then((answer) => {
+          if (epoch !== this.connectionEpoch || !this.processEventHistory(answer)) return;
+          this.lastEventHistoryFetch = Date.now();
+          liveState.publish();
+        })
+        .catch((error) => console.error('Error fetching the event history:', error))
+        .finally(() => (connectionsRequest = null));
+    },
+
     processEventHistory(eventHistoryResponse) {
       if (!eventHistoryResponse?.Success || !eventHistoryResponse?.Response) {
         console.warn('Invalid event history response');
@@ -1563,6 +1606,7 @@ export const apiStore = defineStore('store', {
         SAFETY: 'isSafetyConnected',
       };
 
+      if (!this.eventHistoryBaselineKnown) dropsWithoutEvent.clear();
       const cameraWasConnected = this.isCameraConnected;
       const wasConnected = Object.keys(deviceMap).filter((name) => this[deviceMap[name]]);
 
@@ -1600,8 +1644,23 @@ export const apiStore = defineStore('store', {
         this[stateKey] = isConnected;
         //console.log(`Device ${deviceName}: ${event.Event} -> ${isConnected}`);
       });
+      // v3 knows it. Its events begin with the start of the plugin, a device can be connected longer.
+      for (const { path, connectedKey } of DEVICE_SLOTS) {
+        this[connectedKey] = liveState.isDeviceConnected(path) ?? this[connectedKey];
+      }
 
-      if (this.eventHistoryBaselineKnown && !cameraWasConnected && this.isCameraConnected) {
+      // The event history can lack a camera that was connected before it began. When v3 then says so,
+      // nobody has just connected it.
+      const wasKnownByV3 = isCameraKnownByV3;
+      isCameraKnownByV3 = liveState.isDeviceConnected('camera') !== undefined;
+      const isSameSource = wasKnownByV3 === isCameraKnownByV3;
+      const isNewConnection = isSameSource || latestEvents.CAMERA?.Event === 'CAMERA-CONNECTED';
+      if (
+        this.eventHistoryBaselineKnown &&
+        !cameraWasConnected &&
+        this.isCameraConnected &&
+        isNewConnection
+      ) {
         useCameraStore().armAutoStart();
       }
       this.eventHistoryBaselineKnown = true;
@@ -1653,13 +1712,18 @@ export const apiStore = defineStore('store', {
      * a restarted backend has an empty history, which says nothing about the devices.
      */
     noteDroppedDevices(wasConnected, sortedEvents, latestEvents) {
-      const drops = wasConnected
-        .filter((name) => latestEvents[name]?.Event === `${name}-DISCONNECTED`)
-        .map((name) => ({
-          apiAction: DEVICE_SLOTS.find((slot) => slot.event === name).apiAction,
-          at: latestEvents[name].Time,
-          connectedAt: sortedEvents.find((event) => event.Event === `${name}-CONNECTED`)?.Time,
-        }));
+      const slotOf = (name) => DEVICE_SLOTS.find((slot) => slot.event === name);
+      const gone = [...new Set([...wasConnected, ...dropsWithoutEvent])].filter(
+        (name) => !this[slotOf(name).connectedKey]
+      );
+      const hasEvent = (name) => latestEvents[name]?.Event === `${name}-DISCONNECTED`;
+      dropsWithoutEvent.clear();
+      gone.filter((name) => !hasEvent(name)).forEach((name) => dropsWithoutEvent.add(name));
+      const drops = gone.filter(hasEvent).map((name) => ({
+        apiAction: slotOf(name).apiAction,
+        at: latestEvents[name].Time,
+        connectedAt: sortedEvents.find((event) => event.Event === `${name}-CONNECTED`)?.Time,
+      }));
       if (drops.length === 0) return;
       useDeviceProblemStore()
         .noteDrops(drops)

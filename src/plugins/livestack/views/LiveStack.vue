@@ -117,12 +117,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed } from 'vue';
+import { ref, onMounted, onBeforeUnmount, watch, computed } from 'vue';
 import apiService from '@/services/apiService';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import { useStageWindow } from '@/composables/useStageWindow';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
-import { events as websocketChannelService } from '@/services/rig/rigConnections';
+import { events as websocketChannelService, livestack } from '@/services/rig/rigConnections';
 import { useLivestackStore } from '../store/livestackStore.js';
 import { useRawStretch } from '@/composables/useRawStretch';
 import { useRegionStats } from '@/composables/useRegionStats';
@@ -192,6 +192,9 @@ watch(
   }
 );
 
+// Counts the loads: only the latest may show its picture or its error.
+let latestLoad = 0;
+
 const loadImage = async (target, filter, forceReload = false) => {
   const targetLabel = target?.label ?? target;
   const filterLabel = filter?.label ?? filter;
@@ -199,10 +202,14 @@ const loadImage = async (target, filter, forceReload = false) => {
   // Check if we should reload the image (unless forced)
   if (!forceReload && !livestackStore.shouldReloadImage(targetLabel, filterLabel)) {
     console.log('Using cached image for', targetLabel, filterLabel);
+    // One still under way is for another selection.
+    latestLoad++;
+    isLoading.value = false;
     return;
   }
 
   console.log('Loading new image...');
+  const load = ++latestLoad;
   isLoading.value = true;
   errorMessage.value = null;
 
@@ -219,14 +226,20 @@ const loadImage = async (target, filter, forceReload = false) => {
       scale
     );
 
+    if (load !== latestLoad) {
+      URL.revokeObjectURL(newImageUrl);
+      return;
+    }
     // Only update the image URL after successful load
     livestackStore.setCurrentImageUrl(newImageUrl, targetLabel, filterLabel);
     lastUpdated.value = new Date(timeSync.getServerTime()).toLocaleTimeString();
   } catch (error) {
     console.error('Error loading image:', error);
+    // 499: given up by the app itself, e.g. for another rig
+    if (load !== latestLoad || error.status === 499) return;
     errorMessage.value = t('plugins.livestack.errors.loading_image', { message: error.message });
   } finally {
-    isLoading.value = false;
+    if (load === latestLoad) isLoading.value = false;
   }
 };
 
@@ -297,6 +310,9 @@ const handleWebSocketMessage = async (message) => {
   }
 };
 
+const leaveLivestack = livestack.addListener((message) => handleWebSocketMessage(message));
+onBeforeUnmount(leaveLivestack);
+
 onMounted(async () => {
   if (store.isBackendReachable === false) {
     console.warn('Backend is not reachable - skipping livestack initialization');
@@ -306,7 +322,9 @@ onMounted(async () => {
 
   // Check API version - LiveStack requires 2.2.12.0 or higher
   const minimumApiVersion = '2.2.12.0';
-  const isVersionValid = store.checkVersionNewerOrEqual(store.currentApiVersion, minimumApiVersion);
+  const isVersionValid =
+    livestack.isDelivered() ||
+    store.checkVersionNewerOrEqual(store.currentApiVersion, minimumApiVersion);
 
   if (!isVersionValid) {
     console.error(
@@ -331,7 +349,7 @@ onMounted(async () => {
   });
 
   websocketChannelService.setMessageCallback((message) => {
-    handleWebSocketMessage(message);
+    if (!livestack.isDelivered()) handleWebSocketMessage(message);
     if (originalMessageCallback) originalMessageCallback(message);
   });
 

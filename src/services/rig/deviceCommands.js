@@ -1,6 +1,7 @@
 // The commands of the devices over the v3 contract (docs/rebuild/CONTRACT.md, "Device commands"),
-// for the methods of apiService that otherwise ask the ninaAPI. This is the one place that decides
-// between the two, before anything is sent: a command that has left is never sent again, neither
+// together with those of the other areas (areaCommands.js, cameraCommands.js, mountCommands.js), for
+// the methods of apiService that otherwise ask the ninaAPI. This is the one place that decides between
+// the two, before anything is sent: a command that has left is never sent again, neither
 // here nor to the old address.
 //
 // The callers serve both ways, so they get what they know: { Success, StatusCode, Response, Error }.
@@ -10,89 +11,38 @@ import { noteEquipmentRequest } from '@/services/api/disconnectIntents';
 import { checkPinsPower } from '@/services/pinsPower';
 import { apiStore } from '@/store/store';
 import { autofocusStopRefusal } from '@/utils/backendErrors';
-import { showToast } from '@/utils/errorHandler';
-import { createStructuredLog } from '@/utils/logger';
-import { rigErrorText } from './errorTexts';
+import { slotForPath } from '@/utils/deviceSlots';
+import { AREAS } from './areaCommands';
+import {
+  cameraCommands,
+  CAMERA_SETTINGS,
+  pictureCommands,
+  readCameraSettings,
+  setCameraSetting,
+} from './cameraCommands';
+import {
+  answer,
+  answerPicture,
+  cancel,
+  finish,
+  isStarting,
+  post,
+  put,
+  start,
+  wasCanceled,
+} from './commandRunner';
 import liveState from './liveState';
-import { readRig, RigCommandError, sendCommand } from './rigCommands';
+import { livestackCommands } from './livestackOverV3';
+import { framingCommands, mountCommands, sequenceCommands } from './mountCommands';
+import { readRig, RigCommandError } from './rigCommands';
 import rigJobs from './rigJobs';
 
-// The last commands of the app whose job is not known, by its type: { url, request, isLost }. Either
-// there is no answer yet, or it was lost and the command may be carried out all the same.
-const starts = new Map();
-// Ids of the jobs this app has canceled. They can go on for a while.
-const canceled = new Set();
 // A connect may still show up in the topic that long after its answer was lost.
 const LOST_CONNECT_MS = 5000;
-// Longer than any answer takes
-const ANSWER_MS = 30000;
+// Stopping a guider answers when it has stopped, up to 30 s later.
+const GUIDER_STOP_TIMEOUT_MS = 45000;
 
 const AUTOFOCUS = 'focuser.autofocus';
-
-const typeOf = (path) => path.replace('/', '.');
-const isLost = ({ status, isObsolete }) => !status && !isObsolete;
-
-/** Sends a command, once. Resolves to the answer, { jobId } if it goes on as a job. */
-function start(path, body, method = 'POST') {
-  const request = sendCommand(path, body, { method });
-  // Only those are looked up whose job is named like the address.
-  const type = typeOf(path);
-  const begun = { url: getUrls().API_URL, request, isLost: false };
-  starts.set(type, begun);
-  const forget = () => starts.get(type) === begun && starts.delete(type);
-  request.then(
-    (answer) => {
-      forget();
-      if (answer?.jobId) rigJobs.started(type, answer.jobId);
-    },
-    (error) => {
-      if (isLost(error)) begun.isLost = true;
-      else forget();
-    }
-  );
-  return request;
-}
-
-/** Sends a command and waits until its job has ended. */
-async function finish(path, ...rest) {
-  const { jobId } = await start(path, ...rest);
-  return rigJobs.follow(typeOf(path), jobId);
-}
-
-const post = (path, body) => () => start(path, body);
-const put = (path, body) => () => start(path, body, 'PUT');
-
-/**
- * The job of a type that is to be canceled, from whoever knows it first: the topic, or the answer to
- * its start, which can hang while the job runs.
- */
-async function findJob(type, lostMs) {
-  const id = rigJobs.running(type);
-  const begun = starts.get(type);
-  const { API_URL } = getUrls();
-  if (id || begun?.url !== API_URL) return id;
-  const answered = begun.request.then(
-    ({ jobId }) => jobId,
-    (error) => (isLost(error) ? rigJobs.appears(type, lostMs) : undefined)
-  );
-  const found = await Promise.race([rigJobs.appears(type, ANSWER_MS), answered]);
-  if (API_URL === getUrls().API_URL) return found;
-  throw new RigCommandError({ message: 'another rig was chosen', isObsolete: true });
-}
-
-/** @returns {Promise<boolean>} false if there is nothing to cancel */
-async function cancel(type, lostMs = 0) {
-  const id = await findJob(type, lostMs);
-  if (!id) return false;
-  canceled.add(id);
-  try {
-    await sendCommand(`jobs/${encodeURIComponent(id)}`, undefined, { method: 'DELETE' });
-  } catch (error) {
-    // Over long ago
-    if (error.status !== 404) throw error;
-  }
-  return true;
-}
 
 async function cancelConnect(topic) {
   if (await cancel(`${topic}.connect`, LOST_CONNECT_MS)) return;
@@ -155,7 +105,7 @@ async function connect(topic, deviceId, config) {
   const running = rigJobs.running(type);
   if (running) {
     // One the user has canceled before this attempt: it only has to be over.
-    const isOver = canceled.has(running);
+    const isOver = wasCanceled(running);
     try {
       await rigJobs.follow(type, running);
       if (await isConnectedTo(topic, deviceId)) return;
@@ -202,6 +152,8 @@ const SETTINGS = {
     'USBCapacity',
   ],
   filterwheel: ['FilterWheelAlias', 'Speed', 'TurboMode', 'Autorun'],
+  camera: CAMERA_SETTINGS,
+  guidecamera: CAMERA_SETTINGS,
 };
 
 /** The old way takes every value as text; v3 wants the type of the setting. */
@@ -214,7 +166,11 @@ function toSettingValue(text, current) {
 
 async function writeSetting(topic, name, text) {
   const settings = await readRig(`${topic}/settings`);
-  await start(`${topic}/settings`, { name, value: toSettingValue(text, settings[name]) }, 'PUT');
+  await start(
+    `${topic}/settings`,
+    { name, value: toSettingValue(text, settings[name]) },
+    { method: 'PUT' }
+  );
 }
 
 const settingsOf = (topic) => ({
@@ -242,7 +198,7 @@ function setSwitch({ index, value }) {
   const id = apiStore().switchInfo?.WritableSwitches?.[index]?.Id;
   if (id === undefined) return null;
   return () =>
-    finish('switch/value', { id, value: Number(value) }, 'PUT').catch((error) => {
+    finish('switch/value', { id, value: Number(value) }, { method: 'PUT' }).catch((error) => {
       // A newer value for the same switch took its place.
       if (!error.isCanceled) throw error;
     });
@@ -263,9 +219,44 @@ const moveDome = (path) => async () => {
   try {
     return await start(path);
   } catch (error) {
-    if (error.code !== 'dome.busy' || !rigJobs.running(typeOf(path))) throw error;
+    if (error.code !== 'dome.busy' || !rigJobs.running(path.replace('/', '.'))) throw error;
   }
 };
+
+/** One of the angles or the heater of a flat panel, which the old way reads and writes one by one. */
+async function readPanelSetting(name) {
+  const settings = await readRig('flatdevice/settings');
+  if (settings[name] === undefined) {
+    throw new RigCommandError({
+      code: 'flatdevice.notSupported',
+      status: 501,
+      message: `no ${name}`,
+    });
+  }
+  return settings[name];
+}
+const panelSetting = (action, name, param) => ({
+  [`get-${action}`]: () => () => readPanelSetting(name),
+  [`set-${action}`]: (values) => put('flatdevice/settings', { name, value: Number(values[param]) }),
+});
+
+async function readGuideHistory({ after }) {
+  const { session, Steps, ...history } = await readRig(
+    `guider/history${after ? `?after=${after}` : ''}`
+  );
+  return {
+    ...history,
+    Session: session,
+    Steps: Steps.map(({ id, ...step }) => ({ Id: id, ...step })),
+  };
+}
+
+const camera = (topic) => ({
+  ...cameraCommands(topic),
+  'get-settings': () => () => readCameraSettings(topic),
+  'set-setting': (values) =>
+    setCameraSetting(topic, values) ?? settingsOf(topic)['set-setting'](values),
+});
 
 // By topic and the action of the old way. An entry gets the values and returns what carries the
 // command out, or nothing if v3 has no such command: it takes the old way then.
@@ -291,7 +282,7 @@ const COMMANDS = {
     ...settingsOf('focuser'),
     'autofocus-start': () => post('focuser/autofocus'),
     // One that v3 did not start is no job: the old address knows whom to ask.
-    'autofocus-stopp': () => (rigJobs.running(AUTOFOCUS) || starts.has(AUTOFOCUS)) && stopAutofocus,
+    'autofocus-stopp': () => (rigJobs.running(AUTOFOCUS) || isStarting(AUTOFOCUS)) && stopAutofocus,
   },
   rotator: {
     move: ({ position }) => post('rotator/move', { position: Number(position) }),
@@ -319,68 +310,42 @@ const COMMANDS = {
     'set-follow':
       ({ enabled }) =>
       () =>
-        finish('dome/following', { enabled: enabled === 'true' }, 'PUT'),
+        finish('dome/following', { enabled: enabled === 'true' }, { method: 'PUT' }),
   },
   switch: { set: setSwitch },
+  camera: camera('camera'),
+  guidecamera: camera('guidecamera'),
+  flatdevice: {
+    'set-light': ({ on }) => put('flatdevice/light', { enabled: String(on) === 'true' }),
+    'set-cover': ({ closed }) =>
+      post(String(closed) === 'true' ? 'flatdevice/close' : 'flatdevice/open'),
+    'set-brightness': ({ brightness }) =>
+      put('flatdevice/brightness', { brightness: Number(brightness) }),
+    ...panelSetting('heater', 'HeaterPower', 'power'),
+    ...panelSetting('openposition', 'OpenPositionAngle', 'angle'),
+    ...panelSetting('closedposition', 'ClosePositionAngle', 'angle'),
+    'get-currentposition': () => () => readPanelSetting('CurrentPositionAngle'),
+  },
+  guider: {
+    // The callers wait until it guides.
+    start:
+      ({ calibrate }) =>
+      () =>
+        finish('guider/start', { calibrate: String(calibrate) === 'true' }),
+    stop: () => () => start('guider/stop', {}, { timeout: GUIDER_STOP_TIMEOUT_MS }),
+    graph: () => () => readRig('guider/graph'),
+    'clear-graph': () => post('guider/clear-graph'),
+    history: (values) => () => readGuideHistory(values),
+  },
+  mount: mountCommands,
+  framing: framingCommands,
+  livestack: livestackCommands,
+  sequence: sequenceCommands,
+  ...AREAS,
 };
 
-// --- The answers of the old way ------------------------------------------------
-
-const REQUEST_CANCELED = 499;
-
-function toFailure(error) {
-  const { code, status, message } = error;
-  const failure = { Success: false, Type: 'API', Response: '' };
-  // Nothing is known about it, or somebody wanted it: no failure of the device. isBackendRefusal()
-  // knows this status from the requests the app gives up itself.
-  if (error.isObsolete || error.isAborted || error.isCanceled) {
-    return { ...failure, StatusCode: REQUEST_CANCELED, Error: message };
-  }
-  // The wording of failedRequestData(), by which deviceConnection.js knows it
-  if (!code && !status) {
-    return { ...failure, StatusCode: 500, Error: `Connection failed: ${message}` };
-  }
-  return {
-    ...failure,
-    ErrorCode: code,
-    StatusCode: status ?? (code?.endsWith('.connectFailed') ? 400 : 500),
-    Error: rigErrorText({ code: code ?? undefined, message }),
-  };
-}
-
-/** Logs a failure, and shows those the interceptor of the old way shows, see errorHandler.js. */
-function report(name, { StatusCode, Error }, { code, message }, config) {
-  createStructuredLog('ERROR', 'API', {
-    method: 'V3',
-    url: name,
-    status: StatusCode,
-    message,
-    extra: { serverErrorCode: code },
-  });
-  if (![400, 501].includes(StatusCode) || config?.suppressErrorToast) return;
-  showToast({
-    type: 'info',
-    title: `API Status ${StatusCode}`,
-    message: Error,
-    cacheKey: `API_${StatusCode}_${name}_${Error}`,
-  });
-}
-
-async function answer(name, work, config) {
-  try {
-    const Response = (await work()) ?? '';
-    return { Success: true, StatusCode: 200, Response, Error: '', Type: 'API' };
-  } catch (error) {
-    // E.g. PowerBlocked, which the callers know
-    if (!(error instanceof RigCommandError)) throw error;
-    const failure = toFailure(error);
-    if (failure.StatusCode !== REQUEST_CANCELED) report(name, failure, error, config);
-    return failure;
-  }
-}
-
 /**
- * @param {string} topic
+ * @param {string} topic or area, 'picture' for what is answered like by axios
  * @param {string} action as in the address of the old way, with its query
  * @param {object} [params] more of the query
  * @param {object} [config] axios config of the old way
@@ -390,8 +355,12 @@ function sendOverV3(topic, action, params, config) {
   if (!liveState.takesCommands(topic)) return null;
   const [name, query] = action.split('?');
   const values = { ...Object.fromEntries(new URLSearchParams(query)), ...params };
-  const work =
-    CONNECTING[name]?.(topic, values, config) ?? COMMANDS[topic]?.[name]?.(values) ?? null;
+  if (topic === 'picture') {
+    const load = pictureCommands[name](values);
+    return load ? answerPicture(`images/${name}`, load) : null;
+  }
+  const connecting = slotForPath(topic) && CONNECTING[name];
+  const work = connecting?.(topic, values, config) ?? COMMANDS[topic]?.[name]?.(values) ?? null;
   if (!work) return null;
   const request = answer(`${topic}/${name}`, work, config);
   noteEquipmentRequest(`/equipment/${topic}/${name}`, request);

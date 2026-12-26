@@ -923,11 +923,11 @@ test('a message that comes while the app connects again stays on screen', async 
   await app.wait(20 * SECOND);
   rig.v3.change('messages', [message(1), message(2)]);
   // The pass of the polling that finds the rig again takes a while
-  rig.hold('/v2/api/event-history');
+  rig.hold('/api/v3/application/events');
   await app.foreground();
   await app.wait(SECOND);
   assert.equal(stores.api.closeErrorModal, false);
-  rig.release('/v2/api/event-history');
+  rig.release('/api/v3/application/events');
   await app.wait(4 * SECOND);
   assert.deepEqual([stores.toasts.newMessage, stores.toasts.message], [true, 'text 2']);
 });

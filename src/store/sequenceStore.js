@@ -3,7 +3,7 @@ import apiService from '@/services/apiService';
 import { apiStore } from './store';
 import liveState from '@/services/rig/liveState';
 import { createPoller } from '@/utils/poller';
-import { toastBackendError } from '@/utils/backendErrors';
+import { isBackendRefusal, toastBackendError } from '@/utils/backendErrors';
 import { DSO_CONTAINER_TYPE } from '@/utils/sequenceTargets';
 import { useSequenceV2Store } from './sequenceV2Store';
 
@@ -261,6 +261,8 @@ export const useSequenceStore = defineStore('sequenceStore', {
 
     async stopSequence() {
       const response = await apiService.sequenceAction('stop');
+      // The rig was changed or restarted meanwhile: nobody knows, and nobody refused it.
+      if (response?.Success === false && !isBackendRefusal(response)) return;
       if (!response?.Success) {
         // The user believes the rig has stopped: say so until dismissed when it has not.
         toastBackendError(response, 'components.rigChecks.stopFailed', { autoClose: false });

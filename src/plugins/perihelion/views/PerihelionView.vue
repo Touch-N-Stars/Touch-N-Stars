@@ -2897,15 +2897,20 @@ async function onSlewAndCenter() {
       framingStore.rotationAngle
     );
     // A failed, cancelled or refused slew (409 camera/rotator not connected) also answers 200.
-    actionStatus.value = isBackendRefusal(response)
-      ? {
-          ok: false,
-          message: response.Error || response.Response || t('perihelion.track.slewAndCenterFailed'),
-        }
-      : {
-          ok: true,
-          message: response?.Response ?? t('perihelion.track.slewAndCenterDone'),
-        };
+    // Only one that has arrived may be followed by the tracking, a stopped one is no success.
+    actionStatus.value =
+      response?.Success === false
+        ? {
+            ok: false,
+            message:
+              (isBackendRefusal(response) && response.Error) ||
+              response.Response ||
+              t('perihelion.track.slewAndCenterFailed'),
+          }
+        : {
+            ok: true,
+            message: response?.Response ?? t('perihelion.track.slewAndCenterDone'),
+          };
   } catch (error) {
     actionStatus.value = {
       ok: false,

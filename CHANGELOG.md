@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Mount: A slew that was stopped is no longer treated as finished, so nothing continues from the wrong place.
+- Simple mode: At the end of the night the mount only parks once the sequence has really stopped.
+- Livestack: A late or outdated picture no longer replaces the current one or shows an error.
 - Settings: "Keep Screen Awake" now works from the start of the app, even before the rig answers.
 - Simple mode: The status bar no longer says "no picture yet" when the newest picture has no stars.
 - Sequence: A second tap on "Start sequence" no longer sends a second start, and leaving the page during the check before it cancels the start.

@@ -252,6 +252,11 @@ class LiveState {
     return topic !== 'guidecamera' || this.#capabilities.guideCamera === true;
   }
 
+  /** Whether a device is connected, undefined if v3 does not say it right now. */
+  isDeviceConnected(topic) {
+    return rigConnectionMode() === 'v3' ? this.#topics.get(topic)?.Connected : undefined;
+  }
+
   /** Whether v3 delivers this store field, so nobody else may ask for it or write it. */
   owns(infoKey) {
     // The only one of them that is not about a device
@@ -261,9 +266,9 @@ class LiveState {
   }
 
   /**
-   * Writes the known topics into the store. Like with the polling, the event history decides
-   * whether a device is connected: its info is written only then. The poll cycle calls this too,
-   * for a device whose flag changed after its topic had arrived.
+   * Writes the known topics into the store. Whether a device is connected is a store field of its
+   * own, which processEventHistory() keeps: the info is written only while it is set. The poll cycle
+   * calls this too, for a device whose field changed after its topic had arrived.
    */
   publish() {
     for (const topic of [...this.#topics.keys(), ...this.#lists.keys()]) this.#publishTopic(topic);
@@ -281,6 +286,7 @@ class LiveState {
     if (!data) return;
     const store = apiStore();
     const { infoKey, connectedKey } = slotForPath(topic);
+    if (store[connectedKey] !== data.Connected) store.refreshConnections();
     if (store[connectedKey]) store.writeInfo(infoKey, data);
   }
 

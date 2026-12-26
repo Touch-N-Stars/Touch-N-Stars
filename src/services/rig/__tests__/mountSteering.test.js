@@ -161,6 +161,7 @@ test('what ends a press releases it', async (t) => {
   rig.v3.change('mount', NOT_PARKED);
   await endsWith(() => rig.v3.change('mount', { Connected: false }));
   rig.v3.change('mount', NOT_PARKED);
+  await app.settle();
   const socket = app.connection('mount');
   await press('south');
   take();
@@ -376,7 +377,9 @@ for (const [name, move] of [
     // Neither of them moves the mount.
     apiService.mountAction('info');
     apiService.secureObservatoryStatus();
-    await move();
+    // Its answer comes when the mount is there
+    move();
+    await app.settle();
     await app.wait(STOP_VALID_MS + 5 * SECOND);
     assert.equal(stores.mount.wsIsConnected, true);
     assert.deepEqual(take(), []);

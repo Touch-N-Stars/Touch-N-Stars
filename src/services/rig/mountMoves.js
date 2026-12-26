@@ -2,7 +2,7 @@
 
 // The end of the night parks the mount as well.
 const MOVE_PATH =
-  /\/equipment\/mount\/(?:slew|park|home|flip|move-axis)$|\/framing\/slew$|\/api\/secure-observatory$/;
+  /\/(?:equipment|v3)\/mount\/(?:slew|park|home|flip|move-axis)$|\/framing\/slew$|\/api\/(?:secure-observatory|v3\/tppa\/start)$/;
 
 let listener = null;
 

@@ -65,6 +65,9 @@ test('what moves or switches hardware never waits', async (t) => {
       `/equipment/${device}/any`,
       { timeout: 60000 },
     ]),
+    // Else its stop would overtake it.
+    ['/api/v3/sequence/start', { timeout: 60000 }],
+    ['/api/v3/sequence/load', { timeout: 60000 }],
   ];
   const requests = moves.map((args) => get(...args));
   assert.deepEqual(

@@ -11,21 +11,7 @@ import {
   historyRawSource,
   neighbourInOrder,
   createLatestLoader,
-  isSameImage,
 } from '../imageHistoryUtils.js';
-
-test('the same image from the ninaAPI and from v3', () => {
-  const image = { Filename: 'a', Filter: 'L', ImageType: 'LIGHT', Date: '2026-12-25T21:30:15Z' };
-  const other = (changes) => isSameImage({ ...image, ...changes }, image);
-  assert.equal(other({ Date: '2026-12-25T22:31:10.5+01:00' }), true);
-  assert.equal(other({ Date: '2026-12-25T21:31:20Z' }), false);
-  assert.equal(other({ Date: undefined }), false);
-  assert.equal(other({ Filename: 'b' }), false);
-  assert.equal(other({ Filter: 'Ha' }), false);
-  assert.equal(other({ ImageType: 'DARK' }), false);
-  // One leaves it out, the other one has an empty text.
-  assert.equal(isSameImage({ ...image, Filter: '' }, { ...image, Filter: undefined }), true);
-});
 
 test('buildTypeIndexMap counts per image type', () => {
   const map = buildTypeIndexMap([

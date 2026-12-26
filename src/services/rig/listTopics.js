@@ -10,7 +10,9 @@ import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useAutofocusStore } from '@/store/autofocusStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { imageHistory } from './imageHistory';
+import { livestackTopic } from './livestackOverV3';
 import rigJobs from './rigJobs';
+import tppaOverV3 from './tppaOverV3';
 import {
   DIALOG_TYPES,
   toAutofocusInfo,
@@ -203,5 +205,9 @@ export const LIST_TOPICS = {
   autofocus: writeAutofocus,
   flats: writeFlats,
   images: (images) => imageHistory.show(images),
+  // Only says that the profile has to be read again, see isProfileOutdated() in the store.
+  profile: () => {},
   jobs: (jobs) => rigJobs.show(jobs),
+  livestack: (topic) => livestackTopic.show(topic),
+  tppa: (topic) => tppaOverV3.show(topic),
 };
