@@ -29,9 +29,9 @@ PINS geprüft wurde: Tabelle „Changes and tests“ in [STATUS.md](STATUS.md).
       ob er Pflicht wird.
 - [ ] **NINA fragen:** Schnittstellen für Meldungen und Fortschritt, für die geladene Sequenz und für das Ende eines Autofokus. Bis dahin
       gibt es Umwege (offene Fragen 4 bis 6 in [STATUS.md](STATUS.md)).
-- [ ] **Offset-Messung ohne ninaAPI auf NINA prüfen:** Der Umbau liegt im Plugin auf dem Branch `fix/filter-offsets-without-ninaapi` (noch
-      nicht gepusht) und startet den Autofokus über `AutofocusStarter`. Im PINS-Docker mit abgeschalteter ninaAPI und SkySimulator getestet.
-      Offen: Bau und Test unter NINA 3.3 (Windows), danach der Merge in `feat/plugin-2.0`.
+- [ ] **Offset-Messung ohne ninaAPI auf NINA prüfen:** Der Umbau ist in `feat/plugin-2.0` gemergt und startet den Autofokus über
+      `AutofocusStarter`. Im PINS-Docker mit abgeschalteter ninaAPI und SkySimulator getestet, der Windows-Build kompiliert. Offen: Test unter
+      NINA 3.3 (Windows).
 - [ ] **Phase 6, alte Wege löschen:** erst nach einem ausdrücklichen Ja und erst nach den Nächten unter Punkt 3.
 
 ## 2. Mit Nico klären
