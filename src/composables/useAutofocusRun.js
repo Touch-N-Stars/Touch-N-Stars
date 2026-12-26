@@ -79,7 +79,7 @@ export function useAutofocusRun(hfRun) {
     return null;
   });
 
-  // From the events, newest first: Hocus Focus sorts the points of its run by position
+  // From the store, newest first: Hocus Focus sorts the points of its run by position
   const lastHfr = computed(() =>
     eventsAreCurrent.value ? (autofocusStore.points[0]?.HFR ?? null) : null
   );

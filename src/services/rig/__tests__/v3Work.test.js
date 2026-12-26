@@ -791,6 +791,18 @@ test('the error of the last run is not shown while the next one is going', async
   assert.deepEqual([autofocus_running, afError, afErrorText], [true, false, '']);
 });
 
+test('the last HFR is that of the point measured last, not of the lowest position', async (t) => {
+  const rig = addBusyRig('a', { topics: { autofocus: FOCUSING } });
+  const app = await openV3(t, rig);
+  for (const position of [12050, 12250]) {
+    const points = [...rig.v3.topics.autofocus.run.points, { position, value: position / 1000 }];
+    points.sort((a, b) => a.position - b.position);
+    rig.v3.change('autofocus', { ...FOCUSING, run: { ...FOCUSING.run, points } });
+    await app.wait(SECOND);
+    assert.deepEqual(stores.autofocus.points[0], { Position: position, HFR: position / 1000 });
+  }
+});
+
 test('the event history does not touch the autofocus while v3 delivers it', async (t) => {
   const rig = addBusyRig('a', { topics: { autofocus: FOCUSING } });
   const app = await openV3(t, rig);

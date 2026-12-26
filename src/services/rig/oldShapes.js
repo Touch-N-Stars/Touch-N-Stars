@@ -163,18 +163,43 @@ export function toAutofocusInfo({ running, lastRun }) {
   };
 }
 
-/** What autofocusStore.js otherwise collects from the event history. */
-export function toAutofocusRun({ running, run, lastRun }) {
+/**
+ * Newest first, like the points of the event history. The contract sorts them by position, and N.I.N.A. measures on at
+ * either end, always outside of the points before: what is new since the last look is the newest, otherwise the end the
+ * focuser stands at.
+ */
+function newestFirst(points, known, focuserPosition) {
+  // A second attempt begins with new points
+  const isSameAttempt = known.every(({ Position }) =>
+    points.some((point) => point.Position === Position)
+  );
+  const age = new Map(isSameAttempt ? known.map(({ Position }, index) => [Position, index]) : []);
+  const distance = ({ Position }) =>
+    Number.isFinite(focuserPosition) ? Math.abs(Position - focuserPosition) : 0;
+  return [...points].sort(
+    (a, b) => (age.get(a.Position) ?? -1) - (age.get(b.Position) ?? -1) || distance(a) - distance(b)
+  );
+}
+
+/**
+ * What autofocusStore.js otherwise collects from the event history.
+ * @param {{ lastStartTime: string|null, points: object[] }} [before]  the run as it was written last
+ * @param {number} [focuserPosition]
+ */
+export function toAutofocusRun({ running, run, lastRun }, before, focuserPosition) {
   // Without a start it was over before the plugin was there, and the event history has none either.
   const shown = run ?? (lastRun?.startedAt ? lastRun : null);
+  const lastStartTime = shown?.startedAt ?? null;
+  const points = (shown?.points ?? []).map(({ position, value }) => ({
+    Position: position,
+    HFR: value,
+  }));
+  const known = before?.lastStartTime === lastStartTime ? before.points : [];
   return {
     isRunning: running,
     isFinished: !running && lastRun?.result === 'succeeded',
-    lastStartTime: shown?.startedAt ?? null,
-    points: (shown?.points ?? []).map(({ position, value }) => ({
-      Position: position,
-      HFR: value,
-    })),
+    lastStartTime,
+    points: newestFirst(points, known, focuserPosition),
   };
 }
 

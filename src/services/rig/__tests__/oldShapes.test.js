@@ -8,7 +8,7 @@ import { fixture } from '../../../test-helpers/fakeRig.js';
 installBrowserGlobals();
 freshPinia();
 
-const { toDialog, toHistoryEntry, toMessageBox, toNotification, toProgress } =
+const { toAutofocusRun, toDialog, toHistoryEntry, toMessageBox, toNotification, toProgress } =
   await import('../oldShapes.js');
 const { toManualRotatorView } = await import('@/utils/manualRotatorContent');
 
@@ -192,4 +192,48 @@ test('an image of a camera that tells nothing about itself is as in the list of 
     FocuserTemperature: null,
     IsDeleted: false,
   });
+});
+
+// --- The points of an autofocus ---------------------------------------------
+
+/** What the app has written after each of these looks at a run, as pairs of the points and where the focuser stood. */
+function follow(looks, startedAt = '2026-12-26T22:13:55Z') {
+  return looks
+    .reduce((before, [positions, focuser]) => {
+      const points = positions
+        .toSorted((a, b) => a - b)
+        .map((position) => ({ position, value: position / 1000 }));
+      return toAutofocusRun({ running: true, run: { startedAt, points } }, before, focuser);
+    }, undefined)
+    .points.map(({ Position }) => Position);
+}
+
+test('the newest point of an autofocus comes first, whichever end it was measured at', () => {
+  // As NINA and PINS measured it: down first, then on above, as the focus lies there
+  const down = [25003, 24994, 24985];
+  const looks = down.map((_, i) => [down.slice(0, i + 1), down[i]]);
+  assert.deepEqual(follow(looks), [24985, 24994, 25003]);
+  looks.push([[...down, 25012], 25012], [[...down, 25012, 25021], 25021]);
+  assert.deepEqual(follow(looks), [25021, 25012, 24985, 24994, 25003]);
+  // The focuser has moved on or its position is not known
+  assert.equal(follow([...looks, [[...down, 25012, 25021], 25030]])[0], 25021);
+  assert.equal(follow(looks.map(([points]) => [points, undefined]))[0], 25021);
+});
+
+test('an app that is opened during an autofocus takes the end the focuser stands at', () => {
+  assert.equal(follow([[[24985, 24994, 25003, 25012], 25012]])[0], 25012);
+  assert.equal(follow([[[24985, 24994, 25003, 25012], 24985]])[0], 24985);
+});
+
+test('a second attempt and another run begin anew', () => {
+  const first = [[25003, 24994], 24994];
+  assert.deepEqual(follow([first, [[25003], 25003], [[25003, 25012], 25012]]), [25012, 25003]);
+  const before = { lastStartTime: 'another', points: [{ Position: 25012, HFR: 2 }] };
+  const points = [24994, 25012].map((position) => ({ position, value: 2 }));
+  const { points: shown } = toAutofocusRun(
+    { running: true, run: { startedAt: 'this', points } },
+    before,
+    24994
+  );
+  assert.equal(shown[0].Position, 24994);
 });

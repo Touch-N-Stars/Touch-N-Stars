@@ -176,7 +176,7 @@ function writeAutofocus(topic) {
   ) {
     return;
   }
-  const run = toAutofocusRun(topic);
+  const run = toAutofocusRun(topic, autofocusStore, store.focuserInfo?.Position);
   autofocusStore.$patch((state) => Object.assign(state, run));
   writtenAutofocus = { topic, points: run.points };
 }
