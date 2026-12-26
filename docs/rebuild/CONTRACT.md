@@ -688,20 +688,25 @@ the wheel: it turns to the end.
 | `POST /api/v3/dome/stop`     | -                            | stops everything, whoever started it, the shutter and following included. Never refused                                              |
 
 **The end of a slew stops the shutter of many domes too, and the roof would stay half open.** So while the shutter closes, whoever closes it, and while a dome with a shutter
-parks, nothing is ended: no job is canceled, none replaced, and following is not switched off. A new motion does not start either. Only `dome/stop` ends a closing.
+parks, nothing is ended: no job is canceled, none replaced, and following is not switched off. A new motion does not start either. Only `dome/stop` ends a closing, and `dome/close`, which
+then closes the shutter itself.
 A dome that says it is closed may turn at once, although `dome.close` runs on for the settle time of the profile; opening is `dome.busy` until then.
 **The beginning of a home or a parking stops the shutter as well**, up to one poll interval of NINA after the command. So `dome.home` answers `dome.busy` while
 the shutter opens, `dome.open` is accepted during a home and waits for its end, both are `dome.busy` during `dome.park`, and the closing is sent, once, when a home or a parking has really ended, however it ended. It is not sent if the shutter is closed by
 then. `dome.close` is `running` meanwhile and only `dome/stop` ends the wait. If the driver does not return from a home or a parking although that was stopped, the closing is sent one minute after the stop; a parking that nobody stops keeps it waiting until its timeout after 20 minutes. A home is not ended while NINA itself is closing the shutter. A home or a parking
 somebody starts with NINA's own buttons is waited for in the same way; one of a sequence or another plugin, or one started after the closing, is not noticed and can stop it.
 
+**An opening that waits opens nothing any more if the roof was closed meanwhile**: it fails with `dome.notReached`, or with `dome.shutterClosing` while the shutter closes. As long as it waits it can
+always be canceled. `dome/close` ends an opening at any time, also one that closes the shutter first, as ASCOM domes do after an error, and is sent when the shutter stands still.
+
 A slew or a sync that is canceled, or replaced by a newer motion, also stops a running opening on such domes: `dome.open` then fails with `dome.notReached`, and the shutter stays
 where it is until the next command.
 
 `dome.busy` for a second `dome/open`, `dome/close` or `dome/park` means that the first one is really under way. After a stop, the new one is accepted, waits for the end of the one
-before, one minute at most, and until NINA has noticed where the shutter is, up to 10 s.
+before and of a canceled motion, and until the stop has had its effect, one minute at most each, and until NINA has noticed where the shutter is, up to 10 s.
 
-`dome.open` and `dome.close` succeed only when the dome itself says that the shutter is open or closed; if it stopped anywhere else they fail with `dome.notReached`.
+`dome.open` and `dome.close` succeed only when the dome itself says that the shutter is open or closed; if it stopped anywhere else they fail with `dome.notReached`,
+also if the driver gives up or somebody ends it in NINA. For these two `canceled` always means a command of a client.
 
 NINA decides whether the shutter may move, by the settings of the profile. If it does not, the job fails:
 
