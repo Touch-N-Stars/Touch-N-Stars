@@ -644,6 +644,8 @@ A device has `Id`, `Name`, `DisplayName`, `Category`, `HasSetupDialog` and `Driv
 - Canceling works on NINA and PINS. A driver that does not react to it goes on in the background, and its device answers `busy` until it returns.
 - Disconnecting also works without a connection: after a lost one NINA keeps the device until then. It does not ask whether something uses the device; a job that does
   fails with `<topic>.notConnected`.
+- `mount/disconnect` first ends a [press](#what-ends-a-press) of any client, which hears `mount.notConnected`, and disconnects once the driver has taken the stop,
+  after 3 s at the latest. A slew is not ended.
 - If NINA itself is just connecting the device, on the computer or by "connect all", the plugin does not notice: its job waits for that and then connects the device again.
 
 | Code                       | Status | Meaning                                                                                                                                                                                            |
@@ -1602,7 +1604,8 @@ An error ends the press it names. A press that has ended never starts again; the
   example with the hand controller; such a one can get the two repeats.
 - After 15 s it gives up with `mount.stopNotConfirmed`. **It never aborts by itself.**
 - No other command is ever repeated.
-- When the mount is disconnected, one last stop is tried, which only drivers past NINA (INDI) can still hear.
+- `mount/disconnect` sends the stop before it disconnects. When the mount is disconnected in any other way, on the computer or because the
+  connection is lost, one last stop is tried, which only drivers past NINA (INDI) can still hear: the axis may go on moving.
 - NINA says that it parks the mount or sends it home before the mount moves, and a press is refused from then on. NINA forgets to take that
   back after a way home with nothing to do. When the mount has not moved for 15 s meanwhile, the plugin takes it for such a leftover and allows
   presses again; until NINA takes it back, a real park or way home is only recognized by its movement. Limit: a driver that does not report a
