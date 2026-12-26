@@ -3,7 +3,7 @@
 // developer switch settingsStore.rigConnectionMode is not on 'legacy'.
 //
 // It has no lifecycle of its own: rigConnections.js drives it together with the other connections.
-import { rawHttp, getUrls } from '@/services/api/core';
+import { getPluginSocketUrl, getUrls, rawHttp } from '@/services/api/core';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import { createPoller } from '@/utils/poller';
 import { ReconnectingWebSocket } from '@/utils/reconnectingWebSocket';
@@ -20,6 +20,8 @@ export const MAX_FAILED_READS = 3;
 
 // 0 is the draft, which becomes version 1.
 const CONTRACT_VERSIONS = [0, 1];
+/** An older plugin may answer an unknown address with the start page of the app. */
+export const knowsContract = (info) => CONTRACT_VERSIONS.includes(info?.contractVersion);
 
 /** The growing pause between two attempts. Only a connection that was really live resets it. */
 class RetryPause {
@@ -68,13 +70,14 @@ class RigConnection {
    * @param {() => void} askAgain replaces this connection by a new one, which asks /info again
    */
   constructor(pause, askAgain) {
-    const { API_URL, PLUGINSERVER_URL } = getUrls();
+    const { API_URL } = getUrls();
+    const eventsUrl = getPluginSocketUrl('/ws/events');
     this.#pause = pause;
     this.#askAgain = askAgain;
     this.#urls = { info: `${API_URL}v3/info`, state: `${API_URL}v3/state` };
     this.#socket = new ReconnectingWebSocket({
       name: 'RigEvents',
-      getUrl: () => `${PLUGINSERVER_URL.replace(/^http/, 'ws')}/ws/events`,
+      getUrl: () => eventsUrl,
       onOpen: () => this.#onOpen(),
       // Its own loop is not used: its pause starts anew with every socket that opens.
       onClose: () => this.#startOver('socket closed'),
@@ -95,8 +98,7 @@ class RigConnection {
       return;
     }
     if (this.#closed) return;
-    // An older plugin may answer an unknown address with the start page of the app.
-    if (!CONTRACT_VERSIONS.includes(info?.contractVersion)) {
+    if (!knowsContract(info)) {
       this.#useOldPaths('no known v3 contract');
       return;
     }

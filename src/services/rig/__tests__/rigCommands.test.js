@@ -148,6 +148,16 @@ test('not repeated after the device was asleep during the pause', async (t) => {
   assert.deepEqual([(await error).isObsolete, requests.length], [false, 1]);
 });
 
+test('the mode is changed while a command is under way: its answer counts', async (t) => {
+  let release;
+  setup(t, () => new Promise((resolve) => (release = resolve)));
+  const answer = sendCommand('dome/slew');
+  await settle();
+  liveState.forget();
+  release({ jobId: 'j1' });
+  assert.deepEqual(await answer, { jobId: 'j1' });
+});
+
 test('given up by the app, another rig or another session: not repeated', async (t) => {
   let answer = () => {
     throw noAnswer('ERR_CANCELED');

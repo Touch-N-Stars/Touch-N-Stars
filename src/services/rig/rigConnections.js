@@ -1,7 +1,7 @@
 // The one owner of the connections to the rig: which there are, and when they open, close and
 // come back. Nothing outside this folder imports ./legacy/ (ESLint).
 //
-// Who calls it: store.js on every pass of the polling (openEvents, openNotifications), when the
+// Who calls it: store.js on every pass of the polling (askRig, openEvents, openNotifications), when the
 // polling ends (pause), when the rig is lost or another one is chosen (closeAll, pageSockets,
 // reopen); App.vue after the background (resume) and for the dialogs.
 //
@@ -13,13 +13,16 @@ import { useDialogStore } from '@/store/dialogStore';
 import { useMessageboxStore } from '@/store/messageboxStore';
 import { useProgressStore } from '@/store/progressStore';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
-import rigClient from './rigClient';
+import { getUrls, isNinaApiForwarded, rawHttp } from '@/services/api/core';
+import rigClient, { knowsContract } from './rigClient';
 import liveState, { rigConnectionMode } from './liveState';
 // Registers itself with apiService
 import './deviceCommands';
 import { imageHistory } from './imageHistory';
 import events from './legacy/websocketChannelSocket';
-import mountControl from './legacy/websocketMountControl';
+import { dropWaiting } from './longRequests';
+import mountControl from './mountSteering';
+import { rigInfo } from './rigInfo';
 import tppa from './legacy/websocketTppa';
 import nativeGuider from './legacy/websocketNativeGuider';
 import notifications from './legacy/signalRNotificationService';
@@ -28,6 +31,90 @@ import dialogs from './legacy/signalRDialogService';
 import messageboxes from './legacy/signalRMessageboxesService';
 
 export { events, mountControl, tppa, nativeGuider, progress, dialogs, messageboxes };
+
+// --- What the rig can do, and the way to the ninaAPI ----------------------------
+
+const INFO_TIMEOUT_MS = 5000;
+export const ASK_AGAIN_MS = 10000;
+// The question of this connection, null before it is asked:
+// { mode, hasAnswered, askAgainAt, later: the answer to a repeated question, not in use yet }
+let asked = null;
+// Whether the plugin forwards to the ninaAPI for the requests and sockets of this connection
+let isForwarded = null;
+
+/**
+ * Called in every pass of the polling before anything is asked from the ninaAPI, because the answer
+ * decides on the way there. Asks once per connection, and again after the mode was changed. A failing
+ * plugin has not said what it can: the old way is used so that the app works, and it is asked again
+ * beside the polling. That answer counts from the next pass on.
+ * @returns {Promise<boolean>} false if the rig did not answer: it has to be asked again
+ */
+export function askRig(timeout = INFO_TIMEOUT_MS) {
+  const mode = rigConnectionMode();
+  if (asked?.mode !== mode) {
+    const question = { mode };
+    asked = question;
+    question.hasAnswered = readInfo(mode, timeout).then((answer) => decide(question, answer));
+  } else if (asked.later) {
+    decide(asked, asked.later);
+  } else if (Date.now() >= asked.askAgainAt) {
+    askOnceMore(asked, timeout);
+  }
+  return asked.hasAnswered;
+}
+
+async function askOnceMore(question, timeout) {
+  question.askAgainAt = Infinity;
+  const answer = await readInfo(question.mode, timeout);
+  if (answer?.isCertain) question.later = answer;
+  else question.askAgainAt = Date.now() + ASK_AGAIN_MS;
+}
+
+/** @returns {Promise<object | null>} { capabilities, isCertain }, null without any answer */
+async function readInfo(mode, timeout) {
+  if (mode !== 'v3') return { capabilities: null, isCertain: true };
+  try {
+    const { data } = await rawHttp.get(`${getUrls().API_URL}v3/info`, { timeout });
+    return { capabilities: (knowsContract(data) && data.capabilities) || {}, isCertain: true };
+  } catch (error) {
+    const status = error.response?.status;
+    // Below 500 the plugin does not have it.
+    return status ? { capabilities: {}, isCertain: status < 500 } : null;
+  }
+}
+
+function decide(question, answer) {
+  // Another rig or another mode meanwhile
+  if (asked !== question) return false;
+  if (!answer) {
+    asked = null;
+    return false;
+  }
+  question.later = null;
+  question.askAgainAt = answer.isCertain ? Infinity : Date.now() + ASK_AGAIN_MS;
+  rigInfo.capabilities = answer.capabilities;
+  const wasForwarded = isForwarded;
+  isForwarded = isNinaApiForwarded();
+  if (wasForwarded !== null && wasForwarded !== isForwarded) leaveFormerWay();
+  return true;
+}
+
+/**
+ * The same rig is reached another way. Only the sockets change: requests under way deliver their
+ * answer, because it can be the end of a slew somebody waits for. What the polling had asked for does
+ * not win over v3, see setInfoIfChanged() in store.js.
+ */
+function leaveFormerWay() {
+  // Opened again by the next step of this pass
+  events.disconnect();
+  if (tppa.isWanted) tppa.resumeAfterBackground();
+}
+
+function forgetRig() {
+  asked = null;
+  isForwarded = null;
+  rigInfo.capabilities = null;
+}
 
 // --- Topics that v3 can take over ----------------------------------------------
 //
@@ -154,6 +241,7 @@ export async function openEvents(onEvent) {
   rigClient.connect();
   // The developer switch can have been changed.
   settleSources();
+  mountControl.settle();
   reopenLost();
 
   if (events.isWebSocketConnected()) {
@@ -203,6 +291,8 @@ export async function closeDialogs() {
 
 /** The polling ends (background, other rig). The other connections stay until closeAll(). */
 export function pause({ wasPolling }) {
+  // Nothing may start on its own while nobody looks.
+  dropWaiting();
   // Also without a running poller: the first cycle after a start or resume runs before it.
   rigClient.disconnect();
   if (!wasPolling) return;
@@ -224,7 +314,7 @@ export function resume() {
 
   // These redial on their own: drop the pause built up in the background and dial now. No-op for
   // one that was closed on purpose.
-  tppa.resumeAfterBackground();
+  if (isTppaInUse()) tppa.resumeAfterBackground();
   mountControl.resumeAfterBackground();
   nativeGuider.resumeAfterBackground();
 }
@@ -235,9 +325,12 @@ export function resume() {
  * guider follows the guider's state instead, which is reset together with this call.
  */
 export function closeAll() {
+  forgetRig();
+  // Not for the next rig, nor for this one when it comes back
+  dropWaiting();
   for (const topic of Object.values(replaceable)) topic.isWanted = false;
   events.disconnect();
-  mountControl.disconnect();
+  mountControl.close();
   tppa.disconnect();
   rigClient.disconnect();
   notifications.disconnect();
@@ -247,8 +340,14 @@ export function closeAll() {
   useMessageboxStore().dropV3();
 }
 
+/** The old way also opens TPPA when no page has used it (FEHLERLISTE.md no. 53). */
+const isTppaInUse = () => (rigConnectionMode() === 'v3' ? tppa.isWanted : tppa.shouldReconnect);
+
 /** The sockets that pages have in use. Ask before closeAll(), hand them to reopen() afterwards. */
-export const pageSockets = () => [mountControl, tppa].filter((socket) => socket.shouldReconnect);
+export const pageSockets = () => [
+  ...(mountControl.shouldReconnect ? [mountControl] : []),
+  ...(isTppaInUse() ? [tppa] : []),
+];
 
 /** Before the new rig has answered this only arms them: they dial once its port is known. */
 export const reopen = (sockets) =>

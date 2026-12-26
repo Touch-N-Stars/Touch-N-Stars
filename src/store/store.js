@@ -426,6 +426,14 @@ export const apiStore = defineStore('store', {
           }
         }
 
+        // Decides which way everything below takes to the ninaAPI.
+        const hasAnswered = await rigConnections.askRig(probeTimeout);
+        if (isStale()) return;
+        if (!hasAnswered) {
+          this.setConnectionIssue('unreachable');
+          return;
+        }
+
         if (!this.apiPort) {
           //fetch API Port
           //const response = await apiService.fetchApiPort();
@@ -929,7 +937,8 @@ export const apiStore = defineStore('store', {
 
       if (focuserAfResponse?.Success) {
         // Only a new run: a poll sent before the cancel may still report the old one running
-        if (focuserAfResponse.autofocus_running && !this.focuserAfInfo?.autofocus_running) {
+        const isNew = focuserAfResponse.autofocus_running && !this.focuserAfInfo?.autofocus_running;
+        if (isNew && !liveState.owns('focuserAfInfo')) {
           this.afCancelled = false;
         }
         this.setInfoIfChanged('focuserAfInfo', focuserAfResponse);

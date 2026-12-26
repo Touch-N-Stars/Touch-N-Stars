@@ -6,6 +6,9 @@ import { getActivePinia } from 'pinia';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN } from '../pinsConfig';
 import { getHttpAbortSignal } from '@/utils/httpLifecycle';
 import { noteEquipmentRequest } from './disconnectIntents';
+import { limitLongRequest } from '@/services/rig/longRequests';
+import { noteMountMove } from '@/services/rig/mountMoves';
+import { rigInfo } from '@/services/rig/rigInfo';
 
 // Perihelion's own standalone server (see PerihelionApiServer.DefaultPort on the plugin side) --
 // a separate port from ninaAPI's /v2/api, since Quick Track deliberately bypasses the sequencer
@@ -35,6 +38,16 @@ const initializeStore = () => {
   }
 };
 
+/**
+ * Whether the plugin forwards to the ninaAPI, so that the app needs no other address. The one place
+ * that decides it, asked for every request and every dial. The answer "no" needs no stores.
+ */
+export const isNinaApiForwarded = () => {
+  if (rigInfo.capabilities?.ninaApi !== true) return false;
+  initializeStore();
+  return settingsStore.rigConnectionMode === 'v3';
+};
+
 const getBaseUrl = () => {
   initializeStore();
   const protocol = settingsStore.backendProtocol || 'http';
@@ -49,7 +62,9 @@ const getBaseUrl = () => {
   }
 
   return {
-    base: `${protocol}://${host}:${apiPort}/v2/api`,
+    base: isNinaApiForwarded()
+      ? `${protocol}://${host}:${port}/api/nina`
+      : `${protocol}://${host}:${apiPort}/v2/api`,
     api: `${protocol}://${host}:${port}/api/`,
     targetpic: `${protocol}://${host}:${port}/api/targetpic`,
     pluginServer: `${protocol}://${host}:${port}`,
@@ -68,6 +83,18 @@ export const getUrls = () => {
     PINSDAEMON_URL: urls.pinsDaemon,
     PERIHELION_URL: urls.perihelion,
   };
+};
+
+/** The address of a socket of the plugin server, e.g. '/ws/events'. */
+export const getPluginSocketUrl = (path) =>
+  `${getUrls().PLUGINSERVER_URL.replace(/^http/, 'ws')}${path}`;
+
+/** For request interceptors, see longRequests.js. Only with the one address something has to wait. */
+export const beforeSending = (config) => {
+  noteMountMove(config);
+  return isNinaApiForwarded() && config.url?.startsWith(getUrls().PLUGINSERVER_URL)
+    ? limitLongRequest(config)
+    : config;
 };
 
 export const resolvePinsDaemonApiToken = () => {
@@ -128,7 +155,7 @@ rawHttp.interceptors.request.use((config) => {
   if (!config.signal) {
     config.signal = getHttpAbortSignal();
   }
-  return config;
+  return beforeSending(config);
 });
 
 // `config` is the axios config of this one request, e.g. { suppressErrorToast: true }

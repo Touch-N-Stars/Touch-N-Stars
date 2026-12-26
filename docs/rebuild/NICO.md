@@ -24,6 +24,10 @@ Erledigtes bitte abhaken und das Ergebnis dazuschreiben.
 
 ## Jetzt schon wichtig, unabhängig vom Umbau
 
+- [ ] **PINS kann abstürzen, wenn man die App während der Handsteuerung schließt** ([FEHLERLISTE.md](FEHLERLISTE.md) Nr. 81).
+      Am Test-Pi passiert: Der ganze PINS-Prozess endet, auch eine laufende Sequenz. Die Behebung ist eine Zeile in
+      `MountControlSocket.cs`: `await SendAsync(context, …)` statt `await context.WebSocket.SendAsync(…)`. Im gemeinsamen Plugin
+      ist sie drin (`8a685d3`). **Frage:** Übernimmt er sie gleich in die jetzige PINS-Version?
 - [ ] **Der Dashboard-Schlüssel von Night Summary geht im Klartext heraus.** In der Fassung auf PINS fehlt
       `DashboardApiKey` in `SecretSettingsFields` (`NightSummaryController.cs`). Im gemeinsamen Plugin ist das behoben.
       **Frage:** Will er es in der jetzigen PINS-Version vorab beheben?

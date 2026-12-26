@@ -58,6 +58,8 @@ export default {
       if (data?.Success === false && data?.Type === 'API' && !data?.Response) {
         return null;
       }
+      // An older plugin put in place meanwhile does not know /api/nina: the start page of the app
+      if (typeof data === 'string') return null;
       return data; // Erfolg
     } catch (err) {
       if (err.code === 'ECONNABORTED') {

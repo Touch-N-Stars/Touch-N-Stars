@@ -1,9 +1,6 @@
-import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { ReconnectingWebSocket } from '@/utils/reconnectingWebSocket';
-
-const backendProtokol = 'ws';
-const backendPfad = '/v2/tppa';
+import { ninaSocketUrl } from './ninaSocketUrl';
 
 /**
  * TPPA alignment WebSocket. Thin adapter over ReconnectingWebSocket so the
@@ -19,17 +16,12 @@ class WebSocketTppaService {
     this.messageCallback = null;
     // Extra subscribers besides the TPPA page (e.g. the AAPA plugin's one-button flow).
     this.messageListeners = new Set();
+    // Whether somebody has asked for it. shouldReconnect is true before that, too.
+    this.isWanted = false;
 
     this._rws = new ReconnectingWebSocket({
       name: 'TPPA',
-      getUrl: () => {
-        const settingsStore = useSettingsStore();
-        const store = apiStore();
-        const host = settingsStore.connection.ip || window.location.hostname;
-        const port = store.apiPort;
-        if (port === null || port === undefined) return null;
-        return `${backendProtokol}://${host}:${port}${backendPfad}`;
-      },
+      getUrl: () => ninaSocketUrl('tppa'),
       // Gate on the raw reachability inputs, not the composite isBackendReachable
       // (which itself includes isWebSocketConnected and would create a cycle).
       canReconnect: () => {
@@ -73,10 +65,12 @@ class WebSocketTppaService {
   }
 
   connect() {
+    this.isWanted = true;
     return this._rws.connect();
   }
 
   disconnect() {
+    this.isWanted = false;
     this._rws.disconnect();
   }
 

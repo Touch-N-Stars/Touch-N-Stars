@@ -3,16 +3,14 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { getDeviceDateTimePayload } from '@/utils/pinsTimeUtils';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/services/pinsConfig';
-import { getPinsDaemonAuthHeaders, overV3 } from '@/services/api/core';
+import { getPinsDaemonAuthHeaders, isNinaApiForwarded, overV3 } from '@/services/api/core';
 import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 
 const getBaseUrl = () => {
   const settingsStore = useSettingsStore();
-  const store = apiStore();
   const protocol = settingsStore.backendProtocol || 'http';
   const host = settingsStore.connection.ip || window.location.hostname;
   let port = settingsStore.connection.port || window.location.port || 80;
-  const apiPort = store.apiPort;
 
   // devport auf 5000 umleiten
   const isDev = import.meta.env.DEV;
@@ -21,7 +19,9 @@ const getBaseUrl = () => {
   }
 
   return {
-    base: `${protocol}://${host}:${apiPort}/v2/api`,
+    base: isNinaApiForwarded()
+      ? `${protocol}://${host}:${port}/api/nina`
+      : `${protocol}://${host}:${apiStore().apiPort}/v2/api`,
     api: `${protocol}://${host}:${port}/api/`,
     targetpic: `${protocol}://${host}:${port}/api/targetpic`,
     pluginServer: `${protocol}://${host}:${port}`,

@@ -6,7 +6,8 @@ import { ReconnectingWebSocket } from '@/utils/reconnectingWebSocket';
 const backendProtokol = 'ws';
 
 /**
- * Manual mount-slew WebSocket. Thin adapter over ReconnectingWebSocket.
+ * Manual mount-slew WebSocket. Thin adapter over ReconnectingWebSocket, driven by
+ * mountSteering.js.
  *
  * Page-scoped: moveAxis.vue connects on mount and disconnects on unmount.
  * The reachability gate + idle recheck mean that if the backend dies while the
@@ -15,8 +16,8 @@ const backendProtokol = 'ws';
  */
 class WebSocketMountControlService {
   constructor() {
-    this.statusCallback = null;
-    this.messageCallback = null;
+    // Set by mountSteering.js: { ended(), release(), error({ message }) }
+    this.callbacks = null;
 
     this._rws = new ReconnectingWebSocket({
       name: 'Mount',
@@ -49,32 +50,24 @@ class WebSocketMountControlService {
       },
       onOpen: () => {
         useMountStore().wsIsConnected = true;
-        if (this.statusCallback) this.statusCallback('connected');
       },
       onClose: () => {
         useMountStore().wsIsConnected = false;
-        if (this.statusCallback) this.statusCallback('Closed');
+        this.callbacks?.ended();
       },
       onStatus: (status) => {
         if (status === 'error') {
           useMountStore().wsIsConnected = false;
-          if (this.statusCallback) this.statusCallback('Error: mount websocket error');
+          this.callbacks?.ended();
         }
       },
       onMessage: (message) => {
         // Mount API wraps every payload in a Success flag
-        if (!message) return;
-        if (this.messageCallback) this.messageCallback(message);
+        if (message?.Success !== false) return;
+        this.callbacks?.release();
+        this.callbacks?.error({ message: message.Error });
       },
     });
-  }
-
-  setStatusCallback(callback) {
-    this.statusCallback = callback;
-  }
-
-  setMessageCallback(callback) {
-    this.messageCallback = callback;
   }
 
   get shouldReconnect() {
@@ -98,7 +91,31 @@ class WebSocketMountControlService {
     this._rws.resumeReconnect();
   }
 
-  sendMessage(message) {
+  /** The rig keeps no track of a press: the one before has to be stopped first. */
+  move(direction, previous) {
+    if (previous) this.release(previous);
+    this.hold(direction);
+  }
+
+  hold(direction) {
+    // PINS sets the slew rate separately via the capability REST endpoint, so movement is
+    // direction only. Upstream NINA still carries the rate on each message.
+    this._send(
+      apiStore().isPINS ? { direction } : { direction, rate: useSettingsStore().mount.slewRate }
+    );
+  }
+
+  release(direction) {
+    this._send(apiStore().isPINS ? { direction: 'stop' } : { direction, rate: 0 });
+  }
+
+  /** NINA can only be told to stop a direction, so without a press there is nothing to send. */
+  stop(direction) {
+    if (!useMountStore().wsIsConnected) return;
+    if (direction || apiStore().isPINS) this.release(direction);
+  }
+
+  _send(message) {
     this._rws.send(message);
   }
 }

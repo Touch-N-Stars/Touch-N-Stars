@@ -43,8 +43,10 @@ const currentRig = () => ({ url: getUrls().API_URL, session: liveState.session }
 function isOtherRig(rig, repeat) {
   const { url, session } = currentRig();
   if (url !== rig.url) return true;
-  // Not known yet right after a resume. Only a repetition must be sure that it is the same one.
-  return session !== rig.session && (repeat || rig.session !== null);
+  if (session === rig.session) return false;
+  // Not known right after a resume, or any more once the mode was changed. Only a repetition must be
+  // sure that it is the same one.
+  return repeat || (rig.session !== null && session !== null);
 }
 
 function toError(error, isObsolete) {

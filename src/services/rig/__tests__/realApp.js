@@ -80,7 +80,10 @@ const TOPICS = {
   '/v2/socket': 'events',
   '/v2/mount': 'mount',
   '/ws/mount-control': 'mount',
+  '/ws/mount': 'mount',
   '/v2/tppa': 'tppa',
+  '/ws/nina/socket': 'events',
+  '/ws/nina/tppa': 'tppa',
   '/ws/internal-guider': 'nativeGuider',
   '/ws/events': 'v3',
   '/hubs/notifications': 'notifications',
@@ -135,6 +138,41 @@ function createV3(rig) {
   return v3;
 }
 
+/** The plugin's side of /ws/mount, as far as a client sees it. */
+function createSteering() {
+  // Who holds a press: { connection, press, direction }
+  let held = null;
+  const steering = {
+    // false: it reads, but says nothing any more
+    isAnswering: true,
+    // Code of the error every move gets instead
+    refuses: null,
+    stateFor: (connection) =>
+      held
+        ? {
+            state: 'moving',
+            direction: held.direction,
+            yours: held.connection === connection,
+            press: held.connection === connection ? held.press : undefined,
+          }
+        : { state: 'idle', yours: false },
+    say: (connection, message) => connection.send({ type: 'state', ...message }),
+    receive(connection, { type, press, direction }) {
+      if (type === 'move' && steering.refuses) {
+        connection.send({ type: 'error', code: steering.refuses, message: 'no', press });
+      } else if (type === 'move') {
+        held = { connection, press, direction };
+      } else if (type === 'stop' || (type === 'release' && held?.connection === connection)) {
+        held = null;
+      }
+      if (steering.isAnswering) steering.say(connection, steering.stateFor(connection));
+    },
+    /** Another client steers. */
+    pressElsewhere: (direction) => (held = { direction }),
+  };
+  return steering;
+}
+
 let log = [];
 let rigs = new Map();
 // Every socket and hub of the running test, closed ones included
@@ -168,8 +206,14 @@ export function addRig(host, { pins = false, events = [], guiderId = 'PHD2_Singl
     oldDialogs: { Dialogs: [], Count: 0 },
     // More answers by path, or others than those of answerOf()
     answers: {},
-    // Every request as "METHOD path"
+    // Every request as "METHOD path". What the plugin forwards to the ninaAPI is listed under its
+    // path there, so a test need not care about the way; forwarded and direct tell it.
     requests: [],
+    forwarded: 0,
+    direct: 0,
+    // What the plugin answers instead of forwarding: { status, data }
+    noNinaApi: null,
+    steering: createSteering(),
     held,
     /** The answers of this path wait until release(). */
     hold: (path) => held.set(path, []),
@@ -212,7 +256,10 @@ axios.defaults.adapter = (config) =>
   new Promise((resolve, reject) => {
     const fail = (message, code, response) =>
       reject(Object.assign(new Error(message), { code, config, response }));
-    const { hostname, pathname } = new URL(config.url, 'http://app.local');
+    const url = new URL(config.url, 'http://app.local');
+    const { hostname } = url;
+    const isForwarded = url.pathname.startsWith('/api/nina/');
+    const pathname = url.pathname.replace(/^\/api\/nina\//, '/v2/api/');
     const rig = rigs.get(hostname);
     const cancel = () => fail('canceled', 'ERR_CANCELED');
     if (config.signal?.aborted) return cancel();
@@ -222,9 +269,13 @@ axios.defaults.adapter = (config) =>
     if (rig?.state !== 'up') return fail('refused', 'ERR_NETWORK');
     const method = config.method.toUpperCase();
     rig.requests.push(`${method} ${pathname}`);
+    if (isForwarded) rig.forwarded++;
+    else if (pathname.startsWith('/v2/')) rig.direct++;
     let status = 200;
     let data;
-    if (method === 'POST' && pathname.startsWith('/api/v3/')) {
+    if (isForwarded && rig.noNinaApi) {
+      ({ status, data } = rig.noNinaApi);
+    } else if (method === 'POST' && pathname.startsWith('/api/v3/')) {
       const command = { path: pathname, body: JSON.parse(config.data) };
       rig.v3.commands.push(command);
       const result = rig.v3.onCommand(command);
@@ -246,7 +297,11 @@ globalThis.fetch = async () => {
 
 function track(connection, url) {
   const { hostname, pathname } = new URL(url);
-  Object.assign(connection, { topic: TOPICS[pathname] ?? pathname, host: hostname });
+  Object.assign(connection, {
+    topic: TOPICS[pathname] ?? pathname,
+    host: hostname,
+    path: pathname,
+  });
   connections.push(connection);
   log.push(`open ${connection.topic} ${hostname}`);
 }
@@ -261,8 +316,14 @@ globalThis.WebSocket = class extends FakeWebSocket {
       drop: () => this.emitClose(),
       send: (message) => this.emitMessage(JSON.stringify(message)),
       sent: this.sent,
+      unread: [],
     };
     track(this.connection, url);
+  }
+
+  send(data) {
+    super.send(data);
+    if (this.connection.path === '/ws/mount') this.connection.unread.push(JSON.parse(data));
   }
 
   close() {
@@ -346,6 +407,11 @@ function serveConnections() {
     } else if (connection.isPending()) {
       connection.accept();
       rig.onAccepted(connection.topic);
+      if (connection.path === '/ws/mount' && rig.steering.isAnswering) {
+        rig.steering.say(connection, rig.steering.stateFor(connection));
+      }
+    } else if (connection.path === '/ws/mount') {
+      connection.unread.splice(0).forEach((message) => rig.steering.receive(connection, message));
     } else if (connection.topic === 'v3') {
       connection.send({
         ...fixture('events/heartbeat.json'),

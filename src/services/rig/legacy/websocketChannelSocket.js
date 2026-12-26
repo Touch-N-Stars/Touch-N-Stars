@@ -1,9 +1,6 @@
-import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { ReconnectingWebSocket } from '@/utils/reconnectingWebSocket';
-
-const backendProtokol = 'ws';
-const backendPfad = '/v2/socket';
+import { ninaSocketUrl } from './ninaSocketUrl';
 
 // Single owner of the connect timeout. The old code kept three call sites
 // (store.js, the internal reconnect loop, the default) manually aligned at
@@ -43,14 +40,7 @@ class WebSocketChannelService {
     this._rws = new ReconnectingWebSocket({
       name: 'Channel',
       connectTimeoutMs: CHANNEL_CONNECT_TIMEOUT_MS,
-      getUrl: () => {
-        const settingsStore = useSettingsStore();
-        const store = apiStore();
-        const host = settingsStore.connection.ip || window.location.hostname;
-        const port = store.apiPort;
-        if (port === null || port === undefined) return null;
-        return `${backendProtokol}://${host}:${port}${backendPfad}`;
-      },
+      getUrl: () => ninaSocketUrl('socket'),
       // Gate on the raw reachability inputs, not the composite isBackendReachable
       // (which includes isWebSocketConnected and would create a cycle).
       canReconnect: () => {
