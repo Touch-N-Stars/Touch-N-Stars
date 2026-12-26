@@ -29,6 +29,9 @@ PINS geprüft wurde: Tabelle „Changes and tests“ in [STATUS.md](STATUS.md).
       ob er Pflicht wird.
 - [ ] **NINA fragen:** Schnittstellen für Meldungen und Fortschritt, für die geladene Sequenz und für das Ende eines Autofokus. Bis dahin
       gibt es Umwege (offene Fragen 4 bis 6 in [STATUS.md](STATUS.md)).
+- [ ] **Die Offset-Messung braucht im Plugin noch die ninaAPI:** `FilterOffsetController` startet den Autofokus über `localhost:1888`. Auf
+      einem NINA 3.3 ohne laufende ninaAPI scheitert sie sofort (live gesehen am 26.12.). Vorschlag: über die Autofokus-Fabrik von NINA
+      starten, wie `V3/Domains/AutofocusStarter.cs`; das behebt auch Nr. 89 in [FEHLERLISTE.md](FEHLERLISTE.md).
 - [ ] **Phase 6, alte Wege löschen:** erst nach einem ausdrücklichen Ja und erst nach den Nächten unter Punkt 3.
 
 ## 2. Mit Nico klären

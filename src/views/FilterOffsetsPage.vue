@@ -79,7 +79,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MeasurementBoard from '@/components/filterwheel/offsets/MeasurementBoard.vue';
 import OffsetResult from '@/components/filterwheel/offsets/OffsetResult.vue';
@@ -87,6 +87,7 @@ import OffsetSetup from '@/components/filterwheel/offsets/OffsetSetup.vue';
 import OverviewBack from '@/components/helpers/OverviewBack.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import { useFilterOffsets } from '@/composables/useFilterOffsets';
+import { useAutofocusStore } from '@/store/autofocusStore';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
 import { filterEntries } from '@/utils/filterList';
@@ -102,6 +103,11 @@ const filters = computed(() =>
     ({ filter }) => filter
   )
 );
+
+// The window of every single autofocus would cover the measurement it belongs to
+const autofocusStore = useAutofocusStore();
+onMounted(() => autofocusStore.inlineViews++);
+onBeforeUnmount(() => autofocusStore.inlineViews--);
 
 // A run can take the better part of an hour, and stopping it throws everything away
 async function askStop() {
