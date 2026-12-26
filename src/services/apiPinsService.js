@@ -3,7 +3,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { getDeviceDateTimePayload } from '@/utils/pinsTimeUtils';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/services/pinsConfig';
-import { getPinsDaemonAuthHeaders } from '@/services/api/core';
+import { getPinsDaemonAuthHeaders, overV3 } from '@/services/api/core';
 import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 
 const getBaseUrl = () => {
@@ -184,7 +184,9 @@ export default {
   //-------------------Focuser------------------------
   focuserAction(action) {
     const { BASE_URL } = getUrls();
-    return this._simpleGetRequest(`${BASE_URL}/equipment/focuser/${action}`);
+    return (
+      overV3('focuser', action) ?? this._simpleGetRequest(`${BASE_URL}/equipment/focuser/${action}`)
+    );
   },
 
   //-------------------PHD2------------------------

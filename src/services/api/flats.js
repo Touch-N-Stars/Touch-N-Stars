@@ -1,17 +1,23 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest } from './core';
+import { getUrls, overV3, simpleGetRequest } from './core';
 
 export default {
   //-------------------------------------  flatdevice ---------------------------------------
 
   flatdeviceAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/flatdevice/${action}`, config);
+    return (
+      overV3('flatdevice', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/flatdevice/${action}`, config)
+    );
   },
 
   flatdeviceCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/flatdevice/cancel-connect`);
+    return (
+      overV3('flatdevice', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/flatdevice/cancel-connect`)
+    );
   },
 
   async flatdeviceSetLight(on) {

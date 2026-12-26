@@ -43,7 +43,8 @@ const loading = ref(false);
 async function moveFocuser() {
   try {
     loading.value = true;
-    await apiService.moveFocuser(position.value);
+    const response = await apiService.moveFocuser(position.value);
+    reportBackendRefusal(response, 'components.backendErrors.focuserMove');
   } catch (error) {
     console.error('Error moving focuser:', error);
   } finally {

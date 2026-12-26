@@ -15,6 +15,8 @@ import { useProgressStore } from '@/store/progressStore';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import rigClient from './rigClient';
 import liveState, { rigConnectionMode } from './liveState';
+// Registers itself with apiService
+import './deviceCommands';
 import { imageHistory } from './imageHistory';
 import events from './legacy/websocketChannelSocket';
 import mountControl from './legacy/websocketMountControl';

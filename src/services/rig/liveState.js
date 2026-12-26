@@ -1,5 +1,6 @@
 // The single writer of the live state that comes from the plugin's v3 contract
 // (docs/rebuild/CONTRACT.md). Fed by rigClient.js.
+import { getUrls } from '@/services/api/core';
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
 import { slotForPath } from '@/utils/deviceSlots';
@@ -117,13 +118,19 @@ class LiveState {
   // Whether the plugin delivers at all; #topics can be empty while it does
   #isConnected = false;
   #comparison = new TopicComparison();
+  #capabilities = {};
+  // Address of the rig that takes commands over v3. Outlives an outage and the background: a stop has
+  // to reach the plugin that knows what is running.
+  #commandUrl = null;
 
   /** The session of the plugin that delivers or did so last, null before. */
   session = null;
 
   /** The complete state. A topic that is not in it is not known. */
-  replace({ session, topics }) {
+  replace({ session, topics, capabilities = {} }) {
     this.#isConnected = true;
+    this.#capabilities = capabilities;
+    this.#commandUrl = null;
     this.#hasAnswered = true;
     this.session = session;
     this.#topics.clear();
@@ -180,6 +187,8 @@ class LiveState {
     } else {
       this.#errors.delete(topic);
       known.set(topic, data);
+      // A plugin without jobs has no commands either.
+      if (topic === 'jobs') this.#commandUrl = getUrls().API_URL;
     }
   }
 
@@ -189,8 +198,12 @@ class LiveState {
     this.#topics.clear();
   }
 
-  /** The rig does not deliver, or not any more: from here on the old ways do everything. */
-  release() {
+  /**
+   * The rig does not deliver, or not any more: from here on the old ways do everything.
+   * @param {{ hasNoV3?: boolean }} [reason] it has said that it does not know v3
+   */
+  release({ hasNoV3 = false } = {}) {
+    if (hasNoV3) this.#commandUrl = null;
     this.suspend();
     this.#lists.clear();
     this.#hasAnswered = true;
@@ -225,6 +238,17 @@ class LiveState {
   /** A notification the hub of PINS has shown, so v3 does not show it again. */
   noteShown(notification) {
     messagePopups.noteShown(notification);
+  }
+
+  /** Whether the topics are up to date right now, through the socket or by reading the state. */
+  get isDelivering() {
+    return this.#isConnected;
+  }
+
+  /** Whether the commands of this device go to v3. */
+  takesCommands(topic) {
+    if (rigConnectionMode() !== 'v3' || this.#commandUrl !== getUrls().API_URL) return false;
+    return topic !== 'guidecamera' || this.#capabilities.guideCamera === true;
   }
 
   /** Whether v3 delivers this store field, so nobody else may ask for it or write it. */

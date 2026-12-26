@@ -10,6 +10,7 @@ import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useAutofocusStore } from '@/store/autofocusStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { imageHistory } from './imageHistory';
+import rigJobs from './rigJobs';
 import {
   DIALOG_TYPES,
   toAutofocusInfo,
@@ -202,4 +203,5 @@ export const LIST_TOPICS = {
   autofocus: writeAutofocus,
   flats: writeFlats,
   images: (images) => imageHistory.show(images),
+  jobs: (jobs) => rigJobs.show(jobs),
 };

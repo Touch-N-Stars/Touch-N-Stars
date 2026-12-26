@@ -22,14 +22,56 @@ export class RigCommandError extends Error {
    * @param {string} failure.message for logs only
    * @param {boolean} [failure.isObsolete] the rig or its session is no longer the one it was sent
    *   to: nothing may follow from it
+   * @param {boolean} [failure.isAborted] the app itself gave the request up, e.g. because of a resume
+   * @param {boolean} [failure.isCanceled] it had started and was canceled, by whomever
    */
-  constructor({ code = null, status = null, message, isObsolete = false }) {
+  constructor({
+    code = null,
+    status = null,
+    message,
+    isObsolete = false,
+    isAborted = false,
+    isCanceled = false,
+  }) {
     super(message);
-    Object.assign(this, { code, status, isObsolete });
+    Object.assign(this, { code, status, isObsolete, isAborted, isCanceled });
   }
 }
 
-const currentRig = () => `${getUrls().API_URL} ${liveState.session}`;
+const currentRig = () => ({ url: getUrls().API_URL, session: liveState.session });
+
+function isOtherRig(rig, repeat) {
+  const { url, session } = currentRig();
+  if (url !== rig.url) return true;
+  // Not known yet right after a resume. Only a repetition must be sure that it is the same one.
+  return session !== rig.session && (repeat || rig.session !== null);
+}
+
+function toError(error, isObsolete) {
+  const { status, data: refusal } = error?.response ?? {};
+  return new RigCommandError({
+    code: refusal?.code,
+    status,
+    message: refusal?.message ?? error?.message ?? 'the rig has changed',
+    isObsolete,
+    isAborted: error?.code === 'ERR_CANCELED',
+  });
+}
+
+/**
+ * Reads something that is not in the state.
+ * @param {string} path below /api/v3/
+ * @throws {RigCommandError}
+ */
+export async function readRig(path, { timeout = TIMEOUT_MS } = {}) {
+  const { API_URL } = getUrls();
+  const isObsolete = () => API_URL !== getUrls().API_URL;
+  const { data } = await rawHttp
+    .request({ method: 'GET', url: `${API_URL}v3/${path}`, timeout })
+    .catch((error) => Promise.reject(toError(error, isObsolete())));
+  if (isObsolete()) throw toError(null, true);
+  return data;
+}
 
 // Not crypto.randomUUID(): the app is served over http, where browsers do not offer it.
 const newRequestId = () =>
@@ -39,7 +81,7 @@ const newRequestId = () =>
 
 /**
  * @param {string} path below /api/v3/
- * @param {object} [body] without the requestId
+ * @param {object} [body] without the requestId; a DELETE has none
  * @param {object} [options]
  * @param {string} [options.method]
  * @param {boolean} [options.repeat] Tries again for a few seconds when there was no answer, with the
@@ -51,8 +93,8 @@ const newRequestId = () =>
  */
 export async function sendCommand(path, body = {}, { method = 'POST', repeat = false } = {}) {
   const rig = currentRig();
-  const url = `${getUrls().API_URL}v3/${path}`;
-  const data = { ...body, requestId: newRequestId() };
+  const url = `${rig.url}v3/${path}`;
+  const data = method === 'DELETE' ? undefined : { ...body, requestId: newRequestId() };
   const startedAt = Date.now();
 
   for (let attempt = 0; ; attempt++) {
@@ -61,7 +103,7 @@ export async function sendCommand(path, body = {}, { method = 'POST', repeat = f
       .then((response) => ({ answer: response.data }))
       .catch((error) => ({ error }));
 
-    const isObsolete = rig !== currentRig();
+    const isObsolete = isOtherRig(rig, repeat);
     if (!error && !isObsolete) return answer;
 
     const pause = REPEAT_PAUSES_MS[attempt];
@@ -75,15 +117,9 @@ export async function sendCommand(path, body = {}, { method = 'POST', repeat = f
     if (mayRepeat) {
       await new Promise((resolve) => setTimeout(resolve, pause));
       // Asked after the pause: the device can have been asleep meanwhile.
-      if (rig === currentRig() && Date.now() - startedAt <= REPEAT_WITHIN_MS) continue;
+      if (!isOtherRig(rig, repeat) && Date.now() - startedAt <= REPEAT_WITHIN_MS) continue;
     }
 
-    const { status, data: refusal } = error?.response ?? {};
-    throw new RigCommandError({
-      code: refusal?.code,
-      status,
-      message: refusal?.message ?? error?.message ?? 'the rig has changed',
-      isObsolete: rig !== currentRig(),
-    });
+    throw toError(error, isOtherRig(rig, repeat));
   }
 }

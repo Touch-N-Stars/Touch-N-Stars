@@ -64,14 +64,16 @@ test('a command returns the result and has a requestId of its own', async (t) =>
   const { requests } = setup(t, () => ({ jobId: 'af-17' }));
   assert.deepEqual(await sendCommand('autofocus', { filter: 'L' }), { jobId: 'af-17' });
   await sendCommand('autofocus');
-  await sendCommand('autofocus/af-17', undefined, { method: 'DELETE' });
+  await sendCommand('jobs/af-17', undefined, { method: 'DELETE' });
   assert.deepEqual(
     requests.map(({ method }) => method),
     ['POST', 'POST', 'DELETE']
   );
   assert.equal(requests[0].data.filter, 'L');
+  // The contract has no body for it.
+  assert.equal(requests.pop().data, undefined);
   const ids = requests.map(({ data }) => data.requestId);
-  assert.equal(new Set(ids).size, 3);
+  assert.equal(new Set(ids).size, 2);
   ids.forEach((id) => assert.ok(typeof id === 'string' && id.length >= 16 && id.length <= 200));
 });
 

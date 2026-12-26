@@ -28,14 +28,14 @@
 
 <script setup>
 import { watch } from 'vue';
-import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
+import { selectFilter } from './selectFilter';
 
 const store = apiStore();
 
 async function changeFilter() {
   try {
-    await apiService.changeFilter(store.filterNr);
+    await selectFilter();
   } catch (error) {
     console.log('Error:', error);
   }

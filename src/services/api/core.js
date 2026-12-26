@@ -105,6 +105,19 @@ export const getPinsDaemonAuthHeaders = () => {
   };
 };
 
+// Set by src/services/rig/deviceCommands.js, which cannot be imported here: it needs the stores,
+// and they need apiService.
+let sendOverV3 = () => null;
+export const setDeviceCommands = (send) => {
+  sendOverV3 = send;
+};
+
+/**
+ * Sends a device command over the v3 contract if the rig takes it that way.
+ * @returns {Promise<object>|null} the answer in the shape of the ninaAPI, null for the old way
+ */
+export const overV3 = (topic, action, params, config) => sendOverV3(topic, action, params, config);
+
 // The global axios interceptors (errorHandler.js) resolve every failed request into a mock
 // { Success: false, StatusCode } response, which hides the HTTP status and body. Feature
 // detection has to tell an unknown route (HTML 404) from a JSON error of an existing

@@ -268,7 +268,7 @@ export function failedRequestData({ status, body, method = 'GET', networkMessage
  * Shows toast notification with rate limiting
  * @param {Object} options - Toast options
  */
-function showToast({ type, title, message, cacheKey }) {
+export function showToast({ type, title, message, cacheKey }) {
   const toastStore = useToastStore();
   const now = Date.now();
 

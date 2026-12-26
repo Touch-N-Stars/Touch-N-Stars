@@ -20,6 +20,11 @@ const RIG_CONNECTIONS = [
     group: ['**/rig/legacy/*', '@microsoft/signalr'],
     message: 'Use the topics of src/services/rig/rigConnections.js.',
   },
+  {
+    group: ['**/rig/rigCommands', '**/rig/rigJobs', '**/rig/deviceCommands'],
+    message:
+      'Use the methods of apiService: src/services/rig/deviceCommands.js decides where a command goes.',
+  },
 ];
 // no-restricted-imports does not see import().
 const RIG_CONNECTIONS_DYNAMIC = {

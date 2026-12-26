@@ -29,6 +29,7 @@
 <script setup>
 import { apiStore } from '@/store/store';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { computed, ref, watch } from 'vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import {
@@ -50,7 +51,11 @@ async function moveFocuser(newPosiont) {
   newPosiont = Math.max(0, Math.round(newPosiont));
   try {
     console.log('Change focuser positon from', currentPosition, 'to', newPosiont);
-    await apiService.moveFocuser(newPosiont);
+    const response = await apiService.moveFocuser(newPosiont);
+    if (reportBackendRefusal(response, 'components.backendErrors.focuserMove')) {
+      loadingButton.value = null;
+      return;
+    }
     isMoving.value = true;
 
     if (timeoutId.value) clearTimeout(timeoutId.value);

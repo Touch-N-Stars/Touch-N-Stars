@@ -9,7 +9,7 @@ import { PowerBlocked } from '@/services/pinsPower';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useDeviceProblemStore } from '@/store/deviceProblemStore';
-import { isBackendRefusal } from '@/utils/backendErrors';
+import { hasNoAnswer, isBackendRefusal } from '@/utils/backendErrors';
 import { checkMountConnectionPermission } from '@/utils/locationSyncUtils';
 import {
   DEVICE_MAP,
@@ -50,7 +50,7 @@ function requireConnected(response) {
     throw new ConnectCancelled(error.message);
   }
   // No HTTP answer at all (see failedRequestData): nothing is known about the device.
-  error.noAnswer = /^Connection failed:/.test(response?.Error ?? '');
+  error.noAnswer = hasNoAnswer(response);
   throw error;
 }
 

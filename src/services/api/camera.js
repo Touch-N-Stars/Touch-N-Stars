@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest } from './core';
+import { getUrls, overV3, simpleGetRequest } from './core';
 
 // The imaging camera and PINS' guide camera slot share the same routes under
 // /equipment/camera and /equipment/guidecamera: one implementation per call for both slots.
@@ -8,7 +8,10 @@ const GUIDE_CAMERA = 'guidecamera';
 
 function slotAction(slot, action, config) {
   const { BASE_URL } = getUrls();
-  return simpleGetRequest(`${BASE_URL}/equipment/${slot}/${action}`, config);
+  return (
+    overV3(slot, action, null, config) ??
+    simpleGetRequest(`${BASE_URL}/equipment/${slot}/${action}`, config)
+  );
 }
 
 async function slotGet(slot, path, params, config = {}) {

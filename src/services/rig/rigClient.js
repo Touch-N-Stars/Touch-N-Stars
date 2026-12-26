@@ -106,7 +106,7 @@ class RigConnection {
 
   #useOldPaths(reason) {
     console.log(`[Rig] ${reason}, using the old paths`);
-    liveState.release();
+    liveState.release({ hasNoV3: true });
   }
 
   /** Leaves it to the caller what becomes of the live state. */

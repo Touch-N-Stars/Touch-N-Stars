@@ -30,6 +30,7 @@
 import { onMounted, ref } from 'vue';
 import { StopIcon } from '@heroicons/vue/24/outline';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { apiStore } from '@/store/store';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 
@@ -38,7 +39,8 @@ const rotatorPosition = ref(0);
 
 async function moveRotator() {
   try {
-    await apiService.moveMechanicalRotator(rotatorPosition.value);
+    const response = await apiService.moveMechanicalRotator(rotatorPosition.value);
+    if (reportBackendRefusal(response, 'components.backendErrors.rotatorMove')) return;
     console.log('Rotator rotating');
   } catch (error) {
     console.log('Error parking mount');
@@ -47,7 +49,8 @@ async function moveRotator() {
 
 async function moveStop() {
   try {
-    await apiService.rotatorAction('stop-move');
+    const response = await apiService.rotatorAction('stop-move');
+    if (reportBackendRefusal(response, 'components.backendErrors.rotatorStop')) return;
     console.log('Rotator stopped');
   } catch (error) {
     console.log('Error parking mount');

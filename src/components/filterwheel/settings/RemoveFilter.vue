@@ -38,6 +38,7 @@
 <script setup>
 import { ref } from 'vue';
 import apiServeice from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { apiStore } from '@/store/store';
 import Modal from '@/components/helpers/Modal.vue';
 
@@ -58,7 +59,8 @@ const showModal = ref(false);
 
 async function confirmRemoveFilter() {
   try {
-    await apiServeice.removeFilter(props.filterId);
+    const response = await apiServeice.removeFilter(props.filterId);
+    reportBackendRefusal(response, 'components.backendErrors.filterRemove');
     await store.fetchProfilInfos();
     showModal.value = false;
   } catch (error) {

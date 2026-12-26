@@ -22,6 +22,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { useFocuserStore } from '@/store/focuserStore';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 
@@ -41,7 +42,10 @@ watch(
 
 async function setTemperature(val) {
   try {
-    await apiService.focusAction(`set-setting?settingName=HeatingTemperature&newValue=${val}`);
+    const response = await apiService.focusAction(
+      `set-setting?settingName=HeatingTemperature&newValue=${val}`
+    );
+    reportBackendRefusal(response, 'components.backendErrors.deviceSetting');
   } catch (error) {
     console.log('[pinsSetHeatingTemperature] Error:', error);
   }

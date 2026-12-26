@@ -1,19 +1,27 @@
 import axios from 'axios';
-import { DEFAULT_TIMEOUT, getUrls, getWithParams, simpleGetRequest } from './core';
+import { DEFAULT_TIMEOUT, getUrls, getWithParams, overV3, simpleGetRequest } from './core';
 
 export default {
   //-------------------------------------  Filterwheel ---------------------------------------
   filterAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/filterwheel/${action}`, config);
+    return (
+      overV3('filterwheel', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/filterwheel/${action}`, config)
+    );
   },
 
   filterCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/filterwheel/cancel-connect`);
+    return (
+      overV3('filterwheel', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/filterwheel/cancel-connect`)
+    );
   },
 
   async changeFilter(filterId) {
+    const sent = overV3('filterwheel', 'change-filter', { filterId });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/filterwheel/change-filter`, {
@@ -27,6 +35,8 @@ export default {
   },
 
   async removeFilter(filterNr) {
+    const sent = overV3('filterwheel', 'remove-filter', { filterId: filterNr });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/filterwheel/remove-filter`, {
@@ -41,15 +51,23 @@ export default {
   //-------------------------------------  Rotator ---------------------------------------
   rotatorAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/rotator/${action}`, config);
+    return (
+      overV3('rotator', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/rotator/${action}`, config)
+    );
   },
 
   rotatorCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/rotator/cancel-connect`);
+    return (
+      overV3('rotator', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/rotator/cancel-connect`)
+    );
   },
 
   async moveRotator(position) {
+    const sent = overV3('rotator', 'move', { position });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/rotator/move`, {
@@ -63,6 +81,8 @@ export default {
   },
 
   async moveMechanicalRotator(position) {
+    const sent = overV3('rotator', 'move-mechanical', { position });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/rotator/move-mechanical`, {
@@ -76,6 +96,8 @@ export default {
   },
 
   async getRotatorBacklash() {
+    const sent = overV3('rotator', 'get-backlash');
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/rotator/get-backlash`);
@@ -87,6 +109,8 @@ export default {
   },
 
   async setRotatorBacklash(angle) {
+    const sent = overV3('rotator', 'set-backlash', { angle });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/rotator/set-backlash`, {
@@ -102,28 +126,42 @@ export default {
   //-------------------------------------  dome ---------------------------------------
   domeAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/dome/${action}`, config);
+    return (
+      overV3('dome', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/dome/${action}`, config)
+    );
   },
 
   domeCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/dome/cancel-connect`);
+    return (
+      overV3('dome', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/dome/cancel-connect`)
+    );
   },
 
   //-------------------------------------  focuser ---------------------------------------
   focusAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/focuser/${action}`, config);
+    return (
+      overV3('focuser', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/focuser/${action}`, config)
+    );
   },
 
   focusCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/focuser/cancel-connect`);
+    return (
+      overV3('focuser', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/focuser/cancel-connect`)
+    );
   },
 
   focuserAfAction(action) {
     const { API_URL } = getUrls();
-    return simpleGetRequest(`${API_URL}autofocus/${action}`);
+    return (
+      overV3('focuser', `autofocus-${action}`) ?? simpleGetRequest(`${API_URL}autofocus/${action}`)
+    );
   },
 
   focuserLastAf() {
@@ -132,6 +170,8 @@ export default {
   },
 
   async moveFocuser(position) {
+    const sent = overV3('focuser', 'move', { position });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/focuser/move`, {
@@ -147,15 +187,23 @@ export default {
   //-------------------------------------  Switch ----------------------------------------
   switchAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/switch/${action}`, config);
+    return (
+      overV3('switch', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/switch/${action}`, config)
+    );
   },
 
   switchCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/switch/cancel-connect`);
+    return (
+      overV3('switch', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/switch/cancel-connect`)
+    );
   },
 
   async setSwitch(id, value) {
+    const sent = overV3('switch', 'set', { index: id, value });
+    if (sent) return sent;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/switch/set`, {
@@ -174,12 +222,18 @@ export default {
   //-------------------------------------  Weather ----------------------------------------
   weatherAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/weather/${action}`, config);
+    return (
+      overV3('weather', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/weather/${action}`, config)
+    );
   },
 
   weatherCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/weather/cancel-connect`);
+    return (
+      overV3('weather', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/weather/cancel-connect`)
+    );
   },
 
   //------------------------------------- AlpacaDirect ----------------------------------------
@@ -205,12 +259,18 @@ export default {
 
   guiderAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/guider/${action}`, config);
+    return (
+      overV3('guider', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/guider/${action}`, config)
+    );
   },
 
   guiderCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/guider/cancel-connect`);
+    return (
+      overV3('guider', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/guider/cancel-connect`)
+    );
   },
 
   // PINS only. Every guide step since the API started; `after` is the Id of the last known step.
@@ -243,11 +303,17 @@ export default {
   //-------------------------------------  safety ---------------------------------------
   safetyAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/safetymonitor/${action}`, config);
+    return (
+      overV3('safetymonitor', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/safetymonitor/${action}`, config)
+    );
   },
 
   safetyCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/safetymonitor/cancel-connect`);
+    return (
+      overV3('safetymonitor', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/safetymonitor/cancel-connect`)
+    );
   },
 };

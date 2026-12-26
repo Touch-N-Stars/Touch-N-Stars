@@ -20,6 +20,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { useFocuserStore } from '@/store/focuserStore';
 
 const focuserStore = useFocuserStore();
@@ -38,7 +39,10 @@ watch(
 
 async function setMotorSpeed() {
   try {
-    await apiService.focusAction(`set-setting?settingName=MotorSpeed&newValue=${motorSpeed.value}`);
+    const response = await apiService.focusAction(
+      `set-setting?settingName=MotorSpeed&newValue=${motorSpeed.value}`
+    );
+    reportBackendRefusal(response, 'components.backendErrors.deviceSetting');
   } catch (error) {
     console.log('[pinsSetMotorSpeedControl] Error:', error);
   }
