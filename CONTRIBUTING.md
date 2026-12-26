@@ -121,6 +121,28 @@ npm run generate-whats-new
 Review generated diffs. Do not commit `dist/`, `.cache/`, or local test-deploy
 artifacts.
 
+## Branches: 6.x and V7
+
+Two versions are developed side by side:
+
+| Branch    | Content                                     |
+| --------- | ------------------------------------------- |
+| `master`  | Released state of 6.x                       |
+| `develop` | Ongoing 6.x development                     |
+| `v7`      | Everything for V7, including the new layout |
+
+- Changes flow from 6.x to V7 only: merge `develop` into `v7` regularly, never
+  `v7` or a branch based on it into `develop` or `master`.
+- Branch from `develop` when a change belongs in both versions, and open the
+  pull request against `develop`. It reaches V7 with the next merge.
+- Branch from `v7` only for changes that are meant for V7 alone.
+- When a fix made on `v7` is also needed in 6.x, bring it over with
+  `git cherry-pick -x`.
+
+Once V7 is stable, `release/6.x` branches off `develop` for further 6.x fixes,
+and `v7` is merged into `develop` a single time. From then on fixes go from
+`release/6.x` to `develop`.
+
 ## Commits and pull requests
 
 Use a short conventional prefix such as `feat:`, `fix:`, `docs:`, `refactor:`,
