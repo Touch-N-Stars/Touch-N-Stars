@@ -5807,6 +5807,18 @@
       "currentFilter": "Filtre Actuel",
       "position": "Position",
       "availableFilters": "Filtres Disponibles",
+      "offsets": {
+        "title": "Décalages de mise au point",
+        "measure": "Mesurer les décalages",
+        "hint": "Fait plusieurs mises au point avec chaque filtre et en déduit les décalages.",
+        "running": "Mesure en cours : {filter}, filtre {current} sur {total}, itération {loop} sur {loops}",
+        "show": "Afficher la mesure",
+        "pending": "La mesure est terminée. Ses décalages ne sont pas encore dans le profil.",
+        "review": "Vérifier le résultat",
+        "failed": "La dernière mesure a échoué : {reason}",
+        "locked": "Les filtres pourront de nouveau être modifiés une fois la mesure terminée et son résultat accepté ou rejeté.",
+        "unavailable": "Cette version du plugin ne peut pas mesurer les décalages des filtres."
+      },
       "settings": {
         "title": "Paramètres de filtre",
         "FilterWheelFilters": {

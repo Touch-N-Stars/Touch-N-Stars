@@ -10,6 +10,7 @@ const SettingsPage = () => import('@/views/SettingsPage.vue');
 const FlatdevicePage = () => import('@/views/FlatdevicePage.vue');
 const SwitchPage = () => import('@/views/SwitchPage.vue');
 const FilterwheelPage = () => import('@/views/FilterwheelPage.vue');
+const FilterOffsetsPage = () => import('@/views/FilterOffsetsPage.vue');
 const RotatorPage = () => import('@/views/RotatorPage.vue');
 const Flatassistant = () => import('@/views/FlatassistantPage.vue');
 const FocusPage = () => import('@/views/FocusPage.vue');
@@ -44,6 +45,7 @@ const routes = [
   },
   { path: '/switch', component: SwitchPage },
   { path: '/filterwheel', component: FilterwheelPage },
+  { path: '/filterwheel/offsets', component: FilterOffsetsPage },
   { path: '/rotator', component: RotatorPage },
   { path: '/flats', component: Flatassistant },
   { path: '/sequence', component: SequencePage },

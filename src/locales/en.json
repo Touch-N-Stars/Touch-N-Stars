@@ -5879,6 +5879,18 @@
         "swapBinning": "Their binnings differ and stay with the position; change them in N.I.N.A.",
         "swapLocked": "The position cannot be changed while a sequence runs or the wheel turns."
       },
+      "offsets": {
+        "title": "Focus offsets",
+        "measure": "Measure offsets",
+        "hint": "Focuses with every filter several times and works out the offsets from it.",
+        "running": "Measuring: {filter}, filter {current} of {total}, iteration {loop} of {loops}",
+        "show": "Show measurement",
+        "pending": "The measurement is done. Its offsets are not in the profile yet.",
+        "review": "Check result",
+        "failed": "The last measurement failed: {reason}",
+        "locked": "The filters can be changed again once the measurement has ended and its result was accepted or discarded.",
+        "unavailable": "This version of the plugin cannot measure filter offsets."
+      },
       "indi": {
         "settings": "Filter Wheel Settings"
       },

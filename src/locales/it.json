@@ -5807,6 +5807,18 @@
       "currentFilter": "Filtro Attuale",
       "position": "Posizione",
       "availableFilters": "Filtri Disponibili",
+      "offsets": {
+        "title": "Offset di messa a fuoco",
+        "measure": "Misura gli offset",
+        "hint": "Mette a fuoco più volte con ogni filtro e ne ricava gli offset.",
+        "running": "Misurazione: {filter}, filtro {current} di {total}, iterazione {loop} di {loops}",
+        "show": "Mostra misurazione",
+        "pending": "La misurazione è terminata. I suoi offset non sono ancora nel profilo.",
+        "review": "Controlla il risultato",
+        "failed": "L'ultima misurazione non è riuscita: {reason}",
+        "locked": "I filtri si potranno modificare di nuovo quando la misurazione sarà terminata e il risultato accettato o scartato.",
+        "unavailable": "Questa versione del plugin non può misurare gli offset dei filtri."
+      },
       "settings": {
         "title": "Impostazioni filtro",
         "FilterWheelFilters": {

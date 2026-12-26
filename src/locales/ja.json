@@ -5816,6 +5816,18 @@
       "currentFilter": "現在のフィルター",
       "position": "位置",
       "availableFilters": "利用可能なフィルター",
+      "offsets": {
+        "title": "ピントオフセット",
+        "measure": "オフセットを測定",
+        "hint": "各フィルターで数回ピントを合わせ、その結果からオフセットを計算します。",
+        "running": "測定中: {filter}、フィルター {current}/{total}、反復 {loop}/{loops}",
+        "show": "測定を表示",
+        "pending": "測定が完了しました。オフセットはまだプロファイルに反映されていません。",
+        "review": "結果を確認",
+        "failed": "前回の測定に失敗しました: {reason}",
+        "locked": "測定が終了し、結果を適用または破棄すると、フィルターを再び変更できます。",
+        "unavailable": "このバージョンのプラグインではフィルターオフセットを測定できません。"
+      },
       "settings": {
         "title": "フィルター設定",
         "FilterWheelFilters": {

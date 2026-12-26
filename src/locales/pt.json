@@ -5807,6 +5807,18 @@
       "currentFilter": "Filtro atual",
       "position": "Posição",
       "availableFilters": "Filtros disponíveis",
+      "offsets": {
+        "title": "Deslocamentos de foco",
+        "measure": "Medir deslocamentos",
+        "hint": "Foca várias vezes com cada filtro e calcula os deslocamentos a partir daí.",
+        "running": "A medir: {filter}, filtro {current} de {total}, iteração {loop} de {loops}",
+        "show": "Mostrar medição",
+        "pending": "A medição terminou. Os seus deslocamentos ainda não estão no perfil.",
+        "review": "Verificar resultado",
+        "failed": "A última medição falhou: {reason}",
+        "locked": "Os filtros poderão voltar a ser alterados quando a medição terminar e o resultado for aceite ou rejeitado.",
+        "unavailable": "Esta versão do plugin não consegue medir os deslocamentos dos filtros."
+      },
       "settings": {
         "title": "Configurações de filtro",
         "FilterWheelFilters": {

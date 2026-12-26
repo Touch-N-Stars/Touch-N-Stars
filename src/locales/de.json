@@ -5848,6 +5848,18 @@
       "currentFilter": "Aktueller Filter",
       "position": "Position",
       "availableFilters": "Verfügbare Filter",
+      "offsets": {
+        "title": "Fokus-Offsets",
+        "measure": "Offsets messen",
+        "hint": "Fokussiert mehrmals mit jedem Filter und berechnet daraus die Offsets.",
+        "running": "Messung läuft: {filter}, Filter {current} von {total}, Iteration {loop} von {loops}",
+        "show": "Messung anzeigen",
+        "pending": "Die Messung ist fertig. Ihre Offsets stehen noch nicht im Profil.",
+        "review": "Ergebnis prüfen",
+        "failed": "Die letzte Messung ist fehlgeschlagen: {reason}",
+        "locked": "Die Filter lassen sich wieder ändern, sobald die Messung beendet und ihr Ergebnis übernommen oder verworfen ist.",
+        "unavailable": "Diese Version des Plugins kann keine Filter-Offsets messen."
+      },
       "settings": {
         "title": "Filtereinstellungen",
         "FilterWheelFilters": {

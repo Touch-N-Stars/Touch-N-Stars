@@ -40,7 +40,7 @@
         <select
           :value="index"
           class="tns-select w-40!"
-          :disabled="busy || locked"
+          :disabled="busy || Boolean(lockReason)"
           :data-testid="`filter-slot-${index}`"
           @change="chooseSlot"
         >
@@ -49,8 +49,8 @@
           </option>
         </select>
       </label>
-      <p v-if="locked" class="text-xs text-content-muted">
-        {{ $t('components.filterwheel.settings.swapLocked') }}
+      <p v-if="lockReason" class="text-xs text-content-muted">
+        {{ lockReason }}
       </p>
     </div>
     <button type="button" class="tns-btn-danger" :disabled="busy" @click="$emit('remove')">
@@ -77,7 +77,8 @@ const props = defineProps({
   busy: { type: Boolean, default: false },
   // All entries, see filterEntries(); choosing one swaps the places
   slots: { type: Array, default: () => [] },
-  locked: { type: Boolean, default: false },
+  // Why the place cannot be changed right now, empty when it can
+  lockReason: { type: String, default: '' },
 });
 const emit = defineEmits(['remove', 'swap']);
 

@@ -1,9 +1,9 @@
 <template>
-  <div class="rounded-xl border border-gray-700/70 bg-gray-900/50 p-4">
-    <h2 class="text-sm font-semibold text-gray-300">{{ $t('plugins.filterOffset.board') }}</h2>
-    <p class="mt-1 text-xs text-gray-500">{{ $t('plugins.filterOffset.boardHint') }}</p>
+  <div class="tns-card">
+    <h2 class="tns-section-title">{{ $t('plugins.filterOffset.board') }}</h2>
+    <p class="mt-1 text-xs text-content-muted">{{ $t('plugins.filterOffset.boardHint') }}</p>
 
-    <p v-if="rows.length === 0" class="py-6 text-center text-sm text-gray-500">
+    <p v-if="rows.length === 0" class="py-6 text-center text-sm text-content-muted">
       {{ $t('plugins.filterOffset.noMeasurements') }}
     </p>
 
@@ -12,14 +12,14 @@
     <div v-else class="mt-3 overflow-x-auto">
       <table class="w-full min-w-max text-sm">
         <thead>
-          <tr class="border-b border-gray-700 text-xs text-gray-400">
-            <th class="sticky left-0 bg-gray-900 pb-2 pr-4 text-left font-medium">
+          <tr class="border-b border-line-strong text-xs text-content-muted">
+            <th class="sticky left-0 bg-surface-1 pb-2 pr-4 text-left font-medium">
               {{ $t('plugins.filterOffset.filter') }}
             </th>
             <th v-for="loop in loopColumns" :key="loop" class="px-2 pb-2 text-right font-medium">
               {{ $t('plugins.filterOffset.loopShort', { n: loop }) }}
             </th>
-            <th class="border-l border-gray-700/70 px-2 pb-2 text-right font-medium">
+            <th class="border-l border-line-strong px-2 pb-2 text-right font-medium">
               {{ $t('plugins.filterOffset.samplesUsed') }}
             </th>
             <th class="px-2 pb-2 text-right font-medium">
@@ -31,14 +31,10 @@
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="row in rows"
-            :key="row.position"
-            class="border-b border-gray-800/50 last:border-0"
-          >
-            <td class="sticky left-0 bg-gray-900 py-1.5 pr-4 text-white">
+          <tr v-for="row in rows" :key="row.position" class="border-b border-line last:border-0">
+            <td class="sticky left-0 bg-surface-1 py-1.5 pr-4 text-content">
               {{ row.name }}
-              <span class="ml-1 text-xs text-gray-500">#{{ row.position }}</span>
+              <span class="ml-1 text-xs text-content-muted">#{{ row.position + 1 }}</span>
             </td>
 
             <td
@@ -51,24 +47,24 @@
               {{ cellText(cell) }}
               <!-- A measurement the retry rescued cost two AutoFocus runs and is a filter worth
                    watching, so it does not get to look like a clean first-try result. -->
-              <span v-if="cell.measurement?.FirstFailure" class="text-amber-400">*</span>
+              <span v-if="cell.measurement?.FirstFailure" class="text-status-warn">*</span>
             </td>
 
             <td
-              class="border-l border-gray-700/70 px-2 py-1.5 text-right font-mono text-gray-300"
-              :class="{ 'text-amber-300': row.hasDroppedSamples }"
+              class="border-l border-line-strong px-2 py-1.5 text-right font-mono text-content"
+              :class="{ 'text-status-warn': row.hasDroppedSamples }"
               :title="summaryTitle(row)"
             >
               {{ row.used }}/{{ row.loops }}
             </td>
-            <td class="px-2 py-1.5 text-right font-mono text-gray-300">
+            <td class="px-2 py-1.5 text-right font-mono text-content">
               {{ row.spread ?? '–' }}
             </td>
             <!-- An offset the run never measured is still a number the profile will be given, so it
                  is shown — just not in the colour that says "this was measured". -->
             <td
               class="py-1.5 pl-2 text-right font-mono"
-              :class="row.used > 0 ? 'text-green-200' : 'text-gray-500'"
+              :class="row.used > 0 ? 'text-status-ok' : 'text-content-muted'"
             >
               {{ row.offset ?? '–' }}
             </td>
@@ -81,9 +77,9 @@
          The rejection threshold is deliberately not stated here: it is usually set by each filter's
          own scatter, so it varies per row and lives in that row's tooltip instead of pretending to be
          one number for the whole run. -->
-    <div v-if="details.length" class="mt-3 text-xs text-gray-500">
+    <div v-if="details.length" class="mt-3 text-xs text-content-muted">
       {{ $t('plugins.filterOffset.drift') }}:
-      <span class="font-mono text-gray-400">
+      <span class="font-mono text-content-muted">
         {{ $t('plugins.filterOffset.stepsPerLoop', { value: formatSigned(-temperatureDrift) }) }}
       </span>
     </div>
@@ -185,9 +181,9 @@ function cellText(cell) {
 }
 
 function cellClass(cell) {
-  if (!cell.measurement) return 'text-gray-700';
-  if (!hasPosition(cell.measurement)) return 'text-red-400';
-  return cell.measurement.Rejected ? 'text-amber-400 line-through' : 'text-white';
+  if (!cell.measurement) return 'text-content-faint';
+  if (!hasPosition(cell.measurement)) return 'text-status-danger';
+  return cell.measurement.Rejected ? 'text-status-warn line-through' : 'text-content';
 }
 
 function cellTitle(cell, row) {

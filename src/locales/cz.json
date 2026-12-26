@@ -5807,6 +5807,18 @@
       "currentFilter": "Aktuální Filtr",
       "position": "Pozice",
       "availableFilters": "Dostupné Filtry",
+      "offsets": {
+        "title": "Posuny zaostření",
+        "measure": "Změřit posuny",
+        "hint": "Několikrát zaostří s každým filtrem a z toho vypočítá posuny.",
+        "running": "Měření: {filter}, filtr {current} z {total}, iterace {loop} z {loops}",
+        "show": "Zobrazit měření",
+        "pending": "Měření je hotové. Jeho posuny ještě nejsou v profilu.",
+        "review": "Zkontrolovat výsledek",
+        "failed": "Poslední měření selhalo: {reason}",
+        "locked": "Filtry půjde znovu měnit, až měření skončí a jeho výsledek bude přijat nebo zahozen.",
+        "unavailable": "Tato verze pluginu neumí měřit posuny filtrů."
+      },
       "settings": {
         "title": "Nastavení filtru",
         "FilterWheelFilters": {

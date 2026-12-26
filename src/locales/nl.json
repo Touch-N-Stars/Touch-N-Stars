@@ -5807,6 +5807,18 @@
       "currentFilter": "Huidige Filter",
       "position": "Positie",
       "availableFilters": "Beschikbare Filters",
+      "offsets": {
+        "title": "Focusafwijkingen",
+        "measure": "Afwijkingen meten",
+        "hint": "Stelt met elk filter meerdere keren scherp en berekent daaruit de afwijkingen.",
+        "running": "Meten: {filter}, filter {current} van {total}, iteratie {loop} van {loops}",
+        "show": "Meting tonen",
+        "pending": "De meting is klaar. De afwijkingen staan nog niet in het profiel.",
+        "review": "Resultaat bekijken",
+        "failed": "De laatste meting is mislukt: {reason}",
+        "locked": "De filters kunnen weer worden gewijzigd zodra de meting klaar is en het resultaat is geaccepteerd of verworpen.",
+        "unavailable": "Deze versie van de plugin kan geen filterafwijkingen meten."
+      },
       "settings": {
         "title": "Filterinstellingen",
         "FilterWheelFilters": {

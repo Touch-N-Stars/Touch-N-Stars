@@ -5807,6 +5807,18 @@
       "currentFilter": "Aktualny filtr",
       "position": "Pozycja",
       "availableFilters": "Dostępne filtry",
+      "offsets": {
+        "title": "Przesunięcia ostrości",
+        "measure": "Zmierz przesunięcia",
+        "hint": "Kilkakrotnie ustawia ostrość z każdym filtrem i oblicza na tej podstawie przesunięcia.",
+        "running": "Pomiar: {filter}, filtr {current} z {total}, iteracja {loop} z {loops}",
+        "show": "Pokaż pomiar",
+        "pending": "Pomiar zakończony. Jego przesunięć nie ma jeszcze w profilu.",
+        "review": "Sprawdź wynik",
+        "failed": "Ostatni pomiar nie powiódł się: {reason}",
+        "locked": "Filtry będzie można znów zmieniać, gdy pomiar się zakończy, a jego wynik zostanie przyjęty lub odrzucony.",
+        "unavailable": "Ta wersja wtyczki nie potrafi mierzyć przesunięć filtrów."
+      },
       "settings": {
         "title": "Ustawienia filtrów",
         "FilterWheelFilters": {

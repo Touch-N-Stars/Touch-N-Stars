@@ -5853,6 +5853,18 @@
       "currentFilter": "Filtre actual",
       "position": "Posició",
       "availableFilters": "Filtres disponibles",
+      "offsets": {
+        "title": "Desplaçaments d'enfocament",
+        "measure": "Mesura els desplaçaments",
+        "hint": "Enfoca diverses vegades amb cada filtre i en calcula els desplaçaments.",
+        "running": "Mesurant: {filter}, filtre {current} de {total}, iteració {loop} de {loops}",
+        "show": "Mostra la mesura",
+        "pending": "La mesura ha acabat. Els seus desplaçaments encara no són al perfil.",
+        "review": "Revisa el resultat",
+        "failed": "L'última mesura ha fallat: {reason}",
+        "locked": "Els filtres es podran tornar a canviar quan la mesura hagi acabat i se n'hagi acceptat o descartat el resultat.",
+        "unavailable": "Aquesta versió del connector no pot mesurar els desplaçaments dels filtres."
+      },
       "settings": {
         "title": "Configuració dels filtres",
         "FilterWheelFilters": {

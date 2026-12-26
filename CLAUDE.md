@@ -219,6 +219,10 @@ allowed range the rotator turns to another position than asked; `src/utils/rotat
 The Advanced API reports a filter by its position (`Id`) but changes to it by its place in the profile list, so both must
 stay equal: never write `Position`. `useFilterList().swap()` swaps what the two slots hold instead.
 
+The filter offsets are measured on `/filterwheel/offsets`, on N.I.N.A. and PINS alike. The run lives in the plugin and goes on
+without a page; until its result is accepted or discarded the filter list stays locked, because the result belongs to the slots.
+`offsetTable()` in `src/utils/filterOffsets.js` mirrors the plugin's `BuildOffsetTable`: change both or neither.
+
 The app settings (`SettingsComp`) are an overview of areas too, built from the same parts (`useOverview()`, `OverviewNav`,
 `SettingRow`, `SearchField`). `src/utils/settingsAreas.js` lists the areas; the label of a new setting belongs into `search`
 there, or the search does not find it. The PINS administration is a block of it: `/pins` opens the same page at that block, and

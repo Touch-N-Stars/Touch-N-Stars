@@ -39,23 +39,30 @@
             v-if="openIndex === index"
             :filter="filter"
             :index="index"
-            :busy="busy"
+            :busy="busy || measurement.active.value"
             :slots="entries"
-            :locked="swapLocked"
+            :lockReason="lockReason"
             @swap="askSwap(index, $event)"
             @remove="askRemove(index)"
           />
         </li>
       </ul>
-      <button type="button" class="tns-btn-secondary" :disabled="busy" @click="addFilter">
+      <button
+        type="button"
+        class="tns-btn-secondary"
+        :disabled="busy || measurement.active.value"
+        @click="addFilter"
+      >
         <PlusIcon class="h-5 w-5 shrink-0" />
         {{ $t('components.setupWizard.filterWheel.addFilter') }}
       </button>
     </section>
 
     <section v-if="store.profileInfo?.FocuserSettings" class="tns-card flex flex-col gap-2">
-      <h2 class="tns-section-title">{{ $t('components.focuser.autofocus') }}</h2>
-      <setFocuserUseFilterOffset />
+      <h2 class="tns-section-title">{{ $t('components.filterwheel.offsets.title') }}</h2>
+      <!-- A measurement switches the use of the offsets off for as long as it runs -->
+      <setFocuserUseFilterOffset v-if="!measurement.running.value" />
+      <FilterOffsetsEntry :status="measurement.status.value" />
     </section>
 
     <!-- Options of the wheel itself, only from PINS -->
@@ -86,12 +93,14 @@ import { ChevronDownIcon, PlusIcon } from '@heroicons/vue/24/outline';
 import { StarIcon } from '@heroicons/vue/24/solid';
 import setFocuserUseFilterOffset from '@/components/focuser/settings/setFocuserUseFilterOffset.vue';
 import PinsSettingToggle from '@/components/helpers/settings/PinsSettingToggle.vue';
+import { useFilterOffsetStatus } from '@/composables/useFilterOffsetStatus';
 import { useFilterList } from '@/composables/useFilterList';
 import { useFilterStore } from '@/store/filterStore';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
 import { binningsDiffer, formatOffset, hasOwnExposure } from '@/utils/filterList';
+import FilterOffsetsEntry from '../offsets/FilterOffsetsEntry.vue';
 import FilterEditor from './FilterEditor.vue';
 import pinsCalibrate from './pinsCalibrate.vue';
 import pinsSetFilterWheelAlias from './pinsSetFilterWheelAlias.vue';
@@ -104,10 +113,17 @@ const toastStore = useToastStore();
 const { entries, busy, add, remove, swap } = useFilterList();
 
 const sequenceStore = useSequenceStore();
+const measurement = useFilterOffsetStatus();
 const openIndex = ref(null);
 
-// A running sequence would go on with the wrong filter
-const swapLocked = computed(() => sequenceStore.sequenceRunning || store.filterInfo.IsMoving);
+// A running sequence would go on with the wrong filter,
+// and the result of a measurement belongs to the slots it was measured in
+const lockReason = computed(() => {
+  if (measurement.active.value) return t('components.filterwheel.offsets.locked');
+  return sequenceStore.sequenceRunning || store.filterInfo.IsMoving
+    ? t('components.filterwheel.settings.swapLocked')
+    : '';
+});
 
 const usesOffsets = computed(() =>
   Boolean(store.profileInfo?.FocuserSettings?.UseFilterWheelOffsets)
@@ -170,7 +186,7 @@ async function askSwap(index, otherIndex) {
     t('common.cancel')
   );
   // The question can stay open for long
-  if (!confirmed || swapLocked.value) return;
+  if (!confirmed || lockReason.value) return;
   if (await swap(index, otherIndex)) openIndex.value = otherIndex;
 }
 </script>

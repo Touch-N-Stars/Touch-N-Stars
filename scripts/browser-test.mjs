@@ -42,6 +42,7 @@ const ROUTES = [
   '/flat',
   '/switch',
   '/filterwheel',
+  '/filterwheel/offsets',
   '/rotator',
   '/flats',
   '/sequence',

@@ -19,6 +19,7 @@ import tenmicronApi from './api/tenmicron';
 import pluginsApi from './api/plugins';
 import atlasApi from './api/atlas';
 import nativeGuiderApi from './api/nativeGuider';
+import filterOffsetsApi from './api/filterOffsets';
 
 const apiService = {
   ...systemApi,
@@ -39,6 +40,7 @@ const apiService = {
   ...pluginsApi,
   ...atlasApi,
   ...nativeGuiderApi,
+  ...filterOffsetsApi,
 };
 
 export default apiService;

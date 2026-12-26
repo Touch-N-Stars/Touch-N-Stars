@@ -5853,6 +5853,18 @@
       "currentFilter": "현재 필터",
       "position": "위치",
       "availableFilters": "사용 가능한 필터",
+      "offsets": {
+        "title": "포커스 오프셋",
+        "measure": "오프셋 측정",
+        "hint": "각 필터로 여러 번 초점을 맞추고 그 결과로 오프셋을 계산합니다.",
+        "running": "측정 중: {filter}, 필터 {current}/{total}, 반복 {loop}/{loops}",
+        "show": "측정 보기",
+        "pending": "측정이 끝났습니다. 오프셋은 아직 프로필에 저장되지 않았습니다.",
+        "review": "결과 확인",
+        "failed": "마지막 측정에 실패했습니다: {reason}",
+        "locked": "측정이 끝나고 결과를 적용하거나 버리면 필터를 다시 변경할 수 있습니다.",
+        "unavailable": "이 버전의 플러그인은 필터 오프셋을 측정할 수 없습니다."
+      },
       "settings": {
         "title": "필터 설정",
         "FilterWheelFilters": {

@@ -5807,6 +5807,18 @@
       "currentFilter": "当前滤镜",
       "position": "位置",
       "availableFilters": "可用滤镜",
+      "offsets": {
+        "title": "对焦偏移",
+        "measure": "测量偏移",
+        "hint": "用每个滤镜多次对焦，并据此计算偏移。",
+        "running": "正在测量：{filter}，滤镜 {current}/{total}，第 {loop}/{loops} 次迭代",
+        "show": "显示测量",
+        "pending": "测量已完成，偏移尚未写入配置文件。",
+        "review": "查看结果",
+        "failed": "上次测量失败：{reason}",
+        "locked": "测量结束并接受或放弃结果后，才能再次更改滤镜。",
+        "unavailable": "此版本的插件无法测量滤镜偏移。"
+      },
       "settings": {
         "title": "滤镜设置",
         "FilterWheelFilters": {
