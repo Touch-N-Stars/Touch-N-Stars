@@ -560,7 +560,7 @@ async function checkSettingsEdges(page, viewportName) {
   );
 
   await page.setViewport(VIEWPORTS[viewportName]);
-  await openRoute(page, '/settings?tab=upgrade');
+  await openRoute(page, '/settings?tab=network');
   await page.evaluate(SETTLE);
   expect(
     await page.evaluate(`!document.querySelector('[data-testid="settings-back"]') &&
@@ -1324,7 +1324,24 @@ async function checkPins(page, viewportName, backend) {
     );
 
   pinsDaemon = true;
+  // Without the daemon the check failed on the pages before; it tries again after an hour
+  await page.evaluate(`window.realNow = Date.now; Date.now = () => realNow() + 2 * 60 * 60 * 1000`);
   await setPins(page, true);
+  // The app looks for updates by itself and points to them until "Later"
+  const NOTICE = `document.querySelector('[data-testid="pins-update-notice"]')`;
+  const UPDATE_DOT = `document.querySelector('nav [aria-label="Update available"]')`;
+  await openRoute(page, '/overview');
+  await page.waitFor(`!!${NOTICE}`, 'the note about PINS updates');
+  await page.evaluate(`Date.now = window.realNow`);
+  await page.evaluate(SETTLE);
+  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'pins-update-notice.png'));
+  expect(await page.evaluate(`!!${UPDATE_DOT}`), 'the navigation marks the updates');
+  await page.evaluate(`${NOTICE}.querySelector('button').click()`);
+  await page.evaluate(SETTLE);
+  expect(
+    await page.evaluate(`!${NOTICE} && !!${UPDATE_DOT}`),
+    '"Later" hides the note and keeps the mark'
+  );
   await openRoute(page, '/pins');
   await checkTab(
     'network',
@@ -1379,17 +1396,18 @@ async function checkPins(page, viewportName, backend) {
     'pins-repository-confirm'
   );
 
-  await checkTab('upgrade', `!!${buttonWithText('Updates available (2)')}`, 'the update hint');
-  await openDialog(
-    buttonWithText('Updates available (2)'),
-    'update list',
-    'pins-updates',
-    async () => {
-      expect(
-        await page.evaluate(`${LAST_DIALOG}.innerText.includes('pins-daemon')`),
-        'update list names the packages'
-      );
-    }
+  await checkTab(
+    'upgrade',
+    `document.body.innerText.includes('Updates available (2)')`,
+    'the update hint'
+  );
+  await page.evaluate(`${buttonWithText('Available updates')}.click()`);
+  await page.evaluate(SETTLE);
+  expect(
+    await page.evaluate(
+      `document.querySelector('[data-testid="pins-update-list"]')?.innerText.includes('pins-daemon')`
+    ),
+    'update list names the packages'
   );
 
   expect(daemonWrites().length === 0, `sends nothing to the daemon but reads (${daemonWrites()})`);

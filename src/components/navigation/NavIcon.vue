@@ -128,6 +128,12 @@
       v-if="disconnected"
       class="absolute -bottom-2 -right-2 w-4 h-4 text-status-danger bg-surface-2 rounded-full p-0.5"
     />
+    <span
+      v-if="hasUpdates"
+      role="img"
+      :aria-label="$t('updates.title')"
+      class="tns-dot absolute -top-1 -right-1 bg-accent"
+    ></span>
   </span>
 </template>
 
@@ -150,6 +156,7 @@ import {
 import CassiopeiaIcon from '@/components/icons/CassiopeiaIcon.vue';
 import MountIcon from '@/components/icons/MountIcon.vue';
 import PinsIcon from '@/components/icons/PinsIcon.vue';
+import { availableUpdatePackages } from '@/components/pins/composables/usePinsUpdates';
 import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useSequenceStore } from '@/store/sequenceStore';
@@ -180,6 +187,11 @@ const PLAIN_ICONS = {
   rig: WrenchScrewdriverIcon,
 };
 const icon = computed(() => props.pluginIcon ?? PLAIN_ICONS[props.id]);
+
+// The settings hold the updates; with four areas they are reached from the rig
+const hasUpdates = computed(
+  () => ['settings', 'rig'].includes(props.id) && availableUpdatePackages.value.length > 0
+);
 
 const cameraColor = computed(() => ({ 'text-status-ok': store.cameraInfo.IsExposing }));
 

@@ -1,114 +1,109 @@
 <template>
-  <div class="flex flex-col space-y-6">
-    <div v-if="availableUpdatePackages.length > 0" class="text-center">
-      <button
-        @click="showUpdatesModal = true"
-        class="min-h-touch text-status-warn hover:brightness-110 underline underline-offset-4 transition"
-      >
-        {{ $t('plugins.pins.updatesAvailable', { count: availableUpdatePackages.length }) }}
-      </button>
+  <div class="tns-card flex flex-col gap-3">
+    <div>
+      <h3 class="tns-section-title">{{ $t('components.settings.areas.upgrade') }}</h3>
+      <p class="text-sm text-content-muted">{{ $t('updates.pinsHint') }}</p>
     </div>
 
-    <PinsUpgradeCard
-      :status="status"
-      :active-operation="activeOperation"
-      :upgrade-exit-code="upgradeExitCode"
-      @start-upgrade="startUpgrade"
+    <SettingRow v-if="store.currentPinsVersion" :label="$t('updates.installedVersion')">
+      <span class="text-sm text-content-muted break-all">{{ store.currentPinsVersion }}</span>
+    </SettingRow>
+
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-2 text-sm" role="status">
+        <Spinner v-if="isCheckingUpdates" size="sm" />
+        <span v-else class="tns-dot" :class="state.dot"></span>
+        <span class="text-content break-words">{{ state.text }}</span>
+      </div>
+      <button
+        type="button"
+        class="tns-btn-ghost shrink-0"
+        :disabled="isCheckingUpdates || status === 'Running'"
+        @click="checkUpdates()"
+      >
+        {{ $t('plugins.pins.checkUpdates') }}
+      </button>
+    </div>
+    <p v-if="updatesCheckError" class="text-xs text-content-muted break-words">
+      {{ updatesCheckError }}
+    </p>
+
+    <template v-if="availableUpdatePackages.length">
+      <FoldButton v-model="showPackages" :label="$t('plugins.pins.updatesModalTitle')" />
+      <ul v-if="showPackages" class="flex flex-col gap-1" data-testid="pins-update-list">
+        <li
+          v-for="pkg in availableUpdatePackages"
+          :key="pkg.name"
+          class="flex flex-col rounded-control bg-surface-2 px-3 py-2"
+        >
+          <span class="text-sm text-content break-all">{{ pkg.name }}</span>
+          <span class="text-xs text-content-muted font-mono break-all">
+            {{ pkg.installedVersion || '–' }} → {{ pkg.latestVersion || '–' }}
+          </span>
+        </li>
+      </ul>
+    </template>
+
+    <p v-if="sequenceStore.sequenceRunning" class="text-sm text-status-warn">
+      {{ $t('components.ninaPluginInstall.sequenceWarning') }}
+    </p>
+    <button
+      type="button"
+      :class="availableUpdatePackages.length ? 'tns-btn-primary' : 'tns-btn-secondary'"
+      :disabled="status === 'Running'"
+      @click="startUpgrade"
+    >
+      <Spinner v-if="status === 'Running'" size="sm" />
+      {{ buttonText }}
+    </button>
+
+    <!-- How the last job ended, whichever PINS page started it -->
+    <p v-if="status !== 'Idle'" class="text-sm" :class="STATUS_COLORS[status]">
+      {{ $t(`plugins.pins.status.${status.toLowerCase()}`) }}
+    </p>
+    <p v-if="status === 'Failed' && upgradeExitCode !== null" class="text-xs text-status-danger">
+      {{ $t('plugins.pins.logs.upgradeFailed', { exitCode: upgradeExitCode }) }}
+    </p>
+    <p
+      v-if="status === 'Unknown' && activeOperation === 'upgrade'"
+      class="text-xs text-status-warn"
+    >
+      {{ $t('plugins.pins.upgradeStatusUnknown') }}
+    </p>
+
+    <FoldButton v-model="showLog" :label="$t('updates.log')" />
+    <PinsTerminalOutput
+      v-if="showLog"
+      :logs="terminalLogs"
+      @clear="pinsStore.clearTerminalLogs()"
     />
-
-    <PinsTerminalOutput :logs="terminalLogs" @clear="pinsStore.clearTerminalLogs()" />
-
-    <Modal :show="showUpdatesModal" @close="showUpdatesModal = false" maxWidth="max-w-2xl">
-      <template #header>
-        <h2 class="text-xl font-bold text-content">
-          {{ $t('plugins.pins.updatesModalTitle') }}
-        </h2>
-      </template>
-
-      <template #body>
-        <div class="w-full flex flex-col gap-4">
-          <div class="flex items-center justify-between gap-2 text-sm text-content-muted">
-            <span>
-              {{ $t('plugins.pins.updatesCheckedAt') }}:
-              {{
-                updatesCheckResult?.checkedAt
-                  ? new Date(updatesCheckResult.checkedAt).toLocaleString()
-                  : '-'
-              }}
-            </span>
-            <button
-              @click="checkUpdates()"
-              class="min-h-touch shrink-0 text-accent hover:text-content transition-colors disabled:opacity-50"
-              :disabled="isCheckingUpdates"
-            >
-              {{
-                isCheckingUpdates
-                  ? $t('plugins.pins.checkingUpdates')
-                  : $t('plugins.pins.checkUpdates')
-              }}
-            </button>
-          </div>
-
-          <div
-            v-if="updatesCheckError"
-            class="text-status-danger text-sm py-6 text-center wrap-break-word"
-          >
-            {{ updatesCheckError }}
-          </div>
-
-          <div
-            v-else-if="availableUpdatePackages.length === 0"
-            class="text-content-muted text-sm py-6 text-center"
-          >
-            {{ $t('plugins.pins.noUpdatesAvailable') }}
-          </div>
-
-          <div v-else class="max-h-80 overflow-auto border border-line rounded-card">
-            <table class="w-full text-left text-sm">
-              <thead class="bg-surface-2 text-content-muted sticky top-0">
-                <tr>
-                  <th class="px-4 py-3">{{ $t('plugins.pins.updatesPackage') }}</th>
-                  <th class="px-4 py-3">{{ $t('plugins.pins.updatesInstalled') }}</th>
-                  <th class="px-4 py-3">{{ $t('plugins.pins.updatesLatest') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="pkg in availableUpdatePackages"
-                  :key="pkg.name"
-                  class="border-t border-line text-content"
-                >
-                  <td class="px-4 py-3 font-medium">{{ pkg.name }}</td>
-                  <td class="px-4 py-3">{{ pkg.installedVersion || '-' }}</td>
-                  <td class="px-4 py-3">{{ pkg.latestVersion || '-' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="flex justify-end">
-            <button @click="showUpdatesModal = false" class="tns-btn-secondary w-auto!">
-              {{ $t('common.cancel') }}
-            </button>
-          </div>
-        </div>
-      </template>
-    </Modal>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import Modal from '@/components/helpers/Modal.vue';
-import PinsUpgradeCard from '../PinsUpgradeCard.vue';
+import { apiStore } from '@/store/store';
+import { useSequenceStore } from '@/store/sequenceStore';
+import FoldButton from '@/components/helpers/FoldButton.vue';
+import SettingRow from '@/components/helpers/SettingRow.vue';
+import Spinner from '@/components/helpers/Spinner.vue';
 import PinsTerminalOutput from '../PinsTerminalOutput.vue';
 import { usePinsJobRunner } from '../composables/usePinsJobRunner';
 import { usePinsUpgrade } from '../composables/usePinsUpgrade';
 import { usePinsUpdates } from '../composables/usePinsUpdates';
 
+const STATUS_COLORS = {
+  Running: 'text-accent',
+  Success: 'text-status-ok',
+  Failed: 'text-status-danger',
+  Unknown: 'text-status-warn',
+};
+
 const { t } = useI18n();
+const store = apiStore();
+const sequenceStore = useSequenceStore();
 const runner = usePinsJobRunner({ t });
 const { pinsStore, status, activeOperation } = runner;
 const { terminalLogs } = storeToRefs(pinsStore);
@@ -121,5 +116,30 @@ const {
   checkUpdates,
 } = usePinsUpdates({ t, runner, loadOnPins: true });
 
-const showUpdatesModal = ref(false);
+const showPackages = ref(false);
+const showLog = ref(false);
+watch(
+  () => status.value === 'Running',
+  (running) => (showLog.value ||= running),
+  { immediate: true }
+);
+
+const state = computed(() => {
+  if (isCheckingUpdates.value) return { text: t('updates.checking') };
+  if (updatesCheckError.value) return { dot: 'bg-status-warn', text: t('updates.pinsCheckFailed') };
+  const count = availableUpdatePackages.value.length;
+  if (count) return { dot: 'bg-accent', text: t('plugins.pins.updatesAvailable', { count }) };
+  return updatesCheckResult.value
+    ? { dot: 'bg-status-ok', text: t('updates.upToDate') }
+    : { dot: 'bg-content-faint', text: t('updates.notChecked') };
+});
+
+const buttonText = computed(() => {
+  if (status.value === 'Running' && activeOperation.value === 'upgrade') {
+    return t('plugins.pins.upgrading');
+  }
+  return availableUpdatePackages.value.length
+    ? t('updates.updateNow')
+    : t('plugins.pins.startUpgrade');
+});
 </script>

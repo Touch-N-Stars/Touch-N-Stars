@@ -71,7 +71,15 @@
             :aria-expanded="showMore"
             @click="showMore = true"
           >
-            <Squares2X2Icon class="w-6 h-6 lg:w-7 lg:h-7" />
+            <span class="relative">
+              <Squares2X2Icon class="w-6 h-6 lg:w-7 lg:h-7" />
+              <span
+                v-if="updatesInMore"
+                role="img"
+                :aria-label="t('updates.title')"
+                class="tns-dot absolute -top-1 -right-1 bg-accent"
+              ></span>
+            </span>
             <span class="nav-label">{{ t('nav.more') }}</span>
           </button>
         </div>
@@ -110,6 +118,7 @@ import { useOrientation } from '@/composables/useOrientation';
 import { useNavItems } from '@/composables/useNavItems';
 import { areaOfPath } from '@/utils/navAreas';
 import { isNavItemActive } from '@/utils/navItems';
+import { availableUpdatePackages } from '@/components/pins/composables/usePinsUpdates';
 import NavIcon from './navigation/NavIcon.vue';
 import NavMoreMenu from './navigation/NavMoreMenu.vue';
 
@@ -174,6 +183,11 @@ const wrapperClasses = computed(() => ({
 }));
 
 const { barItems, moreItems, simpleModeActive, areaNavigation } = useNavItems();
+
+const updatesInMore = computed(
+  () =>
+    availableUpdatePackages.value.length > 0 && moreItems.value.some(({ id }) => id === 'settings')
+);
 
 const activeId = computed(() => {
   if (areaNavigation.value) return store.showSkyAtlas ? 'skyview' : areaOfPath(route.path);

@@ -370,6 +370,7 @@ import PickerOverlay from '@/components/helpers/PickerOverlay.vue';
 import Modal from '@/components/helpers/Modal.vue';
 import { usePinsStore } from '@/store/pinsStore';
 import { clearStoredUpgradeTracking } from '@/components/pins/composables/usePinsUpgradeTracker';
+import { usePinsUpdateReminder } from '@/components/pins/composables/usePinsUpdateReminder';
 import { useUpgradeRecoveryOnPins } from '@/components/pins/composables/useUpgradeRecoveryOnPins';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { useGuiderStore } from '@/store/guiderStore';
@@ -599,6 +600,7 @@ const connectionCheckCompleted = ref(false);
 const { t } = useI18n();
 // An upgrade that outlived an app restart brings its blocking overlay back on any page.
 useUpgradeRecoveryOnPins({ t });
+usePinsUpdateReminder({ t });
 const PINS_POWER_STATUS_INTERVAL_MS = 30 * 1000;
 const pinsPowerMonitoringActive = computed(() => store.isPINS && store.closeErrorModal);
 const notifyUnderVoltage = createUnderVoltageNotifier({

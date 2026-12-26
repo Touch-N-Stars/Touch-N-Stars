@@ -27,7 +27,7 @@ test('the ids are unique: they are the links to the areas', () => {
 
 test('without a connection only the areas of the app are left', () => {
   const areas = listedAreas({ connected: false, pins: false, simple: false });
-  assert.deepEqual(ids(areas), ['interface', 'navigation', 'connection', 'appUpdate', 'help']);
+  assert.deepEqual(ids(areas), ['interface', 'navigation', 'connection', 'upgrade', 'help']);
 });
 
 test('the PINS areas need PINS', () => {

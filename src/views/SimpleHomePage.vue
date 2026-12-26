@@ -90,6 +90,7 @@
         </button>
       </div>
 
+      <PinsUpdateNotice v-if="phase === 'prepare' && !manualFocus.active && panelOpen" />
       <SimpleSetupChecks
         v-if="phase === 'prepare' && !profileLoading && !manualFocus.active"
         :key="`checks-${panelOpen}`"
@@ -549,6 +550,7 @@ import SimpleEndNightModal from '@/components/simpleMode/SimpleEndNightModal.vue
 import SimpleFlatsStep from '@/components/simpleMode/SimpleFlatsStep.vue';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { flatsRunState } from '@/utils/simpleFlats';
+import PinsUpdateNotice from '@/components/pins/PinsUpdateNotice.vue';
 import SimpleSetupChecks from '@/components/simpleMode/SimpleSetupChecks.vue';
 import SimpleImagingCockpit from '@/components/simpleMode/SimpleImagingCockpit.vue';
 import SimpleNightSummary from '@/components/simpleMode/SimpleNightSummary.vue';
@@ -1510,7 +1512,7 @@ const guideAction = computed(() => {
       return { label: t(`${STEPS}.guide.useNative`), run: switchToNativeGuider, busy: busy.guide };
     }
     return nativeGuiderOffered.value === false
-      ? { label: t(`${STEPS}.guide.openUpdates`), to: '/pins?tab=upgrade' }
+      ? { label: t(`${STEPS}.guide.openUpdates`), to: '/settings?tab=upgrade' }
       : null;
   }
   if (!guideCameraChosen.value) return null;

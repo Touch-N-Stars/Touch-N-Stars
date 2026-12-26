@@ -87,8 +87,8 @@
              survives the restart that briefly drops the PINS detection -->
         <PinsAreas
           v-if="pinsOpened"
-          v-show="current?.pinsTab"
-          :active="current?.pinsTab ? current.id : null"
+          v-show="showsPins(current)"
+          :active="showsPins(current) ? current.id : null"
           :simple="simple"
         />
       </section>
@@ -141,7 +141,7 @@ const AREA_COMPONENTS = {
   interface: SettingsInterfaceTab,
   navigation: SettingsNavigationTab,
   plugins: SettingsPluginsTab,
-  appUpdate: SettingsAppUpdateTab,
+  upgrade: SettingsAppUpdateTab,
   help: SettingsHelpTab,
   connection: SettingsConnectionTab,
   location: SettingsLocationTab,
@@ -216,8 +216,13 @@ const current = computed(() => {
   return areas.value.find(({ block }) => block === props.block) ?? areas.value[0];
 });
 
+const showsPins = (area) => Boolean(area?.pinsTab || (area?.pinsPart && pins.value));
 const pinsOpened = ref(false);
-watch(current, (area) => (pinsOpened.value ||= Boolean(area?.pinsTab)), { immediate: true });
+watch(
+  () => showsPins(current.value),
+  (shown) => (pinsOpened.value ||= shown),
+  { immediate: true }
+);
 
 const areaTitle = (area) => t((simple.value && area.simpleTitle) || area.title);
 
@@ -231,7 +236,7 @@ const summaries = computed(() => {
   return {
     interface: getAvailableLanguages().find(({ code }) => code === language)?.name,
     plugins: t('components.settings.plugins.active', { count: enabledPlugins.value }),
-    appUpdate: version,
+    upgrade: version,
     connection: settingsStore.getInstance(settingsStore.selectedInstanceId)?.name,
     location: site && `${degrees(site.Latitude)} / ${degrees(site.Longitude)}`,
     equipment: [
@@ -266,7 +271,10 @@ const blocks = computed(() =>
 
 const found = computed(() =>
   searching.value
-    ? searchAreas(t, areas.value, query.value, { plugins: pluginStore.plugins.map((p) => p.name) })
+    ? searchAreas(t, areas.value, query.value, {
+        plugins: pluginStore.plugins.map((p) => p.name),
+        upgrade: pins.value ? [t('components.settings.areas.upgrade')] : [],
+      })
     : []
 );
 

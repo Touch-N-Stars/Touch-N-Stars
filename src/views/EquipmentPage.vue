@@ -12,6 +12,8 @@
       </div>
       <div class="tns-card short:min-w-0 short:flex-1"><profilSelect /></div>
 
+      <PinsUpdateNotice v-if="settingsStore.startPage === 'equipment'" class="short:w-full" />
+
       <!-- An empty device list means different things while the profile is loading, could not be
            loaded, or really holds no device. -->
       <div
@@ -142,6 +144,8 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { MoonIcon } from '@heroicons/vue/24/outline';
+import PinsUpdateNotice from '@/components/pins/PinsUpdateNotice.vue';
+import { useSettingsStore } from '@/store/settingsStore';
 import DeviceSetup from '@/components/equipment/DeviceSetup.vue';
 import EquipmentRow from '@/components/equipment/EquipmentRow.vue';
 import SerialPortOverviewCard from '@/components/equipment/serialPorts/SerialPortOverviewCard.vue';
@@ -169,6 +173,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = apiStore();
+const settingsStore = useSettingsStore();
 const { orientation } = useOrientation();
 const twoPanes = computed(() => orientation.value.width >= TWO_PANES_WIDTH);
 const { nameOf } = useProfileDeviceNames();

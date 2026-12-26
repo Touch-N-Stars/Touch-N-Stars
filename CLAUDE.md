@@ -223,6 +223,8 @@ The app settings (`SettingsComp`) are an overview of areas too, built from the s
 `SettingRow`, `SearchField`). `src/utils/settingsAreas.js` lists the areas; the label of a new setting belongs into `search`
 there, or the search does not find it. The PINS administration is a block of it: `/pins` opens the same page at that block, and
 `PinsAreas` keeps its tabs mounted once opened, because a running job lives in them.
+The updates of the app and of PINS share one area (`/settings?tab=upgrade`). `usePinsUpdateReminder()` looks for PINS updates by
+itself, once a day, after an app update and after an upgrade, never during a sequence (`src/utils/pinsUpdateCheck.js`).
 
 Polar alignment (TPPA) is the page `/polar-alignment`, not a tab of the mount. `TppaPage` also opens inside
 the NINA dialog, so its layout follows its own width (`@container`), not the screen. TPPA never sends which of the

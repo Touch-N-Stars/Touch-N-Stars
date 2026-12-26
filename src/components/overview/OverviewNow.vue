@@ -2,6 +2,7 @@
   <!-- Where the night stands, on one page: before the sequence what is missing, while it runs
        whether anybody has to act, afterwards what came out of it. -->
   <div class="mx-auto flex max-w-6xl flex-col gap-3">
+    <PinsUpdateNotice />
     <div class="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
       <div class="flex min-w-0 flex-col gap-3 md:order-2">
         <OverviewRunning
@@ -118,6 +119,7 @@ import OverviewPicture from '@/components/overview/OverviewPicture.vue';
 import OverviewReady from '@/components/overview/OverviewReady.vue';
 import OverviewRunning from '@/components/overview/OverviewRunning.vue';
 import OverviewTiles from '@/components/overview/OverviewTiles.vue';
+import PinsUpdateNotice from '@/components/pins/PinsUpdateNotice.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import SimpleActionButton from '@/components/simpleMode/SimpleActionButton.vue';
 import SequencePreflightDialog from '@/components/sequence/SequencePreflightDialog.vue';

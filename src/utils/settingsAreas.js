@@ -9,7 +9,7 @@ const PINS = 'plugins.pins';
  * The areas of the settings page, in the order of the overview. `search` names the texts of the
  * settings inside, so that the search finds them: add the label of a new setting here.
  * `backend`: only with a connection. `expert`: left out in the simple mode. The PINS areas are
- * the tabs of components/pins/tabs (`pinsTab`).
+ * the tabs of components/pins/tabs (`pinsTab`); `pinsPart` has one below its own content.
  */
 export const SETTINGS_AREAS = [
   {
@@ -56,9 +56,11 @@ export const SETTINGS_AREAS = [
     search: [],
   },
   {
-    id: 'appUpdate',
+    id: 'upgrade',
     block: 'app',
-    title: `${S}.areas.appUpdate`,
+    title: `${S}.areas.updates`,
+    // Of the app and of PINS on one page: many do not know that these are two
+    pinsPart: true,
     search: ['updates.checkNow', 'updates.installedVersion', `${S}.beta.title`],
   },
   {
@@ -187,13 +189,6 @@ export const SETTINGS_AREAS = [
     pinsTab: true,
     expert: true,
     search: [`${PINS}.repositoryTitle`, `${PINS}.pluginsTitle`],
-  },
-  {
-    id: 'upgrade',
-    block: 'pins',
-    title: `${S}.areas.upgrade`,
-    pinsTab: true,
-    search: [],
   },
   {
     id: 'power',
