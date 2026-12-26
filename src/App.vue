@@ -87,7 +87,7 @@
     <DeviceSheet v-if="settingsStore.setupCompleted && !shouldShowConnectionSplash" />
 
     <!-- Tutorial Modal -->
-    <TutorialModal v-if="showTutorial" :steps="tutorialSteps" @close="closeTutorial" />
+    <TutorialModal v-if="showTutorial && settingsStore.setupCompleted" @close="closeTutorial" />
     <!-- First-run setup wizard (cancellable) -->
     <SetupWizard v-if="showSetupWizard" @close="closeSetupWizard" />
     <!-- Error Modal -->
@@ -659,7 +659,6 @@ const connectionElapsedSeconds = ref(0);
 const showReconnectOverlay = ref(false);
 let connectionElapsedIntervalId = null;
 let reconnectSplashGraceTimer = null;
-const tutorialSteps = computed(() => settingsStore.tutorial.steps);
 const routerViewKey = ref(Date.now());
 const showUpdateModal = ref(false);
 const updateInfo = ref(null);
@@ -1457,7 +1456,7 @@ watch(
 );
 
 // Onboarding overlays run one at a time: setup wizard -> tutorial -> What's New.
-// The wizard comes first because TutorialModal only renders once setupCompleted
+// The wizard comes first because the tutorial only renders once setupCompleted
 // is true - and that is exactly what finishing or cancelling the wizard sets.
 function releaseWhatsNew() {
   if (whatsNewPending.value && whatsNewData.value) {
@@ -1472,9 +1471,8 @@ function closeTutorial() {
   releaseWhatsNew();
 }
 
-// The tutorial tours equipment, dome, flat panel, guiding, sequence and monitoring - pages the
-// simple mode does not even show in its navigation. Its home page guides by itself, so the
-// tour is skipped there (it stays available in Settings).
+// The home page of the simple mode guides by itself, so the tour does not open there on its own.
+// The settings still offer it, with steps for that mode.
 watch(
   () => showTutorial.value && simpleModeActive.value && settingsStore.setupCompleted,
   (skip) => {

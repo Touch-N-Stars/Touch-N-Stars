@@ -5,7 +5,7 @@
 
     <div class="tns-card flex flex-col gap-3">
       <h3 class="tns-section-title">{{ $t('components.settings.areas.guides') }}</h3>
-      <button type="button" class="tns-btn-secondary" @click="showTutorial">
+      <button type="button" class="tns-btn-secondary" @click="tutorialOpen = true">
         {{ $t('components.settings.showTutorial') }}
       </button>
       <!-- resetSetupWizard() bumps openRequest, which is what App.vue watches to reopen the
@@ -24,11 +24,7 @@
       </div>
     </div>
 
-    <TutorialModal
-      v-if="tutorialOpen"
-      :steps="settingsStore.tutorial.steps"
-      @close="closeTutorial"
-    />
+    <TutorialModal v-if="tutorialOpen" @close="tutorialOpen = false" />
   </div>
 </template>
 
@@ -45,14 +41,4 @@ const store = apiStore();
 const settingsStore = useSettingsStore();
 
 const tutorialOpen = ref(false);
-
-function showTutorial() {
-  tutorialOpen.value = true;
-  settingsStore.resetTutorial();
-}
-
-function closeTutorial() {
-  tutorialOpen.value = false;
-  settingsStore.completeTutorial();
-}
 </script>

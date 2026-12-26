@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "Předchozí",
       "next": "Další",
-      "skip": "Přeskočit Tutoriál"
+      "skip": "Přeskočit Tutoriál",
+      "done": "Hotovo",
+      "steps": {
+        "overview": {
+          "title": "Vaše noc na první pohled",
+          "text": "Přehled ukazuje, co před startem ještě chybí, zda sekvence běží dobře a kdy skončí. „@:{'components.overview.tabs.history'}“ a „@:{'components.overview.tabs.images'}“ ukazují, jaká noc byla."
+        },
+        "navigation": {
+          "title": "Jak se vyznat",
+          "text": "Na liště jsou stránky, které potřebujete nejčastěji, vše ostatní je pod „@:{'nav.more'}“. V nastavení si můžete zvolit položky a jejich pořadí."
+        },
+        "rig": {
+          "title": "Jak se vyznat",
+          "text": "„@:{'nav.today'}“ je přehled, „@:{'nav.sky'}“ je SkyAtlas a „@:{'nav.plan'}“ je sekvence. Pod „@:{'nav.rig'}“ najdete svá zařízení, nástroje a nastavení."
+        },
+        "equipment": {
+          "title": "Připojte svá zařízení",
+          "text": "Stránka vybavení ukazuje všechna zařízení vašeho profilu. Připojte je všechna najednou nebo po jednom; klepnutím na zařízení otevřete jeho výběr a nastavení."
+        },
+        "home": {
+          "title": "Krok za krokem",
+          "text": "Úvodní stránka vás provede večerem, od připojení až po poslední snímek. Vždy ukazuje další krok."
+        },
+        "atlas": {
+          "title": "Vyberte cíl",
+          "text": "Vyhledejte objekt ve SkyAtlasu a podívejte se, zda se vejde do vašeho snímku. Odtud na něj můžete namířit montáž nebo ho přidat do plánu."
+        },
+        "sequence": {
+          "title": "Naplánujte a spusťte",
+          "text": "Sekvence pořizuje snímky za vás: cíle, filtry, expozice a vše mezi tím. Na většinu nocí stačí jednoduché zobrazení, plný editor ukazuje každý krok."
+        },
+        "plan": {
+          "title": "Váš plán",
+          "text": "Plán obsahuje vaše cíle a snímky, které se mají pořídit. Jakmile běží, aplikace ho provede sama."
+        },
+        "statusBar": {
+          "title": "Stále na očích",
+          "text": "Lišta dole ukazuje stav připojených zařízení. Klepnutím na zařízení ho ovládáte, aniž byste opustili stránku. Měsíc zapíná červené světlo do tmy."
+        },
+        "settings": {
+          "title": "Podle vás",
+          "text": "Nastavení má vyhledávání, které najde každou volbu. Tuto prohlídku tam můžete znovu otevřít pod „@:{'components.settings.areas.help'}“."
+        },
+        "equipmentRig": {
+          "text": "Pod „@:{'nav.rig'}“ ukazuje stránka vybavení všechna zařízení vašeho profilu. Připojte je všechna najednou nebo po jednom; klepnutím na zařízení otevřete jeho výběr a nastavení."
+        },
+        "settingsRig": {
+          "text": "Nastavení je pod „@:{'nav.rig'}“ a má vyhledávání, které najde každou volbu. Tuto prohlídku tam můžete znovu otevřít pod „@:{'components.settings.areas.help'}“."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Jakou máte montáž?",

@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "Poprzedni",
       "next": "Następny",
-      "skip": "Pomiń samouczek"
+      "skip": "Pomiń samouczek",
+      "done": "Gotowe",
+      "steps": {
+        "overview": {
+          "title": "Twoja noc w skrócie",
+          "text": "Przegląd pokazuje, czego jeszcze brakuje przed startem, czy sekwencja przebiega dobrze i kiedy się skończy. „@:{'components.overview.tabs.history'}” i „@:{'components.overview.tabs.images'}” pokazują, jak minęła noc."
+        },
+        "navigation": {
+          "title": "Jak się poruszać",
+          "text": "Na pasku są najpotrzebniejsze strony, wszystko inne znajdziesz pod „@:{'nav.more'}”. W ustawieniach możesz wybrać pozycje i ich kolejność."
+        },
+        "rig": {
+          "title": "Jak się poruszać",
+          "text": "„@:{'nav.today'}” to przegląd, „@:{'nav.sky'}” to SkyAtlas, a „@:{'nav.plan'}” to sekwencja. Pod „@:{'nav.rig'}” znajdziesz urządzenia, narzędzia i ustawienia."
+        },
+        "equipment": {
+          "title": "Połącz urządzenia",
+          "text": "Strona sprzętu pokazuje wszystkie urządzenia z twojego profilu. Połącz je wszystkie naraz lub pojedynczo; dotknięcie urządzenia otwiera jego wybór i ustawienia."
+        },
+        "home": {
+          "title": "Krok po kroku",
+          "text": "Strona startowa prowadzi cię przez wieczór, od połączenia do ostatniego zdjęcia. Zawsze pokazuje następny krok."
+        },
+        "atlas": {
+          "title": "Wybierz cel",
+          "text": "Wyszukaj obiekt w SkyAtlas i sprawdź, czy mieści się w kadrze. Stamtąd możesz skierować na niego montaż lub dodać go do planu."
+        },
+        "sequence": {
+          "title": "Zaplanuj i zacznij",
+          "text": "Sekwencja robi zdjęcia za ciebie: cele, filtry, ekspozycje i wszystko pomiędzy. Na większość nocy wystarczy prosty widok, a pełny edytor pokazuje każdy krok."
+        },
+        "plan": {
+          "title": "Twój plan",
+          "text": "Plan zawiera twoje cele i zdjęcia, które mają powstać. Po uruchomieniu aplikacja wykonuje go sama."
+        },
+        "statusBar": {
+          "title": "Zawsze na widoku",
+          "text": "Pasek na dole pokazuje stan połączonych urządzeń. Dotknij jednego, aby je obsłużyć bez opuszczania strony. Księżyc włącza czerwone światło na czas ciemności."
+        },
+        "settings": {
+          "title": "Po swojemu",
+          "text": "Ustawienia mają wyszukiwarkę, która znajdzie każdą opcję. Możesz tam ponownie otworzyć ten przewodnik, w „@:{'components.settings.areas.help'}”."
+        },
+        "equipmentRig": {
+          "text": "Pod „@:{'nav.rig'}” strona sprzętu pokazuje wszystkie urządzenia z twojego profilu. Połącz je wszystkie naraz lub pojedynczo; dotknięcie urządzenia otwiera jego wybór i ustawienia."
+        },
+        "settingsRig": {
+          "text": "Ustawienia są pod „@:{'nav.rig'}” i mają wyszukiwarkę, która znajdzie każdą opcję. Możesz tam ponownie otworzyć ten przewodnik, w „@:{'components.settings.areas.help'}”."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Jaki masz montaż?",

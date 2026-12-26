@@ -363,7 +363,56 @@
     "tutorial": {
       "previous": "Anterior",
       "next": "Següent",
-      "skip": "Salta el tutorial"
+      "skip": "Salta el tutorial",
+      "done": "Fet",
+      "steps": {
+        "overview": {
+          "title": "La teva nit d'un cop d'ull",
+          "text": "El resum mostra què falta abans de començar, si la seqüència va bé i quan acaba. «@:{'components.overview.tabs.history'}» i «@:{'components.overview.tabs.images'}» mostren com ha anat la nit."
+        },
+        "navigation": {
+          "title": "Com orientar-te",
+          "text": "La barra conté les pàgines que més necessites; tota la resta és a «@:{'nav.more'}». A la configuració pots triar les entrades i el seu ordre."
+        },
+        "rig": {
+          "title": "Com orientar-te",
+          "text": "«@:{'nav.today'}» és el resum, «@:{'nav.sky'}» el SkyAtlas i «@:{'nav.plan'}» la seqüència. A «@:{'nav.rig'}» trobes els teus dispositius, les eines i la configuració."
+        },
+        "equipment": {
+          "title": "Connecta els teus dispositius",
+          "text": "La pàgina d'equip mostra tots els dispositius del teu perfil. Connecta'ls tots alhora o d'un en un; toca un dispositiu per obrir-ne la selecció i la configuració."
+        },
+        "home": {
+          "title": "Pas a pas",
+          "text": "La pàgina d'inici et guia durant la nit, des de la connexió fins a l'última imatge. Sempre mostra el pas següent."
+        },
+        "atlas": {
+          "title": "Tria un objectiu",
+          "text": "Cerca un objecte al SkyAtlas i mira si cap a la teva imatge. Des d'allà pots apuntar-hi la muntura o afegir-lo al teu pla."
+        },
+        "sequence": {
+          "title": "Planifica i comença",
+          "text": "La seqüència fa les imatges per tu: objectius, filtres, exposicions i tota la resta. Amb la vista simple n'hi ha prou per a la majoria de nits; l'editor complet mostra cada pas."
+        },
+        "plan": {
+          "title": "El teu pla",
+          "text": "El pla conté els teus objectius i les imatges que se'n faran. Un cop en marxa, l'aplicació l'executa tota sola."
+        },
+        "statusBar": {
+          "title": "Sempre a la vista",
+          "text": "La barra inferior mostra l'estat dels dispositius connectats. Toca'n un per fer-lo servir sense sortir de la pàgina. La lluna activa la llum vermella per a la foscor."
+        },
+        "settings": {
+          "title": "Al teu gust",
+          "text": "La configuració té una cerca que troba cada opció. Allà pots tornar a obrir aquest recorregut, a «@:{'components.settings.areas.help'}»."
+        },
+        "equipmentRig": {
+          "text": "A «@:{'nav.rig'}», la pàgina d'equip mostra tots els dispositius del teu perfil. Connecta'ls tots alhora o d'un en un; toca un dispositiu per obrir-ne la selecció i la configuració."
+        },
+        "settingsRig": {
+          "text": "La configuració és a «@:{'nav.rig'}» i té una cerca que troba cada opció. Allà pots tornar a obrir aquest recorregut, a «@:{'components.settings.areas.help'}»."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Quina muntura tens?",

@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "上一步",
       "next": "下一步",
-      "skip": "跳过教程"
+      "skip": "跳过教程",
+      "done": "完成",
+      "steps": {
+        "overview": {
+          "title": "今晚一目了然",
+          "text": "概览会显示开始前还缺什么、序列运行是否正常以及何时结束。“@:{'components.overview.tabs.history'}”和“@:{'components.overview.tabs.images'}”会显示这一晚的情况。"
+        },
+        "navigation": {
+          "title": "认识导航",
+          "text": "导航栏中是最常用的页面，其他内容都在“@:{'nav.more'}”中。你可以在设置中选择要显示的项目及其顺序。"
+        },
+        "rig": {
+          "title": "认识导航",
+          "text": "“@:{'nav.today'}”是概览，“@:{'nav.sky'}”是 SkyAtlas，“@:{'nav.plan'}”是序列。在“@:{'nav.rig'}”中可以找到你的设备、工具和设置。"
+        },
+        "equipment": {
+          "title": "连接设备",
+          "text": "设备页面会列出配置文件中的所有设备。可以一次全部连接，也可以逐个连接；点按设备即可打开它的选择和设置。"
+        },
+        "home": {
+          "title": "一步一步来",
+          "text": "起始页会引导你完成整个夜晚，从连接设备到最后一张照片。它始终显示接下来的步骤。"
+        },
+        "atlas": {
+          "title": "选择目标",
+          "text": "在 SkyAtlas 中搜索天体，看看它是否适合你的画面。然后可以将赤道仪指向它，或把它加入计划。"
+        },
+        "sequence": {
+          "title": "计划并开始",
+          "text": "序列会替你完成拍摄：目标、滤镜、曝光以及中间的一切。大多数夜晚用简单视图就够了，完整编辑器则显示每个步骤。"
+        },
+        "plan": {
+          "title": "你的计划",
+          "text": "计划中包含你的目标和要拍摄的照片。开始运行后，应用会自动完成。"
+        },
+        "statusBar": {
+          "title": "始终可见",
+          "text": "底部的状态栏显示已连接设备的状态。点按设备即可操作，无需离开当前页面。月亮图标可打开适合黑暗环境的红光模式。"
+        },
+        "settings": {
+          "title": "按你的习惯设置",
+          "text": "设置中有搜索功能，可以找到每个选项。你可以在那里的“@:{'components.settings.areas.help'}”中再次打开本教程。"
+        },
+        "equipmentRig": {
+          "text": "在“@:{'nav.rig'}”中，设备页面会列出配置文件中的所有设备。可以一次全部连接，也可以逐个连接；点按设备即可打开它的选择和设置。"
+        },
+        "settingsRig": {
+          "text": "设置位于“@:{'nav.rig'}”中，带有搜索功能，可以找到每个选项。你可以在那里的“@:{'components.settings.areas.help'}”中再次打开本教程。"
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "你用的是哪款赤道仪？",

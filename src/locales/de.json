@@ -363,7 +363,56 @@
     "tutorial": {
       "previous": "Zurück",
       "next": "Weiter",
-      "skip": "Tutorial überspringen"
+      "skip": "Tutorial überspringen",
+      "done": "Fertig",
+      "steps": {
+        "overview": {
+          "title": "Deine Nacht im Überblick",
+          "text": "Die Übersicht zeigt, was vor dem Start noch fehlt, ob die Sequenz gut läuft und wann sie endet. Unter „@:{'components.overview.tabs.history'}“ und „@:{'components.overview.tabs.images'}“ siehst du, wie die Nacht war."
+        },
+        "navigation": {
+          "title": "So findest du dich zurecht",
+          "text": "In der Leiste stehen die Seiten, die du am meisten brauchst, alles andere liegt unter „@:{'nav.more'}“. Einträge und Reihenfolge wählst du in den Einstellungen."
+        },
+        "rig": {
+          "title": "So findest du dich zurecht",
+          "text": "„@:{'nav.today'}“ ist die Übersicht, „@:{'nav.sky'}“ der SkyAtlas, „@:{'nav.plan'}“ die Sequenz. Unter „@:{'nav.rig'}“ findest du deine Geräte, die Werkzeuge und die Einstellungen."
+        },
+        "equipment": {
+          "title": "Geräte verbinden",
+          "text": "Die Equipment-Seite zeigt alle Geräte deines Profils. Verbinde sie alle auf einmal oder einzeln; ein Tipp auf ein Gerät öffnet Auswahl und Einstellungen."
+        },
+        "home": {
+          "title": "Schritt für Schritt",
+          "text": "Die Startseite führt dich durch den Abend, vom Verbinden bis zum letzten Bild. Sie zeigt immer den Schritt, der als Nächstes kommt."
+        },
+        "atlas": {
+          "title": "Ziel wählen",
+          "text": "Suche im SkyAtlas ein Objekt und sieh nach, ob es in dein Bild passt. Von dort kannst du die Montierung darauf ausrichten oder es in deinen Plan übernehmen."
+        },
+        "sequence": {
+          "title": "Planen und starten",
+          "text": "Die Sequenz nimmt die Bilder für dich auf: Ziele, Filter, Belichtungen und alles dazwischen. Für die meisten Nächte reicht die einfache Ansicht, der volle Editor zeigt jeden Schritt."
+        },
+        "plan": {
+          "title": "Dein Plan",
+          "text": "Der Plan enthält deine Ziele und die Bilder, die davon entstehen sollen. Sobald er läuft, arbeitet die App ihn selbst ab."
+        },
+        "statusBar": {
+          "title": "Immer im Blick",
+          "text": "Die Leiste unten zeigt den Zustand deiner verbundenen Geräte. Tippe auf eines, um es zu bedienen, ohne die Seite zu verlassen. Der Mond schaltet das Rotlicht für die Dunkelheit ein."
+        },
+        "settings": {
+          "title": "Richte es dir ein",
+          "text": "Die Einstellungen haben eine Suche, die jede Option findet. Dort kannst du diese Tour unter „@:{'components.settings.areas.help'}“ erneut öffnen."
+        },
+        "equipmentRig": {
+          "text": "Unter „@:{'nav.rig'}“ zeigt die Equipment-Seite alle Geräte deines Profils. Verbinde sie alle auf einmal oder einzeln; ein Tipp auf ein Gerät öffnet Auswahl und Einstellungen."
+        },
+        "settingsRig": {
+          "text": "Die Einstellungen liegen unter „@:{'nav.rig'}“ und haben eine Suche, die jede Option findet. Dort kannst du diese Tour unter „@:{'components.settings.areas.help'}“ erneut öffnen."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Welche Montierung hast du?",

@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "Anterior",
       "next": "Siguiente",
-      "skip": "Saltar tutorial"
+      "skip": "Saltar tutorial",
+      "done": "Listo",
+      "steps": {
+        "overview": {
+          "title": "Tu noche de un vistazo",
+          "text": "El resumen muestra qué falta antes de empezar, si la secuencia va bien y cuándo termina. «@:{'components.overview.tabs.history'}» e «@:{'components.overview.tabs.images'}» muestran cómo ha ido la noche."
+        },
+        "navigation": {
+          "title": "Cómo orientarte",
+          "text": "La barra contiene las páginas que más necesitas; todo lo demás está en «@:{'nav.more'}». En los ajustes puedes elegir las entradas y su orden."
+        },
+        "rig": {
+          "title": "Cómo orientarte",
+          "text": "«@:{'nav.today'}» es el resumen, «@:{'nav.sky'}» el SkyAtlas y «@:{'nav.plan'}» la secuencia. En «@:{'nav.rig'}» encuentras tus dispositivos, las herramientas y los ajustes."
+        },
+        "equipment": {
+          "title": "Conecta tus dispositivos",
+          "text": "La página de equipo muestra todos los dispositivos de tu perfil. Conéctalos todos a la vez o uno por uno; toca un dispositivo para abrir su selección y sus ajustes."
+        },
+        "home": {
+          "title": "Paso a paso",
+          "text": "La página de inicio te guía durante la noche, desde la conexión hasta la última imagen. Siempre muestra el siguiente paso."
+        },
+        "atlas": {
+          "title": "Elige un objetivo",
+          "text": "Busca un objeto en el SkyAtlas y comprueba si cabe en tu imagen. Desde ahí puedes apuntar la montura hacia él o añadirlo a tu plan."
+        },
+        "sequence": {
+          "title": "Planifica y empieza",
+          "text": "La secuencia toma las imágenes por ti: objetivos, filtros, exposiciones y todo lo demás. La vista simple basta para la mayoría de las noches; el editor completo muestra cada paso."
+        },
+        "plan": {
+          "title": "Tu plan",
+          "text": "El plan contiene tus objetivos y las imágenes que se tomarán de ellos. Una vez en marcha, la aplicación lo ejecuta por sí sola."
+        },
+        "statusBar": {
+          "title": "Siempre a la vista",
+          "text": "La barra inferior muestra el estado de tus dispositivos conectados. Toca uno para manejarlo sin salir de la página. La luna activa la luz roja para la oscuridad."
+        },
+        "settings": {
+          "title": "A tu gusto",
+          "text": "Los ajustes tienen una búsqueda que encuentra cada opción. Allí puedes volver a abrir este recorrido, en «@:{'components.settings.areas.help'}»."
+        },
+        "equipmentRig": {
+          "text": "En «@:{'nav.rig'}», la página de equipo muestra todos los dispositivos de tu perfil. Conéctalos todos a la vez o uno por uno; toca un dispositivo para abrir su selección y sus ajustes."
+        },
+        "settingsRig": {
+          "text": "Los ajustes están en «@:{'nav.rig'}» y tienen una búsqueda que encuentra cada opción. Allí puedes volver a abrir este recorrido, en «@:{'components.settings.areas.help'}»."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "¿Qué montura tienes?",

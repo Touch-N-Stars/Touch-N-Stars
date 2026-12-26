@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "Anterior",
       "next": "Próximo",
-      "skip": "Pular Tutorial"
+      "skip": "Pular Tutorial",
+      "done": "Concluído",
+      "steps": {
+        "overview": {
+          "title": "A sua noite num relance",
+          "text": "O resumo mostra o que ainda falta antes de começar, se a sequência está a correr bem e quando termina. \"@:{'components.overview.tabs.history'}\" e \"@:{'components.overview.tabs.images'}\" mostram como foi a noite."
+        },
+        "navigation": {
+          "title": "Como se orientar",
+          "text": "A barra contém as páginas de que mais precisa; tudo o resto está em \"@:{'nav.more'}\". Nas definições pode escolher as entradas e a sua ordem."
+        },
+        "rig": {
+          "title": "Como se orientar",
+          "text": "\"@:{'nav.today'}\" é o resumo, \"@:{'nav.sky'}\" o SkyAtlas e \"@:{'nav.plan'}\" a sequência. Em \"@:{'nav.rig'}\" encontra os seus dispositivos, as ferramentas e as definições."
+        },
+        "equipment": {
+          "title": "Ligue os seus dispositivos",
+          "text": "A página de equipamento mostra todos os dispositivos do seu perfil. Ligue-os todos de uma vez ou um a um; toque num dispositivo para abrir a sua seleção e definições."
+        },
+        "home": {
+          "title": "Passo a passo",
+          "text": "A página inicial guia-o pela noite, desde a ligação até à última imagem. Mostra sempre o passo seguinte."
+        },
+        "atlas": {
+          "title": "Escolha um alvo",
+          "text": "Procure um objeto no SkyAtlas e veja se cabe na sua imagem. A partir daí pode apontar a montagem para ele ou adicioná-lo ao seu plano."
+        },
+        "sequence": {
+          "title": "Planeie e comece",
+          "text": "A sequência tira as imagens por si: alvos, filtros, exposições e tudo o resto. A vista simples chega para a maioria das noites; o editor completo mostra cada passo."
+        },
+        "plan": {
+          "title": "O seu plano",
+          "text": "O plano contém os seus alvos e as imagens a tirar deles. Depois de iniciado, a app executa-o sozinha."
+        },
+        "statusBar": {
+          "title": "Sempre à vista",
+          "text": "A barra em baixo mostra o estado dos seus dispositivos ligados. Toque num para o controlar sem sair da página. A lua ativa a luz vermelha para o escuro."
+        },
+        "settings": {
+          "title": "Ao seu gosto",
+          "text": "As definições têm uma pesquisa que encontra cada opção. Aí pode voltar a abrir esta visita, em \"@:{'components.settings.areas.help'}\"."
+        },
+        "equipmentRig": {
+          "text": "Em \"@:{'nav.rig'}\", a página de equipamento mostra todos os dispositivos do seu perfil. Ligue-os todos de uma vez ou um a um; toque num dispositivo para abrir a sua seleção e definições."
+        },
+        "settingsRig": {
+          "text": "As definições estão em \"@:{'nav.rig'}\" e têm uma pesquisa que encontra cada opção. Aí pode voltar a abrir esta visita, em \"@:{'components.settings.areas.help'}\"."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Qual montagem você tem?",

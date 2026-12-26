@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import tutorialContent from '@/assets/tutorial.json';
 import { apiStore } from '@/store/store';
 import { useSequenceStore } from './sequenceStore';
 import { useTppaStore } from './tppaStore';
@@ -86,7 +85,6 @@ export const useSettingsStore = defineStore('settings', {
     useImperialUnits: localStorage.getItem('useImperialUnits') === 'true',
     tutorial: {
       completed: localStorage.getItem('tutorialCompleted') === 'true',
-      steps: tutorialContent.steps,
       histogramVisited: false,
       selectTargetVisited: false,
       statusBarButtonsVisited: false,
@@ -787,11 +785,6 @@ export const useSettingsStore = defineStore('settings', {
     completeTutorial() {
       this.tutorial.completed = true;
       localStorage.setItem('tutorialCompleted', 'true');
-    },
-
-    resetTutorial() {
-      this.tutorial.completed = false;
-      localStorage.removeItem('tutorialCompleted');
     },
 
     setSetupWizardStep(stepId) {

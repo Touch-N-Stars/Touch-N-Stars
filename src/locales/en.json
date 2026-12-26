@@ -363,7 +363,56 @@
     "tutorial": {
       "previous": "Previous",
       "next": "Next",
-      "skip": "Skip Tutorial"
+      "skip": "Skip Tutorial",
+      "done": "Done",
+      "steps": {
+        "overview": {
+          "title": "Your night at a glance",
+          "text": "The overview shows what is still missing before you start, whether the sequence runs well and when it ends. \"@:{'components.overview.tabs.history'}\" and \"@:{'components.overview.tabs.images'}\" show how the night went."
+        },
+        "navigation": {
+          "title": "Finding your way",
+          "text": "The bar holds the pages you need most, everything else is under \"@:{'nav.more'}\". In the settings you can choose the entries and their order."
+        },
+        "rig": {
+          "title": "Finding your way",
+          "text": "\"@:{'nav.today'}\" is the overview, \"@:{'nav.sky'}\" the SkyAtlas, \"@:{'nav.plan'}\" the sequence. Under \"@:{'nav.rig'}\" you find your devices, the tools and the settings."
+        },
+        "equipment": {
+          "title": "Connect your devices",
+          "text": "The equipment page lists every device of your profile. Connect them all at once or one by one; a tap on a device opens its selection and settings."
+        },
+        "home": {
+          "title": "Step by step",
+          "text": "The start page leads you through the evening, from connecting to the last picture. It always shows the step that comes next."
+        },
+        "atlas": {
+          "title": "Choose a target",
+          "text": "Search for an object in the SkyAtlas and see whether it fits your picture. From there you can point the mount at it or add it to your plan."
+        },
+        "sequence": {
+          "title": "Plan and start",
+          "text": "The sequence takes the pictures for you: targets, filters, exposures and everything in between. The simple view is enough for most nights, the full editor shows every step."
+        },
+        "plan": {
+          "title": "Your plan",
+          "text": "The plan holds your targets and the pictures to take of them. Once it runs, the app works through it by itself."
+        },
+        "statusBar": {
+          "title": "Always in view",
+          "text": "The bar at the bottom shows the state of your connected devices. Tap one to operate it without leaving the page. The moon turns on the red light mode for the dark."
+        },
+        "settings": {
+          "title": "Make it yours",
+          "text": "The settings have a search that finds every option. You can open this tour again there, under \"@:{'components.settings.areas.help'}\"."
+        },
+        "equipmentRig": {
+          "text": "Under \"@:{'nav.rig'}\" the equipment page lists every device of your profile. Connect them all at once or one by one; a tap on a device opens its selection and settings."
+        },
+        "settingsRig": {
+          "text": "The settings are under \"@:{'nav.rig'}\" and have a search that finds every option. You can open this tour again there, under \"@:{'components.settings.areas.help'}\"."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Which mount do you have?",

@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "Précédent",
       "next": "Suivant",
-      "skip": "Sauter le tutoriel"
+      "skip": "Sauter le tutoriel",
+      "done": "Terminé",
+      "steps": {
+        "overview": {
+          "title": "Votre nuit en un coup d'œil",
+          "text": "L'aperçu montre ce qui manque encore avant le départ, si la séquence se déroule bien et quand elle se termine. « @:{'components.overview.tabs.history'} » et « @:{'components.overview.tabs.images'} » montrent comment la nuit s'est passée."
+        },
+        "navigation": {
+          "title": "Se repérer",
+          "text": "La barre contient les pages les plus utiles, tout le reste se trouve sous « @:{'nav.more'} ». Dans les paramètres, vous choisissez les entrées et leur ordre."
+        },
+        "rig": {
+          "title": "Se repérer",
+          "text": "« @:{'nav.today'} » est l'aperçu, « @:{'nav.sky'} » le SkyAtlas, « @:{'nav.plan'} » la séquence. Sous « @:{'nav.rig'} » se trouvent vos appareils, les outils et les paramètres."
+        },
+        "equipment": {
+          "title": "Connecter vos appareils",
+          "text": "La page d'équipement affiche tous les appareils de votre profil. Connectez-les tous à la fois ou un par un ; touchez un appareil pour ouvrir son choix et ses réglages."
+        },
+        "home": {
+          "title": "Étape par étape",
+          "text": "La page d'accueil vous guide tout au long de la soirée, de la connexion à la dernière image. Elle montre toujours la prochaine étape."
+        },
+        "atlas": {
+          "title": "Choisir une cible",
+          "text": "Cherchez un objet dans le SkyAtlas et voyez s'il tient dans votre image. De là, vous pouvez pointer la monture dessus ou l'ajouter à votre plan."
+        },
+        "sequence": {
+          "title": "Planifier et démarrer",
+          "text": "La séquence prend les images pour vous : cibles, filtres, poses et tout le reste. La vue simple suffit pour la plupart des nuits, l'éditeur complet montre chaque étape."
+        },
+        "plan": {
+          "title": "Votre plan",
+          "text": "Le plan contient vos cibles et les images à en prendre. Une fois lancé, l'application l'exécute toute seule."
+        },
+        "statusBar": {
+          "title": "Toujours visible",
+          "text": "La barre du bas montre l'état de vos appareils connectés. Touchez-en un pour l'utiliser sans quitter la page. La lune active la lumière rouge pour l'obscurité."
+        },
+        "settings": {
+          "title": "À votre goût",
+          "text": "Les paramètres ont une recherche qui trouve chaque option. Vous pouvez y rouvrir cette visite, sous « @:{'components.settings.areas.help'} »."
+        },
+        "equipmentRig": {
+          "text": "Sous « @:{'nav.rig'} », la page d'équipement affiche tous les appareils de votre profil. Connectez-les tous à la fois ou un par un ; touchez un appareil pour ouvrir son choix et ses réglages."
+        },
+        "settingsRig": {
+          "text": "Les paramètres se trouvent sous « @:{'nav.rig'} » et ont une recherche qui trouve chaque option. Vous pouvez y rouvrir cette visite, sous « @:{'components.settings.areas.help'} »."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Quelle monture avez-vous ?",

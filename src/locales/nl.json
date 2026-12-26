@@ -322,7 +322,56 @@
     "tutorial": {
       "previous": "Vorige",
       "next": "Volgende",
-      "skip": "Sla Tutorial over"
+      "skip": "Sla Tutorial over",
+      "done": "Klaar",
+      "steps": {
+        "overview": {
+          "title": "Je nacht in één oogopslag",
+          "text": "Het overzicht laat zien wat er voor de start nog ontbreekt, of de sequentie goed loopt en wanneer die klaar is. \"@:{'components.overview.tabs.history'}\" en \"@:{'components.overview.tabs.images'}\" laten zien hoe de nacht verliep."
+        },
+        "navigation": {
+          "title": "Zo vind je de weg",
+          "text": "In de balk staan de pagina's die je het meest nodig hebt, al het andere staat onder \"@:{'nav.more'}\". In de instellingen kies je de items en hun volgorde."
+        },
+        "rig": {
+          "title": "Zo vind je de weg",
+          "text": "\"@:{'nav.today'}\" is het overzicht, \"@:{'nav.sky'}\" de SkyAtlas, \"@:{'nav.plan'}\" de sequentie. Onder \"@:{'nav.rig'}\" vind je je apparaten, de hulpmiddelen en de instellingen."
+        },
+        "equipment": {
+          "title": "Verbind je apparaten",
+          "text": "De apparatuurpagina toont alle apparaten van je profiel. Verbind ze allemaal tegelijk of één voor één; een tik op een apparaat opent de keuze en instellingen ervan."
+        },
+        "home": {
+          "title": "Stap voor stap",
+          "text": "De startpagina leidt je door de avond, van het verbinden tot de laatste opname. Ze toont altijd de volgende stap."
+        },
+        "atlas": {
+          "title": "Kies een doel",
+          "text": "Zoek een object in de SkyAtlas en kijk of het in je beeld past. Van daaruit kun je de montering erop richten of het aan je plan toevoegen."
+        },
+        "sequence": {
+          "title": "Plannen en starten",
+          "text": "De sequentie maakt de opnamen voor je: doelen, filters, belichtingen en alles daartussen. Voor de meeste nachten is de eenvoudige weergave genoeg, de volledige editor toont elke stap."
+        },
+        "plan": {
+          "title": "Je plan",
+          "text": "Het plan bevat je doelen en de opnamen die ervan gemaakt worden. Zodra het loopt, werkt de app het zelf af."
+        },
+        "statusBar": {
+          "title": "Altijd in beeld",
+          "text": "De balk onderaan toont de toestand van je verbonden apparaten. Tik op een apparaat om het te bedienen zonder de pagina te verlaten. De maan zet het rode licht aan voor in het donker."
+        },
+        "settings": {
+          "title": "Maak het van jou",
+          "text": "De instellingen hebben een zoekfunctie die elke optie vindt. Daar kun je deze rondleiding opnieuw openen, onder \"@:{'components.settings.areas.help'}\"."
+        },
+        "equipmentRig": {
+          "text": "Onder \"@:{'nav.rig'}\" toont de apparatuurpagina alle apparaten van je profiel. Verbind ze allemaal tegelijk of één voor één; een tik op een apparaat opent de keuze en instellingen ervan."
+        },
+        "settingsRig": {
+          "text": "De instellingen staan onder \"@:{'nav.rig'}\" en hebben een zoekfunctie die elke optie vindt. Daar kun je deze rondleiding opnieuw openen, onder \"@:{'components.settings.areas.help'}\"."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Welke mount heb je?",
