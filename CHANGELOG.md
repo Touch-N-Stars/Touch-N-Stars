@@ -68,6 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sequence: The status of a step is now translated, and on narrow screens it no longer cuts off the name.
 - Flat panel, power box, dew heater, dome and rotator: On/off switches now react at once and pulse until the device confirms.
 - Settings: They now start with an overview and a search instead of tabs, with one line per setting. The PINS administration is part of them; its menu entry still leads there.
+- Settings: The app update now has an entry of its own that shows the installed version. The connection is listed under App.
 
 ### Fixed
 

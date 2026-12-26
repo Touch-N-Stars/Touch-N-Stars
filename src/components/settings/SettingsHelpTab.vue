@@ -15,13 +15,6 @@
       </button>
     </div>
 
-    <div v-if="native" class="tns-card flex flex-col gap-3">
-      <h3 class="tns-section-title">{{ $t('components.settings.beta.title') }}</h3>
-      <SetBeta />
-      <SetDevChannel v-if="settingsStore.devChannelUnlocked" />
-      <CheckForUpdateButton />
-    </div>
-
     <div class="tns-card flex flex-col gap-3">
       <h3 class="tns-section-title">{{ $t('components.settings.debug.title') }}</h3>
       <SetDebug />
@@ -41,20 +34,15 @@
 
 <script setup>
 import { ref } from 'vue';
-import { Capacitor } from '@capacitor/core';
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
 import TutorialModal from '@/components/TutorialModal.vue';
-import SetBeta from '@/components/settings/general/SetBeta.vue';
-import SetDevChannel from '@/components/settings/general/SetDevChannel.vue';
-import CheckForUpdateButton from '@/components/settings/general/CheckForUpdateButton.vue';
 import SetDebug from '@/components/settings/general/SetDebug.vue';
 import SetLogLevel from '@/components/settings/general/SetLogLevel.vue';
 import BackupRestoreSettings from '@/components/settings/general/BackupRestoreSettings.vue';
 
 const store = apiStore();
 const settingsStore = useSettingsStore();
-const native = ['android', 'ios'].includes(Capacitor.getPlatform());
 
 const tutorialOpen = ref(false);
 

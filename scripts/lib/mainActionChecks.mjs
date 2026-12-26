@@ -617,7 +617,7 @@ async function checkSettings({ screenshotDir, ...options }) {
     const page = await openAt(size);
     await shoot(page, size, 'overview');
     const ids = await page.evaluate(IDS);
-    expect(ids.length === 17, `lists every area at ${size} (${ids.length})`);
+    expect(ids.length === 18, `lists every area at ${size} (${ids.length})`);
     const bad = [];
     for (const id of ids) {
       if (!twoPanes) await page.evaluate(`${byId(`area-${id}`)}.scrollIntoView()`);

@@ -108,12 +108,14 @@ import { useOverview } from '@/composables/useOverview';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { findArea, listedAreas, searchAreas } from '@/utils/settingsAreas';
 import { hasQuery } from '@/utils/textSearch';
+import version from '@/version';
 import OverviewBack from '@/components/helpers/OverviewBack.vue';
 import OverviewNav from '@/components/helpers/OverviewNav.vue';
 import SearchField from '@/components/helpers/SearchField.vue';
 import ExpertToggle from '@/components/simpleMode/ExpertToggle.vue';
 import PinsAreas from '@/components/pins/PinsAreas.vue';
 import { availableUpdatePackages } from '@/components/pins/composables/usePinsUpdates';
+import SettingsAppUpdateTab from '@/components/settings/SettingsAppUpdateTab.vue';
 import SettingsConnectionTab from '@/components/settings/SettingsConnectionTab.vue';
 import SettingsEquipmentTab from '@/components/settings/SettingsEquipmentTab.vue';
 import SettingsHelpTab from '@/components/settings/SettingsHelpTab.vue';
@@ -139,6 +141,7 @@ const AREA_COMPONENTS = {
   interface: SettingsInterfaceTab,
   navigation: SettingsNavigationTab,
   plugins: SettingsPluginsTab,
+  appUpdate: SettingsAppUpdateTab,
   help: SettingsHelpTab,
   connection: SettingsConnectionTab,
   location: SettingsLocationTab,
@@ -228,6 +231,7 @@ const summaries = computed(() => {
   return {
     interface: getAvailableLanguages().find(({ code }) => code === language)?.name,
     plugins: t('components.settings.plugins.active', { count: enabledPlugins.value }),
+    appUpdate: version,
     connection: settingsStore.getInstance(settingsStore.selectedInstanceId)?.name,
     location: site && `${degrees(site.Latitude)} / ${degrees(site.Longitude)}`,
     equipment: [

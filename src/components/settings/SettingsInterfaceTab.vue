@@ -76,17 +76,6 @@
         @update:statusValue="settingsStore.hapticsEnabled = $event"
       />
     </SettingRow>
-    <SettingRow
-      v-if="Capacitor.getPlatform() === 'android'"
-      :label="$t('components.settings.wifiBinding.title')"
-      :description="$t('components.settings.wifiBinding.description')"
-    >
-      <ToggleButton
-        :label="$t('components.settings.wifiBinding.title')"
-        :statusValue="settingsStore.wifiBindingEnabled"
-        @update:statusValue="settingsStore.setWifiBindingEnabled($event)"
-      />
-    </SettingRow>
   </div>
 </template>
 
