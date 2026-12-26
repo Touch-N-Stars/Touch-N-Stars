@@ -1,0 +1,33 @@
+{
+  "method": "GET",
+  "path": "/api/v3/camera/devices",
+  "status": 200,
+  "answer": {
+    "devices": [
+      {
+        "Id": "No_Device",
+        "Name": "No_Device name",
+        "DisplayName": "No_Device display name",
+        "Category": "Tests",
+        "HasSetupDialog": true,
+        "DriverInfo": ""
+      },
+      {
+        "Id": "Simulator",
+        "Name": "Simulator name",
+        "DisplayName": "Simulator display name",
+        "Category": "Tests",
+        "HasSetupDialog": true,
+        "DriverInfo": ""
+      },
+      {
+        "Id": "Other",
+        "Name": "Other name",
+        "DisplayName": "Other display name",
+        "Category": "Tests",
+        "HasSetupDialog": true,
+        "DriverInfo": ""
+      }
+    ]
+  }
+}

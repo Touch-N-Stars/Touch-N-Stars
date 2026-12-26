@@ -1,0 +1,58 @@
+{
+  "loaded": true,
+  "running": true,
+  "revision": "9f2c41d07be35a86",
+  "targetCount": 2,
+  "target": {
+    "id": "id_10",
+    "name": "NGC 7000",
+    "number": 2
+  },
+  "runningItems": [
+    {
+      "id": "id_15",
+      "name": "Take Exposure",
+      "type": "NINA.Sequencer.SequenceItem.Imaging.TakeExposure"
+    }
+  ],
+  "activeConditions": [
+    {
+      "id": "id_12",
+      "name": "Loop Until Altitude",
+      "type": "NINA.Sequencer.Conditions.AltitudeCondition"
+    },
+    {
+      "id": "id_14",
+      "name": "Loop For Iterations",
+      "type": "NINA.Sequencer.Conditions.LoopCondition"
+    }
+  ],
+  "status": {
+    "id_3": "FINISHED",
+    "id_4": "FINISHED",
+    "id_5": "FAILED",
+    "id_6": "RUNNING",
+    "id_7": "FINISHED",
+    "id_8": "FINISHED",
+    "id_9": "SKIPPED",
+    "id_10": "RUNNING",
+    "id_11": "DISABLED",
+    "id_13": "RUNNING",
+    "id_15": "RUNNING"
+  },
+  "values": {
+    "id_8": {
+      "remainingUntil": "2026-12-26T04:30:00Z"
+    },
+    "id_12": {
+      "ExpectedTime": "03:12",
+      "CurrentAltitude": 48.3,
+      "expectedAt": "2026-12-26T02:12:00Z",
+      "TargetAltitude": 30
+    },
+    "id_14": {
+      "CompletedIterations": 3,
+      "Iterations": 20
+    }
+  }
+}

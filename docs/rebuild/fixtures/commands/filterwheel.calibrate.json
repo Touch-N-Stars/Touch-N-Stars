@@ -1,0 +1,9 @@
+{
+  "method": "POST",
+  "path": "/api/v3/filterwheel/calibrate",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000009"
+  },
+  "status": 200,
+  "answer": {}
+}

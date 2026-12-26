@@ -16,8 +16,8 @@ const { useSettingsStore } = await import('@/store/settingsStore');
 const { useCameraStore } = await import('@/store/cameraStore');
 const { useImagetStore } = await import('@/store/imageStore');
 const { useSequenceV2Store } = await import('@/store/sequenceV2Store');
-const { default: tppaService } = await import('@/services/websocketTppa');
-const { default: mountService } = await import('@/services/websocketMountControl');
+const { default: tppaService } = await import('@/services/rig/legacy/websocketTppa');
+const { default: mountService } = await import('@/services/rig/legacy/websocketMountControl');
 
 function setup(t) {
   resetSockets();

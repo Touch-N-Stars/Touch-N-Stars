@@ -1,0 +1,31 @@
+{
+  "method": "GET",
+  "path": "/api/v3/guider/graph",
+  "status": 200,
+  "answer": {
+    "RMS": {
+      "RA": 0,
+      "Dec": 0,
+      "Total": 0,
+      "RAText": "RA: 0.00 (0.00\")",
+      "DecText": "Dec: 0.00 (0.00\")",
+      "TotalText": "Tot: 0.00 (0.00\")",
+      "PeakRAText": "Peak RA: 0.00 (0.00\")",
+      "PeakDecText": "Peak Dec: 0.00 (0.00\")",
+      "Scale": 1,
+      "PeakRA": 0,
+      "PeakDec": 0,
+      "DataPoints": 0
+    },
+    "ChangeId": 0,
+    "Interval": 1,
+    "MaxY": 4,
+    "MinY": -4,
+    "MaxDurationY": 1,
+    "MinDurationY": -1,
+    "GuideSteps": [],
+    "HistorySize": 100,
+    "PixelScale": 1,
+    "Scale": "ARCSECONDS"
+  }
+}

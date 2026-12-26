@@ -57,7 +57,8 @@ const busy = ref(false);
 
 // N.I.N.A. takes several seconds to close its window after the stop
 async function stop() {
-  if (await slewStop.stop()) await dialogStore.dismissPlateSolvingDialog();
+  const seen = dialogStore.shownPlateSolvingDialog();
+  if (await slewStop.stop()) await dialogStore.dismissPlateSolvingDialog(seen);
 }
 
 async function cancel() {

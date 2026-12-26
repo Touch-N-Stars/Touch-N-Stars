@@ -169,9 +169,9 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import websocketMountControl from '@/services/websocketMountControl';
+import { mountControl } from '@/services/rig/rigConnections';
+import { rigErrorText } from '@/services/rig/errorTexts';
 import { useMountStore } from '@/store/mountStore';
-import { useSettingsStore } from '@/store/settingsStore';
 import { useKeepAwakeAfter } from '@/composables/useKeepAwake';
 import SetSlewRate from './settings/setSlewRate.vue';
 import setSlewRatePins from './setSlewRatePins.vue';
@@ -204,76 +204,17 @@ const { t } = useI18n();
 const commandError = ref('');
 const mountStore = useMountStore();
 const store = apiStore();
-const settingsStore = useSettingsStore();
 // Between two moves the user looks through the eyepiece or at the telescope
 const keepAwake = useKeepAwakeAfter(5 * 60 * 1000);
-let commandInterval = null; // Speichert das Intervall
-let failsafeTimeout = null; // Sicherheits-Timeout
+// The pointer that went down last, and the one that holds the press; null for the keyboard
+let lastPointer = null;
+let pressPointer = null;
 
 const sendCommand = (direction) => {
-  console.log('sendCommand called for:', direction);
-
-  if (!mountStore.wsIsConnected) {
-    console.error('WebSocket is not connected.');
-    return;
-  }
-
-  if (store.mountIsParked || !store.mountInfo?.Connected) {
-    console.warn('Mount is parked, ignoring move command.');
-    return;
-  }
-
-  if (mountStore.lastDirection === direction) return;
-  if (mountStore.lastDirection) sendStop();
-
-  // Stop a still-running interval before starting a new one
-  if (commandInterval) {
-    clearInterval(commandInterval);
-    commandInterval = null;
-    console.log('Previous command interval cleared before starting new one');
-  }
-
+  if (!mountControl.move(direction)) return;
+  pressPointer = lastPointer;
   commandError.value = '';
   keepAwake();
-  mountStore.lastDirection = direction;
-
-  const sendMoveMessage = () => {
-    if (!mountStore.wsIsConnected) {
-      console.error('WebSocket lost during command.');
-      clearInterval(commandInterval);
-      commandInterval = null;
-      return;
-    }
-
-    // A sequence can park the mount while a button is still held down. Without this the
-    // repeat would keep firing into the void until the 30s failsafe.
-    if (store.mountIsParked || !store.mountInfo?.Connected) {
-      console.warn('Mount parked during command, stopping.');
-      sendStop();
-      return;
-    }
-
-    // PINS sets the slew rate separately via the capability REST endpoint, so movement is
-    // direction only. Upstream NINA still carries the rate on each message.
-    const message = store.isPINS
-      ? { direction: direction }
-      : { direction: direction, rate: settingsStore.mount.slewRate };
-
-    websocketMountControl.sendMessage(JSON.stringify(message));
-    console.log(`WS command sent:`, message);
-  };
-
-  sendMoveMessage(); // send the command immediately
-  commandInterval = setInterval(sendMoveMessage, 800);
-
-  // Failsafe: stop automatically after 30 seconds
-  if (failsafeTimeout) {
-    clearTimeout(failsafeTimeout);
-  }
-  failsafeTimeout = setTimeout(() => {
-    console.log('FAILSAFE: automatic stop after 30s');
-    sendStop();
-  }, 30000);
 };
 
 // Spezielle Touch-Handler für Android
@@ -304,48 +245,18 @@ const handleTouchEnd = (event) => {
   sendStop();
 };
 
+// Only true is the stop button; as an event handler it gets the event.
 const sendStop = (force = false) => {
-  console.log('sendStop called');
-
-  if (!mountStore.lastDirection && !(force === true && store.isPINS)) {
-    console.log('No previous command to stop.');
-    return;
-  }
-
-  // Stoppe das Intervall auf jeden Fall
-  if (commandInterval) {
-    clearInterval(commandInterval);
-    commandInterval = null;
-    console.log('Command interval cleared');
-  }
-
-  // Stoppe auch das Failsafe-Timeout
-  if (failsafeTimeout) {
-    clearTimeout(failsafeTimeout);
-    failsafeTimeout = null;
-    console.log('Failsafe timeout cleared');
-  }
-
-  if (!mountStore.wsIsConnected) {
-    console.error('WebSocket is not connected for stop.');
-    // Reset lastDirection anyway
-    mountStore.lastDirection = '';
-    return;
-  }
-
-  const message = store.isPINS
-    ? { direction: 'stop' }
-    : { direction: mountStore.lastDirection, rate: 0 };
-
-  websocketMountControl.sendMessage(JSON.stringify(message));
-  console.log(`WS stop command sent:`, message);
-  mountStore.lastDirection = '';
+  if (force === true) mountControl.stop();
+  else mountControl.release();
 };
 
 function handleKeyDown(event, direction) {
   if (![' ', 'Enter'].includes(event.key)) return;
   event.preventDefault();
-  if (!event.repeat) sendCommand(direction);
+  if (event.repeat) return;
+  lastPointer = null;
+  sendCommand(direction);
 }
 function handleKeyUp(event) {
   if (![' ', 'Enter'].includes(event.key)) return;
@@ -354,7 +265,13 @@ function handleKeyUp(event) {
 }
 const handleGlobalStop = () => sendStop();
 const handleEscape = (event) => {
-  if (event.key === 'Escape') sendStop(true);
+  if (event.key === 'Escape' && !event.repeat) mountControl.escape();
+};
+const handlePointerDown = (event) => {
+  lastPointer = event.pointerId;
+};
+const handlePointerCancel = (event) => {
+  if (event.pointerId === pressPointer) sendStop();
 };
 watch(
   () => [store.mountInfo?.Connected, store.mountIsParked, mountStore.wsIsConnected],
@@ -364,23 +281,16 @@ watch(
 );
 
 onMounted(() => {
-  websocketMountControl.setMessageCallback((message) => {
-    if (message.Success === false) {
-      commandError.value = message.Error || t('luckycapture.mountCommandFailed');
-      sendStop();
-    }
+  mountControl.setErrorCallback((error) => {
+    commandError.value = rigErrorText(error) || t('luckycapture.mountCommandFailed');
   });
-  websocketMountControl.setStatusCallback((status) => {
-    console.log('Status updated:', status);
-    if (status === 'connected') {
-      mountStore.wsIsConnected = true;
-    }
-  });
-  websocketMountControl.connect();
+  mountControl.connect().catch(() => {});
 
   // Globaler Event-Listener für Sicherheit
   document.addEventListener('visibilitychange', handleGlobalStop);
   window.addEventListener('blur', handleGlobalStop);
+  window.addEventListener('pointerdown', handlePointerDown);
+  window.addEventListener('pointercancel', handlePointerCancel);
   window.addEventListener('pagehide', handleGlobalStop);
   window.addEventListener('keydown', handleEscape);
 });
@@ -388,28 +298,14 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleGlobalStop);
   window.removeEventListener('blur', handleGlobalStop);
+  window.removeEventListener('pointerdown', handlePointerDown);
+  window.removeEventListener('pointercancel', handlePointerCancel);
   window.removeEventListener('pagehide', handleGlobalStop);
   window.removeEventListener('keydown', handleEscape);
   // Sicherheits-Stop beim Unmount
-  if (mountStore.lastDirection) {
-    sendStop();
-  }
-
-  // Cleanup
-  if (commandInterval) {
-    clearInterval(commandInterval);
-    commandInterval = null;
-  }
-  if (failsafeTimeout) {
-    clearTimeout(failsafeTimeout);
-    failsafeTimeout = null;
-  }
-
-  websocketMountControl.setStatusCallback(null);
-  websocketMountControl.setMessageCallback(null);
-  websocketMountControl.disconnect();
-  mountStore.lastDirection = '';
-  mountStore.wsIsConnected = false;
+  sendStop();
+  mountControl.setErrorCallback(null);
+  mountControl.disconnect();
 });
 </script>
 

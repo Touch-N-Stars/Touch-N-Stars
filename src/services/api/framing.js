@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getUrls, getWithParams } from './core';
+import { getUrls, overV3, getWithParams } from './core';
 
 export default {
   //------------------------------------- Fav Targets ------------------------------------------
@@ -50,6 +50,8 @@ export default {
 
   //-------------------------------------  Framing ---------------------------------------
   async slewAndCenter(ra, dec, Center = false, rotate = false, rotationAngle) {
+    const v3 = overV3('mount', 'slew', { ra, dec, center: Center, rotate, rotationAngle });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/mount/slew`, {
@@ -70,6 +72,8 @@ export default {
     }
   },
   async slewStop() {
+    const v3 = overV3('mount', 'slew/stop');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/mount/slew/stop`);

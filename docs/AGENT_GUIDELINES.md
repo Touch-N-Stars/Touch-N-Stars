@@ -6,6 +6,10 @@ These rules apply to all coding, review, documentation, test, and automation wor
 
 This file is the project’s **static agent harness**: the always-loaded rules that keep AI-assisted development disciplined. Keep this file high-signal. Put task-specific logs, screenshots, issue text, device details, API examples, and temporary investigation notes in the task prompt or companion docs instead of bloating this file.
 
+## Active Rebuild: Connections And ninaAPI
+
+The connections between the app and its backends are being rebuilt. [rebuild/GUIDELINES.md](rebuild/GUIDELINES.md) is binding for every task. For connections, backend calls, polling, and live state it takes precedence over this file; the safety rules here stay in force. The transport and handshake rules below describe the old paths, which remain in use until [rebuild/STATUS.md](rebuild/STATUS.md) says otherwise.
+
 ## Operating Principle: Agentic Engineering, Not Vibe Coding
 
 Use AI agents as implementation engines inside a controlled engineering system. Do not rely on “it seems to work.” Production work requires clear intent, repository inspection, scoped changes, deterministic validation, and human-reviewable evidence.
@@ -528,6 +532,7 @@ git diff
 
 Every reviewer must specifically check:
 
+- Does this follow the rebuild rules in `docs/rebuild/GUIDELINES.md` (no new ninaAPI use, no new connection type, capabilities instead of `isPINS`)?
 - Did this preserve real-session safety?
 - Did this preserve N.I.N.A. Advanced API and Touch-N-Stars plugin server contracts?
 - Did this preserve connection handshake, dynamic port handling, polling, WebSocket, and SignalR behavior?

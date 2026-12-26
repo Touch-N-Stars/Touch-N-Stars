@@ -1,0 +1,4 @@
+{
+  "code": "focuser.notReached",
+  "message": "The focuser did not get to 12500"
+}

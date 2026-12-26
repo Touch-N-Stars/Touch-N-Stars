@@ -123,7 +123,7 @@ test('a series takes changed settings from the next picture on, but no empty exp
       return { Success: true, Response: { PlateSolveResult: SOLVED } };
     },
   };
-  cameraStore.capturePhoto(fakeApi, 0.01, 100, false, () => settings);
+  cameraStore.capturePhoto(fakeApi, 0.01, 100, false, { readSettings: () => settings });
   await end;
 
   assert.deepEqual(taken, [

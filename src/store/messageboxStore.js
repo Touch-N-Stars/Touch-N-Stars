@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { apiStore } from '@/store/store';
-import signalRMessageboxesService from '@/services/signalRMessageboxesService';
+import { messageboxes as signalRMessageboxesService } from '@/services/rig/rigConnections';
+import { answerDialog } from '@/services/rig/dialogCommands';
 
 export const useMessageboxStore = defineStore('messageboxStore', {
   state: () => ({
@@ -9,7 +10,10 @@ export const useMessageboxStore = defineStore('messageboxStore', {
     isConnectedToSignalR: false,
   }),
   actions: {
+    /** Presses the button of the box: `result` is its id on v3, its name on the hub. */
     async respondToMessageBox(messageBoxId, result) {
+      const box = this.messageboxes.find(({ id }) => id === messageBoxId);
+      if (box?.v3) return answerDialog(box.v3, result);
       try {
         if (signalRMessageboxesService.isSignalRConnected()) {
           console.log(
@@ -18,7 +22,7 @@ export const useMessageboxStore = defineStore('messageboxStore', {
             result
           );
 
-          await signalRMessageboxesService.invoke('RespondToMessageBox', messageBoxId, result);
+          await signalRMessageboxesService.respond(messageBoxId, result);
 
           console.log('[messageboxStore] MessageBox response sent successfully');
           return { Success: true };
@@ -30,6 +34,11 @@ export const useMessageboxStore = defineStore('messageboxStore', {
         console.error(`[messageboxStore] Error responding to MessageBox:`, error);
         throw error;
       }
+    },
+
+    /** Nobody keeps the boxes of v3 up to date any more. */
+    dropV3() {
+      this.messageboxes = this.messageboxes.filter((box) => !box.v3);
     },
 
     /**

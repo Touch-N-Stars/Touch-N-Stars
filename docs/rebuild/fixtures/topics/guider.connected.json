@@ -1,0 +1,43 @@
+{
+  "Connected": true,
+  "Name": "Guider driver",
+  "DisplayName": "Guider",
+  "Description": "The Guider of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Guider.Simulator",
+  "SupportedActions": ["Beep"],
+  "State": "Guiding",
+  "PixelScale": 2,
+  "RMSError": {
+    "RA": {
+      "Pixel": 0.25,
+      "Arcseconds": 0.5
+    },
+    "Dec": {
+      "Pixel": 0.5,
+      "Arcseconds": 1
+    },
+    "Total": {
+      "Pixel": 0.75,
+      "Arcseconds": 1.5
+    },
+    "PeakRA": {
+      "Pixel": 1,
+      "Arcseconds": 2
+    },
+    "PeakDec": {
+      "Pixel": 1.5,
+      "Arcseconds": 3
+    }
+  },
+  "LastGuideStep": {
+    "RADistanceRaw": 0.125,
+    "DECDistanceRaw": -0.25,
+    "RADuration": -120,
+    "DECDuration": 80
+  },
+  "CanClearCalibration": true,
+  "CanSetShiftRate": true,
+  "CanGetLockPosition": true
+}

@@ -1,0 +1,17 @@
+{
+  "Connected": true,
+  "Name": "Focuser driver",
+  "DisplayName": "Focuser",
+  "Description": "The Focuser of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Focuser.Simulator",
+  "SupportedActions": ["Beep"],
+  "Position": 12500,
+  "StepSize": 1.25,
+  "Temperature": 4.5,
+  "IsMoving": true,
+  "IsSettling": true,
+  "TempComp": true,
+  "TempCompAvailable": true
+}

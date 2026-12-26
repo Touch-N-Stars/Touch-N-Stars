@@ -1,0 +1,13 @@
+{
+  "method": "POST",
+  "path": "/api/v3/guidecamera/capture",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000412",
+    "duration": 1,
+    "gain": 100
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

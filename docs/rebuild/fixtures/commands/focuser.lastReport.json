@@ -1,0 +1,27 @@
+{
+  "method": "GET",
+  "path": "/api/v3/focuser/last-report",
+  "status": 200,
+  "answer": {
+    "Timestamp": "2026-12-25T21:33:00Z",
+    "Temperature": 4.75,
+    "Filter": "L",
+    "Method": "STARHFR",
+    "Fitting": "HYPERBOLIC",
+    "InitialFocusPoint": { "Position": 12050, "Value": 0, "Error": 0 },
+    "CalculatedFocusPoint": { "Position": 12003, "Value": 2.1013, "Error": 0 },
+    "MeasurePoints": [
+      { "Position": 11900, "Value": 4.0125, "Error": 0.3512 },
+      { "Position": 12000, "Value": 2.105, "Error": 0.2001 }
+    ],
+    "Intersections": {
+      "HyperbolicMinimum": { "Position": 12003, "Value": 2.1013, "Error": 0 },
+      "QuadraticMinimum": { "Position": 12001, "Value": 2.105, "Error": 0 }
+    },
+    "Fittings": {
+      "Quadratic": "y = 0.0001877 * x^2 + -4.5052 * x + 27033.3",
+      "Hyperbolic": "y = 2.1013 * cosh(asinh((12003.25 - x) / 61.5))"
+    },
+    "RSquares": { "Quadratic": 0.9654, "Hyperbolic": 0.9987, "LeftTrend": 0, "RightTrend": 0 }
+  }
+}

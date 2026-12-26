@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "livestack.readFailed",
+    "message": "driver gone"
+  }
+}

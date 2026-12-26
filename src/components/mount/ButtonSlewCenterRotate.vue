@@ -210,6 +210,8 @@ async function slew() {
     // and a successful one too - the user could not tell the two apart.
     if (framingStore.slewCancelled) return;
     if (reportBackendRefusal(response, 'components.slewAndCenter.failed')) return;
+    // Stopped by somebody
+    if (response?.Success === false) return;
     if (center && response?.Success === true) {
       toastStore.showToast({
         type: 'success',

@@ -102,6 +102,34 @@ test('restore is additive and leaves unrelated keys alone', () => {
   assert.equal(target.getItem('hardwareDb_installId'), 'local-device');
 });
 
+test('a restore neither brings nor takes the developer switch of the connection', () => {
+  const restoredOver = (current, backup) => {
+    const target = storageWith(current === null ? {} : { settings: JSON.stringify(current) });
+    const entries = { settings: JSON.stringify(backup) };
+    applyBackupPayload({ schemaVersion: BACKUP_SCHEMA_VERSION, entries }, target);
+    return JSON.parse(target.getItem('settings'));
+  };
+  const backup = { language: 'de', rigConnectionMode: 'v3' };
+  assert.deepEqual(restoredOver(null, backup), { language: 'de' });
+  assert.deepEqual(restoredOver({ language: 'en' }, backup), { language: 'de' });
+  assert.deepEqual(restoredOver({ rigConnectionMode: 'compare' }, backup), {
+    language: 'de',
+    rigConnectionMode: 'compare',
+  });
+  assert.deepEqual(restoredOver({ rigConnectionMode: 'v3' }, { language: 'de' }), {
+    language: 'de',
+    rigConnectionMode: 'v3',
+  });
+
+  // Damaged settings on the device
+  for (const damaged of ['null', '{"rigConnectionMode":', '', '5']) {
+    const target = storageWith({ settings: damaged });
+    const entries = { settings: JSON.stringify(backup) };
+    applyBackupPayload({ schemaVersion: BACKUP_SCHEMA_VERSION, entries }, target);
+    assert.deepEqual(JSON.parse(target.getItem('settings')), { language: 'de' }, damaged);
+  }
+});
+
 test('the deny-list also guards the import path', () => {
   // A hand-edited or foreign backup must not be able to clone an install id.
   const target = storageWith({ hardwareDb_installId: 'local-device' });

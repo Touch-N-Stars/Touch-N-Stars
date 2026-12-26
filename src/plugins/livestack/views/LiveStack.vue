@@ -123,7 +123,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { ExclamationTriangleIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import apiService from '@/services/apiService';
-import websocketChannelService from '@/services/websocketChannelSocket.js';
+import { livestack } from '@/services/rig/rigConnections';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
@@ -138,6 +138,7 @@ import { downloadImage as downloadImageHelper } from '@/utils/imageDownloader';
 import LivestackControls from '../components/LivestackControls.vue';
 import LivestackHeader from '../components/LivestackHeader.vue';
 import { useLivestackStore } from '../store/livestackStore.js';
+import { listenToLivestack } from '../utils/livestackEvents.js';
 
 const MINIMUM_API_VERSION = '2.2.12.0';
 // The socket does not deliver every update, so the state is read as well
@@ -158,9 +159,11 @@ const isLoading = ref(false);
 const problem = ref(null);
 const showHistogram = ref(false);
 
-const versionTooOld = computed(
-  () => !store.checkVersionNewerOrEqual(store.currentApiVersion, MINIMUM_API_VERSION)
-);
+// Asked in every pass: v3 needs no ninaAPI, and may take over only after the page was opened
+const isVersionTooOld = () =>
+  !livestack.isDelivered() &&
+  !store.checkVersionNewerOrEqual(store.currentApiVersion, MINIMUM_API_VERSION);
+const versionTooOld = ref(isVersionTooOld());
 const hasStacks = computed(() => livestackStore.activeImages.length > 0);
 
 const livestackRawSource = () =>
@@ -317,6 +320,7 @@ async function readStatus() {
 }
 
 async function refresh() {
+  versionTooOld.value = isVersionTooOld();
   if (versionTooOld.value || store.isBackendReachable === false) return;
   await Promise.all([readStatus(), livestackStore.checkImageAvailability()]);
   if (left) return;
@@ -327,7 +331,7 @@ async function refresh() {
 
 usePolling(refresh, REFRESH_MS);
 
-const stopListening = websocketChannelService.addMessageListener(async (message) => {
+const stopListening = listenToLivestack(STACK_EVENTS, async (message) => {
   if (message?.Type !== 'Socket' || !message.Success) return;
   const { Event, Target, Filter } = message.Response ?? {};
   if (Event === 'STACK-UPDATED') {
@@ -338,7 +342,6 @@ const stopListening = websocketChannelService.addMessageListener(async (message)
     if (store.isPINS) await livestackStore.loadRgbCandidates();
   }
 });
-STACK_EVENTS.forEach((event) => websocketChannelService.subscribe(event));
 
 onBeforeUnmount(() => {
   left = true;

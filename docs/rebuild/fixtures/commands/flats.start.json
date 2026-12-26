@@ -1,0 +1,29 @@
+{
+  "method": "POST",
+  "path": "/api/v3/flats/start",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000068",
+    "mode": "AutoExposure",
+    "keepClosed": false,
+    "darkCount": 10,
+    "targetName": "Flats",
+    "filters": [
+      {
+        "filterId": 1,
+        "count": 20,
+        "binning": "1x1",
+        "gain": 100,
+        "offset": 10,
+        "histogramMean": 50,
+        "meanTolerance": 10,
+        "minExposure": 0.1,
+        "maxExposure": 10,
+        "brightness": 50
+      }
+    ]
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

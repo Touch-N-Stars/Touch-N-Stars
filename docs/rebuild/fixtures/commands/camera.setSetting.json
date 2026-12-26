@@ -1,0 +1,11 @@
+{
+  "method": "PUT",
+  "path": "/api/v3/camera/settings",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000411",
+    "name": "LowNoiseMode",
+    "value": true
+  },
+  "status": 200,
+  "answer": {}
+}

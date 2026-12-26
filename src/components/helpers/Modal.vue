@@ -42,8 +42,9 @@
           <button
             v-if="!disableClose"
             @click="handleClose"
+            :disabled="closeBusy"
             :aria-label="$t('common.close')"
-            class="w-8 h-8 text-content-muted hover:text-content"
+            class="w-8 h-8 text-content-muted hover:text-content disabled:opacity-50"
           >
             <XMarkIcon />
           </button>
@@ -93,8 +94,9 @@
           <button
             v-if="!disableClose"
             @click.stop="handleClose"
+            :disabled="closeBusy"
             :aria-label="$t('common.close')"
-            class="w-6 h-6 shrink-0 flex items-center justify-center text-content-muted hover:text-content"
+            class="w-6 h-6 shrink-0 flex items-center justify-center text-content-muted hover:text-content disabled:opacity-50"
           >
             <XMarkIcon class="w-4 h-4" />
           </button>
@@ -117,6 +119,11 @@ const props = defineProps({
     default: 'z-modal',
   },
   disableClose: {
+    type: Boolean,
+    default: false,
+  },
+  // The X stays in its place but does nothing: hiding it would move another button under the finger
+  closeBusy: {
     type: Boolean,
     default: false,
   },
@@ -158,7 +165,7 @@ const zIndexClass = computed(() => props.zIndex);
 const emit = defineEmits(['close', 'restore']);
 
 function handleClose() {
-  if (!props.disableClose) {
+  if (!props.disableClose && !props.closeBusy) {
     emit('close');
   }
 }

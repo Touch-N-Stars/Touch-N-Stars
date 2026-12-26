@@ -1,0 +1,4 @@
+{
+  "code": "dome.safetyMonitorNotConnected",
+  "message": "The profile wants a safety monitor for opening, and none is connected"
+}

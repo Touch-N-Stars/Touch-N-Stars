@@ -8,7 +8,8 @@ const { apiStore } = await import('@/store/store');
 const { useDialogStore } = await import('@/store/dialogStore');
 const { useSequenceStore } = await import('@/store/sequenceStore');
 const { default: apiService } = await import('@/services/apiService');
-const { default: signalRDialogService } = await import('@/services/signalRDialogService');
+const { default: signalRDialogService } =
+  await import('@/services/rig/legacy/signalRDialogService');
 
 const PLATE_SOLVE = 'NINA.WPF.Base.ViewModel.PlateSolvingStatusVM';
 

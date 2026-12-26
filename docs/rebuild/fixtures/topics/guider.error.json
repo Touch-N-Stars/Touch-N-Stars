@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "guider.readFailed",
+    "message": "driver gone"
+  }
+}

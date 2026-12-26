@@ -348,7 +348,6 @@ import { useLogStore } from '@/store/logStore';
 import { useSequenceStore } from './store/sequenceStore';
 import { useCameraStore } from './store/cameraStore';
 import { useDialogStore } from './store/dialogStore';
-import { useMessageboxStore } from './store/messageboxStore';
 import { usePickerStore } from '@/store/pickerStore';
 import { useI18n } from 'vue-i18n';
 import ToastModal from '@/components/app/ToastModal.vue';
@@ -379,9 +378,7 @@ import { usePinsDeviceStore } from '@/plugins/pinsDevices/store/pinsDevicesStore
 import { useImageMonitorStore } from '@/plugins/multi-image-monitor/store/imageMonitorStore';
 import { usePinsAllSkyStore } from '@/plugins/pins-allsky/store/pinsAllskyStore';
 import { useNightSummaryStore } from '@/plugins/nightsummary/store/nightsummaryStore';
-import websocketChannelService from '@/services/websocketChannelSocket';
-import websocketTppaService from '@/services/websocketTppa';
-import websocketMountControlService from '@/services/websocketMountControl';
+import * as rigConnections from '@/services/rig/rigConnections';
 import {
   checkForManualUpdate,
   downloadAndApplyUpdate,
@@ -551,7 +548,7 @@ const sequenceV2Store = useSequenceV2Store();
 const pinsAllSkyStore = usePinsAllSkyStore();
 // PINS native guider: its live feed (/ws/internal-guider) runs app-wide while it is the
 // connected guider, so critical guiding alerts toast on every page, not only on the guider page.
-// The store (with its socket and helpers) is loaded on the first native connect, so NINA and
+// The store (with its helpers) is loaded on the first native connect, so NINA and
 // PHD2 users don't carry it in the main chunk.
 let nativeGuiderStore = null;
 const isNativeGuiderConnected = () =>
@@ -587,7 +584,6 @@ useRedLightClass();
 // Focusing: the app takes picture after picture, and the loop ends with the screen
 useKeepAwakeWhile(() => cameraStore.isLooping);
 const dialogStore = useDialogStore();
-const messageboxStore = useMessageboxStore();
 const imageStore = useImagetStore();
 const showTutorial = ref(false);
 const showSplashScreen = ref(true);
@@ -1006,20 +1002,7 @@ async function performResume() {
     // Set flag for recently returned from background
     store.setPageReturnedFromBackground();
 
-    // Force-close any channel socket that may have been silently killed by the OS
-    // while backgrounded (a half-open "zombie" socket can still report readyState
-    // OPEN, which would make fetchAllInfos skip the reconnect). disconnect() clears
-    // shouldReconnect, so we re-enable it right after to allow a fresh connect.
-    websocketChannelService.disconnect();
-    websocketChannelService.shouldReconnect = true;
-
-    // Same for the TPPA/mount sockets, which reconnect via their internal loop
-    // instead of fetchAllInfos: drop any backoff built up while backgrounded
-    // (every dial failed -> maxed out at 10s) and redial now. No-op when the
-    // respective socket was disconnected on purpose.
-    websocketTppaService.resumeAfterBackground();
-    websocketMountControlService.resumeAfterBackground();
-    nativeGuiderStore?.resumeAfterBackground();
+    rigConnections.resume();
 
     // Kill all HTTP requests still in flight from before the background phase.
     // Their TCP connections are likely dead (Android cuts them), but they hog
@@ -1063,15 +1046,7 @@ async function performResume() {
       imageMonitorStore.resumeAllAutoRefresh();
     }
 
-    // Initialize dialog updates based on mode
-    if (store.isPINS) {
-      // PINS/Headless mode: Use SignalR for real-time updates
-      await dialogStore.initializeDialogSignalR();
-      await messageboxStore.initializeMessageboxSignalR();
-    } else {
-      // WPF mode: Use polling
-      dialogStore.startPolling();
-    }
+    await rigConnections.openDialogs();
     // Flat runs execute in the plugin under NINA and PINS alike; the poller picks up
     // a run that progressed or finished while the app was in the background.
     if (isPaused) return;
@@ -1349,15 +1324,7 @@ onMounted(async () => {
   // PINS detection already ran inside fetchAllInfos() above; see the resume
   // path's comment for why calling it again here is unsafe.
 
-  // Initialize dialog updates based on mode
-  if (store.isPINS) {
-    // PINS/Headless mode: Use SignalR for real-time updates
-    await dialogStore.initializeDialogSignalR();
-    await messageboxStore.initializeMessageboxSignalR();
-  } else {
-    // WPF mode: Use polling
-    dialogStore.startPolling();
-  }
+  await rigConnections.openDialogs();
   flatsStore.startFetchingFlats();
 
   if (!sequenceStore.sequenceEdit) {
@@ -1466,17 +1433,11 @@ watch(
 // it and it does not reconnect on its own).
 watch(
   () => [store.isBackendReachable, store.isPINS],
-  async ([isReachable, isPINS]) => {
+  async ([isReachable]) => {
     // pauseApp() stopped everything; performResume() restarts it.
     if (!isReachable || isPaused) return;
     flatsStore.startFetchingFlats();
-    if (isPINS) {
-      dialogStore.stopPolling();
-      await dialogStore.initializeDialogSignalR();
-      await messageboxStore.initializeMessageboxSignalR();
-    } else {
-      dialogStore.startPolling();
-    }
+    await rigConnections.openDialogs();
   }
 );
 
@@ -1597,15 +1558,7 @@ onBeforeUnmount(async () => {
     pinsUpgradeRecoveryTimer = null;
   }
 
-  // Stop dialog updates based on mode
-  if (store.isPINS) {
-    // Disconnect SignalR in PINS mode
-    await dialogStore.disconnectDialogSignalR();
-    await messageboxStore.disconnectMessageboxSignalR();
-  } else {
-    // Stop polling in WPF mode
-    dialogStore.stopPolling();
-  }
+  await rigConnections.closeDialogs();
 
   store.clearAllStates();
   store.isApiConnected = false;

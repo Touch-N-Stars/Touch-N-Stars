@@ -59,7 +59,7 @@ export function useFocusFrame() {
     const before = await readFocuser();
     checkAborted();
     const previousImage = imageStore.imageData;
-    await cameraStore.capturePhoto(apiService, exposure, gain);
+    await cameraStore.capturePhoto(apiService, exposure, gain, false, { measureStars: true });
     checkAborted();
     // capturePhoto() reports its own failures and returns without a new image.
     if (imageStore.imageData === previousImage) throw new Error('noImage');

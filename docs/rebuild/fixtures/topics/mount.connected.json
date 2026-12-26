@@ -1,0 +1,98 @@
+{
+  "Connected": true,
+  "Name": "Mount driver",
+  "DisplayName": "Mount",
+  "Description": "The Mount of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Mount.Simulator",
+  "SupportedActions": ["Beep"],
+  "Coordinates": {
+    "RA": 5.5,
+    "RAString": "05:30:00",
+    "RADegrees": 82.5,
+    "Dec": -5.25,
+    "DecString": "-05° 15' 00\"",
+    "Epoch": "J2000",
+    "DateTime": {
+      "Now": "2026-12-25T21:30:15.5Z",
+      "UtcNow": "2026-12-25T21:30:15.5Z"
+    }
+  },
+  "RightAscension": 5.5,
+  "RightAscensionString": "05:30:00",
+  "Declination": -5.25,
+  "DeclinationString": "-05° 15' 00\"",
+  "EquatorialSystem": "J2000",
+  "HasUnknownEpoch": true,
+  "Altitude": 35.5,
+  "AltitudeString": "35° 30' 00\"",
+  "Azimuth": 170.25,
+  "AzimuthString": "170° 15' 00\"",
+  "SideOfPier": "pierWest",
+  "SiderealTime": 5.25,
+  "SiderealTimeString": "05:15:00",
+  "HoursToMeridianString": "00:15:00",
+  "TimeToMeridianFlip": 0.5,
+  "TimeToMeridianFlipString": "00:30:00",
+  "UTCDate": "2026-12-25T21:30:15.5Z",
+  "Slewing": true,
+  "TargetCoordinates": {
+    "RA": 5.75,
+    "RAString": "05:45:00",
+    "RADegrees": 86.25,
+    "Dec": 10.5,
+    "DecString": "10° 30' 00\"",
+    "Epoch": "J2000",
+    "DateTime": {
+      "Now": "2026-12-25T21:30:15.5Z",
+      "UtcNow": "2026-12-25T21:30:15.5Z"
+    }
+  },
+  "TargetSideOfPier": "pierEast",
+  "AtPark": true,
+  "AtHome": true,
+  "IsPulseGuiding": true,
+  "TrackingEnabled": true,
+  "TrackingMode": "Custom",
+  "TrackingRate": {
+    "TrackingMode": "Custom",
+    "CustomRightAscensionRate": 0.01,
+    "CustomDeclinationRate": -0.02
+  },
+  "TrackingModes": ["Sidereal", "Custom", "Stopped"],
+  "PrimaryAxisRates": [
+    {
+      "Minimum": 0,
+      "Maximum": 0.5
+    },
+    {
+      "Minimum": 1,
+      "Maximum": 4
+    }
+  ],
+  "SecondaryAxisRates": [
+    {
+      "Minimum": 0,
+      "Maximum": 2
+    }
+  ],
+  "GuideRateRightAscensionArcsecPerSec": 7.5,
+  "GuideRateDeclinationArcsecPerSec": 7.25,
+  "SiteLatitude": 48.125,
+  "SiteLongitude": 11.5,
+  "SiteElevation": 520,
+  "AlignmentMode": "GermanPolar",
+  "CanFindHome": true,
+  "CanPark": true,
+  "CanSetPark": true,
+  "CanSetTrackingEnabled": true,
+  "CanSetDeclinationRate": true,
+  "CanSetRightAscensionRate": true,
+  "CanMovePrimaryAxis": true,
+  "CanMoveSecondaryAxis": true,
+  "CanPulseGuide": true,
+  "CanSetPierSide": true,
+  "CanSlew": true,
+  "CanSlewAltAz": true
+}

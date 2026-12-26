@@ -24,6 +24,8 @@ import {
   recoverRigConnection,
 } from '@/services/rigConnectionSupervisor';
 import { initializeRigSharedSettingsSync } from '@/services/rigSharedSettingsService';
+import { setAppVersion } from '@/services/rig/connectionMode';
+import appVersion from '@/version';
 
 // Tooltip directive
 const tooltipDirective = {
@@ -63,6 +65,8 @@ const tooltipDirective = {
     el.setAttribute('title', binding.value);
   },
 };
+
+setAppVersion(appVersion);
 
 const pinia = createPinia();
 pinia.use(piniaPluginPersistedstate);

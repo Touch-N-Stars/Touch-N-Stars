@@ -700,7 +700,7 @@ function takeTestPicture({ loop = cameraStore.isLooping } = {}) {
     };
   };
   const { exposureTime: exposure, gain } = readSettings();
-  cameraStore.capturePhoto(apiService, exposure, gain, false, readSettings);
+  cameraStore.capturePhoto(apiService, exposure, gain, false, { readSettings });
 }
 
 function stopTestPictures() {

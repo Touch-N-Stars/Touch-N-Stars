@@ -53,8 +53,10 @@ const items = computed(() =>
 // A miss is asked for again when the next picture moves the row on.
 const urls = ref({});
 watch(
-  () => items.value.map(({ key }) => key).join('|'),
-  async () => {
+  [() => items.value.map(({ key }) => key).join('|'), () => imageStore.historyPlaces],
+  async ([, places], [, placesBefore]) => {
+    // The cache has released all of them.
+    if (places !== placesBefore) urls.value = {};
     const wanted = items.value;
     urls.value = Object.fromEntries(
       wanted.filter(({ key }) => urls.value[key]).map(({ key }) => [key, urls.value[key]])

@@ -72,6 +72,24 @@ export function buildBackupFilename(date = new Date()) {
   return `tns-backup-${date.toISOString().slice(0, 10)}.json`;
 }
 
+// The developer switch is part of the persisted settings but belongs to the device: a restore
+// keeps the one that is set here (or none), see rigConnectionMode in settingsStore.js.
+function keepRigConnectionMode(settings, current) {
+  let restored;
+  try {
+    restored = JSON.parse(settings);
+  } catch {
+    return settings;
+  }
+  let own;
+  try {
+    own = JSON.parse(current).rigConnectionMode;
+  } catch {
+    // Missing or damaged here: then there is none to keep.
+  }
+  return JSON.stringify({ ...restored, rigConnectionMode: own });
+}
+
 /**
  * Write a backup payload back into storage.
  *
@@ -94,7 +112,10 @@ export function applyBackupPayload(payload, storage = localStorage) {
   let restored = 0;
   for (const [key, value] of Object.entries(payload.entries)) {
     if (!isBackupKey(key) || typeof value !== 'string') continue;
-    storage.setItem(key, value);
+    storage.setItem(
+      key,
+      key === 'settings' ? keepRigConnectionMode(value, storage.getItem(key)) : value
+    );
     restored += 1;
   }
   return restored;

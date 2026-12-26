@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/v3/camera/settings",
+  "status": 200,
+  "answer": {
+    "HasLowNoiseMode": true,
+    "MaxFanSpeed": 10,
+    "LowNoiseMode": false,
+    "FanSpeed": 3
+  }
+}

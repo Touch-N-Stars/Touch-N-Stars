@@ -1,0 +1,10 @@
+{
+  "method": "PUT",
+  "path": "/api/v3/rotator/reverse",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000020",
+    "enabled": true
+  },
+  "status": 200,
+  "answer": {}
+}

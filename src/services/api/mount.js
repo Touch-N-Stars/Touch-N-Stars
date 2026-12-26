@@ -1,19 +1,27 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest } from './core';
+import { getUrls, overV3, simpleGetRequest } from './core';
 
 export default {
   //-------------------------------------  Mount ---------------------------------------
   mountAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/mount/${action}`, config);
+    return (
+      overV3('mount', action, null, config) ??
+      simpleGetRequest(`${BASE_URL}/equipment/mount/${action}`, config)
+    );
   },
 
   mountCancelConnect() {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/mount/cancel-connect`);
+    return (
+      overV3('mount', 'cancel-connect') ??
+      simpleGetRequest(`${BASE_URL}/equipment/mount/cancel-connect`)
+    );
   },
 
   async setTrackingMode(TrackingMode) {
+    const v3 = overV3('mount', 'tracking', { mode: TrackingMode });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/mount/tracking`, {

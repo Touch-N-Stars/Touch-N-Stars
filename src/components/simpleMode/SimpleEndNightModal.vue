@@ -177,7 +177,8 @@ const PARK_TIMEOUT_MS = 3 * 60 * 1000;
 const RUNNERS = {
   async stopSequence() {
     const response = await apiService.sequenceAction('stop');
-    if (isBackendRefusal(response)) throw response;
+    // Only what has stopped for certain lets the mount park.
+    if (response?.Success === false) throw isBackendRefusal(response) ? response : {};
     sequenceStore.setSequenceRunning(false);
   },
   async stopGuiding() {

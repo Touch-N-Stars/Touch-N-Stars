@@ -20,6 +20,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { useFocuserStore } from '@/store/focuserStore';
 
 const focuserStore = useFocuserStore();
@@ -38,9 +39,10 @@ watch(
 
 async function setAlias() {
   try {
-    await apiService.focusAction(
+    const response = await apiService.focusAction(
       `set-setting?settingName=FocuserAlias&newValue=${encodeURIComponent(alias.value)}`
     );
+    reportBackendRefusal(response, 'components.backendErrors.deviceSetting');
   } catch (error) {
     console.log('[pinsSetFocuserAlias] Error:', error);
   }

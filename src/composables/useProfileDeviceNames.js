@@ -30,7 +30,7 @@ export function useProfileDeviceNames() {
   async function load() {
     const current = ++generation;
     clearTimeout(retryTimer);
-    if (!store.apiPort) return;
+    if (!store.isApiConnected) return;
     if (store.isBackendReachable && !isAppBackgrounded.value) {
       const missing = store.existingEquipmentList.filter(
         (device) =>
@@ -51,7 +51,7 @@ export function useProfileDeviceNames() {
   watch(
     [
       () => store.existingEquipmentList.map(keyOf).join(),
-      () => store.apiPort,
+      () => store.isApiConnected,
       () => store.isBackendReachable,
     ],
     load,

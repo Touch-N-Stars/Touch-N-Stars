@@ -2,6 +2,7 @@ import axios from 'axios';
 import { useToastStore } from '@/store/toastStore';
 import { createStructuredLog } from './logger';
 import { getHttpAbortSignal } from './httpLifecycle';
+import { beforeSending } from '@/services/api/core';
 
 // Rate limiting cache for toast notifications
 const toastCache = new Map();
@@ -46,7 +47,7 @@ export function setupErrorHandler() {
     if (!config.signal) {
       config.signal = getHttpAbortSignal();
     }
-    return config;
+    return beforeSending(config);
   });
 
   // Response interceptor for error handling
@@ -167,7 +168,8 @@ export function setupErrorHandler() {
       return response;
     },
     (error) => {
-      const status = error.response?.status;
+      const isSilent = isNinaApiSilent(error);
+      const status = isSilent ? undefined : error.response?.status;
       const url = error.config?.url || 'unknown';
       const method = error.config?.method?.toUpperCase() || 'REQUEST';
       const duration = error.config?.metadata?.startTime
@@ -190,7 +192,7 @@ export function setupErrorHandler() {
         };
       }
 
-      const body = error.response?.data;
+      const body = isSilent ? undefined : error.response?.data;
       const data = failedRequestData({ status, body, method, networkMessage: error.message });
       const message = data.Error;
       const category = status ? 'HTTP' : 'NETWORK';
@@ -232,6 +234,18 @@ export function setupErrorHandler() {
 }
 
 /**
+ * The plugin forwards to the ninaAPI, and nobody answers there: 503 ninaApi.notRunning, 502
+ * ninaApi.noAnswer. Without the plugin in between that is a network error, so callers get the same
+ * as then: not reachable, and what was sent may have been carried out.
+ */
+function isNinaApiSilent({ response, config }) {
+  if (![502, 503].includes(response?.status)) return false;
+  // A request for an image gets the error as a blob, too.
+  if (response.data instanceof Blob) return config?.url?.includes('/api/nina/') === true;
+  return String(response.data?.code).startsWith('ninaApi.');
+}
+
+/**
  * The `data` a failed request resolves to on the global axios instance. setupErrorHandler()
  * never rejects: callers of the global instance (and of every apiService method built on it)
  * receive this object, so `catch (e) { e.response }` around them never runs. Exported so tests
@@ -268,7 +282,7 @@ export function failedRequestData({ status, body, method = 'GET', networkMessage
  * Shows toast notification with rate limiting
  * @param {Object} options - Toast options
  */
-function showToast({ type, title, message, cacheKey }) {
+export function showToast({ type, title, message, cacheKey }) {
   const toastStore = useToastStore();
   const now = Date.now();
 

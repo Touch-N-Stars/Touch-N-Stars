@@ -162,6 +162,7 @@ import Modal from '@/components/helpers/Modal.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import {
   CheckIcon,
   XMarkIcon,
@@ -224,11 +225,18 @@ async function fetchProfiles() {
   }
 }
 
+/** Resolves to whether the profile is active now. */
+async function switchTo(profile) {
+  const response = await apiService.profileSwitch(profile.Id);
+  reportBackendRefusal(response, 'components.profile.switchFailed');
+  return response?.Success === true;
+}
+
 async function handleSwitch(profile) {
   if (operationInProgress.value) return;
   operationInProgress.value = true;
   try {
-    await apiService.profileSwitch(profile.Id);
+    if (!(await switchTo(profile))) return;
     await fetchProfiles();
     emit('profile-changed');
   } catch (error) {
@@ -289,9 +297,8 @@ async function handleRenameConfirm() {
   const profile = renamingProfile.value;
   const name = renameValue.value.trim();
   try {
-    if (!profile.IsActive) {
-      await apiService.profileSwitch(profile.Id);
-    }
+    // The name is written into the active profile, whichever that is.
+    if (!profile.IsActive && !(await switchTo(profile))) return;
     await apiService.profileChangeValue('Name', name);
     cancelRename();
     await fetchProfiles();

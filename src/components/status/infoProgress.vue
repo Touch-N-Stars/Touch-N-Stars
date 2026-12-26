@@ -36,7 +36,7 @@ import { useI18n } from 'vue-i18n';
 import { useActivityList } from '@/composables/useActivity';
 import { useProgressStore } from '@/store/progressStore';
 import { apiStore } from '@/store/store';
-import signalRProgressService from '@/services/signalRprogressService';
+import { openProgress, progress as signalRProgressService } from '@/services/rig/rigConnections';
 
 const { t } = useI18n();
 const progressStore = useProgressStore();
@@ -51,18 +51,14 @@ watch(height, (value) => (tallest.value = value ? Math.max(tallest.value, value)
 
 // Without the hub nobody reports the end of a step. The server sends what is still running on every
 // new connection, so the list is emptied when the connection drops, not after it is back.
+// Also when v3 takes over, whose entries stay.
 const handleStatus = (status) => {
-  if (status === 'Reconnecting' || status === 'Closed') progressStore.clearAll();
+  if (status === 'Reconnecting' || status === 'Closed') progressStore.dropOld();
 };
 
 onMounted(() => {
   signalRProgressService.setStatusCallback(handleStatus);
-
-  if (!signalRProgressService.isSignalRConnected()) {
-    signalRProgressService.connect().catch((err) => {
-      console.error('Failed to connect to progress service:', err);
-    });
-  }
+  openProgress();
 });
 
 // When the backend becomes reachable again (e.g. after an instance switch that
@@ -70,12 +66,7 @@ onMounted(() => {
 watch(
   () => store.isBackendReachable,
   (reachable) => {
-    if (reachable && !signalRProgressService.isSignalRConnected()) {
-      console.log('[infoProgress] Backend reachable – reconnecting progress service');
-      signalRProgressService.connect().catch((err) => {
-        console.error('[infoProgress] Failed to reconnect progress service:', err);
-      });
-    }
+    if (reachable) openProgress();
   }
 );
 

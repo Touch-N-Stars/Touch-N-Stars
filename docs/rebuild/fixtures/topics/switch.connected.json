@@ -1,0 +1,40 @@
+{
+  "Connected": true,
+  "Name": "Switch driver",
+  "DisplayName": "Switch",
+  "Description": "The Switch of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Switch.Simulator",
+  "SupportedActions": ["Beep"],
+  "WritableSwitches": [
+    {
+      "Minimum": 0,
+      "Maximum": 1,
+      "StepSize": 1,
+      "TargetValue": 1,
+      "Id": 0,
+      "Name": "Port 1",
+      "Description": "Port 1 of the tests",
+      "Value": 1
+    },
+    {
+      "Minimum": 0,
+      "Maximum": 255,
+      "StepSize": 5,
+      "TargetValue": 60,
+      "Id": 1,
+      "Name": "Dew heater",
+      "Description": "Dew heater of the tests",
+      "Value": 40
+    }
+  ],
+  "ReadonlySwitches": [
+    {
+      "Id": 2,
+      "Name": "Input voltage",
+      "Description": "Input voltage of the tests",
+      "Value": 12.25
+    }
+  ]
+}

@@ -7,7 +7,7 @@ installBrowserGlobals();
 // scripts/test-loader.mjs redirects '@microsoft/signalr' to the controllable
 // fake, so the factory under test builds FakeHubConnections we can drive.
 const { fakeSignalR } = await import('../../test-helpers/fakeSignalR.js');
-const { createSignalRService } = await import('@/services/signalRServiceFactory');
+const { createSignalRService } = await import('@/services/rig/legacy/signalRServiceFactory');
 const { useSettingsStore } = await import('@/store/settingsStore');
 
 const RESTART_DELAY_MS = 2000;

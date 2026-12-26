@@ -1,0 +1,9 @@
+{
+  "method": "POST",
+  "path": "/api/v3/tppa/stop",
+  "body": {
+    "requestId": "6f1c2a34-9b7e-4d52-8a10-3e5f7c9b2d41"
+  },
+  "status": 200,
+  "answer": {}
+}

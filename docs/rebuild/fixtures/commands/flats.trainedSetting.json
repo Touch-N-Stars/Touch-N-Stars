@@ -1,0 +1,19 @@
+{
+  "method": "PUT",
+  "path": "/api/v3/flats/trained-setting",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000071",
+    "index": 0,
+    "Filter": 1,
+    "Binning": {
+      "X": 2,
+      "Y": 2
+    },
+    "Gain": 100,
+    "Offset": 10,
+    "Brightness": 80,
+    "Time": 1.5
+  },
+  "status": 200,
+  "answer": {}
+}

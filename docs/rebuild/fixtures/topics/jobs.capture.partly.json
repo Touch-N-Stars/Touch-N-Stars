@@ -1,0 +1,26 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "camera.capture",
+    "state": "succeeded",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "endedAt": "2026-12-25T21:30:30Z",
+    "result": {
+      "image": "b1f0c2d4e6a8-p1",
+      "save": {
+        "state": "failed",
+        "error": {
+          "code": "images.saveFailed",
+          "message": "Access to the path is denied."
+        }
+      },
+      "solve": {
+        "state": "failed",
+        "error": {
+          "code": "images.solveFailed",
+          "message": "The plate solver has not found the position"
+        }
+      }
+    }
+  }
+]

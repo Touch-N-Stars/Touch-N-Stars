@@ -1,0 +1,17 @@
+{
+  "Connected": false,
+  "AveragePeriod": "NaN",
+  "CloudCover": "NaN",
+  "DewPoint": "NaN",
+  "Humidity": "NaN",
+  "Pressure": "NaN",
+  "RainRate": "NaN",
+  "SkyBrightness": "NaN",
+  "SkyQuality": "NaN",
+  "SkyTemperature": "NaN",
+  "StarFWHM": "NaN",
+  "Temperature": "NaN",
+  "WindDirection": "NaN",
+  "WindGust": "NaN",
+  "WindSpeed": "NaN"
+}

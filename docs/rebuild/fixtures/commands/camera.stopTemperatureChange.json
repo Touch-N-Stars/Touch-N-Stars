@@ -1,0 +1,9 @@
+{
+  "method": "POST",
+  "path": "/api/v3/camera/stop-temperature-change",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000404"
+  },
+  "status": 200,
+  "answer": {}
+}

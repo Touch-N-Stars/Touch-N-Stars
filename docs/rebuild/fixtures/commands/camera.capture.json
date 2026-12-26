@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/v3/camera/capture",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000400",
+    "duration": 5,
+    "gain": 100,
+    "save": true,
+    "solve": true,
+    "detectStars": true,
+    "targetName": "NGC 7000"
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

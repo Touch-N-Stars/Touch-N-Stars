@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest } from './core';
+import { getUrls, overV3, simpleGetRequest } from './core';
 
 // The imaging camera and PINS' guide camera slot share the same routes under
 // /equipment/camera and /equipment/guidecamera: one implementation per call for both slots.
@@ -8,7 +8,10 @@ const GUIDE_CAMERA = 'guidecamera';
 
 function slotAction(slot, action, config) {
   const { BASE_URL } = getUrls();
-  return simpleGetRequest(`${BASE_URL}/equipment/${slot}/${action}`, config);
+  return (
+    overV3(slot, action, null, config) ??
+    simpleGetRequest(`${BASE_URL}/equipment/${slot}/${action}`, config)
+  );
 }
 
 async function slotGet(slot, path, params, config = {}) {
@@ -17,9 +20,13 @@ async function slotGet(slot, path, params, config = {}) {
   return response.data;
 }
 
-const cool = (slot, temperature, minutes) => slotGet(slot, 'cool', { temperature, minutes });
-const warm = (slot, minutes) => slotGet(slot, 'warm', { minutes });
-const setBinning = (slot, mode) => slotGet(slot, 'set-binning', { binning: mode });
+// A command with its values, over v3 or to the address of the same name
+const slotCommand = (slot, action, params) =>
+  overV3(slot, action, params) ?? slotGet(slot, action, params);
+
+const cool = (slot, temperature, minutes) => slotCommand(slot, 'cool', { temperature, minutes });
+const warm = (slot, minutes) => slotCommand(slot, 'warm', { minutes });
+const setBinning = (slot, mode) => slotCommand(slot, 'set-binning', { binning: mode });
 
 export default {
   //-------------------------------------  Camera ---------------------------------------
@@ -32,6 +39,8 @@ export default {
   },
 
   async getCaptureStatisticsFull() {
+    const v3 = overV3(CAMERA, 'capture-statistics');
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/equipment/camera/capture/statistics/full`);
   },
@@ -39,11 +48,15 @@ export default {
   // Upstream ninaAPI: star detection rerun on the stretched preview PNG of the last capture, so
   // its HFR differs from the raw-image value of getCaptureStatisticsFull() (PINS only).
   async getLastCaptureStatistics() {
+    const v3 = overV3(CAMERA, 'capture-statistics');
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/equipment/camera/capture/statistics`);
   },
 
   async getPreparedImageStatistics() {
+    const v3 = overV3('images', 'statistics');
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/prepared-image/statistics`);
   },
@@ -54,9 +67,13 @@ export default {
     solve = false,
     omitImage = false,
     save = false,
-    targetName = 'Snapshot'
+    targetName = 'Snapshot',
+    // Only v3 has to be told; the ninaAPI measures the stars anyway or when it is asked for them.
+    detectStars = false
   ) {
     console.log('Zeit:', duration, 'Gain: ', gain);
+    const v3 = overV3(CAMERA, 'capture', { duration, gain, solve, save, targetName, detectStars });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/capture`, {
@@ -77,6 +94,8 @@ export default {
   },
 
   async getPlatesovle(duration, gain) {
+    const v3 = overV3(CAMERA, 'capture-solved', { duration, gain });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/capture`, {
@@ -115,6 +134,8 @@ export default {
   },
 
   async getImageData() {
+    const v3 = overV3(CAMERA, 'capture-result');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/capture`, {
@@ -147,6 +168,8 @@ export default {
   },
 
   async stopCameraCooling() {
+    const v3 = overV3(CAMERA, 'cool', { cancel: true });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/cool`, {
@@ -164,6 +187,8 @@ export default {
   },
 
   async stopCameraWarming() {
+    const v3 = overV3(CAMERA, 'warm', { cancel: true });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/warm`, {
@@ -178,6 +203,8 @@ export default {
   },
 
   async startStoppWarming(cancel, minutes) {
+    const v3 = overV3(CAMERA, 'warm', { cancel, minutes });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/warm`, {
@@ -194,6 +221,8 @@ export default {
   },
 
   async startStoppDewheater(power) {
+    const v3 = overV3(CAMERA, 'dew-heater', { power });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/dew-heater`, {
@@ -211,6 +240,8 @@ export default {
   },
 
   async setReadoutMode(mode) {
+    const v3 = overV3(CAMERA, 'set-readout', { mode });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/set-readout`, {
@@ -225,6 +256,8 @@ export default {
 
   //eg v2/api/equipment/camera/set-readout/snapshot?mode=1 or /image?mode=0
   async setReadoutModeType(type, mode) {
+    const v3 = overV3(CAMERA, `set-readout/${type}`, { mode });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/set-readout/${type}`, {
@@ -239,6 +272,8 @@ export default {
 
   //eg v2/api/equipment/camera/usb-limit?=7
   async setCamerUsbLimit(limit) {
+    const v3 = overV3(CAMERA, 'usb-limit', { limit });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/equipment/camera/set-readout/`, {
@@ -267,7 +302,10 @@ export default {
     if (gain !== null && gain !== undefined && gain !== '') {
       params.gain = gain;
     }
-    return slotGet(GUIDE_CAMERA, 'capture', params, { timeout: (duration + 120) * 1000 });
+    return (
+      overV3(GUIDE_CAMERA, 'capture-picture', params) ??
+      slotGet(GUIDE_CAMERA, 'capture', params, { timeout: (duration + 120) * 1000 })
+    );
   },
 
   guideCameraCool(temp, minutes) {

@@ -19,7 +19,7 @@ the Auto-Pilot ends.
 - Backends touched: the AAPA Controller N.I.N.A. plugin's own WebSocket server
   (`AAPAWebSocketServer.cs`, Fleck, `ws://<nina-host>:8081`). No TNS plugin server, Advanced API
   or pinsdaemon endpoint is involved for the device itself. The one-button flow additionally
-  drives TPPA over the Advanced API's `/v2/tppa` socket (`src/services/websocketTppa.js`) with
+  drives TPPA over the Advanced API's `/v2/tppa` socket (`src/services/rig/legacy/websocketTppa.js`) with
   the rig-shared TPPA settings (`tppaStore.settings`, start message built by
   `src/utils/tppaStart.js`, shared with the TPPA page).
 - Dependency: AAPA Controller plugin with WebSocket server. Protocol v2 (plugin 5.0.0.15) is the

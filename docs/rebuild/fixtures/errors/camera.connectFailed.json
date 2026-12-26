@@ -1,0 +1,4 @@
+{
+  "code": "camera.connectFailed",
+  "message": "NINA could not connect the device and gave no reason"
+}

@@ -1,0 +1,14 @@
+{
+  "Workflow": 2,
+  "State": "Idle",
+  "Phase": "idle",
+  "Type": "flats",
+  "StopRequested": false,
+  "WaitingForCover": false,
+  "TotalIterations": 0,
+  "CompletedIterations": 0,
+  "TotalFilters": 0,
+  "CompletedFilters": -1,
+  "DarkCount": 0,
+  "Filters": []
+}

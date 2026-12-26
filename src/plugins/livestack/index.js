@@ -5,7 +5,7 @@ import PluginView from './views/LiveStack.vue';
 import { usePluginStore } from '@/store/pluginStore';
 import { useLivestackStore } from './store/livestackStore';
 import metadata from './plugin.json';
-import websocketChannelService from '@/services/websocketChannelSocket';
+import { listenToLivestack } from './utils/livestackEvents';
 import { withNinaPluginGate } from '@/components/ninaPlugins/withNinaPluginGate';
 
 let stopListening = null;
@@ -13,14 +13,12 @@ let stopListening = null;
 // The navigation icon shows whether live stacking runs, so its state is followed on every page
 function followStatus(livestackStore) {
   stopListening?.();
-  stopListening = websocketChannelService.addMessageListener((message) => {
+  stopListening = listenToLivestack(['STACK-STATUS', 'STACK-RESET'], (message) => {
     if (message?.Type !== 'Socket' || !message.Success) return;
     const { Event, Status } = message.Response ?? {};
     if (Event === 'STACK-STATUS' && Status) livestackStore.status = Status.toLowerCase();
     else if (Event === 'STACK-RESET') livestackStore.resetStack();
   });
-  websocketChannelService.subscribe('STACK-STATUS');
-  websocketChannelService.subscribe('STACK-RESET');
 }
 
 export default {

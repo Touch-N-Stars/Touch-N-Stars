@@ -26,7 +26,7 @@ let watchdogInterval = null;
 const lastCountdownValue = ref(null);
 
 watch(
-  () => store.cameraInfo.ExposureEndTime,
+  () => cameraStore.exposureEndMs,
   async (newVal) => {
     if (newVal && store.cameraInfo.IsExposing) {
       cameraStore.updateCountdown();

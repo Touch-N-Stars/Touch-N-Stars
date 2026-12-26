@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
-import signalRDialogService from '@/services/signalRDialogService';
+import { dialogs as signalRDialogService } from '@/services/rig/rigConnections';
+import liveState from '@/services/rig/liveState';
+import { answerDialog, closeDialog } from '@/services/rig/dialogCommands';
+import { DIALOG_TYPES } from '@/services/rig/oldShapes';
 import { useFramingStore } from '@/store/framingStore';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { createPoller } from '@/utils/poller';
@@ -25,6 +28,8 @@ export const useDialogStore = defineStore('dialogStore', {
         }
 
         const response = await apiService.getDialogList();
+        // v3 has taken over while this was under way.
+        if (liveState.sourceOf('dialogs') === 'v3') return;
         if (response.Success) {
           this.dialogs = response.Response.Dialogs || [];
           //console.log('Fetched dialogs:',response.Response);
@@ -75,11 +80,7 @@ export const useDialogStore = defineStore('dialogStore', {
               currentDialog.ContentType,
               buttonName
             );
-            await signalRDialogService.invoke(
-              'ClickDialogButton',
-              currentDialog.ContentType,
-              buttonName
-            );
+            await signalRDialogService.clickButton(currentDialog.ContentType, buttonName);
             return { Success: true };
           } else {
             console.warn('[dialogStore] No dialog found to click button on');
@@ -97,6 +98,41 @@ export const useDialogStore = defineStore('dialogStore', {
         console.error(`Error clicking button ${buttonName}:`, error);
         throw error;
       }
+    },
+
+    /** Presses a button of the dialog the user sees. `button` has an `id` on v3 only. */
+    async pressButton(dialog, button) {
+      if (dialog.v3) return answerDialog(dialog.v3, button.id);
+      return this.clickButton(button.text, dialog.Title);
+    },
+
+    /**
+     * The X of a dialog that comes from v3. The special endings are those of the close actions
+     * below, which know a dialog only by its type and end with phase 6 of the rebuild.
+     * @param {object} [options]
+     * @param {boolean} [options.stop] also stop what the window belongs to; false once that is over
+     * @returns {Promise<boolean>} false if it failed and can be tried again
+     */
+    async closeV3Dialog({ v3: dialog }, { stop = true } = {}) {
+      const { id, type, buttons, canClose } = dialog;
+      if (stop && type === DIALOG_TYPES.plateSolving) {
+        // The mount must not wait for the window.
+        const closing = canClose && closeDialog(dialog);
+        await this.stopSlewOfPlateSolving();
+        return closing;
+      }
+      if (stop && (type === DIALOG_TYPES.autofocus || type === DIALOG_TYPES.hocusFocus)) {
+        await apiService.focuserAfAction('stopp');
+        // Gone meanwhile, or another rig is connected
+        if (!this.dialogs.some(({ v3 }) => v3?.id === id)) return true;
+      }
+      // Of a dialog the app has no page for, the only button is the way out.
+      const hasPage =
+        type !== DIALOG_TYPES.messageBox && Object.values(DIALOG_TYPES).includes(type);
+      if (buttons.length === 1 && !(hasPage && canClose)) {
+        return answerDialog(dialog, buttons[0].id);
+      }
+      return canClose && closeDialog(dialog);
     },
 
     async closeAllDialogs(confirm = true) {
@@ -270,14 +306,24 @@ export const useDialogStore = defineStore('dialogStore', {
       }
     },
 
+    /** The newest one is on screen, see DialogModal.vue. */
+    shownPlateSolvingDialog() {
+      return this.dialogs.filter((d) => d.ContentType === DIALOG_TYPES.plateSolving).slice(-1)[0];
+    },
+
     /**
      * Closes the plate solving window only; stopping the slew is up to the caller.
      * Resolves to false when there is none.
+     * @param {object} [seen] the one the user sees; only v3 can tell two of them apart
      */
-    async dismissPlateSolvingDialog() {
+    async dismissPlateSolvingDialog(seen) {
       const contentType = 'NINA.WPF.Base.ViewModel.PlateSolvingStatusVM';
-      const dialog = this.dialogs.find((d) => d.ContentType === contentType);
+      const dialog = seen?.v3 ? seen : this.shownPlateSolvingDialog();
       if (!dialog) return false;
+      if (dialog.v3) {
+        await closeDialog(dialog.v3);
+        return true;
+      }
 
       await this.clickButton(apiStore().isPINS ? 'Cancel' : 'PART_CloseButton', dialog.Title);
       // In case the server doesn't send the ClearDialog event
@@ -290,31 +336,39 @@ export const useDialogStore = defineStore('dialogStore', {
      */
     async closePlateSolvingDialog() {
       try {
-        const store = apiStore();
+        const shown = this.shownPlateSolvingDialog();
+        if (shown?.v3) {
+          await this.closeV3Dialog(shown);
+          return;
+        }
         if (!(await this.dismissPlateSolvingDialog())) {
           console.warn('[dialogStore] No Plate Solving dialog found to close');
           return;
         }
         console.log('[dialogStore] Plate Solving dialog closed and removed');
-
-        // A slew-and-center keeps running when NINA's window closes; only slew/stop cancels it,
-        // also when another device has started it. The framing store brings tracking back.
-        if (!useSequenceStore().sequenceRunning) {
-          await useFramingStore().cancelSlewAndCenter();
-          return;
-        }
-
-        // During a sequence only while slewing: an INDI abort also ends tracking, so closing the
-        // dialog during a solve would stop the mount for good.
-        if (!store.mountIsSlewing) return;
-        try {
-          await apiService.slewStop();
-          console.log('[dialogStore] Stop commands sent successfully');
-        } catch (error) {
-          console.error('[dialogStore] Error sending stop commands:', error);
-        }
+        await this.stopSlewOfPlateSolving();
       } catch (error) {
         console.error('[dialogStore] Error closing Plate Solving dialog:', error);
+      }
+    },
+
+    /** Closing the window alone does not end what it belongs to. */
+    async stopSlewOfPlateSolving() {
+      // A slew-and-center keeps running when NINA's window closes; only slew/stop cancels it,
+      // also when another device has started it. The framing store brings tracking back.
+      if (!useSequenceStore().sequenceRunning) {
+        await useFramingStore().cancelSlewAndCenter();
+        return;
+      }
+
+      // During a sequence only while slewing: an INDI abort also ends tracking, so closing the
+      // dialog during a solve would stop the mount for good.
+      if (!apiStore().mountIsSlewing) return;
+      try {
+        await apiService.slewStop();
+        console.log('[dialogStore] Stop commands sent successfully');
+      } catch (error) {
+        console.error('[dialogStore] Error sending stop commands:', error);
       }
     },
 
@@ -331,6 +385,11 @@ export const useDialogStore = defineStore('dialogStore', {
 
         if (!dialog) {
           console.warn('[dialogStore] No AutoFocus dialog found to close');
+          return;
+        }
+
+        if (dialog.v3) {
+          await this.closeV3Dialog(dialog, { stop });
           return;
         }
 

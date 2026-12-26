@@ -26,6 +26,7 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { useFocuserStore } from '@/store/focuserStore';
 
 const focuserStore = useFocuserStore();
@@ -44,9 +45,10 @@ watch(
 
 async function setUSBCapacity() {
   try {
-    await apiService.focusAction(
+    const response = await apiService.focusAction(
       `set-setting?settingName=USBCapacity&newValue=${usbCapacity.value}`
     );
+    reportBackendRefusal(response, 'components.backendErrors.deviceSetting');
   } catch (error) {
     console.log('[pinsSetUSBCapacity] Error:', error);
   }

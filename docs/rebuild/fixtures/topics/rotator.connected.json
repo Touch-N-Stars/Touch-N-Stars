@@ -1,0 +1,17 @@
+{
+  "Connected": true,
+  "Name": "Rotator driver",
+  "DisplayName": "Rotator",
+  "Description": "The Rotator of the tests",
+  "DriverInfo": "Simulator",
+  "DriverVersion": "1.0",
+  "DeviceId": "Rotator.Simulator",
+  "SupportedActions": ["Beep"],
+  "CanReverse": true,
+  "Reverse": true,
+  "MechanicalPosition": 120.5,
+  "Position": 90.25,
+  "StepSize": 0.5,
+  "IsMoving": true,
+  "Synced": true
+}

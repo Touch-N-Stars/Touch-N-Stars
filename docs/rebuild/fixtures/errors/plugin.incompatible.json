@@ -1,0 +1,4 @@
+{
+  "code": "plugin.incompatible",
+  "message": "The plugin tppa 9.9.0.0 is not supported: Its window does not listen to messages"
+}

@@ -1,0 +1,35 @@
+{
+  "method": "GET",
+  "path": "/api/v3/images/b1f0c2d4e6a8-p1/statistics",
+  "status": 200,
+  "answer": {
+    "Width": 64,
+    "Height": 32,
+    "BitDepth": 16,
+    "IsBayered": false,
+    "Mean": 1244.203125,
+    "Median": 1243.5,
+    "StDev": 146.69187303744667,
+    "MedianAbsoluteDeviation": 128.5,
+    "Min": 1000,
+    "MinOccurrences": 5,
+    "Max": 1499,
+    "MaxOccurrences": 4,
+    "Gain": 100,
+    "Offset": 0,
+    "Histogram": [
+      {
+        "X": 0,
+        "Y": 0
+      },
+      {
+        "X": 1,
+        "Y": 1292
+      },
+      {
+        "X": 2,
+        "Y": 756
+      }
+    ]
+  }
+}

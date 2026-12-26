@@ -223,7 +223,7 @@ const visibleCount = ref(BATCH_SIZE);
 const thumbnails = ref(new Map()); // absolute history index -> object URL
 const sentinel = ref(null);
 const failed = ref(new Set()); // history indices whose thumbnail never showed up
-const inFlight = new Set(); // history indices currently downloading
+let inFlight = new Set(); // history indices currently downloading
 
 // store.imageHistoryInfo is the source of truth for the list; the thumbnails are a
 // side lookup. That keeps filtering and sorting independent of the download progress.
@@ -420,10 +420,15 @@ async function loadThumbnail(absIdx, isCurrent) {
   const { typeIdx, imageType } = typeIndexMap.value[absIdx] ?? {};
   if (typeIdx === null || typeIdx === undefined) return;
 
-  inFlight.add(absIdx);
+  const loading = inFlight;
+  const places = imageStore.historyPlaces;
+  const isMoved = () => places !== imageStore.historyPlaces;
+  loading.add(absIdx);
   try {
     for (let attempt = 0; attempt <= MISS_RETRIES; attempt++) {
       const image = await imageStore.getCachedThumbnail(typeIdx, imageType);
+      // The index means another image now, whose thumbnail is loaded on its own.
+      if (isMoved()) return;
       // A finished download is kept even if the filter moved on in the meantime —
       // the map is keyed by history index and stays valid.
       if (image) {
@@ -441,9 +446,10 @@ async function loadThumbnail(absIdx, isCurrent) {
         if (attempt === MISS_RETRIES) failed.value.add(absIdx);
         return;
       }
+      if (isMoved()) return;
     }
   } finally {
-    inFlight.delete(absIdx);
+    loading.delete(absIdx);
   }
 }
 
@@ -467,6 +473,20 @@ async function loadVisibleThumbnails() {
     shouldStop: () => !isCurrent(),
   });
 }
+
+// Every index means another image from now on. Before the watchers that load, as they run in
+// creation order.
+watch(
+  () => imageStore.historyPlaces,
+  () => {
+    thumbnails.value.clear();
+    failed.value.clear();
+    inFlight = new Set();
+    loadGeneration++;
+    selectedIndices.value.clear();
+    viewerIndex.value = null;
+  }
+);
 
 watch(
   () => store.imageHistoryInfo,

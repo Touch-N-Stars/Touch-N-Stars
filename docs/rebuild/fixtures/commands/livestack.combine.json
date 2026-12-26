@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/api/v3/livestack/combine",
+  "body": {
+    "requestId": "6f1c2a34-9b7e-4d52-8a10-3e5f7c9b2d41",
+    "target": "M 31",
+    "red": "Red",
+    "green": "Green",
+    "blue": "Blue"
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

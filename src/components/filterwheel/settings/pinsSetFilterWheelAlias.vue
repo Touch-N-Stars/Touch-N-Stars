@@ -20,8 +20,8 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue';
 import apiService from '@/services/apiService';
-import { useFilterStore } from '@/store/filterStore';
 import { reportBackendRefusal } from '@/utils/backendErrors';
+import { useFilterStore } from '@/store/filterStore';
 
 const filterStore = useFilterStore();
 const alias = ref('');

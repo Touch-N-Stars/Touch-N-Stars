@@ -1,0 +1,10 @@
+{
+  "running": false,
+  "lastRun": {
+    "result": "canceled",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "startedBy": "app",
+    "endedAt": "2026-12-25T21:33:00Z",
+    "points": []
+  }
+}

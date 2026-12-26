@@ -10,5 +10,7 @@
   "forceFallback": 4,
   "deviceHintsWithoutDevice": 1,
   "backButtonListeners": 0,
-  "orientationMediaQueries": 4
+  "orientationMediaQueries": 4,
+  "advancedApiCalls": 123,
+  "directConnections": 6
 }

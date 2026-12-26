@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
+import liveState from '@/services/rig/liveState';
 import { timeSync } from '@/utils/timeSync';
 import { extendTrail, newTppaRun, nextTppaRun } from '@/utils/tppaRun';
 
@@ -159,6 +160,7 @@ export const useTppaStore = defineStore('tppaStore', {
       this.rig = rigKey();
       this.isRunning = true;
       lastMessageAt = Date.now();
+      endedAt = 0;
       this.watchSilence();
     },
 
@@ -239,8 +241,12 @@ export const useTppaStore = defineStore('tppaStore', {
         azimuthDeg: response.AzimuthError,
         altitudeDeg: response.AltitudeError,
         totalDeg: response.TotalError,
-        at: timeSync.getServerTime(),
+        // Only v3 says when it was, and may tell one from before the app was opened
+        at: Date.parse(response.date) || timeSync.getServerTime(),
       };
+      // What TPPA really goes by
+      if (Number.isFinite(response.AlignmentTolerance))
+        this.tolerance = response.AlignmentTolerance;
       this.startDeg ??= response.TotalError;
       this.trail = extendTrail(this.trail, this.measurement);
       if (this.isBelowTolerance()) {
@@ -286,8 +292,12 @@ export const useTppaStore = defineStore('tppaStore', {
      * @returns {Promise<boolean | null>} false when the plugin cannot tell, null without an answer
      */
     async fetchInfo() {
+      // The topic tells every change by itself, and this address takes a paused alignment for none.
+      if (liveState.sourceOf('tppa') === 'v3') return true;
       try {
         const response = await apiService.getTppaInfo();
+        // v3 has taken over while this was under way.
+        if (liveState.sourceOf('tppa') === 'v3') return true;
         if (response?.Success) {
           if (response.IsRunning) {
             // Right after a stop the plugin may still be busy ending the run

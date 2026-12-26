@@ -153,8 +153,8 @@ export function useDeviceChooser(props, emit) {
 
     // On a cold start this component mounts before the port handshake in the store has
     // finished. Firing now would only produce ':null/v2/api/...' URLs and burn the first of
-    // the three fast retries; the apiPort watcher refetches as soon as the port is known.
-    if (!store.apiPort) {
+    // the three fast retries; the watcher below refetches as soon as that is done.
+    if (!store.isApiConnected) {
       scheduleEmptyRetry();
       return;
     }
@@ -438,9 +438,9 @@ export function useDeviceChooser(props, emit) {
   // The port handshake usually completes in well under a second, so waiting for the 10s
   // background retry after a skipped cold-start fetch would be needlessly slow.
   watch(
-    () => store.apiPort,
-    (port) => {
-      if (port) {
+    () => store.isApiConnected,
+    (isConnected) => {
+      if (isConnected) {
         getDevices();
       }
     }

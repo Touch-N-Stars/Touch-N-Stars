@@ -235,12 +235,12 @@
 </template>
 
 <script>
-import websocketService from '@/services/websocketTppa';
+import { tppa as websocketService } from '@/services/rig/rigConnections';
 import { useTppaStore } from '@/store/tppaStore';
 
 const onTppaMessage = (message) => useTppaStore().handleMessage(message);
 // The listeners are a set, so this may be called again
-const listenToTppa = () => websocketService.addMessageListener(onTppaMessage);
+const listenToTppa = () => websocketService.addMessageListener(onTppaMessage, { replay: true });
 </script>
 
 <script setup>

@@ -1,0 +1,14 @@
+{
+  "Connected": false,
+  "IsMoving": false,
+  "AvailableFilters": [
+    {
+      "Name": "L",
+      "Id": 0
+    },
+    {
+      "Name": "Ha",
+      "Id": 1
+    }
+  ]
+}

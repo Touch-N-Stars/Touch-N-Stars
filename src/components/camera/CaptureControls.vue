@@ -240,7 +240,9 @@ const handleCaptureClick = () => {
   }
   cameraStore.isLooping = cameraStore.seriesMode;
   const { exposureTime, gain, solve } = props.capture.readForCapture();
-  cameraStore.capturePhoto(apiService, exposureTime, gain, solve, props.capture.readForCapture);
+  cameraStore.capturePhoto(apiService, exposureTime, gain, solve, {
+    readSettings: props.capture.readForCapture,
+  });
 };
 
 // Takes effect on a running capture too: it goes on as a series, or ends with this picture.

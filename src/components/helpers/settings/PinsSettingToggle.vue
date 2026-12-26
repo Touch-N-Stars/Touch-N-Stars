@@ -12,6 +12,7 @@
 <script setup>
 import { computed } from 'vue';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import toggleButton from '@/components/helpers/toggleButton.vue';
 import { useFocuserStore } from '@/store/focuserStore';
 import { useCameraStore } from '@/store/cameraStore';
@@ -53,9 +54,10 @@ const settings = computed(() => deviceStore[device.settingsKey]);
 async function toggleMode() {
   const newValue = !settings.value[props.settingName];
   try {
-    await apiService[device.action](
+    const response = await apiService[device.action](
       `set-setting?settingName=${props.settingName}&newValue=${newValue}`
     );
+    reportBackendRefusal(response, 'components.backendErrors.deviceSetting');
   } catch (error) {
     console.error(`[PinsSettingToggle] Error setting ${props.settingName}:`, error);
   }

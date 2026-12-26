@@ -1,0 +1,4 @@
+{
+  "code": "request.invalid",
+  "message": "Includes no Sec-WebSocket-Key header, or it has an invalid value."
+}

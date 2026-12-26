@@ -1,0 +1,4 @@
+{
+  "code": "mount.busy",
+  "message": "The mount is being moved by hand, or has not come to rest yet"
+}

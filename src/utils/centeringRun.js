@@ -37,6 +37,17 @@ function attemptsFromPins(measurements) {
   );
 }
 
+// v3 delivers numbers, the same on NINA and PINS; null for what is not known
+function attemptsFromV3(solves) {
+  const known = (value) => (Number.isFinite(value) ? value : null);
+  return solves.map(({ time, success, distance, rotation }) => ({
+    time,
+    solved: success,
+    distance: success ? known(distance) : null,
+    angle: success && known(rotation) !== null ? Math.round(rotation) % 360 : null,
+  }));
+}
+
 const COLUMNS = 7;
 
 // The window in the order of its texts: the details with their labels, the status when there is
@@ -67,6 +78,7 @@ function readTexts(content) {
  *   distance to the target in arcseconds; null when N.I.N.A. only wanted to know where it is
  */
 export function centeringAttempts(dialog) {
+  if (dialog?.v3) return attemptsFromV3(dialog.v3.plateSolving?.solves ?? []);
   const data = dialog?.slewAndCenter;
   if (data) return attemptsFromPins(data.measurements ?? []);
   return dialog?.Content ? readTexts(dialog.Content).attempts : [];
