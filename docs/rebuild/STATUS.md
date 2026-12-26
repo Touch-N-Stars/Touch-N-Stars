@@ -7,7 +7,7 @@ the branch; merging and releasing it waits for the agreement with the maintainer
 topics of all devices and the connection layer of the app are built and tested with simulators on both hosts; the app still uses
 the old way unless the developer switch is set. The existing sockets and hubs have
 one owner and are adapters. Dialogs, messages, progress and the running work are built on both sides. Open in phase 3: the
-guiding graph, TPPA and livestack, then several real nights in comparison mode. Phase 4 is built on both sides; the areas 5 to 9 of phase 5 are being built in the plugin.
+guiding graph, TPPA and livestack, then several real nights in comparison mode. Phase 4 is built on both sides; of phase 5 the areas 5 to 9 are built and checked in the plugin, not yet in the app.
 
 ## Phases
 
@@ -18,8 +18,8 @@ guiding graph, TPPA and livestack, then several real nights in comparison mode. 
 | 2     | connection layer in the app (`src/services/rig/`)     | in progress                     |
 | 3     | state and events from the plugin, polling as fallback | in progress                     |
 | 4     | one address, the plugin forwards to the ninaAPI       | done, hardware and phone open   |
-| 5     | replace the ninaAPI area by area                      | done                            |     | plugin | plugin |
-| 6     | remove the old paths                                  | done                            |     | plugin | plugin |
+| 5     | replace the ninaAPI area by area                      | in progress                     |
+| 6     | remove the old paths                                  | open                            |
 
 ## Areas (phase 5)
 
@@ -29,8 +29,8 @@ guiding graph, TPPA and livestack, then several real nights in comparison mode. 
 | 2   | filter wheel, focuser              | done   | in progress | plugin          | plugin          |
 | 3   | rotator, dome                      | done   | in progress | plugin          | plugin          |
 | 4   | connecting, device lists           | done   | in progress | plugin          | plugin          |
-| 5   | profile, application               | built  | open        | no              | no              |
-| 6   | camera                             | built  | open        | no              | no              |
+| 5   | profile, application               | done   | open        | plugin          | plugin          |
+| 6   | camera                             | done   | open        | plugin          | plugin          |
 | 7   | images, image history              | done   | open        | plugin          | plugin          |
 | 8   | flat device, flats                 | done   | open        | plugin          | plugin          |
 | 9   | guider                             | done   | open        | plugin          | plugin          |
