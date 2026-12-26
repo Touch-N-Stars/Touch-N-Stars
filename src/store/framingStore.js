@@ -53,9 +53,6 @@ function applyPosition(framingStore, raDeg, decDeg) {
 
 export const useFramingStore = defineStore('FramingStore', {
   state: () => ({
-    framingInfo: [],
-    searchQuery: '',
-    targetSearchResult: [],
     selectedItem: null,
     RAangle: START_RA,
     DECangle: START_DEC,
@@ -65,13 +62,6 @@ export const useFramingStore = defineStore('FramingStore', {
     AZangle: 0,
     ALTangleString: '',
     AZangleString: '',
-    useNinaCache: true,
-    fov: 5,
-    camWidth: 100,
-    camHeight: 100,
-    containerSize: 500,
-    containerWidth: 500,
-    containerHeight: 500,
     rotationAngle: 0,
     // The target of the last slew from the app ({ name, ra, dec, atMs }), so a new plan target
     // can start with what the mount was just sent to instead of 00:00:00 / +00°.
@@ -84,16 +74,9 @@ export const useFramingStore = defineStore('FramingStore', {
     solvedRotationAngle: null,
     solvedRotationTime: null,
     framingReloadKey: 0,
-    cameraX: 0, // Kamera-Position X (absolut in Pixeln)
-    cameraY: 0, // Kamera-Position Y (absolut in Pixeln)
-    cameraRelativeX: 0.5, // Kamera-Position relativ zum Container (0-1)
-    cameraRelativeY: 0.5, // Kamera-Position relativ zum Container (0-1)
-    initialFovSet: false, // Flag um zu verhindern, dass FOV mehrfach angepasst wird
     isSlewing: false,
     isSlewingAndCentering: false,
     isRotating: false,
-    width: 200,
-    height: 200,
     slewIsStopt: false,
     // Set by cancelSlewAndCenter until the next slew starts, so the answer of the cancelled
     // request ("Slew cancelled") is not reported as a failure.
@@ -106,11 +89,6 @@ export const useFramingStore = defineStore('FramingStore', {
     mosaicRows: 2,
     mosaicOverlap: 10,
     mosaicPreserveAlignment: true,
-    // Sky-Koordinaten der einzelnen Mosaik-Panels, berechnet aus den tatsächlich
-    // gerenderten Pixelpositionen (inkl. Rotation + Drag). Quelle der Wahrheit
-    // beim Speichern als Favorit, damit gespeicherte Panels exakt dem Overlay
-    // entsprechen. Format: [{ label, ra, dec, rotation }]
-    mosaicPanelCoords: [],
   }),
   getters: {
     // Single definition of "a solve has arrived", so the framing overlay and

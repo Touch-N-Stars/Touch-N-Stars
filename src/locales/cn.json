@@ -265,11 +265,7 @@
       "discoveryPermissionHintWrapper": "{message} 请在系统设置中确保应用拥有局域网/附近设备的访问权限。"
     },
     "framing": {
-      "pageTitle": "取景助手",
       "missingEquipmentSettings": "缺少设备设置：请在设置 → 设备中设置焦距和像素大小，以便正确计算相机视场。",
-      "confirmSetTargetTitle": "确认目标选择",
-      "confirmSetTargetMessage": "您确定要将此目标设置为序列目标吗？",
-      "useNinaCache": "使用 @:{'general.backendName'} 缓存作为目标图像",
       "setSequnceTarget": "设置为序列目标",
       "sequenceTargetPicker": {
         "title": "序列目标",
@@ -286,25 +282,13 @@
       },
       "search": {
         "title": "搜索",
-        "placeholder": "输入搜索内容...",
-        "objectTypes": {
-          "Planet": "行星",
-          "Comet": "彗星",
-          "StellariumObject": "对象",
-          "Moon": "月球"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "相机旋转角度",
-        "fov": "视场角"
+        "placeholder": "输入搜索内容..."
       },
       "getImageRotation": {
         "startCapture": "从相机确定旋转角度",
         "SolveRun": "天文定位",
         "SolveError": "解析图像错误"
       },
-      "moveRotator": "旋转相机",
-      "infoTargetImage": "如果图像仅显示为黑色，必须在@:{'general.backendName'}中设置\"离线星图缓存\"或禁用\"使用@:{'general.backendName'}缓存\"选项",
       "useCenter": "居中",
       "useRotate": "旋转",
       "skyChart": {
@@ -321,25 +305,17 @@
         "columns": "列数",
         "overlap": "重叠 ％",
         "panels": "面板",
-        "panelsSet": "面板按顺序设置",
         "preserveAlignment": "保持对齐",
         "preserveAlignmentHelp": "保持对齐",
         "preserveAlignmentHelpText": "单独校正每个面板的旋转角度。由于天球是弯曲的，因此大型马赛克边缘的面板与中心面板的天空方向略有不同。启用此选项后，旋转器会在每个面板之前进行调整，以便所有面板完全对齐（例如北向上）。如果没有旋转器，请禁用此选项 - 面板接缝处的小偏差通常会通过堆叠软件自动纠正。",
         "rows": "行数",
-        "setMosaicTargets": "设置马赛克目标",
         "title": "马赛克模式",
         "willBeSaved": "面板将单独保存"
-      },
-      "customTarget": "自定义目标",
-      "solvedRotation": {
-        "short": "已解析",
-        "tooltip": "上次成功 Plate Solve 得到的相机旋转角"
       },
       "rotationRuler": {
         "label": "旋转角度",
         "reset": "重置"
-      },
-      "deprecated": "取景助手将在后续某个版本中移除。所有重要功能现已在 SkyAtlas 中提供。今后请使用 SkyAtlas 规划你的拍摄。"
+      }
     },
     "tutorial": {
       "previous": "上一步",
@@ -6230,7 +6206,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "打开 SkyAtlas",
       "openInAtlas": "在 SkyAtlas 中打开",
       "invalidTarget": "此目标没有有效坐标。",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "导星",
     "sequence": "序列",
     "flatWizard": "平场向导",
-    "framing": "取景",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "设置",

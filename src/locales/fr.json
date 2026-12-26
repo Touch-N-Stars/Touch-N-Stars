@@ -265,11 +265,7 @@
       "discoveryPermissionHintWrapper": "{message} Vérifiez que l’application dispose de l’accès au réseau local / aux appareils à proximité dans les paramètres système."
     },
     "framing": {
-      "pageTitle": "Assistant de Cadrage",
       "missingEquipmentSettings": "Paramètres d'équipement manquants : veuillez définir la distance focale et la taille des pixels dans Paramètres → Équipement pour que le champ de vue de la caméra soit calculé correctement.",
-      "confirmSetTargetTitle": "Confirmer la sélection de la cible",
-      "confirmSetTargetMessage": "Êtes-vous sûr de choisir cette nouvelle cible?",
-      "useNinaCache": "Utiliser le cache @:{'general.backendName'} pour cette image de la cible",
       "setSequnceTarget": "Définir comme cible de la séquence",
       "sequenceTargetPicker": {
         "title": "Cible de la séquence",
@@ -286,25 +282,13 @@
       },
       "search": {
         "title": "Chercher",
-        "placeholder": "Entrer un élément de recherche...",
-        "objectTypes": {
-          "Planet": "Planète",
-          "Comet": "Comète",
-          "StellariumObject": "Objet",
-          "Moon": "Lune"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Rotation de la caméra",
-        "fov": "Champ de vision"
+        "placeholder": "Entrer un élément de recherche..."
       },
       "getImageRotation": {
         "startCapture": "Déterminer la rotation de la caméra",
         "SolveRun": "Platesolve",
         "SolveError": "Erreur de résolution d'image"
       },
-      "moveRotator": "Rotation de la caméra",
-      "infoTargetImage": "Si l'image n'est affichée qu'en noir, le «cache de carte du ciel hors ligne» doit être configuré dans @:{'general.backendName'} ou l'option «Utiliser @:{'general.backendName'} Cache» doit être désactivée",
       "useCenter": "Centrer",
       "useRotate": "Tourner",
       "skyChart": {
@@ -326,20 +310,12 @@
         "preserveAlignmentHelp": "Préserver l'alignement",
         "preserveAlignmentHelpText": "Corrige l'angle de rotation pour chaque panneau individuellement. Parce que la sphère céleste est courbée, les panneaux situés au bord d’une grande mosaïque ont une orientation du ciel légèrement différente de celle du panneau central. Lorsque cette option est activée, le rotateur s'ajuste avant chaque panneau afin que tous les panneaux soient alignés de manière identique (par exemple, nord vers le haut). Sans rotateur, désactivez cette option : le petit désalignement au niveau des joints des panneaux est généralement corrigé automatiquement par un logiciel d'empilage.",
         "panels": "panneaux",
-        "setMosaicTargets": "Définir des cibles de mosaïque",
-        "panelsSet": "panneaux disposés en séquence",
         "willBeSaved": "les panneaux seront enregistrés individuellement"
-      },
-      "customTarget": "Cible personnalisée",
-      "solvedRotation": {
-        "short": "résolu",
-        "tooltip": "Rotation de la caméra du dernier plate solve réussi"
       },
       "rotationRuler": {
         "label": "Angle de rotation",
         "reset": "Réinitialiser"
-      },
-      "deprecated": "L'assistant de cadrage sera supprimé dans l'une des prochaines versions. Toutes les fonctions importantes sont déjà disponibles dans le SkyAtlas. Utilisez désormais le SkyAtlas pour planifier vos images."
+      }
     },
     "tutorial": {
       "previous": "Précédent",
@@ -6230,7 +6206,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Ouvrir le SkyAtlas",
       "openInAtlas": "Ouvrir dans le SkyAtlas",
       "invalidTarget": "Cette cible n'a pas de coordonnées valides.",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "Guide",
     "sequence": "Séq.",
     "flatWizard": "Flats",
-    "framing": "Cadrage",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Réglages",

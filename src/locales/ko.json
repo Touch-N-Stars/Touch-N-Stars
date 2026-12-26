@@ -306,11 +306,7 @@
       "discoveryPermissionHintWrapper": "{message} 시스템 설정에서 앱에 로컬 네트워크/주변 기기 접근 권한이 있는지 확인하세요."
     },
     "framing": {
-      "pageTitle": "프레이밍 어시스턴트",
       "missingEquipmentSettings": "장비 설정 누락: 카메라 시야각(FOV)이 정확히 계산되도록 설정 → 장비에서 초점 거리와 픽셀 크기를 설정하세요.",
-      "confirmSetTargetTitle": "대상 선택 확인",
-      "confirmSetTargetMessage": "이 대상을 시퀀스 대상으로 설정하시겠습니까?",
-      "useNinaCache": "대상 이미지에 @:{'general.backendName'} 캐시 사용",
       "setSequnceTarget": "시퀀스 대상으로 설정",
       "sequenceTargetPicker": {
         "title": "시퀀스 대상",
@@ -344,43 +340,23 @@
         "preserveAlignmentHelp": "정렬 유지",
         "preserveAlignmentHelpText": "각 패널의 회전 각도를 개별적으로 보정합니다. 천구는 곡면이므로 큰 모자이크 가장자리의 패널은 중앙 패널과 약간 다른 하늘 방향을 가집니다. 이 옵션을 켜면 로테이터가 각 패널 전에 조정하여 모든 패널이 동일하게 정렬됩니다(예: 북쪽이 위). 로테이터가 없으면 이 옵션을 끄세요 — 패널 이음새의 작은 어긋남은 보통 스택 소프트웨어가 자동으로 보정합니다.",
         "panels": "패널",
-        "setMosaicTargets": "모자이크 대상 설정",
-        "panelsSet": "시퀀스에 설정된 패널",
         "willBeSaved": "패널은 개별적으로 저장됩니다"
       },
       "search": {
         "title": "검색",
-        "placeholder": "검색어를 입력하세요...",
-        "objectTypes": {
-          "Planet": "행성",
-          "Comet": "혜성",
-          "StellariumObject": "천체",
-          "Moon": "달"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "카메라 회전",
-        "fov": "시야각"
+        "placeholder": "검색어를 입력하세요..."
       },
       "getImageRotation": {
         "startCapture": "카메라에서 회전 각도 측정",
         "SolveRun": "플레이트 솔브",
         "SolveError": "이미지 솔빙 오류"
       },
-      "moveRotator": "카메라 회전",
-      "infoTargetImage": "이미지가 검게만 표시되면 @:{'general.backendName'}에서 \"오프라인 스카이맵 캐시\"를 설정하거나 \"@:{'general.backendName'} 캐시 사용\" 옵션을 꺼야 합니다",
       "useCenter": "센터링",
       "useRotate": "회전",
-      "customTarget": "사용자 지정 대상",
-      "solvedRotation": {
-        "short": "해석됨",
-        "tooltip": "마지막으로 성공한 플레이트 솔브의 카메라 회전각"
-      },
       "rotationRuler": {
         "label": "회전 각도",
         "reset": "초기화"
-      },
-      "deprecated": "프레이밍 어시스턴트는 다음 버전 중 하나에서 제거됩니다. 중요한 기능은 모두 이미 SkyAtlas에서 사용할 수 있습니다. 앞으로 촬영 계획에는 SkyAtlas를 사용하세요."
+      }
     },
     "tutorial": {
       "previous": "이전",
@@ -6276,7 +6252,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas 열기",
       "openInAtlas": "SkyAtlas에서 열기",
       "invalidTarget": "이 대상에는 유효한 좌표가 없습니다.",
       "sequenceEdit": {
@@ -11124,7 +11099,6 @@
     "guider": "가이더",
     "sequence": "시퀀스",
     "flatWizard": "플랫",
-    "framing": "프레이밍",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "설정",

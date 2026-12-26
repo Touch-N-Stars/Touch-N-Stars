@@ -265,11 +265,7 @@
       "discoveryPermissionHintWrapper": "{message} Zkontrolujte, zda má aplikace v nastavení systému přístup k místní síti / k zařízením v blízkosti."
     },
     "framing": {
-      "pageTitle": "Framing Asistent",
       "missingEquipmentSettings": "Chybí nastavení vybavení: prosím nastavte ohniskovou vzdálenost a velikost pixelu v Nastavení → Vybavení, aby byl FOV kamery správně vypočítán.",
-      "confirmSetTargetTitle": "Potvrzení Výběru Cíle",
-      "confirmSetTargetMessage": "Jste si jisti, že chcete tento cíl nastavit jako součást sekvence?",
-      "useNinaCache": "Využití mezipaměti @:{'general.backendName'} pro cílový obraz",
       "setSequnceTarget": "Nastavit jako cíl sekvence",
       "sequenceTargetPicker": {
         "title": "Cíl sekvence",
@@ -286,25 +282,13 @@
       },
       "search": {
         "title": "Hledat",
-        "placeholder": "Zadejte hledaný výraz...",
-        "objectTypes": {
-          "Planet": "Planeta",
-          "Comet": "Kometa",
-          "StellariumObject": "Objekt",
-          "Moon": "Měsíc"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Natočení kamery",
-        "fov": "Zorné Pole"
+        "placeholder": "Zadejte hledaný výraz..."
       },
       "getImageRotation": {
         "startCapture": "Určení rotace z kamerya",
         "SolveRun": "Astrometrie",
         "SolveError": "Chyba při řešení snímku"
       },
-      "moveRotator": "Otáčení kamery",
-      "infoTargetImage": "Pokud se snímek zobrazuje pouze černě, je nutné v @:{'general.backendName'} nastavit „Offline Mapa Oblohy“ nebo deaktivovat možnost „Použít @:{'general.backendName'} Mezipamět",
       "useCenter": "Střed",
       "useRotate": "Rotace",
       "skyChart": {
@@ -326,20 +310,12 @@
         "preserveAlignmentHelp": "Zachovat zarovnání",
         "preserveAlignmentHelpText": "Opravuje úhel natočení pro každý panel samostatně. Protože je nebeská sféra zakřivená, panely na okraji velké mozaiky mají mírně odlišnou orientaci oblohy než středový panel. Pokud je tato možnost povolena, rotátor se před každým panelem nastaví tak, aby byly všechny panely identicky zarovnány (např. na sever nahoru). Bez rotátoru tuto možnost deaktivujte – malá nesouosost ve švech panelu je obvykle automaticky opravena pomocí stohovacího softwaru.",
         "panels": "panely",
-        "setMosaicTargets": "Stanovte si mozaikové cíle",
-        "panelsSet": "panely nastavené v pořadí",
         "willBeSaved": "panely budou uloženy jednotlivě"
-      },
-      "customTarget": "Vlastní cíl",
-      "solvedRotation": {
-        "short": "vyřešeno",
-        "tooltip": "Rotace kamery z posledního úspěšného plate solve"
       },
       "rotationRuler": {
         "label": "Úhel rotace",
         "reset": "Obnovit"
-      },
-      "deprecated": "Framing Asistent bude v některé z příštích verzí odstraněn. Všechny důležité funkce už najdete ve SkyAtlasu. K plánování snímků proto od teď používejte SkyAtlas."
+      }
     },
     "tutorial": {
       "previous": "Předchozí",
@@ -6230,7 +6206,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Otevřít SkyAtlas",
       "openInAtlas": "Otevřít ve SkyAtlasu",
       "invalidTarget": "Tento cíl nemá platné souřadnice.",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "Guider",
     "sequence": "Sekv.",
     "flatWizard": "Flaty",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Nastav.",

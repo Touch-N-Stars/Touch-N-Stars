@@ -306,11 +306,7 @@
       "discoveryPermissionHintWrapper": "{message} Stelle sicher, dass die App in den Systemeinstellungen Zugriff auf das lokale Netzwerk bzw. auf Geräte in der Nähe hat."
     },
     "framing": {
-      "pageTitle": "Framing-Assistent",
       "missingEquipmentSettings": "Fehlende Equipment-Einstellungen: Bitte Brennweite und Pixelgröße unter Einstellungen → Equipment setzen, damit das Kamera-FOV korrekt berechnet wird.",
-      "confirmSetTargetTitle": "Zielauswahl bestätigen",
-      "confirmSetTargetMessage": "Möchten Sie dieses Ziel wirklich als Sequenzziel festlegen?",
-      "useNinaCache": "@:{'general.backendName'}-Cache für das Zielbild verwenden",
       "setSequnceTarget": "Als Sequenzziel festlegen",
       "sequenceTargetPicker": {
         "title": "Sequenzziel",
@@ -344,43 +340,23 @@
         "preserveAlignmentHelp": "Ausrichtung beibehalten",
         "preserveAlignmentHelpText": "Korrigiert den Rotationswinkel für jedes Panel individuell. Da die Himmelskugel gekrümmt ist, haben Panels am Rand eines großen Mosaiks eine leicht andere Himmelsausrichtung als das Zentrum. Mit dieser Option dreht der Rotator vor jedem Panel kurz nach, damit alle Panels identisch ausgerichtet sind (z.B. Norden oben). Ohne Rotator diese Option deaktivieren — die kleinen Ausrichtungsfehler an den Panelrändern werden von der Stackingsoftware in der Regel automatisch korrigiert.",
         "panels": "Panels",
-        "setMosaicTargets": "Mosaik-Ziele setzen",
-        "panelsSet": "Panels in Sequenz gesetzt",
         "willBeSaved": "Panels werden einzeln gespeichert"
       },
       "search": {
         "title": "Suche",
-        "placeholder": "Suchbegriff eingeben...",
-        "objectTypes": {
-          "Planet": "Planet",
-          "Comet": "Komet",
-          "StellariumObject": "Objekt",
-          "Moon": "Mond"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Kameradrehung",
-        "fov": "Gesichtsfeld"
+        "placeholder": "Suchbegriff eingeben..."
       },
       "getImageRotation": {
         "startCapture": "Drehung der Kamera bestimmen",
         "SolveRun": "Platesolve",
         "SolveError": "Fehler beim Platesolve"
       },
-      "moveRotator": "Camera rotieren",
-      "infoTargetImage": "Wenn das Bild nur in Schwarz angezeigt wird, muss der 'Offline Sky Map Cache' in @:{'general.backendName'} eingerichtet oder die Option '@:{'general.backendName'} cache' deaktiviert werden",
       "useCenter": "Zentrieren",
       "useRotate": "Rotieren",
-      "customTarget": "Benutzerdefiniertes Ziel",
-      "solvedRotation": {
-        "short": "gelöst",
-        "tooltip": "Kamerarotation vom letzten erfolgreichen Plate Solve"
-      },
       "rotationRuler": {
         "label": "Rotationswinkel",
         "reset": "Zurücksetzen"
-      },
-      "deprecated": "Der Framing-Assistent wird in einer der nächsten Versionen entfernt. Alle wichtigen Funktionen stehen bereits im SkyAtlas zur Verfügung. Bitte verwende zukünftig den SkyAtlas für deine Aufnahmeplanung."
+      }
     },
     "tutorial": {
       "previous": "Zurück",
@@ -6271,7 +6247,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas öffnen",
       "openInAtlas": "Im SkyAtlas öffnen",
       "invalidTarget": "Dieses Ziel hat keine gültigen Koordinaten.",
       "sequenceEdit": {
@@ -11027,7 +11002,6 @@
     "guider": "Guider",
     "sequence": "Seq.",
     "flatWizard": "Flats",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Einstell.",

@@ -137,14 +137,6 @@ export const PAGE_ACTIONS = [
     action: 'Start autofocus',
   },
   {
-    name: 'framing',
-    route: '/framing',
-    scenario: 'target',
-    // Without a position there is nothing to slew to
-    prepare: `${STORE('FramingStore')}.chooseTarget({ Name: 'M 31', RA: 10.6847, Dec: 41.2687 })`,
-    action: 'Go to target\nslew only',
-  },
-  {
     name: 'atlas-target',
     route: '/equipment',
     scenario: 'target',

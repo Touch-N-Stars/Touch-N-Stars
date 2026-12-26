@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest, getWithParams } from './core';
+import { getUrls, getWithParams } from './core';
 
 export default {
   //------------------------------------- Fav Targets ------------------------------------------
@@ -49,37 +49,6 @@ export default {
   },
 
   //-------------------------------------  Framing ---------------------------------------
-  framingAction(action) {
-    const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/framing/${action}`);
-  },
-
-  async setFramingImageSource(source) {
-    try {
-      const { BASE_URL } = getUrls();
-      const response = await axios.get(`${BASE_URL}/framing/set-source`, {
-        params: { source },
-      });
-      return response.data;
-    } catch (error) {
-      // console.error('Error controlling setFramingImageSource:', error);
-      throw error;
-    }
-  },
-
-  async setFramingCoordinates(RAangle, DECangle) {
-    try {
-      const { BASE_URL } = getUrls();
-      const response = await axios.get(`${BASE_URL}/framing/set-coordinates`, {
-        params: { RAangle, DECangle },
-      });
-      return response.data;
-    } catch (error) {
-      // console.error('Error setting framing coordinates:', error);
-      throw error;
-    }
-  },
-
   async slewAndCenter(ra, dec, Center = false, rotate = false, rotationAngle) {
     try {
       const { BASE_URL } = getUrls();

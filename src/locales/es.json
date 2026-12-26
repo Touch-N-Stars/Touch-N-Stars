@@ -265,11 +265,7 @@
       "discoveryPermissionHintWrapper": "{message} Asegúrate en los ajustes del sistema de que la aplicación tenga acceso a la red local o a los dispositivos cercanos."
     },
     "framing": {
-      "pageTitle": "Asistente de Encuadre",
       "missingEquipmentSettings": "Faltan ajustes de equipo: por favor, configure la distancia focal y el tamaño del píxel en Ajustes → Equipo para que el FOV de la cámara se calcule correctamente.",
-      "confirmSetTargetTitle": "Confirmar Selección Objetivo",
-      "confirmSetTargetMessage": "¿Estás seguro cambiar este objetivo en el sequenciador?",
-      "useNinaCache": "Utilizar cache de @:{'general.backendName'} para imagen objetivo",
       "setSequnceTarget": "Establecer como objetivo de la secuencia",
       "sequenceTargetPicker": {
         "title": "Objetivo de la secuencia",
@@ -286,25 +282,13 @@
       },
       "search": {
         "title": "Buscar",
-        "placeholder": "Introducir término de búsqueda...",
-        "objectTypes": {
-          "Planet": "Planeta",
-          "Comet": "Cometa",
-          "StellariumObject": "Objeto",
-          "Moon": "Luna"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Rotación de la cámara",
-        "fov": "Campo de visión"
+        "placeholder": "Introducir término de búsqueda..."
       },
       "getImageRotation": {
         "startCapture": "Determinar la rotación de la cámara",
         "SolveRun": "Placasolver",
         "SolveError": "Error resolviendo imagen"
       },
-      "moveRotator": "Rotar la cámara",
-      "infoTargetImage": "Si la imagen solo se muestra en negro, el \"caché del mapa del cielo fuera de línea\" debe configurarse en @:{'general.backendName'} o la opción \"Usar @:{'general.backendName'} Cache\" debe desactivarse",
       "useCenter": "Centrar",
       "useRotate": "Girar",
       "skyChart": {
@@ -326,20 +310,12 @@
         "preserveAlignmentHelp": "Preservar la alineación",
         "preserveAlignmentHelpText": "Corrige el ángulo de rotación de cada panel de forma individual. Debido a que la esfera celeste es curva, los paneles en el borde de un mosaico grande tienen una orientación del cielo ligeramente diferente a la del panel central. Con esta opción habilitada, el rotador se ajusta antes de cada panel para que todos los paneles estén alineados de manera idéntica (por ejemplo, norte hacia arriba). Sin un rotador, desactive esta opción; la pequeña desalineación en las uniones de los paneles generalmente se corrige automáticamente mediante un software de apilamiento.",
         "panels": "paneles",
-        "setMosaicTargets": "Establecer objetivos de mosaico",
-        "panelsSet": "paneles colocados en secuencia",
         "willBeSaved": "Los paneles se guardarán individualmente."
-      },
-      "customTarget": "Objetivo personalizado",
-      "solvedRotation": {
-        "short": "resuelto",
-        "tooltip": "Rotación de la cámara del último plate solve correcto"
       },
       "rotationRuler": {
         "label": "Ángulo de rotación",
         "reset": "Restablecer"
-      },
-      "deprecated": "El asistente de encuadre se eliminará en una de las próximas versiones. Todas las funciones importantes ya están disponibles en el SkyAtlas. A partir de ahora, usa el SkyAtlas para planificar tus imágenes."
+      }
     },
     "tutorial": {
       "previous": "Anterior",
@@ -6230,7 +6206,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Abrir el SkyAtlas",
       "openInAtlas": "Abrir en el SkyAtlas",
       "invalidTarget": "Este objetivo no tiene coordenadas válidas.",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "Guía",
     "sequence": "Sec.",
     "flatWizard": "Flats",
-    "framing": "Encuadre",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Ajustes",

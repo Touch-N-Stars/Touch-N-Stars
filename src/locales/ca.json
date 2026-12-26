@@ -306,11 +306,7 @@
       "discoveryPermissionHintWrapper": "{message} Assegura't que l'aplicació tingui accés a la xarxa local o als dispositius propers a la configuració del sistema."
     },
     "framing": {
-      "pageTitle": "Assistent d'enquadrament",
       "missingEquipmentSettings": "Manca configuració d'equip: estableix la longitud focal i la mida del píxel a Configuració → Equip perquè el camp de visió de la càmera es calculi correctament.",
-      "confirmSetTargetTitle": "Confirma la selecció de l'objectiu",
-      "confirmSetTargetMessage": "Estàs segur que vols establir aquest objectiu com a objectiu de la seqüència?",
-      "useNinaCache": "Usa la memòria cau de @:{'general.backendName'} per a la imatge de l'objectiu",
       "setSequnceTarget": "Estableix com a objectiu de la seqüència",
       "sequenceTargetPicker": {
         "title": "Objectiu de la seqüència",
@@ -344,43 +340,23 @@
         "preserveAlignmentHelp": "Preserva l'alineació",
         "preserveAlignmentHelpText": "Corregeix l'angle de rotació de cada panell individualment. Com que l'esfera celeste és corba, els panells a la vora d'un mosaic gran tenen una orientació del cel lleugerament diferent al panell central. Amb aquesta opció activada, el rotador s'ajusta abans de cada panell perquè tots els panells estiguin alineats de manera idèntica (p. ex., nord cap amunt). Sense rotador, desactiva aquesta opció; el petit desalineament a les unions dels panells normalment es corregeix automàticament pel programari d'apilament.",
         "panels": "panells",
-        "setMosaicTargets": "Estableix objectius de mosaic",
-        "panelsSet": "panells col·locats en seqüència",
         "willBeSaved": "els panells es desaran individualment"
       },
       "search": {
         "title": "Cerca",
-        "placeholder": "Introdueix un terme de cerca...",
-        "objectTypes": {
-          "Planet": "Planeta",
-          "Comet": "Cometa",
-          "StellariumObject": "Objecte",
-          "Moon": "Lluna"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Rotació de la càmera",
-        "fov": "Camp de visió"
+        "placeholder": "Introdueix un terme de cerca..."
       },
       "getImageRotation": {
         "startCapture": "Determina la rotació des de la càmera",
         "SolveRun": "Plate Solve",
         "SolveError": "Error en resoldre la imatge"
       },
-      "moveRotator": "Gira la càmera",
-      "infoTargetImage": "Si la imatge només es mostra en negre, cal configurar la \"memòria cau del mapa del cel sense connexió\" a @:{'general.backendName'} o desactivar l'opció \"usa la memòria cau de @:{'general.backendName'}\"",
       "useCenter": "Centra",
       "useRotate": "Gira",
-      "customTarget": "Objectiu personalitzat",
-      "solvedRotation": {
-        "short": "resolt",
-        "tooltip": "Rotació de la càmera de l'últim plate solve correcte"
-      },
       "rotationRuler": {
         "label": "Angle de rotació",
         "reset": "Restablir"
-      },
-      "deprecated": "L'assistent d'enquadrament s'eliminarà en una de les pròximes versions. Totes les funcions importants ja estan disponibles al SkyAtlas. A partir d'ara, fes servir el SkyAtlas per planificar les teves imatges."
+      }
     },
     "tutorial": {
       "previous": "Anterior",
@@ -6276,7 +6252,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Obre el SkyAtlas",
       "openInAtlas": "Obre al SkyAtlas",
       "invalidTarget": "Aquest objectiu no té coordenades vàlides.",
       "sequenceEdit": {
@@ -10806,7 +10781,6 @@
     "guider": "Guiador",
     "sequence": "Seq.",
     "flatWizard": "Flats",
-    "framing": "Enquadrament",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Configuració",

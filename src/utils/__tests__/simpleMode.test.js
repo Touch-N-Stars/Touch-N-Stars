@@ -59,9 +59,7 @@ test('simple navigation keeps only its own entries, in its own order', () => {
   assert.equal(isHiddenInSimpleMode('plugin-webcam'), true);
   assert.equal(isHiddenInSimpleMode('pins'), true);
   assert.equal(isHiddenInSimpleMode('monitoring'), true);
-  // Targets come from the sky atlas, not the framing page
   assert.equal(isHiddenInSimpleMode('skyview'), false);
-  assert.equal(isHiddenInSimpleMode('framing'), true);
   assert.deepEqual(
     SIMPLE_NAV_ITEMS.map(simpleNavOrder),
     SIMPLE_NAV_ITEMS.map((_, i) => i)

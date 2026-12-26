@@ -22,7 +22,7 @@ Touch-N-Stars is a mobile control client for NINA (Nighttime Imaging 'N' Astrono
 *   **Flat Assistant**: Tools to assist with flat frame acquisition.
 *   **Flat Device Control**: Control dedicated flat field devices.
 *   **Three Point Polar Alignment (TPPA)**: Dedicated tools for precise polar alignment.
-*   **Framing**: Position, rotation and mosaics are planned in the SkyAtlas. The classic framing assistant is deprecated and will be removed.
+*   **Framing**: Position, rotation and mosaics are planned in the SkyAtlas. It replaces the former framing assistant.
 
 ## User Experience & Utility Features
 

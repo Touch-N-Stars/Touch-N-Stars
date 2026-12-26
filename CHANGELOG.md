@@ -146,9 +146,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SkyAtlas: "Set to sequence target" now stays in view at the bottom of the target sheet, next to Slew.
 - SkyAtlas: The atlas has the same name everywhere in the app now. Before, it was called Celestia Atlas in the navigation and Sky Atlas on buttons.
 
-### Deprecated
+### Removed
 
-- Framing assistant: It will be removed in one of the next versions. Until then it keeps working as before and stays in the navigation. A note on the page opens the SkyAtlas with the current target, rotation and mosaic.
+- Framing assistant: The page is gone. Targets, rotation and mosaics are planned in the SkyAtlas.
 
 ### Fixed
 

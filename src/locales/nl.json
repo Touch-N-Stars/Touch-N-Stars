@@ -265,11 +265,7 @@
       "discoveryPermissionHintWrapper": "{message} Zorg er voor dat de App toegang heeft tot lokale netwerk & Apparaten (Systeem Instellingen)."
     },
     "framing": {
-      "pageTitle": "Framing-assistent",
       "missingEquipmentSettings": "Ontbrekende apparatuurinstellingen: stel de brandpuntsafstand en pixelgrootte in onder Instellingen → Apparatuur, zodat het FOV van de camera correct wordt berekend.",
-      "confirmSetTargetTitle": "Bevestig Doel Selectie",
-      "confirmSetTargetMessage": "Weet u zeker dat u dit Doel wilt instellen als het sequentie Doel?",
-      "useNinaCache": "Gebruik @:{'general.backendName'} cache voor het Doel beeld",
       "setSequnceTarget": "Als sequentiedoel instellen",
       "sequenceTargetPicker": {
         "title": "Sequentiedoel",
@@ -286,25 +282,13 @@
       },
       "search": {
         "title": "Zoeken",
-        "placeholder": "Voer een zoek term in...",
-        "objectTypes": {
-          "Planet": "Planeet",
-          "Comet": "Komeet",
-          "StellariumObject": "Voorwerp",
-          "Moon": "Maan"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Camera rotatie",
-        "fov": "Gezichtsveld"
+        "placeholder": "Voer een zoek term in..."
       },
       "getImageRotation": {
         "startCapture": "Bepaal rotatie van camera",
         "SolveRun": "Plaatoplossen",
         "SolveError": "Fout tijdens image solving"
       },
-      "moveRotator": "Rotateer camera",
-      "infoTargetImage": "Indien het beeld wordt weergegeven in zwart, dan moet de “Offline Sky Map Cache“ ingesteld worden in @:{'general.backendName'} of moet de optie “gebruik @:{'general.backendName'} cache” ge-deactiveerd worden",
       "useCenter": "Centreer",
       "useRotate": "Roteer",
       "skyChart": {
@@ -326,20 +310,12 @@
         "preserveAlignmentHelp": "Uitlijning behouden",
         "preserveAlignmentHelpText": "Corrigeert de rotatiehoek voor elk paneel afzonderlijk. Omdat de hemelbol gebogen is, hebben panelen aan de rand van een groot mozaïek een iets andere hemeloriëntatie dan het middenpaneel. Als deze optie is ingeschakeld, past de rotator zich vóór elk paneel aan, zodat alle panelen identiek zijn uitgelijnd (bijvoorbeeld met het noorden boven). Schakel deze optie uit zonder een rotator; de kleine verkeerde uitlijning bij paneelnaden wordt meestal automatisch gecorrigeerd door stapelsoftware.",
         "panels": "panelen",
-        "setMosaicTargets": "Stel mozaïekdoelen in",
-        "panelsSet": "panelen op volgorde geplaatst",
         "willBeSaved": "panelen worden afzonderlijk opgeslagen"
-      },
-      "customTarget": "Aangepast doel",
-      "solvedRotation": {
-        "short": "opgelost",
-        "tooltip": "Camerarotatie van de laatste geslaagde plate solve"
       },
       "rotationRuler": {
         "label": "Rotatiehoek",
         "reset": "Herstellen"
-      },
-      "deprecated": "De framing-assistent verdwijnt in een van de volgende versies. Alle belangrijke functies zijn al beschikbaar in de SkyAtlas. Gebruik voortaan de SkyAtlas om je opnamen te plannen."
+      }
     },
     "tutorial": {
       "previous": "Vorige",
@@ -6230,7 +6206,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas openen",
       "openInAtlas": "Openen in de SkyAtlas",
       "invalidTarget": "Dit doel heeft geen geldige coördinaten.",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "Guider",
     "sequence": "Seq.",
     "flatWizard": "Flats",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Instell.",

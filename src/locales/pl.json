@@ -265,11 +265,7 @@
       "discoveryPermissionHintWrapper": "{message} Upewnij się w ustawieniach systemu, że aplikacja ma dostęp do sieci lokalnej / urządzeń w pobliżu."
     },
     "framing": {
-      "pageTitle": "Asystent kadrowania",
       "missingEquipmentSettings": "Brak ustawień sprzętu: ustaw ogniskową i rozmiar piksela w Ustawienia → Sprzęt, aby pole widzenia kamery było poprawnie obliczone.",
-      "confirmSetTargetTitle": "Potwierdź wybór celu",
-      "confirmSetTargetMessage": "Czy na pewno chcesz ustawić ten cel jako cel sekwencji?",
-      "useNinaCache": "Użyj pamięci podręcznej @:{'general.backendName'} dla obrazu celu",
       "setSequnceTarget": "Ustaw jako cel sekwencji",
       "sequenceTargetPicker": {
         "title": "Cel sekwencji",
@@ -286,25 +282,13 @@
       },
       "search": {
         "title": "Szukaj",
-        "placeholder": "Wprowadź szukaną frazę...",
-        "objectTypes": {
-          "Planet": "Planeta",
-          "Comet": "Kometa",
-          "StellariumObject": "Obiekt",
-          "Moon": "Księżyc"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Obrót kamery",
-        "fov": "Pole widzenia"
+        "placeholder": "Wprowadź szukaną frazę..."
       },
       "getImageRotation": {
         "startCapture": "Określ obrót z kamery",
         "SolveRun": "Rozwiązanie obrazu",
         "SolveError": "Błąd rozwiązywania obrazu"
       },
-      "moveRotator": "Obróć kamerę",
-      "infoTargetImage": "Jeśli obraz wyświetla się tylko na czarno, należy skonfigurować \"Offline Sky Map Cache\" w @:{'general.backendName'} lub wyłączyć opcję \"użyj pamięci podręcznej @:{'general.backendName'}\"",
       "useCenter": "Centruj",
       "useRotate": "Obróć",
       "skyChart": {
@@ -326,20 +310,12 @@
         "preserveAlignmentHelp": "Zachowaj wyrównanie",
         "preserveAlignmentHelpText": "Koryguje kąt obrotu dla każdego panelu indywidualnie. Ponieważ sfera niebieska jest zakrzywiona, panele na krawędziach dużej mozaiki mają nieco inną orientację nieba niż panel środkowy. Po włączeniu tej opcji rotator reguluje się przed każdym panelem tak, aby wszystkie panele były ustawione identycznie (np. północ w górę). Jeśli nie masz rotatora, wyłącz tę opcję — niewielkie przesunięcie w szwach paneli jest zwykle korygowane automatycznie przez oprogramowanie do stackowania.",
         "panels": "panele",
-        "setMosaicTargets": "Ustaw cele mozaikowe",
-        "panelsSet": "panele ustawione w kolejności",
         "willBeSaved": "panele zostaną zapisane indywidualnie"
-      },
-      "customTarget": "Cel niestandardowy",
-      "solvedRotation": {
-        "short": "rozwiązane",
-        "tooltip": "Obrót kamery z ostatniego udanego plate solve"
       },
       "rotationRuler": {
         "label": "Kąt obrotu",
         "reset": "Resetuj"
-      },
-      "deprecated": "Asystent kadrowania zostanie usunięty w jednej z najbliższych wersji. Wszystkie ważne funkcje są już dostępne w SkyAtlas. Od teraz planuj zdjęcia w SkyAtlas."
+      }
     },
     "tutorial": {
       "previous": "Poprzedni",
@@ -6230,7 +6206,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Otwórz SkyAtlas",
       "openInAtlas": "Otwórz w SkyAtlas",
       "invalidTarget": "Ten cel nie ma prawidłowych współrzędnych.",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "Guider",
     "sequence": "Sekw.",
     "flatWizard": "Flaty",
-    "framing": "Kadrowanie",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Ustaw.",

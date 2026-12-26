@@ -14,7 +14,6 @@ const RotatorPage = () => import('@/views/RotatorPage.vue');
 const Flatassistant = () => import('@/views/FlatassistantPage.vue');
 const FocusPage = () => import('@/views/FocusPage.vue');
 const SequencePage = () => import('@/views/SequencePage.vue');
-const FramingPage = () => import('@/views/FramingPage.vue');
 const OverviewPage = () => import('@/views/OverviewPage.vue');
 const PolarAlignmentPage = () => import('@/views/PolarAlignmentPage.vue');
 const RigPage = () => import('@/views/RigPage.vue');
@@ -48,7 +47,8 @@ const routes = [
   { path: '/rotator', component: RotatorPage },
   { path: '/flats', component: Flatassistant },
   { path: '/sequence', component: SequencePage },
-  { path: '/framing', component: FramingPage },
+  // The former framing assistant; targets are framed in the SkyAtlas
+  { path: '/framing', redirect: '/' },
   // The settings, at the block of the PINS device
   {
     path: '/pins',
@@ -86,7 +86,6 @@ const NAV_ITEM_ROUTES = {
   guider: '/guider',
   sequence: '/sequence',
   flats: '/flats',
-  framing: '/framing',
   settings: '/settings',
 };
 

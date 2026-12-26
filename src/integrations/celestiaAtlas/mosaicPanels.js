@@ -9,8 +9,7 @@
 // The atlas always runs in horizontal mode, i.e. mirrorX = true (sky view,
 // east on the left). The panel set is symmetric, so mirroring only affects
 // which panel is labelled column 1: with mirrorX = true column 1 is the
-// eastern-most and row 1 the northern-most panel — the same labelling the
-// framing page uses in SaveFavTargets.computePanels().
+// eastern-most and row 1 the northern-most panel.
 import {
   cameraFrameScreenRotationDeg,
   projectAngularExtent,

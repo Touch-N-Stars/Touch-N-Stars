@@ -102,9 +102,6 @@ export const useSettingsStore = defineStore('settings', {
       // hard-reload the page underneath a running wizard.
       isOpen: false,
     },
-    framing: {
-      useNinaCache: true,
-    },
     // Sequence editor V2 layout: 'full' (default) or 'simple'. Per device, so it survives a
     // restart and an instance switch.
     sequence: {
@@ -360,7 +357,6 @@ export const useSettingsStore = defineStore('settings', {
       const tppaStore = useTppaStore();
       await Promise.all([
         this.loadMountSettings(),
-        this.loadUseNinaCache(),
         this.loadCameraSettings(),
         this.loadFlatsSettings(),
         this.loadGuiderSettings(),
@@ -548,26 +544,6 @@ export const useSettingsStore = defineStore('settings', {
       });
       if (res?.StatusCode === 409) {
         await apiService.updateSetting('camera_settings', JSON.stringify(this.camera));
-      }
-    },
-
-    async loadUseNinaCache() {
-      const response = await apiService.getSetting('framing_useNinaCache');
-      if (response?.Response?.Value !== undefined) {
-        this.framing.useNinaCache = response.Response.Value === 'true';
-      } else if (response?.StatusCode === 404) {
-        this.saveUseNinaCache(this.framing.useNinaCache);
-      }
-    },
-
-    async saveUseNinaCache(value) {
-      this.framing.useNinaCache = value;
-      const res = await apiService.createSetting({
-        Key: 'framing_useNinaCache',
-        Value: String(value),
-      });
-      if (res?.StatusCode === 409) {
-        await apiService.updateSetting('framing_useNinaCache', String(value));
       }
     },
 

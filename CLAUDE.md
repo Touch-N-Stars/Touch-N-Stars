@@ -163,7 +163,7 @@ N.I.N.A. in its own language, so `src/utils/sequenceSearchWords.js` holds the ot
 
 Open the sky atlas on a target only through `useSkyAtlas()` (`src/composables/useSkyAtlas.js`), never by
 writing `framingStore` and pushing a route: it resets rotation and mosaic of the target before.
-Nothing but the navigation links to `/framing`, which is going away. A sequence target opened for
+The former framing assistant is gone, `/framing` only redirects. A sequence target opened for
 editing (`store.skyAtlasPlan.edit`) is written back only by `sequenceV2Store.applyDsoTargetEdit()`.
 What slews to "the target" reads `framingStore.chosenTarget`, which is null until one was chosen - never
 `RAangle`/`DECangle`, which start at the pole. `npm run test:browser -- --atlas-framing` plays that

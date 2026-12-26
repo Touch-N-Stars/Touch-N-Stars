@@ -125,7 +125,7 @@ test('leaves the zoom alone without a camera field or a visible canvas', () => {
   );
 });
 
-test('only the navigation leads to the framing assistant', async () => {
+test('nothing leads to the former framing assistant but its redirect', async () => {
   const root = new URL('../../../', import.meta.url);
   const files = (await readdir(root, { recursive: true })).filter(
     (file) => /\.(vue|js)$/.test(file) && !file.includes('__tests__')
@@ -137,5 +137,5 @@ test('only the navigation leads to the framing assistant', async () => {
       linking.push(file.replaceAll('\\', '/'));
     }
   }
-  assert.deepEqual(linking.sort(), ['router/index.js', 'utils/navItems.js']);
+  assert.deepEqual(linking.sort(), ['router/index.js']);
 });

@@ -101,8 +101,7 @@ test('panel centres project onto the rectangles the package draws', () => {
   }
 });
 
-test('matches the framing page small-angle formula (column 1 east, row 1 north)', () => {
-  // Same maths as SaveFavTargets.computePanels(), which the framing page uses.
+test('matches the small-angle formula (column 1 east, row 1 north)', () => {
   function framingPanels({ ra, dec, rotation, fovX, fovY, cols, rows, overlap }) {
     const stepRa = fovX * (1 - overlap);
     const stepDec = fovY * (1 - overlap);

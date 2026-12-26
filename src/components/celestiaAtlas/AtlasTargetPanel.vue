@@ -59,7 +59,7 @@
       </h4>
       <RotationRuler @scrub="emit('scrub', $event)" />
       <getImageRotation />
-      <MosaicControls :show-nina-cache="false" />
+      <MosaicControls />
     </section>
     <div
       v-else-if="missingEquipmentSettings"
@@ -105,10 +105,6 @@
           :rotation="rotationModel"
           :mosaic-cols="framingStore.isMosaicMode ? framingStore.mosaicCols : null"
           :mosaic-rows="framingStore.isMosaicMode ? framingStore.mosaicRows : null"
-          :mosaic-overlap="framingStore.isMosaicMode ? framingStore.mosaicOverlap : null"
-          :mosaic-preserve-alignment="
-            framingStore.isMosaicMode ? framingStore.mosaicPreserveAlignment : null
-          "
           :panels="mosaicPanels"
           :disabled="framingStore.isMosaicMode && !mosaicPanels"
           :show-label="true"
@@ -618,13 +614,13 @@ const rotationModel = computed({
   },
 });
 
-// Same gate as FramingPage.vue: the FITS endpoints need PINS or plugin >= 1.2.7.0.
+// The FITS endpoints need PINS or plugin >= 1.2.7.0.
 const fitsPlateSolveAvailable = computed(
   () => store.isPINS || store.checkVersionNewerOrEqual(store.currentTnsPluginVersion, '1.2.7.0')
 );
 
-// Panel centres follow the effective target. Null disables saving so SaveFavTargets never
-// falls back to the framing page's stale framingStore.mosaicPanelCoords.
+// Panel centres follow the effective target. Null disables saving, because
+// without them there are no panels to save.
 const mosaicPanels = computed(() => {
   if (!framingStore.isMosaicMode || !props.cameraFov || !hasValidCoordinates.value) return null;
   return computeMosaicPanelCenters({
@@ -639,7 +635,9 @@ const mosaicPanels = computed(() => {
   });
 });
 
-// --- Preview image from the shared Framing Assistant cache ------------------------------
+// --- Preview image from the N.I.N.A. framing cache ------------------------------
+const PREVIEW_SIZE_PX = 200;
+const PREVIEW_FOV_DEG = 5;
 const targetPreviewUrl = ref('');
 let targetPreviewRequest = 0;
 
@@ -654,9 +652,9 @@ async function loadTargetPreview() {
   if (!props.showPreview || !selectionValid.value) return;
   try {
     const url = await apiService.searchTargetPic(
-      Number(framingStore.width) || 200,
-      Number(framingStore.height) || 200,
-      Number(framingStore.fov) || 5,
+      PREVIEW_SIZE_PX,
+      PREVIEW_SIZE_PX,
+      PREVIEW_FOV_DEG,
       props.selection.raDeg,
       props.selection.decDeg,
       true

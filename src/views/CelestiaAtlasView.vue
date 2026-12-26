@@ -811,9 +811,6 @@ function ninaPosition({ raDeg, decDeg }) {
 function chooseTarget(item) {
   if (keepsTarget) return;
   framingStore.chooseTarget(item);
-  // The framing assistant may be the page below. The atlas itself is there already.
-  framingStore.framingReloadKey++;
-  appliedFramingReloadKey = framingStore.framingReloadKey;
 }
 
 function keepingTarget(select) {
@@ -953,7 +950,7 @@ const cameraFov = computed(() => {
   }
 });
 
-// Same check as FramingPage.vue: without these two values no FOV can be drawn.
+// Without these two values no FOV can be drawn.
 const hasMissingEquipmentSettings = computed(() => {
   const focalLength = store.profileInfo?.TelescopeSettings?.FocalLength;
   const pixelSize = store.profileInfo?.CameraSettings?.PixelSize;

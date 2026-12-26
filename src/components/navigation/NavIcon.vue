@@ -147,7 +147,6 @@ import {
   ViewfinderCircleIcon,
   WrenchScrewdriverIcon,
 } from '@heroicons/vue/24/outline';
-import CameraFramingIcon from '@/components/icons/CameraFramingIcon.vue';
 import CassiopeiaIcon from '@/components/icons/CassiopeiaIcon.vue';
 import MountIcon from '@/components/icons/MountIcon.vue';
 import PinsIcon from '@/components/icons/PinsIcon.vue';
@@ -173,7 +172,6 @@ const PLAIN_ICONS = {
   equipment: LinkIcon,
   autofocus: EyeIcon,
   switch: AdjustmentsVerticalIcon,
-  framing: CameraFramingIcon,
   skyview: CassiopeiaIcon,
   pins: PinsIcon,
   settings: Cog6ToothIcon,

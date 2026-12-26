@@ -274,11 +274,7 @@
       "discoveryPermissionHintWrapper": "{message} システム設定でアプリに「ローカルネットワーク」または「近隣のデバイス」へのアクセス権限があるか確認してください。"
     },
     "framing": {
-      "pageTitle": "フレーミングアシスタント",
       "missingEquipmentSettings": "機材設定が不足しています：カメラの視野角が正しく計算されるよう、設定 → 機材で焦点距離とピクセルサイズを設定してください。",
-      "confirmSetTargetTitle": "ターゲット選択の確認",
-      "confirmSetTargetMessage": "このターゲットをシーケンスのターゲットとして設定しますか？",
-      "useNinaCache": "@:{'general.backendName'} キャッシュをターゲット画像に使用する",
       "setSequnceTarget": "シーケンスのターゲットに設定",
       "sequenceTargetPicker": {
         "title": "シーケンスのターゲット",
@@ -312,43 +308,23 @@
         "preserveAlignmentHelp": "アライメントを維持",
         "preserveAlignmentHelpText": "各パネルの回転角を個別に補正します。天球は曲面のため、大きなモザイクの端にあるパネルは中央パネルとわずかに異なる空の向きになります。このオプションを有効にすると、各パネルの撮影前にローテーターが調整され、すべてのパネルが同じ向き（例：北を上）に揃います。ローテーターがない場合はこのオプションを無効にしてください — パネルのつなぎ目の微小なズレは通常スタッキングソフトウェアが自動補正します。",
         "panels": "パネル",
-        "setMosaicTargets": "モザイクターゲットを設定",
-        "panelsSet": "シーケンスに設定済みのパネル",
         "willBeSaved": "パネルは個別に保存されます"
       },
       "search": {
         "title": "検索",
-        "placeholder": "検索語を入力...",
-        "objectTypes": {
-          "Planet": "惑星",
-          "Comet": "彗星",
-          "StellariumObject": "天体",
-          "Moon": "月"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "カメラ回転角",
-        "fov": "画角 (FOV)"
+        "placeholder": "検索語を入力..."
       },
       "getImageRotation": {
         "startCapture": "カメラから回転角を判定",
         "SolveRun": "プレートソルブ",
         "SolveError": "画像の解析中にエラーが発生しました"
       },
-      "moveRotator": "カメラを回転",
-      "infoTargetImage": "画像が真っ黒に表示される場合は、@:{'general.backendName'}で「オフライン・スカイマップ・キャッシュ」を設定するか、「@:{'general.backendName'}キャッシュを使用する」オプションを無効にする必要があります",
       "useCenter": "中心",
       "useRotate": "回転",
-      "customTarget": "カスタムターゲット",
-      "solvedRotation": {
-        "short": "解析済み",
-        "tooltip": "最後に成功したプレートソルブのカメラ回転角"
-      },
       "rotationRuler": {
         "label": "回転角",
         "reset": "リセット"
-      },
-      "deprecated": "フレーミングアシスタントは今後のバージョンで削除されます。重要な機能はすべて SkyAtlas で利用できます。今後の撮影計画には SkyAtlas をご利用ください。"
+      }
     },
     "tutorial": {
       "previous": "前へ",
@@ -6239,7 +6215,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas を開く",
       "openInAtlas": "SkyAtlas で開く",
       "invalidTarget": "このターゲットには有効な座標がありません。",
       "sequenceEdit": {
@@ -11022,7 +10997,6 @@
     "guider": "ガイダー",
     "sequence": "シーケンス",
     "flatWizard": "フラット",
-    "framing": "フレーミング",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "設定",

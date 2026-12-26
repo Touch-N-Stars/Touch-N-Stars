@@ -58,7 +58,7 @@ test('connects the existing display settings through the host-managed Atlas adap
   );
 });
 
-test('shows selected-target images through the shared Framing Assistant cache', async () => {
+test('shows selected-target images through the N.I.N.A. framing cache', async () => {
   const [view, targetPanel] = await Promise.all([
     readFile(new URL('../../../views/CelestiaAtlasView.vue', import.meta.url), 'utf8'),
     readFile(
@@ -68,9 +68,6 @@ test('shows selected-target images through the shared Framing Assistant cache', 
   ]);
 
   assert.match(targetPanel, /apiService\.searchTargetPic\(/);
-  assert.match(targetPanel, /Number\(framingStore\.width\) \|\| 200/);
-  assert.match(targetPanel, /Number\(framingStore\.height\) \|\| 200/);
-  assert.match(targetPanel, /Number\(framingStore\.fov\) \|\| 5/);
   assert.match(targetPanel, /props\.selection\.decDeg,\s*true/);
   assert.match(targetPanel, /URL\.revokeObjectURL/);
   assert.match(targetPanel, /await imageHasContent\(url\)/);
@@ -422,8 +419,6 @@ test('reuses the complete selected-target workflow at the Atlas J2000 command bo
   assert.match(selectedObject, /<ButtomSyncCoordinatesToMount/);
   assert.match(selectedObject, /<FavTargets variant="button"/);
   assert.match(selectedObject, /<FitsPlateSolve[\s\S]*variant="button"/);
-  // The atlas is where framing happens; it does not send anyone to the framing assistant.
-  assert.doesNotMatch(selectedObject, /\/framing'/);
   assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub', 'edit', 'altitude'\]\)/);
   assert.match(sheet, /atlas-sheet-landscape/);
   assert.match(sheet, /overflow-y: auto/);

@@ -122,7 +122,6 @@ export default defineConfig([
 
       // Actions and wizard steps that apply a computed value, not a bound setting.
       'src/components/focuser/hocus/HfSetupAssistant.vue',
-      'src/components/framing/slewAndCenter.vue',
       'src/components/mount/ButtonSetLocationSyncToMount.vue',
       'src/components/pins/system/TimeSyncSettings.vue',
       'src/components/profil/ProfilManagementModal.vue',

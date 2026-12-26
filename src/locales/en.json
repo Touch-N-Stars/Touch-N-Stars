@@ -306,11 +306,7 @@
       "discoveryPermissionHintWrapper": "{message} Ensure the app has local network/Nearby Devices access in system settings."
     },
     "framing": {
-      "pageTitle": "Framing Assistant",
       "missingEquipmentSettings": "Missing equipment settings: please set focal length and pixel size under Settings → Equipment so the camera FOV is calculated correctly.",
-      "confirmSetTargetTitle": "Confirm Target Selection",
-      "confirmSetTargetMessage": "Are you sure you want to set this target as the sequence target?",
-      "useNinaCache": "Use @:{'general.backendName'} cache for the target image",
       "setSequnceTarget": "Set to sequence target",
       "sequenceTargetPicker": {
         "title": "Sequence target",
@@ -344,43 +340,23 @@
         "preserveAlignmentHelp": "Preserve Alignment",
         "preserveAlignmentHelpText": "Corrects the rotation angle for each panel individually. Because the celestial sphere is curved, panels at the edge of a large mosaic have a slightly different sky orientation than the center panel. With this option enabled, the rotator adjusts before each panel so that all panels are identically aligned (e.g. north up). Without a rotator, disable this option — the small misalignment at panel seams is usually corrected automatically by stacking software.",
         "panels": "panels",
-        "setMosaicTargets": "Set mosaic targets",
-        "panelsSet": "panels set in sequence",
         "willBeSaved": "panels will be saved individually"
       },
       "search": {
         "title": "Search",
-        "placeholder": "Enter a search term...",
-        "objectTypes": {
-          "Planet": "Planet",
-          "Comet": "Comet",
-          "StellariumObject": "Object",
-          "Moon": "Moon"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Camera rotation",
-        "fov": "Field of View"
+        "placeholder": "Enter a search term..."
       },
       "rotationRuler": {
         "label": "Rotation angle",
         "reset": "Reset"
-      },
-      "solvedRotation": {
-        "short": "solved",
-        "tooltip": "Camera rotation from the last successful plate solve"
       },
       "getImageRotation": {
         "startCapture": "Determine rotation from camera",
         "SolveRun": "Platesolve",
         "SolveError": "Error solving image"
       },
-      "moveRotator": "Rotate camera",
-      "infoTargetImage": "If the image is only displayed in black, the “Offline Sky Map Cache“ must be set up in @:{'general.backendName'} or the “use @:{'general.backendName'} cache” option must be deactivated",
       "useCenter": "Center",
-      "useRotate": "Rotate",
-      "customTarget": "Custom Target",
-      "deprecated": "The framing assistant will be removed in one of the next versions. All important functions are already available in the SkyAtlas. Please use the SkyAtlas for planning your images from now on."
+      "useRotate": "Rotate"
     },
     "tutorial": {
       "previous": "Previous",
@@ -6276,7 +6252,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Open SkyAtlas",
       "openInAtlas": "Open in SkyAtlas",
       "invalidTarget": "This target has no valid coordinates.",
       "sequenceEdit": {
@@ -11359,7 +11334,6 @@
     "guider": "Guider",
     "sequence": "Seq.",
     "flatWizard": "Flats",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Settings",

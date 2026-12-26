@@ -6,7 +6,8 @@ Date: 2026-12-21
 ## Goal
 
 The SkyAtlas is where targets are framed, for new targets and for those already in the sequence.
-The classic framing assistant stays for now, says that it will be removed and leads to the atlas.
+The classic framing assistant stayed at first with a note leading to the atlas. It was removed on
+2026-12-26, which supersedes the first non-goal and criteria 1 and 2; `/framing` only redirects.
 
 ## Scope
 

@@ -45,7 +45,6 @@ const ROUTES = [
   '/rotator',
   '/flats',
   '/sequence',
-  '/framing',
   '/pins',
   '/start',
 ];
