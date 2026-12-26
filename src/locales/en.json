@@ -144,7 +144,9 @@
     "installAnyway": "Install anyway",
     "upToDateNewer": "Your installed version ({current}) is newer than the latest release of the selected channel ({version}). You can still install {version}, for example to switch back to stable.",
     "installVersion": "Install {version}",
-    "checkFailedTitle": "Update check failed"
+    "checkFailedTitle": "Update check failed",
+    "installedVersion": "Installed version",
+    "browserHint": "In the browser, the app comes from the Touch'N'Stars plugin and is updated together with it."
   },
   "setup": {
     "welcome": "Welcome to Touch'N'Stars",
@@ -1150,6 +1152,7 @@
         "interface": "Display and controls",
         "navigation": "Navigation and status bar",
         "plugins": "Plugins",
+        "appUpdate": "App update",
         "help": "Backup and help",
         "guides": "Guides",
         "connection": "Connection",
@@ -1158,7 +1161,7 @@
         "device": "Time, region, storage",
         "indi": "INDI drivers",
         "software": "Package source and plugins",
-        "upgrade": "Updates",
+        "upgrade": "PINS updates",
         "power": "Restart or shut down"
       },
       "updatesCount": "{count} new"
@@ -6495,10 +6498,8 @@
       "focuserStop": "Focuser could not be stopped",
       "phd2AlgoParam": "PHD2 rejected the guiding parameter",
       "rotatorMove": "Rotator move failed",
-      "rotatorStop": "Rotator could not be stopped",
       "filterAdd": "Filter could not be added",
       "filterRemove": "Filter could not be removed",
-      "deviceSetting": "Setting could not be changed",
       "flatLight": "Switching the flat panel light failed",
       "flatCover": "Moving the flat panel cover failed",
       "flatBrightness": "Setting the flat panel brightness failed",
