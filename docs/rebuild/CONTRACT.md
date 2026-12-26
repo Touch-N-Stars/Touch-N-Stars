@@ -914,6 +914,8 @@ To end the work, stop the sequence, cancel the job `focuser.autofocus` or stop t
 
 #### Cooling and warming
 
+- `minutes` is rounded up to a multiple of 15 s, the step in which NINA changes the target.
+- The shutdown at the end of the night ends a cooling or warming that is running before it warms the camera itself.
 - `progress` has `done`, 0 to 1. The temperature itself is in the topic of the camera.
 - Without `minutes` it takes the time set in NINA, or none if there is none. With 0 the camera cools as fast as it can.
 - The newest wins: a new `cool` or `warm` cancels the one before and begins **after it has really ended**, as NINA then sets the target to the present temperature.
@@ -1019,7 +1021,7 @@ Older pictures get a sixteenth of the memory of the computer, 512 MB at most (12
   body if nothing has changed. A thumbnail never changes (`immutable`).
 - One picture is rendered at a time, and the same one only once for all who ask. The others wait, a minute at most: then `409` `images.busy`, and the client may ask again. The plugin does not
   notice that a client has gone, so a list loads thumbnails only, and only those that are in view.
-- A picture in memory can be gone when its turn comes: `404` `images.notFound`. Renaming and deleting do not wait for pictures.
+- A picture in memory can be gone when its turn comes: `404` `images.notFound`. Renaming and deleting wait only while a file is being read, 8 s at most, then `images.busy`.
 - `solve` starts to look where the mount pointed during the exposure, which the picture knows, otherwise where it points now. Without both the blind solver is used.
 - `statistics` has `Width`, `Height`, `BitDepth`, `IsBayered`, `Mean`, `Median`, `StDev`, `MedianAbsoluteDeviation`, `Min`, `MinOccurrences`, `Max`, `MaxOccurrences` in ADU and `Histogram`,
   a list of points `X` and `Y`. `X` is the position of the bar.
