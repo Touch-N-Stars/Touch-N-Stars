@@ -7,12 +7,13 @@ These rules bind every agent and developer in the app repository and the plugin 
 connections, backend calls, polling and live state they take precedence over
 `docs/AGENT_GUIDELINES.md`, `CLAUDE.md` and the skills. Equipment safety rules always stay in force.
 
-| File                        | Holds                                                 | Read it                                         |
-| --------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
-| [STATUS.md](STATUS.md)      | current phase, progress, decisions and open questions | before any work on connections or backend calls |
-| [CONTRACT.md](CONTRACT.md)  | the `/api/v3` contract, the only definition of it     | before touching v3 code or its fixtures         |
-| [TESTING.md](TESTING.md)    | what every function is tested for, states included    | before calling anything done                    |
-| [PLAN.md](PLAN.md) (German) | phases with their exit criteria, risks                | before starting a phase or an area              |
+| File                          | Holds                                                 | Read it                                         |
+| ----------------------------- | ----------------------------------------------------- | ----------------------------------------------- |
+| [STATUS.md](STATUS.md)        | current phase, progress, decisions and open questions | before any work on connections or backend calls |
+| [CONTRACT.md](CONTRACT.md)    | the `/api/v3` contract, the only definition of it     | before touching v3 code or its fixtures         |
+| [TESTING.md](TESTING.md)      | what every function is tested for, states included    | before calling anything done                    |
+| [PLAN.md](PLAN.md) (German)   | phases with their exit criteria, risks                | before starting a phase or an area              |
+| [OFFEN.md](OFFEN.md) (German) | what is still missing, handover                       | before continuing the rebuild                   |
 
 ## For every task, related to the rebuild or not
 
