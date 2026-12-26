@@ -1,21 +1,23 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands) except camera, mount, guider and flat device beyond connecting. Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands) except camera, mount, guider and flat device beyond connecting, [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
 
 All on the port of the Touch'N'Stars plugin server.
 
-| Address                                       | Purpose                                                  |
-| --------------------------------------------- | -------------------------------------------------------- |
-| `GET /api/v3/info`                            | contract version, plugin version, capabilities           |
-| `GET /api/v3/state`                           | the complete current state                               |
-| `WS /ws/events`                               | state changes and one-time events                        |
-| `POST`, `PUT`, `DELETE /api/v3/<area>/…`      | commands and settings, see [HTTP methods](#http-methods) |
-| `GET /api/v3/jobs/<id>`, `DELETE …/jobs/<id>` | read or cancel a long-running job                        |
-| `GET /api/v3/images/…`                        | images, streamed, never sent through the event socket    |
-| `WS /ws/mount`                                | manual slewing, with a dead-man stop on the server       |
+| Address                                       | Purpose                                                                       |
+| --------------------------------------------- | ----------------------------------------------------------------------------- |
+| `GET /api/v3/info`                            | contract version, plugin version, capabilities                                |
+| `GET /api/v3/state`                           | the complete current state                                                    |
+| `WS /ws/events`                               | state changes and one-time events                                             |
+| `POST`, `PUT`, `DELETE /api/v3/<area>/…`      | commands and settings, see [HTTP methods](#http-methods)                      |
+| `GET /api/v3/jobs/<id>`, `DELETE …/jobs/<id>` | read or cancel a long-running job                                             |
+| `GET /api/v3/images/…`                        | images, streamed, never sent through the event socket                         |
+| `WS /ws/mount`                                | [manual slewing](#manual-slewing-wsmount), with a dead-man stop on the server |
+| `/api/nina/…`                                 | `/v2/api/…` of the ninaAPI, until phase 6, see [the ninaAPI](#the-ninaapi)    |
+| `WS /ws/nina/socket`, `/ws/nina/tppa`         | `/v2/socket` and `/v2/tppa` of the ninaAPI                                    |
 
 ### HTTP methods
 
@@ -40,12 +42,15 @@ The ninaAPI does everything with `GET`, even moving the mount. v3 uses the metho
 `/info` answers `contractVersion` (integer, 0 while this is a draft), `pluginVersion` and `capabilities`. A capability
 that is false or missing means that this rig does not have it; its topics never appear and its commands answer `501`.
 
-| Capability     | Meaning                                                               |
-| -------------- | --------------------------------------------------------------------- |
-| `nativeGuider` | the guider built into PINS                                            |
-| `guideCamera`  | the second camera, topic `guidecamera`                                |
-| `messages`     | the topic `messages`; PINS only, NINA does not hand its messages over |
-| `progress`     | the topic `progress`; PINS only, NINA does not hand its progress over |
+| Capability       | Meaning                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `nativeGuider`   | the guider built into PINS                                                                             |
+| `guideCamera`    | the second camera, topic `guidecamera`                                                                 |
+| `messages`       | the topic `messages`; PINS only, NINA does not hand its messages over                                  |
+| `progress`       | the topic `progress`; PINS only, NINA does not hand its progress over                                  |
+| `ninaApi`        | `/api/nina` and `/ws/nina` exist. It does not say that the ninaAPI is installed or running             |
+| `manualSlew`     | `/ws/mount` exists                                                                                     |
+| `manualSlewRate` | true: every `move` of `/ws/mount` names its `rate` (NINA). false: the rate is chosen beforehand (PINS) |
 
 ## State
 
@@ -627,12 +632,12 @@ What only some drivers have, most of them of PINS. For `focuser`, `filterwheel` 
 
 A filter is named by its position, the `Id` of the topic.
 
-| Command                                  | Body                 | Answer                                                                                                         |
-| ---------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `POST /api/v3/filterwheel/change-filter` | `filter`, 0 to 32767 | **job** `filterwheel.changeFilter` with the result `filter`; waits for the one before, so the last choice wins |
-| `POST /api/v3/filterwheel/add-filter`    | -                    | adds one to the profile after the last position; answers its `filter`                                          |
-| `POST /api/v3/filterwheel/remove-filter` | `filter`             | removes it from the profile. **Those behind it move up**, so the same number is then another filter            |
-| `POST /api/v3/filterwheel/calibrate`     | -                    | only for drivers that can                                                                                      |
+| Command                                  | Body                 | Answer                                                                                                                                                            |
+| ---------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v3/filterwheel/change-filter` | `filter`, 0 to 32767 | **job** `filterwheel.changeFilter` with the result `filter`; waits for the one before, so the last choice wins, and with filter offsets for a move of the focuser |
+| `POST /api/v3/filterwheel/add-filter`    | -                    | adds one to the profile after the last position; answers its `filter`                                                                                             |
+| `POST /api/v3/filterwheel/remove-filter` | `filter`             | removes it from the profile. **Those behind it move up**, so the same number is then another filter                                                               |
+| `POST /api/v3/filterwheel/calibrate`     | -                    | only for drivers that can                                                                                                                                         |
 
 Adding and removing work without a connected filter wheel. `filterwheel.noSuchFilter` (`409`, job): the profile has no such filter. Canceling a change ends the job, not
 the wheel: it turns to the end.
@@ -684,15 +689,17 @@ the wheel: it turns to the end.
 
 **The end of a slew stops the shutter of many domes too, and the roof would stay half open.** So while the shutter closes, whoever closes it, and while a dome with a shutter
 parks, nothing is ended: no job is canceled, none replaced, and following is not switched off. A new motion does not start either. Only `dome/stop` ends a closing.
-**The beginning of a home or a parking stops the shutter as well**, up to one poll interval of NINA after the command. So `dome.home` and `dome.open` answer `dome.busy` while
-the other one runs, as with `dome.park`, and the closing is sent, once, when a home or a parking has really ended, however it ended. It is not sent if the shutter is closed by
+A dome that says it is closed may turn at once, although `dome.close` runs on for the settle time of the profile; opening is `dome.busy` until then.
+**The beginning of a home or a parking stops the shutter as well**, up to one poll interval of NINA after the command. So `dome.home` answers `dome.busy` while
+the shutter opens, `dome.open` is accepted during a home and waits for its end, both are `dome.busy` during `dome.park`, and the closing is sent, once, when a home or a parking has really ended, however it ended. It is not sent if the shutter is closed by
 then. `dome.close` is `running` meanwhile and only `dome/stop` ends the wait. If the driver does not return from a home or a parking although that was stopped, the closing is sent one minute after the stop; a parking that nobody stops keeps it waiting until its timeout after 20 minutes. A home is not ended while NINA itself is closing the shutter. A home or a parking
 somebody starts with NINA's own buttons is waited for in the same way; one of a sequence or another plugin, or one started after the closing, is not noticed and can stop it.
 
 A slew or a sync that is canceled, or replaced by a newer motion, also stops a running opening on such domes: `dome.open` then fails with `dome.notReached`, and the shutter stays
 where it is until the next command.
 
-A close right after a stop first waits until NINA has noticed where the shutter is, up to 10 s, or answers `dome.busy` while the job before is still ending.
+`dome.busy` for a second `dome/open`, `dome/close` or `dome/park` means that the first one is really under way. After a stop, the new one is accepted, waits for the end of the one
+before, one minute at most, and until NINA has noticed where the shutter is, up to 10 s.
 
 `dome.open` and `dome.close` succeed only when the dome itself says that the shutter is open or closed; if it stopped anywhere else they fail with `dome.notReached`.
 
@@ -714,6 +721,171 @@ NINA decides whether the shutter may move, by the settings of the profile. If it
 `switch.noSuchSwitch` (`409`, job): there is no writable switch with this `id`. `switch.outOfRange` (`409`): `value` is not between `Minimum` and `Maximum`.
 
 Fixtures: `commands/<area>.<command>.json` with address, body and answer, one for `camera` standing for all devices, and `errors/<code>.json`.
+
+## The ninaAPI
+
+A way to the ninaAPI for what v3 does not have yet. It ends with phase 6. No new use of the ninaAPI comes with it.
+
+### `/api/nina/…`
+
+- `/api/nina/equipment/camera/info?x=1` is `/v2/api/equipment/camera/info?x=1`. The plugin finds the port of the ninaAPI itself, for
+  every request; a client never names a host or a port.
+- Method, query, body and headers go on unchanged, and so do status, headers and body of the answer. **Errors of the
+  ninaAPI stay as they are**, in its own format, HTML included. They have no `code`.
+- `Access-Control-…` headers and the answer to a preflight come from the plugin.
+- Bodies and images are passed on while they arrive.
+- There is no time limit: a capture, a solve or a connect takes minutes.
+- A client that goes away does not end the request. The ninaAPI carries it out, as it does today.
+- The plugin never repeats a request.
+- Requests do not wait for each other in the plugin.
+
+Errors of the plugin itself have the format of [Errors](#errors):
+
+| Status | Code                 | Meaning                                                                                                       |
+| ------ | -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `503`  | `ninaApi.notRunning` | not installed, its web server is off, or nobody answers on its port. The request has **not** been carried out |
+| `502`  | `ninaApi.noAnswer`   | the connection ended without an answer. The request **may** have been carried out                             |
+
+What a client has to do:
+
+- Treat `503 ninaApi.notRunning` like "ninaAPI not reachable" today. It used to be a network error and is an answer now.
+- Never repeat a command by itself after `502`.
+- Browsers open at most six HTTP connections to one address. Up to now the ninaAPI had six of its own; now they are shared by
+  everything. So the app has at most three requests under way that take long (capture, solve, connect, autofocus) and keeps the others for the rest: a stop or
+  an abort must not wait behind requests that take minutes. Requests of the Android and iOS app that do not go through the WebView are not affected.
+
+### `/ws/nina/socket` and `/ws/nina/tppa`
+
+- Text and binary messages go both ways unchanged. Every client has its own connection to the ninaAPI.
+- The plugin connects to the ninaAPI before it answers the handshake. Without the ninaAPI the handshake fails with `503
+ninaApi.notRunning`; a browser only shows that the socket never opened. After 10 s without an answer it gives up.
+- When the ninaAPI closes, the client gets its last messages and its close code, or `1001` when it ended without one.
+- When the client closes or is lost, the connection to the ninaAPI is closed as well.
+- A client for which more than 4 MB are waiting is disconnected without a close frame (`1006` in a browser).
+- Any other name answers `404`. There is no relay for `/v2/mount`: `/ws/mount` takes its place.
+
+## Manual slewing: `/ws/mount`
+
+The mount moves while a client holds a direction, and stops with the end of the press, whatever ends it.
+
+All messages are JSON texts. Fields without a value are left out.
+
+### From the client
+
+| Message                                                            | Meaning                                                                                                                                                                            |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{ "type": "move", "press": 7, "direction": "east", "rate": 1.5 }` | starts a press                                                                                                                                                                     |
+| `{ "type": "hold", "press": 7 }`                                   | the press is still held                                                                                                                                                            |
+| `{ "type": "release", "press": 7 }`                                | ends this press and all before it, if they are the client's own                                                                                                                    |
+| `{ "type": "stop", "press": 7 }`                                   | the stop button: aborts whatever moves the mount now, whoever it was, also a slew to a target, a park or a way home, and ends every press. See [The stop button](#the-stop-button) |
+
+- Nobody takes the press away from another client. Everybody may stop, and then steer.
+- `press` is an integer the client chooses, higher for every new press of a connection. Messages that arrive together can be
+  swapped on the way; the number keeps a press from starting after its own end.
+- `direction` is `north`, `south`, `east` or `west`. One direction at a time. A `move` with a new number replaces the client's
+  press before it: the mount is stopped first and then moved in the new direction. The client sends no `release` in between.
+- `rate` is in degrees per second, above 0. It is required with `manualSlewRate`, and NINA takes the nearest rate the mount has.
+  Without that capability it is refused, and the rate is chosen as before, with `POST /api/indi/mount/slew-rate`.
+- East is a positive rate of the primary axis and north of the secondary one. "Reversed" axes of the profile are respected.
+
+### From the server
+
+```json
+{ "type": "state", "state": "moving", "direction": "east", "yours": true, "press": 7 }
+{ "type": "error", "code": "mount.parked", "message": "The mount is parked", "press": 7 }
+```
+
+- `state` is `idle`, `moving` or `stopping`. `moving` begins with the accepted press, a moment before the mount moves. `stopping` lasts
+  until the driver says that the mount stands; a new press is possible meanwhile.
+- `direction` is there while `moving`. `yours` says whether the press belongs to this client, and only then `press` is there.
+- A `state` comes first on every connection, after every message of the client, and with every change to all clients. It
+  is always the state at the moment of sending, so the same one can come twice.
+- An `error` goes to the client whose message was refused or whose press ended for another reason than its own message;
+  `mount.stopNotConfirmed` goes to all.
+
+| Code                     | Meaning                                                                                                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `request.invalid`        | the message makes no sense, or the rate is wrong. It also ends the client's own press                                                                                                                                                                                                            |
+| `mount.notConnected`     | the mount is not connected, or was lost during the press                                                                                                                                                                                                                                         |
+| `mount.parked`           | the mount is parked                                                                                                                                                                                                                                                                              |
+| `mount.slewing`          | it already moves for another reason, or NINA has started a slew, a park or a way home                                                                                                                                                                                                            |
+| `mount.cannotMove`       | this axis cannot be moved by hand                                                                                                                                                                                                                                                                |
+| `mount.busy`             | another client holds a press                                                                                                                                                                                                                                                                     |
+| `mount.holdTimeout`      | nothing heard of the press for 2 s                                                                                                                                                                                                                                                               |
+| `mount.moveFailed`       | the driver has refused the movement, or was still busy for 2 s so that the move could not be sent. NINA hides most errors of drivers and only shows them itself                                                                                                                                  |
+| `mount.stopFailed`       | a `stop` could not be sent, because the driver has not returned from four stops before it                                                                                                                                                                                                        |
+| `mount.stopNotConfirmed` | it is not certain that the mount stands: 15 s after its stop it still reports a movement, or the driver has refused every stop or not answered; or it was cut off while it moved, see [After a reconnect](#after-a-reconnect). The plugin does nothing more: the user has to look and press stop |
+| `server.unexpected`      | an error in the plugin, or the plugin is shutting down                                                                                                                                                                                                                                           |
+
+An error ends the press it names. A press that has ended never starts again; the user has to press anew.
+
+### What ends a press
+
+- `release`, `stop` by any client, a new press of the same client, a message that makes no sense
+- 2 s without `hold`, measured with a clock that nobody can set
+- the end of the connection, whether closed or lost; a client that does not read its messages is disconnected
+- the mount is parked, disconnected, or NINA starts a slew, a park or a way home. With drivers that call
+  a steered mount slewing (INDI), NINA waits with its slew: the press goes on, and the slew begins once it has ended
+- the move could not be sent for 2 s, because the driver was still busy with what came before
+- an error of the driver or in the plugin, and the end of the plugin
+
+### How the end of a press stops the mount
+
+- The axis stop is sent at once, to both axes, the moved one first, also while the driver is still busy with the move. It is sent
+  again when that move has returned, because the move may have taken effect only then. Both stops go out whatever else has begun: when NINA
+  has started a slew or a park in the meantime, one stop goes into it. Otherwise the axis could run on by hand unnoticed.
+- Then the plugin asks every 0.5 s whether the mount stands. If it still moves after 1 s, the stop is repeated, at most twice.
+- A stop the driver refuses is repeated every 0.5 s.
+- The plugin repeats a stop only while nothing hints at another movement: a target, a park or a way home that has begun since,
+  a parked mount. When in doubt it leaves the mount alone. NINA does not show a movement that somebody has started past it, for
+  example with the hand controller; such a one can get the two repeats.
+- After 15 s it gives up with `mount.stopNotConfirmed`. **It never aborts by itself.**
+- No other command is ever repeated.
+- When the mount is disconnected, one last stop is tried, which only drivers past NINA (INDI) can still hear.
+- NINA says that it parks the mount or sends it home before the mount moves, and a press is refused from then on. NINA forgets to take that
+  back after a way home with nothing to do. When the mount has not moved for 15 s meanwhile, the plugin takes it for such a leftover and allows
+  presses again; until NINA takes it back, a real park or way home is only recognized by its movement. Limit: a driver that does not report a
+  movement while it parks is not protected any more after these 15 s, as on the old sockets.
+
+#### After a reconnect
+
+The plugin remembers a mount that was disconnected during a press, or before it was seen standing after one:
+
+- If the same mount is connected again within 60 s and reports a movement within 5 s, without a target, a park or a way home, it gets the
+  axis stop **once**: no abort, no repeats, and no move. If it still moves 6 s later, all clients get `mount.stopNotConfirmed`.
+- The same happens when a move that hung returns only after the reconnect. If NINA is slewing, parking or sending the mount home by then, nothing
+  is sent and all clients get `mount.stopNotConfirmed`.
+- If another mount is connected instead, it is left alone, and all clients get `mount.stopNotConfirmed` for the one before.
+- Later than that, nothing is remembered.
+
+INDI: a stop that got lost is sent again as long as the driver reports the axis as busy. If the connection to the INDI server is gone, the
+stop counts as refused. Limit: a driver that does not report a hand movement as busy gets no repeat, because PINS believes the
+axis is stopped already. `stopping` lasts 3 s or more there, because PINS reports a movement for that long after its end.
+
+### The stop button
+
+- `stop` sends the abort of the driver first, without waiting for anything, then the axis stops; they wait 0.5 s at most for
+  an abort that does not return.
+- It aborts **always**, also when neither a movement nor a target is reported. Some drivers report a movement late or never, and
+  asking first could take as long as the driver likes. The price: with some INDI drivers an abort also ends tracking, so a stop of a
+  standing mount can switch tracking off. That can be seen and undone; a stop that does nothing while the mount moves cannot.
+- So `stop` is for the stop button only. The end of a press is `release`, which never aborts.
+- It is meant for what moves at that moment. The abort is sent once per `stop`, and a slew that starts afterwards is not touched. The
+  axis stops are repeated as after a press.
+- The client gets an error if it cannot be sent: `mount.notConnected` or `mount.stopFailed`.
+- Always send the number of the last press with it. Without it, a `move` that was swapped with the `stop` on the way starts after
+  it, and runs until `release` or for 2 s.
+
+### What a client has to do
+
+1. Connect and wait for the first `state` before sending anything; what is sent earlier can get lost.
+2. Send `move` when the finger goes down, `hold` every 800 ms, `release` when it goes up. Also send `release` when the page is
+   hidden, the pointer is canceled or the app goes to the background.
+3. Offer the stop button always, also when `yours` is false and when it is the state of another client that is shown.
+4. After an `error` with the number of the press: end the press in the UI. Do not send `move` again before the finger has
+   been lifted and put down.
+5. A missing `state` for 1.5 s after a message means the connection is dead: close it, connect anew, end the press in the UI.
+   The server stops the mount by itself. If the stop button was pressed, send `stop` again on the new connection.
 
 ## Changing the contract
 

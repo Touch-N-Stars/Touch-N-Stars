@@ -5,6 +5,9 @@
     "nativeGuider": true,
     "guideCamera": true,
     "messages": true,
-    "progress": true
+    "progress": true,
+    "ninaApi": true,
+    "manualSlew": true,
+    "manualSlewRate": false
   }
 }
