@@ -87,6 +87,14 @@ test('a cancelled run has ended although no event says so', () => {
   );
 });
 
+test('a start in UTC, as v3 has it, is not compared with the local time of the log', () => {
+  // The run before ended at 23:38:08Z, which the log writes as 00:38:08
+  const run = { startTime: '2026-12-26T23:39:15.2085312Z', finishLogTime: '2026-12-27T00:38:08.0' };
+  assert.equal(endOfLastRun({ ...run, finishTime: null }), null);
+  const finishTime = '2026-12-26T23:41:00Z';
+  assert.equal(endOfLastRun({ ...run, finishTime }), Date.parse(finishTime));
+});
+
 test('the log tells a cancelled run from a failed one', () => {
   const finish = { kind: 'failed', timestamp: '2026-12-23T23:08:48.5526' };
   const at = (timestamp) => [{ timestamp, message: 'AutoFocus cancelled' }];

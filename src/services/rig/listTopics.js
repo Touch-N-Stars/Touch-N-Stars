@@ -170,15 +170,22 @@ function writeAutofocus(topic) {
     store.writeInfo('focuserAfInfo', toAutofocusInfo(topic));
   }
   const autofocusStore = useAutofocusStore();
+  const position = store.focuserInfo?.Position;
+  const hasPosition = Number.isFinite(position);
   if (
     topic === writtenAutofocus.topic &&
-    toRaw(autofocusStore.points) === writtenAutofocus.points
+    toRaw(autofocusStore.points) === writtenAutofocus.points &&
+    (writtenAutofocus.isOrdered || !hasPosition)
   ) {
     return;
   }
-  const run = toAutofocusRun(topic, autofocusStore, store.focuserInfo?.Position);
+  // When the app opens during a run, the points may be there before the focuser: their order is a
+  // guess until then and must not be kept.
+  const before = writtenAutofocus.isOrdered ? autofocusStore : undefined;
+  const isSameRun = before?.lastStartTime === (topic.run ?? topic.lastRun)?.startedAt;
+  const run = toAutofocusRun(topic, before, position);
   autofocusStore.$patch((state) => Object.assign(state, run));
-  writtenAutofocus = { topic, points: run.points };
+  writtenAutofocus = { topic, points: run.points, isOrdered: hasPosition || isSameRun };
 }
 
 function writeFlats(topic) {

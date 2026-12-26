@@ -763,6 +763,7 @@ for (const [end, newAfGraph, afError] of [
     assert.equal(stores.api.focuserAfInfo.autofocus_running, true);
     assert.equal(stores.api.afCancelled, false);
     assert.equal(stores.autofocus.lastStartTime, '2026-12-25T21:30:00Z');
+    assert.equal(stores.autofocus.lastFinishTime, null);
     // The user cancels: the run is still going for a moment
     stores.api.afCancelled = true;
     rig.v3.change('autofocus', { ...FOCUSING });
@@ -780,6 +781,7 @@ for (const [end, newAfGraph, afError] of [
     assert.equal(stores.autofocus.isRunning, false);
     assert.equal(stores.autofocus.isFinished, end === 'succeeded');
     assert.equal(stores.autofocus.points.length, topic.lastRun.points.length);
+    assert.equal(stores.autofocus.lastFinishTime, topic.lastRun.endedAt);
   });
 }
 
@@ -801,6 +803,24 @@ test('the last HFR is that of the point measured last, not of the lowest positio
     await app.wait(SECOND);
     assert.deepEqual(stores.autofocus.points[0], { Position: position, HFR: position / 1000 });
   }
+});
+
+test('an app opened during an autofocus orders the points once it knows the focuser', async (t) => {
+  const positions = [12050, 12100, 12150, 12200];
+  const points = positions.map((position) => ({ position, value: position / 1000 }));
+  const topic = { ...FOCUSING, run: { ...FOCUSING.run, points } };
+  const rig = addBusyRig('a');
+  const app = await openV3(t, rig);
+  stores.api.focuserInfo = { Connected: false };
+  rig.v3.change('autofocus', topic);
+  await app.settle();
+  stores.api.focuserInfo = { Connected: true, Position: 12200 };
+  liveState.publish();
+  assert.equal(stores.autofocus.points[0].Position, 12200);
+  // From here on the order stays, wherever the focuser goes
+  stores.api.focuserInfo = { Connected: true, Position: 12050 };
+  liveState.publish();
+  assert.equal(stores.autofocus.points[0].Position, 12200);
 });
 
 test('the event history does not touch the autofocus while v3 delivers it', async (t) => {

@@ -71,11 +71,12 @@ const ZONE = /(Z|[+-]\d\d:\d\d)$/;
 /**
  * When the last run known from the events ended, in ms, or null while it is going on. A run that
  * fails or is cancelled has no AUTOFOCUS-FINISHED, only its line in the log. That one carries N.I.N.A.'s
- * local time without the zone, which the events have.
+ * local time without the zone, which the events have. Over v3 the start is in UTC, which says nothing
+ * about that zone, and every end is known without the log.
  */
 export function endOfLastRun({ startTime, finishTime, finishLogTime }) {
   if (finishTime) return new Date(finishTime).getTime();
-  if (!startTime || !finishLogTime) return null;
+  if (!startTime || !finishLogTime || startTime.endsWith('Z')) return null;
   const zone = ZONE.test(finishLogTime) ? '' : (ZONE.exec(startTime)?.[1] ?? '');
   const end = new Date(finishLogTime + zone).getTime();
   return end >= new Date(startTime).getTime() ? end : null;

@@ -199,6 +199,7 @@ export function toAutofocusRun({ running, run, lastRun }, before, focuserPositio
     isRunning: running,
     isFinished: !running && lastRun?.result === 'succeeded',
     lastStartTime,
+    lastFinishTime: running ? null : (shown?.endedAt ?? null),
     points: newestFirst(points, known, focuserPosition),
   };
 }
