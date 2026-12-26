@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/v3/jobs/b1f0c2d4e6a8-1",
+  "status": 200,
+  "answer": {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "focuser.move",
+    "state": "running",
+    "startedAt": "2026-12-25T21:30:00Z"
+  }
+}

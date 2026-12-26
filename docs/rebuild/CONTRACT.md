@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress) and the [running work](#running-work). Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands) except camera, mount, guider and flat device beyond connecting. Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -83,7 +83,7 @@ that is false or missing means that this rig does not have it; its topics never 
 - `seq` increases by exactly one per event, for all clients alike.
 - `changed` carries the **whole** topic, never a partial update. It is sent on a real change only, at
   most once per second and topic, and always ends with the latest value.
-- Every other type is a one-time event (image saved, job failed). One-time events are
+- Every other type is a one-time event (image saved). One-time events are
   never merged or skipped.
 - The order of a topic change and a one-time event of the same moment is not defined, only `seq` counts.
 - A heartbeat is sent as the first message after connecting and then every 5 s: `{ "session", "seq", "type": "heartbeat" }`. It repeats the last
@@ -112,10 +112,9 @@ be part of the state: open dialogs, the last messages, running and recently fini
   So a user who tries again needs a new `requestId`. A `requestId` that was used for a different command answers `400`.
   The plugin remembers the last 1000 and forgets them when it restarts.
 - A body has at most 64 KB, a `requestId` or a name in it, such as that of a button, at most 200 characters. More answers `400`.
-- A command that finishes quickly answers `200` with its result. A long one answers `202` with
-  `{ "jobId": "af-17" }` and continues when the app closes.
-- A job has a `state`: `running`, `succeeded`, `failed` or `canceled`. Progress and result arrive in
-  the `jobs` topic.
+- A command that finishes quickly answers `200` with its result, `{}` if there is none. A long one answers `202` with
+  `{ "jobId": "b1f0c2d4e6a8-1" }` and continues when the app closes, see [jobs](#jobs).
+- A command that moves or switches hardware is never repeated by itself, neither by the app nor by the plugin.
 - The resulting device state arrives as an event. The app does not assume it from the answer.
 
 ## Errors
@@ -133,7 +132,63 @@ stable and is what the app translates; `message` is for logs.
 | `501`  | capability not available on this rig                                |
 
 Codes used by every area: `request.unknownAddress` (404), `request.methodNotAllowed` (405), `request.invalid` (400),
-`server.unexpected` (500) and `<topic>.readFailed` inside a topic.
+`server.unexpected` (500) and `<topic>.readFailed` inside a topic. Those of all devices are in [device commands](#device-commands).
+
+### Jobs
+
+Everything that takes longer than an answer may. The topic `jobs` is a list of the running and the recently finished ones, the oldest first, empty if
+there are none.
+
+| Field                  | Definition                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `id`                   | contains the `session`, so an id of before a restart is never a job of today       |
+| `type`                 | area and command, such as `focuser.move`                                           |
+| `state`                | `running`, `succeeded`, `failed` or `canceled`                                     |
+| `startedAt`, `endedAt` | `endedAt` once it has ended                                                        |
+| `progress`             | only while it runs and only for jobs that define one; none of the jobs so far does |
+| `result`               | only with `succeeded` and only for jobs that define one                            |
+| `error`                | only with `failed`: `code` and `message` as in [errors](#errors)                   |
+
+- `GET /api/v3/jobs/<id>` answers one of them, `DELETE /api/v3/jobs/<id>` cancels it. `DELETE` takes no body and answers `{}` at once; the job is over
+  when the topic says so. Canceling one that has ended changes nothing. It may end as `succeeded` if it was done before the cancellation arrived.
+- **Any** client may cancel a job, and all see it. On the computer it can be stopped as well: `canceled` does not say by whom.
+- A finished job stays for 2 minutes, the last one of each `type` for 12 hours: an app that was closed still learns how it ended. After a restart of the
+  plugin the list is empty, although NINA may still be at work; the topic of the device tells.
+- The topic can be ahead of the answer with the `jobId`, and a short job may only ever be seen as finished.
+- Every job ends. After a time far above what it needs it is stopped and fails with `<area>.timeout`. A driver that does not react to a cancellation for 10 s is no
+  longer waited for; until it returns its device stays `busy`, except for a command that replaces: that one starts beside it. Only `dome.close` waits
+  for `dome.home` and `dome.park` until they have really returned. Canceling an autofocus takes up to
+  3 minutes, as NINA moves the focuser and the filter back first; the job is `running` until then.
+- A job of the dome is not canceled while that would stop a closing shutter, see [dome commands](#dome-commands). `DELETE` answers `dome.shutterClosing` then, and a
+  timeout ends only the job: the dome goes on and stays `busy`.
+
+Two jobs never use the same device. The second one answers `<area>.busy`, except where a newer command replaces the one before: that one ends as `canceled`.
+
+| Job                                         | Uses                                              | Is replaced by                                   | Refused while NINA is busy (1) |
+| ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ | ------------------------------ |
+| `<topic>.connect`, `.disconnect`, `.rescan` | the connection of this device, not the device     | -                                                | no                             |
+| `filterwheel.changeFilter`                  | filter wheel; the focuser too with filter offsets | -                                                | yes                            |
+| `focuser.move`                              | focuser                                           | itself                                           | yes                            |
+| `focuser.autofocus`                         | focuser, camera, filter wheel, rotator            | -                                                | yes                            |
+| `rotator.move`, `rotator.moveMechanical`    | rotator                                           | each other                                       | yes                            |
+| `dome.open`                                 | shutter; not with `dome.park` or `dome.home`      | `dome.close`                                     | no                             |
+| `dome.close`                                | shutter; begins after `dome.park` has ended       | -                                                | no                             |
+| `dome.slew`, `dome.sync`                    | dome                                              | each other, `dome.home`, `dome.park`             | no                             |
+| `dome.home`                                 | dome; if it has a shutter, not with `dome.open`   | itself, the two above, `dome.park`, `dome.close` | no                             |
+| `dome.park`                                 | dome; if it has a shutter, not with `dome.open`   | only without a shutter: the three above, itself  | no                             |
+| `dome.follow`                               | following                                         | itself                                           | no                             |
+| `switch.set`                                | this one switch                                   | itself                                           | no                             |
+
+(1) While an autofocus is running, whoever started it, or the shutdown at the end of the night or another activity of the plugin that uses the device. The `message`
+names it. A running sequence is no reason: users focus by hand while it waits for an answer. What else somebody does by hand in NINA at the same moment is not noticed.
+If NINA logs errors only, the end of an autofocus that was started elsewhere and failed is not noticed, and the devices stay `busy` for up to 30 minutes.
+
+| Code                | Status | Meaning                                                                 |
+| ------------------- | ------ | ----------------------------------------------------------------------- |
+| `jobs.notFound`     | `404`  | no such job, it ended too long ago, or it belongs to a previous session |
+| `jobs.cannotCancel` | `409`  | NINA has no way to stop it: `<topic>.rescan` and `<topic>.disconnect`   |
+
+Fixtures: `topics/jobs.<state>.json`.
 
 ## Topics
 
@@ -497,10 +552,168 @@ The one-time event `saved` carries the same fields for every image, also if seve
   `count` jumps by more than one. Until there is a list in v3 that is the one of the ninaAPI.
 - On PINS the entries of that list also have `Id` and `IsDeleted`, which are the ninaAPI's own and unknown to v3. An entry added from `saved` has neither.
   So until v3 has its own list, a client that wants to delete an image loads the list again first, finds the entry by its `Filename`
-  and uses its `Id`. If there is none, or more than one, it does not delete anything.
+  and uses its `Id`. If there is none, it does not delete anything. Several of the same name: only the one at the same place, and only if name, filter,
+  type and time are the same.
 - After a start of the plugin in the middle, `last` is the newest image in NINA's history, without `number`, `CameraName`, `Temperature`, `Gain`, `Offset`,
   `TelescopeName`, `FocalLength`, `FocuserTemperature` and `HFRStDev`, and `Date` is about when it was taken. `count` begins with 0.
 - Only what was saved counts: no snapshots that are not saved, no images of an autofocus or a plate solve. Deleting a file changes nothing here.
+
+## Device commands
+
+Every body has a `requestId` as well, not mentioned below. **Job** stands for `202` with a `jobId`; what is said about a result or an error then belongs
+to the job. All others answer `200` with `{}` unless something else is named.
+
+Codes of all devices, with the topic in front:
+
+| Code                    | Status     | Meaning                                                                                                                                                                         |
+| ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<topic>.notConnected`  | `409`, job | the device is not connected, or the connection was lost meanwhile                                                                                                               |
+| `<topic>.busy`          | `409`, job | something else uses the device, see [jobs](#jobs). Also for settings, reverse, last step, reset and calibrate                                                                   |
+| `<topic>.notSupported`  | `501`      | the device or its driver cannot do it                                                                                                                                           |
+| `<topic>.notAvailable`  | `501`      | this rig has no such device; only `guidecamera` on NINA                                                                                                                         |
+| `<topic>.notReached`    | job        | the device did not get there, NINA says no more                                                                                                                                 |
+| `<topic>.failed`        | `500`, job | the driver reported an error; `message` is its text                                                                                                                             |
+| `<topic>.notResponding` | `500`      | commands without a job: the driver did not return for 10 s. The command **may still be carried out**. Until then no other command without a job is passed on to it, except stop |
+| `<topic>.timeout`       | job        | not done in time                                                                                                                                                                |
+
+A command for one device can also answer with a code of another one it needs, such as `camera.notConnected` for an autofocus.
+
+### Connecting devices
+
+For every device topic, `guidecamera` included.
+
+| Command                           | Body                 | Answer                                                                                        |
+| --------------------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
+| `GET /api/v3/<topic>/devices`     | -                    | `devices`: what NINA found with its last search, at once and without asking a driver          |
+| `POST /api/v3/<topic>/rescan`     | -                    | **job** `<topic>.rescan`: searches again. Read the list when it has succeeded                 |
+| `POST /api/v3/<topic>/connect`    | `deviceId`, optional | **job** `<topic>.connect`. Without `deviceId` the device NINA has chosen, that of the profile |
+| `POST /api/v3/<topic>/disconnect` | -                    | **job** `<topic>.disconnect`                                                                  |
+
+A device has `Id`, `Name`, `DisplayName`, `Category`, `HasSetupDialog` and `DriverInfo` (what the driver says about itself, `""` if nothing). The list contains NINA's entry for "no device" (`No_Device`, `No_Guider`).
+
+- Devices are connected independently of each other, so a client may start them all at once. A driver that hangs holds up only its own job.
+- With `deviceId` the device is chosen in NINA, and NINA writes it into the profile once it is connected. If it fails, NINA shows it as chosen, but the profile stays.
+- Connecting ends by itself after 6 minutes. NINA or a driver may ask something first, see [dialogs](#dialogs).
+- Canceling works on NINA and PINS. A driver that does not react to it goes on in the background, and its device answers `busy` until it returns.
+- Disconnecting also works without a connection: after a lost one NINA keeps the device until then. It does not ask whether something uses the device; a job that does
+  fails with `<topic>.notConnected`.
+- If NINA itself is just connecting the device, on the computer or by "connect all", the plugin does not notice: its job waits for that and then connects the device again.
+
+| Code                       | Status | Meaning                                                                                                                                                                                            |
+| -------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<topic>.alreadyConnected` | `409`  | connect or rescan: it is connected; disconnect it first. NINA would drop the connection by itself                                                                                                  |
+| `<topic>.noDeviceChosen`   | `409`  | connect: NINA has chosen "no device", or that was asked for                                                                                                                                        |
+| `<topic>.noSuchDevice`     | `409`  | connect: `deviceId` is not in the list; search again                                                                                                                                               |
+| `<topic>.connectFailed`    | job    | `message` is the reason from NINA's log, in the language of NINA or of the driver. If another device was connecting at the same time, such as a second camera, it may only say that there was none |
+
+### Driver settings
+
+What only some drivers have, most of them of PINS. For `focuser`, `filterwheel` and `rotator`.
+
+| Command                        | Body            | Answer                                                                       |
+| ------------------------------ | --------------- | ---------------------------------------------------------------------------- |
+| `GET /api/v3/<topic>/settings` | -               | the settings the driver has, by name. Those that cannot be read are left out |
+| `PUT /api/v3/<topic>/settings` | `name`, `value` | sets one; `value` is `true`, `false`, a number or a text                     |
+
+| Topic         | Can be set                                                                                                                    | Read-only                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `focuser`     | `FocuserAlias`, `BeepOnMove`, `BeepOnStartup`, `StallDetection`, `Heating`, `HeatingTemperature`, `MotorSpeed`, `USBCapacity` | `StepSize`, `MaxStep`, `BoardTemperature`, `DcPower`, `HeatingPower`, `IsStalled`, `HasMotorSpeedControl`, `MotorSpeeds`, `USBCapacities` |
+| `filterwheel` | `FilterWheelAlias`, `Speed`, `TurboMode`, `Autorun`                                                                           | `BoardTemperature`, `Counter`, `State`, `States`, `Speeds`, `HasTurboMode`                                                                |
+| `rotator`     | `Backlash`, degrees                                                                                                           | -                                                                                                                                         |
+
+`<topic>.noSuchSetting` (`404`) for any other name, `<topic>.notSupported` if this driver does not have it, `request.invalid` for a value of the wrong type.
+
+### Filter wheel commands
+
+A filter is named by its position, the `Id` of the topic.
+
+| Command                                  | Body                 | Answer                                                                                                         |
+| ---------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v3/filterwheel/change-filter` | `filter`, 0 to 32767 | **job** `filterwheel.changeFilter` with the result `filter`; waits for the one before, so the last choice wins |
+| `POST /api/v3/filterwheel/add-filter`    | -                    | adds one to the profile after the last position; answers its `filter`                                          |
+| `POST /api/v3/filterwheel/remove-filter` | `filter`             | removes it from the profile. **Those behind it move up**, so the same number is then another filter            |
+| `POST /api/v3/filterwheel/calibrate`     | -                    | only for drivers that can                                                                                      |
+
+Adding and removing work without a connected filter wheel. `filterwheel.noSuchFilter` (`409`, job): the profile has no such filter. Canceling a change ends the job, not
+the wheel: it turns to the end.
+
+### Focuser commands
+
+| Command                               | Body                         | Answer                                                                                                                  |
+| ------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/v3/focuser/move`           | `position`, steps, 0 or more | **job** `focuser.move` with the result `position`: where it got to. NINA quietly stops at the last step the focuser has |
+| `POST /api/v3/focuser/stop`           | -                            | see below                                                                                                               |
+| `POST /api/v3/focuser/autofocus`      | -                            | **job** `focuser.autofocus`, with NINA's autofocus or that of the plugin that has replaced it, such as Hocus Focus      |
+| `PUT /api/v3/focuser/reverse`         | `enabled`                    | PINS only, and only with `CanReverse`                                                                                   |
+| `PUT /api/v3/focuser/max-step`        | `maxStep`, steps, 1 or more  | PINS only, and only with `CanSetMaxStep`                                                                                |
+| `POST /api/v3/focuser/clear-stall`    | -                            | only for drivers that can; also during a move                                                                           |
+| `POST /api/v3/focuser/reset-position` | -                            | only for drivers that can                                                                                               |
+
+- Stop always halts the focuser at once, whoever moves it, and ends a move of a client or by hand in NINA. It answers as soon as it is sure, up to about 3 s later: `focuser.busy` if the focuser
+  still moves then. An autofocus, a filter change or a sequence goes on after a stop, sends the focuser on its way again and has to be stopped itself.
+- An autofocus is canceled as a job. How it went, with its points and the reason of a failure, is in the topic `autofocus`. It also needs the camera: `camera.notConnected`,
+  or `camera.busy` (`409`) while it exposes or something other than a running sequence, the advanced or the simple one, takes pictures. `focuser.autofocusFailed` (job): it ended without a result.
+- Until the job has ended, its clean-up included, the old `POST /api/sequence/start` answers `409` with `Success: false`, as the autofocus holds the camera.
+
+### Rotator commands
+
+| Command                                | Body                             | Answer                                                                   |
+| -------------------------------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| `POST /api/v3/rotator/move`            | `position`, degrees, -360 to 360 | **job** `rotator.move`, position on the sky; result `position`           |
+| `POST /api/v3/rotator/move-mechanical` | `position`, degrees, -360 to 360 | **job** `rotator.moveMechanical`, mechanical position; result `position` |
+| `POST /api/v3/rotator/stop`            | -                                | stops every move, whoever started it                                     |
+| `PUT /api/v3/rotator/reverse`          | `enabled`                        | only with `CanReverse`                                                   |
+| `POST /api/v3/rotator/reset-position`  | -                                | only for drivers that can                                                |
+
+- NINA turns to the equivalent position within the range set in the profile, so the `position` of the result can differ from the one that was asked for.
+- `rotator.notSynced` (`409`): the position on the sky is not known while `Synced` is false. `rotator.busy` (job): something else is turning it. Stop answers
+  `rotator.failed` if the driver could not halt it, reverse if the rotator did not take the value.
+
+### Dome commands
+
+| Command                      | Body                         | Answer                                                                                                                               |
+| ---------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/v3/dome/open`     | -                            | **job** `dome.open`                                                                                                                  |
+| `POST /api/v3/dome/close`    | -                            | **job** `dome.close`; ends an opening and a home, waits for the end of a parking. Never refused because of a sequence or the weather |
+| `POST /api/v3/dome/slew`     | `azimuth`, degrees, 0 to 360 | **job** `dome.slew` with the result `azimuth`; ends following the mount                                                              |
+| `POST /api/v3/dome/park`     | -                            | **job** `dome.park`. Also closes the shutter: on NINA always, with INDI if its driver is set to                                      |
+| `POST /api/v3/dome/home`     | -                            | **job** `dome.home`                                                                                                                  |
+| `POST /api/v3/dome/sync`     | -                            | **job** `dome.sync`: turns the dome to where the mount points, by NINA's dome settings. `mount.notConnected`                         |
+| `PUT /api/v3/dome/following` | `enabled`                    | **job** `dome.follow`. Switching on needs an open shutter and a connected mount. A canceled switching on is undone                   |
+| `POST /api/v3/dome/stop`     | -                            | stops everything, whoever started it, the shutter and following included. Never refused                                              |
+
+**The end of a slew stops the shutter of many domes too, and the roof would stay half open.** So while the shutter closes, whoever closes it, and while a dome with a shutter
+parks, nothing is ended: no job is canceled, none replaced, and following is not switched off. A new motion does not start either. Only `dome/stop` ends a closing.
+**The beginning of a home or a parking stops the shutter as well**, up to one poll interval of NINA after the command. So `dome.home` and `dome.open` answer `dome.busy` while
+the other one runs, as with `dome.park`, and the closing is sent, once, when a home or a parking has really ended, however it ended. It is not sent if the shutter is closed by
+then. `dome.close` is `running` meanwhile and only `dome/stop` ends the wait. If the driver does not return from a home or a parking although that was stopped, the closing is sent one minute after the stop; a parking that nobody stops keeps it waiting until its timeout after 20 minutes. A home is not ended while NINA itself is closing the shutter. A home or a parking
+somebody starts with NINA's own buttons is waited for in the same way; one of a sequence or another plugin, or one started after the closing, is not noticed and can stop it.
+
+A slew or a sync that is canceled, or replaced by a newer motion, also stops a running opening on such domes: `dome.open` then fails with `dome.notReached`, and the shutter stays
+where it is until the next command.
+
+A close right after a stop first waits until NINA has noticed where the shutter is, up to 10 s, or answers `dome.busy` while the job before is still ending.
+
+`dome.open` and `dome.close` succeed only when the dome itself says that the shutter is open or closed; if it stopped anywhere else they fail with `dome.notReached`.
+
+NINA decides whether the shutter may move, by the settings of the profile. If it does not, the job fails:
+
+| Code                             | Status     | Meaning                                                                                                                                           |
+| -------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dome.shutterClosing`            | `409`, job | open, slew, park, home, sync, following, canceling a job: the shutter is closing. Following and canceling: also while a dome with a shutter parks |
+| `dome.shutterNotOpen`            | `409`      | following: the shutter is not open                                                                                                                |
+| `dome.unsafe`                    | job        | open: the safety monitor reports unsafe conditions                                                                                                |
+| `dome.safetyMonitorNotConnected` | job        | open: the profile wants a safety monitor                                                                                                          |
+| `dome.mountNotConnected`         | job        | open, close: the profile wants a parked mount, and none is connected                                                                              |
+| `dome.mountNotParked`            | job        | open, close: the profile wants a parked mount. **The roof is still open** after a failed close                                                    |
+
+### Switch commands
+
+`PUT /api/v3/switch/value` with `id` and `value` starts the **job** `switch.set`. `id` is the `Id` in `WritableSwitches`. The job ends when the switch reports the new value.
+
+`switch.noSuchSwitch` (`409`, job): there is no writable switch with this `id`. `switch.outOfRange` (`409`): `value` is not between `Minimum` and `Maximum`.
+
+Fixtures: `commands/<area>.<command>.json` with address, body and answer, one for `camera` standing for all devices, and `errors/<code>.json`.
 
 ## Changing the contract
 

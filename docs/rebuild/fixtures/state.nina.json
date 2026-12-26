@@ -1,6 +1,6 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 16,
+  "seq": 17,
   "capabilities": {
     "nativeGuider": false,
     "guideCamera": false,
@@ -405,6 +405,7 @@
       "CanGetLockPosition": true
     },
     "dialogs": [],
+    "jobs": [],
     "sequence": {
       "loaded": false,
       "running": false

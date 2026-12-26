@@ -1,0 +1,4 @@
+{
+  "code": "jobs.notFound",
+  "message": "There is no such job, or it ended too long ago"
+}

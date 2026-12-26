@@ -1,0 +1,4 @@
+{
+  "code": "rotator.notSynced",
+  "message": "The position on the sky is not known until the rotator was synchronized by a plate solve"
+}

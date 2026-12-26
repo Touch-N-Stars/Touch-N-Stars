@@ -18,27 +18,27 @@ guiding graph, TPPA and livestack, then several real nights in comparison mode. 
 | 2     | connection layer in the app (`src/services/rig/`)     | in progress                     |
 | 3     | state and events from the plugin, polling as fallback | in progress                     |
 | 4     | one address, the plugin forwards to the ninaAPI       | open                            |
-| 5     | replace the ninaAPI area by area                      | open                            |
+| 5     | replace the ninaAPI area by area                      | in progress                     |
 | 6     | remove the old paths                                  | open                            |
 
 ## Areas (phase 5)
 
-| Nr. | Area                               | Plugin | App  | Checked on NINA | Checked on PINS |
-| --- | ---------------------------------- | ------ | ---- | --------------- | --------------- |
-| 1   | weather, safety monitor, switch    | open   | open | no              | no              |
-| 2   | filter wheel, focuser              | open   | open | no              | no              |
-| 3   | rotator, dome                      | open   | open | no              | no              |
-| 4   | connecting, device lists           | open   | open | no              | no              |
-| 5   | profile, application               | open   | open | no              | no              |
-| 6   | camera                             | open   | open | no              | no              |
-| 7   | images, image history              | open   | open | no              | no              |
-| 8   | flat device, flats                 | open   | open | no              | no              |
-| 9   | guider                             | open   | open | no              | no              |
-| 10  | livestack, TPPA                    | open   | open | no              | no              |
-| 11  | mount, framing                     | open   | open | no              | no              |
-| 12  | sequence                           | open   | open | no              | no              |
-| 13  | plugins served by our plugin       | open   | open | no              | no              |
-| 14  | plugins with a server of their own | open   | open | no              | no              |
+| Nr. | Area                               | Plugin | App         | Checked on NINA | Checked on PINS |
+| --- | ---------------------------------- | ------ | ----------- | --------------- | --------------- |
+| 1   | weather, safety monitor, switch    | done   | in progress | plugin          | plugin          |
+| 2   | filter wheel, focuser              | done   | in progress | plugin          | plugin          |
+| 3   | rotator, dome                      | done   | in progress | plugin          | plugin          |
+| 4   | connecting, device lists           | done   | in progress | plugin          | plugin          |
+| 5   | profile, application               | open   | open        | no              | no              |
+| 6   | camera                             | open   | open        | no              | no              |
+| 7   | images, image history              | open   | open        | no              | no              |
+| 8   | flat device, flats                 | open   | open        | no              | no              |
+| 9   | guider                             | open   | open        | no              | no              |
+| 10  | livestack, TPPA                    | open   | open        | no              | no              |
+| 11  | mount, framing                     | open   | open        | no              | no              |
+| 12  | sequence                           | open   | open        | no              | no              |
+| 13  | plugins served by our plugin       | open   | open        | no              | no              |
+| 14  | plugins with a server of their own | open   | open        | no              | no              |
 
 ## Changes and tests
 
@@ -60,6 +60,7 @@ unit tests and fakes do not count. Write "no" and the reason otherwise.
 | Dialogs, messages and progress of the app over v3 (`dialogCommands`, `rigCommands`, `listTopics`, `oldShapes`); every topic has one source at a time, the old hubs and the dialog polling are closed while v3 delivers. Only in `v3` mode | app        | yes, 2026-12-25; the fixes after it by the maintaining agent                                   | yes, 2026-12-25, 3.3.0.1075, headless Chrome: 29 of 29 steps (answered in the app and by another client, background, app closed and opened again with an open dialog, other rig), 10 of 10 with an answer that does not get through and NINA ended with an open dialog; the tour in the old mode 21 of 21. Not on a phone: S3, S5, S6                                                                                                                                                                              | yes, 2026-12-25, 3.3.0.1073, the same, 30 of 30 with progress and a notification, 10 of 10; the tour in the old mode 24 of 24, one run before it 16 of 22 because of [FEHLERLISTE.md](FEHLERLISTE.md) no. 58 |
 | Running work: topics `sequence`, `autofocus`, `flats`, `images` and the event `images.saved`, read only                                                                                                                                   | plugin     | yes, 2026-12-25; the fixes after it by the maintaining agent                                   | yes, 2026-12-25, 3.3.0.1075, simulators: `tools/v3-work-check.mjs` against the old addresses: loop, parallel steps, disabled step, edit while it runs, four images, flats with two filters, autofocus successful, failed, stopped and started by a trigger. Not a meridian flip, dark flats, restart of the plugin in the middle                                                                                                                                                                                   | yes, 2026-12-25, 3.3.0.1073, the same                                                                                                                                                                        |
 | Running work in the app over v3: sequence, tree, autofocus, flats, saved images (`listTopics`, `imageHistory`); the polling of these values stops while v3 delivers. Only in `v3` mode; commands still use the old addresses              | app        | yes, 2026-12-25; the fixes after it by the maintaining agent                                   | yes, 2026-12-26, 3.3.0.1075, simulators, headless Chrome: an app in the old and one in the `v3` mode side by side during a sequence, images, flats with two filters, autofocus successful and stopped, the `v3` app opened again in the middle; 30 short exposures with the app opened five times; start, stop, reset and start with the buttons of the app. Differs on purpose: a stopped autofocus is over, the old way shows it as running. Not a meridian flip, dark flats, deleting an image by hand, a phone | yes, 2026-12-26, 3.3.0.1073, the same, also a failed autofocus                                                                                                                                               |
+| Jobs, connecting (rescan, connect, disconnect, lists) and the commands of focuser with autofocus, filter wheel, rotator, dome and switch over v3; a closing roof is never stopped by another command, except by stop                      | plugin     | yes, 2026-12-26, three times; the last fixes after it by the maintaining agent                 | yes, 2026-12-26, 3.3.0.1075, simulators: `tools/v3-devices-check.mjs`: all ten kinds of devices connected at once while `/state` answers, every command with stop, replacement, cancellation and refusal, autofocus to its end and canceled, against the old addresses and commands of NINA at the same time; dome with a slow shutter (`alpaca-sim`): before the fix the roof stayed half open when closing came right after home, now it closes. Not with real devices                                           | yes, 2026-12-26, 3.3.0.1073, the same with INDI simulators, nine kinds of devices                                                                                                                            |
 | Test tools `tools/v3-*.mjs`, `endpoint-sweep`, `flats-filter-check`, `sequence-check`, `v3-profile-check`, `alpaca-sim`, `phd2-sim`                                                                                                       | plugin     | no                                                                                             | used for the rows above                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | used for the rows above                                                                                                                                                                                      |
 
 S numbers: [TESTING.md](TESTING.md). S3 and S5 need a phone.
@@ -83,23 +84,26 @@ old one overwrites the target temperature ([FEHLERLISTE.md](FEHLERLISTE.md) no. 
 
 ## Decisions
 
-| Date       | Decision                                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-25 | One contract through the Touch'N'Stars plugin; the ninaAPI is replaced completely                                                |
-| 2026-12-25 | The new contract supports NINA 3.3 or later (.NET 10) and PINS, not NINA 3.2                                                     |
-| 2026-12-25 | Plugins of other developers get one adapter each that may fail alone ([THIRD-PARTY.md](THIRD-PARTY.md))                          |
-| 2026-12-25 | The connections of the individual plugins are part of the rebuild too, those with a server of their own by forwarding            |
-| 2026-12-25 | Every function is tested extensively, states after closing and reopening the app included ([TESTING.md](TESTING.md))             |
-| 2026-12-25 | Every change is tested against a running NINA and the PINS test Pi                                                               |
-| 2026-12-25 | Code and names come from the ninaAPI v3 where they fit; event socket and mount control stay ours                                 |
-| 2026-12-25 | v3 uses the HTTP methods properly; a `GET` never changes anything                                                                |
-| 2026-12-25 | A dialog behind a modal one cannot be answered over v3 either, like for a user at the computer (maintaining agent)               |
-| 2026-12-25 | `messages` and `progress` exist on PINS only for now; NINA offers no public way to read them (maintaining agent, question below) |
-| 2026-12-25 | Phase 4 starts before the comparison nights of phase 3 are over; the old way stays the default until then (maintaining agent)    |
-| 2026-12-25 | One plugin for NINA and PINS instead of the plugin and its PINS fork                                                             |
-| 2026-12-25 | The prototype is based on the newest PINS branch of the plugin (`nitr57/unstable`)                                               |
-| 2026-12-25 | The merged plugin requires NINA or PINS 3.3.0.1073 or later                                                                      |
-| 2026-12-25 | Resetting a sequence item resets only that item, not the ones after it (behavior of the PINS fork)                               |
+| Date       | Decision                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-25 | One contract through the Touch'N'Stars plugin; the ninaAPI is replaced completely                                                                 |
+| 2026-12-25 | The new contract supports NINA 3.3 or later (.NET 10) and PINS, not NINA 3.2                                                                      |
+| 2026-12-25 | Plugins of other developers get one adapter each that may fail alone ([THIRD-PARTY.md](THIRD-PARTY.md))                                           |
+| 2026-12-25 | The connections of the individual plugins are part of the rebuild too, those with a server of their own by forwarding                             |
+| 2026-12-25 | Every function is tested extensively, states after closing and reopening the app included ([TESTING.md](TESTING.md))                              |
+| 2026-12-25 | Every change is tested against a running NINA and the PINS test Pi                                                                                |
+| 2026-12-25 | Code and names come from the ninaAPI v3 where they fit; event socket and mount control stay ours                                                  |
+| 2026-12-25 | v3 uses the HTTP methods properly; a `GET` never changes anything                                                                                 |
+| 2026-12-25 | A dialog behind a modal one cannot be answered over v3 either, like for a user at the computer (maintaining agent)                                |
+| 2026-12-25 | `messages` and `progress` exist on PINS only for now; NINA offers no public way to read them (maintaining agent, question below)                  |
+| 2026-12-25 | Phase 4 starts before the comparison nights of phase 3 are over; the old way stays the default until then (maintaining agent)                     |
+| 2026-12-26 | A running sequence does not keep anybody from using a device by hand, as today; an autofocus does (maintaining agent)                             |
+| 2026-12-26 | Nothing but stop ends a closing roof. Closing waits for a home or a parking to end, at most one minute after that was stopped (maintaining agent) |
+| 2026-12-26 | A second filter choice is carried out after the running one, so the last choice wins, as today (maintaining agent)                                |
+| 2026-12-25 | One plugin for NINA and PINS instead of the plugin and its PINS fork                                                                              |
+| 2026-12-25 | The prototype is based on the newest PINS branch of the plugin (`nitr57/unstable`)                                                                |
+| 2026-12-25 | The merged plugin requires NINA or PINS 3.3.0.1073 or later                                                                                       |
+| 2026-12-25 | Resetting a sequence item resets only that item, not the ones after it (behavior of the PINS fork)                                                |
 
 **One plugin** means one code base and one place for changes. It still builds two packages, one for NINA
 3.3 on Windows and one for PINS on Linux. The base is `nitr57/unstable`, which already contains every

@@ -1,0 +1,4 @@
+{
+  "code": "focuser.autofocusFailed",
+  "message": "The autofocus ended without a result; lastRun of the topic autofocus says why"
+}
