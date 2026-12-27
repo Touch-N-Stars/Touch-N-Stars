@@ -975,6 +975,21 @@
         "title": "Dev-Update-Kanal",
         "description": "Erhält Testversionen aus dem eigenen Repository des Entwicklers statt aus dem offiziellen."
       },
+      "connectionMode": {
+        "title": "Verbindungsmodus",
+        "legacy": {
+          "title": "Alt: Advanced API",
+          "description": "Status und Befehle laufen über die Advanced API, die dafür installiert sein muss."
+        },
+        "compare": {
+          "title": "Vergleich",
+          "description": "Wie der alte Weg, zusätzlich stehen Abweichungen zum Touch'N'Stars-Plugin im Log. Braucht die Advanced API und die App offen im Vordergrund."
+        },
+        "v3": {
+          "title": "Neu: Touch'N'Stars-Plugin",
+          "description": "Status und Befehle laufen über das Touch'N'Stars-Plugin, soweit es das unterstützt."
+        }
+      },
       "showTutorial": "Tutorial anzeigen",
       "plugins": {
         "author": "Autor",

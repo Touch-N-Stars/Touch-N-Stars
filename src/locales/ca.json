@@ -988,6 +988,21 @@
         "title": "Canal d'actualització dev",
         "description": "Rep compilacions de prova des del repositori personal del desenvolupador en lloc de l'oficial."
       },
+      "connectionMode": {
+        "title": "Mode de connexió",
+        "legacy": {
+          "title": "Antic: Advanced API",
+          "description": "L'estat i les ordres passen per l'Advanced API, que ha d'estar instal·lada."
+        },
+        "compare": {
+          "title": "Comparació",
+          "description": "Com el mode antic, i les diferències amb el connector Touch'N'Stars s'escriuen al registre. Necessita l'Advanced API i l'aplicació oberta en primer pla."
+        },
+        "v3": {
+          "title": "Nou: connector Touch'N'Stars",
+          "description": "L'estat i les ordres passen pel connector Touch'N'Stars, en la mesura que ho admet."
+        }
+      },
       "showTutorial": "Mostra el tutorial",
       "plugins": {
         "author": "Autor",

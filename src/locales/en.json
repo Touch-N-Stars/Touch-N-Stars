@@ -988,6 +988,21 @@
         "title": "Dev Update Channel",
         "description": "Receives test builds from the developer's own repository instead of the official one."
       },
+      "connectionMode": {
+        "title": "Connection mode",
+        "legacy": {
+          "title": "Old: Advanced API",
+          "description": "State and commands go through the Advanced API, which has to be installed."
+        },
+        "compare": {
+          "title": "Compare",
+          "description": "Like the old way, and differences to the Touch'N'Stars plugin are written to the log. Needs the Advanced API and the app open in the foreground."
+        },
+        "v3": {
+          "title": "New: Touch'N'Stars plugin",
+          "description": "State and commands go through the Touch'N'Stars plugin, as far as it supports that."
+        }
+      },
       "showTutorial": "Show Tutorial",
       "plugins": {
         "author": "Author",

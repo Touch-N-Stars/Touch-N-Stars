@@ -905,6 +905,21 @@
         "title": "Vývojářský aktualizační kanál",
         "description": "Přijímá testovací sestavení z vlastního repozitáře vývojáře místo oficiálního."
       },
+      "connectionMode": {
+        "title": "Režim připojení",
+        "legacy": {
+          "title": "Starý: Advanced API",
+          "description": "Stav a příkazy jdou přes Advanced API, které musí být nainstalované."
+        },
+        "compare": {
+          "title": "Porovnání",
+          "description": "Jako starý režim, a rozdíly oproti pluginu Touch'N'Stars se zapisují do logu. Vyžaduje Advanced API a aplikaci otevřenou v popředí."
+        },
+        "v3": {
+          "title": "Nový: plugin Touch'N'Stars",
+          "description": "Stav a příkazy jdou přes plugin Touch'N'Stars, pokud to podporuje."
+        }
+      },
       "showTutorial": "Zobrazit tutoriál",
       "plugins": {
         "author": "Autor",

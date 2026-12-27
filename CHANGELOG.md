@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Overview: A checklist for the evening covers devices, mount, camera, focus, polar alignment and guiding, and a line shows how far the night has come.
 - Polar alignment: TPPA now has a page of its own instead of a tab of the mount. It shows the error and which way to turn large enough to read from the tripod, next to the current picture.
 - Navigation: Optional layout with the four areas Today, Sky, Plan and Rig, off by default. Turn it on in the interface settings.
+- App: For testers, a hidden setting chooses how the app talks to N.I.N.A.: through the Advanced API, through the Touch'N'Stars plugin, or both compared in the log.
 - Filter wheel: The filter offset calculator is now part of the filter page and works with N.I.N.A. too, not only with PINS. The page shows how far a measurement is and when its result waits.
 
 ### Changed

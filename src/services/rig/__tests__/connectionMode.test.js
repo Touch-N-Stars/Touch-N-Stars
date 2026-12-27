@@ -7,7 +7,8 @@ installBrowserGlobals();
 const { getUrls } = await import('@/services/api/core');
 const { useSettingsStore } = await import('@/store/settingsStore');
 const { apiStore } = await import('@/store/store');
-const { connectionMode, setAppVersion } = await import('../connectionMode.js');
+const { CONNECTION_MODES, connectionMode, setAppVersion, settingFor } =
+  await import('../connectionMode.js');
 const { rigConnectionMode } = await import('../liveState.js');
 const { rigInfo } = await import('../rigInfo.js');
 
@@ -36,8 +37,15 @@ test('v3 is the default from version 7 on, pre-releases included', () => {
 test('the developer switch wins over the version', () => {
   for (const version of ['6.8.0', '7.0.0']) {
     setAppVersion(version);
-    for (const mode of ['legacy', 'compare', 'v3']) assert.equal(connectionMode(mode), mode);
+    for (const mode of CONNECTION_MODES) assert.equal(connectionMode(mode), mode);
   }
+});
+
+test('a chosen mode is stored, the normal case is not: it goes on following the version', () => {
+  setAppVersion('7.0.0');
+  assert.deepEqual(CONNECTION_MODES.map(settingFor), ['legacy', 'compare', null]);
+  setAppVersion('6.8.0');
+  assert.deepEqual(CONNECTION_MODES.map(settingFor), [null, 'compare', 'v3']);
 });
 
 test('state and addresses follow the version while the switch is not set', () => {

@@ -956,6 +956,21 @@
         "title": "開発版アップデート・チャンネル",
         "description": "公式リポジトリではなく、開発者自身のリポジトリからテストビルドを受け取ります。"
       },
+      "connectionMode": {
+        "title": "接続モード",
+        "legacy": {
+          "title": "旧：Advanced API",
+          "description": "状態とコマンドは Advanced API を経由します。インストールが必要です。"
+        },
+        "compare": {
+          "title": "比較",
+          "description": "旧方式と同じ動作で、Touch'N'Stars プラグインとの差異をログに記録します。Advanced API と、アプリを前面で開いておくことが必要です。"
+        },
+        "v3": {
+          "title": "新：Touch'N'Stars プラグイン",
+          "description": "状態とコマンドは、対応している範囲で Touch'N'Stars プラグインを経由します。"
+        }
+      },
       "showTutorial": "チュートリアルを表示",
       "plugins": {
         "author": "作成者",

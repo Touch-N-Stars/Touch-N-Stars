@@ -905,6 +905,21 @@
         "title": "开发版更新通道",
         "description": "从开发者自己的代码仓库接收测试版本，而不是官方仓库。"
       },
+      "connectionMode": {
+        "title": "连接模式",
+        "legacy": {
+          "title": "旧：Advanced API",
+          "description": "状态和命令通过 Advanced API 传输，必须先安装它。"
+        },
+        "compare": {
+          "title": "对比",
+          "description": "与旧方式相同，并将与 Touch'N'Stars 插件的差异写入日志。需要 Advanced API，且应用须在前台打开。"
+        },
+        "v3": {
+          "title": "新：Touch'N'Stars 插件",
+          "description": "状态和命令通过 Touch'N'Stars 插件传输（在其支持的范围内）。"
+        }
+      },
       "showTutorial": "显示教程",
       "plugins": {
         "author": "作者",

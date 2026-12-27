@@ -905,6 +905,21 @@
         "title": "Dev Update Kanaal",
         "description": "Ontvangt testversies uit de eigen repository van de ontwikkelaar in plaats van de officiële."
       },
+      "connectionMode": {
+        "title": "Verbindingsmodus",
+        "legacy": {
+          "title": "Oud: Advanced API",
+          "description": "Status en opdrachten lopen via de Advanced API, die geïnstalleerd moet zijn."
+        },
+        "compare": {
+          "title": "Vergelijken",
+          "description": "Zoals de oude manier, en verschillen met de Touch'N'Stars-plugin komen in het logboek. Vereist de Advanced API en de app geopend op de voorgrond."
+        },
+        "v3": {
+          "title": "Nieuw: Touch'N'Stars-plugin",
+          "description": "Status en opdrachten lopen via de Touch'N'Stars-plugin, voor zover die dat ondersteunt."
+        }
+      },
       "showTutorial": "Toon korte instructie",
       "plugins": {
         "author": "Auteur",

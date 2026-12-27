@@ -9,7 +9,8 @@ PINS geprüft wurde: Tabelle „Changes and tests“ in [STATUS.md](STATUS.md).
 - Mit dem neuen Weg braucht die App die ninaAPI nicht mehr. Fällt er aus, springt sie wieder ein, sofern sie da ist.
 - **Bis App-Version 6.x ist der alte Weg Standard, ab Version 7 der neue**, auch in den Betas von 7 (`src/services/rig/connectionMode.js`). Vorher
   schaltet ihn nur der Entwicklerschalter `rigConnectionMode` ein (`compare` oder `v3`). Der Schalter hat immer Vorrang.
-  Er hat **noch keine Bedienung in der App**.
+  Zu finden ist er unter Einstellungen → Updates, nachdem man im Fenster „Über“ siebenmal auf die Version getippt hat. Zehnmal
+  Tippen versteckt ihn wieder und stellt den Standard her.
 - Alles ist committet, nichts ist gepusht:
 
 | Repository | Ordner          | Branch                         | Letzter Code-Commit |
@@ -58,7 +59,7 @@ Die vollständige Liste steht in [NICO.md](NICO.md). Am wichtigsten:
 
 ## 4. Arbeit für den nächsten Durchgang
 
-- [ ] **Zuerst: den Entwicklerschalter in der App bedienbar machen**, zum Beispiel versteckt neben dem Entwickler-Updatekanal. Ohne ihn
+- [x] **Erledigt am 2026-12-27: den Entwicklerschalter in der App bedienbar machen**, zum Beispiel versteckt neben dem Entwickler-Updatekanal. Ohne ihn
       sind die Vergleichsnächte und die Handy-Prüfungen aus Punkt 3 nicht möglich. Vorher Johannes fragen, weil es die Oberfläche ändert.
 - [ ] Eine Testversion von Plugin und App bauen und für die Nächte auf NINA und PINS aufspielen.
 - [ ] Neue Texte in die 13 anderen Sprachen übersetzen: 37 Schlüssel, vorher fragen. Der CHANGELOG hat Einträge zu Montierung, Einfach-Modus und

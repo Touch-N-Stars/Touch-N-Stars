@@ -905,6 +905,21 @@
         "title": "Canal de mise à jour dev",
         "description": "Reçoit les versions de test depuis le dépôt personnel du développeur au lieu du dépôt officiel."
       },
+      "connectionMode": {
+        "title": "Mode de connexion",
+        "legacy": {
+          "title": "Ancien : Advanced API",
+          "description": "L'état et les commandes passent par l'Advanced API, qui doit être installée."
+        },
+        "compare": {
+          "title": "Comparaison",
+          "description": "Comme l'ancien mode, et les écarts avec le plugin Touch'N'Stars sont inscrits dans le journal. Nécessite l'Advanced API et l'application ouverte au premier plan."
+        },
+        "v3": {
+          "title": "Nouveau : plugin Touch'N'Stars",
+          "description": "L'état et les commandes passent par le plugin Touch'N'Stars, dans la mesure où il le permet."
+        }
+      },
       "showTutorial": "Afficher le tutoriel",
       "plugins": {
         "author": "Auteur",

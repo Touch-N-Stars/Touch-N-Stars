@@ -18,6 +18,7 @@
       <SetBeta />
       <SetDevChannel v-if="settingsStore.devChannelUnlocked" />
     </template>
+    <SetConnectionMode v-if="settingsStore.devChannelUnlocked" />
   </div>
 </template>
 
@@ -30,6 +31,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import SettingRow from '@/components/helpers/SettingRow.vue';
 import CheckForUpdateButton from '@/components/settings/general/CheckForUpdateButton.vue';
 import SetBeta from '@/components/settings/general/SetBeta.vue';
+import SetConnectionMode from '@/components/settings/general/SetConnectionMode.vue';
 import SetDevChannel from '@/components/settings/general/SetDevChannel.vue';
 
 const { t } = useI18n();

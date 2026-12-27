@@ -4,6 +4,8 @@
 // A rig that does not speak v3 is still reached over the old paths.
 const FIRST_MAJOR_WITH_V3 = 7;
 
+export const CONNECTION_MODES = ['legacy', 'compare', 'v3'];
+
 let appVersion = '';
 
 /**
@@ -19,6 +21,9 @@ export function setAppVersion(version) {
  * @returns {'legacy' | 'compare' | 'v3'} the switch if it is set, otherwise what the version says
  */
 export function connectionMode(setting) {
-  if (['legacy', 'compare', 'v3'].includes(setting)) return setting;
+  if (CONNECTION_MODES.includes(setting)) return setting;
   return Number.parseInt(appVersion, 10) >= FIRST_MAJOR_WITH_V3 ? 'v3' : 'legacy';
 }
+
+/** What to store for a chosen mode: null for the normal case, so that it goes on following the version. */
+export const settingFor = (mode) => (mode === connectionMode() ? null : mode);

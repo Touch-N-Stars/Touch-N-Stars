@@ -42,10 +42,10 @@ export const useSettingsStore = defineStore('settings', {
     showDebugConsole: false,
     showSpecial: false,
     useBetaFeatures: false,
-    // Hidden dev update channel, revealed via the tap sequence in the About modal
+    // Hidden developer settings, revealed via the tap sequence in the About modal
     devChannelUnlocked: false,
     useDevUpdateChannel: false,
-    // Developer switch without a UI (src/services/rig/): how device state reaches the app.
+    // Developer switch, revealed together with the dev channel (SetConnectionMode.vue): how device state reaches the app.
     // 'legacy' = polling the ninaAPI, 'compare' = polling, with differences to the plugin's v3
     // contract written to the log, 'v3' = the plugin's events, polling only for the rest.
     // null = the version of the app decides, see src/services/rig/connectionMode.js.

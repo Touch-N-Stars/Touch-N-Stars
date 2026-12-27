@@ -905,6 +905,21 @@
         "title": "Kanał aktualizacji dev",
         "description": "Pobiera wersje testowe z własnego repozytorium dewelopera zamiast z oficjalnego."
       },
+      "connectionMode": {
+        "title": "Tryb połączenia",
+        "legacy": {
+          "title": "Stary: Advanced API",
+          "description": "Stan i polecenia przechodzą przez Advanced API, które musi być zainstalowane."
+        },
+        "compare": {
+          "title": "Porównanie",
+          "description": "Jak stary tryb, a różnice względem wtyczki Touch'N'Stars są zapisywane w logu. Wymaga Advanced API i aplikacji otwartej na pierwszym planie."
+        },
+        "v3": {
+          "title": "Nowy: wtyczka Touch'N'Stars",
+          "description": "Stan i polecenia przechodzą przez wtyczkę Touch'N'Stars, o ile to obsługuje."
+        }
+      },
       "showTutorial": "Pokaż samouczek",
       "plugins": {
         "author": "Autor",
