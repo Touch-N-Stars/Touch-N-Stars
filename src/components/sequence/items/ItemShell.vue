@@ -206,11 +206,13 @@ const displayName = computed(() => {
   return short.replace(/([A-Z])/g, ' $1').trim();
 });
 
+/** Resolves to false when the value was not taken. */
 async function save(key, value) {
-  if (isRunning.value) return;
+  if (isRunning.value) return false;
   saving.value = true;
-  await store.setProperty(props.item.Id, key, value);
+  const isTaken = await store.setProperty(props.item.Id, key, value);
   saving.value = false;
+  return isTaken;
 }
 
 function statusColor(status) {

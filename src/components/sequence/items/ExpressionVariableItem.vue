@@ -14,9 +14,10 @@
           $t('components.sequence.items.expressionVariable.identifier')
         }}</label>
         <TextInput
+          :key="nameFieldKey"
           :modelValue="item.Identifier"
           inputClass="tns-input-compact ml-auto w-36 md:w-40"
-          @change="save('Identifier', $event)"
+          @change="saveName($event, save)"
         />
       </div>
 
@@ -32,12 +33,22 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import ItemShell from './ItemShell.vue';
 import ExpressionField from './ExpressionField.vue';
 import TextInput from '@/components/helpers/TextInput.vue';
 import { definitionText } from '@/utils/sequenceExpression';
 
-defineProps({
+const props = defineProps({
   item: { type: Object, required: true },
 });
+
+const nameFieldKey = ref(0);
+
+async function saveName(name, save) {
+  // TextInput reports every blur, also without a change
+  if (name === (props.item.Identifier ?? '')) return;
+  // Refused, e.g. because the name is taken: a new field shows what N.I.N.A. holds now
+  if ((await save('Identifier', name)) === false) nameFieldKey.value++;
+}
 </script>

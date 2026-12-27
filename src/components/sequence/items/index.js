@@ -106,6 +106,8 @@ export const ITEM_COMPONENTS = {
   'NINA.Sequencer.Trigger.Guider.RestoreGuiding': RunAutofocusItem,
   'NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger': CenterAfterDriftTriggerItem,
   'NINA.Sequencer.Trigger.MeridianFlip.MeridianFlipTrigger': MeridianFlipTriggerItem,
+  // Takes its times from the profile as well
+  'NINA.Sequencer.Trigger.MeridianFlip.ProgrammableMeridianFlipTrigger': MeridianFlipTriggerItem,
   'NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures': TakeManyExposuresItem,
   'NINA.Sequencer.SequenceItem.Imaging.SmartExposure': SmartExposureItem,
   'NINA.Sequencer.SequenceItem.Autofocus.RunAutofocus': RunAutofocusItem,
@@ -125,7 +127,7 @@ export const ITEM_COMPONENTS = {
   'NINA.Sequencer.SequenceItem.Connect.DisconnectAllEquipment': RunAutofocusItem,
   'NINA.Sequencer.SequenceItem.Connect.ConnectEquipment': ReconnectTriggerItem,
   'NINA.Sequencer.SequenceItem.Connect.DisconnectEquipment': ReconnectTriggerItem,
-  'NINA.Sequencer.Trigger.Connect.ReconnectOnDownloadFailure': ReconnectTriggerItem,
+  'NINA.Sequencer.Trigger.Connect.ReconnectOnDownloadFailure': RunAutofocusItem,
   'NINA.Sequencer.Trigger.Connect.ReconnectTrigger': ReconnectTriggerItem,
   'NINA.Sequencer.Trigger.Dome.SynchronizeDomeTrigger': SynchronizeDomeTriggerItem,
   'NINA.Sequencer.Container.SequentialContainer': SequentialContainerItem,

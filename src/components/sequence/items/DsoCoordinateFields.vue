@@ -82,6 +82,7 @@
       <NumberInputPicker
         :modelValue="decDeg"
         label="°"
+        signedZero
         labelKey="dso-dec-d"
         :inputId="`dso-dec-d-${item.Id}`"
         :min="-90"
@@ -89,7 +90,7 @@
         :step="1"
         labelPosition="top"
         wrapperClass="w-full"
-        @change="saveDec($event, coords.DecMinutes, coords.DecSeconds)"
+        @change="saveDecDegrees"
       />
       <NumberInputPicker
         :modelValue="coords.DecMinutes"
@@ -101,7 +102,7 @@
         :step="1"
         labelPosition="top"
         wrapperClass="w-full"
-        @change="saveDec(decDeg, $event, coords.DecSeconds)"
+        @change="saveDecMinutes"
       />
       <NumberInputPicker
         :modelValue="localDecSeconds ?? coords.DecSeconds"
@@ -116,7 +117,7 @@
         wrapperClass="w-full"
         @change="
           localDecSeconds = $event;
-          saveDec(decDeg, coords.DecMinutes, $event);
+          saveDecSeconds($event);
         "
       />
     </div>
@@ -126,6 +127,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
+import { useDeclination } from '@/composables/useDeclination';
 import { useDsoContainerTarget } from '@/composables/useDsoContainerTarget';
 
 // Hand-typed name, position angle and RA/Dec of a DSO container. Used by the full editor's
@@ -134,7 +136,12 @@ const props = defineProps({
   item: { type: Object, required: true },
 });
 
-const { parsedTarget, coords, decDeg, callSetTarget } = useDsoContainerTarget(() => props.item);
+const { parsedTarget, coords, callSetTarget } = useDsoContainerTarget(() => props.item);
+
+const { decDeg, saveDecDegrees, saveDecMinutes, saveDecSeconds } = useDeclination(
+  () => coords.value,
+  (degrees) => callSetTarget(null, degrees, null, null)
+);
 
 const localRASeconds = ref(null);
 const localDecSeconds = ref(null);
@@ -149,11 +156,6 @@ watch(
 
 function saveRa(h, m, s) {
   callSetTarget((Number(h) + Number(m) / 60 + Number(s) / 3600) * 15, null, null, null);
-}
-
-function saveDec(d, m, s) {
-  const sign = Number(d) < 0 ? -1 : 1;
-  callSetTarget(null, sign * (Math.abs(Number(d)) + Number(m) / 60 + Number(s) / 3600), null, null);
 }
 
 function saveTargetName(name) {
