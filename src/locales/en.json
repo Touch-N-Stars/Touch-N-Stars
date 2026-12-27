@@ -6574,7 +6574,7 @@
         "notEnoughSpace": "There is not enough space on the USB drive.",
         "notFound": "The USB drive was unplugged. What had been copied completely is on it.",
         "notReady": "The USB drive is not ready.",
-        "readOnly": "The USB drive is write-protected.",
+        "readOnly": "The USB drive cannot be written to. Use a drive with exFAT or FAT32.",
         "timeout": "The USB drive did not respond in time."
       },
       "files": {
@@ -8578,7 +8578,7 @@
         "title": "USB drive {name}",
         "free": "{free} of {total} free",
         "preparing": "The drive is being prepared…",
-        "readOnly": "This drive is write-protected. Nothing can be copied to it.",
+        "readOnly": "Nothing can be copied to this drive: it is write-protected, or its format cannot be written here, such as that of a Mac or Linux drive. Use a drive with exFAT or FAT32.",
         "unreadable": "This drive cannot be read. It may have to be formatted on a computer (exFAT or FAT32), which deletes everything on it.",
         "ejected": "You can unplug the drive now.",
         "counting": "Looking for new images…",
