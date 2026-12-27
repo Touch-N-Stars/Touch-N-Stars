@@ -1,0 +1,12 @@
+{
+  "drives": [
+    {
+      "id": "b1f0c2d4e6a8-1",
+      "name": "ASTRO",
+      "state": "ready",
+      "path": "/media/pi/ASTRO",
+      "freeBytes": 60000000000,
+      "totalBytes": 64000000000
+    }
+  ]
+}

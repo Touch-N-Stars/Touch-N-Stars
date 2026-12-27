@@ -9801,13 +9801,10 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
       "jumpToImagePath": "Image Save Path",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
       "newFolderPlaceholder": "New folder name",
       "createFolder": "Create Folder",
       "loading": "Loading files...",

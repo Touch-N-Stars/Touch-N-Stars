@@ -1,6 +1,6 @@
 {
   "session": "b1f0c2d4e6a8",
-  "seq": 21,
+  "seq": 22,
   "capabilities": {
     "nativeGuider": false,
     "guideCamera": false,
@@ -456,6 +456,9 @@
     "livestack": {
       "state": "notAvailable",
       "targets": []
+    },
+    "storage": {
+      "drives": []
     }
   }
 }

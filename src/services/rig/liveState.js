@@ -4,7 +4,7 @@ import { getUrls } from '@/services/api/core';
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
 import { slotForPath } from '@/utils/deviceSlots';
-import { LIST_TOPICS, messagePopups } from './listTopics';
+import { forgetMissing, LIST_TOPICS, messagePopups } from './listTopics';
 import { connectionMode } from './connectionMode';
 import { imageHistory } from './imageHistory';
 import { settleSources } from './rigConnections';
@@ -149,14 +149,14 @@ class LiveState {
   change(topic, data) {
     this.#set(topic, data);
     this.#publishTopic(topic);
-    if (LIST_TOPICS[topic]) settleSources();
+    if (LIST_TOPICS[topic]) this.#settle();
   }
 
   /** A one-time event: something happened, whatever the topic says now. */
   happened(topic, type, data) {
     if (topic !== 'images' || type !== 'saved' || !this.delivered(topic)) return;
     this.#tryList(topic, () => imageHistory.saved(data));
-    if (!this.#lists.has(topic)) settleSources();
+    if (!this.#lists.has(topic)) this.#settle();
   }
 
   /**
@@ -213,7 +213,7 @@ class LiveState {
     this.suspend();
     this.#lists.clear();
     this.#noteAnswer();
-    settleSources();
+    this.#settle();
   }
 
   #noteAnswer() {
@@ -243,7 +243,12 @@ class LiveState {
     imageHistory.forget();
     this.#hasAnswered = false;
     this.session = null;
+    this.#settle();
+  }
+
+  #settle() {
     settleSources();
+    forgetMissing((topic) => this.delivered(topic) !== undefined);
   }
 
   /**
@@ -313,7 +318,7 @@ class LiveState {
   publish() {
     for (const topic of [...this.#topics.keys(), ...this.#lists.keys()]) this.#publishTopic(topic);
     // Only now it is certain what v3 delivers.
-    settleSources();
+    this.#settle();
   }
 
   #publishTopic(topic) {

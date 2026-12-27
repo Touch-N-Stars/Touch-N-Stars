@@ -1,6 +1,6 @@
 # Contract `/api/v3`
 
-Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands), [flats](#taking-flats), [images](#image-commands), the [mount](#mount-commands), the [sequence](#sequence-commands), [TPPA and Livestack](#plugins-of-others), the [profile](#profile-commands), the [application](#application), [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
+Status: **draft**. Implemented so far: `/info`, `/state`, `/ws/events`, the [topics](#topics) of the devices, [dialogs, messages and progress](#dialogs-messages-and-progress), the [running work](#running-work), [jobs](#jobs) and the [commands of the devices](#device-commands), [flats](#taking-flats), [images](#image-commands), the [mount](#mount-commands), the [sequence](#sequence-commands), [TPPA and Livestack](#plugins-of-others), [copying to a USB drive](#copying-images-to-a-usb-drive), the [profile](#profile-commands), the [application](#application), [the way to the ninaAPI](#the-ninaapi) and [manual slewing](#manual-slewing-wsmount). Becomes version 1 when the phase 0 prototype has passed.
 This file is the only definition of the contract; the plugin and the app both follow it.
 
 ## Addresses
@@ -145,15 +145,15 @@ Codes used by every area: `request.unknownAddress` (404), `request.methodNotAllo
 Everything that takes longer than an answer may. The topic `jobs` is a list of the running and the recently finished ones, the oldest first, empty if
 there are none.
 
-| Field                  | Definition                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------ |
-| `id`                   | contains the `session`, so an id of before a restart is never a job of today                     |
-| `type`                 | area and command, such as `focuser.move`                                                         |
-| `state`                | `running`, `succeeded`, `failed` or `canceled`                                                   |
-| `startedAt`, `endedAt` | `endedAt` once it has ended                                                                      |
-| `progress`             | only while it runs and only for jobs that define one: capture, cooling and warming, `mount.slew` |
-| `result`               | only with `succeeded` and only for jobs that define one                                          |
-| `error`                | only with `failed`: `code` and `message` as in [errors](#errors)                                 |
+| Field                  | Definition                                                                                                                                   |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                   | contains the `session`, so an id of before a restart is never a job of today                                                                 |
+| `type`                 | area and command, such as `focuser.move`                                                                                                     |
+| `state`                | `running`, `succeeded`, `failed` or `canceled`                                                                                               |
+| `startedAt`, `endedAt` | `endedAt` once it has ended                                                                                                                  |
+| `progress`             | only while it runs and only for jobs that define one: capture, cooling and warming, `mount.slew`, `storage.copy`, `files.copy`, `files.move` |
+| `result`               | only with `succeeded` and only for jobs that define one                                                                                      |
+| `error`                | only with `failed`: `code` and `message` as in [errors](#errors)                                                                             |
 
 - `GET /api/v3/jobs/<id>` answers one of them, `DELETE /api/v3/jobs/<id>` cancels it. `DELETE` takes no body and answers `{}` at once; the job is over
   when the topic says so. Canceling one that has ended changes nothing. It may end as `succeeded` if it was done before the cancellation arrived.
@@ -200,6 +200,7 @@ Two jobs never use the same device. The second one answers `<area>.busy`, except
 | `tppa.align`                                                          | camera, mount, filter wheel, guider                                                           | -                                                | yes, also by a running sequence |
 | `livestack.reset`, `livestack.combine`, `livestack.removeCombination` | livestack                                                                                     | -                                                | no                              |
 | `images.solve`                                                        | solving a picture in memory                                                                   | -                                                | no                              |
+| `storage.copy`, `storage.eject`                                       | the USB drives                                                                                | -                                                | no                              |
 
 `<camera>` is `camera` or `guidecamera`.
 
@@ -1385,6 +1386,102 @@ Fixtures: `topics/livestack.{notAvailable,running,stopped,error}.json`.
 | `livestack.failed`        | `500`, job | everything else; `message` says what                                                                                                                |
 
 Fixtures: `commands/livestack.<command>.json`, `errors/livestack.<code>.json`.
+
+## Copying images to a USB drive
+
+A USB stick or USB disk at the computer NINA runs on: a Raspberry Pi without a screen, or the imaging PC. Not the phone.
+
+### Topic `storage`
+
+`drives`: the USB drives that are plugged in, empty if there are none. One entry per partition with a file system.
+
+| Field                     | Definition                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `id`                      | new each time a drive is plugged in, and after a restart of the plugin; begins with the `session` |
+| `name`                    | the label of the drive, otherwise its size or its letter                                          |
+| `state`                   | see below                                                                                         |
+| `path`                    | where its files are, only with `ready` and `readOnly`                                             |
+| `freeBytes`, `totalBytes` | only with `ready` and `readOnly`; read every 2 s                                                  |
+
+| `state`      | Meaning                                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `preparing`  | just plugged in. The system mounts it, and on Linux the plugin does it after 6 s if nobody else has |
+| `ready`      | can be written to                                                                                   |
+| `readOnly`   | write protected, damaged, or a Linux file system that belongs to somebody else                      |
+| `unreadable` | no file system this computer can mount, or it was not allowed to                                    |
+| `ejected`    | everything is written, it can be pulled. Linux only: on Windows it disappears from the list instead |
+
+Never in the list: drives the system runs from, and the one that holds the image folder of the active profile.
+
+### Storage commands
+
+| Command                                   | Body                                 | Answer                                                                                                        |
+| ----------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v3/storage/drives/<id>/pending` | -                                    | what a copy without `paths` would do. Reads the whole image folder, so it can take a while: allow 60 s        |
+| `POST /api/v3/storage/copy`               | `drive`, `paths`?, `fill`?, `eject`? | **job** `storage.copy`. Without `paths` the whole image folder of the active profile                          |
+| `POST /api/v3/storage/eject`              | `drive`                              | **job** `storage.eject`: writes what is outstanding and unmounts. Succeeds at once if it is `ejected` already |
+
+`pending` answers `files` and `bytes` that are to be copied, `present` (files that are on the drive already), `tooLarge` (files the file system of the drive cannot hold: 4 GB
+and more on FAT32) and `fits`, whether there is room. Without room also `fittingFiles` and `fittingBytes`, what `fill` would copy.
+
+`paths` are 1 to 5000 absolute paths of files and folders. With `eject` true the drive is ejected after everything was copied.
+
+- Everything goes into the folder `Touch-N-Stars` on the drive, with the folders it has below the image folder. A path outside of the image folder keeps only its own name.
+- **Nothing on the drive is overwritten or deleted.** A file that is there with the same size counts as present. One of another size stays, and the new one gets ` (2)` behind its name.
+- Characters that FAT, exFAT and Windows do not allow in a name become `_`.
+- Hidden files and folders, links, and files that were changed within the last 5 s are left out. The next copy takes them.
+- A file is written under the name `.<name>.tns-part`, flushed to the drive and then renamed. So a file with its real name is complete, whatever happens. The next copy removes such rests.
+- While a sequence runs or the camera exposes it copies at most 10 MB/s.
+- The job checks first and copies nothing if the room does not suffice. With `fill` true it copies the newest files there is room for instead, those first; `noRoom` counts the others.
+
+`progress` of `storage.copy`: `drive`, `step` (`checking`, `copying`, `ejecting`), and with `copying` `files` and `bytes` that are done, `totalFiles`, `totalBytes` and `name`, the current file.
+`result`: `drive`, `files` and `bytes` that were copied, `present`, `tooLarge`, `noRoom`, `failed` (files that could not be read) and `ejected`. `ejected` is false although it was asked for if another program
+still uses the drive; what was copied is safe then too.
+
+Both jobs use the drives: only one runs at a time, a second one answers `storage.busy`. Both can be canceled; what was copied stays.
+
+| Code                     | Status     | Meaning                                                                               |
+| ------------------------ | ---------- | ------------------------------------------------------------------------------------- |
+| `storage.notFound`       | `404`, job | the drive is not plugged in, or no longer: also when it was pulled out during the job |
+| `storage.notReady`       | `409`      | `preparing`, `unreadable` or `ejected`                                                |
+| `storage.readOnly`       | `409`, job | cannot be written to                                                                  |
+| `storage.noImageFolder`  | `409`      | the image folder of the profile does not exist                                        |
+| `storage.notEnoughSpace` | job        | nothing was copied, or somebody else has filled the drive meanwhile                   |
+| `storage.inUse`          | job        | `storage.eject`: another program uses the drive                                       |
+
+Fixtures: `topics/storage.<state>.json`, `topics/jobs.storage.copy.json`, `topics/jobs.storage.copied.json`, `commands/storage.<command>.json`, `errors/storage.<code>.json`.
+
+## Files
+
+Files and folders of the computer NINA runs on. Browsing, reading, renaming and deleting are not in v3: `/api/filesystem/*` of the plugin does that.
+
+| Command                       | Body              | Answer                                                                                          |
+| ----------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| `POST /api/v3/files/copy`     | `paths`, `target` | **job** `files.copy`: files and folders into the folder `target`                                |
+| `POST /api/v3/files/move`     | `paths`, `target` | **job** `files.move`: the same, and the originals are gone afterwards                           |
+| `GET /api/v3/files/thumbnail` | -                 | a JPEG of a FITS or XISF file. `?path=`, `?maxDimension=` 16 to 512, otherwise 160, `?version=` |
+
+`paths` are 1 to 5000 absolute paths, `target` is the absolute path of a folder that exists.
+
+- **Nothing is overwritten.** If the name is taken, the new one gets ` (2)` behind it.
+- On the same drive a move only changes the names and is done at once. To another drive everything is copied first; the originals are deleted when all of it has been written. A move that was
+  canceled or failed leaves all originals that were to be copied.
+- `progress`: `files`, `bytes`, `totalFiles`, `totalBytes` and `name`, only while something is copied. `result`: `done` and `failed`, how many of the `paths`. One with a link in it counts as failed, and its original stays.
+- While a sequence runs or the camera exposes it copies at most 10 MB/s.
+- One at a time, and not while `storage.copy` or `storage.eject` run: `files.busy`, or `storage.busy` the other way round.
+
+The thumbnail is read from some rows of the file, stretched, and gray for a color camera. With `version`, any text that changes with the file, the browser keeps it for good.
+Compressed and all other files answer `files.noThumbnail`.
+
+| Code                   | Status | Meaning                                                  |
+| ---------------------- | ------ | -------------------------------------------------------- |
+| `files.notFound`       | `404`  | there is no such folder or image                         |
+| `files.intoItself`     | `409`  | `target` is one of the `paths` or lies in it             |
+| `files.notEnoughSpace` | job    | nothing was copied, or the drive has filled up meanwhile |
+| `files.readOnly`       | job    | NINA must not write there                                |
+| `files.noThumbnail`    | `415`  | not a FITS or XISF file with plain pixels                |
+
+Fixtures: `commands/files.<command>.json`, `topics/jobs.files.move.json`, `errors/files.<code>.json`.
 
 ## Profile commands
 

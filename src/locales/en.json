@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "It is not certain that the mount has stopped. Check the mount and press stop.",
       "stopNotSent": "The stop did not reach the rig because the connection was lost. Check the mount and press stop again if needed.",
       "timeout": "{device} did not finish in time.",
-      "unsafe": "The safety monitor reports unsafe conditions."
+      "unsafe": "The safety monitor reports unsafe conditions.",
+      "storage": {
+        "busy": "Something is already being copied. Wait until it is finished.",
+        "inUse": "Another program still uses the USB drive. Close it and eject the drive again.",
+        "noImageFolder": "The image folder of the profile does not exist.",
+        "notEnoughSpace": "There is not enough space on the USB drive.",
+        "notFound": "The USB drive was unplugged. What had been copied completely is on it.",
+        "notReady": "The USB drive is not ready.",
+        "readOnly": "The USB drive is write-protected.",
+        "timeout": "The USB drive did not respond in time."
+      },
+      "files": {
+        "busy": "Something is already being copied. Wait until it is finished.",
+        "intoItself": "A folder cannot be put into itself.",
+        "notEnoughSpace": "There is not enough space in the target folder.",
+        "notFound": "The target folder no longer exists.",
+        "readOnly": "This folder cannot be written to.",
+        "timeout": "Copying took too long and was stopped."
+      }
     },
     "backendErrors": {
       "noReason": "The backend gave no reason.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "The setting could not be saved",
       "filterList": "The filter list could not be changed",
       "plateSolveFilter": "Choose the plate solving filter again, it could not be moved along",
-      "trainedFlats": "Check the filters of the trained flats, they could not all be moved along"
+      "trainedFlats": "Check the filters of the trained flats, they could not all be moved along",
+      "usbCopy": "Copying to the USB drive failed"
     },
     "about": {
       "devChannelUnlocked": "Dev update channel unlocked.",
@@ -8487,13 +8506,10 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Image folder",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
       "newFolderPlaceholder": "New folder name",
       "createFolder": "Create Folder",
       "loading": "Loading files...",
@@ -8551,6 +8567,57 @@
         "header": "Header (top keys)",
         "unsupportedFile": "This file type cannot be previewed, saving it to the device instead.",
         "previewFailed": "The preview could not be rendered. Use the download button to save the file instead."
+      },
+      "contents": "Folders: {directories}, files: {files}",
+      "options": "View and new folder",
+      "rename": "Rename",
+      "toUsb": "To USB",
+      "copyTo": "Copy",
+      "moveTo": "Move",
+      "usb": {
+        "title": "USB drive {name}",
+        "free": "{free} of {total} free",
+        "preparing": "The drive is being prepared…",
+        "readOnly": "This drive is write-protected. Nothing can be copied to it.",
+        "unreadable": "This drive cannot be read. It may have to be formatted on a computer (exFAT or FAT32), which deletes everything on it.",
+        "ejected": "You can unplug the drive now.",
+        "counting": "Looking for new images…",
+        "newImages": "New images: {count} ({size})",
+        "allPresent": "All images are already on the drive.",
+        "noImages": "There are no images to copy yet.",
+        "tooLarge": "Too large for this drive, FAT32 allows 4 GB per file: {count}",
+        "notAll": "There is not enough space for all new images: {count} ({size}).",
+        "newestFit": "The newest ones fit: {count} ({size}).",
+        "full": "The drive is full.",
+        "copy": "Copy to USB drive",
+        "copyNewest": "Copy the newest images",
+        "eject": "Eject",
+        "ejecting": "Finishing…",
+        "checking": "Checking what is new…",
+        "progress": "{files} of {totalFiles} files, {done} of {total}",
+        "doNotUnplug": "Do not unplug the drive yet. Copying continues when you close the app.",
+        "done": "Copied: {count} ({size})",
+        "failed": "Could not be read: {count}",
+        "noRoom": "Did not fit: {count}",
+        "stillInUse": "Everything is copied, but the drive could not be ejected yet. Tap “Eject” before you unplug it.",
+        "canceled": "Copying was canceled. What was copied completely stays on the drive.",
+        "lastDone": "The last copy is finished and the drive was ejected. You can unplug it.",
+        "chooseDrive": "Which USB drive?",
+        "hintTitle": "USB drive {name} detected",
+        "hintText": "Do you want to copy your images to it?",
+        "hintAction": "Show",
+        "finishedTitle": "Images copied"
+      },
+      "transfer": {
+        "copyTitle": "Copy to folder",
+        "moveTitle": "Move to folder",
+        "copyHere": "Copy here",
+        "moveHere": "Move here",
+        "noFolders": "No folders in here.",
+        "copying": "Copying…",
+        "moving": "Moving…",
+        "failedTitle": "Not everything worked",
+        "someFailed": "Could not be copied or moved: {count}. The originals are still there."
       }
     },
     "sequenceCreator": {

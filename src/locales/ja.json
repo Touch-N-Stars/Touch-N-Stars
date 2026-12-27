@@ -8185,13 +8185,10 @@
     },
     "filebrowser": {
       "title": "ファイルブラウザ",
-      "subtitle": "画像フォルダの参照と撮影済みファイルの管理を行います。",
       "jumpToImagePath": "画像保存先へ移動",
       "goUp": "上へ",
       "refresh": "更新",
       "imagesOnly": "画像/FITSのみ表示",
-      "directoriesCount": "ディレクトリ数: {count}",
-      "filesCount": "ファイル数: {count}",
       "newFolderPlaceholder": "新規フォルダ名",
       "createFolder": "フォルダ作成",
       "loading": "ファイルを読み込み中...",

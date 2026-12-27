@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Navigation: Optional layout with the four areas Today, Sky, Plan and Rig, off by default. Turn it on in the interface settings.
 - App: For testers, a hidden setting chooses how the app talks to N.I.N.A.: through the Advanced API, through the Touch'N'Stars plugin, or both compared in the log.
 - Filter wheel: The filter offset calculator is now part of the filter page and works with N.I.N.A. too, not only with PINS. The page shows how far a measurement is and when its result waits.
+- File browser: Plug a USB stick into the N.I.N.A. computer or the Raspberry Pi and copy all new images to it with one tap. Needs the new Touch'N'Stars plugin.
+- File browser: FITS and XISF files show a small preview, and files and folders can be copied and moved to other folders.
 
 ### Changed
 
@@ -73,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings: The updates of the app and of PINS are now on one page that shows the version and state of both. The connection is listed under App.
 - Tutorial: The tour is new. It follows the course of a night and matches the navigation you chose. It is now available in every language.
 - PINS: The app now looks for PINS updates by itself once a day and right after an app update. A dot in the navigation and a note on the start page point to them.
+- File browser: The list is in view at once, rarely used options are behind a button. It is switched on in new installations.
 
 ### Fixed
 

@@ -8185,13 +8185,10 @@
     },
     "filebrowser": {
       "title": "파일 브라우저",
-      "subtitle": "이미지 폴더를 탐색하고 촬영한 파일을 관리합니다.",
       "jumpToImagePath": "이미지 저장 경로",
       "goUp": "위로",
       "refresh": "새로고침",
       "imagesOnly": "이미지/FITS만",
-      "directoriesCount": "디렉터리: {count}",
-      "filesCount": "파일: {count}",
       "newFolderPlaceholder": "새 폴더 이름",
       "createFolder": "폴더 만들기",
       "loading": "파일 불러오는 중...",

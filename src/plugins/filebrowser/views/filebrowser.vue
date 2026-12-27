@@ -1,14 +1,9 @@
 <template>
   <div class="container py-4 sm:py-8 px-3 sm:px-4">
     <div class="mx-auto max-w-6xl">
-      <div class="mb-4 flex flex-col gap-2">
-        <h1 class="text-xl sm:text-2xl font-bold text-content">
-          {{ $t('plugins.filebrowser.title') }}
-        </h1>
-        <p class="text-sm text-content-muted">
-          {{ $t('plugins.filebrowser.subtitle') }}
-        </p>
-      </div>
+      <h1 class="mb-4 text-xl sm:text-2xl font-bold text-content">
+        {{ $t('plugins.filebrowser.title') }}
+      </h1>
 
       <div v-if="!isPluginVersionSupported" class="tns-card p-6 text-center">
         <h3 class="text-lg font-bold text-red-400 mb-2">
@@ -25,13 +20,17 @@
         </p>
       </div>
 
-      <div v-else class="tns-card p-0 overflow-hidden">
+      <div v-if="isPluginVersionSupported" ref="usbSection" class="mb-3 scroll-mt-32">
+        <UsbDrives />
+      </div>
+
+      <div v-if="isPluginVersionSupported" class="tns-card p-0 overflow-hidden">
         <FilebrowserTopControls
           :show-images-only="showImagesOnly"
           :new-folder-name="newFolderName"
           :search-query="searchQuery"
           :sort-key="sortKey"
-          :current-path="currentPath"
+          :has-path="!!currentPath"
           :can-go-up="canGoUp"
           :is-loading="isLoading"
           :sort-dir="sortDir"
@@ -83,16 +82,24 @@
       </div>
 
       <!-- Room for the sticky action bar so it never covers the last row. -->
-      <div v-if="selectionCount" class="h-24" />
+      <div v-if="selectionCount" class="h-32" />
     </div>
 
     <FilebrowserSelectionBar
       :selection-count="selectionCount"
       :can-open="!!singleSelection && singleSelection.entryType === 'file'"
+      :can-copy-to-usb="usbDrives.length > 0"
+      :can-transfer="storageStore.offersFiles"
+      :is-rig-copying="isRigCopying"
+      :transfer="storageStore.transfer"
       :can-rename="!!singleSelection"
       :can-download="selectedFiles.length > 0"
       :download-progress="downloadProgress"
       @open="openSelected"
+      @to-usb="copySelectedToUsb"
+      @copy="folderPicker = { show: true, move: false }"
+      @move="folderPicker = { show: true, move: true }"
+      @cancel-transfer="stopTransfer"
       @download="downloadSelected"
       @rename="renameSelected"
       @delete="deleteSelected"
@@ -124,6 +131,22 @@
       @update:debayer="previewDebayer = $event"
     />
 
+    <UsbDriveDialog
+      :show="isChoosingDrive"
+      :drives="usbDrives"
+      @close="isChoosingDrive = false"
+      @choose="copySelectionTo"
+    />
+
+    <FolderPickerDialog
+      :show="folderPicker.show"
+      :move="folderPicker.move"
+      :from="currentPath"
+      :paths="selectedPaths"
+      @close="folderPicker.show = false"
+      @choose="transferSelected"
+    />
+
     <FilebrowserRenameDialog
       :visible="renameDialogVisible"
       :title="renameDialogTitle"
@@ -137,11 +160,19 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
+import { useStorageStore } from '@/store/storageStore';
 import { useToastStore } from '@/store/toastStore';
+import { rigErrorText } from '@/services/rig/errorTexts';
+import { cancelTransfer, transferFiles } from '@/services/rig/fileCommands';
+import { copyToDrive } from '@/services/rig/storageCommands';
+import FolderPickerDialog from '@/plugins/filebrowser/components/FolderPickerDialog.vue';
+import UsbDriveDialog from '@/plugins/filebrowser/components/UsbDriveDialog.vue';
+import UsbDrives from '@/plugins/filebrowser/components/UsbDrives.vue';
+import { formatFileSize } from '@/plugins/filebrowser/utils/fileSize';
 import FilebrowserTopControls from '@/plugins/filebrowser/components/FilebrowserTopControls.vue';
 import FilebrowserListPanel from '@/plugins/filebrowser/components/FilebrowserListPanel.vue';
 import FilebrowserDetailsPanel from '@/plugins/filebrowser/components/FilebrowserDetailsPanel.vue';
@@ -161,7 +192,7 @@ import { useFilebrowserDownload } from '@/plugins/filebrowser/composables/useFil
 // 1.4.0.0. PINS serves them from its own daemon, so only NINA mode needs the gate.
 const MIN_TNS_PLUGIN_VERSION = '1.4.0.0';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const store = apiStore();
 
 const isPluginVersionSupported = computed(
@@ -170,6 +201,11 @@ const isPluginVersionSupported = computed(
     store.checkVersionNewerOrEqual(store.currentTnsPluginVersion, MIN_TNS_PLUGIN_VERSION)
 );
 const toastStore = useToastStore();
+const storageStore = useStorageStore();
+
+const usbSection = ref(null);
+const isChoosingDrive = ref(false);
+const folderPicker = ref({ show: false, move: false });
 
 const currentPath = ref('');
 const parentPath = ref('');
@@ -297,21 +333,7 @@ const breadcrumbs = computed(() => {
   });
 });
 
-function formatSize(bytes) {
-  if (bytes == null) {
-    return '—';
-  }
-
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+const formatSize = (bytes) => formatFileSize(bytes, locale.value);
 
 function formatDateTime(isoDate) {
   if (!isoDate) {
@@ -371,7 +393,7 @@ async function browse(path = '') {
 }
 
 function refreshCurrent() {
-  browse(currentPath.value);
+  return browse(currentPath.value);
 }
 
 function goUp() {
@@ -397,6 +419,68 @@ function openSelected() {
     openFile(entry);
   }
 }
+
+const selectedPaths = computed(() => selectedList.value.map(({ path }) => path));
+const usbDrives = computed(() => storageStore.readyDrives);
+const isRigCopying = computed(() => Boolean(storageStore.copy || storageStore.transfer));
+
+function showFailure(error) {
+  // Another rig was chosen, or somebody has canceled it
+  if (error.isObsolete || error.isCanceled) return;
+  toastStore.showToast({
+    type: 'error',
+    title: t('plugins.filebrowser.transfer.failedTitle'),
+    message: rigErrorText(error),
+  });
+}
+
+function copySelectedToUsb() {
+  if (usbDrives.value.length > 1) isChoosingDrive.value = true;
+  else if (usbDrives.value.length === 1) copySelectionTo(usbDrives.value[0]);
+}
+
+async function copySelectionTo({ id }) {
+  isChoosingDrive.value = false;
+  try {
+    await copyToDrive(id, { paths: selectedPaths.value });
+    clearSelection();
+    // The card shows how it goes on.
+    usbSection.value?.scrollIntoView({ behavior: 'smooth' });
+  } catch (error) {
+    showFailure(error);
+  }
+}
+
+async function transferSelected(target) {
+  const { move } = folderPicker.value;
+  folderPicker.value = { show: false, move };
+  const paths = selectedPaths.value;
+  clearSelection();
+  try {
+    const { failed } = await transferFiles(paths, target, move);
+    if (failed) {
+      toastStore.showToast({
+        type: 'warning',
+        title: t('plugins.filebrowser.transfer.failedTitle'),
+        message: t('plugins.filebrowser.transfer.someFailed', { count: failed }),
+      });
+    }
+  } catch (error) {
+    // A failed job is told by rigJobs.js already.
+    if (error.status || !error.code) showFailure(error);
+  }
+  refreshCurrent();
+}
+
+const stopTransfer = () => cancelTransfer(storageStore.transfer).catch(showFailure);
+
+// One that somebody else has started, or that ran on while the app was closed
+watch(
+  () => storageStore.transfer?.id,
+  (id, before) => {
+    if (!id && before && !isLoading.value) refreshCurrent();
+  }
+);
 
 function downloadSelected() {
   downloadMany(selectedFiles.value);

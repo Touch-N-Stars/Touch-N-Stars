@@ -1,0 +1,13 @@
+{
+  "method": "POST",
+  "path": "/api/v3/storage/copy",
+  "body": {
+    "requestId": "6f1c2a34-9b7e-4d52-8a10-3e5f7c9b2d41",
+    "drive": "b1f0c2d4e6a8-1",
+    "eject": true
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

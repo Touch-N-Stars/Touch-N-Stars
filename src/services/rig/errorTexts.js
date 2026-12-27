@@ -34,11 +34,27 @@ const TEXTS = new Set([
   'unsafe',
 ]);
 
+// What means something else where no device is involved: components.rigErrors.<area>.<name>
+const AREA_TEXTS = {
+  storage: new Set([
+    'busy',
+    'inUse',
+    'noImageFolder',
+    'notEnoughSpace',
+    'notFound',
+    'notReady',
+    'readOnly',
+    'timeout',
+  ]),
+  files: new Set(['busy', 'intoItself', 'notEnoughSpace', 'notFound', 'readOnly', 'timeout']),
+};
+
 /** @param {{ code?: string, message?: string }} [error] */
 export function rigErrorText({ code, message = '' } = {}) {
   const [topic, name] = code?.split('.') ?? [];
-  if (!TEXTS.has(name)) return message;
   const { t } = i18n.global;
+  if (AREA_TEXTS[topic]?.has(name)) return t(`components.rigErrors.${topic}.${name}`);
+  if (!TEXTS.has(name)) return message;
   const slot = slotForPath(topic);
   const device = slot ? t(slotNameKey(slot.apiAction)) : topic;
   return t(`components.rigErrors.${name}`, { device });

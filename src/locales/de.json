@@ -8190,13 +8190,10 @@
     },
     "filebrowser": {
       "title": "Dateibrowser",
-      "subtitle": "Durchsuche Bildordner und verwalte aufgenommene Dateien.",
       "jumpToImagePath": "Bildspeicherpfad",
       "goUp": "Hoch",
       "refresh": "Aktualisieren",
       "imagesOnly": "Nur Bilder/FITS",
-      "directoriesCount": "Ordner: {count}",
-      "filesCount": "Dateien: {count}",
       "newFolderPlaceholder": "Neuer Ordnername",
       "createFolder": "Ordner erstellen",
       "loading": "Dateien werden geladen...",

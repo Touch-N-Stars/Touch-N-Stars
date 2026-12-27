@@ -358,6 +358,7 @@ import Spinner from '@/components/helpers/Spinner.vue';
 import LocationSyncModal from '@/components/app/LocationSyncModal.vue';
 import { useOrientation } from '@/composables/useOrientation';
 import { useStageWindow } from '@/composables/useStageWindow';
+import { useUsbDriveHint } from '@/composables/useUsbDriveHint';
 import { useSimpleModeLanding } from '@/composables/useSimpleModeLanding';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { useBackendKindMemory } from '@/composables/useConnectionHelp';
@@ -430,6 +431,7 @@ const flipTestStore = useMeridianFlipTestStore();
 const statusBarStore = useStatusBarStore();
 const route = useRoute();
 useSimpleModeLanding();
+useUsbDriveHint();
 const { active: simpleModeActive } = useSimpleMode();
 useBackendKindMemory();
 

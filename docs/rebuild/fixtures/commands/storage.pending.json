@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/v3/storage/drives/b1f0c2d4e6a8-1/pending",
+  "status": 200,
+  "answer": {
+    "files": 140,
+    "bytes": 7000000000,
+    "present": 310,
+    "tooLarge": 0,
+    "fits": true
+  }
+}

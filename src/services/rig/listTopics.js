@@ -7,6 +7,7 @@ import { useMessageboxStore } from '@/store/messageboxStore';
 import { useProgressStore } from '@/store/progressStore';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
+import { useStorageStore } from '@/store/storageStore';
 import { useAutofocusStore } from '@/store/autofocusStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { imageHistory } from './imageHistory';
@@ -214,7 +215,17 @@ export const LIST_TOPICS = {
   images: (images) => imageHistory.show(images),
   // Only says that the profile has to be read again, see isProfileOutdated() in the store.
   profile: () => {},
-  jobs: (jobs) => rigJobs.show(jobs),
+  jobs: (jobs) => {
+    rigJobs.show(jobs);
+    useStorageStore().showJobs(jobs);
+  },
   livestack: (topic) => livestackTopic.show(topic),
   tppa: (topic) => tppaOverV3.show(topic),
+  storage: (topic) => useStorageStore().showDrives(topic),
 };
+
+/** The stores nobody else writes must not keep what v3 no longer delivers. */
+export function forgetMissing(isDelivered) {
+  if (!isDelivered('storage')) useStorageStore().forgetDrives();
+  if (!isDelivered('jobs')) useStorageStore().forgetJobs();
+}

@@ -8276,13 +8276,10 @@
     },
     "filebrowser": {
       "title": "Navegador de fitxers",
-      "subtitle": "Navega per les carpetes d'imatges i gestiona els fitxers capturats.",
       "jumpToImagePath": "Ruta de desament d'imatges",
       "goUp": "Puja",
       "refresh": "Actualitza",
       "imagesOnly": "Només imatges/FITS",
-      "directoriesCount": "Directoris: {count}",
-      "filesCount": "Fitxers: {count}",
       "newFolderPlaceholder": "Nom de la carpeta nova",
       "createFolder": "Crea la carpeta",
       "loading": "Carregant fitxers...",

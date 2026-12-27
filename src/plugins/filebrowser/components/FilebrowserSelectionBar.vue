@@ -7,10 +7,31 @@
       leave-to-class="translate-y-full"
     >
       <div
-        v-if="selectionCount > 0 || downloadProgress.active"
+        v-if="selectionCount > 0 || downloadProgress.active || transfer"
         class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface-1/95 pb-[env(safe-area-inset-bottom)]"
       >
-        <div v-if="downloadProgress.active" class="px-4 pt-3">
+        <div v-if="transfer" class="px-4 pt-3 pb-2">
+          <div class="flex items-center gap-3 text-xs text-content-muted">
+            <span class="shrink-0">
+              {{
+                transfer.type === 'files.move'
+                  ? $t('plugins.filebrowser.transfer.moving')
+                  : $t('plugins.filebrowser.transfer.copying')
+              }}
+            </span>
+            <span class="min-w-0 flex-1 truncate">{{ transfer.progress?.name }}</span>
+            <button
+              type="button"
+              class="min-h-touch shrink-0 px-2 text-sm text-status-danger"
+              @click="$emit('cancel-transfer')"
+            >
+              {{ $t('common.cancel') }}
+            </button>
+          </div>
+          <ProgressLine :done="transfer.progress?.bytes" :total="transfer.progress?.totalBytes" />
+        </div>
+
+        <div v-if="downloadProgress.active" class="px-4 pt-3 pb-2">
           <div class="flex items-center gap-3 text-xs text-content-muted">
             <span class="shrink-0">
               {{
@@ -21,124 +42,43 @@
               }}
             </span>
             <span class="min-w-0 flex-1 truncate">{{ downloadProgress.currentName }}</span>
-            <button type="button" class="shrink-0 text-status-danger" @click="$emit('cancel')">
+            <button
+              type="button"
+              class="min-h-touch shrink-0 px-2 text-sm text-status-danger"
+              @click="$emit('cancel')"
+            >
               {{ $t('common.cancel') }}
             </button>
           </div>
-          <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-3">
-            <div
-              class="h-full bg-accent transition-[width] duration-150"
-              :style="{ width: `${downloadProgress.percent}%` }"
-            />
-          </div>
+          <ProgressLine :done="downloadProgress.percent" :total="100" />
         </div>
 
-        <div v-if="selectionCount > 0" class="flex items-center gap-2 px-3 py-2">
-          <span class="shrink-0 text-sm font-semibold text-content tabular-nums">
-            {{ $t('plugins.filebrowser.selectedCount', { count: selectionCount }) }}
-          </span>
-
-          <div class="ml-auto flex items-center gap-2">
+        <div v-if="selectionCount > 0" class="mx-auto max-w-6xl px-3 pb-2">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-content tabular-nums">
+              {{ $t('plugins.filebrowser.selectedCount', { count: selectionCount }) }}
+            </span>
             <button
               type="button"
-              class="tns-btn-secondary w-auto px-3"
-              :disabled="!canOpen || downloadProgress.active"
-              :title="$t('plugins.filebrowser.openFolder')"
-              @click="$emit('open')"
-            >
-              <svg
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M15 3h6v6" />
-                <path d="M10 14 21 3" />
-                <path d="M21 14v7h-7" />
-                <path d="M3 10v11h11" />
-              </svg>
-              <span class="hidden sm:inline">{{ $t('plugins.filebrowser.openFolder') }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="tns-btn-secondary w-auto px-3"
-              :disabled="!canDownload || downloadProgress.active"
-              :title="$t('plugins.filebrowser.download.action')"
-              @click="$emit('download')"
-            >
-              <svg
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M12 3v12" />
-                <path d="M7 12l5 5 5-5" />
-                <path d="M4 21h16" />
-              </svg>
-              <span class="hidden sm:inline">{{ $t('plugins.filebrowser.download.action') }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="tns-btn-secondary w-auto px-3"
-              :disabled="!canRename || downloadProgress.active"
-              :title="$t('common.edit')"
-              @click="$emit('rename')"
-            >
-              <svg
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
-              </svg>
-              <span class="hidden sm:inline">{{ $t('common.edit') }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="tns-btn-danger w-auto px-3"
-              :disabled="downloadProgress.active"
-              :title="$t('common.delete')"
-              @click="$emit('delete')"
-            >
-              <svg
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                <path d="M10 11v6M14 11v6" />
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-              </svg>
-              <span class="hidden sm:inline">{{ $t('common.delete') }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="tns-btn-secondary w-auto px-3"
-              :title="$t('plugins.filebrowser.clearSelection')"
+              class="flex min-h-touch min-w-touch items-center justify-center text-content-muted"
+              :aria-label="$t('plugins.filebrowser.clearSelection')"
               @click="$emit('clear')"
             >
-              <svg
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+              <XMarkIcon class="h-5 w-5" />
+            </button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto scrollbar-thin">
+            <button
+              v-for="action in actions"
+              :key="action.event"
+              type="button"
+              class="h-14 w-auto! min-w-16 shrink-0 grow flex-col gap-1! px-1.5! text-xs!"
+              :class="action.event === 'delete' ? 'tns-btn-danger' : 'tns-btn-secondary'"
+              :disabled="action.isDisabled"
+              @click="$emit(action.event)"
+            >
+              <component :is="action.icon" class="h-5 w-5" />
+              {{ $t(action.labelKey) }}
             </button>
           </div>
         </div>
@@ -148,13 +88,99 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import {
+  ArrowDownTrayIcon,
+  ArrowTopRightOnSquareIcon,
+  DocumentDuplicateIcon,
+  FolderArrowDownIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  XMarkIcon,
+} from '@heroicons/vue/24/outline';
+import ProgressLine from './ProgressLine.vue';
+import UsbIcon from './UsbIcon.vue';
+
+const props = defineProps({
   selectionCount: { type: Number, default: 0 },
   canOpen: { type: Boolean, default: false },
   canRename: { type: Boolean, default: false },
   canDownload: { type: Boolean, default: false },
+  canCopyToUsb: { type: Boolean, default: false },
+  canTransfer: { type: Boolean, default: false },
+  // To a USB drive or between folders: only one of them at a time
+  isRigCopying: { type: Boolean, default: false },
+  transfer: { type: Object, default: null },
   downloadProgress: { type: Object, required: true },
 });
 
-defineEmits(['open', 'download', 'rename', 'delete', 'clear', 'cancel']);
+defineEmits([
+  'open',
+  'to-usb',
+  'copy',
+  'move',
+  'download',
+  'rename',
+  'delete',
+  'clear',
+  'cancel',
+  'cancel-transfer',
+]);
+
+// Only what can be done with this selection
+const actions = computed(() => {
+  const isBusy = props.downloadProgress.active;
+  const isBlocked = isBusy || props.isRigCopying;
+  return [
+    {
+      event: 'to-usb',
+      icon: UsbIcon,
+      labelKey: 'plugins.filebrowser.toUsb',
+      isShown: props.canCopyToUsb,
+      isDisabled: isBlocked,
+    },
+    {
+      event: 'open',
+      icon: ArrowTopRightOnSquareIcon,
+      labelKey: 'plugins.filebrowser.openFolder',
+      isShown: props.canOpen,
+      isDisabled: isBusy,
+    },
+    {
+      event: 'download',
+      icon: ArrowDownTrayIcon,
+      labelKey: 'general.save',
+      isShown: props.canDownload,
+      isDisabled: isBusy,
+    },
+    {
+      event: 'copy',
+      icon: DocumentDuplicateIcon,
+      labelKey: 'plugins.filebrowser.copyTo',
+      isShown: props.canTransfer,
+      isDisabled: isBlocked,
+    },
+    {
+      event: 'move',
+      icon: FolderArrowDownIcon,
+      labelKey: 'plugins.filebrowser.moveTo',
+      isShown: props.canTransfer,
+      isDisabled: isBlocked,
+    },
+    {
+      event: 'rename',
+      icon: PencilSquareIcon,
+      labelKey: 'plugins.filebrowser.rename',
+      isShown: props.canRename,
+      isDisabled: isBlocked,
+    },
+    {
+      event: 'delete',
+      icon: TrashIcon,
+      labelKey: 'common.delete',
+      isShown: true,
+      isDisabled: isBlocked,
+    },
+  ].filter(({ isShown }) => isShown);
+});
 </script>

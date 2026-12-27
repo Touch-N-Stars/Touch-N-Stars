@@ -46,6 +46,9 @@ const FAILURE_TITLES = {
   'camera.warm': 'components.backendErrors.warming',
   'guidecamera.cool': 'components.backendErrors.cooling',
   'guidecamera.warm': 'components.backendErrors.warming',
+  'storage.copy': 'components.backendErrors.usbCopy',
+  'files.copy': 'plugins.filebrowser.transfer.failedTitle',
+  'files.move': 'plugins.filebrowser.transfer.failedTitle',
 };
 
 const isRunning = (job) => job.state === 'running';

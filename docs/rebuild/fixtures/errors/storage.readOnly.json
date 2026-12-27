@@ -1,0 +1,4 @@
+{
+  "code": "storage.readOnly",
+  "message": "The drive cannot be written to"
+}

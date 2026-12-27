@@ -1,0 +1,4 @@
+{
+  "code": "storage.notEnoughSpace",
+  "message": "Only 1000000 bytes are free"
+}

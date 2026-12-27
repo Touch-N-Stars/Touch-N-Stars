@@ -9801,13 +9801,10 @@
     },
     "filebrowser": {
       "title": "Explorador de archivos",
-      "subtitle": "Explora las carpetas de imágenes y gestiona los archivos capturados.",
       "jumpToImagePath": "Ruta de guardado de la imagen",
       "goUp": "Subir",
       "refresh": "Actualizar",
       "imagesOnly": "Sólo imagenes/FITS",
-      "directoriesCount": "Carpetas: {count}",
-      "filesCount": "Ficheros: {count}",
       "newFolderPlaceholder": "Nombre de la nueva carpeta",
       "createFolder": "Crear carpeta",
       "loading": "Cargando archivos...",

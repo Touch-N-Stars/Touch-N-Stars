@@ -4,7 +4,7 @@
   "description": "File management",
   "version": "2.0.0",
   "author": "Christian Wöhrle, Johannes Maier",
-  "defaultEnabled": false,
+  "defaultEnabled": true,
   "enabled": true,
   "isPins": false
 }

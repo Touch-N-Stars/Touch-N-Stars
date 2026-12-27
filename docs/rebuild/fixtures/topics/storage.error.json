@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "storage.readFailed",
+    "message": "driver gone"
+  }
+}
