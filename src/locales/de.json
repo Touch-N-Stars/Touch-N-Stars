@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Es ist nicht sicher, ob die Montierung angehalten hat. Prüfe die Montierung und drücke auf Stopp.",
       "stopNotSent": "Der Stopp hat das Setup nicht erreicht, weil die Verbindung abgebrochen ist. Prüfe die Montierung und drücke bei Bedarf erneut auf Stopp.",
       "timeout": "{device}: nicht rechtzeitig fertig geworden.",
-      "unsafe": "Der Sicherheitsmonitor meldet unsichere Bedingungen."
+      "unsafe": "Der Sicherheitsmonitor meldet unsichere Bedingungen.",
+      "storage": {
+        "busy": "Es wird bereits etwas kopiert. Warte, bis es fertig ist.",
+        "inUse": "Ein anderes Programm verwendet den USB-Stick noch. Schließe es und wirf den Stick erneut aus.",
+        "noImageFolder": "Der Bilderordner des Profils existiert nicht.",
+        "notEnoughSpace": "Auf dem USB-Stick ist nicht genug Platz.",
+        "notFound": "Der USB-Stick wurde abgezogen. Was vollständig kopiert war, ist darauf.",
+        "notReady": "Der USB-Stick ist nicht bereit.",
+        "readOnly": "Auf den USB-Stick kann nicht geschrieben werden. Verwende einen Stick mit exFAT oder FAT32.",
+        "timeout": "Der USB-Stick hat nicht rechtzeitig geantwortet."
+      },
+      "files": {
+        "busy": "Es wird bereits etwas kopiert. Warte, bis es fertig ist.",
+        "intoItself": "Ein Ordner kann nicht in sich selbst abgelegt werden.",
+        "notEnoughSpace": "Im Zielordner ist nicht genug Platz.",
+        "notFound": "Der Zielordner existiert nicht mehr.",
+        "readOnly": "In diesen Ordner kann nicht geschrieben werden.",
+        "timeout": "Das Kopieren hat zu lange gedauert und wurde beendet."
+      }
     },
     "backendErrors": {
       "noReason": "Das Backend hat keinen Grund genannt.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "Die Einstellung konnte nicht gespeichert werden",
       "filterList": "Die Filterliste konnte nicht geändert werden",
       "plateSolveFilter": "Wähle den Plate-Solving-Filter neu, er konnte nicht mitgenommen werden",
-      "trainedFlats": "Prüfe die Filter der trainierten Flats, nicht alle konnten mitgenommen werden"
+      "trainedFlats": "Prüfe die Filter der trainierten Flats, nicht alle konnten mitgenommen werden",
+      "usbCopy": "Kopieren auf den USB-Stick fehlgeschlagen"
     },
     "about": {
       "devChannelUnlocked": "Dev-Update-Kanal freigeschaltet.",
@@ -8190,7 +8209,7 @@
     },
     "filebrowser": {
       "title": "Dateibrowser",
-      "jumpToImagePath": "Bildspeicherpfad",
+      "jumpToImagePath": "Bilderordner",
       "goUp": "Hoch",
       "refresh": "Aktualisieren",
       "imagesOnly": "Nur Bilder/FITS",
@@ -8251,6 +8270,57 @@
         "header": "Header (wichtigste Schlüssel)",
         "unsupportedFile": "Dieser Dateityp kann nicht als Vorschau angezeigt werden und wird stattdessen auf dem Gerät gespeichert.",
         "previewFailed": "Die Vorschau konnte nicht erstellt werden. Nutze den Download-Button, um die Datei stattdessen zu speichern."
+      },
+      "contents": "Ordner: {directories}, Dateien: {files}",
+      "options": "Ansicht und neuer Ordner",
+      "rename": "Umbenennen",
+      "toUsb": "Auf USB",
+      "copyTo": "Kopieren",
+      "moveTo": "Verschieben",
+      "usb": {
+        "title": "USB-Stick {name}",
+        "free": "{free} von {total} frei",
+        "preparing": "Der Stick wird vorbereitet…",
+        "readOnly": "Auf diesen Stick kann nichts kopiert werden: Er ist schreibgeschützt oder hat ein Format, das hier nicht beschrieben werden kann, etwa das eines Mac- oder Linux-Sticks. Verwende einen Stick mit exFAT oder FAT32.",
+        "unreadable": "Dieser Stick kann nicht gelesen werden. Eventuell muss er am Computer formatiert werden (exFAT oder FAT32). Dabei wird alles darauf gelöscht.",
+        "ejected": "Du kannst den Stick jetzt abziehen.",
+        "counting": "Neue Bilder werden gesucht…",
+        "newImages": "Neue Bilder: {count} ({size})",
+        "allPresent": "Alle Bilder sind bereits auf dem Stick.",
+        "noImages": "Es gibt noch keine Bilder zum Kopieren.",
+        "tooLarge": "Zu groß für diesen Stick, FAT32 erlaubt 4 GB pro Datei: {count}",
+        "notAll": "Für alle neuen Bilder ist nicht genug Platz: {count} ({size}).",
+        "newestFit": "Die neuesten passen darauf: {count} ({size}).",
+        "full": "Der Stick ist voll.",
+        "copy": "Auf USB-Stick kopieren",
+        "copyNewest": "Neueste Bilder kopieren",
+        "eject": "Auswerfen",
+        "ejecting": "Wird abgeschlossen…",
+        "checking": "Es wird geprüft, was neu ist…",
+        "progress": "{files} von {totalFiles} Dateien, {done} von {total}",
+        "doNotUnplug": "Zieh den Stick noch nicht ab. Das Kopieren läuft weiter, wenn du die App schließt.",
+        "done": "Kopiert: {count} ({size})",
+        "failed": "Nicht lesbar: {count}",
+        "noRoom": "Kein Platz mehr: {count}",
+        "stillInUse": "Alles ist kopiert, aber der Stick konnte noch nicht ausgeworfen werden. Tippe auf „Auswerfen“, bevor du ihn abziehst.",
+        "canceled": "Das Kopieren wurde abgebrochen. Was vollständig kopiert wurde, bleibt auf dem Stick.",
+        "lastDone": "Der letzte Kopiervorgang ist fertig und der Stick wurde ausgeworfen. Du kannst ihn abziehen.",
+        "chooseDrive": "Welcher USB-Stick?",
+        "hintTitle": "USB-Stick {name} erkannt",
+        "hintText": "Möchtest du deine Bilder darauf kopieren?",
+        "hintAction": "Anzeigen",
+        "finishedTitle": "Bilder kopiert"
+      },
+      "transfer": {
+        "copyTitle": "In Ordner kopieren",
+        "moveTitle": "In Ordner verschieben",
+        "copyHere": "Hierher kopieren",
+        "moveHere": "Hierher verschieben",
+        "noFolders": "Hier sind keine Ordner.",
+        "copying": "Wird kopiert…",
+        "moving": "Wird verschoben…",
+        "failedTitle": "Nicht alles hat geklappt",
+        "someFailed": "Konnten nicht kopiert oder verschoben werden: {count}. Die Originale sind noch da."
       }
     },
     "sequenceCreator": {

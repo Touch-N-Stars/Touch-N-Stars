@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "No es seguro que la montura se haya detenido. Revisa la montura y pulsa detener.",
       "stopNotSent": "La parada no llegó al equipo porque se perdió la conexión. Revisa la montura y vuelve a pulsar detener si hace falta.",
       "timeout": "{device}: no terminó a tiempo.",
-      "unsafe": "El monitor de seguridad indica condiciones no seguras."
+      "unsafe": "El monitor de seguridad indica condiciones no seguras.",
+      "storage": {
+        "busy": "Ya se está copiando algo. Espera a que termine.",
+        "inUse": "Otro programa sigue usando la memoria USB. Ciérralo y expulsa la memoria de nuevo.",
+        "noImageFolder": "La carpeta de imágenes del perfil no existe.",
+        "notEnoughSpace": "No hay suficiente espacio en la memoria USB.",
+        "notFound": "Se ha desconectado la memoria USB. Lo que se copió por completo está en ella.",
+        "notReady": "La memoria USB no está lista.",
+        "readOnly": "No se puede escribir en la memoria USB. Usa una con exFAT o FAT32.",
+        "timeout": "La memoria USB no respondió a tiempo."
+      },
+      "files": {
+        "busy": "Ya se está copiando algo. Espera a que termine.",
+        "intoItself": "Una carpeta no se puede poner dentro de sí misma.",
+        "notEnoughSpace": "No hay suficiente espacio en la carpeta de destino.",
+        "notFound": "La carpeta de destino ya no existe.",
+        "readOnly": "No se puede escribir en esta carpeta.",
+        "timeout": "La copia tardó demasiado y se detuvo."
+      }
     },
     "backendErrors": {
       "noReason": "El backend no indicó ningún motivo.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "No se pudo guardar el ajuste",
       "filterList": "No se pudo cambiar la lista de filtros",
       "plateSolveFilter": "Elige de nuevo el filtro de plate solving, no se pudo trasladar",
-      "trainedFlats": "Revisa los filtros de los flats entrenados, no se pudieron trasladar todos"
+      "trainedFlats": "Revisa los filtros de los flats entrenados, no se pudieron trasladar todos",
+      "usbCopy": "Error al copiar en la memoria USB"
     },
     "about": {
       "devChannelUnlocked": "Canal de actualización dev desbloqueado.",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "Explorador de archivos",
-      "jumpToImagePath": "Ruta de guardado de la imagen",
+      "jumpToImagePath": "Carpeta de imágenes",
       "goUp": "Subir",
       "refresh": "Actualizar",
       "imagesOnly": "Sólo imagenes/FITS",
@@ -9862,6 +9881,57 @@
         "header": "Cabecera (claves principales)",
         "unsupportedFile": "Este tipo de archivo no se puede previsualizar; se guardará en el dispositivo.",
         "previewFailed": "No se pudo generar la vista previa. Usa el botón de descarga para guardar el archivo."
+      },
+      "contents": "Carpetas: {directories}, archivos: {files}",
+      "options": "Vista y nueva carpeta",
+      "rename": "Renombrar",
+      "toUsb": "A USB",
+      "copyTo": "Copiar",
+      "moveTo": "Mover",
+      "usb": {
+        "title": "Memoria USB {name}",
+        "free": "{free} de {total} libres",
+        "preparing": "Preparando la memoria…",
+        "readOnly": "No se puede copiar nada en esta memoria: está protegida contra escritura o aquí no se puede escribir en su formato, como el de una memoria de Mac o Linux. Usa una con exFAT o FAT32.",
+        "unreadable": "No se puede leer esta memoria. Quizá haya que formatearla en un ordenador (exFAT o FAT32), lo que borra todo su contenido.",
+        "ejected": "Ya puedes desconectar la memoria.",
+        "counting": "Buscando imágenes nuevas…",
+        "newImages": "Imágenes nuevas: {count} ({size})",
+        "allPresent": "Todas las imágenes ya están en la memoria.",
+        "noImages": "Todavía no hay imágenes que copiar.",
+        "tooLarge": "Demasiado grandes para esta memoria, FAT32 permite 4 GB por archivo: {count}",
+        "notAll": "No hay espacio suficiente para todas las imágenes nuevas: {count} ({size}).",
+        "newestFit": "Caben las más recientes: {count} ({size}).",
+        "full": "La memoria está llena.",
+        "copy": "Copiar a la memoria USB",
+        "copyNewest": "Copiar las más recientes",
+        "eject": "Expulsar",
+        "ejecting": "Finalizando…",
+        "checking": "Comprobando qué hay nuevo…",
+        "progress": "{files} de {totalFiles} archivos, {done} de {total}",
+        "doNotUnplug": "No desconectes la memoria todavía. La copia continúa aunque cierres la app.",
+        "done": "Copiadas: {count} ({size})",
+        "failed": "No se pudieron leer: {count}",
+        "noRoom": "No cabían: {count}",
+        "stillInUse": "Todo está copiado, pero la memoria aún no se ha podido expulsar. Toca «Expulsar» antes de desconectarla.",
+        "canceled": "Se canceló la copia. Lo que se copió por completo queda en la memoria.",
+        "lastDone": "La última copia ha terminado y la memoria se ha expulsado. Puedes desconectarla.",
+        "chooseDrive": "¿Qué memoria USB?",
+        "hintTitle": "Memoria USB {name} detectada",
+        "hintText": "¿Quieres copiar tus imágenes en ella?",
+        "hintAction": "Mostrar",
+        "finishedTitle": "Imágenes copiadas"
+      },
+      "transfer": {
+        "copyTitle": "Copiar a una carpeta",
+        "moveTitle": "Mover a una carpeta",
+        "copyHere": "Copiar aquí",
+        "moveHere": "Mover aquí",
+        "noFolders": "Aquí no hay carpetas.",
+        "copying": "Copiando…",
+        "moving": "Moviendo…",
+        "failedTitle": "No todo ha funcionado",
+        "someFailed": "No se pudieron copiar o mover: {count}. Los originales siguen ahí."
       }
     },
     "supernovae": {

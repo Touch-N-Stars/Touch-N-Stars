@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Het is niet zeker dat de montering is gestopt. Controleer de montering en druk op stop.",
       "stopNotSent": "De stop bereikte de setup niet omdat de verbinding is verbroken. Controleer de montering en druk zo nodig opnieuw op stop.",
       "timeout": "{device}: niet op tijd klaar.",
-      "unsafe": "De veiligheidsmonitor meldt onveilige omstandigheden."
+      "unsafe": "De veiligheidsmonitor meldt onveilige omstandigheden.",
+      "storage": {
+        "busy": "Er wordt al iets gekopieerd. Wacht tot het klaar is.",
+        "inUse": "Een ander programma gebruikt de USB-stick nog. Sluit het en werp de stick opnieuw uit.",
+        "noImageFolder": "De afbeeldingenmap van het profiel bestaat niet.",
+        "notEnoughSpace": "Er is niet genoeg ruimte op de USB-stick.",
+        "notFound": "De USB-stick is losgekoppeld. Wat volledig was gekopieerd, staat erop.",
+        "notReady": "De USB-stick is niet gereed.",
+        "readOnly": "Er kan niet naar de USB-stick worden geschreven. Gebruik een stick met exFAT of FAT32.",
+        "timeout": "De USB-stick reageerde niet op tijd."
+      },
+      "files": {
+        "busy": "Er wordt al iets gekopieerd. Wacht tot het klaar is.",
+        "intoItself": "Een map kan niet in zichzelf worden geplaatst.",
+        "notEnoughSpace": "Er is niet genoeg ruimte in de doelmap.",
+        "notFound": "De doelmap bestaat niet meer.",
+        "readOnly": "Er kan niet naar deze map worden geschreven.",
+        "timeout": "Het kopiëren duurde te lang en is gestopt."
+      }
     },
     "backendErrors": {
       "noReason": "De backend gaf geen reden op.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "De instelling kon niet worden opgeslagen",
       "filterList": "De filterlijst kon niet worden gewijzigd",
       "plateSolveFilter": "Kies het filter voor plate solving opnieuw, het kon niet worden meeverplaatst",
-      "trainedFlats": "Controleer de filters van de getrainde flats, niet alle konden worden meeverplaatst"
+      "trainedFlats": "Controleer de filters van de getrainde flats, niet alle konden worden meeverplaatst",
+      "usbCopy": "Kopiëren naar de USB-stick mislukt"
     },
     "about": {
       "devChannelUnlocked": "Dev Update Kanaal ontgrendeld.",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Afbeeldingenmap",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9862,6 +9881,57 @@
         "header": "Header (belangrijkste sleutels)",
         "unsupportedFile": "Dit bestandstype kan niet worden voorvertoond en wordt in plaats daarvan op het apparaat opgeslagen.",
         "previewFailed": "De voorvertoning kon niet worden gemaakt. Gebruik de downloadknop om het bestand op te slaan."
+      },
+      "contents": "Mappen: {directories}, bestanden: {files}",
+      "options": "Weergave en nieuwe map",
+      "rename": "Hernoemen",
+      "toUsb": "Naar USB",
+      "copyTo": "Kopiëren",
+      "moveTo": "Verplaatsen",
+      "usb": {
+        "title": "USB-stick {name}",
+        "free": "{free} van {total} vrij",
+        "preparing": "De stick wordt voorbereid…",
+        "readOnly": "Er kan niets naar deze stick worden gekopieerd: hij is tegen schrijven beveiligd, of het formaat kan hier niet worden beschreven, zoals dat van een Mac- of Linux-stick. Gebruik een stick met exFAT of FAT32.",
+        "unreadable": "Deze stick kan niet worden gelezen. Mogelijk moet hij op een computer worden geformatteerd (exFAT of FAT32), waarbij alles erop wordt gewist.",
+        "ejected": "Je kunt de stick nu loskoppelen.",
+        "counting": "Nieuwe afbeeldingen zoeken…",
+        "newImages": "Nieuwe afbeeldingen: {count} ({size})",
+        "allPresent": "Alle afbeeldingen staan al op de stick.",
+        "noImages": "Er zijn nog geen afbeeldingen om te kopiëren.",
+        "tooLarge": "Te groot voor deze stick, FAT32 staat 4 GB per bestand toe: {count}",
+        "notAll": "Er is niet genoeg ruimte voor alle nieuwe afbeeldingen: {count} ({size}).",
+        "newestFit": "De nieuwste passen erop: {count} ({size}).",
+        "full": "De stick is vol.",
+        "copy": "Naar USB-stick kopiëren",
+        "copyNewest": "Nieuwste kopiëren",
+        "eject": "Uitwerpen",
+        "ejecting": "Afronden…",
+        "checking": "Controleren wat nieuw is…",
+        "progress": "{files} van {totalFiles} bestanden, {done} van {total}",
+        "doNotUnplug": "Koppel de stick nog niet los. Het kopiëren gaat door als je de app sluit.",
+        "done": "Gekopieerd: {count} ({size})",
+        "failed": "Niet leesbaar: {count}",
+        "noRoom": "Paste niet: {count}",
+        "stillInUse": "Alles is gekopieerd, maar de stick kon nog niet worden uitgeworpen. Tik op ‘Uitwerpen’ voordat je hem loskoppelt.",
+        "canceled": "Het kopiëren is geannuleerd. Wat volledig is gekopieerd, blijft op de stick.",
+        "lastDone": "De laatste kopie is klaar en de stick is uitgeworpen. Je kunt hem loskoppelen.",
+        "chooseDrive": "Welke USB-stick?",
+        "hintTitle": "USB-stick {name} gedetecteerd",
+        "hintText": "Wil je je afbeeldingen erop kopiëren?",
+        "hintAction": "Tonen",
+        "finishedTitle": "Afbeeldingen gekopieerd"
+      },
+      "transfer": {
+        "copyTitle": "Naar map kopiëren",
+        "moveTitle": "Naar map verplaatsen",
+        "copyHere": "Hierheen kopiëren",
+        "moveHere": "Hierheen verplaatsen",
+        "noFolders": "Geen mappen hier.",
+        "copying": "Kopiëren…",
+        "moving": "Verplaatsen…",
+        "failedTitle": "Niet alles is gelukt",
+        "someFailed": "Kon niet worden gekopieerd of verplaatst: {count}. De originelen zijn er nog."
       }
     },
     "phd2logviewer": {

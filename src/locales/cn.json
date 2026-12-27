@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "无法确定赤道仪是否已停止。请检查赤道仪并按停止。",
       "stopNotSent": "连接已断开，停止指令未送达设备。请检查赤道仪，必要时再次按停止。",
       "timeout": "{device}：未能及时完成。",
-      "unsafe": "安全监视器报告条件不安全。"
+      "unsafe": "安全监视器报告条件不安全。",
+      "storage": {
+        "busy": "正在复制其他内容，请等待完成。",
+        "inUse": "另一个程序仍在使用 U 盘。请关闭该程序，然后再次弹出 U 盘。",
+        "noImageFolder": "配置文件中的图像文件夹不存在。",
+        "notEnoughSpace": "U 盘空间不足。",
+        "notFound": "U 盘已被拔出。已完整复制的文件在 U 盘上。",
+        "notReady": "U 盘尚未就绪。",
+        "readOnly": "无法写入 U 盘。请使用 exFAT 或 FAT32 格式的 U 盘。",
+        "timeout": "U 盘未及时响应。"
+      },
+      "files": {
+        "busy": "正在复制其他内容，请等待完成。",
+        "intoItself": "无法将文件夹放入其自身。",
+        "notEnoughSpace": "目标文件夹空间不足。",
+        "notFound": "目标文件夹已不存在。",
+        "readOnly": "无法写入此文件夹。",
+        "timeout": "复制时间过长，已停止。"
+      }
     },
     "backendErrors": {
       "noReason": "后端未给出原因。",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "无法保存设置",
       "filterList": "无法更改滤镜列表",
       "plateSolveFilter": "请重新选择解析滤镜，未能随之移动",
-      "trainedFlats": "请检查已训练平场的滤镜，未能全部随之移动"
+      "trainedFlats": "请检查已训练平场的滤镜，未能全部随之移动",
+      "usbCopy": "复制到 U 盘失败"
     },
     "about": {
       "devChannelUnlocked": "开发版更新通道已解锁。",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "图像文件夹",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9862,6 +9881,57 @@
         "header": "头信息（主要关键字）",
         "unsupportedFile": "此文件类型无法预览，将改为保存到设备。",
         "previewFailed": "无法渲染预览。请使用下载按钮保存文件。"
+      },
+      "contents": "文件夹：{directories}，文件：{files}",
+      "options": "视图和新建文件夹",
+      "rename": "重命名",
+      "toUsb": "到 USB",
+      "copyTo": "复制",
+      "moveTo": "移动",
+      "usb": {
+        "title": "U 盘 {name}",
+        "free": "可用 {free}，共 {total}",
+        "preparing": "正在准备 U 盘…",
+        "readOnly": "无法向此 U 盘复制：它已写保护，或其格式在此处无法写入，例如 Mac 或 Linux 格式。请使用 exFAT 或 FAT32 格式的 U 盘。",
+        "unreadable": "无法读取此 U 盘。可能需要在电脑上格式化（exFAT 或 FAT32），这会删除其中的所有内容。",
+        "ejected": "现在可以拔出 U 盘了。",
+        "counting": "正在查找新图像…",
+        "newImages": "新图像：{count}（{size}）",
+        "allPresent": "所有图像都已在 U 盘上。",
+        "noImages": "还没有可复制的图像。",
+        "tooLarge": "对此 U 盘来说过大，FAT32 每个文件最大 4 GB：{count}",
+        "notAll": "空间不足，无法容纳所有新图像：{count}（{size}）。",
+        "newestFit": "可容纳最新的图像：{count}（{size}）。",
+        "full": "U 盘已满。",
+        "copy": "复制到 U 盘",
+        "copyNewest": "复制最新图像",
+        "eject": "弹出",
+        "ejecting": "正在完成…",
+        "checking": "正在检查新内容…",
+        "progress": "{files}/{totalFiles} 个文件，{done}/{total}",
+        "doNotUnplug": "请先不要拔出 U 盘。关闭应用后复制仍会继续。",
+        "done": "已复制：{count}（{size}）",
+        "failed": "无法读取：{count}",
+        "noRoom": "空间不足：{count}",
+        "stillInUse": "已全部复制，但尚未能弹出 U 盘。请在拔出前点按“弹出”。",
+        "canceled": "复制已取消。已完整复制的文件保留在 U 盘上。",
+        "lastDone": "上次复制已完成，U 盘已弹出，可以拔出。",
+        "chooseDrive": "选择哪个 U 盘？",
+        "hintTitle": "检测到 U 盘 {name}",
+        "hintText": "要把图像复制到 U 盘吗？",
+        "hintAction": "显示",
+        "finishedTitle": "图像已复制"
+      },
+      "transfer": {
+        "copyTitle": "复制到文件夹",
+        "moveTitle": "移动到文件夹",
+        "copyHere": "复制到此处",
+        "moveHere": "移动到此处",
+        "noFolders": "此处没有文件夹。",
+        "copying": "正在复制…",
+        "moving": "正在移动…",
+        "failedTitle": "部分操作未成功",
+        "someFailed": "无法复制或移动：{count}。原始文件仍在。"
       }
     },
     "phd2logviewer": {

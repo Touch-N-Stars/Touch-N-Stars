@@ -31,7 +31,7 @@ On the way the file browser becomes easier to use: the list is in view at once, 
 5. After a cancel or when the drive was pulled out, no incomplete file has a real name on the drive, and the next copy goes on from there.
 6. Too little space, a write-protected drive and files over 4 GB on FAT32 are told before the copy starts. Without space for all, the newest images that fit can be copied.
 7. "You can unplug the drive now" appears only after everything was written and the drive was ejected.
-8. When a drive is plugged in, the app offers to copy once, on every page. The file browser is on in new installations; whoever has the app already keeps their setting.
+8. When a drive is plugged in, the app offers to copy once, on every page. The file browser is on in new installations and is switched on once for whoever has the app already; switched off afterwards it stays off.
 9. Files and folders can be copied and moved to another folder. Nothing is overwritten, and to another drive the originals are deleted only after everything was copied.
 10. FITS and XISF files show a thumbnail in the list, others a symbol.
 
@@ -42,7 +42,7 @@ On the way the file browser becomes easier to use: the list is in view at once, 
 | Runtime modes    | yes     | feature-detected: only a plugin that delivers the topic `storage` offers any of this                        |
 | Polling          | no      | topics `storage` and `jobs`; no poller in the app                                                           |
 | Mobile           | yes     | looked at in 360, 390 and 1024 px in the browser                                                            |
-| i18n             | yes     | `en.json`; the other 13 languages come in one batch                                                         |
+| i18n             | yes     | `en.json`; the other 13 languages translated by the agent, not checked by native speakers                   |
 | Equipment safety | yes     | moves nothing. While a sequence runs or the camera exposes it copies at most 10 MB/s                        |
 | Error paths      | yes     | every error code has a text; a copy that fails is told on every page                                        |
 | Native           | no      | the drive is at the computer, not at the phone                                                              |
@@ -51,4 +51,4 @@ On the way the file browser becomes easier to use: the list is in view at once, 
 
 ## Open questions
 
-- Users who have the app already have the file browser switched off unless they turned it on, so they see neither the card nor the notice. Should it be switched on for them once? (maintainer)
+None.

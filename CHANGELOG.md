@@ -75,7 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Settings: The updates of the app and of PINS are now on one page that shows the version and state of both. The connection is listed under App.
 - Tutorial: The tour is new. It follows the course of a night and matches the navigation you chose. It is now available in every language.
 - PINS: The app now looks for PINS updates by itself once a day and right after an app update. A dot in the navigation and a note on the start page point to them.
-- File browser: The list is in view at once, rarely used options are behind a button. It is switched on in new installations.
+- File browser: The list is in view at once, rarely used options are behind a button. It is now switched on; you can switch it off in the settings.
 
 ### Fixed
 

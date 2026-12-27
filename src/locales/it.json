@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Non è certo che la montatura si sia fermata. Controlla la montatura e premi arresto.",
       "stopNotSent": "L'arresto non è arrivato al setup perché la connessione è stata persa. Controlla la montatura e, se necessario, premi di nuovo arresto.",
       "timeout": "{device}: non ha terminato in tempo.",
-      "unsafe": "Il monitor di sicurezza segnala condizioni non sicure."
+      "unsafe": "Il monitor di sicurezza segnala condizioni non sicure.",
+      "storage": {
+        "busy": "È già in corso una copia. Attendi che sia terminata.",
+        "inUse": "Un altro programma sta ancora usando la chiavetta USB. Chiudilo ed espelli di nuovo la chiavetta.",
+        "noImageFolder": "La cartella immagini del profilo non esiste.",
+        "notEnoughSpace": "Non c'è abbastanza spazio sulla chiavetta USB.",
+        "notFound": "La chiavetta USB è stata scollegata. Ciò che era stato copiato per intero è presente.",
+        "notReady": "La chiavetta USB non è pronta.",
+        "readOnly": "Impossibile scrivere sulla chiavetta USB. Usane una con exFAT o FAT32.",
+        "timeout": "La chiavetta USB non ha risposto in tempo."
+      },
+      "files": {
+        "busy": "È già in corso una copia. Attendi che sia terminata.",
+        "intoItself": "Una cartella non può essere inserita in sé stessa.",
+        "notEnoughSpace": "Non c'è abbastanza spazio nella cartella di destinazione.",
+        "notFound": "La cartella di destinazione non esiste più.",
+        "readOnly": "Impossibile scrivere in questa cartella.",
+        "timeout": "La copia ha richiesto troppo tempo ed è stata interrotta."
+      }
     },
     "backendErrors": {
       "noReason": "Il backend non ha indicato alcun motivo.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "Impossibile salvare l'impostazione",
       "filterList": "Impossibile modificare l'elenco dei filtri",
       "plateSolveFilter": "Scegli di nuovo il filtro per il plate solving, non è stato possibile spostarlo",
-      "trainedFlats": "Controlla i filtri dei flat addestrati, non è stato possibile spostarli tutti"
+      "trainedFlats": "Controlla i filtri dei flat addestrati, non è stato possibile spostarli tutti",
+      "usbCopy": "Copia sulla chiavetta USB non riuscita"
     },
     "about": {
       "devChannelUnlocked": "Canale di aggiornamento dev sbloccato.",
@@ -9806,7 +9825,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Cartella immagini",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9867,6 +9886,57 @@
         "header": "Header (chiavi principali)",
         "unsupportedFile": "Questo tipo di file non può essere visualizzato in anteprima, verrà salvato sul dispositivo.",
         "previewFailed": "Impossibile generare l'anteprima. Usa il pulsante di download per salvare il file."
+      },
+      "contents": "Cartelle: {directories}, file: {files}",
+      "options": "Vista e nuova cartella",
+      "rename": "Rinomina",
+      "toUsb": "Su USB",
+      "copyTo": "Copia",
+      "moveTo": "Sposta",
+      "usb": {
+        "title": "Chiavetta USB {name}",
+        "free": "{free} liberi su {total}",
+        "preparing": "Preparazione della chiavetta…",
+        "readOnly": "Non si può copiare nulla su questa chiavetta: è protetta da scrittura oppure ha un formato che qui non è scrivibile, come quello di una chiavetta Mac o Linux. Usane una con exFAT o FAT32.",
+        "unreadable": "Impossibile leggere questa chiavetta. Forse va formattata su un computer (exFAT o FAT32), operazione che ne cancella tutto il contenuto.",
+        "ejected": "Ora puoi scollegare la chiavetta.",
+        "counting": "Ricerca di nuove immagini…",
+        "newImages": "Nuove immagini: {count} ({size})",
+        "allPresent": "Tutte le immagini sono già sulla chiavetta.",
+        "noImages": "Non ci sono ancora immagini da copiare.",
+        "tooLarge": "Troppo grandi per questa chiavetta, FAT32 consente 4 GB per file: {count}",
+        "notAll": "Non c'è abbastanza spazio per tutte le nuove immagini: {count} ({size}).",
+        "newestFit": "Le più recenti ci stanno: {count} ({size}).",
+        "full": "La chiavetta è piena.",
+        "copy": "Copia sulla chiavetta USB",
+        "copyNewest": "Copia le più recenti",
+        "eject": "Espelli",
+        "ejecting": "Completamento…",
+        "checking": "Verifica delle novità…",
+        "progress": "{files} di {totalFiles} file, {done} di {total}",
+        "doNotUnplug": "Non scollegare ancora la chiavetta. La copia continua anche se chiudi l'app.",
+        "done": "Copiate: {count} ({size})",
+        "failed": "Non leggibili: {count}",
+        "noRoom": "Senza spazio: {count}",
+        "stillInUse": "Tutto è stato copiato, ma non è stato ancora possibile espellere la chiavetta. Tocca «Espelli» prima di scollegarla.",
+        "canceled": "La copia è stata annullata. Ciò che è stato copiato per intero resta sulla chiavetta.",
+        "lastDone": "L'ultima copia è terminata e la chiavetta è stata espulsa. Puoi scollegarla.",
+        "chooseDrive": "Quale chiavetta USB?",
+        "hintTitle": "Chiavetta USB {name} rilevata",
+        "hintText": "Vuoi copiarvi le tue immagini?",
+        "hintAction": "Mostra",
+        "finishedTitle": "Immagini copiate"
+      },
+      "transfer": {
+        "copyTitle": "Copia in una cartella",
+        "moveTitle": "Sposta in una cartella",
+        "copyHere": "Copia qui",
+        "moveHere": "Sposta qui",
+        "noFolders": "Nessuna cartella qui.",
+        "copying": "Copia in corso…",
+        "moving": "Spostamento in corso…",
+        "failedTitle": "Non tutto è riuscito",
+        "someFailed": "Impossibile copiare o spostare: {count}. Gli originali sono ancora presenti."
       }
     },
     "phd2logviewer": {

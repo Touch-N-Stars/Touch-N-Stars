@@ -38,7 +38,12 @@ const CASES = [
     key: 'pins',
     kept: ['timeSyncEnabled', 'timeSyncChosen', 'suppressTimeWarning'],
   },
-  { name: 'plugin store', useStore: usePluginStore, key: 'pluginStore', kept: ['plugins'] },
+  {
+    name: 'plugin store',
+    useStore: usePluginStore,
+    key: 'pluginStore',
+    kept: ['plugins', 'switchedOnOnce'],
+  },
   {
     name: 'sequence shortcuts',
     useStore: useShortcutsStore,

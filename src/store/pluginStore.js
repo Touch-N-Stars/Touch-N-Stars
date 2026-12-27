@@ -2,9 +2,14 @@ import { defineStore } from 'pinia';
 import { markRaw } from 'vue';
 import { loadAllPluginsMetadata, importPlugin } from '@/utils/pluginDiscovery';
 
+// Plugins that became part of the normal app after users had already stored them as switched off.
+// They are switched on once; whoever switches them off afterwards keeps them off.
+const SWITCH_ON_ONCE = ['filebrowser'];
+
 export const usePluginStore = defineStore('pluginStore', {
   state: () => ({
     plugins: [],
+    switchedOnOnce: [],
     navigationItems: [],
     isInitialized: false,
   }),
@@ -88,6 +93,10 @@ export const usePluginStore = defineStore('pluginStore', {
         const userSettings = new Map();
         this.plugins.forEach((plugin) => {
           userSettings.set(plugin.id, { enabled: plugin.enabled });
+        });
+        SWITCH_ON_ONCE.filter((id) => !this.switchedOnOnce.includes(id)).forEach((id) => {
+          userSettings.set(id, { enabled: true });
+          this.switchedOnOnce.push(id);
         });
 
         // Clear plugins array and reload with fresh metadata
@@ -199,9 +208,9 @@ export const usePluginStore = defineStore('pluginStore', {
     },
   },
   // pinia-plugin-persistedstate v4: the key defaults to the store id ('pluginStore'),
-  // where the users' plugin choices are stored. Only the plugin list is kept; the rest
-  // is rebuilt on every start (main.js loads with forceReload).
+  // where the users' plugin choices are stored. Only the plugin list and what was
+  // switched on once are kept; the rest is rebuilt on every start (main.js loads with forceReload).
   persist: {
-    pick: ['plugins'],
+    pick: ['plugins', 'switchedOnOnce'],
   },
 });

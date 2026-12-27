@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Il n'est pas certain que la monture se soit arrêtée. Vérifiez la monture et appuyez sur arrêter.",
       "stopNotSent": "L'arrêt n'est pas parvenu à l'équipement car la connexion a été perdue. Vérifiez la monture et appuyez à nouveau sur arrêter si nécessaire.",
       "timeout": "{device} : pas terminé à temps.",
-      "unsafe": "Le moniteur de sécurité signale des conditions dangereuses."
+      "unsafe": "Le moniteur de sécurité signale des conditions dangereuses.",
+      "storage": {
+        "busy": "Une copie est déjà en cours. Attends qu'elle soit terminée.",
+        "inUse": "Un autre programme utilise encore la clé USB. Ferme-le et éjecte à nouveau la clé.",
+        "noImageFolder": "Le dossier d'images du profil n'existe pas.",
+        "notEnoughSpace": "Il n'y a pas assez d'espace sur la clé USB.",
+        "notFound": "La clé USB a été retirée. Ce qui avait été entièrement copié s'y trouve.",
+        "notReady": "La clé USB n'est pas prête.",
+        "readOnly": "Impossible d'écrire sur la clé USB. Utilise une clé en exFAT ou FAT32.",
+        "timeout": "La clé USB n'a pas répondu à temps."
+      },
+      "files": {
+        "busy": "Une copie est déjà en cours. Attends qu'elle soit terminée.",
+        "intoItself": "Un dossier ne peut pas être placé dans lui-même.",
+        "notEnoughSpace": "Il n'y a pas assez d'espace dans le dossier cible.",
+        "notFound": "Le dossier cible n'existe plus.",
+        "readOnly": "Impossible d'écrire dans ce dossier.",
+        "timeout": "La copie a pris trop de temps et a été arrêtée."
+      }
     },
     "backendErrors": {
       "noReason": "Le backend n'a donné aucune raison.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "Impossible d'enregistrer le réglage",
       "filterList": "Impossible de modifier la liste des filtres",
       "plateSolveFilter": "Choisissez à nouveau le filtre de résolution astrométrique, il n'a pas pu être déplacé",
-      "trainedFlats": "Vérifiez les filtres des flats entraînés, tous n'ont pas pu être déplacés"
+      "trainedFlats": "Vérifiez les filtres des flats entraînés, tous n'ont pas pu être déplacés",
+      "usbCopy": "Échec de la copie sur la clé USB"
     },
     "about": {
       "devChannelUnlocked": "Canal de mise à jour dev déverrouillé.",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Dossier d'images",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9862,6 +9881,57 @@
         "header": "En-tête (clés principales)",
         "unsupportedFile": "Ce type de fichier ne peut pas être prévisualisé, il sera enregistré sur l’appareil à la place.",
         "previewFailed": "L’aperçu n’a pas pu être généré. Utilisez le bouton de téléchargement pour enregistrer le fichier."
+      },
+      "contents": "Dossiers : {directories}, fichiers : {files}",
+      "options": "Affichage et nouveau dossier",
+      "rename": "Renommer",
+      "toUsb": "Vers USB",
+      "copyTo": "Copier",
+      "moveTo": "Déplacer",
+      "usb": {
+        "title": "Clé USB {name}",
+        "free": "{free} libres sur {total}",
+        "preparing": "Préparation de la clé…",
+        "readOnly": "Rien ne peut être copié sur cette clé : elle est protégée en écriture, ou son format n'est pas accessible en écriture ici, comme celui d'une clé Mac ou Linux. Utilise une clé en exFAT ou FAT32.",
+        "unreadable": "Cette clé est illisible. Il faut peut-être la formater sur un ordinateur (exFAT ou FAT32), ce qui efface tout son contenu.",
+        "ejected": "Tu peux maintenant retirer la clé.",
+        "counting": "Recherche de nouvelles images…",
+        "newImages": "Nouvelles images : {count} ({size})",
+        "allPresent": "Toutes les images sont déjà sur la clé.",
+        "noImages": "Il n'y a pas encore d'images à copier.",
+        "tooLarge": "Trop volumineux pour cette clé, FAT32 permet 4 Go par fichier : {count}",
+        "notAll": "Il n'y a pas assez d'espace pour toutes les nouvelles images : {count} ({size}).",
+        "newestFit": "Les plus récentes tiennent : {count} ({size}).",
+        "full": "La clé est pleine.",
+        "copy": "Copier sur la clé USB",
+        "copyNewest": "Copier les plus récentes",
+        "eject": "Éjecter",
+        "ejecting": "Finalisation…",
+        "checking": "Recherche des nouveautés…",
+        "progress": "{files} fichiers sur {totalFiles}, {done} sur {total}",
+        "doNotUnplug": "Ne retire pas encore la clé. La copie continue même si tu fermes l'application.",
+        "done": "Copiées : {count} ({size})",
+        "failed": "Illisibles : {count}",
+        "noRoom": "Pas assez de place : {count}",
+        "stillInUse": "Tout est copié, mais la clé n'a pas encore pu être éjectée. Appuie sur « Éjecter » avant de la retirer.",
+        "canceled": "La copie a été annulée. Ce qui a été entièrement copié reste sur la clé.",
+        "lastDone": "La dernière copie est terminée et la clé a été éjectée. Tu peux la retirer.",
+        "chooseDrive": "Quelle clé USB ?",
+        "hintTitle": "Clé USB {name} détectée",
+        "hintText": "Veux-tu y copier tes images ?",
+        "hintAction": "Afficher",
+        "finishedTitle": "Images copiées"
+      },
+      "transfer": {
+        "copyTitle": "Copier dans un dossier",
+        "moveTitle": "Déplacer dans un dossier",
+        "copyHere": "Copier ici",
+        "moveHere": "Déplacer ici",
+        "noFolders": "Aucun dossier ici.",
+        "copying": "Copie en cours…",
+        "moving": "Déplacement en cours…",
+        "failedTitle": "Tout n'a pas fonctionné",
+        "someFailed": "Impossible de copier ou de déplacer : {count}. Les originaux sont toujours là."
       }
     },
     "phd2logviewer": {

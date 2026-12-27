@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "마운트가 정지했는지 확실하지 않습니다. 마운트를 확인하고 정지를 누르세요.",
       "stopNotSent": "연결이 끊어져 정지 명령이 장비에 전달되지 않았습니다. 마운트를 확인하고 필요하면 정지를 다시 누르세요.",
       "timeout": "{device}: 제시간에 완료되지 않았습니다.",
-      "unsafe": "안전 모니터가 안전하지 않은 상태를 보고합니다."
+      "unsafe": "안전 모니터가 안전하지 않은 상태를 보고합니다.",
+      "storage": {
+        "busy": "이미 복사 중입니다. 끝날 때까지 기다려 주세요.",
+        "inUse": "다른 프로그램이 아직 USB 드라이브를 사용 중입니다. 종료한 후 다시 꺼내 주세요.",
+        "noImageFolder": "프로필의 이미지 폴더가 없습니다.",
+        "notEnoughSpace": "USB 드라이브에 공간이 부족합니다.",
+        "notFound": "USB 드라이브가 분리되었습니다. 완전히 복사된 파일은 드라이브에 있습니다.",
+        "notReady": "USB 드라이브가 준비되지 않았습니다.",
+        "readOnly": "USB 드라이브에 쓸 수 없습니다. exFAT 또는 FAT32 드라이브를 사용하세요.",
+        "timeout": "USB 드라이브가 제시간에 응답하지 않았습니다."
+      },
+      "files": {
+        "busy": "이미 복사 중입니다. 끝날 때까지 기다려 주세요.",
+        "intoItself": "폴더를 자기 자신 안에 넣을 수 없습니다.",
+        "notEnoughSpace": "대상 폴더에 공간이 부족합니다.",
+        "notFound": "대상 폴더가 더 이상 없습니다.",
+        "readOnly": "이 폴더에는 쓸 수 없습니다.",
+        "timeout": "복사가 너무 오래 걸려 중지되었습니다."
+      }
     },
     "backendErrors": {
       "noReason": "백엔드가 이유를 알려주지 않았습니다.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "설정을 저장할 수 없습니다",
       "filterList": "필터 목록을 변경할 수 없습니다",
       "plateSolveFilter": "플레이트 솔빙 필터를 다시 선택하세요. 함께 옮기지 못했습니다",
-      "trainedFlats": "학습된 플랫의 필터를 확인하세요. 일부를 함께 옮기지 못했습니다"
+      "trainedFlats": "학습된 플랫의 필터를 확인하세요. 일부를 함께 옮기지 못했습니다",
+      "usbCopy": "USB 드라이브로 복사하지 못했습니다"
     },
     "about": {
       "devChannelUnlocked": "개발 업데이트 채널이 잠금 해제되었습니다.",
@@ -8185,7 +8204,7 @@
     },
     "filebrowser": {
       "title": "파일 브라우저",
-      "jumpToImagePath": "이미지 저장 경로",
+      "jumpToImagePath": "이미지 폴더",
       "goUp": "위로",
       "refresh": "새로고침",
       "imagesOnly": "이미지/FITS만",
@@ -8246,6 +8265,57 @@
         "header": "헤더(주요 키)",
         "unsupportedFile": "이 파일 형식은 미리 볼 수 없어 대신 기기에 저장합니다.",
         "previewFailed": "미리보기를 생성하지 못했습니다. 다운로드 버튼을 사용해 파일을 저장하세요."
+      },
+      "contents": "폴더: {directories}, 파일: {files}",
+      "options": "보기 및 새 폴더",
+      "rename": "이름 바꾸기",
+      "toUsb": "USB로",
+      "copyTo": "복사",
+      "moveTo": "이동",
+      "usb": {
+        "title": "USB 드라이브 {name}",
+        "free": "{total} 중 {free} 사용 가능",
+        "preparing": "드라이브를 준비하는 중…",
+        "readOnly": "이 드라이브에는 복사할 수 없습니다. 쓰기 금지 상태이거나 Mac 또는 Linux 드라이브처럼 여기서 쓸 수 없는 형식입니다. exFAT 또는 FAT32 드라이브를 사용하세요.",
+        "unreadable": "이 드라이브를 읽을 수 없습니다. 컴퓨터에서 포맷(exFAT 또는 FAT32)해야 할 수 있으며, 포맷하면 모든 내용이 삭제됩니다.",
+        "ejected": "이제 드라이브를 분리해도 됩니다.",
+        "counting": "새 이미지를 찾는 중…",
+        "newImages": "새 이미지: {count} ({size})",
+        "allPresent": "모든 이미지가 이미 드라이브에 있습니다.",
+        "noImages": "아직 복사할 이미지가 없습니다.",
+        "tooLarge": "이 드라이브에는 너무 큼, FAT32는 파일당 4 GB까지 허용: {count}",
+        "notAll": "새 이미지를 모두 담을 공간이 부족합니다: {count} ({size}).",
+        "newestFit": "최신 이미지는 들어갑니다: {count} ({size}).",
+        "full": "드라이브가 가득 찼습니다.",
+        "copy": "USB 드라이브로 복사",
+        "copyNewest": "최신 이미지 복사",
+        "eject": "꺼내기",
+        "ejecting": "마무리 중…",
+        "checking": "새로운 항목 확인 중…",
+        "progress": "파일 {files}/{totalFiles}, {done}/{total}",
+        "doNotUnplug": "아직 드라이브를 분리하지 마세요. 앱을 닫아도 복사는 계속됩니다.",
+        "done": "복사됨: {count} ({size})",
+        "failed": "읽을 수 없음: {count}",
+        "noRoom": "공간 부족: {count}",
+        "stillInUse": "모두 복사했지만 아직 드라이브를 꺼내지 못했습니다. 분리하기 전에 ‘꺼내기’를 누르세요.",
+        "canceled": "복사가 취소되었습니다. 완전히 복사된 파일은 드라이브에 남아 있습니다.",
+        "lastDone": "마지막 복사가 끝났고 드라이브를 꺼냈습니다. 분리해도 됩니다.",
+        "chooseDrive": "어떤 USB 드라이브인가요?",
+        "hintTitle": "USB 드라이브 {name} 감지됨",
+        "hintText": "이미지를 복사할까요?",
+        "hintAction": "보기",
+        "finishedTitle": "이미지 복사 완료"
+      },
+      "transfer": {
+        "copyTitle": "폴더로 복사",
+        "moveTitle": "폴더로 이동",
+        "copyHere": "여기에 복사",
+        "moveHere": "여기로 이동",
+        "noFolders": "폴더가 없습니다.",
+        "copying": "복사 중…",
+        "moving": "이동 중…",
+        "failedTitle": "일부 작업에 실패했습니다",
+        "someFailed": "복사하거나 이동하지 못함: {count}. 원본은 그대로 있습니다."
       }
     },
     "sequenceCreator": {

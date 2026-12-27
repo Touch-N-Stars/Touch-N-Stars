@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Não é certo que a montagem tenha parado. Verifique a montagem e prima parar.",
       "stopNotSent": "A paragem não chegou ao equipamento porque a ligação foi perdida. Verifique a montagem e prima parar novamente, se necessário.",
       "timeout": "{device}: não terminou a tempo.",
-      "unsafe": "O monitor de segurança indica condições inseguras."
+      "unsafe": "O monitor de segurança indica condições inseguras.",
+      "storage": {
+        "busy": "Já está a ser copiado algo. Aguarda até terminar.",
+        "inUse": "Outro programa ainda está a usar a pen USB. Fecha-o e ejeta a pen novamente.",
+        "noImageFolder": "A pasta de imagens do perfil não existe.",
+        "notEnoughSpace": "Não há espaço suficiente na pen USB.",
+        "notFound": "A pen USB foi desligada. O que foi copiado por completo está nela.",
+        "notReady": "A pen USB não está pronta.",
+        "readOnly": "Não é possível escrever na pen USB. Usa uma pen com exFAT ou FAT32.",
+        "timeout": "A pen USB não respondeu a tempo."
+      },
+      "files": {
+        "busy": "Já está a ser copiado algo. Aguarda até terminar.",
+        "intoItself": "Uma pasta não pode ser colocada dentro de si própria.",
+        "notEnoughSpace": "Não há espaço suficiente na pasta de destino.",
+        "notFound": "A pasta de destino já não existe.",
+        "readOnly": "Não é possível escrever nesta pasta.",
+        "timeout": "A cópia demorou demasiado e foi interrompida."
+      }
     },
     "backendErrors": {
       "noReason": "O backend não indicou nenhum motivo.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "Não foi possível guardar a definição",
       "filterList": "Não foi possível alterar a lista de filtros",
       "plateSolveFilter": "Escolha de novo o filtro de plate solving, não foi possível movê-lo",
-      "trainedFlats": "Verifique os filtros dos flats treinados, não foi possível mover todos"
+      "trainedFlats": "Verifique os filtros dos flats treinados, não foi possível mover todos",
+      "usbCopy": "Falha ao copiar para a pen USB"
     },
     "about": {
       "devChannelUnlocked": "Canal de atualização dev desbloqueado.",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Pasta de imagens",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9862,6 +9881,57 @@
         "header": "Cabeçalho (chaves principais)",
         "unsupportedFile": "Este tipo de ficheiro não pode ser pré-visualizado, será guardado no dispositivo.",
         "previewFailed": "Não foi possível gerar a pré-visualização. Use o botão de transferência para guardar o ficheiro."
+      },
+      "contents": "Pastas: {directories}, ficheiros: {files}",
+      "options": "Vista e nova pasta",
+      "rename": "Renomear",
+      "toUsb": "Para USB",
+      "copyTo": "Copiar",
+      "moveTo": "Mover",
+      "usb": {
+        "title": "Pen USB {name}",
+        "free": "{free} de {total} livres",
+        "preparing": "A preparar a pen…",
+        "readOnly": "Não é possível copiar nada para esta pen: está protegida contra escrita ou o seu formato não permite escrita aqui, como o de uma pen de Mac ou Linux. Usa uma pen com exFAT ou FAT32.",
+        "unreadable": "Não é possível ler esta pen. Talvez seja preciso formatá-la num computador (exFAT ou FAT32), o que apaga todo o seu conteúdo.",
+        "ejected": "Já podes desligar a pen.",
+        "counting": "A procurar novas imagens…",
+        "newImages": "Novas imagens: {count} ({size})",
+        "allPresent": "Todas as imagens já estão na pen.",
+        "noImages": "Ainda não há imagens para copiar.",
+        "tooLarge": "Demasiado grandes para esta pen, FAT32 permite 4 GB por ficheiro: {count}",
+        "notAll": "Não há espaço suficiente para todas as novas imagens: {count} ({size}).",
+        "newestFit": "As mais recentes cabem: {count} ({size}).",
+        "full": "A pen está cheia.",
+        "copy": "Copiar para a pen USB",
+        "copyNewest": "Copiar as mais recentes",
+        "eject": "Ejetar",
+        "ejecting": "A finalizar…",
+        "checking": "A verificar o que há de novo…",
+        "progress": "{files} de {totalFiles} ficheiros, {done} de {total}",
+        "doNotUnplug": "Não desligues ainda a pen. A cópia continua mesmo que feches a app.",
+        "done": "Copiadas: {count} ({size})",
+        "failed": "Não foi possível ler: {count}",
+        "noRoom": "Não couberam: {count}",
+        "stillInUse": "Está tudo copiado, mas ainda não foi possível ejetar a pen. Toca em «Ejetar» antes de a desligares.",
+        "canceled": "A cópia foi cancelada. O que foi copiado por completo permanece na pen.",
+        "lastDone": "A última cópia terminou e a pen foi ejetada. Podes desligá-la.",
+        "chooseDrive": "Qual pen USB?",
+        "hintTitle": "Pen USB {name} detetada",
+        "hintText": "Queres copiar as tuas imagens para ela?",
+        "hintAction": "Mostrar",
+        "finishedTitle": "Imagens copiadas"
+      },
+      "transfer": {
+        "copyTitle": "Copiar para pasta",
+        "moveTitle": "Mover para pasta",
+        "copyHere": "Copiar para aqui",
+        "moveHere": "Mover para aqui",
+        "noFolders": "Não há pastas aqui.",
+        "copying": "A copiar…",
+        "moving": "A mover…",
+        "failedTitle": "Nem tudo funcionou",
+        "someFailed": "Não foi possível copiar ou mover: {count}. Os originais continuam lá."
       }
     },
     "phd2logviewer": {

@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Není jisté, že se montáž zastavila. Zkontrolujte montáž a stiskněte zastavení.",
       "stopNotSent": "Příkaz k zastavení nedorazil do sestavy, protože se přerušilo připojení. Zkontrolujte montáž a v případě potřeby znovu stiskněte zastavení.",
       "timeout": "{device}: nedokončeno včas.",
-      "unsafe": "Bezpečnostní monitor hlásí nebezpečné podmínky."
+      "unsafe": "Bezpečnostní monitor hlásí nebezpečné podmínky.",
+      "storage": {
+        "busy": "Už se něco kopíruje. Počkej, až to skončí.",
+        "inUse": "USB disk ještě používá jiný program. Zavři ho a disk znovu vysuň.",
+        "noImageFolder": "Složka obrázků z profilu neexistuje.",
+        "notEnoughSpace": "Na USB disku není dost místa.",
+        "notFound": "USB disk byl odpojen. Co se zkopírovalo celé, na něm je.",
+        "notReady": "USB disk není připraven.",
+        "readOnly": "Na USB disk nelze zapisovat. Použij disk s exFAT nebo FAT32.",
+        "timeout": "USB disk neodpověděl včas."
+      },
+      "files": {
+        "busy": "Už se něco kopíruje. Počkej, až to skončí.",
+        "intoItself": "Složku nelze vložit do sebe samé.",
+        "notEnoughSpace": "V cílové složce není dost místa.",
+        "notFound": "Cílová složka už neexistuje.",
+        "readOnly": "Do této složky nelze zapisovat.",
+        "timeout": "Kopírování trvalo příliš dlouho a bylo zastaveno."
+      }
     },
     "backendErrors": {
       "noReason": "Backend neuvedl žádný důvod.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "Nastavení se nepodařilo uložit",
       "filterList": "Seznam filtrů se nepodařilo změnit",
       "plateSolveFilter": "Vyberte znovu filtr pro plate solving, nepodařilo se jej přesunout",
-      "trainedFlats": "Zkontrolujte filtry naučených flatů, všechny se nepodařilo přesunout"
+      "trainedFlats": "Zkontrolujte filtry naučených flatů, všechny se nepodařilo přesunout",
+      "usbCopy": "Kopírování na USB disk selhalo"
     },
     "about": {
       "devChannelUnlocked": "Vývojářský aktualizační kanál odemčen.",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Složka obrázků",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9862,6 +9881,57 @@
         "header": "Hlavička (hlavní klíče)",
         "unsupportedFile": "Tento typ souboru nelze zobrazit v náhledu, místo toho bude uložen do zařízení.",
         "previewFailed": "Náhled se nepodařilo vykreslit. Soubor uložte pomocí tlačítka ke stažení."
+      },
+      "contents": "Složky: {directories}, soubory: {files}",
+      "options": "Zobrazení a nová složka",
+      "rename": "Přejmenovat",
+      "toUsb": "Na USB",
+      "copyTo": "Kopírovat",
+      "moveTo": "Přesunout",
+      "usb": {
+        "title": "USB disk {name}",
+        "free": "Volné: {free} z {total}",
+        "preparing": "Disk se připravuje…",
+        "readOnly": "Na tento disk nelze nic kopírovat: je chráněn proti zápisu, nebo má formát, na který zde nelze zapisovat, například z Macu či Linuxu. Použij disk s exFAT nebo FAT32.",
+        "unreadable": "Tento disk nelze přečíst. Možná je nutné ho naformátovat v počítači (exFAT nebo FAT32), čímž se z něj vše smaže.",
+        "ejected": "Teď můžeš disk odpojit.",
+        "counting": "Hledají se nové obrázky…",
+        "newImages": "Nové obrázky: {count} ({size})",
+        "allPresent": "Všechny obrázky už na disku jsou.",
+        "noImages": "Zatím nejsou žádné obrázky ke kopírování.",
+        "tooLarge": "Příliš velké pro tento disk, FAT32 dovoluje 4 GB na soubor: {count}",
+        "notAll": "Pro všechny nové obrázky není dost místa: {count} ({size}).",
+        "newestFit": "Nejnovější se vejdou: {count} ({size}).",
+        "full": "Disk je plný.",
+        "copy": "Kopírovat na USB disk",
+        "copyNewest": "Kopírovat nejnovější",
+        "eject": "Vysunout",
+        "ejecting": "Dokončování…",
+        "checking": "Zjišťuje se, co je nové…",
+        "progress": "Soubory: {files} z {totalFiles}, {done} z {total}",
+        "doNotUnplug": "Disk ještě neodpojuj. Kopírování pokračuje, i když aplikaci zavřeš.",
+        "done": "Zkopírováno: {count} ({size})",
+        "failed": "Nelze přečíst: {count}",
+        "noRoom": "Nevešlo se: {count}",
+        "stillInUse": "Vše je zkopírováno, ale disk se zatím nepodařilo vysunout. Než ho odpojíš, klepni na „Vysunout“.",
+        "canceled": "Kopírování bylo zrušeno. Co se zkopírovalo celé, zůstává na disku.",
+        "lastDone": "Poslední kopírování je hotové a disk byl vysunut. Můžeš ho odpojit.",
+        "chooseDrive": "Který USB disk?",
+        "hintTitle": "Rozpoznán USB disk {name}",
+        "hintText": "Chceš na něj zkopírovat své obrázky?",
+        "hintAction": "Zobrazit",
+        "finishedTitle": "Obrázky zkopírovány"
+      },
+      "transfer": {
+        "copyTitle": "Kopírovat do složky",
+        "moveTitle": "Přesunout do složky",
+        "copyHere": "Kopírovat sem",
+        "moveHere": "Přesunout sem",
+        "noFolders": "Žádné složky.",
+        "copying": "Kopírování…",
+        "moving": "Přesouvání…",
+        "failedTitle": "Něco se nepodařilo",
+        "someFailed": "Nepodařilo se zkopírovat nebo přesunout: {count}. Originály zůstaly na místě."
       }
     },
     "phd2logviewer": {

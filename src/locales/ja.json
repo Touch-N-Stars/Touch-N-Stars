@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "赤道儀が停止したか確認できません。赤道儀を確認して、停止を押してください。",
       "stopNotSent": "接続が切れたため、停止の指示が機材に届きませんでした。赤道儀を確認し、必要に応じてもう一度停止を押してください。",
       "timeout": "{device}：時間内に完了しませんでした。",
-      "unsafe": "セーフティモニターが安全でない状態を報告しています。"
+      "unsafe": "セーフティモニターが安全でない状態を報告しています。",
+      "storage": {
+        "busy": "すでにコピー中です。完了するまでお待ちください。",
+        "inUse": "別のプログラムがUSBメモリを使用中です。終了してから、もう一度取り出してください。",
+        "noImageFolder": "プロファイルの画像フォルダが存在しません。",
+        "notEnoughSpace": "USBメモリの空き容量が足りません。",
+        "notFound": "USBメモリが抜かれました。コピーが完了したファイルは保存されています。",
+        "notReady": "USBメモリの準備ができていません。",
+        "readOnly": "USBメモリに書き込めません。exFATまたはFAT32のものを使用してください。",
+        "timeout": "USBメモリから時間内に応答がありませんでした。"
+      },
+      "files": {
+        "busy": "すでにコピー中です。完了するまでお待ちください。",
+        "intoItself": "フォルダをそれ自身の中に入れることはできません。",
+        "notEnoughSpace": "コピー先フォルダの空き容量が足りません。",
+        "notFound": "コピー先フォルダはもう存在しません。",
+        "readOnly": "このフォルダには書き込めません。",
+        "timeout": "コピーに時間がかかりすぎたため、中止しました。"
+      }
     },
     "backendErrors": {
       "noReason": "バックエンドから理由が返されませんでした。",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "設定を保存できませんでした",
       "filterList": "フィルターリストを変更できませんでした",
       "plateSolveFilter": "プレートソルブ用フィルターを選び直してください。一緒に移動できませんでした",
-      "trainedFlats": "学習済みフラットのフィルターを確認してください。一部を移動できませんでした"
+      "trainedFlats": "学習済みフラットのフィルターを確認してください。一部を移動できませんでした",
+      "usbCopy": "USBメモリへのコピーに失敗しました"
     },
     "about": {
       "devChannelUnlocked": "開発版アップデート・チャンネルのロックを解除しました。",
@@ -8185,7 +8204,7 @@
     },
     "filebrowser": {
       "title": "ファイルブラウザ",
-      "jumpToImagePath": "画像保存先へ移動",
+      "jumpToImagePath": "画像フォルダ",
       "goUp": "上へ",
       "refresh": "更新",
       "imagesOnly": "画像/FITSのみ表示",
@@ -8246,6 +8265,57 @@
         "header": "ヘッダー（主要キー）",
         "unsupportedFile": "このファイル形式はプレビューできないため、代わりにデバイスに保存します。",
         "previewFailed": "プレビューを生成できませんでした。ダウンロードボタンを使ってファイルを保存してください。"
+      },
+      "contents": "フォルダ: {directories}、ファイル: {files}",
+      "options": "表示と新規フォルダ",
+      "rename": "名前を変更",
+      "toUsb": "USBへ",
+      "copyTo": "コピー",
+      "moveTo": "移動",
+      "usb": {
+        "title": "USBメモリ {name}",
+        "free": "空き {free} / {total}",
+        "preparing": "USBメモリを準備しています…",
+        "readOnly": "このUSBメモリにはコピーできません。書き込み禁止になっているか、MacやLinux用など、ここでは書き込めない形式です。exFATまたはFAT32のものを使用してください。",
+        "unreadable": "このUSBメモリを読み取れません。パソコンでのフォーマット(exFATまたはFAT32)が必要な場合があります。フォーマットすると中身はすべて消去されます。",
+        "ejected": "USBメモリを抜いても大丈夫です。",
+        "counting": "新しい画像を探しています…",
+        "newImages": "新しい画像: {count} ({size})",
+        "allPresent": "すべての画像がすでにUSBメモリにあります。",
+        "noImages": "コピーする画像はまだありません。",
+        "tooLarge": "このUSBメモリには大きすぎます(FAT32は1ファイル4 GBまで): {count}",
+        "notAll": "新しい画像すべてを入れる空き容量がありません: {count} ({size})。",
+        "newestFit": "最新の画像は入ります: {count} ({size})。",
+        "full": "USBメモリがいっぱいです。",
+        "copy": "USBメモリにコピー",
+        "copyNewest": "最新の画像をコピー",
+        "eject": "取り出す",
+        "ejecting": "完了処理中…",
+        "checking": "新しい画像を確認しています…",
+        "progress": "{files} / {totalFiles} ファイル、{done} / {total}",
+        "doNotUnplug": "まだUSBメモリを抜かないでください。アプリを閉じてもコピーは続きます。",
+        "done": "コピー済み: {count} ({size})",
+        "failed": "読み取れなかったファイル: {count}",
+        "noRoom": "入りきらなかったファイル: {count}",
+        "stillInUse": "すべてコピーしましたが、まだ取り出せていません。抜く前に「取り出す」をタップしてください。",
+        "canceled": "コピーをキャンセルしました。コピーが完了したファイルはUSBメモリに残ります。",
+        "lastDone": "前回のコピーが完了し、USBメモリを取り出しました。抜いても大丈夫です。",
+        "chooseDrive": "どのUSBメモリですか?",
+        "hintTitle": "USBメモリ {name} を検出しました",
+        "hintText": "画像をコピーしますか?",
+        "hintAction": "表示",
+        "finishedTitle": "画像をコピーしました"
+      },
+      "transfer": {
+        "copyTitle": "フォルダにコピー",
+        "moveTitle": "フォルダに移動",
+        "copyHere": "ここにコピー",
+        "moveHere": "ここに移動",
+        "noFolders": "フォルダはありません。",
+        "copying": "コピー中…",
+        "moving": "移動中…",
+        "failedTitle": "一部が完了しませんでした",
+        "someFailed": "コピーまたは移動できませんでした: {count}。元のファイルは残っています。"
       }
     },
     "sequenceCreator": {

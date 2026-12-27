@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "No és segur que la muntura s'hagi aturat. Comprova la muntura i prem aturar.",
       "stopNotSent": "L'aturada no ha arribat a l'equip perquè s'ha perdut la connexió. Comprova la muntura i torna a prémer aturar si cal.",
       "timeout": "{device}: no ha acabat a temps.",
-      "unsafe": "El monitor de seguretat indica condicions no segures."
+      "unsafe": "El monitor de seguretat indica condicions no segures.",
+      "storage": {
+        "busy": "Ja s'està copiant alguna cosa. Espera que acabi.",
+        "inUse": "Un altre programa encara fa servir la memòria USB. Tanca'l i torna a expulsar la memòria.",
+        "noImageFolder": "La carpeta d'imatges del perfil no existeix.",
+        "notEnoughSpace": "No hi ha prou espai a la memòria USB.",
+        "notFound": "S'ha desconnectat la memòria USB. El que s'havia copiat del tot hi és.",
+        "notReady": "La memòria USB no està a punt.",
+        "readOnly": "No es pot escriure a la memòria USB. Fes-ne servir una amb exFAT o FAT32.",
+        "timeout": "La memòria USB no ha respost a temps."
+      },
+      "files": {
+        "busy": "Ja s'està copiant alguna cosa. Espera que acabi.",
+        "intoItself": "Una carpeta no es pot posar dins d'ella mateixa.",
+        "notEnoughSpace": "No hi ha prou espai a la carpeta de destinació.",
+        "notFound": "La carpeta de destinació ja no existeix.",
+        "readOnly": "No es pot escriure en aquesta carpeta.",
+        "timeout": "La còpia ha trigat massa i s'ha aturat."
+      }
     },
     "backendErrors": {
       "noReason": "El backend no ha indicat cap motiu.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "No s'ha pogut desar la configuració",
       "filterList": "No s'ha pogut canviar la llista de filtres",
       "plateSolveFilter": "Torna a triar el filtre de plate solving, no s'ha pogut traslladar",
-      "trainedFlats": "Revisa els filtres dels flats entrenats, no s'han pogut traslladar tots"
+      "trainedFlats": "Revisa els filtres dels flats entrenats, no s'han pogut traslladar tots",
+      "usbCopy": "No s'ha pogut copiar a la memòria USB"
     },
     "about": {
       "devChannelUnlocked": "Canal d'actualització dev desbloquejat.",
@@ -8276,7 +8295,7 @@
     },
     "filebrowser": {
       "title": "Navegador de fitxers",
-      "jumpToImagePath": "Ruta de desament d'imatges",
+      "jumpToImagePath": "Carpeta d'imatges",
       "goUp": "Puja",
       "refresh": "Actualitza",
       "imagesOnly": "Només imatges/FITS",
@@ -8337,6 +8356,57 @@
         "header": "Capçalera (claus principals)",
         "unsupportedFile": "Aquest tipus de fitxer no es pot previsualitzar; es desarà al dispositiu.",
         "previewFailed": "No s'ha pogut generar la previsualització. Utilitza el botó de descàrrega per desar el fitxer."
+      },
+      "contents": "Carpetes: {directories}, fitxers: {files}",
+      "options": "Vista i carpeta nova",
+      "rename": "Canvia el nom",
+      "toUsb": "A USB",
+      "copyTo": "Copia",
+      "moveTo": "Mou",
+      "usb": {
+        "title": "Memòria USB {name}",
+        "free": "{free} de {total} lliures",
+        "preparing": "S'està preparant la memòria…",
+        "readOnly": "No es pot copiar res en aquesta memòria: està protegida contra escriptura o aquí no es pot escriure en el seu format, com el d'una memòria de Mac o Linux. Fes-ne servir una amb exFAT o FAT32.",
+        "unreadable": "No es pot llegir aquesta memòria. Potser cal formatar-la en un ordinador (exFAT o FAT32), cosa que n'esborra tot el contingut.",
+        "ejected": "Ja pots desconnectar la memòria.",
+        "counting": "S'estan cercant imatges noves…",
+        "newImages": "Imatges noves: {count} ({size})",
+        "allPresent": "Totes les imatges ja són a la memòria.",
+        "noImages": "Encara no hi ha imatges per copiar.",
+        "tooLarge": "Massa grans per a aquesta memòria, FAT32 permet 4 GB per fitxer: {count}",
+        "notAll": "No hi ha prou espai per a totes les imatges noves: {count} ({size}).",
+        "newestFit": "Les més recents hi caben: {count} ({size}).",
+        "full": "La memòria és plena.",
+        "copy": "Copia a la memòria USB",
+        "copyNewest": "Copia les més recents",
+        "eject": "Expulsa",
+        "ejecting": "S'està acabant…",
+        "checking": "S'està comprovant què hi ha de nou…",
+        "progress": "{files} de {totalFiles} fitxers, {done} de {total}",
+        "doNotUnplug": "No desconnectis encara la memòria. La còpia continua encara que tanquis l'aplicació.",
+        "done": "Copiades: {count} ({size})",
+        "failed": "No s'han pogut llegir: {count}",
+        "noRoom": "No hi han cabut: {count}",
+        "stillInUse": "Tot està copiat, però encara no s'ha pogut expulsar la memòria. Toca «Expulsa» abans de desconnectar-la.",
+        "canceled": "S'ha cancel·lat la còpia. El que s'ha copiat del tot es queda a la memòria.",
+        "lastDone": "L'última còpia ha acabat i s'ha expulsat la memòria. La pots desconnectar.",
+        "chooseDrive": "Quina memòria USB?",
+        "hintTitle": "S'ha detectat la memòria USB {name}",
+        "hintText": "Vols copiar-hi les teves imatges?",
+        "hintAction": "Mostra",
+        "finishedTitle": "Imatges copiades"
+      },
+      "transfer": {
+        "copyTitle": "Copia a una carpeta",
+        "moveTitle": "Mou a una carpeta",
+        "copyHere": "Copia aquí",
+        "moveHere": "Mou aquí",
+        "noFolders": "Aquí no hi ha carpetes.",
+        "copying": "S'està copiant…",
+        "moving": "S'està movent…",
+        "failedTitle": "No tot ha funcionat",
+        "someFailed": "No s'han pogut copiar o moure: {count}. Els originals encara hi són."
       }
     },
     "sequenceCreator": {

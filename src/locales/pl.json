@@ -6566,7 +6566,25 @@
       "stopNotConfirmed": "Nie ma pewności, że montaż się zatrzymał. Sprawdź montaż i naciśnij zatrzymanie.",
       "stopNotSent": "Polecenie zatrzymania nie dotarło do zestawu, ponieważ utracono połączenie. Sprawdź montaż i w razie potrzeby ponownie naciśnij zatrzymanie.",
       "timeout": "{device}: nie ukończono na czas.",
-      "unsafe": "Monitor bezpieczeństwa zgłasza niebezpieczne warunki."
+      "unsafe": "Monitor bezpieczeństwa zgłasza niebezpieczne warunki.",
+      "storage": {
+        "busy": "Trwa już kopiowanie. Poczekaj, aż się zakończy.",
+        "inUse": "Inny program nadal używa pendrive'a. Zamknij go i wysuń pendrive ponownie.",
+        "noImageFolder": "Folder obrazów z profilu nie istnieje.",
+        "notEnoughSpace": "Na pendrivie jest za mało miejsca.",
+        "notFound": "Pendrive został odłączony. To, co skopiowano w całości, jest na nim.",
+        "notReady": "Pendrive nie jest gotowy.",
+        "readOnly": "Nie można zapisywać na pendrivie. Użyj pendrive'a z exFAT lub FAT32.",
+        "timeout": "Pendrive nie odpowiedział na czas."
+      },
+      "files": {
+        "busy": "Trwa już kopiowanie. Poczekaj, aż się zakończy.",
+        "intoItself": "Nie można umieścić folderu w nim samym.",
+        "notEnoughSpace": "W folderze docelowym jest za mało miejsca.",
+        "notFound": "Folder docelowy już nie istnieje.",
+        "readOnly": "Nie można zapisywać w tym folderze.",
+        "timeout": "Kopiowanie trwało zbyt długo i zostało zatrzymane."
+      }
     },
     "backendErrors": {
       "noReason": "Backend nie podał przyczyny.",
@@ -6615,7 +6633,8 @@
       "deviceSetting": "Nie udało się zapisać ustawienia",
       "filterList": "Nie udało się zmienić listy filtrów",
       "plateSolveFilter": "Wybierz ponownie filtr do plate solvingu, nie udało się go przenieść",
-      "trainedFlats": "Sprawdź filtry wyuczonych flatów, nie wszystkie udało się przenieść"
+      "trainedFlats": "Sprawdź filtry wyuczonych flatów, nie wszystkie udało się przenieść",
+      "usbCopy": "Kopiowanie na pendrive nie powiodło się"
     },
     "about": {
       "devChannelUnlocked": "Odblokowano kanał aktualizacji dev.",
@@ -9801,7 +9820,7 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Folder obrazów",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
@@ -9862,6 +9881,57 @@
         "header": "Nagłówek (główne klucze)",
         "unsupportedFile": "Tego typu pliku nie można podejrzeć, zamiast tego zostanie zapisany na urządzeniu.",
         "previewFailed": "Nie udało się wygenerować podglądu. Użyj przycisku pobierania, aby zapisać plik."
+      },
+      "contents": "Foldery: {directories}, pliki: {files}",
+      "options": "Widok i nowy folder",
+      "rename": "Zmień nazwę",
+      "toUsb": "Na USB",
+      "copyTo": "Kopiuj",
+      "moveTo": "Przenieś",
+      "usb": {
+        "title": "Pendrive {name}",
+        "free": "Wolne: {free} z {total}",
+        "preparing": "Przygotowywanie pendrive'a…",
+        "readOnly": "Na ten pendrive nie można nic skopiować: jest chroniony przed zapisem albo ma format, którego nie można tu zapisywać, na przykład z Maca lub Linuksa. Użyj pendrive'a z exFAT lub FAT32.",
+        "unreadable": "Nie można odczytać tego pendrive'a. Być może trzeba go sformatować na komputerze (exFAT lub FAT32), co usunie całą jego zawartość.",
+        "ejected": "Możesz już odłączyć pendrive.",
+        "counting": "Szukanie nowych obrazów…",
+        "newImages": "Nowe obrazy: {count} ({size})",
+        "allPresent": "Wszystkie obrazy są już na pendrivie.",
+        "noImages": "Nie ma jeszcze obrazów do skopiowania.",
+        "tooLarge": "Za duże dla tego pendrive'a, FAT32 pozwala na 4 GB na plik: {count}",
+        "notAll": "Za mało miejsca na wszystkie nowe obrazy: {count} ({size}).",
+        "newestFit": "Najnowsze się zmieszczą: {count} ({size}).",
+        "full": "Pendrive jest pełny.",
+        "copy": "Kopiuj na pendrive",
+        "copyNewest": "Kopiuj najnowsze obrazy",
+        "eject": "Wysuń",
+        "ejecting": "Kończenie…",
+        "checking": "Sprawdzanie, co jest nowe…",
+        "progress": "Pliki: {files} z {totalFiles}, {done} z {total}",
+        "doNotUnplug": "Nie odłączaj jeszcze pendrive'a. Kopiowanie trwa dalej po zamknięciu aplikacji.",
+        "done": "Skopiowano: {count} ({size})",
+        "failed": "Nie udało się odczytać: {count}",
+        "noRoom": "Nie zmieściło się: {count}",
+        "stillInUse": "Wszystko skopiowano, ale pendrive'a nie udało się jeszcze wysunąć. Stuknij „Wysuń”, zanim go odłączysz.",
+        "canceled": "Kopiowanie anulowano. To, co skopiowano w całości, pozostaje na pendrivie.",
+        "lastDone": "Ostatnie kopiowanie zakończono, a pendrive wysunięto. Możesz go odłączyć.",
+        "chooseDrive": "Który pendrive?",
+        "hintTitle": "Wykryto pendrive {name}",
+        "hintText": "Czy chcesz skopiować na niego swoje obrazy?",
+        "hintAction": "Pokaż",
+        "finishedTitle": "Obrazy skopiowane"
+      },
+      "transfer": {
+        "copyTitle": "Kopiuj do folderu",
+        "moveTitle": "Przenieś do folderu",
+        "copyHere": "Kopiuj tutaj",
+        "moveHere": "Przenieś tutaj",
+        "noFolders": "Brak folderów.",
+        "copying": "Kopiowanie…",
+        "moving": "Przenoszenie…",
+        "failedTitle": "Nie wszystko się udało",
+        "someFailed": "Nie udało się skopiować ani przenieść: {count}. Oryginały nadal są na miejscu."
       }
     },
     "phd2logviewer": {
