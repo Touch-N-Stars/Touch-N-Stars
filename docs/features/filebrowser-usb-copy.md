@@ -1,6 +1,6 @@
 # File browser: images to a USB drive
 
-Status: built, checks with a real drive open
+Status: built; open: pulling out a real drive during a copy, Windows, a phone
 Date: 2026-12-27
 
 ## Goal
