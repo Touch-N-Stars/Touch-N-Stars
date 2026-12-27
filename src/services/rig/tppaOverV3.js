@@ -33,7 +33,8 @@ function toStartBody(message) {
     startFromCurrentPosition: isTrue(StartFromCurrentPosition),
   };
   if (isGiven(EastDirection)) body.eastDirection = isTrue(EastDirection);
-  if (isGiven(message.ExposureTime)) body.exposureTime = Number(message.ExposureTime);
+  // 0 is what older versions of the app could store for "that of the profile"
+  if (Number(message.ExposureTime) > 0) body.exposureTime = Number(message.ExposureTime);
   if (isGiven(message.Gain)) body.gain = Number(message.Gain);
   if (isGiven(message.Binning)) body.binning = Number(message.Binning);
   if (isGiven(Filter)) body.filter = Filter;

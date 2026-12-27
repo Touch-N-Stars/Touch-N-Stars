@@ -86,6 +86,12 @@ test('what is not set is left out, the two that move the mount never are', async
   assert.deepEqual(body, { manualMode: false, startFromCurrentPosition: false });
 });
 
+test('an exposure of 0 from the settings of an older app is that of the profile', async (t) => {
+  const page = await open(t, { onRequest: () => started });
+  page.send({ ...START, ExposureTime: 0 });
+  assert.equal('exposureTime' in page.rig.requests[0].body, false);
+});
+
 test('an alignment from the start to its end', async (t) => {
   const page = await open(t, { onRequest: () => started });
   page.take();

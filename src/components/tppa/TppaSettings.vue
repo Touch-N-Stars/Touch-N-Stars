@@ -11,7 +11,7 @@
           v-model="own.ExposureTime"
           :label="t(`${S}.exposure_time`)"
           :labelKey="`${S}.exposure_time`"
-          :min="0"
+          :min="0.1"
           :max="999"
           :step="0.1"
           :decimalPlaces="1"

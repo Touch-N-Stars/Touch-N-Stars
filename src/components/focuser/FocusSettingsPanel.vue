@@ -43,12 +43,14 @@
           labelKey="components.focuser.settings.AutoFocusTotalNumberOfAttempts"
           settingKey="FocuserSettings-AutoFocusTotalNumberOfAttempts"
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusTotalNumberOfAttempts"
-          :max="50"
+          :min="1"
+          :max="5"
         />
         <SettingInput
           labelKey="components.focuser.settings.AutoFocusNumberOfFramesPerPoint"
           settingKey="FocuserSettings-AutoFocusNumberOfFramesPerPoint"
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusNumberOfFramesPerPoint"
+          :min="1"
           :max="50"
         />
       </div>
@@ -144,7 +146,8 @@
           labelKey="components.focuser.settings.AutoFocusBinning"
           settingKey="FocuserSettings-AutoFocusBinning"
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusBinning"
-          max="9"
+          :min="1"
+          :max="4"
         />
         <!-- Hocus Focus brings its own timeout, fit and rejection thresholds (below) -->
         <template v-if="!hfActive">
