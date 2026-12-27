@@ -400,7 +400,8 @@ export const useCameraStore = defineStore('cameraStore', () => {
       // cancel=true on an idle ramp is a no-op, so cancel both to stay correct
       // even if the derived direction is momentarily wrong.
       await apiService.stopCameraCooling();
-      await apiService.stopCameraWarming();
+      // v3 has one command for both
+      if (!liveState.takesCommands('camera')) await apiService.stopCameraWarming();
     } catch (error) {
       setCoolingPending(null);
       throw error;

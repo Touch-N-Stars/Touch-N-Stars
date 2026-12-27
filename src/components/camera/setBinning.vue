@@ -33,16 +33,16 @@ onMounted(() => {
   initializeBinningMode();
 });
 
-// Setzt den initialen Binning Mode aus BinX und BinY
-const initializeBinningMode = () => {
-  if (!store.cameraInfo) {
-    console.warn('Camera info not loaded');
-    return;
-  }
+// The mode to go back to when the camera refuses another one
+let lastMode = cameraStore.binningMode;
 
-  const binX = store.cameraInfo.BinX ?? 1; // Falls undefined -> Standardwert 1
-  const binY = store.cameraInfo.BinY ?? 1;
-  cameraStore.binningMode = `${binX}x${binY}`;
+const initializeBinningMode = () => {
+  const { BinX = 1, BinY = 1, BinningModes } = store.cameraInfo;
+  const mode = `${BinX}x${BinY}`;
+  // While the driver changes one axis after the other it reports modes that do not exist
+  if (BinningModes?.length && !BinningModes.some(({ Name }) => Name === mode)) return;
+  cameraStore.binningMode = mode;
+  lastMode = mode;
 };
 
 async function setBinnig() {
@@ -51,9 +51,12 @@ async function setBinnig() {
     const cameraResponse = await setCameraBinning(cameraStore.binningMode);
     console.log('[setBinning Camera] ', cameraResponse);
     if (reportBackendRefusal(cameraResponse, 'components.backendErrors.binning')) {
-      initializeBinningMode();
+      cameraStore.binningMode = lastMode;
       return;
     }
+    // Canceled by the app itself: nobody knows whether it got there
+    if (cameraResponse?.Success === false) return;
+    lastMode = cameraStore.binningMode;
     const [binX, binY] = cameraStore.binningMode.split('x').map(Number);
     const profileX = await apiService.profileChangeValue('CameraSettings-BinningX', binX);
     console.log('[setBinning Profile BinningX] ', profileX);

@@ -10,6 +10,7 @@ const { nextTick } = await import('vue');
 const { apiStore } = await import('@/store/store');
 const { useCameraStore } = await import('@/store/cameraStore');
 const { default: apiService } = await import('@/services/apiService');
+const { default: liveState } = await import('@/services/rig/liveState');
 
 // Stub the cooler endpoints for one test; restored afterwards. The info
 // request (waitForRampIdle) reports an idle ramp.
@@ -351,6 +352,17 @@ test('an unconfirmed intent falls after the safety timeout', async (t) => {
   t.mock.timers.tick(1);
   assert.equal(cameraStore.coolingPending, null);
   assert.equal(cameraStore.coolingState, 'off');
+});
+
+test('a cancel is sent once over v3, where one command ends both directions', async (t) => {
+  const sent = [];
+  stubCoolerApi(t, async () => sent.push('sent') && { Success: true });
+  const { cameraStore } = setup({ CoolerOn: true, TempChangeRunning: true });
+  await cameraStore.cancelTempChange();
+  assert.equal(sent.length, 2, 'the old way has one for each direction');
+  t.mock.method(liveState, 'takesCommands', () => true);
+  await cameraStore.cancelTempChange();
+  assert.equal(sent.length, 3);
 });
 
 test('pending "cancel" is cleared by the first payload without a ramp', async (t) => {

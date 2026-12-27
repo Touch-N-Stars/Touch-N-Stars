@@ -896,8 +896,7 @@ const calibrationRiskKey = computed(() => {
   return calibrationRisk({ decDeg: dec, altitudeDeg: altitude });
 });
 
-// What the camera was last told to cool to; the profile's temperature before the first run.
-const coolingTarget = computed(() => store.cameraInfo.TargetTemp ?? cameraStore.targetTemp);
+const coolingTarget = computed(() => cameraStore.targetTemp);
 const cameraWarming = computed(
   () =>
     Boolean(store.cameraInfo.Connected) &&

@@ -135,7 +135,7 @@ export function useImagingQuality() {
   // Only while the cooler is meant to hold a temperature: a camera that cannot cool, or one
   // that is warming up at the end of the night, has no target to be off from.
   const coolingTarget = computed(() => {
-    const target = num(store.cameraInfo.TargetTemp ?? cameraStore.targetTemp);
+    const target = num(cameraStore.targetTemp);
     return store.cameraInfo.Connected &&
       store.cameraInfo.CanSetTemperature &&
       ['cooling', 'holding'].includes(cameraStore.coolingState) &&

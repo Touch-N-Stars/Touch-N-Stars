@@ -152,7 +152,9 @@ function connectedDetail(apiName) {
       const parts = [formatTemp(info.Temperature)];
       if (info.IsExposing) parts.push(t('components.simpleMode.rig.exposing'));
       else if (cameraStore.coolingState === 'cooling')
-        parts.push(t('components.simpleMode.rig.coolingTo', { temp: formatTemp(info.TargetTemp) }));
+        parts.push(
+          t('components.simpleMode.rig.coolingTo', { temp: formatTemp(cameraStore.targetTemp) })
+        );
       return parts.filter(Boolean).join(' · ');
     }
     case 'mount': {
