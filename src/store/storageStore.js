@@ -28,6 +28,21 @@ export const useStorageStore = defineStore('storageStore', {
     readyDrives: ({ drives }) => (drives ?? []).filter(({ state }) => state === 'ready'),
     // Null once the user has read it
     shownCopy: ({ lastCopy, dismissedId }) => (lastCopy?.id === dismissedId ? null : lastCopy),
+    // The app was closed when it failed, so it is not known which drive it was about
+    unassignedFailure() {
+      const isUnassigned = this.shownCopy?.state === 'failed' && !this.lastCopyDrive;
+      return isUnassigned && !this.copy ? this.shownCopy : null;
+    },
+    // Windows takes an ejected drive off the list at once. With another drive in use it could be taken for that one.
+    isDoneWithoutDrive({ drives, copy }) {
+      const result = this.shownCopy?.result;
+      const inUse = ['ready', 'preparing', 'readOnly'];
+      return (
+        Boolean(result?.ejected) &&
+        !copy &&
+        !(drives ?? []).some(({ id, state }) => id === result.drive || inUse.includes(state))
+      );
+    },
   },
 
   actions: {
@@ -66,4 +81,7 @@ export const useStorageStore = defineStore('storageStore', {
       this.transfer = null;
     },
   },
+
+  // What the user has read stays read when the app is opened again.
+  persist: { pick: ['dismissedId'] },
 });

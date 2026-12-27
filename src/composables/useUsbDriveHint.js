@@ -68,11 +68,18 @@ export function useUsbDriveHint() {
       if (id || !before || lastCopy?.id !== before || lastCopy.state !== 'succeeded') return;
       const path = pagePath();
       if (!path || route.path === path) return;
-      const isEjected = lastCopy.result?.ejected;
+      const { ejected, ...counts } = lastCopy.result ?? {};
+      const leftOut = ['noRoom', 'failed', 'tooLarge'].filter((reason) => counts[reason] > 0);
+      const lines = leftOut.map((reason) =>
+        t(`plugins.filebrowser.usb.${reason}`, { count: counts[reason] })
+      );
+      if (ejected) lines.push(t('plugins.filebrowser.usb.ejected'));
       show({
-        type: 'success',
-        title: t('plugins.filebrowser.usb.finishedTitle'),
-        message: isEjected ? t('plugins.filebrowser.usb.ejected') : '',
+        type: leftOut.length ? 'warning' : 'success',
+        title: leftOut.length
+          ? t('plugins.filebrowser.transfer.failedTitle')
+          : t('plugins.filebrowser.usb.finishedTitle'),
+        message: lines.join(' · '),
         autoClose: false,
       });
     }

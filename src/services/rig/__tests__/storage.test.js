@@ -69,6 +69,30 @@ test('where the drive disappears when it is ejected the result stays', (t) => {
   assert.equal(store().shownCopy, null);
 });
 
+test('nothing says "unplug it" while another drive is in use', (t) => {
+  const rig = setup(t, { topics: { storage: topic('storage.none') } });
+  const done = { ...topic('jobs.storage.copied')[0], id: 'b1f0c2d4e6a8-8' };
+  rig.jobs(done);
+  assert.equal(store().isDoneWithoutDrive, true);
+  const again = topic('storage.ready');
+  again.drives[0].id = 'b1f0c2d4e6a8-2';
+  liveState.change('storage', again);
+  assert.equal(store().isDoneWithoutDrive, false);
+  liveState.change('storage', topic('storage.none'));
+  rig.jobs(done, { ...topic('jobs.storage.copy')[0], id: 'b1f0c2d4e6a8-9' });
+  assert.equal(store().isDoneWithoutDrive, false);
+});
+
+test('a copy that failed while the app was closed is shown until it was read', (t) => {
+  const rig = setup(t, { topics: { storage: topic('storage.ready') } });
+  const error = fixture('errors/storage.notFound.json');
+  const id = 'b1f0c2d4e6a8-10';
+  rig.jobs({ ...topic('jobs.storage.copy')[0], id, progress: undefined, state: 'failed', error });
+  assert.equal(store().unassignedFailure.id, id);
+  store().dismissCopy();
+  assert.equal(store().unassignedFailure, null);
+});
+
 test('a copy that failed still belongs to its drive, and everybody is told', (t) => {
   const rig = setup(t, { topics: { storage: topic('storage.ready') } });
   const [running] = topic('jobs.storage.copy');

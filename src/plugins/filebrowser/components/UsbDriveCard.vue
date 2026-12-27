@@ -84,6 +84,9 @@
         <p v-if="last.result.failed" class="text-status-warn">
           {{ $t('plugins.filebrowser.usb.failed', { count: last.result.failed }) }}
         </p>
+        <p v-if="last.result.tooLarge && drive.state !== 'ready'" class="text-status-warn">
+          {{ $t('plugins.filebrowser.usb.tooLarge', { count: last.result.tooLarge }) }}
+        </p>
         <p v-if="wantedEject && !last.result.ejected && drive.state === 'ready'">
           {{ $t('plugins.filebrowser.usb.stillInUse') }}
         </p>

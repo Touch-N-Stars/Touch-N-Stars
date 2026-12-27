@@ -1435,19 +1435,20 @@ and more on FAT32) and `fits`, whether there is room. Without room also `fitting
 - The job checks first and copies nothing if the room does not suffice. With `fill` true it copies the newest files there is room for instead, those first; `noRoom` counts the others.
 
 `progress` of `storage.copy`: `drive`, `step` (`checking`, `copying`, `ejecting`), and with `copying` `files` and `bytes` that are done, `totalFiles`, `totalBytes` and `name`, the current file.
-`result`: `drive`, `files` and `bytes` that were copied, `present`, `tooLarge`, `noRoom`, `failed` (files that could not be read) and `ejected`. `ejected` is false although it was asked for if another program
-still uses the drive; what was copied is safe then too.
+`result`: `drive`, `files` and `bytes` that were copied, `present`, `tooLarge`, `noRoom`, `failed` (files that could not be read, or whose name the drive refuses) and `ejected`. `ejected` is false although it was asked for if another program
+still uses the drive or this computer cannot eject it; what was copied is safe then too.
 
-Both jobs use the drives: only one runs at a time, a second one answers `storage.busy`. Both can be canceled; what was copied stays.
+Both jobs use the drives: only one runs at a time, a second one answers `storage.busy`. Both can be canceled; what was copied stays. When the server of the plugin stops, a copy is canceled.
 
-| Code                     | Status     | Meaning                                                                               |
-| ------------------------ | ---------- | ------------------------------------------------------------------------------------- |
-| `storage.notFound`       | `404`, job | the drive is not plugged in, or no longer: also when it was pulled out during the job |
-| `storage.notReady`       | `409`      | `preparing`, `unreadable` or `ejected`                                                |
-| `storage.readOnly`       | `409`, job | cannot be written to                                                                  |
-| `storage.noImageFolder`  | `409`      | the image folder of the profile does not exist                                        |
-| `storage.notEnoughSpace` | job        | nothing was copied, or somebody else has filled the drive meanwhile                   |
-| `storage.inUse`          | job        | `storage.eject`: another program uses the drive                                       |
+| Code                     | Status     | Meaning                                                                                       |
+| ------------------------ | ---------- | --------------------------------------------------------------------------------------------- |
+| `storage.notFound`       | `404`, job | the drive is not plugged in, or no longer: also when it was pulled out during the job         |
+| `storage.notReady`       | `409`      | `preparing`, `unreadable` or `ejected`                                                        |
+| `storage.readOnly`       | `409`, job | cannot be written to                                                                          |
+| `storage.noImageFolder`  | `409`      | the image folder of the profile does not exist                                                |
+| `storage.notEnoughSpace` | job        | nothing was copied, or somebody else has filled the drive meanwhile                           |
+| `storage.inUse`          | job        | `storage.eject`: another program uses the drive                                               |
+| `storage.notEjectable`   | job        | `storage.eject`: this computer never can, e.g. a USB disk on Windows without an administrator |
 
 Fixtures: `topics/storage.<state>.json`, `topics/jobs.storage.copy.json`, `topics/jobs.storage.copied.json`, `commands/storage.<command>.json`, `errors/storage.<code>.json`.
 
@@ -1464,9 +1465,9 @@ Files and folders of the computer NINA runs on. Browsing, reading, renaming and 
 `paths` are 1 to 5000 absolute paths, `target` is the absolute path of a folder that exists.
 
 - **Nothing is overwritten.** If the name is taken, the new one gets ` (2)` behind it.
-- On the same drive a move only changes the names and is done at once. To another drive everything is copied first; the originals are deleted when all of it has been written. A move that was
+- On the same drive a move only changes the names and is done at once. To another drive everything is copied first; the originals are deleted when all of it has been written. A file that was changed since it was copied stays, and its entry counts as failed. A move that was
   canceled or failed leaves all originals that were to be copied.
-- `progress`: `files`, `bytes`, `totalFiles`, `totalBytes` and `name`, only while something is copied. `result`: `done` and `failed`, how many of the `paths`. One with a link in it counts as failed, and its original stays.
+- `progress`: `files`, `bytes`, `totalFiles`, `totalBytes` and `name`, only while something is copied. `result`: `done` and `failed`, how many of the `paths`. One that is a link, has a link in it, or has a name the target does not allow counts as failed, and its original stays.
 - While a sequence runs or the camera exposes it copies at most 10 MB/s.
 - One at a time, and not while `storage.copy` or `storage.eject` run: `files.busy`, or `storage.busy` the other way round.
 
