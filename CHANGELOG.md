@@ -79,6 +79,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Sequence: Targets between 0° and −1° declination keep their minus sign when they are edited.
+- Sequence: The triggers for the programmable meridian flip and for reconnecting the camera no longer offer fields N.I.N.A. does not have, and a constant or variable no longer keeps showing a name that was refused.
+- Profiles: Renaming another profile no longer leaves you on it, and is locked while devices are connected.
+- Dome: The dimensions of the dome can be entered, and the page says when following the telescope needs the radius.
+- Mount: Only the tracking rates the mount knows are offered, and unparking right after parking waits instead of failing.
+- Camera: A refused binning shows the previous one again, and binning and stopping the cooling are sent only once.
+- Autofocus and polar alignment: The fields only take values N.I.N.A. accepts, such as 1 to 5 attempts or an exposure of at least 0.1 s.
+- German: Missing umlauts in several texts.
 - Dialogs: After minimizing a window, the next one of its kind opens again instead of appearing minimized while the sequence waits for an answer.
 - Sequence: The value of a constant or a variable is shown again and can be changed, and formulas are kept.
 - Settings: "+" no longer saves a wrong value for the centering and rotation tolerance and the crop of the autofocus.
