@@ -93,8 +93,12 @@
                   <button
                     @click="startRename(profile)"
                     class="tns-btn-secondary w-12"
-                    :disabled="operationInProgress"
-                    :title="$t('components.profile.rename')"
+                    :disabled="operationInProgress || !canStartRename(profile)"
+                    :title="
+                      canStartRename(profile)
+                        ? $t('components.profile.rename')
+                        : $t('components.profile.cannotRenameConnected')
+                    "
                   >
                     <PencilIcon class="w-5 h-5" />
                   </button>
@@ -205,6 +209,10 @@ const removeConfirmFor = ref(null);
 const operationInProgress = ref(false);
 const renameInput = ref(null);
 
+// The name of another profile can only be written while that one is active, and N.I.N.A. must not
+// change the profile while devices are connected.
+const canStartRename = (profile) => profile.IsActive || !anyDeviceConnected.value;
+
 const canRename = computed(() => {
   if (!renameValue.value.trim()) return false;
   if (renamingProfile.value && renameValue.value.trim() === renamingProfile.value.Name)
@@ -298,9 +306,17 @@ async function handleRenameConfirm() {
   const name = renameValue.value.trim();
   try {
     // The name is written into the active profile, whichever that is.
-    if (!profile.IsActive && !(await switchTo(profile))) return;
-    await apiService.profileChangeValue('Name', name);
-    cancelRename();
+    const active = profiles.value.find((p) => p.IsActive);
+    if (!profile.IsActive) {
+      // A device may have been connected since the name was opened
+      if (!canStartRename(profile) || !(await switchTo(profile))) return;
+    }
+    try {
+      const response = await apiService.profileChangeValue('Name', name);
+      if (!reportBackendRefusal(response, 'components.profile.rename')) cancelRename();
+    } finally {
+      if (!profile.IsActive && active) await switchTo(active);
+    }
     await fetchProfiles();
     emit('profile-changed');
   } catch (error) {

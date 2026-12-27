@@ -30,11 +30,14 @@ const store = apiStore();
 const toggles = useDeviceToggles('dome', 'components.dome.control.errors.follow');
 
 const shown = computed(() => toggles.shown('follow', store.domeInfo.IsFollowing));
-const blocker = computed(() => followBlocker(store.domeInfo, store.mountInfo));
+const blocker = computed(() =>
+  followBlocker(store.domeInfo, store.mountInfo, store.profileInfo?.DomeSettings)
+);
 const hint = computed(() => {
   if (blocker.value && shown.value) return t('components.dome.follow_ends_with_stop');
   if (blocker.value === 'shutter') return t('components.dome.follow_needs_shutter');
   if (blocker.value === 'mount') return t('components.dome.follow_needs_mount');
+  if (blocker.value === 'radius') return t('components.dome.follow_needs_radius');
   if (!shown.value) return '';
   return store.domeInfo.IsSynchronized
     ? t('components.dome.follow_aligned')

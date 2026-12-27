@@ -8,6 +8,7 @@ const TEXTS = new Set([
   'alreadyConnected',
   'busy',
   'cannotMove',
+  'folderNotFound',
   'holdTimeout',
   'mountNotConnected',
   'mountNotParked',

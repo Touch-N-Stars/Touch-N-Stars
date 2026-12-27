@@ -17,21 +17,27 @@ const PROFILES = [
   { Id: '2', Name: 'Newton', IsActive: false },
 ];
 
-async function openDialog(t, answer) {
+const DEVICES = ['mount', 'camera', 'filter', 'focuser', 'rotator', 'guider', 'weather'];
+DEVICES.push('safety', 'flatdevice', 'dome', 'switch');
+
+async function openDialog(t, answer, { isConnected = false } = {}) {
   const app = await openApp(t, addRig('a'), { mode: 'v3' });
   await app.wait(5000);
   t.mock.method(apiService, 'profileAction', async () => ({ Success: true, Response: PROFILES }));
-  t.mock.method(apiService, 'profileSwitch', async () => answer);
+  const switched = t.mock.method(apiService, 'profileSwitch', async () => answer);
+  if (!isConnected) for (const name of DEVICES) stores.api[`${name}Info`] = { Connected: false };
   const renamed = t.mock.method(apiService, 'profileChangeValue', async () => ({ Success: true }));
   const shown = [];
   t.mock.method(stores.toasts, 'showToast', (toast) => shown.push(toast));
   await app.show({ ...Dialog, props: { show: { type: Boolean, default: true } } });
   await app.settle();
   const dialog = app.pageState();
+  await dialog.fetchProfiles();
   dialog.startRename(PROFILES[1]);
   dialog.renameValue = 'Newton 200';
   await dialog.handleRenameConfirm();
-  return { renamed: renamed.mock.calls.map(({ arguments: values }) => values), shown };
+  const calls = ({ mock }) => mock.calls.map(({ arguments: values }) => values);
+  return { renamed: calls(renamed), switched: calls(switched), shown };
 }
 
 test('renaming a profile that could not be made active: the active one keeps its name', async (t) => {
@@ -49,9 +55,16 @@ test('nobody knows whether it is active: nothing is renamed either', async (t) =
   assert.deepEqual([renamed, shown], [[], []]);
 });
 
-test('renaming a profile that is active now', async (t) => {
-  const { renamed } = await openDialog(t, { Success: true, Response: '' });
+test('after renaming another profile the one of before is active again', async (t) => {
+  const { renamed, switched } = await openDialog(t, { Success: true, Response: '' });
   assert.deepEqual(renamed, [['Name', 'Newton 200']]);
+  assert.deepEqual(switched, [['2'], ['1']]);
+});
+
+test('with a device connected another profile is not renamed, as that would switch to it', async (t) => {
+  const answer = { Success: true, Response: '' };
+  const { renamed, switched } = await openDialog(t, answer, { isConnected: true });
+  assert.deepEqual([renamed, switched], [[], []]);
 });
 
 test('the grid is open when the places change: no picture, selection or name of before', async (t) => {

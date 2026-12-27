@@ -33,6 +33,8 @@ test('following needs an open shutter and a mount', () => {
   assert.equal(followBlocker(open, { Connected: true }), null);
   assert.equal(followBlocker(open, { Connected: false }), 'mount');
   assert.equal(followBlocker({ ShutterStatus: 'ShutterClosed' }, { Connected: true }), 'shutter');
+  assert.equal(followBlocker(open, { Connected: true }, { DomeRadius_mm: 0 }), 'radius');
+  assert.equal(followBlocker(open, { Connected: true }, { DomeRadius_mm: 2500 }), null);
 });
 
 test('closing asks only when nothing keeps the roof off the telescope', () => {

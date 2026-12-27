@@ -42,7 +42,9 @@
           v-if="dome.CanSyncAzimuth"
           type="button"
           class="tns-btn-secondary"
-          :disabled="busy || !store.mountInfo.Connected"
+          :disabled="
+            busy || !store.mountInfo.Connected || lacksDomeRadius(store.profileInfo?.DomeSettings)
+          "
           @click="control.send('sync', 'sync')"
         >
           {{ $t('components.dome.control.sync') }}
@@ -69,6 +71,7 @@ import { ChevronDownIcon } from '@heroicons/vue/24/outline';
 import Spinner from '@/components/helpers/Spinner.vue';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
+import { lacksDomeRadius } from '@/utils/domeState';
 
 // useDomeControl()
 const props = defineProps({ control: { type: Object, required: true } });

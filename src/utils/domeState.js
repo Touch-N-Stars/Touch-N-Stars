@@ -23,10 +23,14 @@ export function shutterActions(dome) {
   return ['close', 'open'];
 }
 
-/** Why N.I.N.A. refuses to change the following: 'shutter', 'mount', or null. */
-export function followBlocker(dome, mount) {
+/** Without its radius N.I.N.A. cannot tell where the opening has to be. The default is 0. */
+export const lacksDomeRadius = (domeSettings) => domeSettings?.DomeRadius_mm <= 0;
+
+/** Why the following cannot be switched on: 'shutter', 'mount', 'radius', or null. */
+export function followBlocker(dome, mount, domeSettings) {
   if (shutterState(dome) !== 'open') return 'shutter';
-  return mount?.Connected ? null : 'mount';
+  if (!mount?.Connected) return 'mount';
+  return lacksDomeRadius(domeSettings) ? 'radius' : null;
 }
 
 /**

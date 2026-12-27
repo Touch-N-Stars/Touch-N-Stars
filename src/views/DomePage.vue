@@ -19,6 +19,7 @@
             @slew="control.move('slew', $event)"
           />
           <DomePositions v-if="hasPositions" :control="control" />
+          <DomeGeometry v-if="store.profileInfo?.DomeSettings" />
         </div>
       </div>
       <!-- Last in the column, so it stays in reach above the status bar -->
@@ -32,6 +33,7 @@ import { computed } from 'vue';
 import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import DomeActionBar from '@/components/dome/DomeActionBar.vue';
 import DomeFollow from '@/components/dome/DomeFollow.vue';
+import DomeGeometry from '@/components/dome/DomeGeometry.vue';
 import DomePositions from '@/components/dome/DomePositions.vue';
 import DomeStatus from '@/components/dome/DomeStatus.vue';
 import DomeTurn from '@/components/dome/DomeTurn.vue';
