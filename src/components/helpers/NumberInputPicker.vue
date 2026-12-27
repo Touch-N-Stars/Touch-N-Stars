@@ -259,13 +259,16 @@ function currentValue() {
   return isNaN(val) ? 0 : val;
 }
 
+// step="0.1" without the colon arrives as text; "+" would then append it: 2 + "0.1" = "20.1".
+const stepSize = computed(() => Number(props.step));
+
 function stepDown() {
-  const newValue = Math.max(currentValue() - props.step, props.min);
+  const newValue = Math.max(currentValue() - stepSize.value, props.min);
   emitWithGlow(parseFloat(newValue.toFixed(10)));
 }
 
 function stepUp() {
-  const newValue = Math.min(currentValue() + props.step, props.max);
+  const newValue = Math.min(currentValue() + stepSize.value, props.max);
   emitWithGlow(parseFloat(newValue.toFixed(10)));
 }
 

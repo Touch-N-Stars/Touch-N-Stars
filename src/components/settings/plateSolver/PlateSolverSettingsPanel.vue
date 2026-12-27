@@ -69,7 +69,7 @@
         :modelValue="store.profileInfo.PlateSolveSettings.Threshold"
         :min="0.01"
         :max="999"
-        step="0.01"
+        :step="0.01"
       />
       <SettingInput
         labelKey="components.settings.plate_solver.RotationTolerance"
@@ -78,7 +78,7 @@
         :modelValue="store.profileInfo.PlateSolveSettings.RotationTolerance"
         :min="0"
         :max="360"
-        step="0.1"
+        :step="0.1"
       />
       <SettingInput
         labelKey="components.settings.plate_solver.MaxObjects"

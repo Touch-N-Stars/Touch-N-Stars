@@ -2,7 +2,9 @@
   <ItemShell :item="item">
     <template #summary>
       <span class="text-xs text-content-muted font-mono truncate">{{ item.Identifier }}</span>
-      <span v-if="item.OriginalDefinition" class="text-xs text-content-faint font-mono truncate"
+      <span
+        v-if="definitionText(item.OriginalDefinition)"
+        class="text-xs text-content-faint font-mono truncate"
         >= {{ item.OriginalDefinition }}</span
       >
     </template>
@@ -21,15 +23,11 @@
       </div>
 
       <!-- Initially -->
-      <NumberInputPicker
-        :modelValue="Number(item.OriginalDefinition)"
+      <ExpressionField
+        :definition="item.OriginalDefinition"
         :label="$t('components.sequence.items.expressionVariable.initially')"
         labelKey="scopedvar-initial"
-        :min="-999999"
-        :max="999999"
-        :step="1"
-        :decimalPlaces="2"
-        @change="save('OriginalDefinition', String($event))"
+        @change="save('OriginalDefinition', $event)"
       />
     </template>
   </ItemShell>
@@ -37,8 +35,9 @@
 
 <script setup>
 import ItemShell from './ItemShell.vue';
-import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
+import ExpressionField from './ExpressionField.vue';
 import TextInput from '@/components/helpers/TextInput.vue';
+import { definitionText } from '@/utils/sequenceExpression';
 
 defineProps({
   item: { type: Object, required: true },

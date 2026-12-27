@@ -83,7 +83,7 @@
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusInnerCropRatio"
           :min="0.2"
           :max="1"
-          step="0.1"
+          :step="0.1"
         />
         <SettingInput
           labelKey="components.focuser.settings.AutoFocusOuterCropRatio"
@@ -91,7 +91,7 @@
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusOuterCropRatio"
           :min="0.2"
           :max="1"
-          step="0.1"
+          :step="0.1"
         />
         <SettingInput
           labelKey="components.focuser.settings.AutoFocusUseBrightestStars"
@@ -160,7 +160,7 @@
             :modelValue="store.profileInfo.FocuserSettings.RSquaredThreshold"
             :min="0"
             :max="1"
-            step="0.1"
+            :step="0.1"
           />
           <SettingSelect
             labelKey="components.focuser.settings.AutoFocusFitFunction"

@@ -77,6 +77,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Dialogs: After minimizing a window, the next one of its kind opens again instead of appearing minimized while the sequence waits for an answer.
+- Sequence: The value of a constant or a variable is shown again and can be changed, and formulas are kept.
+- Settings: "+" no longer saves a wrong value for the centering and rotation tolerance and the crop of the autofocus.
 - Mount: When the mount refuses a sync, the app now says so with the reason instead of reporting success.
 - Mount: With a mouse, changing the direction no longer stops the new movement at once.
 - Autofocus: A failed autofocus no longer counts as done tonight after the next one was cancelled or PINS was restarted.

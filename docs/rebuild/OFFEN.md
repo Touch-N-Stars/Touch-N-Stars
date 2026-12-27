@@ -72,7 +72,7 @@ Die vollständige Liste steht in [NICO.md](NICO.md). Am wichtigsten:
       `imageHistoryAllFilterd`, `moveAxis`, `moveAxisStop`, `applicatioTabSwitch`, `fetchApplicatioTab`, `framingRotate`.
 - [ ] Bekannte Kleinigkeit: Schaltet man den Entwicklerschalter im laufenden Betrieb von `v3` zurück, können Befehle an die ninaAPI bis zur
       nächsten Abfrage (etwa 2 s) scheitern, auch ein Stopp.
-- [ ] Fehler ohne Bezug zum Umbau: [FEHLERLISTE.md](FEHLERLISTE.md), zuletzt Nr. 92.
+- [ ] Fehler ohne Bezug zum Umbau: [FEHLERLISTE.md](FEHLERLISTE.md), zuletzt Nr. 93.
 
 ## 5. Sichtbar geändert
 
