@@ -11,6 +11,7 @@ import {
   settings,
   setup,
   started,
+  store,
   watch,
 } from './commandRig.js';
 
@@ -148,6 +149,27 @@ test('what follows an unpark or the end of a sequence waits until it is over', a
     assert.equal(sending.value.Error, 'the reason', type);
     rig.jobs();
   }
+});
+
+test('an unpark waits for the end of the parking once the mount is parked, and is sent once', async (t) => {
+  const rig = setup(t, { onRequest: () => started });
+  store.mountInfo = { ...store.mountInfo, AtPark: true };
+  t.after(() => (store.mountInfo = { ...store.mountInfo, AtPark: false }));
+  rig.jobs(job('mount.park'));
+  apiService.mountAction('unpark');
+  await settle();
+  assert.deepEqual(rig.paths(), []);
+  rig.jobs(job('mount.park', 'succeeded'));
+  await settle();
+  assert.deepEqual(rig.paths(), ['POST /api/v3/mount/unpark']);
+});
+
+test('while the mount is still on its way to the park position the rig refuses the unpark', async (t) => {
+  const rig = setup(t, { onRequest: () => started });
+  rig.jobs(job('mount.park'));
+  apiService.mountAction('unpark');
+  await settle();
+  assert.deepEqual(rig.paths(), ['POST /api/v3/mount/unpark']);
 });
 
 test('a sequence is loaded by its content, as text or as an object', async (t) => {

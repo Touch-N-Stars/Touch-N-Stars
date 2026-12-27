@@ -4,6 +4,7 @@
 //
 // None of them is ever sent twice, and the stop waits for nothing.
 import { getUrls, simpleGetRequest } from '@/services/api/core';
+import { apiStore } from '@/store/store';
 import { finish, post, put, start } from './commandRunner';
 import liveState from './liveState';
 import { readRig, RigCommandError } from './rigCommands';
@@ -40,12 +41,27 @@ export const mountCommands = {
   home: () => post('mount/home'),
   // To its end: what follows it, a slew or the tracking, would be refused or lost meanwhile.
   unpark: () => async () => {
+    const parking = parkingEnds();
+    if (parking) await parking;
     await finish('mount/unpark');
   },
   tracking: ({ mode }) => put('mount/tracking', { mode: TRACKING_MODES[mode] }),
   'set-park-position': () => post('mount/set-park-position'),
   sync: (position) => post('mount/sync', toPosition(position)),
 };
+
+/**
+ * The mount says that it is parked a few seconds before the job of the parking is over, and refuses
+ * to unpark until then. While it still moves there is nothing to wait for: the refusal is right.
+ */
+function parkingEnds() {
+  const type = 'mount.park';
+  const jobId = rigJobs.running(type);
+  if (!jobId || !apiStore().mountInfo.AtPark) return null;
+  return rigJobs.follow(type, jobId).catch((error) => {
+    if (error.isObsolete) throw error;
+  });
+}
 
 /** The content as the editor reads it. The callers look for steps, targets and what is running. */
 async function readSequence() {
