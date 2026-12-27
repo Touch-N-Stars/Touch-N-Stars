@@ -192,7 +192,7 @@ test('stale socket handlers are ignored after a superseding connect()', async (t
   await assert.rejects(p1);
 });
 
-test('backoff grows and is capped, resets on open', async (t) => {
+test('backoff grows and is capped, resets once a message has arrived', async (t) => {
   const { rws, timers, lastSocket } = setup(t);
   rws.connect();
   // Fail the initial attempt -> schedules reconnect at 500
@@ -210,6 +210,8 @@ test('backoff grows and is capped, resets on open', async (t) => {
   lastSocket().emitOpen();
   assert.equal(rws.isOpen(), true);
 
+  lastSocket().emitMessage('{}');
+
   // After success the next failure should start over at 500 again
   lastSocket().emitClose();
   // Fire it - if backoff reset correctly this fires at 500
@@ -218,6 +220,28 @@ test('backoff grows and is capped, resets on open', async (t) => {
   await timers.advance(1);
   lastSocket().emitOpen();
   assert.equal(rws.isOpen(), true);
+});
+
+test('a server that accepts and closes at once is dialed less and less often', async (t) => {
+  const { rws, timers, lastSocket } = setup(t);
+  rws.connect();
+  for (const delay of [500, 900, 1620]) {
+    const dialed = liveSockets.length;
+    lastSocket().emitOpen();
+    lastSocket().emitClose();
+    await timers.advance(delay - 1);
+    assert.equal(liveSockets.length, dialed, `must wait ${delay} ms`);
+    await timers.advance(1);
+    assert.equal(liveSockets.length, dialed + 1);
+  }
+
+  // Without a message the time tells: this one stays open.
+  lastSocket().emitOpen();
+  await timers.advance(5000);
+  const dialed = liveSockets.length;
+  lastSocket().emitClose();
+  await timers.advance(500);
+  assert.equal(liveSockets.length, dialed + 1);
 });
 
 test('backoff delay is exact per attempt, not just eventually reached', async (t) => {

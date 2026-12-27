@@ -1,3 +1,6 @@
+/** A connection that stays open this long without a message counts as working. */
+const STABLE_AFTER_MS = 5000;
+
 /**
  * A WebSocket wrapper that owns the full reconnect lifecycle so the individual
  * services don't each re-implement (and drift on) it. It consolidates the
@@ -11,9 +14,10 @@
  *   other's socket down mid-handshake
  * - a generation guard invalidates the handlers of any superseded socket
  * - a single tracked reconnect timer, cancelable by disconnect()
- * - exponential backoff with a cap, reset on a successful open AND on every
- *   manual connect() (so a resume that does disconnect(); connect() never
- *   inherits a long backoff from before the pause)
+ * - exponential backoff with a cap, reset once a connection has proven itself (first
+ *   message, or open for STABLE_AFTER_MS) AND on every manual connect() (so a resume that
+ *   does disconnect(); connect() never inherits a long backoff from before the pause).
+ *   Opening alone is not enough: a server that closes at once would be dialed without end
  * - a canReconnect() predicate gates dialing; while it is false (or getUrl()
  *   returns null) the loop does NOT die - it idles on a recheck timer at the
  *   max-backoff cadence and resumes on its own once the predicate flips true,
@@ -86,6 +90,7 @@ export class ReconnectingWebSocket {
     this._rejectCurrent = null; // reject() of the current attempt, for disconnect() to settle
     this._reconnectTimerId = null; // pending reconnect OR idle recheck timer
     this._backoffMs = backoffInitialMs;
+    this._stableTimerId = null; // runs from the open until the connection counts as stable
     this._lastMessageAt = null;
   }
 
@@ -212,7 +217,8 @@ export class ReconnectingWebSocket {
         if (socketId !== this._socketId) return; // stale socket
         this._clearTimeout(timeoutId);
         this._isConnected = true;
-        this._backoffMs = this._backoffInitialMs; // reset backoff on success
+        this._clearStableTimer();
+        this._stableTimerId = this._setTimeout(() => this._provenStable(), STABLE_AFTER_MS);
         this._lastMessageAt = Date.now();
         this._emitStatus('open');
         if (this._onOpen) {
@@ -228,6 +234,7 @@ export class ReconnectingWebSocket {
       this.socket.onmessage = (event) => {
         if (socketId !== this._socketId) return; // stale socket
         this._lastMessageAt = Date.now();
+        this._provenStable();
         if (!this._onMessage) return;
         try {
           let message = event.data;
@@ -257,6 +264,7 @@ export class ReconnectingWebSocket {
       this.socket.onclose = (event) => {
         if (socketId !== this._socketId) return; // stale socket
         this._clearTimeout(timeoutId);
+        this._clearStableTimer();
         this._isConnected = false;
         this._emitStatus('closed');
         if (this._onClose) {
@@ -339,6 +347,17 @@ export class ReconnectingWebSocket {
     }
   }
 
+  /** The connection works, so the next loss starts with the short delay again. */
+  _provenStable() {
+    this._clearStableTimer();
+    this._backoffMs = this._backoffInitialMs;
+  }
+
+  _clearStableTimer() {
+    this._clearTimeout(this._stableTimerId);
+    this._stableTimerId = null;
+  }
+
   /**
    * Stop reconnecting and close the socket. disconnect(); connect() works: the
    * dedup pointer is dropped eagerly so the fresh connect() isn't piggybacked
@@ -352,6 +371,7 @@ export class ReconnectingWebSocket {
     this._isConnected = false;
     this._pendingConnect = null;
     this._clearReconnectTimer();
+    this._clearStableTimer();
     // Settle any still-pending connect() promise so its awaiter doesn't hang.
     if (this._rejectCurrent) {
       const rejectCurrent = this._rejectCurrent;

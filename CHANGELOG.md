@@ -122,6 +122,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guiding (PINS): The graph and its RMS start anew after a long pause, instead of pressing the new values into a line beside those of an earlier run.
 - Guiding (PINS): Stopping while it still settles no longer reports a failed start, and the steps of calibration and settling are translated.
 - Polar alignment: When it finishes by itself, a message of N.I.N.A. no longer covers the result.
+- App: It no longer keeps asking the rig for data when it goes to the background while it is still connecting.
+- Connection: When a connection is closed again right after opening, the app now waits longer before each new attempt.
+- Time synchronization (PINS): The mount time now shows the clock of the mount instead of that of the computer, or says that the driver has none.
+- Filter wheel: The position of the current filter is shown again.
+- PlateSolvePlus: The page now fits on a phone.
 
 ## [App6.8.0-beta9] - 2026-12-22
 

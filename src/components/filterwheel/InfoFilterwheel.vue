@@ -19,12 +19,12 @@
     <StatusString
       :compact="compact"
       :isEnabled="
-        store.filterInfo.SelectedFilter && store.filterInfo.SelectedFilter.Position !== undefined
+        store.filterInfo.SelectedFilter && store.filterInfo.SelectedFilter.Id !== undefined
       "
       :Name="$t('components.filterwheel.position')"
       :Value="
-        store.filterInfo.SelectedFilter && store.filterInfo.SelectedFilter.Position !== undefined
-          ? store.filterInfo.SelectedFilter.Position + 1
+        store.filterInfo.SelectedFilter && store.filterInfo.SelectedFilter.Id !== undefined
+          ? store.filterInfo.SelectedFilter.Id + 1
           : ''
       "
     />

@@ -91,7 +91,11 @@ import InfoModal from '@/components/helpers/infoModal.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import apiService from '@/services/apiService';
 import axios from 'axios';
-import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
+import {
+  getDeviceDateTimePayload,
+  parseMountClock,
+  parsePinsTimeToSeconds,
+} from '@/utils/pinsTimeUtils';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/services/pinsConfig';
 
 const { t } = useI18n();
@@ -175,7 +179,7 @@ const loadTimeInfo = async () => {
     if (data) {
       timeInfo.value = {
         ...data,
-        mountUtc: store.mountInfo?.Coordinates?.DateTime?.UtcNow ?? null,
+        mountUtc: parseMountClock(store.mountInfo?.UTCDate),
       };
     }
     await loadPinsTimeInfo();

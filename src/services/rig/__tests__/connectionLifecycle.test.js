@@ -230,18 +230,21 @@ test('known bug: what a resume opened stays open when the app goes away again me
 });
 
 // FEHLERLISTE.md no. 28
-test('known bug: background during the first contact does not stop the connecting', async (t) => {
+test('background during the first contact: the polling starts only back in the app', async (t) => {
   const rig = addNina('a');
   rig.hold('/api/version');
   const app = await openApp(t, rig);
   await app.background();
   rig.release('/api/version');
   await app.wait(MINUTE);
-  expect(
-    app,
-    'open events a, eventsConnected=true, reachable=true, dialogPolling=true',
-    'events a'
-  );
+  assert.equal(stores.dialogs.isPolling, false);
+  assert.equal(stores.api._infoPoller?.isRunning() ?? false, false);
+
+  await app.foreground();
+  await app.wait(5 * SECOND);
+  assert.equal(stores.dialogs.isPolling, true);
+  assert.equal(stores.api._infoPoller.isRunning(), true);
+  assert.deepEqual(app.openConnections(), ['events a']);
 });
 
 // --- S6: network lost --------------------------------------------------------
@@ -268,9 +271,11 @@ test('PINS: 2 min without network', async (t) => {
   await app.wait(2 * MINUTE);
   expect(
     app,
-    `dialogsConnected=false, messageboxesConnected=false, reachable=false, eventsConnected=false,
+    // The feed of the guider is dialed anew after 25 s of silence.
+    `close nativeGuider a, open nativeGuider a, dialogsConnected=false,
+    messageboxesConnected=false, close nativeGuider a, reachable=false, eventsConnected=false,
     close events a, mountConnected=false, close mount a, close tppa a, close notifications a,
-    close progress a, close dialogs a, close messageboxes a, close nativeGuider a`,
+    close progress a, close dialogs a, close messageboxes a`,
     ''
   );
   rig.state = 'up';

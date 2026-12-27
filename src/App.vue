@@ -1319,17 +1319,21 @@ onMounted(async () => {
   connectionCheckCompleted.value = true;
   clearTimeout(connectionTimeout);
 
-  store.startFetchingInfo();
-  logStore.startFetchingLog();
+  // The app may have gone to the background meanwhile: then performResume() starts all of this.
+  if (!isPaused) {
+    store.startFetchingInfo();
+    logStore.startFetchingLog();
 
-  // PINS detection already ran inside fetchAllInfos() above; see the resume
-  // path's comment for why calling it again here is unsafe.
+    // PINS detection already ran inside fetchAllInfos() above; see the resume
+    // path's comment for why calling it again here is unsafe.
 
-  await rigConnections.openDialogs();
-  flatsStore.startFetchingFlats();
-
-  if (!sequenceStore.sequenceEdit) {
-    sequenceStore.startFetching();
+    await rigConnections.openDialogs();
+  }
+  if (!isPaused) {
+    flatsStore.startFetchingFlats();
+    if (!sequenceStore.sequenceEdit) {
+      sequenceStore.startFetching();
+    }
   }
 
   // Initialize language from settings store
