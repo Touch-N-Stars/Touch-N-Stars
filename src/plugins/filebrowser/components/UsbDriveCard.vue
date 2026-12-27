@@ -3,7 +3,7 @@
     <div class="flex items-center gap-3">
       <UsbIcon class="h-7 w-7 shrink-0 text-accent" />
       <div class="min-w-0 flex-1">
-        <h2 class="truncate text-base font-semibold text-content">
+        <h2 class="break-words text-base font-semibold text-content">
           {{ $t('plugins.filebrowser.usb.title', { name: drive.name }) }}
         </h2>
         <p v-if="drive.totalBytes" class="text-xs text-content-muted">
