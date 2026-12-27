@@ -78,6 +78,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dialogs: After minimizing a window, the next one of its kind opens again instead of appearing minimized while the sequence waits for an answer.
 - Mount: When the mount refuses a sync, the app now says so with the reason instead of reporting success.
 - Mount: With a mouse, changing the direction no longer stops the new movement at once.
+- Autofocus: A failed autofocus no longer counts as done tonight after the next one was cancelled or PINS was restarted.
+- Images: A saved filter that fits no picture any more goes back to "All" instead of leaving the list empty.
+- Meridian flip (PINS): The window now shows the time left.
 - Filter wheel: Names can contain dots, brackets and letters of any language.
 - Flat panel: The brightness shown is now the one of the panel, no longer always 100 after switching the light on.
 - Switches: The field of a value now follows when the value changes elsewhere.

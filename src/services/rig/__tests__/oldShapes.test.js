@@ -101,14 +101,14 @@ test('angles: sign, carry over and large values', () => {
   assert.match(errorOf(15 * 59.7, 179.99999), /^RA: 00:01:00; .*Bearing: 180° 00' 00"$/);
 });
 
-test('meridian flip: the steps on both, the countdown where it is shown today', () => {
-  for (const [dialog, isPINS, content] of [
-    [flipN, NINA, { RemainingTime: '00:01:30' }],
-    [flipP, PINS, { Message: 'Waiting' }],
+test('meridian flip: the steps and the countdown on both', () => {
+  for (const [dialog, isPINS] of [
+    [flipN, NINA],
+    [flipP, PINS],
   ]) {
     const shown = toDialog(dialog, isPINS);
     assert.deepEqual(shown.meridianFlip, { steps: dialog.meridianFlip.steps });
-    assert.deepEqual(shown.Content, content);
+    assert.deepEqual(shown.Content, { RemainingTime: '00:01:30' });
   }
 });
 

@@ -143,3 +143,23 @@ test('plate solving: what is not known yet shows no number', async (t) => {
     assert.ok(html.includes('12°'));
   }
 });
+
+test('the meridian flip shows the time left on both, over v3 and from the dialog hub of PINS', async () => {
+  const waiting = { steps: [{ id: 'PassMeridian', title: 'Pass meridian', isCurrent: true }] };
+  for (const [[, flip], isPINS] of [
+    [NINA, false],
+    [PINS, true],
+  ]) {
+    const meridianFlip = { ...flip.meridianFlip, ...waiting, remainingSeconds: 3723 };
+    assert.match((await renderDialog({ ...flip, meridianFlip }, isPINS)).html, /01:02:03/);
+  }
+  const old = {
+    ContentType: PINS[1].type,
+    Title: 'Flip',
+    parameters: { RemainingTime: '00:04:05.6780000' },
+    meridianFlip: waiting,
+  };
+  apiStore().isPINS = true;
+  useDialogStore().dialogs = [old];
+  assert.match((await render(DialogModal)).html, /00:04:05/);
+});

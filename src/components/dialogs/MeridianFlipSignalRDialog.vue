@@ -59,11 +59,13 @@ const props = defineProps({
 const countdownSeconds = ref(0);
 let countdownInterval = null;
 
-// Initialize countdown from SignalR data
+// v3 delivers it in Content, the dialog hub of PINS in `parameters`
+const remainingText = computed(
+  () => (props.dialog.parameters ?? props.dialog.Content)?.RemainingTime
+);
+
 const initializeCountdown = () => {
-  // SignalR sends RemainingTime in parameters
-  const params = props.dialog?.Parameters || props.dialog?.Content || {};
-  const timeStr = params.RemainingTime || '00:00:00';
+  const timeStr = remainingText.value || '00:00:00';
   const [hours, minutes, secondsStr] = timeStr.split(':');
   const totalSeconds = parseInt(hours) * 3600 + parseInt(minutes) * 60 + parseInt(secondsStr);
   countdownSeconds.value = totalSeconds;
@@ -95,16 +97,7 @@ const remainingTime = computed(() => {
 });
 
 // Watch for API time changes and reinitialize
-watch(
-  () => {
-    const params = props.dialog?.Parameters || props.dialog?.Content || {};
-    return params.RemainingTime;
-  },
-  () => {
-    initializeCountdown();
-  },
-  { immediate: true }
-);
+watch(remainingText, initializeCountdown, { immediate: true });
 
 // Lifecycle hooks
 onMounted(() => {

@@ -100,8 +100,7 @@ export function toDialog(dialog, isPINS) {
     shown.slewAndCenter = toSlewAndCenter(dialog, isPINS);
   } else if (meridianFlip) {
     shown.meridianFlip = { steps: meridianFlip.steps };
-    // The dialog has never shown the countdown on PINS: it looks for it under another name.
-    if (!isPINS) shown.Content = { RemainingTime: toHms(meridianFlip.remainingSeconds / 3600) };
+    shown.Content = { RemainingTime: toHms(meridianFlip.remainingSeconds / 3600) };
   } else if (manualRotator) {
     shown.Content = toRotatorContent(manualRotator, isPINS);
   }
