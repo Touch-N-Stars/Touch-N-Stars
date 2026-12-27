@@ -1598,6 +1598,7 @@ An error ends the press it names. A press that has ended never starts again; the
   again when that move has returned, because the move may have taken effect only then. Both stops go out whatever else has begun: when NINA
   has started a slew or a park in the meantime, one stop goes into it. Otherwise the axis could run on by hand unnoticed.
 - Then the plugin asks every 0.5 s whether the mount stands. If it still moves after 1 s, the stop is repeated, at most twice.
+  The same when the driver has not returned from the stop after 1 s; the plugin cannot ask it then.
 - A stop the driver refuses is repeated every 0.5 s.
 - The plugin repeats a stop only while nothing hints at another movement: a target, a park or a way home that has begun since,
   a parked mount. When in doubt it leaves the mount alone. NINA does not show a movement that somebody has started past it, for
