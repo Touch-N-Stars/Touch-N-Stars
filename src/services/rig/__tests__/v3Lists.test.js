@@ -991,3 +991,42 @@ test('progress: v3 replaces the entries, they keep their places', async (t) => {
   await app.settle();
   assert.deepEqual([shown(), sources(app)], [[], ['progress a']]);
 });
+
+test('only the window that was minimized stays small, also after the rig was lost', async (t) => {
+  const rig = addRig('a');
+  const [first] = dialogsOf(rig);
+  const app = await openV3(t, rig, { page: DialogModal, dialogs: [first] });
+  const page = app.pageState();
+  page.toggleMinimize();
+  assert.equal(page.isMinimized, true);
+  breakV3(rig, app);
+  await app.wait(GIVEN_UP);
+  repairV3(rig);
+  await app.wait(MINUTE);
+  assert.deepEqual(shownIds().dialogs, [first.id]);
+  assert.equal(page.isMinimized, true);
+  // The next one of the same type, right after it
+  rig.v3.change('dialogs', [{ ...first, id: 'next' }]);
+  await app.settle();
+  assert.equal(page.isMinimized, false);
+});
+
+test('the old way: a window that is gone does not minimize the next one of its type', async (t) => {
+  const rig = addRig('a');
+  const dialog = { ContentType: 'Old', Title: 'O' };
+  const app = await openApp(t, rig, { mode: 'legacy' });
+  await app.wait(5 * SECOND);
+  await app.show(DialogModal);
+  const page = app.pageState();
+  const change = async (dialogs) => {
+    rig.oldDialogs = { Dialogs: dialogs, Count: dialogs.length };
+    await app.wait(3 * SECOND);
+  };
+  await change([dialog]);
+  page.toggleMinimize();
+  await change([dialog]);
+  assert.equal(page.isMinimized, true);
+  await change([]);
+  await change([dialog]);
+  assert.equal(page.isMinimized, false);
+});

@@ -78,6 +78,19 @@ test('NINA: a press is a move with its rate, holds and a release', async (t) => 
   ]);
 });
 
+test('the button left behind loses the focus after the new press has begun', async (t) => {
+  const { page, take, press } = await openPage(t, addNina());
+  await press('north');
+  page.sendStop();
+  await press('east');
+  page.handleBlur('north');
+  assert.deepEqual(typesOf(take()), ['move', 'release', 'move']);
+  assert.equal(stores.mount.lastDirection, 'east');
+  // Its own press still ends with the focus.
+  page.handleBlur('east');
+  assert.deepEqual(typesOf(take()), ['release']);
+});
+
 test('PINS: a move has no rate', async (t) => {
   const { take, press } = await openPage(t, addMount('a', { pins: true }));
   await press('west');

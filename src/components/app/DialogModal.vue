@@ -92,7 +92,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue';
 import { useAutofocusStore } from '@/store/autofocusStore';
-import { useDialogStore } from '@/store/dialogStore';
+import { dialogKey, useDialogStore } from '@/store/dialogStore';
 import { apiStore } from '@/store/store';
 import Modal from '@/components/helpers/Modal.vue';
 import TppaPage from '@/components/tppa/TppaPage.vue';
@@ -221,9 +221,10 @@ watch(
     if (!inline && isAutoFocusDialog.value) dialogStore.minimizeDialog(dialogId.value);
   }
 );
-watch(isAutoFocusDialog, (open) => {
-  if (!open) AUTOFOCUS_DIALOG_TYPES.forEach((type) => dialogStore.restoreDialog(type));
-});
+watch(
+  () => dialogStore.dialogs.map(dialogKey).join(),
+  () => dialogStore.forgetClosedDialogs()
+);
 
 const autofocusPhase = ref('running');
 // Windows that show a run with its progress and bring their own buttons
@@ -262,9 +263,7 @@ const visibleCommands = computed(() => {
 });
 
 // Dialog ID for minimize state tracking
-const dialogId = computed(() => {
-  return currentDialog.value?.ContentType || currentDialog.value?.Title || 'dialog';
-});
+const dialogId = computed(() => dialogKey(currentDialog.value));
 
 // Check if dialog is minimized
 const isMinimized = computed(() => {

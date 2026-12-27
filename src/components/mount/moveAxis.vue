@@ -23,7 +23,7 @@
           @touchstart.prevent="handleTouchStart('north', $event)"
           @touchend.prevent="handleTouchEnd"
           @touchcancel.prevent="handleTouchEnd"
-          @blur="sendStop"
+          @blur="handleBlur('north')"
           @contextmenu.prevent
           class="btn"
           :class="buttonClass('north')"
@@ -50,7 +50,7 @@
           @touchstart.prevent="handleTouchStart('west', $event)"
           @touchend.prevent="handleTouchEnd"
           @touchcancel.prevent="handleTouchEnd"
-          @blur="sendStop"
+          @blur="handleBlur('west')"
           @contextmenu.prevent
           class="btn"
           :class="buttonClass('west')"
@@ -87,7 +87,7 @@
           @touchstart.prevent="handleTouchStart('east', $event)"
           @touchend.prevent="handleTouchEnd"
           @touchcancel.prevent="handleTouchEnd"
-          @blur="sendStop"
+          @blur="handleBlur('east')"
           @contextmenu.prevent
           class="btn"
           :class="buttonClass('east')"
@@ -114,7 +114,7 @@
           @touchstart.prevent="handleTouchStart('south', $event)"
           @touchend.prevent="handleTouchEnd"
           @touchcancel.prevent="handleTouchEnd"
-          @blur="sendStop"
+          @blur="handleBlur('south')"
           @contextmenu.prevent
           class="btn"
           :class="buttonClass('south')"
@@ -249,6 +249,12 @@ const handleTouchEnd = (event) => {
 const sendStop = (force = false) => {
   if (force === true) mountControl.stop();
   else mountControl.release();
+};
+
+// Pressing another button moves the focus there after the new press has begun: the button left behind
+// may only end a press of its own.
+const handleBlur = (direction) => {
+  if (mountStore.lastDirection === direction) sendStop();
 };
 
 function handleKeyDown(event, direction) {

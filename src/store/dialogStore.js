@@ -9,6 +9,14 @@ import { useFramingStore } from '@/store/framingStore';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { createPoller } from '@/utils/poller';
 
+const V3_KEY = 'v3:';
+
+/** What a window is minimized under. Only v3 can tell two windows of the same type apart. */
+export function dialogKey(dialog) {
+  if (dialog?.v3) return `${V3_KEY}${dialog.v3.id}`;
+  return dialog?.ContentType || dialog?.Title || 'dialog';
+}
+
 export const useDialogStore = defineStore('dialogStore', {
   state: () => ({
     dialogs: [],
@@ -16,7 +24,7 @@ export const useDialogStore = defineStore('dialogStore', {
     meridianFlipData: null,
     isPolling: false,
     isConnectedToSignalR: false,
-    minimizedDialogs: {}, // Track minimized state per dialog ID
+    minimizedDialogs: {}, // By dialogKey()
   }),
   actions: {
     async fetchDialogs() {
@@ -538,10 +546,14 @@ export const useDialogStore = defineStore('dialogStore', {
     },
 
     /**
-     * Restore a minimized dialog
+     * Forgets the state of windows that are gone, so that the next one of their type opens. An id of
+     * v3 never comes back for another window, and its list is empty for a moment when the rig is lost.
      */
-    restoreDialog(dialogId) {
-      this.minimizedDialogs[dialogId] = false;
+    forgetClosedDialogs() {
+      const open = new Set(this.dialogs.map(dialogKey));
+      Object.keys(this.minimizedDialogs).forEach((key) => {
+        if (!key.startsWith(V3_KEY) && !open.has(key)) delete this.minimizedDialogs[key];
+      });
     },
   },
 });

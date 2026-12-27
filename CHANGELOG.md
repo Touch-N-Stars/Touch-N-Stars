@@ -75,6 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dialogs: After minimizing a window, the next one of its kind opens again instead of appearing minimized while the sequence waits for an answer.
+- Mount: When the mount refuses a sync, the app now says so with the reason instead of reporting success.
+- Mount: With a mouse, changing the direction no longer stops the new movement at once.
 - Filter wheel: Names can contain dots, brackets and letters of any language.
 - Flat panel: The brightness shown is now the one of the panel, no longer always 100 after switching the light on.
 - Switches: The field of a value now follows when the value changes elsewhere.
