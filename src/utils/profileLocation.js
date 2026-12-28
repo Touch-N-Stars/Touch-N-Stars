@@ -77,3 +77,19 @@ export function isMountLocationSyncError(message, profile) {
     numbers.some((n) => Math.abs(n - Math.round(value * 1000) / 1000) < 1e-9);
   return numbers.length === 2 && mentions(lat) && mentions(lon);
 }
+
+/**
+ * Formats a decimal degree value as "DD° MM' SS.S'' N/S/E/W (DD.DDD)"
+ * type: 'lat' → N/S, 'lon' → E/W   (default: 'lat')
+ * Returns null if the value is null/undefined.
+ */
+export function formatCoord(decimal, type = 'lat') {
+  if (decimal === null || decimal === undefined) return null;
+  // Rounded once, before it is split up: otherwise the seconds alone round up to 60.0
+  const tenths = Math.round(Math.abs(decimal) * 36000);
+  const deg = Math.floor(tenths / 36000);
+  const min = Math.floor(tenths / 600) % 60;
+  const sec = ((tenths % 600) / 10).toFixed(1);
+  const dir = type === 'lon' ? (decimal < 0 ? 'W' : 'E') : decimal < 0 ? 'S' : 'N';
+  return `${deg}° ${min}' ${sec}'' ${dir} (${decimal.toFixed(3)})`;
+}

@@ -632,6 +632,13 @@
         "altitude": "Altitud",
         "useCurrentLocation": "Fes servir la ubicació actual",
         "locating": "Obtenint la teva ubicació…",
+        "gpsErrors": {
+          "insecure": "El navegador només comparteix la teva ubicació a través d'una connexió segura (https). Introdueix les coordenades a mà o fes servir l'aplicació Touch'N'Stars.",
+          "denied": "S'ha denegat l'accés a la teva ubicació. Permet-lo a la configuració del dispositiu o del navegador, o introdueix les coordenades a mà.",
+          "disabled": "La ubicació està desactivada en aquest dispositiu. Activa-la o introdueix les coordenades a mà.",
+          "timeout": "El dispositiu no ha trobat la ubicació a temps. Torna-ho a provar, millor a l'aire lliure, o introdueix les coordenades a mà.",
+          "failed": "No s'ha pogut determinar la teva ubicació. Introdueix les coordenades a mà."
+        },
         "syncDirection": "Quan es connecta la muntura",
         "save": "Desa la ubicació",
         "saving": "Desant…",

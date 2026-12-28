@@ -591,6 +591,13 @@
         "altitude": "Altitude",
         "useCurrentLocation": "Utiliser la position actuelle",
         "locating": "Récupération de votre position…",
+        "gpsErrors": {
+          "insecure": "Le navigateur ne partage ta position que via une connexion sécurisée (https). Saisis les coordonnées à la main ou utilise l'application Touch'N'Stars.",
+          "denied": "L'accès à ta position a été refusé. Autorise-le dans les réglages de ton appareil ou de ton navigateur, ou saisis les coordonnées à la main.",
+          "disabled": "La localisation est désactivée sur cet appareil. Active-la ou saisis les coordonnées à la main.",
+          "timeout": "Ton appareil n'a pas trouvé sa position à temps. Réessaie, de préférence en extérieur, ou saisis les coordonnées à la main.",
+          "failed": "Ta position n'a pas pu être déterminée. Saisis les coordonnées à la main."
+        },
         "syncDirection": "À la connexion de la monture",
         "save": "Enregistrer le lieu",
         "saving": "Enregistrement…",

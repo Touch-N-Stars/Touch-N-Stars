@@ -78,7 +78,7 @@
             <NumberInputPicker
               v-model="magLimit"
               :label="``"
-              labelKey="magLimit"
+              labelKey="plugins.supernovae.filterMag"
               :min="10"
               :max="22"
               :step="0.5"

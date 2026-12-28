@@ -591,6 +591,13 @@
         "altitude": "Wysokość",
         "useCurrentLocation": "Użyj bieżącej lokalizacji",
         "locating": "Ustalanie lokalizacji…",
+        "gpsErrors": {
+          "insecure": "Przeglądarka udostępnia lokalizację tylko przez bezpieczne połączenie (https). Wpisz współrzędne ręcznie lub użyj aplikacji Touch'N'Stars.",
+          "denied": "Odmówiono dostępu do lokalizacji. Zezwól na niego w ustawieniach urządzenia lub przeglądarki albo wpisz współrzędne ręcznie.",
+          "disabled": "Lokalizacja jest wyłączona na tym urządzeniu. Włącz ją lub wpisz współrzędne ręcznie.",
+          "timeout": "Urządzenie nie ustaliło lokalizacji na czas. Spróbuj ponownie, najlepiej na zewnątrz, lub wpisz współrzędne ręcznie.",
+          "failed": "Nie udało się ustalić lokalizacji. Wpisz współrzędne ręcznie."
+        },
         "syncDirection": "Po połączeniu montażu",
         "save": "Zapisz lokalizację",
         "saving": "Zapisywanie…",

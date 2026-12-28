@@ -591,6 +591,13 @@
         "altitude": "Hoogte",
         "useCurrentLocation": "Huidige locatie gebruiken",
         "locating": "Je locatie bepalen…",
+        "gpsErrors": {
+          "insecure": "De browser deelt je locatie alleen via een beveiligde verbinding (https). Voer de coördinaten handmatig in of gebruik de Touch'N'Stars-app.",
+          "denied": "De toegang tot je locatie is geweigerd. Sta die toe in de instellingen van je apparaat of browser, of voer de coördinaten handmatig in.",
+          "disabled": "Locatie is uitgeschakeld op dit apparaat. Schakel die in of voer de coördinaten handmatig in.",
+          "timeout": "Je apparaat heeft de locatie niet op tijd gevonden. Probeer het opnieuw, het liefst buiten, of voer de coördinaten handmatig in.",
+          "failed": "Je locatie kon niet worden bepaald. Voer de coördinaten handmatig in."
+        },
         "syncDirection": "Wanneer de mount verbindt",
         "save": "Locatie opslaan",
         "saving": "Opslaan…",

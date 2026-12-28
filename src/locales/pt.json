@@ -591,6 +591,13 @@
         "altitude": "Altitude",
         "useCurrentLocation": "Usar a localização atual",
         "locating": "Obtendo sua localização…",
+        "gpsErrors": {
+          "insecure": "O navegador só partilha a tua localização através de uma ligação segura (https). Introduz as coordenadas à mão ou usa a aplicação Touch'N'Stars.",
+          "denied": "O acesso à tua localização foi recusado. Permite-o nas definições do dispositivo ou do navegador, ou introduz as coordenadas à mão.",
+          "disabled": "A localização está desligada neste dispositivo. Liga-a ou introduz as coordenadas à mão.",
+          "timeout": "O dispositivo não encontrou a localização a tempo. Tenta novamente, de preferência ao ar livre, ou introduz as coordenadas à mão.",
+          "failed": "Não foi possível determinar a tua localização. Introduz as coordenadas à mão."
+        },
         "syncDirection": "Quando a montagem conectar",
         "save": "Guardar localização",
         "saving": "Salvando…",

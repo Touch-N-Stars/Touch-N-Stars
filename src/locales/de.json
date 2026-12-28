@@ -632,6 +632,13 @@
         "altitude": "Höhe",
         "useCurrentLocation": "Aktuellen Standort verwenden",
         "locating": "Standort wird ermittelt…",
+        "gpsErrors": {
+          "insecure": "Der Browser gibt deinen Standort nur über eine sichere Verbindung (https) frei. Trage die Koordinaten von Hand ein oder nutze die Touch'N'Stars-App.",
+          "denied": "Der Zugriff auf deinen Standort wurde verweigert. Erlaube ihn in den Einstellungen deines Geräts oder Browsers oder trage die Koordinaten von Hand ein.",
+          "disabled": "Die Standortermittlung ist auf diesem Gerät ausgeschaltet. Schalte sie ein oder trage die Koordinaten von Hand ein.",
+          "timeout": "Dein Gerät hat seinen Standort nicht rechtzeitig gefunden. Versuche es noch einmal, am besten im Freien, oder trage die Koordinaten von Hand ein.",
+          "failed": "Dein Standort konnte nicht ermittelt werden. Trage die Koordinaten von Hand ein."
+        },
         "syncDirection": "Beim Verbinden der Montierung",
         "save": "Standort speichern",
         "saving": "Wird gespeichert…",

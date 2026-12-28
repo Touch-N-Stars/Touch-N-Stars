@@ -25,6 +25,7 @@ import liveState from '@/services/rig/liveState';
 import { rigInfo } from '@/services/rig/rigInfo';
 import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
 import { createPoller } from '@/utils/poller';
+import { withoutHtmlPage } from '@/utils/embeddedHtml';
 import { isMountLocationSyncError, mountSiteDiffers } from '@/utils/profileLocation';
 import { abortInFlightRequests } from '@/utils/httpLifecycle';
 import { takeProfileStale } from '@/services/api/profileStaleness';
@@ -1128,7 +1129,7 @@ export const apiStore = defineStore('store', {
       toastStore.showToast({
         type: toastType,
         title: notification.title || '',
-        message: notification.message,
+        message: withoutHtmlPage(notification.message),
         autoClose: autoClose,
         autoCloseDelay: autoCloseDelay,
       });

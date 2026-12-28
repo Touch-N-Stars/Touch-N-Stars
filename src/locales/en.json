@@ -632,6 +632,13 @@
         "altitude": "Altitude",
         "useCurrentLocation": "Use current location",
         "locating": "Getting your location…",
+        "gpsErrors": {
+          "insecure": "The browser only shares your location over a secure connection (https). Enter the coordinates by hand or use the Touch'N'Stars app.",
+          "denied": "Access to your location was denied. Allow it in the settings of your device or browser, or enter the coordinates by hand.",
+          "disabled": "Location is switched off on this device. Switch it on, or enter the coordinates by hand.",
+          "timeout": "Your device found no location in time. Try again, preferably outdoors, or enter the coordinates by hand.",
+          "failed": "Your location could not be determined. Enter the coordinates by hand."
+        },
         "syncDirection": "When the mount connects",
         "save": "Save location",
         "saving": "Saving…",

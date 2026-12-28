@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { hasProfileLocation, isMountLocationSyncError, mountSiteDiffers, syncDirectionForSelect } =
-  await import('@/utils/profileLocation');
+const {
+  formatCoord,
+  hasProfileLocation,
+  isMountLocationSyncError,
+  mountSiteDiffers,
+  syncDirectionForSelect,
+} = await import('@/utils/profileLocation');
 
 test('a fresh profile at 0/0 has no location', () => {
   assert.equal(hasProfileLocation({ AstrometrySettings: { Latitude: 0, Longitude: 0 } }), false);
@@ -105,4 +110,12 @@ test('other errors and other locations are not taken for the location sync error
   assert.equal(isMountLocationSyncError('Camera error 48.137', profile), false);
   assert.equal(isMountLocationSyncError(undefined, profile), false);
   assert.equal(isMountLocationSyncError('Unable to set … 48.137 … 11.575', {}), false);
+});
+
+test('coordinates never show 60 seconds or minutes', () => {
+  assert.equal(formatCoord(48.05), "48° 3' 0.0'' N (48.050)");
+  assert.equal(formatCoord(47.999999), "48° 0' 0.0'' N (48.000)");
+  assert.equal(formatCoord(-12.56, 'lon'), "12° 33' 36.0'' W (-12.560)");
+  assert.equal(formatCoord(0, 'lon'), "0° 0' 0.0'' E (0.000)");
+  assert.equal(formatCoord(null), null);
 });

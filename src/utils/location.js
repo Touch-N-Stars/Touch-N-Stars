@@ -1,13 +1,16 @@
 import { ref } from 'vue';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
+import i18n from '@/i18n';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useGuiderStore } from '@/store/guiderStore';
+import { locationErrorReason } from '@/utils/locationError';
 import { hasProfileLocation, syncDirectionForSelect } from '@/utils/profileLocation';
 
 // Pure, so code without stores (and its tests) can use it too.
 export {
+  formatCoord,
   hasProfileLocation,
   mountSiteDiffers,
   syncDirectionForSelect,
@@ -34,28 +37,15 @@ export const mountCoords = ref({
 });
 export const mountCoordsLoading = ref(false);
 
-/**
- * Formats a decimal degree value as "DD° MM' SS.S'' N/S/E/W (DD.DDD)"
- * type: 'lat' → N/S, 'lon' → E/W   (default: 'lat')
- * Returns null if the value is null/undefined.
- */
-export function formatCoord(decimal, type = 'lat') {
-  if (decimal === null || decimal === undefined) return null;
-  const abs = Math.abs(decimal);
-  const deg = Math.floor(abs);
-  const minFull = (abs - deg) * 60;
-  const min = Math.floor(minFull);
-  const sec = ((minFull - min) * 60).toFixed(1);
-  const dir = type === 'lon' ? (decimal < 0 ? 'W' : 'E') : decimal < 0 ? 'S' : 'N';
-  return `${deg}° ${min}' ${sec}'' ${dir} (${decimal.toFixed(3)})`;
-}
-
 // Numeric values expected by the NINA profileChangeValue API
 const SYNC_DIRECTION_VALUES = {
   NOSYNC: 3,
   TOAPPLICATION: 1,
   TOTELESCOPE: 2,
 };
+
+const gpsErrorText = (reason) =>
+  i18n.global.t(`components.setupWizard.location.gpsErrors.${reason}`);
 
 export async function getCurrentLocation() {
   // A second tap while the first fix is pending would only start a parallel request.
@@ -68,7 +58,7 @@ export async function getCurrentLocation() {
         permissions: ['location'],
       });
       if (result.location !== 'granted') {
-        gpsError.value = 'Location permission not granted';
+        gpsError.value = gpsErrorText('denied');
         return;
       }
     }
@@ -85,7 +75,9 @@ export async function getCurrentLocation() {
     gpsError.value = null;
     return pos;
   } catch (error) {
-    gpsError.value = error.message || 'Failed to get GPS location';
+    console.warn('Could not get the device location:', error);
+    const insecure = Capacitor.getPlatform() === 'web' && !window.isSecureContext;
+    gpsError.value = gpsErrorText(locationErrorReason(error, insecure));
   } finally {
     gpsLoading.value = false;
   }

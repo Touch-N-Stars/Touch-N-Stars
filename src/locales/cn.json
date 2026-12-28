@@ -591,6 +591,13 @@
         "altitude": "海拔",
         "useCurrentLocation": "使用当前位置",
         "locating": "正在获取你的位置…",
+        "gpsErrors": {
+          "insecure": "浏览器仅通过安全连接（https）共享你的位置。请手动输入坐标，或使用 Touch'N'Stars 应用。",
+          "denied": "位置访问被拒绝。请在设备或浏览器设置中允许访问，或手动输入坐标。",
+          "disabled": "此设备的定位功能已关闭。请将其打开，或手动输入坐标。",
+          "timeout": "设备未能及时获取位置。请重试（最好在室外），或手动输入坐标。",
+          "failed": "无法确定你的位置。请手动输入坐标。"
+        },
         "syncDirection": "赤道仪连接时",
         "save": "保存位置",
         "saving": "正在保存…",

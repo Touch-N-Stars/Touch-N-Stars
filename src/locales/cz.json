@@ -591,6 +591,13 @@
         "altitude": "Nadmořská výška",
         "useCurrentLocation": "Použít aktuální polohu",
         "locating": "Zjišťuji vaši polohu…",
+        "gpsErrors": {
+          "insecure": "Prohlížeč sdílí polohu jen přes zabezpečené připojení (https). Zadej souřadnice ručně nebo použij aplikaci Touch'N'Stars.",
+          "denied": "Přístup k poloze byl odepřen. Povol ho v nastavení zařízení nebo prohlížeče, nebo zadej souřadnice ručně.",
+          "disabled": "Určování polohy je na tomto zařízení vypnuté. Zapni ho nebo zadej souřadnice ručně.",
+          "timeout": "Zařízení nenašlo polohu včas. Zkus to znovu, nejlépe venku, nebo zadej souřadnice ručně.",
+          "failed": "Polohu se nepodařilo určit. Zadej souřadnice ručně."
+        },
         "syncDirection": "Když se montáž připojí",
         "save": "Uložit polohu",
         "saving": "Ukládání…",
