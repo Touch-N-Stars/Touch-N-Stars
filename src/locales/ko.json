@@ -1958,6 +1958,9 @@
         "slewDomeAzimuth": {
           "azimuth": "방위각 (°)"
         },
+        "startLivestacking": {
+          "viewOff": "앱의 Livestack 페이지가 꺼져 있습니다. 켜지 않으면 여기에서 스택을 볼 수 없습니다."
+        },
         "stackFlats": {
           "waitForStack": "스택 대기"
         },

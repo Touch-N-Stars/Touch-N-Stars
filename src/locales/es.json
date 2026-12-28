@@ -1905,6 +1905,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Acimut (°)"
         },
+        "startLivestacking": {
+          "viewOff": "La página Livestack de la aplicación está desactivada. Sin ella no verás el apilado aquí."
+        },
         "stackFlats": {
           "waitForStack": "Esperar al apilado"
         },

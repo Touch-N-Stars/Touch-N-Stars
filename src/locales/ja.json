@@ -1923,6 +1923,9 @@
         "slewDomeAzimuth": {
           "azimuth": "方位角 (°)"
         },
+        "startLivestacking": {
+          "viewOff": "アプリのLivestackページがオフになっています。オンにしないと、ここでスタックを確認できません。"
+        },
         "stackFlats": {
           "waitForStack": "スタック完了まで待機"
         },

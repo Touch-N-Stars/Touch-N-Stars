@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - File browser: The list is in view at once, rarely used options are behind a button. It is now switched on; you can switch it off in the settings.
 - Sequence: The view can now be switched between simple, flow and full right on the page, and the flow view offers the target you last slewed to.
 - App: On the first start the app speaks the language of the device.
+- Sequence: The "Start live stacking" step now says when the Livestack page of the app is off and turns it on with one tap.
 
 ### Fixed
 

@@ -1905,6 +1905,9 @@
         "slewDomeAzimuth": {
           "azimuth": "方位角 (°)"
         },
+        "startLivestacking": {
+          "viewOff": "应用的 Livestack 页面已关闭。不启用它，就无法在这里看到叠加图像。"
+        },
         "stackFlats": {
           "waitForStack": "等待叠加"
         },

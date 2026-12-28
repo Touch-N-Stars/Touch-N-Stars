@@ -1905,6 +1905,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azymut"
         },
+        "startLivestacking": {
+          "viewOff": "Strona Livestack w aplikacji jest wyłączona. Bez niej nie zobaczysz tu stacka."
+        },
         "stackFlats": {
           "waitForStack": "Poczekaj na stos"
         },

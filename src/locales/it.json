@@ -1905,6 +1905,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut"
         },
+        "startLivestacking": {
+          "viewOff": "La pagina Livestack dell'app è disattivata. Senza di essa non vedi lo stack qui."
+        },
         "stackFlats": {
           "waitForStack": "Attendi Stack"
         },

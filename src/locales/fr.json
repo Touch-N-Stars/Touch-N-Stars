@@ -1905,6 +1905,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut (°)"
         },
+        "startLivestacking": {
+          "viewOff": "La page Livestack de l'application est désactivée. Sans elle, l'empilement n'est pas visible ici."
+        },
         "stackFlats": {
           "waitForStack": "Attendre l'empilement"
         },

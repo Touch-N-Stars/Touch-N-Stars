@@ -1958,6 +1958,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut (°)"
         },
+        "startLivestacking": {
+          "viewOff": "Die Livestack-Seite der App ist ausgeschaltet. Ohne sie siehst du den Stack hier nicht."
+        },
         "stackFlats": {
           "waitForStack": "Auf Stack warten"
         },

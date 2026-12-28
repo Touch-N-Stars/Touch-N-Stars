@@ -41,6 +41,7 @@ import TimeConditionItem from './TimeConditionItem.vue';
 import DitherAfterExposuresItem from './DitherAfterExposuresItem.vue';
 import SmartExposureItem from './SmartExposureItem.vue';
 import RunAutofocusItem from './RunAutofocusItem.vue';
+import StartLivestackingItem from './StartLivestackingItem.vue';
 import SequentialContainerItem from './SequentialContainerItem.vue';
 import TargetSchedulerContainerItem from './TargetSchedulerContainerItem.vue';
 import CenterItem from './CenterItem.vue';
@@ -187,7 +188,7 @@ export const ITEM_COMPONENTS = {
   'NINA.Sequencer.SequenceItem.Dome.SynchronizeDome': RunAutofocusItem,
   'NINA.Sequencer.SequenceItem.Dome.SlewDomeAzimuth': SlewDomeAzimuthItem,
   'NINA.Plugin.Livestack.Instructions.StackFlats': StackFlatsItem,
-  'NINA.Plugin.Livestack.Instructions.StartLivestacking': RunAutofocusItem,
+  'NINA.Plugin.Livestack.Instructions.StartLivestacking': StartLivestackingItem,
   'NINA.Plugin.Livestack.Instructions.StopLivestacking': RunAutofocusItem,
   'nina.plugin.phd2tools.Phd2ToolsSequenceItems.Phd2SettleInstruction': RunAutofocusItem,
   'nina.plugin.phd2tools.Phd2ToolsSequenceItems.ChangePHD2Parameters': ChangePHD2ParametersItem,

@@ -1894,6 +1894,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Азимут (°)"
         },
+        "startLivestacking": {
+          "viewOff": "Сторінку Livestack у застосунку вимкнено. Без неї ви не побачите тут стек."
+        },
         "stackFlats": {
           "waitForStack": "Чекати на стекінг"
         },

@@ -2077,6 +2077,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimuth (°)"
         },
+        "startLivestacking": {
+          "viewOff": "The Livestack page of the app is switched off. Without it you do not see the stack here."
+        },
         "stackFlats": {
           "waitForStack": "Wait for Stack"
         },

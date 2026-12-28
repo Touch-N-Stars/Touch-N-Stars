@@ -1958,6 +1958,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut (°)"
         },
+        "startLivestacking": {
+          "viewOff": "La pàgina Livestack de l'aplicació està desactivada. Sense ella no veuràs l'apilament aquí."
+        },
         "stackFlats": {
           "waitForStack": "Espera l'apilament"
         },
