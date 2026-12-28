@@ -83,6 +83,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Location: A coordinate the app cannot read, such as "0-70.5", is no longer saved as 0 without a word, and the minus sign can now be typed on the iPhone too.
+- SkyAtlas: Adding a target to the plan now suggests a new target instead of replacing the first one.
+- SkyAtlas: Search results, coordinates and "Visible tonight" now open in front of the target card instead of behind it.
+- SkyAtlas: Target names no longer put a "?" into the FITS header.
+- Start page: A minimized window no longer covers the stop button.
+- Guiding: The one-time calibration now stops guiding afterwards even when you leave the start page.
 - Rotator: With "Reverse" on, the window of the manual rotator now draws the turn in the direction N.I.N.A. means, and its arrow shows in every language.
 - Sequence: Targets between 0° and −1° declination keep their minus sign when they are edited.
 - Sequence: The triggers for the programmable meridian flip and for reconnecting the camera no longer offer fields N.I.N.A. does not have, and a constant or variable no longer keeps showing a name that was refused.

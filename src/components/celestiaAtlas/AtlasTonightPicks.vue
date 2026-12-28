@@ -84,7 +84,7 @@ const props = defineProps({
   /** (pick) => 'fits' | 'larger' | null, see fieldFit() */
   fitOf: { type: Function, default: () => null },
 });
-const emit = defineEmits(['select']);
+const emit = defineEmits(['select', 'toggle']);
 const { t, te } = useI18n();
 const { picks, nightWindow, hasSite, refresh } = useTonightPicks();
 const { stars, failed: starsFailed, refresh: refreshStars } = useBrightStars();
@@ -124,6 +124,7 @@ function onPointerDown(event) {
 
 // The window depends on the time of day, so the list is recomputed every time it is opened.
 watch(open, (value) => {
+  emit('toggle', value);
   if (value) {
     refresh();
     refreshStars();

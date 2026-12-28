@@ -40,6 +40,8 @@ import { useToastStore } from '@/store/toastStore';
 import {
   collectDsoContainers,
   findTargetAreaContainer,
+  dsoContainerRaDegrees,
+  dsoContainerDecDegrees,
   dsoContainerRaString,
   dsoContainerDecString,
 } from '@/utils/sequenceTargets';
@@ -195,6 +197,8 @@ async function setSequenceTarget() {
         t('components.framing.sequenceTargetPicker.unnamed', { index: index + 1 }),
       raStr,
       decStr,
+      // N.I.N.A. creates a target at exactly 0/0
+      unset: dsoContainerRaDegrees(container) === 0 && dsoContainerDecDegrees(container) === 0,
     };
   });
   showPicker.value = true;

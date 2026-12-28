@@ -437,7 +437,7 @@ const hasMount = computed(() => store.mountInfo.Connected && !store.sequenceRunn
 const targetName = ref('');
 const effectiveTargetName = computed(() => {
   if (targetName.value.trim() !== '') return targetName.value.trim();
-  if (selectionNames.value[0]) return selectionNames.value[0];
+  if (props.selection?.targetName) return props.selection.targetName;
   if (raString.value && decString.value) return `${raString.value} ${decString.value}`;
   return props.defaultTargetName;
 });

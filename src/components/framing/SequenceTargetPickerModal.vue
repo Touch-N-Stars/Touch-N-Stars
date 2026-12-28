@@ -114,7 +114,7 @@ const EMPTY_TEMPLATE = '__empty__';
 
 const props = defineProps({
   show: Boolean,
-  // [{ id, name, raStr, decStr }] in sequence order
+  // [{ id, name, raStr, decStr, unset }] in sequence order; unset: still without a position
   targets: {
     type: Array,
     default: () => [],
@@ -134,7 +134,8 @@ watch(
   () => props.show,
   (open) => {
     if (!open) return;
-    selection.value = props.targets[0]?.id ?? NEW_TARGET;
+    // A quick "Confirm" must not overwrite a target; one without a position waits to be filled.
+    selection.value = props.targets.find((target) => target.unset)?.id ?? NEW_TARGET;
     position.value = AT_END;
     // Copying the last target is what "next target, same exposures" needs most often.
     template.value = props.targets.at(-1)?.id ?? EMPTY_TEMPLATE;

@@ -83,7 +83,11 @@
     </button>
 
     <!-- Header: search and settings. Everything else lives in the toolbar below. -->
-    <div v-if="!original && ready" class="celestia-atlas-header">
+    <div
+      v-if="!original && ready"
+      class="celestia-atlas-header"
+      :class="{ 'celestia-atlas-header-open': headerListOpen }"
+    >
       <div class="celestia-atlas-search-column">
         <div class="celestia-atlas-search" :class="{ 'flex-1': searchOpen }">
           <button
@@ -146,6 +150,7 @@
           v-show="!showCoordinates && !(isShort && searchOpen)"
           :compact="isShort"
           :fit-of="tonightFit"
+          @toggle="tonightOpen = $event"
           @select="selectTonightPick"
         />
       </div>
@@ -788,7 +793,7 @@ function finishDraft(apply) {
     queueViewPersistence(viewer.getView());
     // What was framed is the target now, not the object it started from.
     const framed = createAtlasTarget({
-      name: atlasSelectionToCommandModel(before.selection)?.names[0],
+      name: atlasSelectionToCommandModel(before.selection)?.targetName,
       ...getAtlasViewCenter(),
     });
     chooseTarget(framed && { Name: framed.name, ...ninaPosition(framed.coordinates) });
@@ -1503,6 +1508,11 @@ function runSearch() {
 const isShort = useMediaQuery('(min-width: 560px) and (max-height: 480px)');
 const searchOpen = ref(false);
 const searchInput = ref(null);
+const tonightOpen = ref(false);
+// What opens below the search has to lie over an open sheet
+const headerListOpen = computed(
+  () => showCoordinates.value || searchResults.value.length > 0 || tonightOpen.value
+);
 async function openSearch() {
   searchOpen.value = true;
   await nextTick();
@@ -1783,7 +1793,7 @@ onMounted(async () => {
         activeSheet.value = 'target';
         const command = atlasSelectionToCommandModel(target);
         chooseTarget(
-          command?.commandTarget && { ...command.commandTarget, Name: command.names[0] }
+          command?.commandTarget && { ...command.commandTarget, Name: command.targetName }
         );
       },
       onViewChange: (viewState) => {
@@ -2071,6 +2081,10 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 0.5rem;
   pointer-events: none;
+}
+/* Over the sheet (30, AtlasSheet.vue) */
+.celestia-atlas-header-open {
+  z-index: 31;
 }
 .celestia-atlas-header > * {
   pointer-events: auto;
