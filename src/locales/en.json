@@ -386,6 +386,10 @@
         "network": {
           "title": "Network cable (LAN)",
           "hint": "The mount is on the same network as PINS. Afterwards enter its IP address in the mount's connection settings."
+        },
+        "installed": {
+          "title": "With the installed driver",
+          "hint": "This driver names your mount. Set the connection, USB port or network address, in the mount's connection settings."
         }
       }
     },
@@ -1139,7 +1143,18 @@
       "connecting": "Connecting {device}…",
       "installing": "Installing {label}…",
       "installSuccess": "{label} installed. It is now in the driver list above.",
-      "installFailed": "Installation failed: {message}"
+      "installFailed": "Installation failed: {message}",
+      "otherDrivers": "Other drivers",
+      "detected": "detected",
+      "driverNotInstalled": "not installed",
+      "check": {
+        "notInstalled": "The INDI server is not installed, so no INDI driver can run. Install it on PINS with the command below, then search again.",
+        "foreignServer": "Another INDI server uses the port PINS needs ({server}). Stop it, then search again.",
+        "failed": "The INDI server is not running. Search again to start it.",
+        "log": "Last messages of the INDI server",
+        "withoutDevice": "Started, but no device found yet: {drivers}",
+        "rescan": "Search for installed drivers again"
+      }
     },
     "deviceProfile": {
       "loading": "Loading your devices…",
@@ -6801,7 +6816,8 @@
       "applied": "Done: “{device}” is selected. Plug it in, switch it on and tap Connect.",
       "appliedSeveral": "The driver is set and found several devices. Choose yours in the device list and tap Connect.",
       "appliedNoDevice": "The driver is set, but no device was found yet. Plug it in, switch it on, refresh the device list, choose it and tap Connect.",
-      "openButton": "Find driver: {device}"
+      "openButton": "Find driver: {device}",
+      "searchInstalled": "Or search the installed drivers"
     }
   },
   "plugins": {

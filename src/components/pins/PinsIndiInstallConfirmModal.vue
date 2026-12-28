@@ -58,7 +58,7 @@
             </p>
           </div>
 
-          <div>
+          <div v-if="askDetails">
             <label for="pins-indi-type" class="tns-label mb-1 block">
               {{ t('plugins.pins.indiInstallModalType') }}
             </label>
@@ -76,7 +76,7 @@
             </p>
           </div>
 
-          <div>
+          <div v-if="askDetails">
             <label for="pins-indi-label" class="tns-label mb-1 block">
               {{ t('plugins.pins.indiInstallModalLabel') }}
             </label>
@@ -119,7 +119,7 @@
             <button
               type="button"
               class="tns-btn-primary"
-              :disabled="installing || !validation.isValid"
+              :disabled="installing || !canSubmit"
               @click="submit"
             >
               <span v-if="installing">{{ t('plugins.pins.indiInstallModalInstalling') }}</span>
@@ -162,6 +162,11 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // Off when PINS finds out type and label of its drivers itself; confirm then carries null.
+  askDetails: {
+    type: Boolean,
+    default: true,
+  },
   // Callers rendering this from inside a full-screen overlay (the PINS setup
   // wizard sits at z-overlay) must raise this, or the dialog opens behind them.
   zIndex: {
@@ -187,6 +192,7 @@ const selectedDisplayName = computed(() => getIndiInstallDisplayName(props.selec
 const selectedAssetName = computed(() => props.selectedItem?.assetName || '');
 
 const validation = computed(() => validateIndiInstallForm(form.value));
+const canSubmit = computed(() => !props.askDetails || validation.value.isValid);
 const trimmedLabelLength = computed(() => normalizeIndiLabel(form.value.label).length);
 
 function initializeFormFromSelection() {
@@ -201,11 +207,16 @@ function closeModal() {
 }
 
 function submit() {
-  if (props.installing || !validation.value.isValid) {
+  if (props.installing || !canSubmit.value) {
     return;
   }
 
   emit('close');
+
+  if (!props.askDetails) {
+    emit('confirm', null);
+    return;
+  }
 
   emit('confirm', {
     type: validation.value.normalizedType,
@@ -261,7 +272,7 @@ function onKeydown(event) {
     return;
   }
 
-  if (event.key === 'Enter' && !props.installing && validation.value.isValid) {
+  if (event.key === 'Enter' && !props.installing && canSubmit.value) {
     event.preventDefault();
     submit();
   }

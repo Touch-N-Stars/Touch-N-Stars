@@ -70,3 +70,12 @@ test('extractIndiInstallErrorDetail reports API and fallback failure details', (
 
   assert.equal(extractIndiInstallErrorDetail({ message: 'Network Error' }), 'Network Error');
 });
+
+test('buildIndiInstallPayload leaves type and label out when PINS finds them itself', () => {
+  assert.deepEqual(buildIndiInstallPayload({ assetName: 'indi-foo.deb' }, null), {
+    assetName: 'indi-foo.deb',
+  });
+  // A missing form is still a mistake, not a choice
+  assert.throws(() => buildIndiInstallPayload({ assetName: 'indi-foo.deb' }, undefined));
+  assert.throws(() => buildIndiInstallPayload({}, null), /assetName/);
+});

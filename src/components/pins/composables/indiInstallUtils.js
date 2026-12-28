@@ -24,8 +24,8 @@
 /**
  * @typedef {Object} Indi3rdpartyInstallPayload
  * @property {string} assetName
- * @property {IndiDriverType} type
- * @property {string} label
+ * @property {IndiDriverType} [type]
+ * @property {string} [label]
  */
 
 /**
@@ -34,8 +34,8 @@
  * @property {string} [message]
  */
 
-// Must stay in sync with TYPE_OPTIONS in PinsIndiRegistryEditModal.vue - the
-// registry an installed driver is written into accepts exactly these types.
+// What every daemon accepts for an install. Newer ones also know dome and safetymonitor, but with
+// them comes a PINS that finds the type itself.
 export const ALLOWED_INDI_DRIVER_TYPES = Object.freeze([
   'camera',
   'filterwheel',
@@ -146,19 +146,21 @@ export function validateIndiInstallForm(formInput) {
 
 /**
  * @param {IndiInstallSelection} selection
- * @param {IndiInstallFormInput} formInput
+ * @param {IndiInstallFormInput | null} formInput null when PINS finds type and label itself
  * @returns {Indi3rdpartyInstallPayload}
  */
 export function buildIndiInstallPayload(selection, formInput) {
+  const assetName = asString(selection?.assetName).trim();
+  if (!assetName) {
+    throw new Error('Cannot build INDI install payload without assetName.');
+  }
+
+  if (formInput === null) return { assetName };
+
   const validation = validateIndiInstallForm(formInput);
 
   if (!validation.isValid) {
     throw new Error('Cannot build INDI install payload from invalid form input.');
-  }
-
-  const assetName = asString(selection?.assetName).trim();
-  if (!assetName) {
-    throw new Error('Cannot build INDI install payload without assetName.');
   }
 
   return {

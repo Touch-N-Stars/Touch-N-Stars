@@ -131,12 +131,44 @@ export default {
   //-------------------INDI------------------------
   //query the list of available INDI devices for a given type
   //(focuser, filterwheel, rotator, telescope, weather switches, flatpanel.)
-  getINDIDeviceList(device) {
+  //With all=true a plugin with PINS' driver catalogue lists every driver it knows, whatever its
+  //type and also when it cannot be started; an older plugin ignores the parameter.
+  getINDIDeviceList(device, { all = false } = {}) {
     const { API_URL } = getUrls();
     // A driver dropdown waits for several of these lists; a stalled one must not block it.
     return axios
-      .get(`${API_URL}indi/${device}`, { timeout: 10000 })
+      .get(`${API_URL}indi/${device}${all ? '?all=true' : ''}`, { timeout: 10000 })
       .then((response) => response.data);
+  },
+
+  // What keeps INDI from working on this PINS. null when unknown, e.g. on an older plugin.
+  async getINDISetup() {
+    const { API_URL } = getUrls();
+    try {
+      const { data } = await axios.get(`${API_URL}indi/setup`, {
+        timeout: 10000,
+        suppressErrorToast: true,
+      });
+      return data?.Success ? data.Response : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // Search for installed INDI drivers again and start an INDI server that could not start
+  // before. False on an older plugin, which reads its list with every request anyway.
+  async rescanINDIDrivers() {
+    const { API_URL } = getUrls();
+    try {
+      const { data } = await axios.post(
+        `${API_URL}indi/drivers/rescan`,
+        {},
+        { timeout: 60000, suppressErrorToast: true }
+      );
+      return Boolean(data?.Success);
+    } catch {
+      return false;
+    }
   },
 
   //-------------------INDI Control Panel------------------------

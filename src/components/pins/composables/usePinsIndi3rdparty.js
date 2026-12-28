@@ -2,9 +2,11 @@ import { computed, ref, watch } from 'vue';
 import apiPinsService from '@/services/apiPinsService';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
+import { hasIndiCatalogue } from '@/utils/indiDriverList';
 import {
   buildIndiInstallPayload,
   extractIndiInstallErrorDetail,
+  getIndiInstallDisplayName,
   parseIndiInstallJobId,
 } from './indiInstallUtils';
 
@@ -22,6 +24,8 @@ export function usePinsIndi3rdparty({ t, runner }) {
   const showInstallModal = ref(false);
   const showRegistryModal = ref(false);
   const installError = ref('');
+  // PINS finds type and label of its drivers itself, so the install dialog need not ask
+  const isCatalogue = ref(false);
 
   const selectedDriver = computed(
     () => drivers.value.find((pkg) => pkg.assetName === selectedAsset.value) || null
@@ -51,10 +55,11 @@ export function usePinsIndi3rdparty({ t, runner }) {
     }
   }
 
-  function openInstallModal() {
+  async function openInstallModal() {
     if (isBusy.value || isInstalling.value || !selectedDriver.value) return;
 
     installError.value = '';
+    isCatalogue.value = await hasIndiCatalogue();
     showInstallModal.value = true;
   }
 
@@ -75,12 +80,13 @@ export function usePinsIndi3rdparty({ t, runner }) {
 
     let payload;
     try {
-      payload = buildIndiInstallPayload(selectedDriver.value, formInput || {});
+      payload = buildIndiInstallPayload(selectedDriver.value, formInput);
     } catch (error) {
       installError.value = error.message;
       return;
     }
 
+    const label = payload.label ?? getIndiInstallDisplayName(selectedDriver.value);
     const ip = runner.beginOperation('indi3rdparty');
     if (!ip) return;
     appendLog(t('plugins.pins.logs.indi3rdpartyInstallStart', { assetName: payload.assetName }));
@@ -96,14 +102,16 @@ export function usePinsIndi3rdparty({ t, runner }) {
         type: 'success',
         title: t('plugins.pins.indiInstallModalTitle'),
         message: returnedJobId
-          ? t('plugins.pins.indiInstallModalSuccessStarted', { label: payload.label })
-          : t('plugins.pins.indiInstallModalSuccessCompleted', { label: payload.label }),
+          ? t('plugins.pins.indiInstallModalSuccessStarted', { label })
+          : t('plugins.pins.indiInstallModalSuccessCompleted', { label }),
         autoClose: true,
       });
 
       if (returnedJobId) {
         appendLog(t('plugins.pins.logs.jobCreated', { jobId: returnedJobId }));
-        runner.followJobLog(ip, returnedJobId);
+        runner.followJobLog(ip, returnedJobId, {
+          onSettled: () => apiPinsService.rescanINDIDrivers(),
+        });
       } else {
         appendLog(
           t('plugins.pins.logs.indi3rdpartyInstallSuccess', {
@@ -111,6 +119,7 @@ export function usePinsIndi3rdparty({ t, runner }) {
           })
         );
         status.value = 'Success';
+        await apiPinsService.rescanINDIDrivers();
       }
 
       await loadDrivers();
@@ -144,6 +153,7 @@ export function usePinsIndi3rdparty({ t, runner }) {
     showInstallModal,
     showRegistryModal,
     installError,
+    isCatalogue,
     loadDrivers,
     openInstallModal,
     closeInstallModal,

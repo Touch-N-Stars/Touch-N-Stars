@@ -12,7 +12,7 @@
  * INDI's naming; it only matters on a PINS that does not have the driver yet, and the finder
  * checks the driver list again after an install.
  *
- * The daemon registers only those drivers of a package whose name matches the package, so of
+ * Older daemons register only those drivers of a package whose name matches the package, so of
  * indi-toupbase only ToupTek's own focuser shows up after an install. The rebranded AAF
  * focusers therefore name no package: they work where PINS already lists them.
  */

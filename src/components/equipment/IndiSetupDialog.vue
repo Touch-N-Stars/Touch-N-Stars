@@ -31,6 +31,8 @@
             {{ t('components.indiSetup.replaces', { driver: currentDriverLabel }) }}
           </p>
 
+          <IndiSetupCheck @rescanned="loadDrivers" />
+
           <!-- The brand and mount finders go from the hardware to the driver; a shortcut, the
                plain list below stays the way for everything they do not know. -->
           <DriverFinderToggle v-if="brandType || isMount" :label="finderLabel">
@@ -86,12 +88,19 @@
                 </span>
               </button>
             </li>
-            <li v-for="driver in filteredDrivers" :key="driver.Name">
+            <li v-for="(driver, index) in filteredDrivers" :key="driver.Name">
+              <span
+                v-if="
+                  isUntypedIndiDriver(driver) && !isUntypedIndiDriver(filteredDrivers[index - 1])
+                "
+                class="tns-label mt-2 mb-1 block"
+                >{{ t('components.indiSetup.otherDrivers') }}</span
+              >
               <button
                 type="button"
                 class="flex w-full min-h-touch items-center gap-3 rounded-control border px-3 py-2 text-left hover:bg-surface-2 disabled:opacity-50"
                 :class="driver.Name === currentDriver ? 'border-accent' : 'border-line'"
-                :disabled="isConnected"
+                :disabled="isConnected || isMissingIndiDriver(driver)"
                 @click="applyDriver(driver.Name)"
               >
                 <span class="flex min-w-0 flex-1 flex-col">
@@ -99,6 +108,15 @@
                     indiDriverLabel(driver)
                   }}</span>
                   <span class="text-xs text-content-faint break-all">{{ driver.Name }}</span>
+                </span>
+                <span
+                  v-if="driver.Detected || isMissingIndiDriver(driver)"
+                  class="shrink-0 rounded-chip px-2 py-0.5 text-xs text-content"
+                  :class="driver.Detected ? 'bg-status-ok/20' : 'bg-status-warn/20'"
+                >
+                  {{
+                    t(`components.indiSetup.${driver.Detected ? 'detected' : 'driverNotInstalled'}`)
+                  }}
                 </span>
                 <CheckIcon
                   v-if="driver.Name === currentDriver"
@@ -263,6 +281,7 @@ import Modal from '@/components/helpers/Modal.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import BrandDriverFinder from '@/components/equipment/BrandDriverFinder.vue';
 import DriverFinderToggle from '@/components/equipment/DriverFinderToggle.vue';
+import IndiSetupCheck from '@/components/equipment/IndiSetupCheck.vue';
 import MountDriverFinder from '@/components/equipment/MountDriverFinder.vue';
 import Indi3rdpartyInstallPanel from '@/components/setupWizard/Indi3rdpartyInstallPanel.vue';
 import SerialPortOverviewDialog from '@/components/equipment/serialPorts/SerialPortOverviewDialog.vue';
@@ -280,7 +299,13 @@ import {
   setProfileDevice,
 } from '@/utils/equipmentDevices';
 import { cancelDeviceConnect, connectDevice } from '@/utils/deviceConnection';
-import { indiDriverLabel, prepareIndiDriverList, searchIndiDrivers } from '@/utils/indiSetup';
+import {
+  indiDriverLabel,
+  isMissingIndiDriver,
+  isUntypedIndiDriver,
+  prepareIndiDriverList,
+  searchIndiDrivers,
+} from '@/utils/indiSetup';
 import { fetchIndiDriverList } from '@/utils/indiDriverList';
 
 /**

@@ -24,8 +24,8 @@ async function withoutInternetAsResult(request) {
 }
 
 /**
- * @param {{ packageName: string, type: string, label: string }} driver  type and label go into
- *   PINS' driver registry
+ * @param {{ packageName: string, type?: string, label?: string }} driver  type and label go into
+ *   PINS' driver registry; leave both out when PINS finds its drivers itself
  * @returns {Promise<'installed'|'noInternet'|'packageMissing'>} anything else throws
  */
 export async function installIndiDriver({ packageName, type, label }) {
@@ -45,7 +45,9 @@ export async function installIndiDriver({ packageName, type, label }) {
   // Already installed but not in the driver list (an older install without registry entry) -
   // installing again rewrites the registry entry, which is what is missing.
   const started = await withoutInternetAsResult(() =>
-    apiPinsService.installPinsIndi3rdparty(buildIndiInstallPayload(asset, { type, label }))
+    apiPinsService.installPinsIndi3rdparty(
+      buildIndiInstallPayload(asset, type || label ? { type, label } : null)
+    )
   );
   if (started === 'noInternet') return 'noInternet';
   const jobId = parseIndiInstallJobId(started);
@@ -53,5 +55,6 @@ export async function installIndiDriver({ packageName, type, label }) {
     const result = await pollJobUntilFinished(jobId);
     if (!result.success) throw new Error(result.result?.status || 'install failed');
   }
+  await apiPinsService.rescanINDIDrivers();
   return 'installed';
 }

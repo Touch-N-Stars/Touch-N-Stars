@@ -160,3 +160,50 @@ test('addSharedIndiDrivers offers power boxes as weather and dew controllers as 
     ['indi_usbdewpoint', 'indi_planewave_deltat']
   );
 });
+
+const CATALOGUE = [
+  { Name: 'indi_a_focus', Label: 'A', Installed: true, Types: ['focuser'], Detected: false },
+  { Name: 'indi_z_focus', Label: 'Z', Installed: true, Types: ['focuser'], Detected: true },
+  { Name: 'indi_new', Label: '1 New', Installed: true, Types: [], Models: ['Wonder 3000'] },
+  { Name: 'indi_gone_focus', Label: 'Gone', Installed: false, Types: ['focuser'] },
+  { Name: 'indi_cam', Label: 'Cam', Installed: true, Types: ['camera'], Manufacturer: ['Acme'] },
+];
+
+test('prepareIndiDriverList offers a catalogue by type: detected first, unknown type last', () => {
+  assert.deepEqual(
+    prepareIndiDriverList('focuser', CATALOGUE, '').map((d) => d.Name),
+    ['indi_z_focus', 'indi_a_focus', 'indi_new']
+  );
+});
+
+test('a configured driver stays visible, and only a missing one is called not installed', async () => {
+  const { isMissingIndiDriver } = await import('@/utils/indiSetup');
+  const current = (name, list = CATALOGUE) =>
+    prepareIndiDriverList('focuser', list, name).find((d) => d.Name === name);
+
+  assert.equal(isMissingIndiDriver(current('indi_gone_focus')), true);
+  assert.equal(current('indi_gone_focus').Label, 'Gone');
+  assert.equal(isMissingIndiDriver(current('indi_never_heard_of')), true);
+  assert.equal(isMissingIndiDriver(current('indi_cam')), false, 'serves another type');
+  // An older plugin does not tell, so nothing is claimed
+  assert.equal(isMissingIndiDriver(current('indi_gone_focus', FOCUSERS)), false);
+});
+
+test('searchIndiDrivers finds models and makers of the catalogue', () => {
+  const names = (query) => searchIndiDrivers(CATALOGUE, query).map((d) => d.Name);
+  assert.deepEqual(names('wonder3000'), ['indi_new']);
+  assert.deepEqual(names('acme cam'), ['indi_cam']);
+});
+
+test('indiSetupProblem names what keeps INDI from working', async () => {
+  const { indiSetupProblem } = await import('@/utils/indiSetup');
+  const problem = (ServerState, ServerInstalled = true) =>
+    indiSetupProblem({ ServerState, ServerInstalled });
+  assert.equal(indiSetupProblem(null), null);
+  assert.equal(problem('Running'), null);
+  assert.equal(problem('Starting'), null);
+  assert.equal(problem('NotInstalled', false), 'notInstalled');
+  assert.equal(problem('NotInstalled'), 'failed');
+  assert.equal(problem('PortInUse'), 'foreignServer');
+  assert.equal(problem('Failed'), 'failed');
+});

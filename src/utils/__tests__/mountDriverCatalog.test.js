@@ -125,3 +125,26 @@ test('helpers', () => {
   assert.equal(mountVendors()[0], 'Sky-Watcher');
   assert.equal(new Set(mountVendors()).size, mountVendors().length);
 });
+
+test('searchInstalledMounts finds what the table does not know, by the driver itself', async () => {
+  const { searchInstalledMounts } = await import('../mountDriverCatalog.js');
+  const drivers = [
+    {
+      Name: 'indi_tyr_telescope',
+      Label: 'Prometheus Astro Tyr',
+      Models: ['Prometheus Astro Tyr'],
+      Manufacturer: ['Prometheus'],
+      Types: ['telescope'],
+    },
+    { Name: 'indi_eqmod_telescope', Label: 'EQMod', Models: ['EQ6'], Types: ['telescope'] },
+    { Name: 'indi_tyr_focus', Label: 'Tyr Focuser', Models: ['Tyr'], Types: ['focuser'] },
+  ];
+  const [found, ...rest] = searchInstalledMounts('tyr', drivers);
+  assert.equal(rest.length, 0);
+  assert.equal(found.vendor, 'Prometheus');
+  assert.deepEqual(found.connections, [{ id: 'installed', driver: 'indi_tyr_telescope' }]);
+
+  const known = searchMountModels('eq6');
+  assert.deepEqual(searchInstalledMounts('eq6', drivers, known), [], 'not listed twice');
+  assert.deepEqual(searchInstalledMounts('tyr', undefined), []);
+});

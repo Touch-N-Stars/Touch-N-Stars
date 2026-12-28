@@ -82,6 +82,45 @@ export const SHARED_INDI_DRIVERS = Object.freeze({
   },
 });
 
+/**
+ * Whether a driver list comes from PINS' driver catalogue. Its drivers name all their device
+ * types, so SHARED_INDI_DRIVERS is only needed for older plugins.
+ */
+export function isIndiCatalogue(drivers) {
+  return Array.isArray(drivers) && drivers.some((driver) => Array.isArray(driver?.Types));
+}
+
+/** A catalogue driver whose device types are not known, for the group "Other drivers". */
+export function isUntypedIndiDriver(driver) {
+  return Array.isArray(driver?.Types) && driver.Types.length === 0;
+}
+
+/** Whether PINS says the driver is missing. Older plugins do not tell. */
+export function isMissingIndiDriver(driver) {
+  return driver?.Installed === false;
+}
+
+/**
+ * What keeps INDI from working, out of the plugin's setup check: 'notInstalled', 'foreignServer',
+ * 'failed' or null.
+ */
+export function indiSetupProblem(setup) {
+  if (!setup) return null;
+  if (!setup.ServerInstalled) return 'notInstalled';
+  if (setup.ServerState === 'PortInUse') return 'foreignServer';
+  // NotInstalled: installed meanwhile, but not started yet
+  return ['Failed', 'NotInstalled'].includes(setup.ServerState) ? 'failed' : null;
+}
+
+/** The drivers a dropdown can offer for the type, out of a list with every driver. */
+function offeredCatalogueDrivers(deviceType, catalogue) {
+  return catalogue.filter(
+    (driver) =>
+      !isMissingIndiDriver(driver) &&
+      (isUntypedIndiDriver(driver) || driver?.Types?.includes(deviceType))
+  );
+}
+
 /** The other driver lists a dropdown for this device type has to read as well. */
 export function sharedIndiDriverTypes(deviceType) {
   return Object.keys(SHARED_INDI_DRIVERS[deviceType] ?? {});
@@ -107,18 +146,35 @@ export function addSharedIndiDrivers(deviceType, drivers, listsByType) {
 }
 
 /**
+ * The entry of a configured driver that is not among the offered ones. With the catalogue it
+ * tells a driver that serves other types from one that is no longer installed.
+ */
+export function unlistedIndiDriverEntry(driverName, drivers) {
+  const known = (Array.isArray(drivers) ? drivers : []).find((d) => d?.Name === driverName);
+  if (known) return known;
+  const entry = { Name: driverName, Label: driverName };
+  return isIndiCatalogue(drivers) ? { ...entry, Installed: false } : entry;
+}
+
+/**
  * The driver list as the dialog shows it: hidden drivers dropped, the configured driver added
- * when PINS files it under another type (otherwise it would look as if no driver was set),
- * sorted by the label the user sees.
+ * when PINS files it under another type or no longer has it (otherwise it would look as if no
+ * driver was set), sorted by the label the user sees. Drivers of plugged in devices come first,
+ * those of unknown type last.
  */
 export function prepareIndiDriverList(deviceType, drivers, currentDriver) {
-  const list = (Array.isArray(drivers) ? drivers : []).filter(
+  const all = Array.isArray(drivers) ? drivers : [];
+  const offered = isIndiCatalogue(all) ? offeredCatalogueDrivers(deviceType, all) : all;
+  const list = offered.filter(
     (driver) => driver?.Name && !isHiddenIndiDriver(deviceType, driver.Name)
   );
   if (isUnlistedIndiDriver(deviceType, currentDriver, list)) {
-    list.push({ Name: currentDriver, Label: currentDriver });
+    list.push(unlistedIndiDriverEntry(currentDriver, all));
   }
-  return list.sort((a, b) => indiDriverLabel(a).localeCompare(indiDriverLabel(b)));
+  const rank = (driver) => (isUntypedIndiDriver(driver) ? 2 : driver.Detected ? 0 : 1);
+  return list.sort(
+    (a, b) => rank(a) - rank(b) || indiDriverLabel(a).localeCompare(indiDriverLabel(b))
+  );
 }
 
 // Case, spaces, hyphens and underscores do not matter: "asi 2600" finds "ASI2600",
@@ -130,8 +186,8 @@ function normalize(text) {
 }
 
 /**
- * Drivers whose label or driver name contains every word of the query. An empty query keeps
- * the whole list.
+ * Drivers whose label, driver name, models or manufacturers contain every word of the query. An
+ * empty query keeps the whole list.
  */
 export function searchIndiDrivers(drivers, query) {
   const words = String(query ?? '')
@@ -140,7 +196,15 @@ export function searchIndiDrivers(drivers, query) {
     .filter(Boolean);
   if (words.length === 0) return drivers;
   return drivers.filter((driver) => {
-    const haystack = normalize(`${indiDriverLabel(driver)} ${driver.Label ?? ''} ${driver.Name}`);
+    const haystack = normalize(
+      [
+        indiDriverLabel(driver),
+        driver.Label,
+        driver.Name,
+        ...(driver.Models ?? []),
+        ...(driver.Manufacturer ?? []),
+      ].join(' ')
+    );
     return words.every((word) => haystack.includes(word));
   });
 }
