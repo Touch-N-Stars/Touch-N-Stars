@@ -163,3 +163,24 @@ test('the meridian flip shows the time left on both, over v3 and from the dialog
   useDialogStore().dialogs = [old];
   assert.match((await render(DialogModal)).html, /00:04:05/);
 });
+
+test('manual rotator: the arc follows the reverse setting and has its arrow in every language', async () => {
+  const store = apiStore();
+  const before = store.rotatorInfo;
+  const manualRotator = { ...PINS[2].manualRotator, direction: 'Linksdrehend' };
+  try {
+    for (const [dialog, isPINS] of [
+      [{ ...NINA[2], manualRotator }, false],
+      [{ ...PINS[2], manualRotator }, true],
+    ]) {
+      for (const Reverse of [false, true]) {
+        store.rotatorInfo = { Connected: true, Reverse };
+        const { html } = await renderDialog(toDialog(dialog, isPINS), isPINS);
+        assert.match(html, Reverse ? / A 50 50 0 0 0 / : / A 50 50 0 0 1 /);
+        assert.match(html, /marker-end="url\(#arrowhead\)"/);
+      }
+    }
+  } finally {
+    store.rotatorInfo = before;
+  }
+});

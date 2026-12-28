@@ -25,8 +25,8 @@
         <text
           v-for="angle in [0, 90, 180, 270]"
           :key="angle"
-          :x="100 + Math.sin((angle * Math.PI) / 180) * 70"
-          :y="100 - Math.cos((angle * Math.PI) / 180) * 70"
+          :x="dialPoint(angle, 70, reverse).x"
+          :y="dialPoint(angle, 70, reverse).y"
           text-anchor="middle"
           dominant-baseline="middle"
           class="fill-content-muted text-xs"
@@ -38,8 +38,8 @@
         <line
           x1="100"
           y1="100"
-          :x2="100 + Math.sin((view.currentAngle * Math.PI) / 180) * 60"
-          :y2="100 - Math.cos((view.currentAngle * Math.PI) / 180) * 60"
+          :x2="dialPoint(view.currentAngle, 60, reverse).x"
+          :y2="dialPoint(view.currentAngle, 60, reverse).y"
           stroke="#3B82F6"
           stroke-width="3"
           stroke-linecap="round"
@@ -49,8 +49,8 @@
         <line
           x1="100"
           y1="100"
-          :x2="100 + Math.sin((view.targetAngle * Math.PI) / 180) * 60"
-          :y2="100 - Math.cos((view.targetAngle * Math.PI) / 180) * 60"
+          :x2="dialPoint(view.targetAngle, 60, reverse).x"
+          :y2="dialPoint(view.targetAngle, 60, reverse).y"
           stroke="#10B981"
           stroke-width="3"
           stroke-linecap="round"
@@ -59,11 +59,11 @@
 
         <!-- Rotation Arc -->
         <path
-          :d="getRotationArc(view.currentAngle, view.targetAngle)"
+          :d="rotationArc(view.currentAngle, view.targetAngle, reverse)"
           fill="none"
           stroke="#F59E0B"
           stroke-width="2"
-          :marker-end="view.direction?.toLowerCase().includes('clock') ? 'url(#arrowhead)' : ''"
+          marker-end="url(#arrowhead)"
         />
 
         <!-- Arrow marker definition -->
@@ -99,7 +99,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { toManualRotatorView } from '@/utils/manualRotatorContent';
+import { apiStore } from '@/store/store';
+import { dialPoint, rotationArc, toManualRotatorView } from '@/utils/manualRotatorContent';
 
 const props = defineProps({
   dialog: {
@@ -109,6 +110,10 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const store = apiStore();
+
+// The dialog does not carry it, the state of the rotator does.
+const reverse = computed(() => store.rotatorInfo?.Reverse === true);
 
 // Try both PascalCase and lowercase; the SignalR payload may use either
 const content = computed(
@@ -121,27 +126,4 @@ const content = computed(
 );
 
 const view = computed(() => toManualRotatorView(content.value, t));
-
-function getRotationArc(currentAngle, targetAngle) {
-  const cx = 100;
-  const cy = 100;
-  const radius = 50;
-
-  const startRad = (currentAngle * Math.PI) / 180;
-  const endRad = (targetAngle * Math.PI) / 180;
-
-  const startX = cx + radius * Math.sin(startRad);
-  const startY = cy - radius * Math.cos(startRad);
-  const endX = cx + radius * Math.sin(endRad);
-  const endY = cy - radius * Math.cos(endRad);
-
-  let angleDiff = targetAngle - currentAngle;
-  if (angleDiff > 180) angleDiff -= 360;
-  if (angleDiff < -180) angleDiff += 360;
-
-  const largeArc = Math.abs(angleDiff) > 180 ? 1 : 0;
-  const sweepFlag = angleDiff > 0 ? 1 : 0;
-
-  return `M ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} ${sweepFlag} ${endX} ${endY}`;
-}
 </script>

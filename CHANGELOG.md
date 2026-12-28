@@ -79,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Rotator: With "Reverse" on, the window of the manual rotator now draws the turn in the direction N.I.N.A. means, and its arrow shows in every language.
 - Sequence: Targets between 0° and −1° declination keep their minus sign when they are edited.
 - Sequence: The triggers for the programmable meridian flip and for reconnecting the camera no longer offer fields N.I.N.A. does not have, and a constant or variable no longer keeps showing a name that was refused.
 - Profiles: Renaming another profile no longer leaves you on it, and is locked while devices are connected.
