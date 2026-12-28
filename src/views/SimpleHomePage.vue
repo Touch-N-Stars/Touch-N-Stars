@@ -1230,6 +1230,7 @@ async function switchToNativeGuider() {
 // current side (celestial equator, 5° from the meridian; no flip), calibrate there, then stop
 // guiding again - guiding is the plan's job, at the target. PINS keeps the calibration and
 // adapts it to every later pointing.
+let calibrationRun = null;
 function calibrateGuider() {
   return withBusy('guide', async () => {
     const confirmed = await toastStore.showConfirmation(
@@ -1239,9 +1240,32 @@ function calibrateGuider() {
       t('common.cancel')
     );
     if (!confirmed) return;
-    await nativeGuiderStore.calibrateOnce({ title: t('components.backendErrors.guidingStart') });
+    const started = await nativeGuiderStore.runAction(
+      'start-guiding',
+      { calibrate: true, slew: 'stay' },
+      { title: t('components.backendErrors.guidingStart') }
+    );
+    if (started) calibrationRun = { sawCalibrating: false };
   });
 }
+watch(
+  () => [guiderState.value, nativeGuiderStore.isCalibrated, calibrating.value],
+  ([state, calibrated, busyCalibrating]) => {
+    if (!calibrationRun) return;
+    if (state === 'Calibrating') calibrationRun.sawCalibrating = true;
+    if (!calibrationRun.sawCalibrating) {
+      if (state === 'Failed') calibrationRun = null;
+      return;
+    }
+    if (calibrated && ['Guiding', 'Settling'].includes(state)) {
+      calibrationRun = null;
+      nativeGuiderStore.runAction('stop');
+    } else if (!busyCalibrating && ['Stopped', 'Failed'].includes(state)) {
+      // Stopped or failed on the way: nothing left to stop
+      calibrationRun = null;
+    }
+  }
+);
 
 // Older plans, or a step switched off: the plan gets the simple mode's steps for every target.
 function fixMissingSteps() {
