@@ -498,7 +498,7 @@
     <HfSetupAssistant
       v-if="hfStore.available"
       :show="showAfSetup"
-      @finished="settingsStore.markAutofocusSetUp(store.profileInfo?.Id)"
+      @finished="markAfSetUp"
       @close="showAfSetup = false"
     />
 
@@ -548,6 +548,7 @@ import SimpleGuideCameraSelect from '@/components/simpleMode/SimpleGuideCameraSe
 import SimpleStepCard from '@/components/simpleMode/SimpleStepCard.vue';
 import SimpleEndNightModal from '@/components/simpleMode/SimpleEndNightModal.vue';
 import SimpleFlatsStep from '@/components/simpleMode/SimpleFlatsStep.vue';
+import { useAutofocusSetup } from '@/composables/useAutofocusSetup';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { flatsRunState } from '@/utils/simpleFlats';
 import PinsUpdateNotice from '@/components/pins/PinsUpdateNotice.vue';
@@ -665,19 +666,13 @@ const coolTemp = computed(() => {
 const { timestamp: lastAfTimestamp, failed: lastAfFailed } = useLastAutofocus();
 
 // --- Autofocus setup ---------------------------------------------------------------------
-// Offered until the assistant was finished for this profile on this device. Only with Hocus
-// Focus, which brings the assistant; same availability probe as the focus page.
+// Same availability probe as the focus page.
+const { setupNeeded: afSetupNeeded, markSetUp: markAfSetUp } = useAutofocusSetup();
 const showAfSetup = ref(false);
 watch(
   () => [store.isPINS, store.connectionEpoch],
   () => hfStore.checkAvailability(),
   { immediate: true }
-);
-const afSetupNeeded = computed(
-  () =>
-    hfStore.available === true &&
-    store.focuserInfo.Connected &&
-    !settingsStore.simpleMode?.afSetupProfiles?.includes(store.profileInfo?.Id)
 );
 
 const lastAfSucceededTonight = computed(

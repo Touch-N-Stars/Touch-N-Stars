@@ -364,6 +364,35 @@ test('the full Pi run caps the sweep a margin inside the star-loss boundary', ()
   assert.ok(result.stepSize >= 140 && result.stepSize <= 160, JSON.stringify(result));
 });
 
+test('a sweep limited by the stars is still wide enough for the review of its run', () => {
+  const { evaluateRun, suggestStepSize } = advisor;
+  // PINS with the Sky Simulator, 200 mm: 0.7 of the reach gave step size 6, whose run the review
+  // then called too flat.
+  const probes = [
+    [4, 1.48, 239],
+    [8, 1.62, 232],
+    [16, 2.04, 180],
+    [32, 2.93, 77],
+    [64, 4.57, 13],
+    [48, 3.89, 21],
+    [40, 3.34, 43],
+    [36, 3.19, 53],
+    [-10, 1.7, 230],
+  ].map(([offset, hfr, stars]) => ({ offset, hfr, stars }));
+  const result = suggestStepSize({ hfr: 1.43, stars: 230 }, probes, 4);
+  assert.equal(result.limited, true);
+  // 28 steps out, inside the 32 where the stars were still there
+  assert.equal(result.stepSize, 7);
+
+  const hfrAt = (d) => Math.sqrt(1.43 ** 2 + (0.0799 * d) ** 2);
+  const Points = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => ({
+    Position: 25000 + i * result.stepSize,
+    HFR: hfrAt(i * result.stepSize),
+  }));
+  const review = evaluateRun({ Points }, { stepSize: result.stepSize, offsetSteps: 4 });
+  assert.deepEqual(review.findings, []);
+});
+
 test('the measurement bisects back when a probe loses the stars', () => {
   // Stars vanish soon after the rise starts: bisection collects points below the loss.
   // Stars vanish at 100 steps, long before 3× (≈ 283 steps): the sweep is capped below that.

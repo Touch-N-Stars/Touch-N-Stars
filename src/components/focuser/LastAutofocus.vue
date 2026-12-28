@@ -48,10 +48,13 @@
 
     <div
       v-else
-      class="flex h-[var(--af-chart-height)] items-center justify-center p-4 text-center text-sm text-content-muted"
+      class="flex min-h-[var(--af-chart-height)] flex-col gap-3 items-center justify-center p-4 text-center text-sm text-content-muted"
     >
       <Spinner v-if="!loaded" class="text-accent" />
-      <p v-else>{{ t('components.focuser.last.none') }}</p>
+      <template v-else>
+        <p>{{ t('components.focuser.last.none') }}</p>
+        <slot name="none" />
+      </template>
     </div>
   </div>
 </template>

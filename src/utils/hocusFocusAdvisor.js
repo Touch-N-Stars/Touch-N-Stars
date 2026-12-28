@@ -28,6 +28,9 @@ export const SWEEP_MAX_TRAVEL_FRACTION = 0.1;
 // AF point or fade below 30 % of the most stars seen; a rise under PROBE_MIN_SIGNAL_RATIO is
 // seeing jitter. PROBE_HFR_RATIO only sizes the first probe from the hand-focus frames.
 export const TARGET_EDGE_RATIO = 3;
+// What the outermost point should reach at least: a little above EDGE_RATIO_TOO_FLAT, below which
+// the review of the test run calls the curve too flat.
+export const MIN_EDGE_RATIO = 1.85;
 export const PROBE_HFR_RATIO = 1.5;
 export const PROBE_MIN_SIGNAL_RATIO = 1.15;
 export const PROBE_STAR_LOSS_RATIO = 0.3;
@@ -40,6 +43,8 @@ export const PROBE_BISECT_PRECISION = 0.15;
 // diagnosis' STAR_LOSS_RATIO, so the margin must keep the outer AF points clearly above it: on the
 // Pi data 0.8 left about 36 % of the stars there, 0.7 still keeps about half.
 export const SWEEP_STAR_MARGIN = 0.7;
+// The smaller margin for a curve that would be too flat to judge otherwise.
+export const SWEEP_STAR_MARGIN_FLAT = 0.9;
 export const PROBE_MAX_COUNT = 16;
 export const PROBE_MIN_POINTS = 3;
 export const PROBE_MAX_TRAVEL_FRACTION = 0.25;
@@ -375,7 +380,8 @@ export function classifyProbes(reference, probes) {
 // Step size that puts the outermost of `offsetSteps` points at about TARGET_EDGE_RATIO × the
 // in-focus HFR (`focus` reports where the fit put focus, as an offset from the reference), but never further out than the furthest probe that still had enough stars, and
 // SWEEP_STAR_MARGIN inside it once a probe lost them: the curve is not extrapolated into the
-// region where the stars fade (`limited` reports that cap).
+// region where the stars fade (`limited` reports that cap). The margin gives way, down to
+// SWEEP_STAR_MARGIN_FLAT, when that keeps the curve from being too flat.
 //
 // The probes are fitted with the hyperbola HFR² = r² + k²·(d − d0)², which is a parabola in HFR²
 // and leaves the focus offset d0 free, so backlash neither bends the slope k nor shrinks the
@@ -401,11 +407,16 @@ export function suggestStepSize(reference, probes, offsetSteps) {
     if (!(far.hfr > baseline)) return null;
     slope = Math.sqrt(far.hfr * far.hfr - baseline * baseline) / far.offset;
   }
-  const target = (Math.sqrt(TARGET_EDGE_RATIO ** 2 - 1) * baseline) / (slope * n);
+  const stepFor = (ratio) => (Math.sqrt(ratio ** 2 - 1) * baseline) / (slope * n);
+  const target = stepFor(TARGET_EDGE_RATIO);
   // Only a real star-loss boundary needs the margin; otherwise the furthest probe still had stars.
   const cap = (reach * (lost.length ? SWEEP_STAR_MARGIN : 1)) / n;
+  const flatCap = (reach * (lost.length ? SWEEP_STAR_MARGIN_FLAT : 1)) / n;
+  const wider = Math.min(Math.ceil(stepFor(MIN_EDGE_RATIO)), Math.floor(flatCap));
+  const isUsable = wider >= stepFor(EDGE_RATIO_TOO_FLAT);
+  const step = Math.min(target, cap);
   return {
-    stepSize: round(Math.min(target, cap), MAX_STEP_SIZE),
+    stepSize: round(isUsable ? Math.max(step, wider) : step, MAX_STEP_SIZE),
     limited: cap < target,
     focus: center,
   };

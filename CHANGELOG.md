@@ -147,6 +147,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Camera: The cooler power is hidden when the camera does not report it, instead of showing -1%.
 - Location: When the device gives no position, the app says why and what to do, instead of a technical message of the browser.
 - Sequence: A new "Cool Camera" step starts with the temperature and cooling time of the profile instead of 0 °C.
+- Autofocus: Before the first autofocus the focus page offers the setup assistant.
+- Autofocus setup: The suggested step size is no longer called too small right after the test run.
 - Location: Coordinates no longer show 60.0 seconds.
 - Connection: An error message of a driver no longer shows the source code of a web page.
 - SkyAtlas: The target preview now loads a real picture of the sky when there is internet, and no longer shows a white square without it.

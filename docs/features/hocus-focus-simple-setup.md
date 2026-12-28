@@ -78,6 +78,9 @@ and offers the fix with one tap. Builds on
 | Overshoot value           | measured backlash × 1.25                                                    |
 
 Target from the HF docs: about four points per side, outer stars about 3× as wide as in focus.
+Where the stars fade before that, the suggested sweep ends at 0.7 of the reach that still showed them,
+or at up to 0.9 when the outer stars would otherwise stay below 1.85×: the review of the test run would
+call such a curve too flat right after the measurement.
 The thresholds live as named constants in `src/utils/hocusFocusAdvisor.js`.
 
 Observed on the Pi 192.168.2.129 (Sky Simulator camera and focuser): with step size 50 and 75

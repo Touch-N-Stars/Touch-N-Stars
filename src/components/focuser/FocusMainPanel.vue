@@ -53,7 +53,16 @@
         :loaded="loaded"
         :failed="failed"
         class="@lg:col-start-1 @lg:row-span-4 @lg:row-start-1"
-      />
+      >
+        <template v-if="setupNeeded" #none>
+          <p class="text-content" data-testid="autofocus-setup-hint">
+            {{ t('components.simpleMode.steps.focus.setupFirst') }}
+          </p>
+          <button type="button" class="tns-btn-secondary min-h-touch" @click="showSetup = true">
+            {{ t('components.simpleMode.steps.focus.setup') }}
+          </button>
+        </template>
+      </LastAutofocus>
       <button
         type="button"
         class="tns-btn-primary min-h-touch @lg:col-start-2 @lg:row-start-3"
@@ -69,6 +78,14 @@
         class="tns-card self-start p-3! @lg:col-start-2 @lg:row-start-4"
       />
     </div>
+
+    <!-- Outside of both views above: its test run switches between them -->
+    <HfSetupAssistant
+      v-if="hfStore.available"
+      :show="showSetup"
+      @finished="markSetUp"
+      @close="showSetup = false"
+    />
   </div>
 </template>
 
@@ -80,8 +97,10 @@ import FocuserHeader from './FocuserHeader.vue';
 import FocuserManual from './FocuserManual.vue';
 import LastAutofocus from './LastAutofocus.vue';
 import HfRunAdvice from './hocus/HfRunAdvice.vue';
+import HfSetupAssistant from './hocus/HfSetupAssistant.vue';
 import apiService from '@/services/apiService';
 import { useAutofocusFailed } from '@/composables/useLastAutofocus';
+import { useAutofocusSetup } from '@/composables/useAutofocusSetup';
 import { useLastAutofocusRun } from '@/composables/useLastAutofocusRun';
 import { useAutofocusStore } from '@/store/autofocusStore';
 import { useDialogStore } from '@/store/dialogStore';
@@ -105,6 +124,8 @@ const sequenceStore = useSequenceStore();
 const hfStore = useHocusFocusStore();
 const failed = useAutofocusFailed();
 const { run, loaded } = useLastAutofocusRun();
+const { setupNeeded, markSetUp } = useAutofocusSetup();
+const showSetup = ref(false);
 // It judges Hocus Focus' newest run, which may be a cancelled one
 const showAdvice = computed(
   () => failed.value || (!!run.value && run.value.Timestamp === hfStore.lastRun?.Timestamp)
