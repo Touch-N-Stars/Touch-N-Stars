@@ -937,3 +937,60 @@ test('stopping the feed forgets the session; a new connection clears "reconnect 
   await store.refreshStatus();
   assert.equal(store.reconnectNeeded, false);
 });
+
+function setupCalibrateOnce(t) {
+  const actions = [];
+  stubApi(t, {
+    nativeGuiderAction: async (action) => void actions.push(action),
+    getNativeGuiderStatus: async () => null,
+  });
+  const store = setup(t);
+  store.status = { state: 'Stopped' };
+  const state = (value) => store.handleMessage({ type: 'state', payload: { state: value } });
+  return { store, actions, state };
+}
+
+test('the one-time calibration stops guiding, without the page that started it', async (t) => {
+  const { store, actions, state } = setupCalibrateOnce(t);
+  assert.equal(await store.calibrateOnce(), true);
+  state('Calibrating');
+  state('Guiding');
+  assert.deepEqual(actions, ['start-guiding', 'stop']);
+  state('Guiding');
+  assert.equal(actions.length, 2);
+});
+
+test('the one-time calibration never stops the guiding of a plan or of the user', async (t) => {
+  const { store, actions, state } = setupCalibrateOnce(t);
+  await store.calibrateOnce();
+  state('Calibrating');
+  apiStore().sequenceRunning = true;
+  state('Guiding');
+  apiStore().sequenceRunning = false;
+  state('Guiding');
+  assert.deepEqual(actions, ['start-guiding']);
+
+  await store.calibrateOnce();
+  await store.runAction('start-guiding');
+  state('Calibrating');
+  state('Guiding');
+  assert.equal(actions.includes('stop'), false);
+});
+
+test('a failed one-time calibration is over, an old failure before it is not', async (t) => {
+  const { store, actions, state } = setupCalibrateOnce(t);
+  store.status = { state: 'Failed' };
+  await store.calibrateOnce();
+  assert.ok(store.calibrateOnceRun);
+  state('Calibrating');
+  state('Failed');
+  state('Guiding');
+  assert.deepEqual(actions, ['start-guiding']);
+
+  await store.calibrateOnce();
+  store.handleMessage({
+    type: 'action',
+    payload: { action: 'start-guiding', success: false, error: 'slew failed' },
+  });
+  assert.equal(store.calibrateOnceRun, null);
+});

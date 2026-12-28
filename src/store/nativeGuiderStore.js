@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import i18n from '@/i18n';
 import apiService from '@/services/apiService';
 import { nativeGuider as websocketNativeGuiderService } from '@/services/rig/rigConnections';
+import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
 import {
   textOr,
@@ -19,6 +20,9 @@ import {
   unseenIncidentCount,
   writeLastSeen,
 } from '@/utils/nativeGuiderIncidents';
+
+// A one-time calibration takes a few minutes. Past this the app no longer knows whose guiding runs.
+const CALIBRATE_ONCE_MAX_MS = 20 * 60 * 1000;
 
 const START_CANCELLED = /^Start of guiding was cancell?ed/i;
 
@@ -109,6 +113,8 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
     reconnectError: null,
 
     pendingAction: null,
+    /** The one-time calibration under way { startedAt, stateBefore, left, sawCalibrating }, see calibrateOnce(). */
+    calibrateOnceRun: null,
     _toastedAlertKeys: [],
 
     // --- Guiding Coach ---
@@ -236,6 +242,7 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
             : status;
         this.lastStatusAt = Date.now();
         this.hintClock = this.lastStatusAt;
+        this.followCalibrateOnce();
         this.statusError = null;
         // The poll is the source of truth for the active hints; 'hint' events fill the gaps.
         this.hints = Array.isArray(result.status?.hints) ? result.status.hints : [];
@@ -409,6 +416,8 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
         await apiService.nativeGuiderAction(action, params);
         // Pick up the new state without waiting for the next poll tick.
         this.refreshStatus();
+        // Whatever is asked for by hand ends the one-time calibration's claim on the guiding
+        this.calibrateOnceRun = null;
         if (action === 'clear-calibration') this.loadCalibration();
         return true;
       } catch (error) {
@@ -417,6 +426,54 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
       } finally {
         this.pendingAction = null;
       }
+    },
+
+    /**
+     * Calibrates at the best spot on the mount's current side and stops guiding afterwards.
+     * Followed here and not on the page that starts it, so it also ends when the user leaves that
+     * page. Resolves true when the start was accepted.
+     */
+    async calibrateOnce({ title } = {}) {
+      const stateBefore = this.state;
+      const started = await this.runAction(
+        'start-guiding',
+        { calibrate: true, slew: 'stay' },
+        { title }
+      );
+      if (started) {
+        this.calibrateOnceRun = {
+          startedAt: Date.now(),
+          stateBefore,
+          left: false,
+          sawCalibrating: false,
+        };
+        this.followCalibrateOnce();
+      }
+      return started;
+    },
+
+    /** Called with every new state of the guider, from the feed and from the status poll. */
+    followCalibrateOnce() {
+      const run = this.calibrateOnceRun;
+      if (!run) return;
+      // The guiding of a plan is wanted, whatever was started before it
+      if (apiStore().sequenceRunning || Date.now() - run.startedAt > CALIBRATE_ONCE_MAX_MS) {
+        this.calibrateOnceRun = null;
+        return;
+      }
+      if (this.state === 'Calibrating') run.sawCalibrating = true;
+      if (['Guiding', 'Settling'].includes(this.state)) {
+        // Right after the start the old state may still be reported
+        if (!run.left && !run.sawCalibrating) return;
+        this.calibrateOnceRun = null;
+        this.runAction('stop');
+        return;
+      }
+      run.left = true;
+      const ended =
+        (this.state === 'Failed' && (run.sawCalibrating || run.stateBefore !== 'Failed')) ||
+        (run.sawCalibrating && this.state === 'Stopped' && !this.summary.calibrationSlew);
+      if (ended) this.calibrateOnceRun = null;
     },
 
     async buildDarks(options, { title } = {}) {
@@ -835,6 +892,7 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
         case 'state':
           this.stateEventAt = Date.now();
           this.applyState(payload);
+          this.followCalibrateOnce();
           break;
         case 'calibration':
           if (payload && payload.raAngleDeg !== undefined) {
@@ -873,6 +931,7 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
           }
           break;
         case 'action':
+          if (payload?.success === false) this.calibrateOnceRun = null;
           // Whoever stops a start does not need to hear that it did not succeed
           if (START_CANCELLED.test(payload?.error)) break;
           if (payload && payload.success === false && payload.error) {
@@ -945,6 +1004,7 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
       this.settle = null;
       this.stats = null;
       this.calibrationProgress = null;
+      this.calibrateOnceRun = null;
       this.hints = [];
     },
   },
