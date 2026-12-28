@@ -43,11 +43,11 @@
     "title": "Touch'N'Stars",
     "connection_error_toast": {
       "title": "Verbindungsfehler",
-      "message_api": "Das API-Plugin ist nicht erreichbar. Bitte überprüfen Sie die Einstellungen in @:{'general.backendName'}",
-      "message_api_version": "Das API-Plugin ist zu alt. Bitte führen Sie ein Update durch",
+      "message_api": "Das API-Plugin ist nicht erreichbar. Bitte überprüfe die Einstellungen in @:{'general.backendName'}",
+      "message_api_version": "Das API-Plugin ist zu alt. Bitte führe ein Update durch",
       "message_unreachable": "Keine Antwort. Prüfe, ob das Rig oder der Computer mit N.I.N.A. an ist und im selben Netzwerk wie dieses Gerät.",
       "message_live_updates": "Die Verbindung für Live-Daten kommt nicht zustande. Eine Firewall, ein VPN oder ein Proxy dazwischen kann sie blockieren.",
-      "message_tns_version": "Das Touch N Stars Plugin ist zu alt. Bitte führen Sie ein Update durch"
+      "message_tns_version": "Das Touch N Stars Plugin ist zu alt. Bitte führe ein Update durch"
     },
     "connection_help": {
       "searchAgain": "Erneut suchen",
@@ -322,7 +322,7 @@
       "setSequnceTarget": "Als Sequenzziel festlegen",
       "sequenceTargetPicker": {
         "title": "Sequenzziel",
-        "hint": "Wählen Sie aus, welches Ziel der geladenen Sequenz die Framing-Koordinaten erhält.",
+        "hint": "Wähle aus, welches Ziel der geladenen Sequenz die Framing-Koordinaten erhält.",
         "newTarget": "Neues Ziel",
         "unnamed": "Ziel {index}",
         "position": "Einfügeposition",
@@ -1010,8 +1010,8 @@
         "confirmation": "Aktion bestätigen",
         "restart": "Neustart",
         "shutdown": "Herunterfahren",
-        "confirmShutdown": "Sind Sie sicher, dass Sie das System herunterfahren möchten?",
-        "confirmRestart": "Sind Sie sicher, dass Sie das System neu starten möchten?",
+        "confirmShutdown": "Bist du sicher, dass du das System herunterfahren möchtest?",
+        "confirmRestart": "Bist du sicher, dass du das System neu starten möchtest?",
         "restartInfoTitle": "System wird neu gestartet",
         "restartInfoMessage": "Das System startet neu.",
         "shutdownInfoTitle": "System wird heruntergefahren",
@@ -1074,7 +1074,7 @@
         "FilterCurrent": "Aktuell",
         "FilterHint": "Filter, der für das Plate Solving verwendet wird (überschreibt den aktuellen Filter)",
         "astapDatabaseAllInstalled": "Alle ASTAP-Star-Datenbanken sind bereits installiert.",
-        "astapDatabaseDescription": "Installieren Sie fehlende ASTAP-Star-Datenbanken direkt auf Ihrem PINS-Gerät.",
+        "astapDatabaseDescription": "Installiere fehlende ASTAP-Star-Datenbanken direkt auf deinem PINS-Gerät.",
         "astapDatabaseInstall": "Installieren",
         "astapDatabaseInstallSuccess": "Die ASTAP-Sterndatenbank {databaseId} wurde erfolgreich installiert.",
         "astapDatabaseDownloadFailed": "Die Installation von {databaseId} ist fehlgeschlagen. Das Rig lädt die Sternkarte aus dem Internet: Ist es in einem Netz mit Internetzugang? Dann versuche es erneut.",
@@ -1095,7 +1095,7 @@
         "astapDatabaseLoadFailed": "Datenbanken konnten nicht geladen werden: {detail}",
         "astapDatabaseMissingJobId": "Die Installationsanforderung war erfolgreich, aber es wurde keine Job-ID zurückgegeben.",
         "astapDatabaseNoInstallable": "Keine installierbaren ASTAP-Star-Datenbanken verfügbar",
-        "astapDatabaseSelectPlaceholder": "Wählen Sie eine Datenbank aus",
+        "astapDatabaseSelectPlaceholder": "Wähle eine Datenbank aus",
         "astapDatabaseStartFailed": "Installation konnte nicht gestartet werden: {detail}",
         "astapDatabaseInstalledList": "Installiert: {list}",
         "astapDatabaseNoneInstalled": "Noch keine Sterndatenbank installiert. Ohne sie funktioniert Plate Solving (Polausrichtung, Ziel zentrieren) nicht.",
@@ -1157,7 +1157,7 @@
         "syncLabelInfo": "Wenn aktiviert, wird beim Klick auf \"Jetzt synchronisieren\" die Montierung kurz getrennt und neu verbunden, damit @:{'general.backendName'} die aktuelle Zeit übertragen kann.",
         "title": "Zeitsynchronisation",
         "loadError": "Zeitinformationen konnten nicht geladen werden.",
-        "syncError": "Die Zeitsynchronisierung ist fehlgeschlagen. Überprüfen Sie die Verbindung zum PINS-Gerät.",
+        "syncError": "Die Zeitsynchronisierung ist fehlgeschlagen. Überprüfe die Verbindung zum PINS-Gerät.",
         "syncSuccess": "Zeit erfolgreich synchronisiert."
       },
       "localization": {
@@ -1462,7 +1462,7 @@
       },
       "info": {
         "title": "Info",
-        "message": "Das manuelle Filterrad und der manuelle Rotator können derzeit nur über @:{'general.backendName'} gesteuert werden. Verwenden Sie das \"Networked Filter Wheel\" der API für das Filterrad"
+        "message": "Das manuelle Filterrad und der manuelle Rotator können derzeit nur über @:{'general.backendName'} gesteuert werden. Verwende das \"Networked Filter Wheel\" der API für das Filterrad"
       }
     },
     "lastLogs": {
@@ -1575,11 +1575,11 @@
       "loadingSequence": "Sequenz wird geladen…",
       "sequenceClose": "Schließen",
       "deleteConfirmationTitle": "Datei löschen",
-      "deleteConfirmationMessage": "Möchten Sie die Datei wirklich löschen?",
+      "deleteConfirmationMessage": "Möchtest du die Datei wirklich löschen?",
       "overwriteConfirmationTitle": "Datei überschreiben",
-      "overwriteConfirmationMessage": "Möchten Sie die Datei wirklich überschreiben?",
+      "overwriteConfirmationMessage": "Möchtest du die Datei wirklich überschreiben?",
       "resetConfirmationTitle": "Zurücksetzen bestätigen",
-      "resetConfirmationMessage": "Möchten Sie die Sequenz wirklich zurücksetzen? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "resetConfirmationMessage": "Möchtest du die Sequenz wirklich zurücksetzen? Diese Aktion kann nicht rückgängig gemacht werden.",
       "clearSequence": "Alles löschen",
       "clearConfirmationTitle": "Alles löschen",
       "clearConfirmationMessage": "Alle Elemente aus der Sequenz entfernen? Das kann nicht rückgängig gemacht werden.",
@@ -2227,7 +2227,7 @@
         "slewRateINDI": "Schwenkgeschwindigkeit",
         "reverse_axis": "Achsenrichtung",
         "slewRateDriverControlled": "Die Schwenkgeschwindigkeit wird vom Treiber gesteuert",
-        "slewRateUnavailable": "Verbinden Sie eine Montierung, um die Schwenkgeschwindigkeit anzupassen",
+        "slewRateUnavailable": "Verbinde eine Montierung, um die Schwenkgeschwindigkeit anzupassen",
         "slewRateNotReported": "Die Schwenkgeschwindigkeiten der Montierung konnten nicht gelesen werden",
         "parkedShort": "Montierung ist geparkt",
         "parkedHint": "Zum manuellen Bewegen die Montierung ausparken",
@@ -2570,7 +2570,7 @@
       },
       "calibrationAssistant": {
         "title": "Kalibrierassistent",
-        "info": "Der Kalibrierassistent hilft Ihnen dabei, die Montierung in eine optimale Position für die Kalibrierung zu bringen und eine präzise Kalibrierung durchzuführen.",
+        "info": "Der Kalibrierassistent hilft dir dabei, die Montierung in eine optimale Position für die Kalibrierung zu bringen und eine präzise Kalibrierung durchzuführen.",
         "positionSettings": "Positionseinstellungen",
         "decOffset": "Deklinations-Offset",
         "meridianOffset": "Meridian-Offset",
@@ -2594,7 +2594,7 @@
         "calibrationResult": "Kalibrierungsergebnis",
         "quality": "Qualität",
         "goodCalibration": "Ausgezeichnete Kalibrierung erreicht",
-        "poorCalibration": "Kalibrierung könnte verbessert werden. Versuchen Sie eine neue Position oder überprüfen Sie die Ausrüstung."
+        "poorCalibration": "Kalibrierung könnte verbessert werden. Versuche eine neue Position oder überprüfe die Ausrüstung."
       },
       "phd2": {
         "Exposuretime": "Belichtungszeit",
@@ -2759,12 +2759,12 @@
           "raParity": "RA-Parität:",
           "raRate": "RA-Rate:",
           "rightAscension": "Rektaszension",
-          "title": "Überprüfen Sie die Kalibrierung"
+          "title": "Kalibrierung überprüfen"
         },
         "darkLibrary": {
           "title": "Dark-Bibliothek",
           "manage": "Dark Library verwalten",
-          "info": "Erstellen Sie eine Dark Library, indem Sie Dunkelbilder mit verschiedenen Belichtungszeiten aufnehmen. PHD2 verwendet sie, um Sensorrauschen aus den Guidingbildern zu entfernen.",
+          "info": "Erstelle eine Dark Library, indem du Dunkelbilder mit verschiedenen Belichtungszeiten aufnimmst. PHD2 verwendet sie, um Sensorrauschen aus den Guidingbildern zu entfernen.",
           "warning": "Während des Builds blockiert PHD2 – alle anderen PHD2-Aktionen sind währenddessen deaktiviert.",
           "status": "Status",
           "exists": "Library vorhanden",
@@ -2796,7 +2796,7 @@
         "imageDisplay": "Bilddarstellung",
         "imageGamma": "Streckung (Gamma)",
         "imageGammaHint": "Niedrig = stärker gestreckt, Hoch = linear",
-        "reviewCalibration": "Überprüfen Sie die Kalibrierung",
+        "reviewCalibration": "Kalibrierung überprüfen",
         "starComponents": {
           "show": "Stern anzeigen",
           "hide": "Stern ausblenden"
@@ -2958,8 +2958,8 @@
             "west": "Westen"
           },
           "calibrationSlewHint": "5° neben dem Meridian auf dem Himmelsäquator, wo eine Kalibrierung am genauesten ist. Osten und Westen sind Himmelsseiten; die Seite gegenüber der aktuellen bedeutet einen Meridian-Flip.",
-          "calibrationSlewNoMount": "Verbinden Sie die Montierung, um zu einer Kalibrierposition zu schwenken.",
-          "calibrationSlewParked": "Parken Sie die Montierung aus, um zu einer Kalibrierposition zu schwenken.",
+          "calibrationSlewNoMount": "Verbinde die Montierung, um zu einer Kalibrierposition zu schwenken.",
+          "calibrationSlewParked": "Parke die Montierung aus, um zu einer Kalibrierposition zu schwenken.",
           "calibrationSlewRunning": "Schwenke zur Kalibrierposition. Die Kalibrierung startet, sobald die Montierung dort ist; Stopp bricht das Schwenken ab.",
           "confirmClearTitle": "Kalibrierung löschen?",
           "confirmClear": "Die gespeicherte Kalibrierung wird gelöscht. Beim nächsten Start des Guidings wird erneut kalibriert.",
@@ -3805,8 +3805,8 @@
             "low": "Die Montierung zeigt nur {altitude} über den Horizont. Die Luft dort verschmiert und verschiebt den Stern stärker, was die Messungen verdirbt.",
             "slewNeeded": "Wähle ein Schwenken: Jenseits von Dec {maxDeclination} startet der Coach nicht.",
             "slewBlock": {
-              "noMount": "Verbinden Sie die Montierung, um zu einer Kalibrierposition zu schwenken.",
-              "parked": "Parken Sie die Montierung aus, um zu einer Kalibrierposition zu schwenken.",
+              "noMount": "Verbinde die Montierung, um zu einer Kalibrierposition zu schwenken.",
+              "parked": "Parke die Montierung aus, um zu einer Kalibrierposition zu schwenken.",
               "slewing": "Warte, bis die Montierung nicht mehr schwenkt.",
               "sequence": "Eine Sequenz läuft. Ein Schwenken würde die Montierung vom Ziel wegbewegen; beende zuerst die Sequenz.",
               "exposing": "Die Hauptkamera belichtet. Ein Schwenken würde die Aufnahme verderben; warte, bis sie fertig ist."
@@ -4744,15 +4744,15 @@
           "tilter": "Tilter"
         },
         "modal": {
-          "selectDirectory": "Wählen Sie das Autofokus-Verzeichnis zum Neustart",
+          "selectDirectory": "Wähle das Autofokus-Verzeichnis zum Neustart",
           "loading": "Lade Autofokus-Verzeichnisse...",
-          "placeholder": "Wählen Sie ein Autofokus-Verzeichnis...",
+          "placeholder": "Wähle ein Autofokus-Verzeichnis...",
           "proceed": "Fortfahren",
           "cancel": "Abbrechen"
         },
         "aberrationInspector": {
           "title": "Autofokus-Aktionen",
-          "runButton": "Führen Sie detailliertes Autofokus aus",
+          "runButton": "Detaillierten Autofokus ausführen",
           "cancelButton": "Autofokus abbrechen",
           "loadSaved": "Gespeichertes AF laden",
           "clearAnalyses": "Analysen löschen",
@@ -5207,7 +5207,7 @@
           "noiseLevel": "Rauschpegel",
           "pixelScale": "Pixel Maßstab",
           "focusRange": "Fokusbereich",
-          "useOptimizedSettings": "Verwenden Sie optimierte Einstellungen"
+          "useOptimizedSettings": "Optimierte Einstellungen verwenden"
         },
         "binningHint": {
           "none": "Starte einen Autofokus, um eine Empfehlung zu bekommen",
@@ -5246,7 +5246,7 @@
           "tilterScrewCountDescription": "Platten mit 3 Schrauben verwenden eine gleichseitige Anordnung, Platten mit 4 Schrauben eine Schraube pro Sensorecke",
           "screwCountThree": "3 Schrauben (gleichseitig)",
           "screwCountFour": "4 Schrauben (eine pro Ecke)",
-          "fourScrewHint": "Passen Sie die gegenüberliegenden Schrauben paarweise an (eine lösen, die andere festziehen), damit sich die Platte nicht verklemmen kann",
+          "fourScrewHint": "Passe die gegenüberliegenden Schrauben paarweise an (eine lösen, die andere festziehen), damit sich die Platte nicht verklemmen kann",
           "fourScrewApplyUnsupported": "Das Anwenden auf ein Gerät wird nur für Tilter mit 3 Schrauben unterstützt",
           "positiveTurnDirection": "Positive Werte bedeuten",
           "positiveTurnInward": "Schraube hineindrehen",
@@ -5535,7 +5535,7 @@
         "stop_all": "Stopp",
         "set_park": "Parkposition setzen"
       },
-      "please_connect_dome": "Bitte verbinden Sie die Kuppel",
+      "please_connect_dome": "Bitte verbinde die Kuppel",
       "indi": {
         "settings": "Dome-Einstellungen"
       },
@@ -5685,13 +5685,13 @@
       "west": "Westen",
       "not_available": "Nicht verfügbar",
       "warn_huge_title": "Der berechnete Fehler ist riesig",
-      "warn_huge_body": "Entweder ist die Halterung weit von der Ausrichtung entfernt oder die Berechnung konnte das Ergebnis nicht ermitteln. Überprüfen Sie den Standort des Standorts, stellen Sie sicher, dass die Halterung ungefähr auf den Mast zeigt und dass nur die RA-Achse zwischen den drei Messpunkten bewegt wurde.",
+      "warn_huge_body": "Entweder ist die Montierung weit von der Ausrichtung entfernt oder die Berechnung konnte das Ergebnis nicht ermitteln. Überprüfe den eingestellten Standort und stelle sicher, dass die Montierung ungefähr auf den Pol zeigt und dass nur die RA-Achse zwischen den drei Messpunkten bewegt wurde.",
       "warn_large_title": "Der anfängliche Polausrichtungsfehler ist groß",
-      "warn_large_body": "Die Korrekturphase wird weniger zuverlässig sein. Bringen Sie die Montierung näher an die Polarausrichtung und führen Sie zur Überprüfung erneut TPPA aus.",
+      "warn_large_body": "Die Korrekturphase wird weniger zuverlässig sein. Bringe die Montierung näher an die Polarausrichtung und führe zur Überprüfung erneut TPPA aus.",
       "warn_dec_spread_title": "Deklinationsausbreitung erkannt",
-      "warn_dec_spread_body": "Die gemeldete Deklination der Montierung änderte sich zwischen den Messungen um {arcsec}\". Dies kann die Genauigkeit der Polausrichtung beeinträchtigen. Stellen Sie sicher, dass sich während der Messung nur die RA-Achse bewegt.",
+      "warn_dec_spread_body": "Die gemeldete Deklination der Montierung änderte sich zwischen den Messungen um {arcsec}\". Dies kann die Genauigkeit der Polausrichtung beeinträchtigen. Stelle sicher, dass sich während der Messung nur die RA-Achse bewegt.",
       "warn_east_west_title": "Korrekturfeld innerhalb von {deg}° von Ost/West",
-      "warn_east_west_body": "Das aktuelle Feld liegt innerhalb von 5° vom genauen Osten oder Westen. Wenn die Live-Lösung instabil ist, schwenken Sie zu einem Feld, das weiter von Ost/West entfernt ist, und führen Sie es erneut aus.",
+      "warn_east_west_body": "Das aktuelle Feld liegt innerhalb von 5° vom genauen Osten oder Westen. Wenn die Live-Lösung instabil ist, schwenke zu einem Feld, das weiter von Ost/West entfernt ist, und führe es erneut aus.",
       "capture_running": "Aufnahme läuft",
       "last_messages": "Letzte Meldungen",
       "settings": {
@@ -5730,15 +5730,15 @@
         "auto_pause": "Automatische Pause",
         "log_error": "Fehler protokollieren",
         "reset": "Auf Standard zurücksetzen",
-        "help_default_move_rate": "Die maximale Schwenkgeschwindigkeit der Montierung in Grad pro Sekunde. TPPA benötigt diesen Wert, um die Bewegungsgeschwindigkeit zwischen den Messpunkten zu berechnen. Es ist wichtig, dass dieser Wert der tatsächlichen Maximalgeschwindigkeit Ihrer Montierung entspricht. Einige Montierungshersteller implementieren dies unterschiedlich - passen Sie den Timeout-Faktor an, wenn sich die Montierung nicht um die erwartete Distanz bewegt.",
+        "help_default_move_rate": "Die maximale Schwenkgeschwindigkeit der Montierung in Grad pro Sekunde. TPPA benötigt diesen Wert, um die Bewegungsgeschwindigkeit zwischen den Messpunkten zu berechnen. Es ist wichtig, dass dieser Wert der tatsächlichen Maximalgeschwindigkeit deiner Montierung entspricht. Einige Montierungshersteller implementieren dies unterschiedlich - passe den Timeout-Faktor an, wenn sich die Montierung nicht um die erwartete Distanz bewegt.",
         "help_default_east_direction": "Definiert, ob die Bewegung zum zweiten und dritten Messpunkt in Ost- oder Westrichtung entlang der RA-Achse erfolgt. Einige Montierungstreiber müssen dies möglicherweise in den Teleskop-Einstellungen umgekehrt werden.",
-        "help_move_timeout_factor": "Nach (Zielentfernung / Bewegungsrate × Timeout-Faktor) Sekunden stoppt die Montierung als Sicherheitsmechanismus. Erhöhen Sie diesen Wert nur, wenn Sie Warnungen erhalten, dass die Zielentfernung nicht erreicht wurde.",
+        "help_move_timeout_factor": "Nach (Zielentfernung / Bewegungsrate × Timeout-Faktor) Sekunden stoppt die Montierung als Sicherheitsmechanismus. Erhöhe diesen Wert nur, wenn du Warnungen erhältst, dass die Zielentfernung nicht erreicht wurde.",
         "help_default_target_distance": "Der Abstand in Grad zwischen den Messpunkten während der Polarausrichtung.",
-        "help_default_search_radius": "Der Suchradius in Grad für Ihren Plate Solver während der Polarausrichtung. Sollte größer als Ihr anfänglicher Polarausrichtungsfehler sein, aber nicht zu groß für schnelle Lösungen.",
+        "help_default_search_radius": "Der Suchradius in Grad für deinen Plate Solver während der Polarausrichtung. Sollte größer als dein anfänglicher Polarausrichtungsfehler sein, aber nicht zu groß für schnelle Lösungen.",
         "help_default_azimuth_offset": "Der Azimut-Versatz in Grad von der Pol-Position für den ersten Messpunkt.",
         "help_default_altitude_offset": "Der Höhen-Versatz in Grad von der Pol-Position für den ersten Messpunkt.",
-        "help_refraction_adjustment": "Bei Aktivierung berücksichtigt die Anwendung die atmosphärische Refraktion basierend auf Ihrem Standort, der Höhe und den aktuellen Wetterbedingungen. Verwendet Standardatmosphärenparameter, wenn keine Wetterquelle verbunden ist.",
-        "help_stop_tracking_when_done": "Bei Aktivierung stoppt die Montierung die Nachführung nach Abschluss der Polarausrichtung. Deaktivieren Sie dies, wenn die Montierung weiter nachführen soll.",
+        "help_refraction_adjustment": "Bei Aktivierung berücksichtigt die Anwendung die atmosphärische Refraktion basierend auf deinem Standort, der Höhe und den aktuellen Wetterbedingungen. Verwendet Standardatmosphärenparameter, wenn keine Wetterquelle verbunden ist.",
+        "help_stop_tracking_when_done": "Bei Aktivierung stoppt die Montierung die Nachführung nach Abschluss der Polarausrichtung. Deaktiviere dies, wenn die Montierung weiter nachführen soll.",
         "help_settle_time": "Bei automatischen Anpassungen gibt dies die Wartezeit in Sekunden nach jeder Bewegung an.",
         "help_auto_pause": "Einstellung für automatische Pause während des Polarausrichtungsvorgangs.",
         "help_log_error": "Bei Aktivierung wird eine Protokolldatei mit den Polarausrichtungsfehlern und den kontinuierlichen Fehlern nach jeder Anpassung erstellt."
@@ -5940,7 +5940,7 @@
     },
     "RemoveFilter": {
       "confirmTitle": "Filter entfernen",
-      "confirmMessage": "Sind Sie sicher, dass Sie diesen Filter entfernen möchten? Diese Aktion kann nicht rückgängig gemacht werden."
+      "confirmMessage": "Bist du sicher, dass du diesen Filter entfernen möchtest? Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "rotator": {
       "title": "Rotator",
@@ -6109,9 +6109,9 @@
       },
       "settings": {
         "apiKey": "API-Schlüssel",
-        "apiKeyPlaceholder": "Geben Sie den API-Schlüssel ein",
+        "apiKeyPlaceholder": "Gib den API-Schlüssel ein",
         "stationId": "Stations-ID",
-        "stationIdPlaceholder": "Geben Sie die Stations-ID ein"
+        "stationIdPlaceholder": "Gib die Stations-ID ein"
       }
     },
     "switch": {
@@ -6401,7 +6401,7 @@
     "notifications": {
       "modal": {
         "title": "Benachrichtigungen konfigurieren",
-        "description": "Bitte erteilen Sie die Erlaubnis, Benachrichtigungen über Sequenzereignisse zu erhalten."
+        "description": "Bitte erteile die Erlaubnis, Benachrichtigungen über Sequenzereignisse zu erhalten."
       }
     },
     "fav_target": {
@@ -7932,7 +7932,7 @@
       },
       "lastToken": "Generierter Token",
       "submissionHistory": "Übertragungsverlauf",
-      "confirmClearAll": "Möchten Sie wirklich den gesamten Übertragungsverlauf löschen?",
+      "confirmClearAll": "Möchtest du wirklich den gesamten Übertragungsverlauf löschen?",
       "diagnostics": {
         "title": "PINS-Systemdiagnose",
         "intro": "Systemdiagnosen (Journal, dmesg, Netzwerk, ...) werden automatisch gesammelt und einbezogen, wenn du oben auf \"Sammeln & Hochladen\" klickst. Nutze die Experteneinstellungen, um die Auswahl einzuschränken.",
@@ -7954,7 +7954,7 @@
         "pollFailed": "Diagnosestatus konnte nicht abgefragt werden.",
         "stillPreparing": "Das Archiv wird auf dem Gerät noch vorbereitet.",
         "downloadFailed": "Diagnosearchiv konnte nicht heruntergeladen werden.",
-        "validationSections": "Wählen Sie mindestens einen Bereich aus.",
+        "validationSections": "Wähle mindestens einen Bereich aus.",
         "validationJournalLines": "Journal-Zeilen müssen zwischen 100 und 50000 liegen.",
         "validationDmesgLines": "dmesg-Zeilen müssen zwischen 100 und 50000 liegen.",
         "expertMode": "Experteneinstellungen",
@@ -8083,10 +8083,10 @@
       },
       "apiKey": {
         "title": "Telescopius API Key",
-        "description": "Um Telescopius zu nutzen, benötigen Sie einen API Key. Diesen erhalten Sie auf der Telescopius Website:",
+        "description": "Um Telescopius zu nutzen, benötigst du einen API Key. Diesen erhältst du auf der Telescopius Website:",
         "linkText": "→ Telescopius API Key anfordern",
         "securityNote": "Der API Key wird auf dem Server gespeichert und nur für Telescopius Anfragen verwendet.",
-        "placeholder": "Geben Sie Ihren Telescopius API Key ein...",
+        "placeholder": "Gib deinen Telescopius API Key ein...",
         "configured": "API Key ist bereits konfiguriert",
         "save": "Speichern",
         "delete": "Löschen",
@@ -8101,8 +8101,8 @@
       },
       "targetLists": {
         "noListsTitle": "Keine Target Lists gespeichert",
-        "noListsDescription": "Es wurden noch keine Target Lists in Ihrem Telescopius-Account gefunden.",
-        "noListsHint": "Erstellen Sie Target Lists auf telescopius.com und laden Sie sie dann hier neu.",
+        "noListsDescription": "Es wurden noch keine Target Lists in deinem Telescopius-Account gefunden.",
+        "noListsHint": "Erstelle Target Lists auf telescopius.com und lade sie dann hier neu.",
         "editOnTelescopius": "Listen auf Telescopius bearbeiten",
         "dataFrom": "Daten vom",
         "connectionError": "Verbindung zu Telescopius fehlgeschlagen. Der @:{'general.backendName'} PC benötigt eine Internetverbindung und mindestens eine Target List muss in Telescopius existieren.",
@@ -8164,7 +8164,7 @@
     "webcam": {
       "title": "Webcam-Einstellungen",
       "snapshotUrl": "Snapshot-URL",
-      "snapshotUrlDescription": "Eine Snapshot-URL ist ein direkter Link zu einem einzelnen Bild von Ihrer Webcam/IP-Kamera. Diese URL sollte ein JPEG/PNG-Bild direkt zurückgeben, nicht eine HTML-Seite oder einen Stream.",
+      "snapshotUrlDescription": "Eine Snapshot-URL ist ein direkter Link zu einem einzelnen Bild von deiner Webcam/IP-Kamera. Diese URL sollte ein JPEG/PNG-Bild direkt zurückgeben, nicht eine HTML-Seite oder einen Stream.",
       "snapshotUrlExamples": "Beispiele:",
       "refreshInterval": "Aktualisierungsintervall",
       "displayOptions": "Anzeigenoptionen",
@@ -8180,7 +8180,7 @@
       "reset": "Zurücksetzen",
       "close": "Schließen",
       "cancel": "Abbrechen",
-      "resetConfirm": "Sind Sie sicher, dass Sie alle Webcam-Einstellungen zurücksetzen möchten?",
+      "resetConfirm": "Bist du sicher, dass du alle Webcam-Einstellungen zurücksetzen möchtest?",
       "liveView": "Live View",
       "noImageAvailable": "Kein Bild verfügbar",
       "configureUrl": "Snapshot-URL konfigurieren und Bild abrufen",
@@ -8385,12 +8385,12 @@
       },
       "confirmations": {
         "title": "Bestätigung",
-        "clearSequence": "Sind Sie sicher, dass Sie die gesamte Sequenz löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
-        "saveAsDefault": "Sind Sie sicher, dass Sie die aktuelle Sequenz als Standard speichern möchten? Dies überschreibt die vorherige Standardsequenz.",
-        "loadBasicSequence": "Sind Sie sicher, dass Sie die Basis-Sequenz laden möchten? Dies überschreibt die aktuelle Sequenz.",
+        "clearSequence": "Bist du sicher, dass du die gesamte Sequenz löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
+        "saveAsDefault": "Bist du sicher, dass du die aktuelle Sequenz als Standard speichern möchtest? Dies überschreibt die vorherige Standardsequenz.",
+        "loadBasicSequence": "Bist du sicher, dass du die Basis-Sequenz laden möchtest? Dies überschreibt die aktuelle Sequenz.",
         "removeAction": "Aktion \"{actionName}\" entfernen?",
-        "navigateToSequence": "Möchten Sie jetzt zur Sequenz-Seite wechseln?",
-        "saveNamed": "Geben Sie einen Namen für die Sequenz ein:",
+        "navigateToSequence": "Möchtest du jetzt zur Sequenz-Seite wechseln?",
+        "saveNamed": "Gib einen Namen für die Sequenz ein:",
         "saveNamedPlaceholder": "Sequenzname...",
         "libraryTitle": "Gespeicherte Sequenzen",
         "libraryEmpty": "Keine Sequenzen gefunden"
@@ -8400,19 +8400,19 @@
           "title": "Start-Sequenz",
           "description": "Aktionen, die zu Beginn der Sitzung ausgeführt werden",
           "emptyTitle": "Keine Start-Aktionen",
-          "emptyDescription": "Fügen Sie Aktionen hinzu, um Ihre Ausrüstung für die Aufnahme vorzubereiten"
+          "emptyDescription": "Füge Aktionen hinzu, um deine Ausrüstung für die Aufnahme vorzubereiten"
         },
         "targetSequence": {
           "title": "Ziel-Sequenz",
-          "description": "Haupt-Bildsequenz für Ihr Zielobjekt",
+          "description": "Haupt-Bildsequenz für dein Zielobjekt",
           "emptyTitle": "Keine Ziel-Aktionen",
-          "emptyDescription": "Fügen Sie Bildaktionen für Ihr Ziel hinzu"
+          "emptyDescription": "Füge Bildaktionen für dein Ziel hinzu"
         },
         "endSequence": {
           "title": "End-Sequenz",
           "description": "Aktionen, die am Ende der Sitzung ausgeführt werden",
           "emptyTitle": "Keine End-Aktionen",
-          "emptyDescription": "Fügen Sie Aktionen hinzu, um Ihre Ausrüstung sicher herunterzufahren"
+          "emptyDescription": "Füge Aktionen hinzu, um deine Ausrüstung sicher herunterzufahren"
         },
         "noActions": "Keine Aktionen",
         "addActionsToContainer": "Aktionen zu diesem Container hinzufügen",
@@ -8469,7 +8469,7 @@
           "name": "Zum Ziel schwenken",
           "description": "Zum Ziel navigieren mit verschiedenen Optionen",
           "slewModeLabel": "Schwenkmodus",
-          "slewModeTooltip": "Wählen Sie, wie zum Ziel navigiert werden soll"
+          "slewModeTooltip": "Wähle, wie zum Ziel navigiert werden soll"
         },
         "runAutofocus": {
           "name": "Autofokus starten",
@@ -8527,7 +8527,7 @@
       },
       "targetSearch": {
         "searchLabel": "Ziel Suchen",
-        "searchDescription": "Suchen Sie nach Deep-Sky-Objekten, Planeten oder Sternen und übernehmen Sie automatisch die Koordinaten",
+        "searchDescription": "Suche nach Deep-Sky-Objekten, Planeten oder Sternen und übernimm automatisch die Koordinaten",
         "placeholder": "Objektname eingeben (z.B. M31, NGC 1234, Mars)...",
         "objectTypes": {
           "DSO": "Deep-Sky-Objekt",
@@ -8935,7 +8935,7 @@
     },
     "narrowband": {
       "title": "Filterrechner",
-      "subtitle": "Berechnen Sie die Übertragungseigenschaften von Schmalbandfiltern",
+      "subtitle": "Berechne die Übertragungseigenschaften von Schmalbandfiltern",
       "sections": {
         "optical": "Optische Parameter",
         "bandpass": "Bandpass-Eigenschaften",
@@ -8984,15 +8984,15 @@
         "general": "Allgemein",
         "generalDescription": "Allgemeine Geräteeinstellungen und Informationen",
         "powerPorts": "Stromanschlüsse",
-        "powerPortsDescription": "Konfigurieren und verwalten Sie die Ausgänge der Stromanschlüsse",
+        "powerPortsDescription": "Konfiguriere und verwalte die Ausgänge der Stromanschlüsse",
         "usbPorts": "USB-Anschlüsse",
-        "usbPortsDescription": "Konfigurieren und verwalten Sie USB-Port-Verbindungen",
+        "usbPortsDescription": "Konfiguriere und verwalte USB-Port-Verbindungen",
         "dewPorts": "Tauanschlüsse",
-        "dewPortsDescription": "Konfigurieren und verwalten Sie Tauheizungsanschlüsse",
+        "dewPortsDescription": "Konfiguriere und verwalte Tauheizungsanschlüsse",
         "adjustablePower": "Einstellbare Stromanschlüsse",
-        "adjustablePowerDescription": "Konfigurieren und verwalten Sie anpassbare Stromanschlüsse",
+        "adjustablePowerDescription": "Konfiguriere und verwalte anpassbare Stromanschlüsse",
         "configuration": "Konfiguration",
-        "configurationDescription": "Konfigurieren Sie Geräteeinstellungen und Sensorkalibrierung",
+        "configurationDescription": "Konfiguriere Geräteeinstellungen und Sensorkalibrierung",
         "ports": "PowerBox",
         "wifi": "WLAN",
         "weather": "MeteoStation",
@@ -9020,12 +9020,12 @@
         "updateRate": "Geräteaktualisierungsrate",
         "updateRateDesc": "Aktualisierungsintervall für Gerätestatusaktualisierungen",
         "factoryReset": "Werksreset",
-        "factoryResetDesc": "Setzen Sie das PINS-Gerät auf die Werkseinstellungen zurück",
-        "factoryResetConfirm": "Sind Sie sicher, dass Sie einen Werksreset durchführen möchten? Dadurch werden alle Einstellungen auf ihre Standardwerte zurückgesetzt.",
+        "factoryResetDesc": "Setze das PINS-Gerät auf die Werkseinstellungen zurück",
+        "factoryResetConfirm": "Bist du sicher, dass du einen Werksreset durchführen möchtest? Dadurch werden alle Einstellungen auf ihre Standardwerte zurückgesetzt.",
         "alarm": {
           "title": "Alarm",
           "intro": "PINS lässt die PowerBox bei kritischen Ereignissen selbst piepen, auch wenn die App geschlossen ist.",
-          "updateRequired": "Bitte aktualisieren Sie das Touch'N'Stars-Plugin auf PINS, um den Alarm hier einzurichten. Bis dahin piept die PowerBox nicht bei Ereignissen.",
+          "updateRequired": "Bitte aktualisiere das Touch'N'Stars-Plugin auf PINS, um den Alarm hier einzurichten. Bis dahin piept die PowerBox nicht bei Ereignissen.",
           "loadFailed": "Die Alarmeinstellungen konnten nicht geladen werden.",
           "retry": "Erneut versuchen",
           "saveFailed": "Nicht gespeichert: {reason}",
@@ -9157,17 +9157,17 @@
         "channel": "Kanal",
         "connect": "Verbinden",
         "connectTo": "Verbinden mit",
-        "connectToNetwork": "Stellen Sie eine Verbindung zum WLAN-Netzwerk her",
+        "connectToNetwork": "Mit WLAN-Netzwerk verbinden",
         "ssid": "Netzwerk-SSID",
         "password": "Passwort",
-        "enterPassword": "Geben Sie das WLAN-Passwort ein",
+        "enterPassword": "Gib das WLAN-Passwort ein",
         "min8chars": "mindestens 8 Zeichen",
         "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein",
         "connectAsClient": "Als Client verbinden",
         "createHotspot": "Hotspot erstellen",
         "hotspotName": "Hotspot-Name",
         "hotspotPassword": "Hotspot-Passwort",
-        "hotspotDesc": "Erstellen Sie einen WLAN-Zugangspunkt, mit dem sich andere Geräte verbinden können"
+        "hotspotDesc": "Erstelle einen WLAN-Zugangspunkt, mit dem sich andere Geräte verbinden können"
       },
       "weather": {
         "deviceInfo": "Geräteinformationen",
@@ -9222,21 +9222,21 @@
       "editShortcut": "Shortcut bearbeiten",
       "deleteShortcut": "Shortcut löschen",
       "noShortcuts": "Es wurden noch keine Verknüpfungen erstellt",
-      "noShortcutsDescription": "Erstellen Sie Shortcuts, um Ihre Lieblingssequenzen schnell zu laden",
+      "noShortcutsDescription": "Erstelle Shortcuts, um deine Lieblingssequenzen schnell zu laden",
       "phrase": "Shortcutname",
       "phrasePlaceholder": "z.B. M31-Sitzung",
       "shortcutName": "Shortcutname",
       "shortcutNamePlaceholder": "z. B. M31-Sitzung",
       "sequenceFile": "Sequenzdatei",
-      "selectSequence": "Wählen Sie eine Sequenz aus...",
+      "selectSequence": "Wähle eine Sequenz aus...",
       "autoStart": "Autostart-Sequenz",
-      "autoStartDescription": "Starten Sie die Sequenz nach dem Laden automatisch",
+      "autoStartDescription": "Sequenz nach dem Laden automatisch starten",
       "autoStartEnabled": "Autostart aktiviert",
       "manualExecution": "Manuelle Ausführung",
       "icon": "Symbol",
-      "selectIcon": "Wählen Sie ein Symbol aus",
+      "selectIcon": "Wähle ein Symbol aus",
       "color": "Farbe",
-      "selectColor": "Wählen Sie eine Farbe",
+      "selectColor": "Wähle eine Farbe",
       "create": "Erstellen",
       "update": "Update",
       "cancel": "Stornieren",
@@ -9246,11 +9246,11 @@
       "loadingSequences": "Sequenzen werden geladen...",
       "noSequencesAvailable": "Keine Sequenzen verfügbar",
       "confirmDelete": "Shortcut löschen?",
-      "confirmDeleteMessage": "Sind Sie sicher, dass Sie „{phrase}“ löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+      "confirmDeleteMessage": "Bist du sicher, dass du „{phrase}“ löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
       "confirmDeleteTitle": "Verknüpfung löschen",
       "errors": {
         "nameRequired": "Der Name des Shortcuts ist erforderlich",
-        "sequenceRequired": "Bitte wählen Sie eine Sequenz aus",
+        "sequenceRequired": "Bitte wähle eine Sequenz aus",
         "loadFailed": "Shortcut konnten nicht geladen werden",
         "saveFailed": "Shortcut konnte nicht gespeichert werden",
         "deleteFailed": "Shortcut konnte nicht gelöscht werden",
@@ -9296,7 +9296,7 @@
         "alternateDirection": "Richtung abwechseln",
         "disableRefractionCorrection": "Brechungskorrektur deaktivieren",
         "decJitter": "Dek-Jitter (σ°)",
-        "disableDAT": "Deaktivieren Sie DAT während der Modellierung",
+        "disableDAT": "DAT während der Modellierung deaktivieren",
         "resetOptions": "Auf Standardeinstellungen zurücksetzen",
         "noCameraConnected": "Keine Kamera angeschlossen – zum Erstellen eines Modells ist eine Kamera erforderlich.",
         "generatorType": "Generator",
@@ -9312,7 +9312,7 @@
         "fromScope": "Von Scope",
         "fromSequence": "Aus der Sequenz",
         "timeWindow": "Zeitfenster",
-        "noPoints": "Keine Modellpunkte. Generieren Sie Punkte, um zu beginnen.",
+        "noPoints": "Keine Modellpunkte. Generiere Punkte, um zu beginnen.",
         "scatterChart": "Modellpunkte (Az/Alt)",
         "axisAz": "Azimut (Grad)",
         "axisAlt": "Höhe (Grad)",
@@ -9409,9 +9409,9 @@
       },
       "mountNotConnected": "Halterung ist nicht angeschlossen.",
       "mountStatus": "Mount-Status",
-      "notLoaded": "Das TenMicron-Plugin ist nicht geladen. Bitte installieren und aktivieren Sie das Plugin NINA.Joko.Plugin.TenMicron.",
+      "notLoaded": "Das TenMicron-Plugin ist nicht geladen. Bitte installiere und aktiviere das Plugin NINA.Joko.Plugin.TenMicron.",
       "refractionCorrection": "Refraktionskorrektur",
-      "subtitle": "Erstellen und verwalten Sie Ausrichtungsmodelle für Ihre 10-Mikron-Montierung",
+      "subtitle": "Erstelle und verwalte Ausrichtungsmodelle für deine 10-Mikron-Montierung",
       "tabs": {
         "builder": "Modellbauer",
         "library": "Modellbibliothek",
@@ -9941,16 +9941,16 @@
       "offset": "Versatz",
       "position": "Position",
       "runningFilter": "Aktueller Filter",
-      "selectFilters": "Wählen Sie Filter aus",
+      "selectFilters": "Wähle Filter aus",
       "start": "Berechnung starten",
       "stop": "Stoppen",
-      "subtitle": "Berechnen und speichern Sie Fokus-Offsets für jeden Filterradfilter",
+      "subtitle": "Berechne und speichere Fokus-Offsets für jeden Filterradfilter",
       "title": "Filter-Offset-Rechner",
       "applyFailed": "Die Offsets konnten nicht angewendet werden",
-      "tooFewIterations": "Bei weniger als 3 Iterationen kann ein fehlerhafter oder ungenauer Autofokus nicht erkannt werden und wird in den Offset gemittelt. Für ein zuverlässiges Ergebnis verwenden Sie 3 oder mehr.",
+      "tooFewIterations": "Bei weniger als 3 Iterationen kann ein fehlerhafter oder ungenauer Autofokus nicht erkannt werden und wird in den Offset gemittelt. Für ein zuverlässiges Ergebnis verwende 3 oder mehr.",
       "confirmStopMessage": "Alle bisher durchgeführten Messungen werden verworfen und das Profil wird auf den vorherigen Zustand zurückgesetzt.",
       "confirmStopTitle": "Berechnung stoppen?",
-      "baseFilterUnmeasured": "Der erste Filter des Laufs ergab keine brauchbare Autofokus-Messung, daher gab es für die anderen Filter nichts zu beanstanden – jeder Offset darunter ist 0 und das Ergebnis ist nicht brauchbar. Verwerfen Sie es und führen Sie die Berechnung erneut durch.",
+      "baseFilterUnmeasured": "Der erste Filter des Laufs ergab keine brauchbare Autofokus-Messung, daher gab es für die anderen Filter nichts zu beanstanden – jeder Offset darunter ist 0 und das Ergebnis ist nicht brauchbar. Verwirf es und führe die Berechnung erneut durch.",
       "notMeasured": "In diesem Lauf nicht gemessen – der bisherige Offset bleibt erhalten.",
       "board": "Autofokus-Messungen",
       "boardHint": "Eine Zeile pro Filter, eine Spalte pro Iteration, die die vom AutoFocus gefundene Fokusposition anzeigt. Durchgestrichene Werte wurden als Ausreißer verworfen; * markiert eine Iteration, deren erster Autofokus fehlschlug und wiederholt wurde.",
@@ -10123,7 +10123,7 @@
         "steps": "Schritte"
       },
       "clear": "Leeren",
-      "emptyState": "Wählen Sie aus der Dropdown-Liste oben ein PHD2-Guide-Protokoll aus.",
+      "emptyState": "Wähle aus der Dropdown-Liste oben ein PHD2-Guide-Protokoll aus.",
       "excludeDither": "Einpendeln nach Dither automatisch ausschließen",
       "ditherFrames": "({count} Frames)",
       "fft": {
@@ -10158,10 +10158,10 @@
       "noLogs": "Keine Protokolle gefunden",
       "rawRa": "Rohe, unkorrigierte RA",
       "refresh": "Protokollliste aktualisieren",
-      "selectLog": "— Wählen Sie ein Protokoll aus —",
+      "selectLog": "— Wähle ein Protokoll aus —",
       "session": "Sitzung:",
       "settings": {
-        "notConfigured": "Bitte konfigurieren Sie das PHD2-Protokollverzeichnis",
+        "notConfigured": "Bitte konfiguriere das PHD2-Protokollverzeichnis",
         "placeholder": "Kein Pfad konfiguriert",
         "saveError": "Pfad konnte nicht gespeichert werden",
         "title": "Protokollverzeichnis"
@@ -10185,7 +10185,7 @@
         "excluded": "{count} ausgeschlossen",
         "pixelScale": "{scale}\" /px Abbildungsmaßstab"
       },
-      "subtitle": "Wählen Sie ein PHD2-Guide-Protokoll aus, um die Guiding-Leistung und -Statistiken zu visualisieren.",
+      "subtitle": "Wähle ein PHD2-Guide-Protokoll aus, um die Guiding-Leistung und -Statistiken zu visualisieren.",
       "tabs": {
         "calibration": "Kalibrierung",
         "guide": "Guiding-Diagramm"
@@ -10277,20 +10277,20 @@
         "remove": "Entfernen",
         "replace": "Panorama ersetzen",
         "sectionTitle": "1) Bild-Upload",
-        "select": "Wählen Sie Panorama",
+        "select": "Panorama wählen",
         "typesHint": "Akzeptierte Formate: PNG, JPEG, WebP"
       },
       "instructions": {
-        "line1": "Verwenden Sie ein äquirechteckiges 360°-Panoramabild.",
-        "line2": "Halten Sie bei Landschaften, die nur am Horizont liegen, den Himmel nach Möglichkeit transparent.",
-        "line3": "Klicken oder ziehen Sie in der Vorschau an die Stelle, an der der geografische Norden liegen soll.",
-        "line4": "Laden Sie die ZIP-Datei herunter und extrahieren Sie sie in Ihren Stellarium Web Landscapes-Ordner.",
-        "title": "So bereiten Sie Ihre Eingabedaten vor"
+        "line1": "Verwende ein äquirechteckiges 360°-Panoramabild.",
+        "line2": "Halte bei Landschaften, die nur am Horizont liegen, den Himmel nach Möglichkeit transparent.",
+        "line3": "Klicke oder ziehe in der Vorschau an die Stelle, an der der geografische Norden liegen soll.",
+        "line4": "Lade die ZIP-Datei herunter und extrahiere sie in deinen Stellarium Web Landscapes-Ordner.",
+        "title": "So bereitest du deine Eingabedaten vor"
       },
       "preview": {
         "currentNorth": "NorthOffsetDeg:",
-        "empty": "Laden Sie ein Panoramabild hoch, um die Vorschau zu aktivieren.",
-        "help": "Klicken oder ziehen Sie horizontal auf das Panorama, um den geografischen Norden festzulegen.",
+        "empty": "Lade ein Panoramabild hoch, um die Vorschau zu aktivieren.",
+        "help": "Klicke oder ziehe horizontal auf das Panorama, um den geografischen Norden festzulegen.",
         "imageAlt": "Hochgeladene Panoramavorschau",
         "quickCenter": "Norden in der Mitte",
         "quickLeft": "Norden am linken Rand",
@@ -10298,36 +10298,36 @@
         "sectionTitle": "2) Panoramavorschau und Nordmarkierung",
         "signHint": "Wenn die generierte Landschaft gespiegelt oder in die falsche Richtung gedreht erscheint, muss je nach Backend-Konvention möglicherweise das Versatzzeichen umgekehrt werden."
       },
-      "subtitle": "Laden Sie ein 360°-Panorama hoch, markieren Sie den geografischen Norden und erstellen Sie eine Stellarium-Landschafts-ZIP-Datei.",
+      "subtitle": "Lade ein 360°-Panorama hoch, markiere den geografischen Norden und erstelle eine Stellarium-Landschafts-ZIP-Datei.",
       "title": "Stellarium-Landschaftsersteller",
       "toast": {
         "errorTitle": "Die Erstellung der Landschaft ist fehlgeschlagen",
-        "invalidFileType": "Nicht unterstützter Dateityp. Bitte laden Sie PNG, JPEG oder WebP hoch.",
+        "invalidFileType": "Nicht unterstützter Dateityp. Bitte lade PNG, JPEG oder WebP hoch.",
         "successMessage": "{filename} heruntergeladen",
         "successMessageSaved": "{filename} wurde unter {path} gespeichert.",
         "successTitle": "Landschafts-ZIP bereit",
         "validationTitle": "Validierung"
       },
       "validation": {
-        "fixErrors": "Bitte korrigieren Sie die hervorgehobenen Felder.",
+        "fixErrors": "Bitte korrigiere die hervorgehobenen Felder.",
         "folderNameInvalid": "Der Ordnername enthält ungültige Zeichen.",
         "folderNameRequired": "Ordnername ist erforderlich.",
-        "imageRequired": "Bitte laden Sie eine Bilddatei hoch.",
+        "imageRequired": "Bitte lade eine Bilddatei hoch.",
         "nameRequired": "Landschaftsname ist erforderlich."
       }
     },
     "indiControlPanel": {
-      "description": "Überprüfen und kontrollieren Sie alle Eigenschaften der aktuell auf dem Server geladenen INDI-Treiber.",
+      "description": "Überprüfe und kontrolliere alle Eigenschaften der aktuell auf dem Server geladenen INDI-Treiber.",
       "enableLog": "Aktivieren",
       "invalidNumber": "Ungültige Zahl für {element}.",
       "loadFailed": "INDI-Eigenschaften konnten nicht geladen werden.",
       "log": "INDI-Nachrichten",
       "logDisabled": "Das Nachrichtenprotokoll ist deaktiviert.",
-      "noDevices": "Derzeit sind keine INDI-Geräte aktiv. Schließen Sie zuerst die Geräte an und aktualisieren Sie sie dann.",
+      "noDevices": "Derzeit sind keine INDI-Geräte aktiv. Schließe zuerst die Geräte an und aktualisiere sie dann.",
       "noMessages": "Noch keine Nachrichten.",
       "readonly": "schreibgeschützt",
       "refresh": "Aktualisieren",
-      "scrollToLatest": "Scrollen Sie zum Neuesten",
+      "scrollToLatest": "Zum Neuesten scrollen",
       "set": "Setzen",
       "setFailed": "Die Eigenschaft konnte nicht festgelegt werden.",
       "title": "INDI-Systemsteuerung",
@@ -11035,7 +11035,7 @@
       "currentPower": "Aktuelle Leistung",
       "autoThreshold": "Automatischer Schwellenwert",
       "autoThresholdDisplay": "Automatischer Schwellenwert",
-      "autoThresholdDescription": "Heizen Sie die Tauheizung automatisch auf, wenn die Temperatur nahe am Taupunkt liegt",
+      "autoThresholdDescription": "Tauheizung automatisch einschalten, wenn die Temperatur nahe am Taupunkt liegt",
       "powerLevel": "Energiestufe"
     },
     "power": {
@@ -11237,15 +11237,15 @@
     "polar": "Polar (TPPA)"
   },
   "nightsummary": {
-    "tnsPluginToOld": "Das Touch N Stars Plugin ist zu alt für diese Funktion. Bitte aktualisieren Sie auf Version 1.2.8.0 oder neuer.",
+    "tnsPluginToOld": "Das Touch N Stars Plugin ist zu alt für diese Funktion. Bitte aktualisiere auf Version 1.2.8.0 oder neuer.",
     "sessions": {
       "delete": "Löschen",
-      "deleteConfirm": "Sind Sie sicher, dass Sie diese Sitzung löschen möchten? Dies kann nicht rückgängig gemacht werden.",
+      "deleteConfirm": "Bist du sicher, dass du diese Sitzung löschen möchtest? Dies kann nicht rückgängig gemacht werden.",
       "deleteTitle": "Sitzung löschen",
       "downloadReport": "Bericht herunterladen",
       "loading": "Sitzungen werden geladen…",
-      "noSessions": "Keine Sitzung ausgewählt. Wählen Sie eine Sitzung aus der Dropdown-Liste aus.",
-      "placeholder": "Wählen Sie eine Sitzung aus…",
+      "noSessions": "Keine Sitzung ausgewählt. Wähle eine Sitzung aus der Dropdown-Liste aus.",
+      "placeholder": "Wähle eine Sitzung aus…",
       "reportTitle": "Detaillierter Bericht",
       "reportZoomActual": "100%",
       "reportZoomFit": "An Breite anpassen",
@@ -11269,22 +11269,22 @@
       "emailRecipient": "E-Mail-Adresse des Empfängers",
       "emailSender": "E-Mail des Absenders",
       "emailTitle": "Einstellungen für E-Mail-Berichte",
-      "equipmentHint": "Schalten Sie die Sichtbarkeit um und überschreiben Sie die automatisch erkannten Namen für jedes Gerät.",
+      "equipmentHint": "Schalte die Sichtbarkeit um und überschreibe die automatisch erkannten Namen für jedes Gerät.",
       "equipmentOverridePlaceholder": "Überschreibungsname (optional)",
       "equipmentProfile": "Ausrüstungsprofil",
-      "expandSectionsDefault": "Erweitern Sie Abschnitte standardmäßig",
+      "expandSectionsDefault": "Abschnitte standardmäßig aufklappen",
       "fileNaming": "Benennung der Berichtsdatei",
       "filePattern": "Dateinamenmuster",
-      "filePatternHint": "Gilt für alle Lieferkanäle. Verwenden Sie \\, um Unterverzeichnisse für lokale Speicherungen zu erstellen.",
+      "filePatternHint": "Gilt für alle Lieferkanäle. Verwende \\, um Unterverzeichnisse für lokale Speicherungen zu erstellen.",
       "filterAuto": "Auto",
       "filterBroadband": "Breitband",
       "filterClassifications": "Filterklassifizierungen",
-      "filterClassificationsHint": "Filter aus Ihrem @:{'general.backendName'}-Profil. Auto verwendet den Anfangsbuchstabenabgleich (L,R,G,B = Breitband; H,S,O = Schmalband).",
+      "filterClassificationsHint": "Filter aus deinem @:{'general.backendName'}-Profil. Auto verwendet den Anfangsbuchstabenabgleich (L,R,G,B = Breitband; H,S,O = Schmalband).",
       "filterExclude": "Ausschließen",
       "filterNarrowband": "Schmalband",
       "lightModeReport": "Bericht zum Lichtmodus",
       "pushoverAppToken": "App-Token",
-      "pushoverEnabled": "Aktivieren Sie Pushover",
+      "pushoverEnabled": "Pushover aktivieren",
       "pushoverTitle": "Pushover-Benachrichtigungen",
       "pushoverUserKey": "Benutzerschlüssel",
       "reportContent": "Berichtsinhalt",
@@ -11309,15 +11309,15 @@
       "showTsProgressBars": "TS-Fortschrittsbalken anzeigen",
       "smtpPort": "smtp Port",
       "smtpServer": "SMTP-Server",
-      "smtpSsl": "Verwenden Sie TLS/SSL",
+      "smtpSsl": "TLS/SSL verwenden",
       "testDiscord": "Testnachricht senden",
       "secretSet": "•••••••• (festgelegt)",
       "secretNotSet": "Nicht festgelegt",
       "secretLeaveEmpty": "Leer lassen, um den aktuellen Wert beizubehalten",
       "testEmail": "Test-E-Mail senden",
       "testPushover": "Testbenachrichtigung senden",
-      "localDashboardEnabled": "Aktivieren Sie den lokalen Webserver",
-      "localDashboardHint": "Stellt Ihren Sitzungsverlauf von einem lokalen Webserver bereit, auf den Sie über jeden Browser in Ihrem Netzwerk zugreifen können. Verwenden Sie ein VPN für den Fernzugriff.",
+      "localDashboardEnabled": "Lokalen Webserver aktivieren",
+      "localDashboardHint": "Stellt deinen Sitzungsverlauf von einem lokalen Webserver bereit, auf den du über jeden Browser in deinem Netzwerk zugreifen kannst. Verwende ein VPN für den Fernzugriff.",
       "localDashboardPort": "Port",
       "localDashboardTitle": "Lokales Dashboard",
       "showChartFilterChips": "Filterchipreihe anzeigen",
@@ -11465,9 +11465,9 @@
       "lastAttemptFailed": "Letzter Versuch fehlgeschlagen: {error}",
       "guidingFailed": "Tracking läuft, aber Guiding konnte nicht gestartet werden: {error}",
       "belowHorizonWarning": "{name} steht derzeit unter dem Horizont.",
-      "daytimeWarning": "An Ihrem Standort ist es gerade Tag — es gibt noch nichts zu sehen oder zum Guiden.",
+      "daytimeWarning": "An deinem Standort ist es gerade Tag — es gibt noch nichts zu sehen oder zum Guiden.",
       "mountMismatchTitle": "Montierung nicht auf dem Ziel",
-      "mountMismatchBody": "Ihre Montierung zeigt etwa {deg}° von {name} entfernt. Was möchten Sie tun?",
+      "mountMismatchBody": "Deine Montierung zeigt etwa {deg}° von {name} entfernt. Was möchtest du tun?",
       "slewThenTrack": "Schwenken & Zentrieren, dann verfolgen",
       "continueAnyway": "Quick Track trotzdem fortsetzen",
       "imagingPlan": "Aufnahmeplan",
@@ -11755,7 +11755,7 @@
     "sunWhite": "Sonne - Weißlicht",
     "sunHa": "Sonne - H-Alpha (illustrativ)",
     "advice": "Nahe am visuell ermittelten Fokus mit kurzen Belichtungen beginnen. Strukturierte Merkmale wählen, das Ziel im Analysebereich halten und Sättigung vermeiden. Der H-Alpha-Kontrast kann sich durch die Etalonabstimmung ändern.",
-    "solarTitle": "Sonnenbeobachtung: Die Filterung liegt in Ihrer Verantwortung",
+    "solarTitle": "Sonnenbeobachtung: Die Filterung liegt in deiner Verantwortung",
     "solarWarning": "Ein dafür vorgesehenes, korrekt installiertes und sicher befestigtes Sonnenfiltersystem oder ein spezielles Sonnenteleskop nach Herstellerangaben verwenden. Software kann die Sicherheit nicht prüfen. Niemals durch ungefilterte Optik blicken oder eine normale Finsternisbrille hinter einem Teleskop verwenden.",
     "solarAck": "Ich bestätige eine geeignete Sonnenfilterung. Diese Erinnerung ist keine Sicherheitssperre.",
     "simulationSettings": "Offline-Szene / Wiedergabe",
