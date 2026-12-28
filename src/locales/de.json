@@ -161,7 +161,7 @@
   "setup": {
     "welcome": "Willkommen bei Touch'N'Stars",
     "description": "Lass uns mit einer kurzen Einrichtung beginnen",
-    "selectLanguage": "Wählen Sie Ihre Sprache",
+    "selectLanguage": "Wähle deine Sprache",
     "gpsConfiguration": "GPS-Konfiguration",
     "completeSetup": "Einrichtung abschließen",
     "instanceConfiguration": "@:{'general.backendName'} Verbindungsdetails",
@@ -843,7 +843,7 @@
       "add": "hinzufügen",
       "coordinates": "GPS-Koordinaten",
       "save": "Speichern",
-      "infoSetLocationSync": "Bitte setzen Sie zuerst die Standortsynchronisation auf Mount",
+      "infoSetLocationSync": "Bitte stelle zuerst die Standortsynchronisation auf „Meinen Standort an die Montierung senden“",
       "language": "Sprache",
       "imageSavePath": {
         "title": "Speicherpfad",
@@ -4634,7 +4634,7 @@
         "goesBack": "Der Fokussierer fährt zurück an die alte Position.",
         "goesBackTo": "Der Fokussierer fährt zurück auf {position}.",
         "log": "Meldungen",
-        "bySequence": "Die Sequenz führt diesen Autofokus aus. Stoppe die Sequenz, um ihn zu beenden."
+        "bySequence": "Die Sequenz führt diesen Autofokus aus. Pausiere die Sequenz, um ihn zu beenden."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Anfängliche Versatzschritte",
@@ -5877,7 +5877,7 @@
         "notSolvedHint": "Die Position war im Bild nicht zu erkennen. Meist liegt es an Wolken, einem Baum, schlechtem Fokus oder einer falschen Brennweite.",
         "endedEarly": "Schwenk oder Zentrierung endete, bevor das Ziel in der Mitte war.",
         "cancel": "Zentrieren abbrechen",
-        "bySequence": "Die Sequenz zentriert dieses Ziel. Stoppe die Sequenz, um es zu beenden."
+        "bySequence": "Die Sequenz zentriert dieses Ziel. Pausiere die Sequenz, um es zu beenden."
       }
     },
     "filterwheel": {
@@ -8775,8 +8775,8 @@
       "target": "Ziel",
       "available_filters": "Verfügbare Filter",
       "no_target": "No target",
-      "configuration_title": "Livestack Settings",
-      "show_rgb_only": "Show RGB composition only",
+      "configuration_title": "Livestack-Einstellungen",
+      "show_rgb_only": "Nur das RGB-Bild anzeigen",
       "track_stack_updates": "Immer den neuesten Stack anzeigen",
       "image_alt": "Livestack image - {filter}",
       "errors": {
@@ -10196,7 +10196,7 @@
       "download": "Download",
       "downloading": "Downloading…",
       "noData": "No data loaded. Click Download to fetch the current active supernova list.",
-      "filterMag": "Max magnitude",
+      "filterMag": "Grenzhelligkeit",
       "filterType": "Type",
       "filterTypePlaceholder": "e.g. Ia",
       "filterYear": "Year",

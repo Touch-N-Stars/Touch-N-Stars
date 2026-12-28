@@ -4593,7 +4593,7 @@
         "goesBack": "Il focheggiatore torna alla posizione precedente.",
         "goesBackTo": "Il focheggiatore torna a {position}.",
         "log": "Messaggi",
-        "bySequence": "Questo autofocus è eseguito dalla sequenza. Ferma la sequenza per terminarlo."
+        "bySequence": "Questo autofocus è eseguito dalla sequenza. Metti in pausa la sequenza per terminarlo."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Passaggi iniziali di offset",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "Non è stato possibile riconoscere la posizione nell'immagine. Le cause più comuni sono nuvole, un albero, un fuoco impreciso o una lunghezza focale errata.",
         "endedEarly": "Lo spostamento o la centratura è terminato prima che il target fosse al centro.",
         "cancel": "Annulla centratura",
-        "bySequence": "La sequenza centra questo target. Ferma la sequenza per terminare."
+        "bySequence": "La sequenza centra questo target. Metti in pausa la sequenza per terminare."
       }
     },
     "filterwheel": {

@@ -73,14 +73,14 @@ test('the buttons and the X are disabled while a dialog is being answered', asyn
       const before = await renderDialog(shown, isPINS);
       assert.ok(before.html.includes(dialog.title));
       const labels = Object.keys(before.buttons);
-      assert.ok(labels.includes('Close') && labels.includes('Minimize'));
+      assert.ok(labels.includes('Close') && labels.includes('Collapse'));
       assert.deepEqual(Object.values(before.buttons).filter(Boolean), []);
 
       const finish = tapOn(shown);
       const during = await renderDialog(shown, isPINS);
       assert.deepEqual(Object.keys(during.buttons), labels, 'nothing moves');
       for (const label of labels) {
-        assert.equal(during.buttons[label], label !== 'Minimize', label);
+        assert.equal(during.buttons[label], label !== 'Collapse', label);
       }
       finish();
       await new Promise((resolve) => setImmediate(resolve));
@@ -108,7 +108,7 @@ test('the X is gone when there is nothing it could do', async (t) => {
   apiStore().isPINS = false;
   useDialogStore().dialogs = [old];
   assert.deepEqual((await render(DialogModal)).buttons, {
-    Minimize: false,
+    Collapse: false,
     Close: false,
     Yes: false,
     No: false,

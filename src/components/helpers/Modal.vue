@@ -191,8 +191,13 @@ useModalEscape(overlayElement, () => {
 // panels), but always dropped back at the default spot above the status bar whenever the
 // dialog is (re-)minimized rather than remembering where it was last dragged to.
 const chipElement = ref(null);
-const DEFAULT_CHIP_BOTTOM = 'calc(var(--above-statusbar) + var(--status-panel-height))';
-const chipPosition = ref({ bottom: DEFAULT_CHIP_BOTTOM, right: '16px' });
+// Clear of the controls a page keeps at the lower right, see useControlsClearance().
+const DEFAULT_CHIP_POSITION = {
+  bottom:
+    'calc(var(--above-statusbar) + var(--status-panel-height) + var(--page-controls-height, 0px))',
+  right: 'calc(16px + var(--page-controls-width, 0px))',
+};
+const chipPosition = ref({ ...DEFAULT_CHIP_POSITION });
 const isDragging = ref(false);
 let offset = { x: 0, y: 0 };
 let dragStart = { x: 0, y: 0 };
@@ -271,7 +276,7 @@ watch(
   () => props.isMinimized,
   (minimized) => {
     if (minimized) {
-      chipPosition.value = { bottom: DEFAULT_CHIP_BOTTOM, right: '16px' };
+      chipPosition.value = { ...DEFAULT_CHIP_POSITION };
     }
   }
 );

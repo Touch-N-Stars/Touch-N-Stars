@@ -356,6 +356,7 @@ import { useManualFocusStore } from '@/store/manualFocusStore';
 import { useCameraStore } from '@/store/cameraStore';
 import { useStatusBarStore } from '@/store/statusBarStore';
 import { useSequenceStore } from '@/store/sequenceStore';
+import { useGuiderRms } from '@/composables/useGuiderRms';
 import { useOrientation } from '@/composables/useOrientation';
 import { useRedLight } from '@/composables/useRedLight';
 import { useSlewStop } from '@/composables/useSlewStop';
@@ -529,6 +530,7 @@ function isStatusItemHidden(id) {
 // Simple mode rates guiding, focus and cooling the same way as the imaging cockpit. A rating
 // only colours the segment's dot (green, yellow, red); the value stays the number and the
 // docked panel explains the rating. The top edge is left to real alarms (star lost, parked mid-target).
+const guiderRms = useGuiderRms();
 const { coolingQuality, focusQuality, guideRms, guidingQuality, hfr } = useImagingQuality();
 const ratedDot = computed(() =>
   simpleModeActive.value
@@ -588,7 +590,7 @@ const guiderValue = computed(() => {
       ? `${fmt(guideRms.value.total)}″`
       : t('components.statusBar.guiding.idle');
   }
-  const rms = store.guiderInfo.RMSError?.Total;
+  const rms = guiderRms.value?.Total;
   if (!rms) return t('components.statusBar.guiding.idle');
   if (store.profileInfo?.GuiderSettings?.PHD2GuiderScale === 'ARCSECONDS') {
     const arcsec = formatNumber(rms.Arcseconds, 2);

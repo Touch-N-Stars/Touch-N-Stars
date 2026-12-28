@@ -42,6 +42,7 @@ import {
   starViewImage,
   stateTone,
   validateSettingValue,
+  nativeGuideRms,
   windowRms,
   equipmentInUse,
   isNativeGuiderInUse,
@@ -961,4 +962,15 @@ test('the learned Dec backlash pulse is shown when it differs from the setting',
     settingValueInUse({ name: 'MinHfd', value: '1.5' }, { decBacklashPulseMs: 260 }),
     null
   );
+});
+
+test('nativeGuideRms: the statistics of the backend first, then the received steps', () => {
+  const stats = { frames: 40, rmsTotalArcsec: 1.8, rmsRaArcsec: 1.2, rmsDecArcsec: 1.3 };
+  assert.equal(nativeGuideRms(stats, []).total, 1.8);
+  assert.equal(nativeGuideRms(stats, []).count, 40);
+
+  const steps = [1, -1, 1, -1].map((e) => ({ raErrorArcsec: e, decErrorArcsec: 0 }));
+  const own = nativeGuideRms({ ...stats, frames: 0 }, steps);
+  assert.equal(own.count, 4);
+  assert.equal(nativeGuideRms(null, []).total, null);
 });

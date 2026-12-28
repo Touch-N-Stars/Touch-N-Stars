@@ -353,7 +353,7 @@ import {
   severityTone,
   snrTone,
   stateTone,
-  windowRms,
+  nativeGuideRms,
 } from '@/utils/nativeGuider';
 
 const { t, te } = useI18n();
@@ -401,32 +401,7 @@ const badgeClasses = computed(
     })[tone.value]
 );
 
-// Backend window statistics first; the client-side window of the last 100 steps covers
-// guiders/moments without stats (e.g. right after a reconnect).
-const rms = computed(() => {
-  const w = store.windowStats;
-  if (w && Number.isFinite(w.rmsTotalArcsec) && w.frames > 0) {
-    return {
-      total: w.rmsTotalArcsec,
-      ra: w.rmsRaArcsec,
-      dec: w.rmsDecArcsec,
-      totalPx: w.rmsTotalPx,
-      raPx: w.rmsRaPx,
-      decPx: w.rmsDecPx,
-    };
-  }
-  const recent = store.steps.slice(-100);
-  const arcsec = windowRms(recent, 'arcsec');
-  const px = windowRms(recent, 'px');
-  return {
-    total: arcsec.total,
-    ra: arcsec.ra,
-    dec: arcsec.dec,
-    totalPx: px.total,
-    raPx: px.ra,
-    decPx: px.dec,
-  };
-});
+const rms = computed(() => nativeGuideRms(store.windowStats, store.steps));
 
 // Imaging camera scale (″/px) from the profile: main camera pixel size and telescope focal length.
 const imageScale = computed(() => {

@@ -4,20 +4,14 @@
     <p class="font-bold">{{ $t('components.guider.rms_error') }}:</p>
     <div class="grid grid-cols-3 gap-x-3 tabular-nums w-fit">
       <span class="text-content-muted">RA</span>
-      <span>{{ store.guiderInfo?.RMSError?.RA.Pixel.toFixed(2) }} px</span>
-      <span class="text-content-muted"
-        >{{ store.guiderInfo?.RMSError?.RA.Arcseconds.toFixed(2) }}"</span
-      >
+      <span>{{ rms?.RA.Pixel.toFixed(2) }} px</span>
+      <span class="text-content-muted">{{ rms?.RA.Arcseconds.toFixed(2) }}"</span>
       <span class="text-content-muted">DEC</span>
-      <span>{{ store.guiderInfo?.RMSError?.Dec.Pixel.toFixed(2) }} px</span>
-      <span class="text-content-muted"
-        >{{ store.guiderInfo?.RMSError?.Dec.Arcseconds.toFixed(2) }}"</span
-      >
+      <span>{{ rms?.Dec.Pixel.toFixed(2) }} px</span>
+      <span class="text-content-muted">{{ rms?.Dec.Arcseconds.toFixed(2) }}"</span>
       <span class="text-content-muted">Total</span>
-      <span class="font-semibold">{{ store.guiderInfo?.RMSError?.Total.Pixel.toFixed(2) }} px</span>
-      <span class="text-content-muted"
-        >{{ store.guiderInfo?.RMSError?.Total.Arcseconds.toFixed(2) }}"</span
-      >
+      <span class="font-semibold">{{ rms?.Total.Pixel.toFixed(2) }} px</span>
+      <span class="text-content-muted">{{ rms?.Total.Arcseconds.toFixed(2) }}"</span>
     </div>
   </div>
 
@@ -123,12 +117,14 @@ import { apiStore } from '@/store/store';
 import { useGuiderStore } from '@/store/guiderStore';
 import apiPinsService from '@/services/apiPinsService';
 import apiService from '@/services/apiService';
+import { useGuiderRms } from '@/composables/useGuiderRms';
 import { useNumberPicker } from '@/composables/useNumberPicker';
 import { useBackgroundAwarePolling } from '@/utils/appLifecycle';
 import { reportBackendRefusal } from '@/utils/backendErrors';
 
 const store = apiStore();
 const guiderStore = useGuiderStore();
+const rms = useGuiderRms();
 const { openPicker } = useNumberPicker();
 
 // phd2IsConnected is only refreshed by the PHD2 poll, which stops once another guider

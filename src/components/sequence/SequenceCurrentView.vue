@@ -19,8 +19,11 @@
     </div>
 
     <template v-else>
-      <!-- The layout is chosen in the sequence settings tab; both views work on the same tree.
-           v-if: the simple view only costs anything while it is shown. -->
+      <!-- The simple mode keeps to its one view until the user opens the full one. Never locked:
+           switching the layout edits nothing. -->
+      <SequenceViewSwitch v-if="!simpleModeActive || viewMode !== 'simple'" />
+
+      <!-- All views work on the same tree. v-if: the simple view only costs anything while it is shown. -->
       <div
         v-if="viewMode === 'simple'"
         :class="sequenceStore.sequenceControlsLocked ? 'pointer-events-none opacity-60' : ''"
@@ -28,10 +31,8 @@
         <SequenceSimpleView @show-full="settingsStore.setSequenceViewMode('full')" />
       </div>
 
-      <!-- The view link stays outside the locked wrapper: switching the layout edits nothing.
-           The full view has no way back here; that switch lives in the sequence settings tab. -->
       <button
-        v-if="viewMode === 'simple'"
+        v-if="simpleModeActive && viewMode === 'simple'"
         type="button"
         class="w-full min-h-touch flex items-center justify-center gap-1 text-sm text-content-faint hover:text-content-muted"
         @click="settingsStore.setSequenceViewMode('full')"
@@ -182,6 +183,7 @@
 
 <script setup>
 import { usePlanTerms } from '@/composables/usePlanTerms';
+import { useSimpleMode } from '@/composables/useSimpleMode';
 import { computed, reactive, ref, watch, onMounted, onUnmounted } from 'vue';
 import draggable from 'vuedraggable';
 import { ChevronRightIcon } from '@heroicons/vue/24/outline';
@@ -194,6 +196,7 @@ import SequenceItem from './SequenceItem.vue';
 import AddTypeButton from './AddTypeButton.vue';
 import ControlSequence from './controlSequence.vue';
 import JumpToRunningButton from './JumpToRunningButton.vue';
+import SequenceViewSwitch from './SequenceViewSwitch.vue';
 import SequenceSimpleView from './simple/SequenceSimpleView.vue';
 import SequenceFlowView from './flow/SequenceFlowView.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
@@ -203,6 +206,7 @@ const store = useSequenceV2Store();
 const sequenceStore = useSequenceStore();
 const settingsStore = useSettingsStore();
 
+const { active: simpleModeActive } = useSimpleMode();
 // Older persisted settings have no `sequence` block yet; they get the full view.
 const viewMode = computed(() => {
   const mode = settingsStore.sequence?.viewMode;

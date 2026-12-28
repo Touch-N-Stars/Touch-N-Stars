@@ -4593,7 +4593,7 @@
         "goesBack": "Le focaliseur revient à sa position précédente.",
         "goesBackTo": "Le focaliseur revient à {position}.",
         "log": "Messages",
-        "bySequence": "Cet autofocus est exécuté par la séquence. Arrêtez la séquence pour y mettre fin."
+        "bySequence": "Cet autofocus est exécuté par la séquence. Mettez la séquence en pause pour y mettre fin."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Pas de décalage initiaux",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "La position n'a pas pu être reconnue sur l'image. Les causes habituelles sont des nuages, un arbre, une mauvaise mise au point ou une focale incorrecte.",
         "endedEarly": "Le déplacement ou le centrage s'est terminé avant que la cible soit au centre.",
         "cancel": "Annuler le centrage",
-        "bySequence": "La séquence centre cette cible. Arrêtez la séquence pour y mettre fin."
+        "bySequence": "La séquence centre cette cible. Mettez la séquence en pause pour y mettre fin."
       }
     },
     "filterwheel": {

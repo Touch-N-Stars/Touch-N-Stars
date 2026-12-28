@@ -1,6 +1,7 @@
 <template>
   <!-- Built like the capture bar of the camera page -->
   <div
+    ref="controls"
     class="shrink-0 bg-ground"
     :class="
       isLandscape ? 'flex w-30 flex-col border-l border-line' : 'border-t border-line px-2 pb-1'
@@ -152,6 +153,7 @@ import {
 import { PlayIcon, StopIcon } from '@heroicons/vue/24/solid';
 import Modal from '@/components/helpers/Modal.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
+import { useControlsClearance } from '@/composables/useControlsClearance';
 import { useOrientation } from '@/composables/useOrientation';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
@@ -167,6 +169,8 @@ const store = useLivestackStore();
 const appStore = apiStore();
 const toastStore = useToastStore();
 const { isLandscape } = useOrientation();
+const controls = ref(null);
+useControlsClearance(controls, isLandscape);
 const { t } = useI18n();
 
 const menuOpen = ref(false);

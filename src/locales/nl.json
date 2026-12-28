@@ -4593,7 +4593,7 @@
         "goesBack": "De focusser gaat terug naar de vorige positie.",
         "goesBackTo": "De focusser gaat terug naar {position}.",
         "log": "Meldingen",
-        "bySequence": "De sequentie voert deze autofocus uit. Stop de sequentie om hem te beëindigen."
+        "bySequence": "De sequentie voert deze autofocus uit. Pauzeer de sequentie om hem te beëindigen."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Initiële offset stappen",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "De positie kon in de opname niet worden herkend. Meestal komt dat door wolken, een boom, slechte focus of een verkeerde brandpuntsafstand.",
         "endedEarly": "Het zwenken of centreren stopte voordat het doel in het midden stond.",
         "cancel": "Centreren annuleren",
-        "bySequence": "De sequentie centreert dit doel. Stop de sequentie om dit te beëindigen."
+        "bySequence": "De sequentie centreert dit doel. Pauzeer de sequentie om dit te beëindigen."
       }
     },
     "filterwheel": {

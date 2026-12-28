@@ -4593,7 +4593,7 @@
         "goesBack": "Fokusér se vrací do původní polohy.",
         "goesBackTo": "Fokusér se vrací na {position}.",
         "log": "Zprávy",
-        "bySequence": "Toto AutoOstření provádí sekvence. Ukončíte ho zastavením sekvence."
+        "bySequence": "Toto AutoOstření provádí sekvence. Ukončíte ho pozastavením sekvence."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Kroky počátečního posunu",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "Polohu se na snímku nepodařilo rozpoznat. Obvyklou příčinou jsou mraky, strom, špatné zaostření nebo chybná ohnisková vzdálenost.",
         "endedEarly": "Přejezd nebo centrování skončilo dříve, než byl cíl uprostřed.",
         "cancel": "Zrušit centrování",
-        "bySequence": "Tento cíl centruje sekvence. Ukončíte to zastavením sekvence."
+        "bySequence": "Tento cíl centruje sekvence. Ukončíte to pozastavením sekvence."
       }
     },
     "filterwheel": {

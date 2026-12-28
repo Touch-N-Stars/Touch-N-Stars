@@ -276,6 +276,7 @@ onBeforeUnmount(() => {
   });
 });
 
+locationStore.followPinsDetection();
 onMounted(async () => {
   // The refs in utils/location.js are module singletons shared with
   // the settings panel, so never trust whatever is left in them.

@@ -322,7 +322,9 @@ function finish() {
   // Finishing with the preselection shown is a choice too.
   if (store.isPINS) settingsStore.setSimpleModeEnabled(simpleModeChoice.value);
   settingsStore.completeSetupWizard(store.profileInfo?.Id);
+  // The preselection of the simple mode may have opened its start page already.
   if (store.isPINS && simpleModeChoice.value) router.push('/start');
+  else if (router.currentRoute.value.path === '/start') router.push('/overview');
   emit('close');
 }
 

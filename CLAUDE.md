@@ -207,6 +207,8 @@ N.I.N.A.'s tolerance is a part of the target, not of the full scale (`flatLevelB
 
 Which commands a guider offers in its state is decided in `src/utils/guiderActions.js` for all of them; `GuiderActionBar`
 shows them, `useGuiderCommands()` sends them for PHD2 and the others, `NativeGuiderControls` for the built-in guider.
+The guiding RMS outside the guider page comes from `useGuiderRms()`, never from `guiderInfo.RMSError` directly: with the
+built-in guider N.I.N.A. counts over another span than its page.
 
 The settings of the built-in guider (`NativeSettingsSheet`) are an overview of groups that open one at a time; what a line
 shows of a setting is decided in `src/utils/nativeGuiderSettings.js`. A new setting of the backend appears by itself, but one
@@ -250,6 +252,8 @@ not a raw number. `Modal` closes on Escape exactly when a backdrop tap would, so
 `closeOnBackdropClick="false"` also guards the keyboard. Keep that on any dialog whose close does
 more than hide it. In `DialogModal` the windows with a run (autofocus, slew and center) only minimize
 while it goes on; ending it has a button of its own.
+A page with fixed controls at the lower right reports them through `useControlsClearance()`, so the button of a
+minimized window stays clear of them.
 
 Numeric fields use the helper **`NumberInputPicker`** (`src/components/helpers/`), never a raw
 `<input type="number">`: it brings the −/+ steppers, clamps to `min`/`max` and opens the touch

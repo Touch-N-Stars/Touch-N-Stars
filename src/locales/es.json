@@ -4593,7 +4593,7 @@
         "goesBack": "El enfocador vuelve a su posición anterior.",
         "goesBackTo": "El enfocador vuelve a {position}.",
         "log": "Mensajes",
-        "bySequence": "La secuencia ejecuta este autoenfoque. Detén la secuencia para terminarlo."
+        "bySequence": "La secuencia ejecuta este autoenfoque. Pausa la secuencia para terminarlo."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Pasos de offset inicial",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "No se pudo reconocer la posición en la imagen. Las causas habituales son nubes, un árbol, un mal enfoque o una distancia focal incorrecta.",
         "endedEarly": "El desplazamiento o el centrado terminó antes de que el objetivo estuviera en el centro.",
         "cancel": "Cancelar centrado",
-        "bySequence": "La secuencia centra este objetivo. Detén la secuencia para terminarlo."
+        "bySequence": "La secuencia centra este objetivo. Pausa la secuencia para terminarlo."
       }
     },
     "filterwheel": {

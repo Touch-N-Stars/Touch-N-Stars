@@ -4593,7 +4593,7 @@
         "goesBack": "调焦器将返回原位置。",
         "goesBackTo": "调焦器将返回 {position}。",
         "log": "消息",
-        "bySequence": "此自动对焦由序列执行。停止序列即可结束。"
+        "bySequence": "此自动对焦由序列执行。暂停序列即可结束。"
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "初始偏移步骤",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "无法从图像中识别位置。常见原因是云、树木遮挡、对焦不良或焦距设置错误。",
         "endedEarly": "转动或居中在目标到达中央之前已结束。",
         "cancel": "取消居中",
-        "bySequence": "此目标由序列居中。停止序列即可结束。"
+        "bySequence": "此目标由序列居中。暂停序列即可结束。"
       }
     },
     "filterwheel": {

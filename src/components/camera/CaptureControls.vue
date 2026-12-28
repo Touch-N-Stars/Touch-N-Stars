@@ -1,5 +1,6 @@
 <template>
   <div
+    ref="controls"
     class="shrink-0 bg-ground"
     :class="
       isLandscape
@@ -161,6 +162,7 @@ import { apiStore } from '@/store/store';
 import Modal from '@/components/helpers/Modal.vue';
 import SettingsModal from '@/components/camera/SettingsModal.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
+import { useControlsClearance } from '@/composables/useControlsClearance';
 import { useOrientation } from '@/composables/useOrientation';
 
 const props = defineProps({
@@ -176,6 +178,8 @@ const sequenceStore = useSequenceStore();
 const store = apiStore();
 const { t } = useI18n();
 const { isLandscape } = useOrientation();
+const controls = ref(null);
+useControlsClearance(controls, isLandscape);
 const openSettings = ref(false);
 
 const values = computed(() => {

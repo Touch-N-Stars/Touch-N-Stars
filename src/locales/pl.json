@@ -4593,7 +4593,7 @@
         "goesBack": "Fokuser wraca na poprzednią pozycję.",
         "goesBackTo": "Fokuser wraca na pozycję {position}.",
         "log": "Komunikaty",
-        "bySequence": "Ten autofokus wykonuje sekwencja. Zatrzymaj sekwencję, aby go zakończyć."
+        "bySequence": "Ten autofokus wykonuje sekwencja. Wstrzymaj sekwencję, aby go zakończyć."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Początkowe kroki przesunięcia",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "Nie udało się rozpoznać pozycji na zdjęciu. Najczęstsze przyczyny to chmury, drzewo, słaba ostrość lub błędna ogniskowa.",
         "endedEarly": "Przejazd lub centrowanie zakończyło się, zanim cel znalazł się na środku.",
         "cancel": "Anuluj centrowanie",
-        "bySequence": "Sekwencja centruje ten cel. Zatrzymaj sekwencję, aby to zakończyć."
+        "bySequence": "Sekwencja centruje ten cel. Wstrzymaj sekwencję, aby to zakończyć."
       }
     },
     "filterwheel": {

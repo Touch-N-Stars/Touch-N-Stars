@@ -238,6 +238,39 @@ export function windowRms(steps, unit = 'arcsec') {
   return { ra, dec, total, count: used.length };
 }
 
+const RMS_WINDOW_STEPS = 100;
+
+/**
+ * RMS of the built-in guider's last frames: the statistics of its backend, or those of the
+ * received steps while there are none (right after a reconnect).
+ */
+export function nativeGuideRms(windowStats, steps) {
+  const w = windowStats;
+  if (w && Number.isFinite(w.rmsTotalArcsec) && w.frames > 0) {
+    return {
+      total: w.rmsTotalArcsec,
+      ra: w.rmsRaArcsec,
+      dec: w.rmsDecArcsec,
+      totalPx: w.rmsTotalPx,
+      raPx: w.rmsRaPx,
+      decPx: w.rmsDecPx,
+      count: w.frames,
+    };
+  }
+  const recent = (steps ?? []).slice(-RMS_WINDOW_STEPS);
+  const arcsec = windowRms(recent, 'arcsec');
+  const px = windowRms(recent, 'px');
+  return {
+    total: arcsec.total,
+    ra: arcsec.ra,
+    dec: arcsec.dec,
+    totalPx: px.total,
+    raPx: px.ra,
+    decPx: px.dec,
+    count: arcsec.count,
+  };
+}
+
 /** Signed correction pulse in ms: East/North positive, West/South negative. */
 export function signedPulse(duration, direction) {
   if (!duration) return 0;

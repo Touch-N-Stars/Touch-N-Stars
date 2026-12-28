@@ -76,6 +76,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tutorial: The tour is new. It follows the course of a night and matches the navigation you chose. It is now available in every language.
 - PINS: The app now looks for PINS updates by itself once a day and right after an app update. A dot in the navigation and a note on the start page point to them.
 - File browser: The list is in view at once, rarely used options are behind a button. It is now switched on; you can switch it off in the settings.
+- Sequence: The view can now be switched between simple, flow and full right on the page, and the flow view offers the target you last slewed to.
+- App: On the first start the app speaks the language of the device.
 
 ### Fixed
 
@@ -152,6 +154,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Location: Coordinates no longer show 60.0 seconds.
 - Connection: An error message of a driver no longer shows the source code of a web page.
 - SkyAtlas: The target preview now loads a real picture of the sky when there is internet, and no longer shows a white square without it.
+- Dialogs: A minimized window no longer covers the buttons of the camera, livestack and sequence pages.
+- Setup (PINS): Reloading the app on the location step no longer changes how the location is sent to the mount.
+- Setup (PINS): "All functions" now opens the overview and the full sequence view instead of the simple ones.
+- Guiding (PINS): Overview, status bar and guider page now show the same RMS of the built-in guider.
+- Autofocus and centering: During a sequence the hint now names the "Pause" button, which ends them.
 
 ## [App6.8.0-beta9] - 2026-12-22
 

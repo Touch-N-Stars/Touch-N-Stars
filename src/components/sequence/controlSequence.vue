@@ -325,6 +325,7 @@ import { useElementSize } from '@vueuse/core';
 import apiService from '@/services/apiService';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
+import { useControlsClearance } from '@/composables/useControlsClearance';
 import { useOrientation } from '@/composables/useOrientation';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
@@ -375,6 +376,11 @@ const { t } = useI18n();
 const showResetConfirmation = ref(false);
 const isLoading = computed(() => sequenceStore.sequenceRunning);
 const { isLandscape } = useOrientation();
+// Upright the strip spans a phone's width; sideways it stands at the left, out of the way
+useControlsClearance(
+  computed(() => (isLandscape.value ? null : stripRef.value)),
+  ref(false)
+);
 const { preflightWarnings, answerPreflight, starting, startSequence } = useSequenceStart();
 
 const showMore = ref(false);

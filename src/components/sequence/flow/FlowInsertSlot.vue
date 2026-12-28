@@ -27,7 +27,11 @@
     @click="open"
   >
     <PlusIcon class="w-4 h-4 shrink-0" aria-hidden="true" />
-    <span class="truncate">{{ $t(`components.sequence.flow.edit.add.${mode}`) }}</span>
+    <span class="truncate">{{
+      target
+        ? $t('components.sequence.simple.addTargetNamed', { name: target.name })
+        : $t(`components.sequence.flow.edit.add.${mode}`)
+    }}</span>
   </button>
 </template>
 
@@ -52,6 +56,8 @@ const props = defineProps({
   ownerId: { type: String, required: true },
   ownerName: { type: String, default: '' },
   position: { type: Number, default: 0 },
+  // Mode 'target': the target it starts with, see usePlanTarget(). Null adds an empty one.
+  target: { type: Object, default: null },
   // Sized to its label, for the chip row of a block.
   compact: { type: Boolean, default: false },
   // The slim marker without a label, drawn across the flow line.
@@ -64,6 +70,7 @@ function open() {
   ctx.openPicker({
     mode: props.mode,
     ownerName: props.ownerName,
+    withPlanTarget: Boolean(props.target),
     ...insertPoint(props.list, props.ownerId, props.position),
   });
 }

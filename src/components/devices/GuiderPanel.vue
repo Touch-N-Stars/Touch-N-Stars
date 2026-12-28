@@ -13,6 +13,7 @@
 import { computed, defineAsyncComponent } from 'vue';
 import ControlGuider from '@/components/guider/ControlGuider.vue';
 import { apiStore } from '@/store/store';
+import { useGuiderRms } from '@/composables/useGuiderRms';
 import { isNativeGuiderInUse } from '@/utils/nativeGuider';
 
 // Only loaded with the built-in guider, which asks before it calibrates or ends a coach session
@@ -22,8 +23,9 @@ const NativeGuiderSheetControls = defineAsyncComponent(
 
 const store = apiStore();
 const isNativeGuider = computed(() => isNativeGuiderInUse(store));
+const guiderRms = useGuiderRms();
 const axes = computed(() => {
-  const rms = store.guiderInfo.RMSError;
+  const rms = guiderRms.value;
   // NINA keeps the last RMS after a stop, which would read as current
   const guiding = store.guiderInfo.State === 'Guiding';
   const value = (axis) =>

@@ -19,10 +19,10 @@
         <button
           @click="toggleMinimize"
           class="w-8 h-8 flex items-center justify-center hover:bg-surface-3 rounded transition-colors ml-2 text-content"
-          :title="isMinimized ? 'Restore' : 'Minimize'"
+          :title="$t('common.collapse')"
+          :aria-label="$t('common.collapse')"
         >
-          <MinusIcon v-if="!isMinimized" class="w-5 h-5" />
-          <Square2StackIcon v-else class="w-5 h-5" />
+          <MinusIcon class="w-5 h-5" />
         </button>
       </div>
     </template>
@@ -103,7 +103,7 @@ import AutoFocusDialog from '@/components/dialogs/AutoFocusDialog.vue';
 import MeridianFlipDialog from '@/components/dialogs/MeridianFlipDialog.vue';
 import MeridianFlipSignalRDialog from '@/components/dialogs/MeridianFlipSignalRDialog.vue';
 import DefaultDialog from '@/components/dialogs/DefaultDialog.vue';
-import { MinusIcon, Square2StackIcon } from '@heroicons/vue/24/outline';
+import { MinusIcon } from '@heroicons/vue/24/outline';
 import SlewStopBar from '@/components/mount/SlewStopBar.vue';
 import { useCenteringRun } from '@/composables/useCenteringRun';
 import { useSimpleMode } from '@/composables/useSimpleMode';

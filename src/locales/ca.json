@@ -4634,7 +4634,7 @@
         "goesBack": "L’enfocador torna a la posició anterior.",
         "goesBackTo": "L’enfocador torna a {position}.",
         "log": "Missatges",
-        "bySequence": "La seqüència executa aquest enfocament automàtic. Atura la seqüència per acabar-lo."
+        "bySequence": "La seqüència executa aquest enfocament automàtic. Posa la seqüència en pausa per acabar-lo."
       },
       "IsStalled": "Blocat",
       "HeatingPower": "Potència de calefacció:",
@@ -5882,7 +5882,7 @@
         "notSolvedHint": "No s'ha pogut reconèixer la posició a la imatge. Les causes habituals són núvols, un arbre, un mal enfocament o una distància focal incorrecta.",
         "endedEarly": "El desplaçament o el centratge ha acabat abans que l'objectiu fos al mig.",
         "cancel": "Cancel·la el centratge",
-        "bySequence": "La seqüència centra aquest objectiu. Atura la seqüència per acabar-ho."
+        "bySequence": "La seqüència centra aquest objectiu. Posa la seqüència en pausa per acabar-ho."
       }
     },
     "filterwheel": {

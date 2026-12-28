@@ -4643,7 +4643,7 @@
         "goesBack": "The focuser returns to where it was.",
         "goesBackTo": "The focuser returns to {position}.",
         "log": "Messages",
-        "bySequence": "The sequence runs this autofocus. Stop the sequence to end it."
+        "bySequence": "The sequence runs this autofocus. Pause the sequence to end it."
       },
       "IsStalled": "Stalled",
       "HeatingPower": "Heating Power:",
@@ -5882,7 +5882,7 @@
         "notSolvedHint": "The position could not be recognized in the picture. Clouds, a tree, poor focus or a wrong focal length are the usual reasons.",
         "endedEarly": "Slewing or centering ended before the target was in the middle.",
         "cancel": "Cancel centering",
-        "bySequence": "The sequence centers this target. Stop the sequence to end it."
+        "bySequence": "The sequence centers this target. Pause the sequence to end it."
       }
     },
     "filterwheel": {

@@ -9,8 +9,8 @@ import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useImagetStore } from '@/store/imageStore';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
-import { lastSteps } from '@/components/guider/native/graphData';
-import { isNativeGuiderInUse, windowRms } from '@/utils/nativeGuider';
+import { useGuiderRms } from '@/composables/useGuiderRms';
+import { isNativeGuiderInUse } from '@/utils/nativeGuider';
 import { arcsecPerPixel } from '@/utils/imageScale';
 import { historyEntryKey, isHistoryEntryDeleted } from '@/utils/imageHistoryUtils';
 import {
@@ -24,9 +24,6 @@ import {
   starlessFrames,
 } from '@/utils/simpleMode';
 import { localDecimal } from '@/utils/localeNumber';
-
-// Enough steps for a calm RMS, few enough to follow a change within a minute or two.
-const RMS_STEPS = 50;
 
 function num(value) {
   const n = typeof value === 'string' ? Number(value) : value;
@@ -97,27 +94,16 @@ export function useImagingQuality() {
     )
   );
 
-  const recentSteps = computed(() =>
-    liveSteps.value ? lastSteps(nativeGuiderStore.steps, RMS_STEPS) : []
-  );
-
-  // RMS of the last streamed steps; otherwise NINA's guider info, which the 2 s poll keeps
-  // current for any guider (PHD2 too). Only while guiding: NINA keeps the last RMS after a stop.
+  // Only while guiding: NINA keeps the last RMS after a stop.
+  const guiderRms = useGuiderRms();
   const guideRms = computed(() => {
-    if (!guiding.value) return null;
-    if (recentSteps.value.length >= 5) {
-      const rms = windowRms(recentSteps.value);
-      if (rms.total !== null) return rms;
-    }
-    const e = store.guiderInfo?.RMSError;
-    if (num(e?.Total?.Arcseconds) !== null) {
-      return {
-        ra: num(e.RA?.Arcseconds),
-        dec: num(e.Dec?.Arcseconds),
-        total: num(e.Total.Arcseconds),
-      };
-    }
-    return null;
+    const e = guiderRms.value;
+    if (!guiding.value || num(e?.Total?.Arcseconds) === null) return null;
+    return {
+      ra: num(e.RA?.Arcseconds),
+      dec: num(e.Dec?.Arcseconds),
+      total: num(e.Total.Arcseconds),
+    };
   });
 
   const guidingRating = computed(() => rateGuiding(guideRms.value?.total, imageScale.value));

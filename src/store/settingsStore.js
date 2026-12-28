@@ -10,6 +10,8 @@ import {
   migrateCelestiaAtlasSettingsStorage,
 } from '@/store/utils/celestiaAtlasSettingsMigration';
 import { serializeRigSharedSettings } from '@/services/rigSharedSettingsService';
+import { deviceLanguage } from '@/utils/deviceLanguage';
+import { getAvailableLanguages } from '@/i18n';
 import { migrateNavbarIds } from '@/utils/navbarIdMigration';
 
 // Upgrade the persisted state before Pinia's persistence plugin hydrates it.
@@ -37,7 +39,11 @@ const DEFAULT_STATUSBAR_ORDER = [
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
-    language: 'en',
+    // Of the device until the user picks one; the stored choice replaces it
+    language: deviceLanguage(
+      globalThis.navigator?.languages,
+      getAvailableLanguages().map(({ code }) => code)
+    ),
     setupCompleted: localStorage.getItem('setupCompleted') === 'true',
     showDebugConsole: false,
     showSpecial: false,
@@ -296,8 +302,18 @@ export const useSettingsStore = defineStore('settings', {
       const mode = this._ensureSimpleMode();
       mode.enabled = Boolean(enabled);
       mode.chosen = true;
-      // The simple mode's "Plan" is the simple sequence view.
-      if (mode.enabled) this.setSequenceViewMode('simple');
+      if (mode.enabled) this._showSimplePlan(mode);
+      else if (mode.viewModeBefore) {
+        // Only what the simple mode changed itself; a view chosen since then stays.
+        if (this.sequence?.viewMode === 'simple') this.setSequenceViewMode(mode.viewModeBefore);
+        mode.viewModeBefore = null;
+      }
+    },
+    // The simple mode's "Plan" is the simple sequence view. Remembers the view it replaces.
+    _showSimplePlan(mode) {
+      const before = this.sequence?.viewMode ?? 'full';
+      if (before !== 'simple') mode.viewModeBefore = before;
+      this.setSequenceViewMode('simple');
     },
     // The setup assistant recommends the simple mode on a first PINS run. A preselection, not a
     // choice: an explicit pick (here or in Settings > Interface) is never overridden.
@@ -305,7 +321,7 @@ export const useSettingsStore = defineStore('settings', {
       const mode = this._ensureSimpleMode();
       if (mode.chosen) return;
       mode.enabled = true;
-      this.setSequenceViewMode('simple');
+      this._showSimplePlan(mode);
     },
     // Profiles whose autofocus was set up with the Hocus Focus assistant. Autofocus needs that
     // once per telescope; until then the simple mode offers the assistant before a run.

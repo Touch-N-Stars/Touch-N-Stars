@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import i18n from '@/i18n';
@@ -135,12 +135,29 @@ export function useLocationStore() {
         elevation: settings.Elevation ?? null,
       };
 
+      this.loadSyncDirection();
+    },
+
+    loadSyncDirection() {
       const raw = store.profileInfo?.TelescopeSettings?.TelescopeLocationSyncDirection;
       syncDirection.value = syncDirectionForSelect(
         raw,
         store.isPINS,
         hasProfileLocation(store.profileInfo)
       );
+    },
+
+    /**
+     * After a reload the fields can be filled before PINS is detected, and PINS suggests another
+     * direction than N.I.N.A.; without this the old one was shown and then saved. Call it in setup.
+     */
+    followPinsDetection() {
+      if (!store.isPINS)
+        watch(
+          () => store.isPINS,
+          () => this.loadSyncDirection(),
+          { once: true }
+        );
     },
 
     /**

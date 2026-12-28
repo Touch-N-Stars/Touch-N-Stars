@@ -4593,7 +4593,7 @@
         "goesBack": "O focalizador volta à posição anterior.",
         "goesBackTo": "O focalizador volta para {position}.",
         "log": "Mensagens",
-        "bySequence": "A sequência executa este autofoco. Pare a sequência para encerrá-lo."
+        "bySequence": "A sequência executa este autofoco. Pause a sequência para encerrá-lo."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Etapas iniciais de compensação",
@@ -5836,7 +5836,7 @@
         "notSolvedHint": "Não foi possível reconhecer a posição na imagem. As causas habituais são nuvens, uma árvore, foco fraco ou uma distância focal errada.",
         "endedEarly": "O movimento ou a centralização terminou antes de o alvo ficar no centro.",
         "cancel": "Cancelar centralização",
-        "bySequence": "A sequência centraliza este alvo. Pare a sequência para encerrar."
+        "bySequence": "A sequência centraliza este alvo. Pause a sequência para encerrar."
       }
     },
     "filterwheel": {
