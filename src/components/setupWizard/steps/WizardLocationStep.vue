@@ -196,6 +196,9 @@ const store = apiStore();
 const toastStore = useToastStore();
 const locationStore = useLocationStore();
 
+// Differences below this (about 10 m) are rounding, not an edit.
+const EDIT_TOLERANCE_DEG = 0.0001;
+
 const isSaving = ref(false);
 const errorMessage = ref('');
 
@@ -222,7 +225,7 @@ const isDirty = computed(() => {
   const fieldsDiffer = pairs.some(([field, saved]) => {
     const value = parseCoordinate(field);
     if (value === null) return false;
-    return saved === null || Math.abs(value - Number(saved)) > COORD_TOLERANCE / 10;
+    return saved === null || Math.abs(value - Number(saved)) > EDIT_TOLERANCE_DEG;
   });
   // Compared through the same mapping that filled the dropdown: its default for PROMPT is not
   // a change. Otherwise skipping the step would save 0/0 together with "sync to telescope".

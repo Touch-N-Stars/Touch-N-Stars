@@ -46,6 +46,8 @@ connections outside `src/services/rig/` (definitions in
 never raise them to get a PR through. ESLint works the same way for
 `tns/no-dead-axios-catch`: `eslint-suppressions.json` freezes the existing hits, a fixed hit
 makes `lint` fail until `npm run lint:prune` removes its entry; never add entries by hand.
+`no-undef` knows only the browser names listed in `eslint.config.js`; add a missing one there, but never a word like
+`name` or `event` that would hide a forgotten variable.
 ESLint bans `apiService.profileChangeValue` outside the exception list in `eslint.config.js`; use `useProfileSetting`, and give a new exception a reason
 there. A new shared building block gets its guard in the same PR - a ratchet metric or a lint
 rule - otherwise the old way keeps spreading. `typecheck` can OOM, and `test:run`

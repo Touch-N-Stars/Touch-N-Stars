@@ -37,6 +37,57 @@ const BACKEND_URLS = {
   message: 'Backend URLs stay in src/services/: add the call to apiService.',
 };
 
+// What the browser brings along, for no-undef. On purpose only the names in use: a full list holds
+// `name`, `event`, `status` and the like, and would hide a forgotten import or variable.
+const BROWSER_GLOBALS = [
+  'AbortController',
+  'atob',
+  'Blob',
+  'btoa',
+  'cancelAnimationFrame',
+  'clearInterval',
+  'clearTimeout',
+  'console',
+  'crypto',
+  'CSS',
+  'CustomEvent',
+  'document',
+  'DOMParser',
+  'Event',
+  'EventSource',
+  'EventTarget',
+  'fetch',
+  'FileReader',
+  'FormData',
+  'getComputedStyle',
+  'Image',
+  'ImageData',
+  'indexedDB',
+  'IntersectionObserver',
+  'localStorage',
+  'location',
+  'navigator',
+  'OffscreenCanvas',
+  'performance',
+  'queueMicrotask',
+  'requestAnimationFrame',
+  'ResizeObserver',
+  'Response',
+  'self',
+  'sessionStorage',
+  'setInterval',
+  'setTimeout',
+  'structuredClone',
+  'TextDecoder',
+  'TextEncoder',
+  'URL',
+  'URLSearchParams',
+  'WebSocket',
+  'window',
+  'Worker',
+];
+const readonly = (names) => Object.fromEntries(names.map((name) => [name, 'readonly']));
+
 export default defineConfig([
   globalIgnores([
     '**/node_modules/**',
@@ -60,6 +111,7 @@ export default defineConfig([
         sourceType: 'module',
       },
       globals: {
+        ...readonly(BROWSER_GLOBALS),
         defineProps: 'readonly',
         defineEmits: 'readonly',
         defineExpose: 'readonly',
@@ -75,6 +127,8 @@ export default defineConfig([
       // calls is dead code. Existing hits are frozen in eslint-suppressions.json; fixing one
       // means pruning it there (npm run lint:prune).
       'tns/no-dead-axios-catch': ['error', { rejectingApiServiceMethods: rejectsOnFailedRequest }],
+      // The build does not notice a name that exists nowhere; it only fails when the line runs.
+      'no-undef': 'error',
       'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
       'no-alert': 'error',
@@ -98,6 +152,19 @@ export default defineConfig([
             'Use useProfileSetting (src/composables/useProfileSetting.js) for profile values. Direct writes are reserved for the exceptions listed in eslint.config.js.',
         },
       ],
+    },
+  },
+
+  // Run by Node.
+  {
+    files: ['*.config.js', '**/__tests__/**', 'src/test-helpers/**'],
+    languageOptions: { globals: readonly(['process', 'setImmediate']) },
+  },
+  // Run by PocketBase, which brings its own names.
+  {
+    files: ['src/plugins/hardware-db/server/pb_hooks/**'],
+    languageOptions: {
+      globals: readonly(['$app', '$http', '$os', 'onRecordAfterCreateSuccess']),
     },
   },
 

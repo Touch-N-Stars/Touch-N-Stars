@@ -142,6 +142,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Time synchronization (PINS): The mount time now shows the clock of the mount instead of that of the computer, or says that the driver has none.
 - Filter wheel: The position of the current filter is shown again.
 - PlateSolvePlus: The page now fits on a phone.
+- Setup wizard: The location step no longer goes blank while you type the coordinates.
 
 ## [App6.8.0-beta9] - 2026-12-22
 
