@@ -6,13 +6,18 @@ import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useGuiderStore } from '@/store/guiderStore';
 import { locationErrorReason } from '@/utils/locationError';
-import { hasProfileLocation, syncDirectionForSelect } from '@/utils/profileLocation';
+import {
+  hasProfileLocation,
+  readLocationFields,
+  syncDirectionForSelect,
+} from '@/utils/profileLocation';
 
 // Pure, so code without stores (and its tests) can use it too.
 export {
   formatCoord,
   hasProfileLocation,
   mountSiteDiffers,
+  parseCoordinate,
   syncDirectionForSelect,
 } from '@/utils/profileLocation';
 
@@ -83,13 +88,23 @@ export async function getCurrentLocation() {
   }
 }
 
-/** A coordinate field as a number (accepts a decimal comma), or null when it holds none. */
-export function parseCoordinate(input) {
-  if (typeof input === 'string') {
-    const parsed = parseFloat(input.trim().replace(',', '.'));
-    return Number.isNaN(parsed) ? null : parsed;
-  }
-  return Number.isFinite(input) ? input : null;
+const readEnteredLocation = () =>
+  readLocationFields({
+    latitude: latitude.value,
+    longitude: longitude.value,
+    altitude: altitude.value,
+  });
+
+const COORDINATE_EXAMPLES = { latitude: '48.137', longitude: '-70.5', altitude: '520' };
+
+/** Why the fields cannot be saved, naming the field, or '' when they can. */
+export function locationFieldProblem() {
+  const { invalid } = readEnteredLocation();
+  if (!invalid) return '';
+  return i18n.global.t('components.celestiaAtlas.invalidCoordinate', {
+    axis: i18n.global.t(`components.setupWizard.location.${invalid}`),
+    example: COORDINATE_EXAMPLES[invalid],
+  });
 }
 
 export function useLocationStore() {
@@ -189,6 +204,8 @@ export function useLocationStore() {
      * Always writes to the profile. When TOTELESCOPE is selected and the
      * mount is connected it also triggers a disconnect/reconnect so that
      * NINA pushes the new values to the mount on the next connect.
+     * Rejects without writing anything when a field holds no valid coordinate. With empty fields
+     * only the sync direction is saved.
      */
     async saveCoordinates() {
       try {
@@ -203,15 +220,21 @@ export function useLocationStore() {
           altitude.value = mountCoords.value.elevation;
         }
 
-        latitude.value = parseCoordinate(latitude.value);
-        longitude.value = parseCoordinate(longitude.value);
-        altitude.value = parseCoordinate(altitude.value);
+        const problem = locationFieldProblem();
+        if (problem) throw new Error(problem);
+        const { location } = readEnteredLocation();
+        if (location) {
+          latitude.value = location.latitude;
+          longitude.value = location.longitude;
+          altitude.value = location.altitude;
+        }
 
         if (store.isBackendReachable) {
-          // Always save coordinates to the profile
-          await apiService.profileChangeValue('AstrometrySettings-Latitude', latitude.value);
-          await apiService.profileChangeValue('AstrometrySettings-Longitude', longitude.value);
-          await apiService.profileChangeValue('AstrometrySettings-Elevation', altitude.value);
+          if (location) {
+            await apiService.profileChangeValue('AstrometrySettings-Latitude', location.latitude);
+            await apiService.profileChangeValue('AstrometrySettings-Longitude', location.longitude);
+            await apiService.profileChangeValue('AstrometrySettings-Elevation', location.altitude);
+          }
 
           // Always save sync direction
           const dirValue =
@@ -222,7 +245,7 @@ export function useLocationStore() {
           );
 
           // If TOTELESCOPE and mount connected: reconnect so NINA pushes coords to mount
-          if (syncDirection.value === 'TOTELESCOPE' && store.mountInfo.Connected) {
+          if (location && syncDirection.value === 'TOTELESCOPE' && store.mountInfo.Connected) {
             const guiderStore = useGuiderStore();
             const isPhd2 = store.guiderInfo?.DeviceId === 'PHD2_Single';
             const isPhd2EquipmentConnected = isPhd2 && guiderStore.phd2IsConnected;

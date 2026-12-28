@@ -19,7 +19,7 @@
           <button
             class="text-content-faint hover:text-accent transition-colors"
             :title="t('common.refresh')"
-            @click="locationStore.loadFromAstrometrySettings()"
+            @click="loadFields"
           >
             <ArrowPathIcon class="w-4 h-4" />
           </button>
@@ -78,25 +78,27 @@
     </p>
 
     <!-- Editable coordinates. Text inputs on purpose: getCurrentLocation() writes
-         strings (toFixed), and saveCoordinates() sanitizes them (incl. decimal comma). -->
+         strings (toFixed), and saveCoordinates() checks them (incl. decimal comma). Not
+         inputmode="decimal": the iOS keypad for it has no minus sign. Focus selects what is
+         there, so typing replaces it. -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
       <label class="flex flex-col gap-1">
         <span class="text-xs font-semibold uppercase text-content-muted">
           {{ t('components.setupWizard.location.latitude') }}
         </span>
-        <input v-model="latitude" type="text" inputmode="decimal" class="tns-input" />
+        <input v-model="latitude" type="text" class="tns-input" @focus="$event.target.select()" />
       </label>
       <label class="flex flex-col gap-1">
         <span class="text-xs font-semibold uppercase text-content-muted">
           {{ t('components.setupWizard.location.longitude') }}
         </span>
-        <input v-model="longitude" type="text" inputmode="decimal" class="tns-input" />
+        <input v-model="longitude" type="text" class="tns-input" @focus="$event.target.select()" />
       </label>
       <label class="flex flex-col gap-1">
         <span class="text-xs font-semibold uppercase text-content-muted">
           {{ t('components.setupWizard.location.altitude') }} ({{ t('setup.coordUnit') }})
         </span>
-        <input v-model="altitude" type="text" inputmode="decimal" class="tns-input" />
+        <input v-model="altitude" type="text" class="tns-input" @focus="$event.target.select()" />
       </label>
     </div>
 
@@ -149,7 +151,10 @@
 
     <!-- Whether the profile holds what the fields show. Leaving the step saves pending
          changes, so "Next" alone is enough - the hint says so. -->
-    <p v-if="isDirty" class="text-xs text-content-faint">
+    <p v-if="fieldProblem" class="text-xs text-status-warn" role="status">
+      {{ fieldProblem }}
+    </p>
+    <p v-else-if="isDirty" class="text-xs text-content-faint">
       {{ t('components.setupWizard.location.unsavedHint') }}
     </p>
     <p v-else-if="hasLocation" class="flex items-center gap-2 text-xs text-status-ok">
@@ -160,12 +165,14 @@
       {{ t('components.setupWizard.location.missingHint') }}
     </p>
 
-    <p v-if="errorMessage" class="text-sm text-status-danger break-words">{{ errorMessage }}</p>
+    <p v-if="errorMessage && !fieldProblem" class="text-sm text-status-danger break-words">
+      {{ errorMessage }}
+    </p>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon, MapPinIcon } from '@heroicons/vue/24/outline';
 import Spinner from '@/components/helpers/Spinner.vue';
@@ -188,6 +195,7 @@ import {
   hasProfileLocation,
   mountSiteDiffers,
   parseCoordinate,
+  locationFieldProblem,
   syncDirectionForSelect,
 } from '@/utils/location';
 
@@ -215,8 +223,11 @@ const coordsMismatch = computed(() => {
 // The profile is the source of truth; the fields are only an edit buffer.
 const hasLocation = computed(() => hasProfileLocation(store.profileInfo));
 
+const fieldProblem = computed(() => locationFieldProblem());
+
 // Fields that differ from the profile, so leaving the step has something to save.
 const isDirty = computed(() => {
+  if (fieldProblem.value) return true;
   const pairs = [
     [latitude.value, ninaCoords.value.latitude],
     [longitude.value, ninaCoords.value.longitude],
@@ -231,8 +242,31 @@ const isDirty = computed(() => {
   // a change. Otherwise skipping the step would save 0/0 together with "sync to telescope".
   const raw = store.profileInfo?.TelescopeSettings?.TelescopeLocationSyncDirection;
   const savedDirection = syncDirectionForSelect(raw, store.isPINS, hasLocation.value);
-  return fieldsDiffer || (store.isPINS && syncDirection.value !== savedDirection);
+  return (
+    fieldsDiffer || (profileShown.value && store.isPINS && syncDirection.value !== savedDirection)
+  );
 });
+
+// After a reload of the app this step can open before the profile has arrived. Until then the
+// store holds an empty one, which must neither stay in the fields nor be saved over the real one.
+const profileShown = ref(false);
+watch(
+  () => store.profileStatus,
+  (status) => {
+    if (status !== 'ready' || profileShown.value) return;
+    const typed = [latitude.value, longitude.value].some((field) => String(field ?? '') !== '');
+    if (!typed) loadFields();
+  }
+);
+
+// A fresh profile sits at 0/0, which is no location: empty fields say that better.
+async function loadFields() {
+  await locationStore.loadFromAstrometrySettings();
+  profileShown.value = store.profileStatus === 'ready';
+  if (hasLocation.value) return;
+  latitude.value = '';
+  longitude.value = '';
+}
 
 // A user who just took the device's location expects it to be used - without a second tap
 // on "Save location" it was silently lost before.
@@ -249,7 +283,7 @@ async function save() {
     // With TOTELESCOPE this disconnects and reconnects the mount (and PHD2),
     // which takes several seconds - hence the disabled buttons above.
     await locationStore.saveCoordinates();
-    await locationStore.loadFromAstrometrySettings();
+    await loadFields();
     locationStore.loadMountCoords();
   } catch (error) {
     console.error('[PinsWizard] Saving coordinates failed:', error);
@@ -281,7 +315,7 @@ onMounted(async () => {
   // The refs in utils/location.js are module singletons shared with
   // the settings panel, so never trust whatever is left in them.
   await store.fetchProfilInfos();
-  await locationStore.loadFromAstrometrySettings();
+  await loadFields();
   if (showCoordCards.value) {
     locationStore.loadMountCoords();
   }

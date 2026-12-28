@@ -1,4 +1,41 @@
 /**
+ * A coordinate field as a number (accepts a decimal comma), or null when it is not exactly one
+ * number. parseFloat alone is too kind: it reads "0-70.5", typed behind a leftover 0, as 0.
+ */
+export function parseCoordinate(input) {
+  if (typeof input !== 'string') return Number.isFinite(input) ? input : null;
+  const text = input.trim().replace(/[−–]/, '-').replace(',', '.').replace(/\s*°$/, '');
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : null;
+}
+
+const isBlank = (input) => input === null || input === undefined || String(input).trim() === '';
+
+/**
+ * What the location fields hold: the numbers to save (null while no location is entered), and the
+ * first field that holds something else than a valid coordinate. A missing altitude counts as sea
+ * level.
+ *
+ * @returns {{
+ *   location: {latitude: number, longitude: number, altitude: number} | null,
+ *   invalid: 'latitude' | 'longitude' | 'altitude' | null,
+ * }}
+ */
+export function readLocationFields({ latitude, longitude, altitude }) {
+  if (isBlank(latitude) && isBlank(longitude)) return { location: null, invalid: null };
+  const location = {
+    latitude: parseCoordinate(latitude),
+    longitude: parseCoordinate(longitude),
+    altitude: isBlank(altitude) ? 0 : parseCoordinate(altitude),
+  };
+  const limits = { latitude: 90, longitude: 180, altitude: Infinity };
+  const invalid =
+    Object.keys(limits).find(
+      (field) => location[field] === null || Math.abs(location[field]) > limits[field]
+    ) ?? null;
+  return { location: invalid ? null : location, invalid };
+}
+
+/**
  * Whether the NINA profile holds a real location. A fresh profile sits at exactly 0/0 (a spot
  * in the Atlantic nobody observes from); polar alignment refuses to start with it.
  */
