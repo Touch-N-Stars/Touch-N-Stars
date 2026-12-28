@@ -377,6 +377,7 @@ import SimpleQualityInfo from '../simpleMode/SimpleQualityInfo.vue';
 import SimpleHfrTrend from '../simpleMode/SimpleHfrTrend.vue';
 import SimpleMountActions from '../simpleMode/SimpleMountActions.vue';
 import { useSimpleMode } from '@/composables/useSimpleMode';
+import { coolerPowerPercent } from '@/utils/coolerPower';
 import { fmt, LEVEL_STATE, useImagingQuality } from '@/composables/useImagingQuality';
 
 const { t } = useI18n();
@@ -557,7 +558,7 @@ const cameraValue = computed(() => {
   if (cameraStore.exposureCountdown) return `${cameraStore.exposureCountdown} s`;
   if (store.cameraInfo.CoolerOn) {
     const temp = formatNumber(store.cameraInfo.Temperature, 1) ?? '--';
-    const power = formatNumber(store.cameraInfo.CoolerPower, 0) ?? '0';
+    const power = coolerPowerPercent(store.cameraInfo.CoolerPower);
     // Direction arrow while a temperature ramp is running (real state on
     // PINS/newer ninaAPI, heuristic otherwise - see cameraStore).
     const arrow =
@@ -566,7 +567,7 @@ const cameraValue = computed(() => {
         : cameraStore.coolingState === 'warming'
           ? '↑'
           : '';
-    return `${temp}°${arrow} · ${power}%`;
+    return power === null ? `${temp}°${arrow}` : `${temp}°${arrow} · ${power}%`;
   }
   const gain = formatNumber(store.cameraInfo.Gain, 0);
   return gain !== null ? `Gain ${gain}` : t('components.statusBar.camera.idle');

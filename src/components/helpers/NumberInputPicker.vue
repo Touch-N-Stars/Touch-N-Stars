@@ -164,7 +164,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'focus', 'blur']);
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const { openPicker: openNumberPicker } = useNumberPicker();
 const settingsStore = useSettingsStore();
 const statusClass = ref('');
@@ -248,8 +248,11 @@ function openPicker() {
     valueToPass = isNegativeZero.value ? '-0' : props.modelValue;
   }
 
+  // Not every caller has a key of its own: then the picker is titled like the field.
+  const title = te(props.labelKey) ? props.labelKey : props.label || props.labelKey;
+
   openNumberPicker(
-    props.labelKey,
+    title,
     props.min,
     props.max,
     props.step,

@@ -21,9 +21,9 @@
     />
     <StatusString
       class="col-span-2 landscape:col-span-1"
-      :isEnabled="store.cameraInfo.CoolerOn"
+      :isEnabled="store.cameraInfo.CoolerOn && coolerPower !== null"
       :Name="$t('components.camera.cooler_power')"
-      :Value="isNaN(store.cameraInfo.CoolerPower) ? 0 : Math.round(store.cameraInfo.CoolerPower)"
+      :Value="coolerPower ?? 0"
     />
     <div v-if="$slots.default" class="col-span-full"><slot /></div>
     <!-- Where they can be changed (slot), they are not shown a second time -->
@@ -66,6 +66,7 @@ import StatusBool from '@/components/helpers/StatusBool.vue';
 import StatusString from '@/components/helpers/StatusString.vue';
 import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
+import { coolerPowerPercent } from '@/utils/coolerPower';
 
 // Props deklarieren
 defineProps({
@@ -76,6 +77,8 @@ defineProps({
 const store = apiStore();
 const cameraStore = useCameraStore();
 const { t } = useI18n();
+
+const coolerPower = computed(() => coolerPowerPercent(store.cameraInfo.CoolerPower));
 
 // Cooler state derived centrally in cameraStore (real NINA state on
 // PINS/newer ninaAPI, heuristic otherwise).

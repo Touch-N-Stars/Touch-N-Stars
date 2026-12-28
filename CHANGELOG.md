@@ -143,6 +143,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Filter wheel: The position of the current filter is shown again.
 - PlateSolvePlus: The page now fits on a phone.
 - Setup wizard: The location step no longer goes blank while you type the coordinates.
+- Number fields: The number pad shows the name of the field instead of an internal key, for example for Smart Exposure.
+- Camera: The cooler power is hidden when the camera does not report it, instead of showing -1%.
 
 ## [App6.8.0-beta9] - 2026-12-22
 
