@@ -345,6 +345,10 @@
         "network": {
           "title": "Netwerkkabel (LAN)",
           "hint": "De mount zit op hetzelfde netwerk als PINS. Voer daarna het IP-adres in bij de verbindingsinstellingen van de mount."
+        },
+        "installed": {
+          "title": "Met de geïnstalleerde driver",
+          "hint": "Deze driver noemt je mount. Stel de verbinding, USB-poort of netwerkadres, in bij de verbindingsinstellingen van de mount."
         }
       }
     },
@@ -1098,7 +1102,18 @@
       "connecting": "{device} wordt verbonden…",
       "installing": "{label} wordt geïnstalleerd…",
       "installSuccess": "{label} is geïnstalleerd en staat nu in de driverlijst hierboven.",
-      "installFailed": "Installatie mislukt: {message}"
+      "installFailed": "Installatie mislukt: {message}",
+      "otherDrivers": "Andere drivers",
+      "detected": "herkend",
+      "driverNotInstalled": "niet geïnstalleerd",
+      "check": {
+        "notInstalled": "De INDI-server is niet geïnstalleerd, dus er kan geen INDI-driver draaien. Installeer hem op PINS met het commando hieronder en zoek dan opnieuw.",
+        "foreignServer": "Een andere INDI-server gebruikt de poort die PINS nodig heeft ({server}). Stop die en zoek dan opnieuw.",
+        "failed": "De INDI-server draait niet. Zoek opnieuw om hem te starten.",
+        "log": "Laatste berichten van de INDI-server",
+        "withoutDevice": "Gestart, maar nog geen apparaat gevonden: {drivers}",
+        "rescan": "Geïnstalleerde drivers opnieuw zoeken"
+      }
     },
     "deviceProfile": {
       "loading": "Je apparaten worden geladen…",
@@ -6801,7 +6816,8 @@
       "applied": "Klaar: “{device}” is gekozen. Sluit het aan, zet het aan en tik op “Verbinden”.",
       "appliedSeveral": "De driver is ingesteld en vond meerdere apparaten. Kies het jouwe in de apparatenlijst en tik op “Verbinden”.",
       "appliedNoDevice": "De driver is ingesteld, maar er is nog geen apparaat gevonden. Sluit het aan, zet het aan, vernieuw de apparatenlijst, kies het en tik op “Verbinden”.",
-      "openButton": "Driver zoeken: {device}"
+      "openButton": "Driver zoeken: {device}",
+      "searchInstalled": "Of zoek in de geïnstalleerde drivers"
     }
   },
   "plugins": {

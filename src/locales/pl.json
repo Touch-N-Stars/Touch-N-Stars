@@ -345,6 +345,10 @@
         "network": {
           "title": "Kabel sieciowy (LAN)",
           "hint": "Montaż jest w tej samej sieci co PINS. Następnie wpisz jego adres IP w ustawieniach połączenia montażu."
+        },
+        "installed": {
+          "title": "Z zainstalowanym sterownikiem",
+          "hint": "Ten sterownik wymienia twój montaż. Połączenie, port USB lub adres sieciowy, ustaw w ustawieniach połączenia montażu."
         }
       }
     },
@@ -1098,7 +1102,18 @@
       "connecting": "Łączenie z {device}…",
       "installing": "Instalowanie {label}…",
       "installSuccess": "Zainstalowano {label}. Jest teraz na liście sterowników powyżej.",
-      "installFailed": "Instalacja nie powiodła się: {message}"
+      "installFailed": "Instalacja nie powiodła się: {message}",
+      "otherDrivers": "Inne sterowniki",
+      "detected": "wykryto",
+      "driverNotInstalled": "niezainstalowany",
+      "check": {
+        "notInstalled": "Serwer INDI nie jest zainstalowany, więc żaden sterownik INDI nie może działać. Zainstaluj go na PINS poleceniem poniżej, a potem wyszukaj ponownie.",
+        "foreignServer": "Inny serwer INDI używa portu potrzebnego PINS ({server}). Zatrzymaj go, a potem wyszukaj ponownie.",
+        "failed": "Serwer INDI nie działa. Wyszukaj ponownie, aby go uruchomić.",
+        "log": "Ostatnie komunikaty serwera INDI",
+        "withoutDevice": "Uruchomione, ale nie znaleziono jeszcze urządzenia: {drivers}",
+        "rescan": "Wyszukaj ponownie zainstalowane sterowniki"
+      }
     },
     "deviceProfile": {
       "loading": "Wczytywanie urządzeń…",
@@ -6801,7 +6816,8 @@
       "applied": "Gotowe: wybrano „{device}”. Podłącz je, włącz i dotknij „Połącz”.",
       "appliedSeveral": "Sterownik jest ustawiony i znalazł kilka urządzeń. Wybierz swoje na liście urządzeń i dotknij „Połącz”.",
       "appliedNoDevice": "Sterownik jest ustawiony, ale nie znaleziono jeszcze urządzenia. Podłącz je, włącz, odśwież listę urządzeń, wybierz je i dotknij „Połącz”.",
-      "openButton": "Znajdź sterownik: {device}"
+      "openButton": "Znajdź sterownik: {device}",
+      "searchInstalled": "Lub szukaj wśród zainstalowanych sterowników"
     }
   },
   "plugins": {

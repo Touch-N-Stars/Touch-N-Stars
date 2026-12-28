@@ -386,6 +386,10 @@
         "network": {
           "title": "Netzwerkkabel (LAN)",
           "hint": "Die Montierung hängt im selben Netzwerk wie PINS. Gib danach ihre IP-Adresse in den Verbindungseinstellungen der Montierung ein."
+        },
+        "installed": {
+          "title": "Mit dem installierten Treiber",
+          "hint": "Dieser Treiber nennt deine Montierung. Die Verbindung, USB-Port oder Netzwerkadresse, stellst du in den Verbindungseinstellungen der Montierung ein."
         }
       }
     },
@@ -1139,7 +1143,18 @@
       "connecting": "{device} wird verbunden…",
       "installing": "{label} wird installiert…",
       "installSuccess": "{label} ist installiert und steht jetzt oben in der Treiberliste.",
-      "installFailed": "Installation fehlgeschlagen: {message}"
+      "installFailed": "Installation fehlgeschlagen: {message}",
+      "otherDrivers": "Weitere Treiber",
+      "detected": "erkannt",
+      "driverNotInstalled": "nicht installiert",
+      "check": {
+        "notInstalled": "Der INDI-Server ist nicht installiert, deshalb läuft kein INDI-Treiber. Installiere ihn auf PINS mit dem Befehl unten und such dann erneut.",
+        "foreignServer": "Ein anderer INDI-Server belegt den Port, den PINS braucht ({server}). Beende ihn und such dann erneut.",
+        "failed": "Der INDI-Server läuft nicht. Such erneut, um ihn zu starten.",
+        "log": "Letzte Meldungen des INDI-Servers",
+        "withoutDevice": "Gestartet, aber noch kein Gerät gefunden: {drivers}",
+        "rescan": "Installierte Treiber neu suchen"
+      }
     },
     "deviceProfile": {
       "loading": "Deine Geräte werden geladen…",
@@ -6801,7 +6816,8 @@
       "applied": "Fertig: „{device}“ ist ausgewählt. Schließe es an, schalte es ein und tippe auf „Verbinden“.",
       "appliedSeveral": "Der Treiber ist eingestellt und hat mehrere Geräte gefunden. Wähle deines in der Geräteliste aus und tippe auf „Verbinden“.",
       "appliedNoDevice": "Der Treiber ist eingestellt, aber es wurde noch kein Gerät gefunden. Schließe es an, schalte es ein, aktualisiere die Geräteliste, wähle es aus und tippe auf „Verbinden“.",
-      "openButton": "Treiber finden: {device}"
+      "openButton": "Treiber finden: {device}",
+      "searchInstalled": "Oder in den installierten Treibern suchen"
     }
   },
   "plugins": {

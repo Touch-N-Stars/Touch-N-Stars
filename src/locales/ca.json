@@ -386,6 +386,10 @@
         "network": {
           "title": "Cable de xarxa (LAN)",
           "hint": "La muntura és a la mateixa xarxa que PINS. Després introdueix-ne l'adreça IP a la configuració de connexió de la muntura."
+        },
+        "installed": {
+          "title": "Amb el controlador instal·lat",
+          "hint": "Aquest controlador esmenta la teva muntura. Configura la connexió, port USB o adreça de xarxa, a la configuració de connexió de la muntura."
         }
       }
     },
@@ -1139,7 +1143,18 @@
       "connecting": "S'està connectant {device}…",
       "installing": "S'està instal·lant {label}…",
       "installSuccess": "{label} instal·lat. Ara és a la llista de controladors de dalt.",
-      "installFailed": "La instal·lació ha fallat: {message}"
+      "installFailed": "La instal·lació ha fallat: {message}",
+      "otherDrivers": "Altres controladors",
+      "detected": "detectat",
+      "driverNotInstalled": "no instal·lat",
+      "check": {
+        "notInstalled": "El servidor INDI no està instal·lat i cap controlador INDI pot funcionar. Instal·la'l a PINS amb l'ordre de sota i torna a cercar.",
+        "foreignServer": "Un altre servidor INDI utilitza el port que necessita PINS ({server}). Atura'l i torna a cercar.",
+        "failed": "El servidor INDI no està en marxa. Torna a cercar per iniciar-lo.",
+        "log": "Últims missatges del servidor INDI",
+        "withoutDevice": "Iniciats, però encara sense cap dispositiu: {drivers}",
+        "rescan": "Torna a cercar els controladors instal·lats"
+      }
     },
     "deviceProfile": {
       "loading": "S’estan carregant els teus dispositius…",
@@ -6801,7 +6816,8 @@
       "applied": "Fet: \"{device}\" està seleccionat. Endolla’l, engega’l i toca \"Connecta\".",
       "appliedSeveral": "El controlador està configurat i ha trobat diversos dispositius. Tria el teu a la llista de dispositius i toca \"Connecta\".",
       "appliedNoDevice": "El controlador està configurat, però encara no s'ha trobat cap dispositiu. Endolla'l, engega'l, actualitza la llista de dispositius, tria'l i toca \"Connecta\".",
-      "openButton": "Troba el controlador: {device}"
+      "openButton": "Troba el controlador: {device}",
+      "searchInstalled": "O cerca entre els controladors instal·lats"
     }
   },
   "plugins": {

@@ -345,6 +345,10 @@
         "network": {
           "title": "网线 (LAN)",
           "hint": "赤道仪与 PINS 在同一网络中。之后请在赤道仪的连接设置中输入其 IP 地址。"
+        },
+        "installed": {
+          "title": "使用已安装的驱动",
+          "hint": "此驱动列出了你的赤道仪。请在赤道仪的连接设置中设置连接方式：USB 端口或网络地址。"
         }
       }
     },
@@ -1098,7 +1102,18 @@
       "connecting": "正在连接 {device}…",
       "installing": "正在安装 {label}…",
       "installSuccess": "{label} 已安装，现在位于上方的驱动列表中。",
-      "installFailed": "安装失败：{message}"
+      "installFailed": "安装失败：{message}",
+      "otherDrivers": "其他驱动",
+      "detected": "已检测到",
+      "driverNotInstalled": "未安装",
+      "check": {
+        "notInstalled": "INDI 服务器未安装，因此无法运行任何 INDI 驱动。请用下面的命令在 PINS 上安装，然后重新搜索。",
+        "foreignServer": "另一个 INDI 服务器占用了 PINS 需要的端口（{server}）。请停止它，然后重新搜索。",
+        "failed": "INDI 服务器未运行。重新搜索即可启动它。",
+        "log": "INDI 服务器的最新消息",
+        "withoutDevice": "已启动，但尚未找到设备：{drivers}",
+        "rescan": "重新搜索已安装的驱动"
+      }
     },
     "deviceProfile": {
       "loading": "正在加载你的设备…",
@@ -6801,7 +6816,8 @@
       "applied": "完成：已选择“{device}”。请插好设备、打开电源，然后点按“连接”。",
       "appliedSeveral": "驱动已设置，并找到多个设备。请在设备列表中选择你的设备，然后点按“连接”。",
       "appliedNoDevice": "驱动已设置，但尚未找到设备。请插好设备、打开电源，刷新设备列表，选择设备，然后点按“连接”。",
-      "openButton": "查找驱动：{device}"
+      "openButton": "查找驱动：{device}",
+      "searchInstalled": "或在已安装的驱动中搜索"
     }
   },
   "plugins": {

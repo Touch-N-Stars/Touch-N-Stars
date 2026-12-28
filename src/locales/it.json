@@ -345,6 +345,10 @@
         "network": {
           "title": "Cavo di rete (LAN)",
           "hint": "La montatura è nella stessa rete di PINS. Poi inserisci il suo indirizzo IP nelle impostazioni di connessione della montatura."
+        },
+        "installed": {
+          "title": "Con il driver installato",
+          "hint": "Questo driver indica la tua montatura. Imposta la connessione, porta USB o indirizzo di rete, nelle impostazioni di connessione della montatura."
         }
       }
     },
@@ -1098,7 +1102,18 @@
       "connecting": "Connessione di {device}…",
       "installing": "Installazione di {label}…",
       "installSuccess": "{label} installato. Ora è nell'elenco dei driver qui sopra.",
-      "installFailed": "Installazione non riuscita: {message}"
+      "installFailed": "Installazione non riuscita: {message}",
+      "otherDrivers": "Altri driver",
+      "detected": "rilevato",
+      "driverNotInstalled": "non installato",
+      "check": {
+        "notInstalled": "Il server INDI non è installato, quindi nessun driver INDI può funzionare. Installalo su PINS con il comando qui sotto, poi cerca di nuovo.",
+        "foreignServer": "Un altro server INDI usa la porta che serve a PINS ({server}). Fermalo, poi cerca di nuovo.",
+        "failed": "Il server INDI non è in esecuzione. Cerca di nuovo per avviarlo.",
+        "log": "Ultimi messaggi del server INDI",
+        "withoutDevice": "Avviati, ma ancora nessun dispositivo trovato: {drivers}",
+        "rescan": "Cerca di nuovo i driver installati"
+      }
     },
     "deviceProfile": {
       "loading": "Caricamento dei tuoi dispositivi…",
@@ -6801,7 +6816,8 @@
       "applied": "Fatto: “{device}” è selezionato. Collegalo, accendilo e tocca “Connetti”.",
       "appliedSeveral": "Il driver è impostato e ha trovato più dispositivi. Scegli il tuo nell'elenco dei dispositivi e tocca “Connetti”.",
       "appliedNoDevice": "Il driver è impostato, ma non è stato ancora trovato alcun dispositivo. Collegalo, accendilo, aggiorna l'elenco dei dispositivi, sceglilo e tocca “Connetti”.",
-      "openButton": "Trova driver: {device}"
+      "openButton": "Trova driver: {device}",
+      "searchInstalled": "Oppure cerca tra i driver installati"
     }
   },
   "plugins": {

@@ -345,6 +345,10 @@
         "network": {
           "title": "Síťový kabel (LAN)",
           "hint": "Montáž je ve stejné síti jako PINS. Poté zadejte její IP adresu v nastavení připojení montáže."
+        },
+        "installed": {
+          "title": "S nainstalovaným ovladačem",
+          "hint": "Tento ovladač uvádí vaši montáž. Připojení, USB port nebo síťovou adresu, nastavte v nastavení připojení montáže."
         }
       }
     },
@@ -1098,7 +1102,18 @@
       "connecting": "Připojuje se {device}…",
       "installing": "Instaluje se {label}…",
       "installSuccess": "{label} je nainstalováno a je teď v seznamu ovladačů nahoře.",
-      "installFailed": "Instalace se nezdařila: {message}"
+      "installFailed": "Instalace se nezdařila: {message}",
+      "otherDrivers": "Další ovladače",
+      "detected": "rozpoznáno",
+      "driverNotInstalled": "není nainstalován",
+      "check": {
+        "notInstalled": "Server INDI není nainstalován, proto nemůže běžet žádný ovladač INDI. Nainstaluj ho na PINS příkazem níže a pak hledej znovu.",
+        "foreignServer": "Port, který PINS potřebuje, používá jiný server INDI ({server}). Zastav ho a pak hledej znovu.",
+        "failed": "Server INDI neběží. Spustíš ho novým hledáním.",
+        "log": "Poslední zprávy serveru INDI",
+        "withoutDevice": "Spuštěno, ale zatím bez nalezeného zařízení: {drivers}",
+        "rescan": "Znovu hledat nainstalované ovladače"
+      }
     },
     "deviceProfile": {
       "loading": "Načítají se tvá zařízení…",
@@ -6801,7 +6816,8 @@
       "applied": "Hotovo: je vybráno „{device}“. Připoj ho kabelem, zapni a klepni na „Připojit“.",
       "appliedSeveral": "Ovladač je nastaven a našel více zařízení. Vyber to své v seznamu zařízení a klepni na „Připojit“.",
       "appliedNoDevice": "Ovladač je nastaven, ale zatím nebylo nalezeno žádné zařízení. Připoj ho kabelem, zapni, obnov seznam zařízení, vyber ho a klepni na „Připojit“.",
-      "openButton": "Najít ovladač: {device}"
+      "openButton": "Najít ovladač: {device}",
+      "searchInstalled": "Nebo hledat v nainstalovaných ovladačích"
     }
   },
   "plugins": {
