@@ -145,6 +145,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Setup wizard: The location step no longer goes blank while you type the coordinates.
 - Number fields: The number pad shows the name of the field instead of an internal key, for example for Smart Exposure.
 - Camera: The cooler power is hidden when the camera does not report it, instead of showing -1%.
+- SkyAtlas: The target preview now loads a real picture of the sky when there is internet, and no longer shows a white square without it.
 
 ## [App6.8.0-beta9] - 2026-12-22
 

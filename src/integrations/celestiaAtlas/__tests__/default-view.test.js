@@ -58,7 +58,7 @@ test('connects the existing display settings through the host-managed Atlas adap
   );
 });
 
-test('shows selected-target images through the N.I.N.A. framing cache', async () => {
+test('shows selected-target images through the shared preview loader', async () => {
   const [view, targetPanel] = await Promise.all([
     readFile(new URL('../../../views/CelestiaAtlasView.vue', import.meta.url), 'utf8'),
     readFile(
@@ -67,10 +67,9 @@ test('shows selected-target images through the N.I.N.A. framing cache', async ()
     ),
   ]);
 
-  assert.match(targetPanel, /apiService\.searchTargetPic\(/);
-  assert.match(targetPanel, /props\.selection\.decDeg,\s*true/);
-  assert.match(targetPanel, /URL\.revokeObjectURL/);
-  assert.match(targetPanel, /await imageHasContent\(url\)/);
+  assert.match(targetPanel, /await loadTargetPreviewImage\(/);
+  // The images belong to the loader, which keeps them for the session.
+  assert.doesNotMatch(targetPanel, /URL\.revokeObjectURL/);
   assert.match(targetPanel, /v-if="targetPreviewUrl"/);
   // The preview is redundant once the Atlas draws its own photographic survey.
   assert.match(targetPanel, /if \(!props\.showPreview \|\| !selectionValid\.value\) return;/);

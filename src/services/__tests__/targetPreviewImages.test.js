@@ -26,7 +26,7 @@ function setup(t, answer) {
     createElement: () => ({
       getContext: () => ({
         drawImage() {},
-        getImageData: () => ({ data: [90, 90, 90, 255] }),
+        getImageData: () => ({ data: [90, 90, 90, 255, 20, 20, 20, 255] }),
       }),
     }),
   };

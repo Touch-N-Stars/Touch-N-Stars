@@ -1,4 +1,4 @@
-// Sky images for the target previews in the sequence. Loaded one after the other, so a plan with
+// Sky images for the target previews in the sequence and the SkyAtlas. Loaded one after the other, so a plan with
 // many targets does not flood NINA, and kept for the session, because the previews are mounted
 // again whenever an editor or the page is opened.
 import apiService from '@/services/apiService';

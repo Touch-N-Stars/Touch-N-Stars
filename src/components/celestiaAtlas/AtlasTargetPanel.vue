@@ -280,9 +280,8 @@ import {
 } from '@heroicons/vue/24/outline';
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
-import apiService from '@/services/apiService';
 import { fieldFit } from '@/utils/fieldFit';
-import { imageHasContent } from '@/utils/imageContent';
+import { loadTargetPreviewImage } from '@/services/targetPreviewImages';
 import { timeSync } from '@/utils/timeSync';
 import { degreesToHMS, degreesToDMS } from '@/utils/utils';
 import { equatorialToAltAz, getRiseTransitSet } from '@/utils/astronomy';
@@ -339,7 +338,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  // The framing-cache preview is only worth showing while the Atlas has no photographic
+  // The preview image is only worth showing while the Atlas has no photographic
   // survey of its own; with DSS installed the sky behind the panel already shows the field.
   showPreview: {
     type: Boolean,
@@ -635,39 +634,31 @@ const mosaicPanels = computed(() => {
   });
 });
 
-// --- Preview image from the N.I.N.A. framing cache ------------------------------
-const PREVIEW_SIZE_PX = 200;
+// --- Preview image: from the online survey, without internet from N.I.N.A.'s cache ----
 const PREVIEW_FOV_DEG = 5;
 const targetPreviewUrl = ref('');
-let targetPreviewRequest = 0;
+let targetPreviewRequest = null;
 
 function clearTargetPreview() {
-  if (targetPreviewUrl.value) URL.revokeObjectURL(targetPreviewUrl.value);
+  targetPreviewRequest?.abort();
+  targetPreviewRequest = null;
   targetPreviewUrl.value = '';
 }
 
 async function loadTargetPreview() {
-  const request = ++targetPreviewRequest;
   clearTargetPreview();
   if (!props.showPreview || !selectionValid.value) return;
-  try {
-    const url = await apiService.searchTargetPic(
-      PREVIEW_SIZE_PX,
-      PREVIEW_SIZE_PX,
-      PREVIEW_FOV_DEG,
-      props.selection.raDeg,
-      props.selection.decDeg,
-      true
-    );
-    const hasContent = await imageHasContent(url);
-    if (request !== targetPreviewRequest || !hasContent) {
-      URL.revokeObjectURL(url);
-      return;
-    }
-    targetPreviewUrl.value = url;
-  } catch {
-    // A cache miss is expected for targets that have not been framed before.
-  }
+  const current = new AbortController();
+  targetPreviewRequest = current;
+  const url = await loadTargetPreviewImage(
+    {
+      raDeg: props.selection.raDeg,
+      decDeg: props.selection.decDeg,
+      fovDeg: PREVIEW_FOV_DEG,
+    },
+    current.signal
+  );
+  if (current === targetPreviewRequest) targetPreviewUrl.value = url;
 }
 
 watch(
@@ -678,7 +669,6 @@ watch(
 
 onBeforeUnmount(() => {
   if (chartCoordinatesTimer !== null) clearTimeout(chartCoordinatesTimer);
-  targetPreviewRequest++;
   clearTargetPreview();
   if (armTimer !== null) clearTimeout(armTimer);
 });
