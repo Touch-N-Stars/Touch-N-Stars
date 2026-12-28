@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mcpAddress, mcpCommand, usePinsMcp } from '../usePinsMcp.js';
+
+const READ_ONLY = { Enabled: true, Control: false, HasToken: false, Port: 4782, Path: '/mcp' };
+
+function fakeApi(overrides = {}) {
+  const calls = [];
+  return {
+    calls,
+    getMcpSettings: async () => READ_ONLY,
+    setMcpSettings: async (changes) => {
+      calls.push(changes);
+      return { ...READ_ONLY, HasToken: true, ...changes };
+    },
+    createMcpToken: async () => ({ Token: 'pins-new', Settings: { ...READ_ONLY, HasToken: true } }),
+    removeMcpToken: async () => READ_ONLY,
+    ...overrides,
+  };
+}
+
+test('the address and the example command fit the rig', () => {
+  assert.equal(mcpAddress('pins.local', READ_ONLY), 'http://pins.local:4782/mcp');
+  assert.equal(mcpAddress('fe80::1', null), 'http://[fe80::1]:4782/mcp');
+  assert.equal(
+    mcpCommand('http://rig:4782/mcp', 'pins-1'),
+    'claude mcp add --transport http pins http://rig:4782/mcp --header "Authorization: Bearer pins-1"'
+  );
+  assert.ok(!mcpCommand('http://rig:4782/mcp', '').includes('--header'));
+});
+
+test('an older plugin has no settings, so the card stays hidden', async () => {
+  const mcp = usePinsMcp(fakeApi({ getMcpSettings: async () => null }));
+  await mcp.load();
+  assert.equal(mcp.settings.value, null);
+  assert.equal(mcp.canControl.value, false);
+});
+
+test('control needs an access code first', async () => {
+  const api = fakeApi();
+  const mcp = usePinsMcp(api);
+  await mcp.load();
+  assert.equal(mcp.canControl.value, false);
+
+  await mcp.createToken();
+  assert.equal(mcp.token.value, 'pins-new');
+  assert.equal(mcp.canControl.value, true);
+
+  await mcp.setControl(true);
+  assert.deepEqual(api.calls, [{ Control: true }]);
+  assert.equal(mcp.settings.value.Control, true);
+});
+
+test('removing the code also forgets the one on screen', async () => {
+  const mcp = usePinsMcp(fakeApi());
+  await mcp.createToken();
+  await mcp.removeToken();
+  assert.equal(mcp.token.value, '');
+  assert.equal(mcp.canControl.value, false);
+});
+
+test('variables on PINS win and lock control', async () => {
+  const settings = { ...READ_ONLY, TokenFromEnvironment: true, ControlFromEnvironment: true };
+  const mcp = usePinsMcp(fakeApi({ getMcpSettings: async () => settings }));
+  await mcp.load();
+  assert.equal(mcp.hasToken.value, true);
+  assert.equal(mcp.canControl.value, false);
+  assert.equal(mcp.fromEnvironment.value, true);
+});
+
+test('a refusal shows the reason of PINS and reads the settings again', async () => {
+  const refused = Object.assign(new Error('409'), {
+    response: { data: { Error: 'Control needs a token' } },
+  });
+  const mcp = usePinsMcp(
+    fakeApi({
+      setMcpSettings: async () => {
+        throw refused;
+      },
+    })
+  );
+  await mcp.setControl(true);
+  assert.equal(mcp.error.value, 'Control needs a token');
+  assert.deepEqual(mcp.settings.value, READ_ONLY);
+  assert.equal(mcp.busy.value, false);
+});

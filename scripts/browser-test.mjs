@@ -352,6 +352,13 @@ const BACKEND_ROUTES = {
     DriversWithoutDevice: [],
     ServerLog: [],
   }),
+  '/api/mcp/settings': () => ({
+    Enabled: true,
+    Control: false,
+    HasToken: true,
+    Port: 4782,
+    Path: '/mcp',
+  }),
   '/api/indi/serialports': rigRoute(SERIAL_PORTS),
   '/api/indi/properties': rigRoute({ Success: true, Response: [] }),
   '/v2/api/version/pins': () => pinsVersion,
@@ -1333,7 +1340,11 @@ async function checkPins(page, viewportName, backend) {
   );
   await openDialog(buttonWithText('Disconnect WiFi'), 'Wi-Fi disconnect', 'pins-disconnect');
 
-  await checkTab('Services', `document.body.innerText.includes('Samba')`, 'the services');
+  await checkTab(
+    'Services',
+    `document.body.innerText.includes('Samba') && document.body.innerText.includes(':4782/mcp')`,
+    'the services with the AI access'
+  );
   await checkTab(
     'System',
     `!!document.querySelector('select option[value="Europe/Berlin"]')`,

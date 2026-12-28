@@ -6,6 +6,9 @@ import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/servic
 import { getPinsDaemonAuthHeaders } from '@/services/api/core';
 import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 
+// The card shows a refusal itself.
+const MCP_CHANGE = { timeout: 10000, suppressErrorToast: true };
+
 const getBaseUrl = () => {
   const settingsStore = useSettingsStore();
   const store = apiStore();
@@ -169,6 +172,41 @@ export default {
     } catch {
       return false;
     }
+  },
+
+  //-------------------MCP server for AI clients------------------------
+  // null when this PINS or its plugin has no MCP settings.
+  async getMcpSettings() {
+    const { API_URL } = getUrls();
+    try {
+      const { data } = await axios.get(`${API_URL}mcp/settings`, {
+        timeout: 10000,
+        suppressErrorToast: true,
+      });
+      return data?.Success ? data.Response : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // `changes`: { Enabled, Control }, each optional. These three throw when PINS refuses.
+  async setMcpSettings(changes) {
+    const { API_URL } = getUrls();
+    const { data } = await axios.put(`${API_URL}mcp/settings`, changes, MCP_CHANGE);
+    return data.Response;
+  },
+
+  // { Token, Settings }. PINS keeps only a hash, so this answer is the only one with the token.
+  async createMcpToken() {
+    const { API_URL } = getUrls();
+    const { data } = await axios.post(`${API_URL}mcp/token`, {}, MCP_CHANGE);
+    return data.Response;
+  },
+
+  async removeMcpToken() {
+    const { API_URL } = getUrls();
+    const { data } = await axios.delete(`${API_URL}mcp/token`, MCP_CHANGE);
+    return data.Response;
   },
 
   //-------------------INDI Control Panel------------------------
