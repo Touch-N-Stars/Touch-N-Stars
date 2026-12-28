@@ -493,6 +493,14 @@ export function collectSmartExposureDithers(tree) {
   return result;
 }
 
+/** All "Cool Camera" steps anywhere in the tree. */
+export function collectCoolCameraSteps(tree) {
+  return (tree ?? []).flatMap((item) => [
+    ...(item?.FullTypeName === COOL_CAMERA_TYPE ? [item] : []),
+    ...collectCoolCameraSteps(item?.Items),
+  ]);
+}
+
 /** Compact duration: "2 h 05 min", "45 min", "30 s". Rounded up to whole minutes above 60 s. */
 export function formatDuration(seconds) {
   const s = Math.max(0, Math.round(toNumber(seconds)));

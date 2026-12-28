@@ -29,6 +29,7 @@ import {
   switchFilterUpdate,
 } from '@/utils/sequenceFilter';
 import {
+  collectCoolCameraSteps,
   collectSmartExposureDithers,
   darknessWait,
   findAreaContainer,
@@ -42,6 +43,7 @@ import {
   summarizeDsoContainer,
   AF_AFTER_FILTER_CHANGE_TYPE,
   AF_AFTER_TIME_TYPE,
+  COOL_CAMERA_TYPE,
   DITHER_AFTER_EXPOSURES_TYPE,
   END_AREA_TYPE,
   END_ORDER,
@@ -722,6 +724,7 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
 
     async addItem(targetId, itemType, insertAfter = true) {
       if (this._isControlsLocked()) return false;
+      const coolStepsBefore = new Set(collectCoolCameraSteps(this.data).map((step) => step.Id));
 
       try {
         const res = await apiService.sequenceAddItem(targetId, itemType, insertAfter);
@@ -741,7 +744,24 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       if (itemType === SMART_EXPOSURE_TYPE && this._globalDitherActive()) {
         await this._zeroSmartExposureDithers();
       }
+      if (itemType === COOL_CAMERA_TYPE) await this._fillCoolCameraSteps(coolStepsBefore);
       return true;
+    },
+
+    // NINA adds "Cool Camera" with 0 °C, which would warm up a camera that is already cold. New
+    // steps get what the profile says instead.
+    _fillCoolCameraSteps(knownIds) {
+      const { Temperature, CoolingDuration } = apiStore().profileInfo?.CameraSettings ?? {};
+      const values = Object.entries({ Temperature, Duration: CoolingDuration }).filter(
+        ([, value]) => Number.isFinite(value)
+      );
+      return this.setProperties(
+        collectCoolCameraSteps(this.data)
+          .filter((step) => !knownIds.has(step.Id))
+          .flatMap(({ Id: id }) =>
+            values.map(([propertyName, value]) => ({ id, propertyName, value }))
+          )
+      );
     },
 
     async addTrigger(itemId, triggerType, insertAfter = true) {

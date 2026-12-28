@@ -7,6 +7,7 @@ installBrowserGlobals();
 // Import AFTER the globals exist: the stores' transitive imports touch
 // browser APIs at module load.
 const { useSequenceV2Store } = await import('@/store/sequenceV2Store');
+const { apiStore } = await import('@/store/store');
 const { default: apiService } = await import('@/services/apiService');
 const {
   MERIDIAN_FLIP_TRIGGER_TYPE,
@@ -263,6 +264,44 @@ test('camera cooling goes into an empty start area', async (t) => {
   await store.setStartItemEnabled(COOL_CAMERA_TYPE, true);
 
   assert.deepEqual(calls, [{ name: 'sequenceAddItem', args: ['start', COOL_CAMERA_TYPE, null] }]);
+});
+
+// The new step shows up in the tree with the refresh after the add
+function addsCoolStep(store) {
+  store.refresh = async () => {
+    const start = store.findById('start');
+    if (!store.findById('new')) start.Items.push(ran('new', COOL_CAMERA_TYPE, 'CREATED'));
+  };
+}
+
+test('a new cooling step takes temperature and duration of the profile, others stay', async (t) => {
+  const { store, calls, restore } = setup({
+    startItems: [ran('old', COOL_CAMERA_TYPE, 'CREATED')],
+  });
+  t.after(restore);
+  apiStore().profileInfo = { CameraSettings: { Temperature: -10, CoolingDuration: 5 } };
+  addsCoolStep(store);
+
+  assert.equal(await store.addItem('old', COOL_CAMERA_TYPE), true);
+
+  assert.deepEqual(calls.slice(1), [
+    { name: 'sequenceSetProperty', args: ['new', 'Temperature', -10] },
+    { name: 'sequenceSetProperty', args: ['new', 'Duration', 5] },
+  ]);
+});
+
+test('without a temperature in the profile a new cooling step keeps the default', async (t) => {
+  const { store, calls, restore } = setup();
+  t.after(restore);
+  apiStore().profileInfo = { CameraSettings: { Temperature: 'NaN' } };
+  addsCoolStep(store);
+
+  await store.addItem('start', COOL_CAMERA_TYPE, null);
+
+  assert.deepEqual(
+    calls.map((call) => call.name),
+    ['sequenceAddItem']
+  );
 });
 
 test('global dithering zeroes the Smart Exposure dithers that still dither', async (t) => {

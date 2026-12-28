@@ -146,6 +146,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Number fields: The number pad shows the name of the field instead of an internal key, for example for Smart Exposure.
 - Camera: The cooler power is hidden when the camera does not report it, instead of showing -1%.
 - Location: When the device gives no position, the app says why and what to do, instead of a technical message of the browser.
+- Sequence: A new "Cool Camera" step starts with the temperature and cooling time of the profile instead of 0 °C.
 - Location: Coordinates no longer show 60.0 seconds.
 - Connection: An error message of a driver no longer shows the source code of a web page.
 - SkyAtlas: The target preview now loads a real picture of the sky when there is internet, and no longer shows a white square without it.
