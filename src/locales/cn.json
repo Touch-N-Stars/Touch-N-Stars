@@ -6819,7 +6819,7 @@
           "calibrate": "校准一次（约 3 分钟）",
           "calibrateHint": "望远镜会移动到靠近天赤道的位置（校准在那里最准确），并在那里学习导星器如何移动它。只需做一次：校准会保留给之后的所有夜晚。",
           "confirmCalibrateTitle": "校准导星器？",
-          "confirmCalibrateMessage": "望远镜会移动到校准位置，导星器在那里校准几分钟。之后导星会再次停止，你的计划会在目标处启动它。",
+          "confirmCalibrateMessage": "望远镜会移动到校准位置，导星器在那里校准几分钟。之后导星会在那里继续，直到你的计划移动到目标。",
           "calibrating": "校准中，需要几分钟。",
           "slewingToCalibration": "望远镜正在移动到校准位置…",
           "calibratedHint": "已校准。校准会保留给之后的夜晚；你的计划会在每个目标自动开始导星。",

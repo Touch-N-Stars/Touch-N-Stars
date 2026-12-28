@@ -6819,7 +6819,7 @@
           "calibrate": "Calibra una vegada (uns 3 min)",
           "calibrateHint": "El telescopi es mou a un punt proper a l'equador celeste, on el calibratge és més precís, i hi aprèn com el mou el guiador. Només cal fer-ho una vegada: el calibratge es conserva per a totes les nits següents.",
           "confirmCalibrateTitle": "Calibrar el guiador?",
-          "confirmCalibrateMessage": "El telescopi es mou al punt de calibratge i el guiador hi calibra durant uns minuts. Després el guiatge s'atura de nou: el teu pla l'inicia a l'objectiu.",
+          "confirmCalibrateMessage": "El telescopi es mou al punt de calibratge i el guiador hi calibra durant uns minuts. Després el guiatge continua allà fins que el teu pla va a l'objectiu.",
           "calibrating": "Calibrant: això triga uns minuts.",
           "slewingToCalibration": "El telescopi es mou al punt de calibratge…",
           "calibratedHint": "Calibrat. El calibratge es conserva també per a les nits següents; el teu pla inicia el guiatge a cada objectiu per si sol.",

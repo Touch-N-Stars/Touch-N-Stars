@@ -6819,7 +6819,7 @@
           "calibrate": "Jednorázově zkalibrovat (asi 3 min)",
           "calibrateHint": "Dalekohled přejede na místo blízko nebeského rovníku, kde je kalibrace nejpřesnější, a tam se naučí, jak ho guider pohybuje. Stačí jednou: kalibrace se uchová pro všechny další noci.",
           "confirmCalibrateTitle": "Zkalibrovat guider?",
-          "confirmCalibrateMessage": "Dalekohled přejede na místo kalibrace a guider tam několik minut kalibruje. Poté se pointace zase zastaví – váš plán ji spustí na cíli.",
+          "confirmCalibrateMessage": "Dalekohled přejede na místo kalibrace a guider tam několik minut kalibruje. Poté tam pointace pokračuje, dokud váš plán nepřejede na cíl.",
           "calibrating": "Kalibruji – trvá to několik minut.",
           "slewingToCalibration": "Dalekohled přejíždí na místo kalibrace…",
           "calibratedHint": "Zkalibrováno. Kalibrace se uchová i pro další noci; váš plán spouští pointaci na každém cíli sám.",

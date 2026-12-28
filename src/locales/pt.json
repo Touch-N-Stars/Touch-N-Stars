@@ -6819,7 +6819,7 @@
           "calibrate": "Calibrar uma vez (cerca de 3 min)",
           "calibrateHint": "O telescópio se move para um ponto perto do equador celeste, onde a calibração é mais precisa, e aprende ali como o guider o move. Isso é necessário só uma vez: a calibração é mantida para todas as noites seguintes.",
           "confirmCalibrateTitle": "Calibrar o guider?",
-          "confirmCalibrateMessage": "O telescópio se move para o ponto de calibração e o guider calibra ali por alguns minutos. Depois a guiagem para novamente – seu plano a inicia no alvo.",
+          "confirmCalibrateMessage": "O telescópio se move para o ponto de calibração e o guider calibra ali por alguns minutos. Depois a guiagem continua ali até seu plano se mover para o alvo.",
           "calibrating": "Calibrando – isso leva alguns minutos.",
           "slewingToCalibration": "O telescópio está se movendo para o ponto de calibração…",
           "calibratedHint": "Calibrado. A calibração é mantida também para as próximas noites; seu plano inicia a guiagem em cada alvo sozinho.",

@@ -6819,7 +6819,7 @@
           "calibrate": "Calibra una volta (circa 3 min)",
           "calibrateHint": "Il telescopio si sposta in un punto vicino all'equatore celeste, dove la calibrazione è più precisa, e lì impara come la guida lo muove. Serve una sola volta: la calibrazione viene mantenuta per tutte le notti successive.",
           "confirmCalibrateTitle": "Calibrare la guida?",
-          "confirmCalibrateMessage": "Il telescopio si sposta nel punto di calibrazione e la guida si calibra lì per alcuni minuti. Poi la guida si ferma di nuovo: il piano la avvia sul target.",
+          "confirmCalibrateMessage": "Il telescopio si sposta nel punto di calibrazione e la guida si calibra lì per alcuni minuti. Poi la guida continua lì finché il piano non si sposta sul target.",
           "calibrating": "Calibrazione in corso: ci vogliono alcuni minuti.",
           "slewingToCalibration": "Il telescopio si sta spostando nel punto di calibrazione…",
           "calibratedHint": "Calibrata. La calibrazione viene mantenuta anche per le notti successive; il piano avvia la guida a ogni target da solo.",

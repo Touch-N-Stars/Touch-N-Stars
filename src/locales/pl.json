@@ -6819,7 +6819,7 @@
           "calibrate": "Skalibruj raz (około 3 min)",
           "calibrateHint": "Teleskop przemieszcza się w miejsce blisko równika niebieskiego, gdzie kalibracja jest najdokładniejsza, i uczy się tam, jak guider go porusza. Potrzebne tylko raz: kalibracja zostaje na wszystkie kolejne noce.",
           "confirmCalibrateTitle": "Skalibrować guider?",
-          "confirmCalibrateMessage": "Teleskop przemieści się w miejsce kalibracji, a guider będzie tam kalibrował się kilka minut. Potem guiding znów się zatrzyma – Twój plan uruchomi go przy celu.",
+          "confirmCalibrateMessage": "Teleskop przemieści się w miejsce kalibracji, a guider będzie tam kalibrował się kilka minut. Potem guiding działa tam dalej, dopóki Twój plan nie przejedzie do celu.",
           "calibrating": "Kalibracja – potrwa kilka minut.",
           "slewingToCalibration": "Teleskop przemieszcza się w miejsce kalibracji…",
           "calibratedHint": "Skalibrowano. Kalibracja zostaje także na kolejne noce; Twój plan sam uruchamia guiding przy każdym celu.",

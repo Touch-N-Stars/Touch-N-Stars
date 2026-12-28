@@ -6819,7 +6819,7 @@
           "calibrate": "Calibrate once (about 3 min)",
           "calibrateHint": "The telescope moves to a spot close to the celestial equator, where the calibration is most accurate, and learns there how the guider moves it. This is needed only once: the calibration is kept for all later nights.",
           "confirmCalibrateTitle": "Calibrate the guider?",
-          "confirmCalibrateMessage": "The telescope moves to the calibration spot and the guider calibrates there for a few minutes. Afterwards guiding stops again – your plan starts it at the target.",
+          "confirmCalibrateMessage": "The telescope moves to the calibration spot and the guider calibrates there for a few minutes. Afterwards guiding goes on there until your plan moves to the target.",
           "calibrating": "Calibrating – this takes a few minutes.",
           "slewingToCalibration": "The telescope is moving to the calibration spot…",
           "calibratedHint": "Calibrated. The calibration is kept for later nights too; your plan starts guiding at every target by itself.",

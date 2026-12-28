@@ -6819,7 +6819,7 @@
           "calibrate": "Eenmalig kalibreren (ongeveer 3 min)",
           "calibrateHint": "De telescoop beweegt naar een plek dicht bij de hemelequator, waar de kalibratie het nauwkeurigst is, en leert daar hoe de guider hem beweegt. Dit is maar één keer nodig: de kalibratie blijft bewaard voor alle latere nachten.",
           "confirmCalibrateTitle": "De guider kalibreren?",
-          "confirmCalibrateMessage": "De telescoop beweegt naar de kalibratieplek en de guider kalibreert daar een paar minuten. Daarna stopt guiding weer – je plan start het bij het doel.",
+          "confirmCalibrateMessage": "De telescoop beweegt naar de kalibratieplek en de guider kalibreert daar een paar minuten. Daarna gaat guiding daar door tot je plan naar het doel beweegt.",
           "calibrating": "Kalibreren – dit duurt een paar minuten.",
           "slewingToCalibration": "De telescoop beweegt naar de kalibratieplek…",
           "calibratedHint": "Gekalibreerd. De kalibratie blijft ook voor latere nachten bewaard; je plan start bij elk doel zelf met guiden.",

@@ -6819,7 +6819,7 @@
           "calibrate": "Calibrer une fois (environ 3 min)",
           "calibrateHint": "Le télescope se déplace vers un point proche de l'équateur céleste, où la calibration est la plus précise, et y apprend comment le guideur le déplace. Ce n'est nécessaire qu'une fois : la calibration est conservée pour toutes les nuits suivantes.",
           "confirmCalibrateTitle": "Calibrer le guideur ?",
-          "confirmCalibrateMessage": "Le télescope se déplace vers le point de calibration et le guideur s'y calibre pendant quelques minutes. Ensuite, le guidage s'arrête à nouveau – votre plan le démarre sur la cible.",
+          "confirmCalibrateMessage": "Le télescope se déplace vers le point de calibration et le guideur s'y calibre pendant quelques minutes. Ensuite, le guidage s'y poursuit jusqu'à ce que votre plan se déplace vers la cible.",
           "calibrating": "Calibration en cours – cela prend quelques minutes.",
           "slewingToCalibration": "Le télescope se déplace vers le point de calibration…",
           "calibratedHint": "Calibré. La calibration est conservée pour les nuits suivantes ; votre plan démarre le guidage seul à chaque cible.",
