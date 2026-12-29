@@ -1108,7 +1108,7 @@
       "driverNotInstalled": "není nainstalován",
       "check": {
         "notInstalled": "Server INDI není nainstalován, proto nemůže běžet žádný ovladač INDI. Nainstaluj ho na PINS příkazem níže a pak hledej znovu.",
-        "foreignServer": "Port, který PINS potřebuje, používá jiný server INDI ({server}). Zastav ho a pak hledej znovu.",
+        "foreignServer": "Port, který PINS potřebuje, používá jiný program ({server}). Zastav ho a pak hledej znovu.",
         "failed": "Server INDI neběží. Spustíš ho novým hledáním.",
         "log": "Poslední zprávy serveru INDI",
         "withoutDevice": "Spuštěno, ale zatím bez nalezeného zařízení: {drivers}",

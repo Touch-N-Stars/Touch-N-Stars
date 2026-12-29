@@ -1108,7 +1108,7 @@
       "driverNotInstalled": "no instalado",
       "check": {
         "notInstalled": "El servidor INDI no está instalado, así que no puede funcionar ningún driver INDI. Instálalo en PINS con el comando de abajo y busca de nuevo.",
-        "foreignServer": "Otro servidor INDI usa el puerto que necesita PINS ({server}). Detenlo y busca de nuevo.",
+        "foreignServer": "Otro programa usa el puerto que necesita PINS ({server}). Detenlo y busca de nuevo.",
         "failed": "El servidor INDI no está en marcha. Busca de nuevo para iniciarlo.",
         "log": "Últimos mensajes del servidor INDI",
         "withoutDevice": "Iniciados, pero aún sin ningún dispositivo: {drivers}",

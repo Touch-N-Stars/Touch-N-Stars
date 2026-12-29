@@ -1108,7 +1108,7 @@
       "driverNotInstalled": "niet geïnstalleerd",
       "check": {
         "notInstalled": "De INDI-server is niet geïnstalleerd, dus er kan geen INDI-driver draaien. Installeer hem op PINS met het commando hieronder en zoek dan opnieuw.",
-        "foreignServer": "Een andere INDI-server gebruikt de poort die PINS nodig heeft ({server}). Stop die en zoek dan opnieuw.",
+        "foreignServer": "Een ander programma gebruikt de poort die PINS nodig heeft ({server}). Stop het en zoek dan opnieuw.",
         "failed": "De INDI-server draait niet. Zoek opnieuw om hem te starten.",
         "log": "Laatste berichten van de INDI-server",
         "withoutDevice": "Gestart, maar nog geen apparaat gevonden: {drivers}",

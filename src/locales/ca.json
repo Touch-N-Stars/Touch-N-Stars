@@ -1149,7 +1149,7 @@
       "driverNotInstalled": "no instal·lat",
       "check": {
         "notInstalled": "El servidor INDI no està instal·lat i cap controlador INDI pot funcionar. Instal·la'l a PINS amb l'ordre de sota i torna a cercar.",
-        "foreignServer": "Un altre servidor INDI utilitza el port que necessita PINS ({server}). Atura'l i torna a cercar.",
+        "foreignServer": "Un altre programa utilitza el port que necessita PINS ({server}). Atura'l i torna a cercar.",
         "failed": "El servidor INDI no està en marxa. Torna a cercar per iniciar-lo.",
         "log": "Últims missatges del servidor INDI",
         "withoutDevice": "Iniciats, però encara sense cap dispositiu: {drivers}",

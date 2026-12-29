@@ -1108,7 +1108,7 @@
       "driverNotInstalled": "未安装",
       "check": {
         "notInstalled": "INDI 服务器未安装，因此无法运行任何 INDI 驱动。请用下面的命令在 PINS 上安装，然后重新搜索。",
-        "foreignServer": "另一个 INDI 服务器占用了 PINS 需要的端口（{server}）。请停止它，然后重新搜索。",
+        "foreignServer": "另一个程序占用了 PINS 需要的端口（{server}）。请停止它，然后重新搜索。",
         "failed": "INDI 服务器未运行。重新搜索即可启动它。",
         "log": "INDI 服务器的最新消息",
         "withoutDevice": "已启动，但尚未找到设备：{drivers}",

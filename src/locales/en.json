@@ -1149,7 +1149,7 @@
       "driverNotInstalled": "not installed",
       "check": {
         "notInstalled": "The INDI server is not installed, so no INDI driver can run. Install it on PINS with the command below, then search again.",
-        "foreignServer": "Another INDI server uses the port PINS needs ({server}). Stop it, then search again.",
+        "foreignServer": "Another program uses the port PINS needs ({server}). Stop it, then search again.",
         "failed": "The INDI server is not running. Search again to start it.",
         "log": "Last messages of the INDI server",
         "withoutDevice": "Started, but no device found yet: {drivers}",

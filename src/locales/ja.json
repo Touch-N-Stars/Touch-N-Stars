@@ -1117,7 +1117,7 @@
       "driverNotInstalled": "未インストール",
       "check": {
         "notInstalled": "INDI サーバーがインストールされていないため、INDI ドライバーを実行できません。下のコマンドで PINS にインストールしてから、再検索してください。",
-        "foreignServer": "PINS に必要なポートを別の INDI サーバーが使用しています（{server}）。停止してから再検索してください。",
+        "foreignServer": "PINS に必要なポートを別のプログラムが使用しています（{server}）。停止してから再検索してください。",
         "failed": "INDI サーバーが動作していません。再検索すると起動します。",
         "log": "INDI サーバーの最新メッセージ",
         "withoutDevice": "起動しましたが、デバイスはまだ見つかっていません：{drivers}",

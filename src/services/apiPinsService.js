@@ -9,6 +9,12 @@ import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 // The card shows a refusal itself.
 const MCP_CHANGE = { timeout: 10000, suppressErrorToast: true };
 
+// The global axios interceptor resolves a failed request too, with Success: false and no Response.
+const mcpResponse = ({ data }) => {
+  if (!data?.Success) throw new Error(data?.Error || 'No answer from PINS');
+  return data.Response;
+};
+
 const getBaseUrl = () => {
   const settingsStore = useSettingsStore();
   const store = apiStore();
@@ -192,21 +198,18 @@ export default {
   // `changes`: { Enabled, Control }, each optional. These three throw when PINS refuses.
   async setMcpSettings(changes) {
     const { API_URL } = getUrls();
-    const { data } = await axios.put(`${API_URL}mcp/settings`, changes, MCP_CHANGE);
-    return data.Response;
+    return mcpResponse(await axios.put(`${API_URL}mcp/settings`, changes, MCP_CHANGE));
   },
 
   // { Token, Settings }. PINS keeps only a hash, so this answer is the only one with the token.
   async createMcpToken() {
     const { API_URL } = getUrls();
-    const { data } = await axios.post(`${API_URL}mcp/token`, {}, MCP_CHANGE);
-    return data.Response;
+    return mcpResponse(await axios.post(`${API_URL}mcp/token`, {}, MCP_CHANGE));
   },
 
   async removeMcpToken() {
     const { API_URL } = getUrls();
-    const { data } = await axios.delete(`${API_URL}mcp/token`, MCP_CHANGE);
-    return data.Response;
+    return mcpResponse(await axios.delete(`${API_URL}mcp/token`, MCP_CHANGE));
   },
 
   //-------------------INDI Control Panel------------------------

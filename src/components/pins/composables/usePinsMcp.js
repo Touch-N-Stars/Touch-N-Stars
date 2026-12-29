@@ -48,10 +48,10 @@ export function usePinsMcp(api) {
     try {
       await action();
     } catch (failure) {
-      const message = failure?.response?.data?.Error || failure?.message || String(failure);
-      // Another device may have changed the settings in between.
-      await load();
-      error.value = message;
+      // Another device may have changed the settings in between. While PINS does not answer, the
+      // ones on screen stay: without settings the card would disappear along with the error.
+      settings.value = (await api.getMcpSettings()) ?? settings.value;
+      error.value = failure?.message || String(failure);
     } finally {
       busy.value = false;
     }

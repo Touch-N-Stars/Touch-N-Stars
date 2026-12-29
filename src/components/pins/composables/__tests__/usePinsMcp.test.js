@@ -69,13 +69,10 @@ test('variables on PINS win and lock control', async () => {
 });
 
 test('a refusal shows the reason of PINS and reads the settings again', async () => {
-  const refused = Object.assign(new Error('409'), {
-    response: { data: { Error: 'Control needs a token' } },
-  });
   const mcp = usePinsMcp(
     fakeApi({
       setMcpSettings: async () => {
-        throw refused;
+        throw new Error('Control needs a token');
       },
     })
   );
@@ -83,4 +80,27 @@ test('a refusal shows the reason of PINS and reads the settings again', async ()
   assert.equal(mcp.error.value, 'Control needs a token');
   assert.deepEqual(mcp.settings.value, READ_ONLY);
   assert.equal(mcp.busy.value, false);
+});
+
+test('a PINS that stops answering leaves the settings on screen, with the error', async () => {
+  let answers = true;
+  const fail = async () => {
+    answers = false;
+    throw new Error('Connection failed: timeout of 10000ms exceeded');
+  };
+  for (const change of ['setEnabled', 'setControl', 'createToken', 'removeToken']) {
+    answers = true;
+    const mcp = usePinsMcp(
+      fakeApi({
+        getMcpSettings: async () => (answers ? READ_ONLY : null),
+        setMcpSettings: fail,
+        createMcpToken: fail,
+        removeMcpToken: fail,
+      })
+    );
+    await mcp.load();
+    await mcp[change](true);
+    assert.deepEqual(mcp.settings.value, READ_ONLY, change);
+    assert.match(mcp.error.value, /timeout/, change);
+  }
 });
