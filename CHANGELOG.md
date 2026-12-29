@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- SkyAtlas: A mosaic can now be added to the plan or sequence with one tap. Every panel becomes a target of its own with the same exposures.
 - Overview: A new start page shows what is missing before the sequence, whether it runs well and, when it can be told, when it ends, with the HFR of the night as a chart. Settings let you start with the equipment page instead.
 - Images: The full-size view now has the loupe with its measured values. A tap on the picture on the overview opens it; on larger screens the three pictures before it are shown below.
 - Mount: While the mount slews, every page shows a stop button above the status bar. During a sequence it stops the sequence too.
@@ -24,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Setup and PINS: Failed update checks and driver changes are now explained in plain words, with the technical details one tap away.
 - Polar alignment: The page now has a view for each step: what is going to happen, the three points, a target with the way to its center, and the result. When you turn the mount by hand it shows how far to turn and when to stop.
 - Polar alignment: It can now finish by itself once the total error is below a limit you choose, also with N.I.N.A. Off by default.
 - Slew and center: The window now shows the step, how far off the target the mount is with a bar for every test picture, and says at the end whether the target is centered. Closing it while it runs only minimizes it; to cancel there is now a button of its own.

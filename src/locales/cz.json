@@ -21,7 +21,8 @@
     "collapse": "Sbalit",
     "drag": "Přetáhnout",
     "showImage": "Zobrazit snímek",
-    "onOff": "Zap/Vyp"
+    "onOff": "Zap/Vyp",
+    "technicalDetails": "Technické podrobnosti"
   },
   "general": {
     "cancel": "Zrušit",
@@ -290,7 +291,11 @@
         "addFailed": "Nový cíl nebyl přidán do sekvence",
         "template": "Nový cíl podle",
         "copyOf": "Kopie {name} (stejné expozice)",
-        "emptyTarget": "Prázdný cíl (bez expozic)"
+        "emptyTarget": "Prázdný cíl (bez expozic)",
+        "addPanels": "Přidat panely ({count})",
+        "mosaicHint": "Každý panel se stane samostatným cílem, všechny se stejnými expozicemi (počet panelů: {count}). Snímají se jeden po druhém, takže potřebný čas je {count}× delší než u jednoho panelu.",
+        "panelsAdded": "Přidané panely: {count}.",
+        "panelsIncomplete": "Přidané panely: pouze {added} z {count}."
       },
       "search": {
         "title": "Hledat",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "Načítání ovladačů…",
         "applying": "Používání ovladače…",
-        "listFailed": "Ovladače se nepodařilo načíst: {message}",
-        "changeFailed": "Ovladač se nepodařilo použít: {message}",
+        "listFailed": "Seznam ovladačů se nepodařilo načíst. Zkus to za chvíli znovu.",
+        "changeFailed": "Ovladač se nepodařilo použít. Zkus to za chvíli znovu.",
         "none": "Žádný ovladač",
         "installMissing": "Ovladač není v seznamu?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "Trvá to pár minut, podle připojení k internetu. Sestava mezitím restartuje své služby, nech proto aplikaci otevřenou, dokud nebude hotovo.",
         "skipHint": "Teď nemá sestava internet nebo nemáš čas? Klepni na „@:{'components.setupWizard.next'}“ a aktualizuj později v „@:{'components.simpleMode.more.settings'}“.",
         "recheck": "Zkontrolovat znovu",
-        "checkFailed": "Hledání aktualizací selhalo: {message}",
-        "upgradeFailed": "Aktualizaci se nepodařilo spustit: {message}"
+        "checkFailed": "Hledání aktualizací teď není dostupné. Vybavení můžeš používat i tak a zkusit to znovu později.",
+        "upgradeFailed": "Aktualizaci se nepodařilo spustit. Vybavení můžeš používat i tak a zkusit to znovu později."
       },
       "mount": {
         "title": "Nastavit montáž",

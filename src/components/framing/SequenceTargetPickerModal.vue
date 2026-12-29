@@ -2,17 +2,28 @@
   <Modal :show="show" maxWidth="max-w-md" @close="$emit('close')">
     <template #header>
       <span class="text-base font-semibold">
-        {{ $t('components.framing.sequenceTargetPicker.title') }}
+        {{
+          $t(
+            panelCount
+              ? 'components.framing.mosaic.title'
+              : 'components.framing.sequenceTargetPicker.title'
+          )
+        }}
       </span>
     </template>
 
     <template #body>
       <div class="w-full space-y-3">
         <p class="text-xs text-content-faint">
-          {{ $t('components.framing.sequenceTargetPicker.hint') }}
+          {{
+            panelCount
+              ? $t('components.framing.sequenceTargetPicker.mosaicHint', { count: panelCount })
+              : $t('components.framing.sequenceTargetPicker.hint')
+          }}
         </p>
 
-        <div class="space-y-1.5">
+        <!-- A mosaic never replaces a target -->
+        <div v-if="!panelCount" class="space-y-1.5">
           <button
             v-for="target in targets"
             :key="target.id"
@@ -119,6 +130,8 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  // Number of panels when a mosaic is added, 0 for a single target
+  panelCount: { type: Number, default: 0 },
 });
 
 const emit = defineEmits(['close', 'confirm']);
@@ -135,10 +148,12 @@ watch(
   (open) => {
     if (!open) return;
     // A quick "Confirm" must not overwrite a target; one without a position waits to be filled.
-    selection.value = props.targets.find((target) => target.unset)?.id ?? NEW_TARGET;
+    const unset = props.targets.find((target) => target.unset);
+    selection.value = (!props.panelCount && unset?.id) || NEW_TARGET;
     position.value = AT_END;
     // Copying the last target is what "next target, same exposures" needs most often.
-    template.value = props.targets.at(-1)?.id ?? EMPTY_TEMPLATE;
+    template.value =
+      (props.panelCount && unset?.id) || (props.targets.at(-1)?.id ?? EMPTY_TEMPLATE);
   },
   { immediate: true }
 );
@@ -155,8 +170,14 @@ function confirm() {
     emit('confirm', { mode: 'replace', id: selection.value });
     return;
   }
+  const source = props.targets.find((t) => t.id === template.value);
+  // Left as it is, a target without a position would send the mount to 0/0
+  if (props.panelCount && source?.unset) {
+    emit('confirm', { mode: 'replace', id: source.id });
+    return;
+  }
   // The plugin inserts a copy right behind its source, so there is no position to choose.
-  if (template.value !== EMPTY_TEMPLATE && props.targets.some((t) => t.id === template.value)) {
+  if (source) {
     emit('confirm', { mode: 'copy', sourceId: template.value });
     return;
   }

@@ -21,7 +21,8 @@
     "collapse": "Collapse",
     "drag": "Drag",
     "showImage": "Show image",
-    "onOff": "On/Off"
+    "onOff": "On/Off",
+    "technicalDetails": "Technical details"
   },
   "general": {
     "cancel": "Cancel",
@@ -331,7 +332,11 @@
         "addFailed": "The new target could not be added to the sequence",
         "template": "New target based on",
         "copyOf": "Copy of {name} (same exposures)",
-        "emptyTarget": "Empty target (no exposures)"
+        "emptyTarget": "Empty target (no exposures)",
+        "addPanels": "Add {count} panels",
+        "mosaicHint": "Each of the {count} panels becomes a target of its own, all with the same exposures. They are taken one after the other, so the time needed is {count} times that of a single panel.",
+        "panelsAdded": "{count} panels were added.",
+        "panelsIncomplete": "Only {added} of {count} panels were added."
       },
       "skyChart": {
         "altitude": "Altitude (°)",
@@ -520,8 +525,8 @@
       "driver": {
         "loading": "Loading drivers…",
         "applying": "Applying driver…",
-        "listFailed": "Could not load drivers: {message}",
-        "changeFailed": "Could not apply the driver: {message}",
+        "listFailed": "The driver list could not be loaded. Try again in a moment.",
+        "changeFailed": "The driver could not be applied. Try again in a moment.",
         "none": "No driver",
         "installMissing": "Driver not in the list?"
       },
@@ -582,8 +587,8 @@
         "upgradeDuration": "This takes a few minutes, depending on the internet connection. The rig restarts its services in between, so keep the app open until it has finished.",
         "skipHint": "No internet at the rig right now, or no time? Tap “@:{'components.setupWizard.next'}” and update later under “@:{'components.simpleMode.more.settings'}”.",
         "recheck": "Check again",
-        "checkFailed": "Update check failed: {message}",
-        "upgradeFailed": "Could not start the update: {message}"
+        "checkFailed": "The update check is not available right now. You can still use your equipment and check again later.",
+        "upgradeFailed": "The update could not be started. You can still use your equipment and try again later."
       },
       "mount": {
         "title": "Set up your mount",

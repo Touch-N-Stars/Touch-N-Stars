@@ -21,7 +21,8 @@
     "collapse": "Contraer",
     "drag": "Arrastrar",
     "showImage": "Mostrar imagen",
-    "onOff": "Encendido/Apagado"
+    "onOff": "Encendido/Apagado",
+    "technicalDetails": "Detalles técnicos"
   },
   "general": {
     "cancel": "Cancelar",
@@ -290,7 +291,11 @@
         "addFailed": "No se pudo añadir el nuevo objetivo a la secuencia",
         "template": "Nuevo objetivo basado en",
         "copyOf": "Copia de {name} (mismas exposiciones)",
-        "emptyTarget": "Objetivo vacío (sin exposiciones)"
+        "emptyTarget": "Objetivo vacío (sin exposiciones)",
+        "addPanels": "Añadir {count} paneles",
+        "mosaicHint": "Cada uno de los {count} paneles se convierte en un objetivo propio, todos con las mismas exposiciones. Se toman uno tras otro, así que se necesita {count} veces el tiempo de un solo panel.",
+        "panelsAdded": "Se añadieron {count} paneles.",
+        "panelsIncomplete": "Solo se añadieron {added} de {count} paneles."
       },
       "search": {
         "title": "Buscar",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "Cargando controladores…",
         "applying": "Aplicando el controlador…",
-        "listFailed": "No se pudieron cargar los controladores: {message}",
-        "changeFailed": "No se pudo aplicar el controlador: {message}",
+        "listFailed": "No se pudo cargar la lista de controladores. Vuelve a intentarlo en un momento.",
+        "changeFailed": "No se pudo aplicar el controlador. Vuelve a intentarlo en un momento.",
         "none": "Sin driver",
         "installMissing": "¿El driver no está en la lista?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "Tarda unos minutos, según la conexión a Internet. El equipo reinicia sus servicios entretanto, así que deja la app abierta hasta que termine.",
         "skipHint": "¿Ahora no hay Internet en el equipo o no tienes tiempo? Toca «@:{'components.setupWizard.next'}» y actualiza más tarde en «@:{'components.simpleMode.more.settings'}».",
         "recheck": "Volver a comprobar",
-        "checkFailed": "Fallo al buscar actualizaciones: {message}",
-        "upgradeFailed": "No se pudo iniciar la actualización: {message}"
+        "checkFailed": "Ahora mismo no se pueden buscar actualizaciones. Puedes usar tu equipo de todos modos y volver a comprobarlo más tarde.",
+        "upgradeFailed": "No se pudo iniciar la actualización. Puedes usar tu equipo de todos modos y volver a intentarlo más tarde."
       },
       "mount": {
         "title": "Configurar tu montura",

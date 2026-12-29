@@ -24,9 +24,12 @@
         {{ $t('plugins.pins.checkUpdates') }}
       </button>
     </div>
-    <p v-if="updatesCheckError" class="text-xs text-content-muted break-words">
-      {{ updatesCheckError }}
-    </p>
+    <template v-if="updatesCheckError">
+      <FoldButton v-model="showCheckError" :label="$t('common.technicalDetails')" />
+      <p v-if="showCheckError" class="select-text text-xs text-content-muted break-words">
+        {{ updatesCheckError }}
+      </p>
+    </template>
 
     <template v-if="availableUpdatePackages.length">
       <FoldButton v-model="showPackages" :label="$t('plugins.pins.updatesModalTitle')" />
@@ -118,6 +121,7 @@ const {
 
 const showPackages = ref(false);
 const showLog = ref(false);
+const showCheckError = ref(false);
 watch(
   () => status.value === 'Running',
   (running) => (showLog.value ||= running),

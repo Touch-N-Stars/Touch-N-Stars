@@ -21,7 +21,8 @@
     "collapse": "접기",
     "drag": "드래그",
     "showImage": "이미지 표시",
-    "onOff": "켜기/끄기"
+    "onOff": "켜기/끄기",
+    "technicalDetails": "기술 세부 정보"
   },
   "general": {
     "cancel": "취소",
@@ -331,7 +332,11 @@
         "addFailed": "시퀀스에 새 대상을 추가할 수 없습니다",
         "template": "새 대상의 기준",
         "copyOf": "{name} 복사본 (동일한 노출)",
-        "emptyTarget": "빈 대상 (노출 없음)"
+        "emptyTarget": "빈 대상 (노출 없음)",
+        "addPanels": "패널 {count}개 추가",
+        "mosaicHint": "패널 {count}개가 각각 별도의 대상이 되며 노출은 모두 같습니다. 차례로 촬영하므로 패널 하나보다 {count}배의 시간이 필요합니다.",
+        "panelsAdded": "패널 {count}개를 추가했습니다.",
+        "panelsIncomplete": "패널 {count}개 중 {added}개만 추가했습니다."
       },
       "skyChart": {
         "altitude": "고도 (°)",
@@ -520,8 +525,8 @@
       "driver": {
         "loading": "드라이버 불러오는 중 …",
         "applying": "드라이버 적용 중 …",
-        "listFailed": "드라이버를 불러오지 못했습니다: {message}",
-        "changeFailed": "드라이버를 적용하지 못했습니다: {message}",
+        "listFailed": "드라이버 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+        "changeFailed": "드라이버를 적용하지 못했습니다. 잠시 후 다시 시도하세요.",
         "none": "드라이버 없음",
         "installMissing": "드라이버가 목록에 없나요?"
       },
@@ -582,8 +587,8 @@
         "upgradeDuration": "인터넷 연결에 따라 몇 분 걸립니다. 그동안 장비가 서비스를 다시 시작하므로 끝날 때까지 앱을 열어 두세요.",
         "skipHint": "지금 장비에 인터넷이 없거나 시간이 없나요? ‘@:{'components.setupWizard.next'}’을 누르고 나중에 ‘@:{'components.simpleMode.more.settings'}’에서 업데이트하세요.",
         "recheck": "다시 확인",
-        "checkFailed": "업데이트 확인 실패: {message}",
-        "upgradeFailed": "업데이트를 시작하지 못했습니다: {message}"
+        "checkFailed": "지금은 업데이트를 확인할 수 없습니다. 장비는 그대로 사용할 수 있으며 나중에 다시 확인하세요.",
+        "upgradeFailed": "업데이트를 시작하지 못했습니다. 장비는 그대로 사용할 수 있으며 나중에 다시 시도하세요."
       },
       "mount": {
         "title": "마운트 설정",

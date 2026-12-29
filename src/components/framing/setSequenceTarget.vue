@@ -10,7 +10,13 @@
       <Spinner v-if="busy" size="sm" />
       <span>
         {{
-          simple ? $t('components.simpleMode.addToPlan') : $t('components.framing.setSequnceTarget')
+          progress
+            ? `${progress.added} / ${progress.count}`
+            : panels
+              ? $t('components.framing.sequenceTargetPicker.addPanels', { count: panels.length })
+              : simple
+                ? $t('components.simpleMode.addToPlan')
+                : $t('components.framing.setSequnceTarget')
         }}
       </span>
     </button>
@@ -18,6 +24,7 @@
     <SequenceTargetPickerModal
       :show="showPicker"
       :targets="pickerTargets"
+      :panelCount="pendingPanels?.length ?? 0"
       @close="showPicker = false"
       @confirm="onPickerConfirm"
     />
@@ -46,6 +53,7 @@ import {
   dsoContainerDecString,
 } from '@/utils/sequenceTargets';
 import { degreesToHMS, degreesToDMS } from '@/utils/utils';
+import { addMosaicToSequence, mosaicTargets } from '@/utils/mosaicPlan';
 import { useI18n } from 'vue-i18n';
 
 const { seqT } = usePlanTerms();
@@ -54,6 +62,8 @@ const props = defineProps({
   decAngle: Number,
   name: String,
   disabled: Boolean,
+  // Panel centres of a mosaic ({ ra, dec, rotation }): each becomes a target of its own
+  panels: { type: Array, default: null },
 });
 
 const framingStore = useFramingStore();
@@ -71,6 +81,10 @@ const pickerTargets = ref([]);
 // The framing values captured when the button was tapped. Nothing is sent until the
 // dialog is confirmed, so they have to survive until then.
 const pendingTarget = ref(null);
+// The same for a mosaic: one target per panel, see mosaicTargets()
+const pendingPanels = ref(null);
+// { added, count } while the panels of a mosaic are written
+const progress = ref(null);
 
 const hasSequenceLoaded = computed(
   () =>
@@ -91,12 +105,19 @@ function showError(message) {
   });
 }
 
-function showSuccess() {
+function showSuccess(message = t('components.fav_target.modal_sequence_ok.message')) {
   toastStore.showToast({
     type: 'success',
     title: seqT('title'),
-    message: t('components.fav_target.modal_sequence_ok.message'),
+    message,
   });
+}
+
+// Simple mode: the target is in the plan, the night goes on on the home page
+function leaveForPlan() {
+  if (!simple.value) return;
+  store.showSkyAtlas = false;
+  router.push('/start');
 }
 
 // The store actions always reload the sequence before returning, so a failure never
@@ -104,11 +125,7 @@ function showSuccess() {
 function reportResult(result, fallbackMessage) {
   if (result?.ok) {
     showSuccess();
-    // Simple mode: the target is in the plan, the night goes on on the home page
-    if (simple.value) {
-      store.showSkyAtlas = false;
-      router.push('/start');
-    }
+    leaveForPlan();
     return;
   }
   if (result?.locked) {
@@ -142,6 +159,8 @@ async function setSequenceTarget() {
     dec: framingStore.DECangle,
     rotation,
   };
+
+  pendingPanels.value = props.panels ? mosaicTargets(name, props.panels) : null;
 
   // Without the plugin's sequence editor there is nothing to pick a target in -- legacy
   // behaviour: the first target of the sequence is overwritten.
@@ -182,8 +201,10 @@ async function setSequenceTarget() {
       showError(t('components.fav_target.modal_sequence_error.message'));
       return;
     }
-    await applyToNewTarget(null);
-    return;
+    if (!pendingPanels.value) {
+      await applyToNewTarget(null);
+      return;
+    }
   }
 
   pickerTargets.value = containers.map((container, index) => {
@@ -206,12 +227,45 @@ async function setSequenceTarget() {
 
 async function onPickerConfirm(choice) {
   showPicker.value = false;
-  if (choice.mode === 'replace') {
+  if (pendingPanels.value) {
+    await addPanels(choice);
+  } else if (choice.mode === 'replace') {
     await applyToExistingTarget(choice.id);
   } else if (choice.mode === 'copy') {
     await applyToCopiedTarget(choice.sourceId);
   } else {
     await applyToNewTarget(choice.afterId);
+  }
+}
+
+async function addPanels(choice) {
+  const targets = pendingPanels.value;
+  const count = targets.length;
+  const epoch = store.connectionEpoch;
+  busy.value = true;
+  progress.value = { added: 0, count };
+  try {
+    const result = await addMosaicToSequence(targets, choice, {
+      sequence: sequenceV2Store,
+      // Simple mode: the steps of the plan, as for a single target
+      prepareFirst: simple.value ? (id) => applyToTarget(id, { addExposure: true }) : undefined,
+      isCurrent: () => store.isBackendReachable && store.connectionEpoch === epoch,
+      onProgress: (added) => (progress.value = { added, count }),
+    });
+    if (result.ok) {
+      showSuccess(t('components.framing.sequenceTargetPicker.panelsAdded', { count }));
+      leaveForPlan();
+      return;
+    }
+    const reason = result.locked ? seqT('controlsLockedMessage') : result.error;
+    const added = t('components.framing.sequenceTargetPicker.panelsIncomplete', {
+      added: result.added,
+      count,
+    });
+    showError([added, reason].filter(Boolean).join(' '));
+  } finally {
+    busy.value = false;
+    progress.value = null;
   }
 }
 

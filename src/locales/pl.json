@@ -21,7 +21,8 @@
     "collapse": "Zwiń",
     "drag": "Przeciągnij",
     "showImage": "Pokaż obraz",
-    "onOff": "Wł./Wył."
+    "onOff": "Wł./Wył.",
+    "technicalDetails": "Szczegóły techniczne"
   },
   "general": {
     "cancel": "Anuluj",
@@ -290,7 +291,11 @@
         "addFailed": "Nie można dodać nowego celu do sekwencji",
         "template": "Nowy cel na podstawie",
         "copyOf": "Kopia {name} (te same ekspozycje)",
-        "emptyTarget": "Pusty cel (bez ekspozycji)"
+        "emptyTarget": "Pusty cel (bez ekspozycji)",
+        "addPanels": "Dodaj panele ({count})",
+        "mosaicHint": "Każdy panel staje się osobnym celem, wszystkie z tymi samymi ekspozycjami (liczba paneli: {count}). Są fotografowane jeden po drugim, więc potrzeba {count}× tyle czasu co na jeden panel.",
+        "panelsAdded": "Dodane panele: {count}.",
+        "panelsIncomplete": "Dodane panele: tylko {added} z {count}."
       },
       "search": {
         "title": "Szukaj",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "Ładowanie sterowników…",
         "applying": "Ustawianie sterownika…",
-        "listFailed": "Nie mogę załadować sterownika: {message}",
-        "changeFailed": "Nie mogę zastosować sterownika: {message}",
+        "listFailed": "Nie udało się wczytać listy sterowników. Spróbuj ponownie za chwilę.",
+        "changeFailed": "Nie udało się zastosować sterownika. Spróbuj ponownie za chwilę.",
         "none": "Brak sterownika",
         "installMissing": "Nie ma sterownika na liście?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "To potrwa kilka minut, zależnie od połączenia z internetem. W międzyczasie zestaw restartuje swoje usługi, więc nie zamykaj aplikacji, dopóki się nie skończy.",
         "skipHint": "Teraz brak internetu na zestawie albo brak czasu? Stuknij „@:{'components.setupWizard.next'}” i zaktualizuj później w „@:{'components.simpleMode.more.settings'}”.",
         "recheck": "Sprawdź ponownie",
-        "checkFailed": "Sprawdzanie aktualizacji nieudane: {message}",
-        "upgradeFailed": "Nie udało się uruchomić aktualizacji: {message}"
+        "checkFailed": "Sprawdzanie aktualizacji jest teraz niedostępne. Możesz mimo to używać sprzętu i sprawdzić ponownie później.",
+        "upgradeFailed": "Nie udało się uruchomić aktualizacji. Możesz mimo to używać sprzętu i spróbować ponownie później."
       },
       "mount": {
         "title": "Skonfiguruj montaż",

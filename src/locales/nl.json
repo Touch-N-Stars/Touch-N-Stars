@@ -21,7 +21,8 @@
     "collapse": "Inklappen",
     "drag": "Sleep",
     "showImage": "Toon beeld",
-    "onOff": "Aan/Uit"
+    "onOff": "Aan/Uit",
+    "technicalDetails": "Technische details"
   },
   "general": {
     "cancel": "Annuleer",
@@ -290,7 +291,11 @@
         "addFailed": "Het nieuwe doel kon niet aan de sequentie worden toegevoegd",
         "template": "Nieuw target gebaseerd op",
         "copyOf": "Kopie van {name} (zelfde opnames)",
-        "emptyTarget": "Leeg target (geen opnames)"
+        "emptyTarget": "Leeg target (geen opnames)",
+        "addPanels": "{count} panelen toevoegen",
+        "mosaicHint": "Elk van de {count} panelen wordt een eigen doel, allemaal met dezelfde opnames. Ze worden na elkaar gemaakt, dus er is {count} keer zoveel tijd nodig als voor één paneel.",
+        "panelsAdded": "{count} panelen zijn toegevoegd.",
+        "panelsIncomplete": "Slechts {added} van {count} panelen zijn toegevoegd."
       },
       "search": {
         "title": "Zoeken",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "Stuurprogramma's laden…",
         "applying": "Stuurprogramma toepassen…",
-        "listFailed": "Stuurprogramma's konden niet worden geladen: {message}",
-        "changeFailed": "Het stuurprogramma kon niet worden toegepast: {message}",
+        "listFailed": "De lijst met stuurprogramma's kon niet worden geladen. Probeer het zo meteen opnieuw.",
+        "changeFailed": "Het stuurprogramma kon niet worden toegepast. Probeer het zo meteen opnieuw.",
         "none": "Geen driver",
         "installMissing": "Staat de driver niet in de lijst?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "Dit duurt een paar minuten, afhankelijk van de internetverbinding. De opstelling herstart tussendoor haar diensten, dus laat de app open tot het klaar is.",
         "skipHint": "Nu geen internet op de opstelling of geen tijd? Tik op ‘@:{'components.setupWizard.next'}’ en werk later bij via ‘@:{'components.simpleMode.more.settings'}’.",
         "recheck": "Opnieuw controleren",
-        "checkFailed": "Controle op updates mislukt: {message}",
-        "upgradeFailed": "De update kon niet worden gestart: {message}"
+        "checkFailed": "Controleren op updates is nu niet mogelijk. Je kunt je apparatuur gewoon gebruiken en het later opnieuw controleren.",
+        "upgradeFailed": "De update kon niet worden gestart. Je kunt je apparatuur gewoon gebruiken en het later opnieuw proberen."
       },
       "mount": {
         "title": "Montering instellen",

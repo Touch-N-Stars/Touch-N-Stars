@@ -21,7 +21,8 @@
     "collapse": "Comprimi",
     "drag": "Trascina",
     "showImage": "Mostra immagine",
-    "onOff": "On/Off"
+    "onOff": "On/Off",
+    "technicalDetails": "Dettagli tecnici"
   },
   "general": {
     "cancel": "Annulla",
@@ -290,7 +291,11 @@
         "addFailed": "Impossibile aggiungere il nuovo target alla sequenza",
         "template": "Nuovo target basato su",
         "copyOf": "Copia di {name} (stesse esposizioni)",
-        "emptyTarget": "Target vuoto (senza esposizioni)"
+        "emptyTarget": "Target vuoto (senza esposizioni)",
+        "addPanels": "Aggiungi {count} pannelli",
+        "mosaicHint": "Ognuno dei {count} pannelli diventa un target a sé, tutti con le stesse esposizioni. Vengono ripresi uno dopo l'altro, quindi serve {count} volte il tempo di un singolo pannello.",
+        "panelsAdded": "{count} pannelli aggiunti.",
+        "panelsIncomplete": "Aggiunti solo {added} pannelli su {count}."
       },
       "search": {
         "title": "Cerca",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "Caricamento driver…",
         "applying": "Applicazione del driver…",
-        "listFailed": "Impossibile caricare i driver: {message}",
-        "changeFailed": "Impossibile applicare il driver: {message}",
+        "listFailed": "Impossibile caricare l'elenco dei driver. Riprova tra un momento.",
+        "changeFailed": "Impossibile applicare il driver. Riprova tra un momento.",
         "none": "Nessun driver",
         "installMissing": "Il driver non è nell’elenco?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "Ci vogliono alcuni minuti, a seconda della connessione Internet. Nel frattempo il setup riavvia i suoi servizi, quindi tieni aperta l'app finché non ha finito.",
         "skipHint": "Niente Internet sul setup in questo momento o niente tempo? Tocca «@:{'components.setupWizard.next'}» e aggiorna più tardi in «@:{'components.simpleMode.more.settings'}».",
         "recheck": "Controlla di nuovo",
-        "checkFailed": "Ricerca aggiornamenti non riuscita: {message}",
-        "upgradeFailed": "Impossibile avviare l'aggiornamento: {message}"
+        "checkFailed": "Al momento non è possibile cercare aggiornamenti. Puoi comunque usare la tua attrezzatura e ricontrollare più tardi.",
+        "upgradeFailed": "Impossibile avviare l'aggiornamento. Puoi comunque usare la tua attrezzatura e riprovare più tardi."
       },
       "mount": {
         "title": "Configura la montatura",

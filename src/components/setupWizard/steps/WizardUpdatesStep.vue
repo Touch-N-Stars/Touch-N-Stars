@@ -57,11 +57,11 @@
       {{ t('components.setupWizard.updates.recheck') }}
     </button>
 
-    <p v-if="errorMessage" class="text-sm text-status-danger break-words">{{ errorMessage }}</p>
+    <FailureNotice v-if="failure" v-bind="failure" />
 
     <!-- Updating stays the recommended way, but skipping must not feel like a mistake. -->
     <p
-      v-if="(availablePackages.length || errorMessage) && !isUpgradeBusy"
+      v-if="(availablePackages.length || failure) && !isUpgradeBusy"
       class="text-sm text-content-muted"
     >
       {{ t('components.setupWizard.updates.skipHint') }}
@@ -74,6 +74,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { storeToRefs } from 'pinia';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
+import FailureNotice from '@/components/helpers/FailureNotice.vue';
 import apiPinsService from '@/services/apiPinsService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { usePinsStore } from '@/store/pinsStore';
@@ -90,7 +91,8 @@ const { terminalStatus: status, activeOperation, currentJobId: jobId } = storeTo
 
 const updatesResult = ref(null);
 const isChecking = ref(false);
-const errorMessage = ref('');
+// { message, detail } of the last failed check or start, see FailureNotice
+const failure = ref(null);
 
 const hasResult = computed(() => updatesResult.value !== null);
 const availablePackages = computed(() =>
@@ -127,7 +129,7 @@ const {
 async function checkUpdates() {
   if (isChecking.value) return;
   isChecking.value = true;
-  errorMessage.value = '';
+  failure.value = null;
   try {
     const result = await apiPinsService.getPinsUpdatesCheck();
     // Read as an empty package list, an answer without one would show "up to date" - only a
@@ -135,15 +137,19 @@ async function checkUpdates() {
     // mirror) rejects and lands in the catch below.
     if (!Array.isArray(result?.packages)) {
       updatesResult.value = null;
-      errorMessage.value = t('components.setupWizard.updates.checkFailed', { message: '—' });
+      failure.value = {
+        message: t('components.setupWizard.updates.checkFailed'),
+        detail: 'no package list',
+      };
       return;
     }
     updatesResult.value = result;
   } catch (error) {
     console.error('[PinsWizard] Update check failed:', error);
-    errorMessage.value = t('components.setupWizard.updates.checkFailed', {
-      message: error.message,
-    });
+    failure.value = {
+      message: t('components.setupWizard.updates.checkFailed'),
+      detail: error.message,
+    };
   } finally {
     isChecking.value = false;
   }
@@ -156,7 +162,7 @@ async function startUpgrade() {
   const ip = getIp();
   if (!ip) return;
 
-  errorMessage.value = '';
+  failure.value = null;
   status.value = 'Running';
   pinsStore.setActiveOperation('upgrade');
   pinsStore.clearTerminalLogs();
@@ -179,9 +185,10 @@ async function startUpgrade() {
     if (adoptRunningUpgrade(ip, error)) return;
     console.error('[PinsWizard] Upgrade start failed:', error);
     status.value = error?.response ? 'Failed' : 'Unknown';
-    errorMessage.value = t('components.setupWizard.updates.upgradeFailed', {
-      message: error.message,
-    });
+    failure.value = {
+      message: t('components.setupWizard.updates.upgradeFailed'),
+      detail: error.message,
+    };
   }
 }
 

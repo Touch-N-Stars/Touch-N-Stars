@@ -21,7 +21,8 @@
     "collapse": "收起",
     "drag": "拖拽",
     "showImage": "显示图像",
-    "onOff": "开/关"
+    "onOff": "开/关",
+    "technicalDetails": "技术详情"
   },
   "general": {
     "cancel": "取消",
@@ -290,7 +291,11 @@
         "addFailed": "无法将新目标添加到序列中",
         "template": "新目标基于",
         "copyOf": "{name} 的副本（相同曝光）",
-        "emptyTarget": "空目标（无曝光）"
+        "emptyTarget": "空目标（无曝光）",
+        "addPanels": "添加 {count} 个面板",
+        "mosaicHint": "{count} 个面板各自成为一个独立目标，曝光设置全部相同。它们会依次拍摄，因此所需时间是单个面板的 {count} 倍。",
+        "panelsAdded": "已添加 {count} 个面板。",
+        "panelsIncomplete": "仅添加了 {added} 个面板，共 {count} 个。"
       },
       "search": {
         "title": "搜索",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "正在加载驱动 …",
         "applying": "正在应用驱动 …",
-        "listFailed": "无法加载驱动：{message}",
-        "changeFailed": "无法应用驱动：{message}",
+        "listFailed": "无法加载驱动列表。请稍后再试。",
+        "changeFailed": "无法应用驱动。请稍后再试。",
         "none": "无驱动",
         "installMissing": "列表中没有驱动？"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "这需要几分钟，取决于网络连接。期间设备会重启其服务，请保持应用打开直到完成。",
         "skipHint": "设备现在没有网络，或者没有时间？点击“@:{'components.setupWizard.next'}”，稍后在“@:{'components.simpleMode.more.settings'}”中更新。",
         "recheck": "重新检查",
-        "checkFailed": "检查更新失败：{message}",
-        "upgradeFailed": "无法启动更新：{message}"
+        "checkFailed": "目前无法检查更新。你仍然可以使用设备，稍后再检查。",
+        "upgradeFailed": "无法启动更新。你仍然可以使用设备，稍后再试。"
       },
       "mount": {
         "title": "设置赤道仪",

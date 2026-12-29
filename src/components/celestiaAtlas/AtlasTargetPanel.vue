@@ -93,7 +93,7 @@
           :disabled="!hasMount || !hasValidCoordinates"
         />
         <!-- Simple mode: the plan slews there by itself, slewing now only previews the framing -->
-        <p v-if="simpleMode && !framingStore.isMosaicMode" class="text-xs text-content-muted">
+        <p v-if="planLeads" class="text-xs text-content-muted">
           {{ $t('components.simpleMode.slewOptional') }}
         </p>
         <SaveFavTargets
@@ -237,6 +237,7 @@
         :raAngle="raDeg"
         :decAngle="decDeg"
         :name="effectiveTargetName"
+        :panels="planPanels"
       />
       <template v-else>
         <div v-if="!store.mountInfo.Connected" class="flex items-center gap-2 pb-2">
@@ -248,11 +249,12 @@
         <!-- Side by side only while the longest word of each label fits, otherwise below each other -->
         <div class="flex flex-wrap items-start gap-2 [&_button]:px-2!">
           <setSequenceTarget
-            v-if="!framingStore.isMosaicMode"
+            v-if="canPlan"
             class="min-w-min flex-1"
             :raAngle="raDeg"
             :decAngle="decDeg"
             :name="effectiveTargetName"
+            :panels="planPanels"
           />
           <!-- Its two lines and the arrow need more of the row -->
           <ButtonSlewCenterRotate
@@ -603,8 +605,14 @@ watch(
   { immediate: true }
 );
 const actionsEnabled = computed(() => actionsArmed.value && hasValidCoordinates.value);
-// Simple mode: the plan goes to the target, so adding it is the step. A mosaic has no such button.
-const planLeads = computed(() => simpleMode.value && !framingStore.isMosaicMode);
+// The panels of a mosaic need the camera field and the sequence editor of the plugin.
+const canPlan = computed(
+  () => !framingStore.isMosaicMode || (store.sequenceEditorAvailable && mosaicPanels.value !== null)
+);
+// One panel is a target like any other
+const planPanels = computed(() => (mosaicPanels.value?.length > 1 ? mosaicPanels.value : null));
+// Simple mode: the plan goes to the target, so adding it is the step.
+const planLeads = computed(() => simpleMode.value && canPlan.value);
 
 const rotationModel = computed({
   get: () => Number(framingStore.rotationAngle ?? 0),

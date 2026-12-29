@@ -21,7 +21,8 @@
     "collapse": "Recolher",
     "drag": "Arrastar",
     "showImage": "Mostrar imagem",
-    "onOff": "Ligado/Desligado"
+    "onOff": "Ligado/Desligado",
+    "technicalDetails": "Detalhes técnicos"
   },
   "general": {
     "cancel": "Cancelar",
@@ -290,7 +291,11 @@
         "addFailed": "Não foi possível adicionar o novo alvo à sequência",
         "template": "Novo alvo baseado em",
         "copyOf": "Cópia de {name} (mesmas exposições)",
-        "emptyTarget": "Alvo vazio (sem exposições)"
+        "emptyTarget": "Alvo vazio (sem exposições)",
+        "addPanels": "Adicionar {count} painéis",
+        "mosaicHint": "Cada um dos {count} painéis torna-se um alvo próprio, todos com as mesmas exposições. São captados um após o outro, por isso é preciso {count} vezes o tempo de um único painel.",
+        "panelsAdded": "{count} painéis foram adicionados.",
+        "panelsIncomplete": "Apenas {added} de {count} painéis foram adicionados."
       },
       "search": {
         "title": "Pesquisar",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "A carregar controladores…",
         "applying": "A aplicar o controlador…",
-        "listFailed": "Não foi possível carregar os controladores: {message}",
-        "changeFailed": "Não foi possível aplicar o controlador: {message}",
+        "listFailed": "Não foi possível carregar a lista de controladores. Tenta novamente daqui a pouco.",
+        "changeFailed": "Não foi possível aplicar o controlador. Tenta novamente daqui a pouco.",
         "none": "Sem driver",
         "installMissing": "O driver não está na lista?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "Demora alguns minutos, conforme a ligação à Internet. Entretanto o equipamento reinicia os seus serviços, por isso mantém a app aberta até terminar.",
         "skipHint": "Sem Internet no equipamento agora, ou sem tempo? Toca em “@:{'components.setupWizard.next'}” e atualiza mais tarde em “@:{'components.simpleMode.more.settings'}”.",
         "recheck": "Verificar de novo",
-        "checkFailed": "Falha ao procurar atualizações: {message}",
-        "upgradeFailed": "Não foi possível iniciar a atualização: {message}"
+        "checkFailed": "Não é possível procurar atualizações neste momento. Podes usar o equipamento na mesma e verificar novamente mais tarde.",
+        "upgradeFailed": "Não foi possível iniciar a atualização. Podes usar o equipamento na mesma e tentar novamente mais tarde."
       },
       "mount": {
         "title": "Configurar a montagem",

@@ -20,7 +20,7 @@ The classic framing assistant stayed at first with a note leading to the atlas. 
 ## Non-goals
 
 - Removing the framing assistant, its route, components or settings.
-- Generating sequences from mosaics.
+- Generating sequences from mosaics. (Added later: `src/utils/mosaicPlan.js`.)
 - Editing from the classic sequence page (plugins without `/api/sequence/*`): its targets carry no
   ids, so a target could not be told from another one.
 

@@ -21,7 +21,8 @@
     "collapse": "折りたたむ",
     "drag": "ドラッグ",
     "showImage": "画像を表示",
-    "onOff": "オン/オフ"
+    "onOff": "オン/オフ",
+    "technicalDetails": "技術的な詳細"
   },
   "general": {
     "cancel": "キャンセル",
@@ -299,7 +300,11 @@
         "addFailed": "新しいターゲットをシーケンスに追加できませんでした",
         "template": "新しいターゲットの元",
         "copyOf": "{name} のコピー（同じ露出）",
-        "emptyTarget": "空のターゲット（露出なし）"
+        "emptyTarget": "空のターゲット（露出なし）",
+        "addPanels": "{count} 枚のパネルを追加",
+        "mosaicHint": "{count} 枚のパネルはそれぞれ独立したターゲットになり、露出はすべて同じです。順番に撮影するため、1 枚のパネルの {count} 倍の時間がかかります。",
+        "panelsAdded": "{count} 枚のパネルを追加しました。",
+        "panelsIncomplete": "{count} 枚中 {added} 枚のパネルのみ追加されました。"
       },
       "skyChart": {
         "altitude": "高度 (°)",
@@ -488,8 +493,8 @@
       "driver": {
         "loading": "ドライバーを読み込み中 …",
         "applying": "ドライバーを適用中 …",
-        "listFailed": "ドライバーを読み込めませんでした：{message}",
-        "changeFailed": "ドライバーを適用できませんでした：{message}",
+        "listFailed": "ドライバーの一覧を読み込めませんでした。少し待ってからもう一度お試しください。",
+        "changeFailed": "ドライバーを適用できませんでした。少し待ってからもう一度お試しください。",
         "none": "ドライバーなし",
         "installMissing": "ドライバーが一覧にありませんか？"
       },
@@ -550,8 +555,8 @@
         "upgradeDuration": "インターネット接続によって数分かかります。途中で機材がサービスを再起動するので、完了するまでアプリを開いたままにしてください。",
         "skipHint": "今は機材にインターネットがない、または時間がない場合は、「@:{'components.setupWizard.next'}」をタップして、あとで「@:{'components.simpleMode.more.settings'}」から更新してください。",
         "recheck": "再確認",
-        "checkFailed": "アップデートの確認に失敗しました：{message}",
-        "upgradeFailed": "アップデートを開始できませんでした：{message}"
+        "checkFailed": "現在、アップデートを確認できません。機材はそのまま使えます。あとでもう一度確認してください。",
+        "upgradeFailed": "アップデートを開始できませんでした。機材はそのまま使えます。あとでもう一度お試しください。"
       },
       "mount": {
         "title": "架台を設定",

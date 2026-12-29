@@ -21,7 +21,8 @@
     "collapse": "Replega",
     "drag": "Arrossega",
     "showImage": "Mostra la imatge",
-    "onOff": "Engegat/Apagat"
+    "onOff": "Engegat/Apagat",
+    "technicalDetails": "Detalls tècnics"
   },
   "general": {
     "cancel": "Cancel·la",
@@ -331,7 +332,11 @@
         "addFailed": "No s'ha pogut afegir el nou objectiu a la seqüència",
         "template": "Nou objectiu basat en",
         "copyOf": "Còpia de {name} (mateixes exposicions)",
-        "emptyTarget": "Objectiu buit (sense exposicions)"
+        "emptyTarget": "Objectiu buit (sense exposicions)",
+        "addPanels": "Afegeix {count} panells",
+        "mosaicHint": "Cadascun dels {count} panells es converteix en un objectiu propi, tots amb les mateixes exposicions. Es fan l'un darrere l'altre, de manera que cal {count} vegades el temps d'un sol panell.",
+        "panelsAdded": "S'han afegit {count} panells.",
+        "panelsIncomplete": "Només s'han afegit {added} de {count} panells."
       },
       "skyChart": {
         "altitude": "Altitud (°)",
@@ -520,8 +525,8 @@
       "driver": {
         "loading": "Carregant els controladors…",
         "applying": "Aplicant el controlador…",
-        "listFailed": "No s'han pogut carregar els controladors: {message}",
-        "changeFailed": "No s'ha pogut aplicar el controlador: {message}",
+        "listFailed": "No s'ha pogut carregar la llista de controladors. Torna-ho a provar d'aquí a un moment.",
+        "changeFailed": "No s'ha pogut aplicar el controlador. Torna-ho a provar d'aquí a un moment.",
         "none": "Sense controlador",
         "installMissing": "El controlador no és a la llista?"
       },
@@ -582,8 +587,8 @@
         "upgradeDuration": "Triga uns minuts, segons la connexió a Internet. Mentrestant l'equip reinicia els seus serveis, així que deixa l'app oberta fins que acabi.",
         "skipHint": "Ara no hi ha Internet a l'equip o no tens temps? Toca «@:{'components.setupWizard.next'}» i actualitza més tard a «@:{'components.simpleMode.more.settings'}».",
         "recheck": "Torna a comprovar",
-        "checkFailed": "Error en cercar actualitzacions: {message}",
-        "upgradeFailed": "No s'ha pogut iniciar l'actualització: {message}"
+        "checkFailed": "Ara mateix no es poden cercar actualitzacions. Pots fer servir l'equip igualment i tornar-ho a comprovar més tard.",
+        "upgradeFailed": "No s'ha pogut iniciar l'actualització. Pots fer servir l'equip igualment i tornar-ho a provar més tard."
       },
       "mount": {
         "title": "Configura la muntura",

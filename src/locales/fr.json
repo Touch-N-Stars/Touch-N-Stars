@@ -21,7 +21,8 @@
     "collapse": "Réduire",
     "drag": "Glisser",
     "showImage": "Afficher l'image",
-    "onOff": "Marche/Arrêt"
+    "onOff": "Marche/Arrêt",
+    "technicalDetails": "Détails techniques"
   },
   "general": {
     "cancel": "Annuler",
@@ -290,7 +291,11 @@
         "addFailed": "La nouvelle cible n'a pas pu être ajoutée à la séquence",
         "template": "Nouvelle cible basée sur",
         "copyOf": "Copie de {name} (mêmes poses)",
-        "emptyTarget": "Cible vide (sans poses)"
+        "emptyTarget": "Cible vide (sans poses)",
+        "addPanels": "Ajouter {count} panneaux",
+        "mosaicHint": "Chacun des {count} panneaux devient une cible à part entière, tous avec les mêmes poses. Ils sont pris l'un après l'autre : il faut donc {count} fois le temps d'un seul panneau.",
+        "panelsAdded": "{count} panneaux ont été ajoutés.",
+        "panelsIncomplete": "Seulement {added} panneaux sur {count} ont été ajoutés."
       },
       "search": {
         "title": "Chercher",
@@ -479,8 +484,8 @@
       "driver": {
         "loading": "Chargement des pilotes…",
         "applying": "Application du pilote…",
-        "listFailed": "Impossible de charger les pilotes : {message}",
-        "changeFailed": "Impossible d'appliquer le pilote : {message}",
+        "listFailed": "Impossible de charger la liste des pilotes. Réessaie dans un instant.",
+        "changeFailed": "Impossible d'appliquer le pilote. Réessaie dans un instant.",
         "none": "Aucun pilote",
         "installMissing": "Le pilote n’est pas dans la liste ?"
       },
@@ -541,8 +546,8 @@
         "upgradeDuration": "Cela prend quelques minutes, selon la connexion Internet. Le setup redémarre ses services entre-temps ; garde donc l'app ouverte jusqu'à la fin.",
         "skipHint": "Pas d'Internet sur le setup en ce moment, ou pas le temps ? Touche « @:{'components.setupWizard.next'} » et mets à jour plus tard sous « @:{'components.simpleMode.more.settings'} ».",
         "recheck": "Vérifier à nouveau",
-        "checkFailed": "Échec de la recherche de mises à jour : {message}",
-        "upgradeFailed": "Impossible de lancer la mise à jour : {message}"
+        "checkFailed": "La recherche de mises à jour n'est pas disponible pour le moment. Tu peux quand même utiliser ton matériel et réessayer plus tard.",
+        "upgradeFailed": "Impossible de lancer la mise à jour. Tu peux quand même utiliser ton matériel et réessayer plus tard."
       },
       "mount": {
         "title": "Configurer ta monture",
