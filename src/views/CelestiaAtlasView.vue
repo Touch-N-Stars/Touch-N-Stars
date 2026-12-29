@@ -875,10 +875,7 @@ const containerClasses = computed(() => ({
   'celestia-atlas-has-compass': settingsStore.celestiaAtlas.compassVisible !== false,
 }));
 const showFovControls = computed(
-  () =>
-    ready.value &&
-    Boolean(store.cameraInfo.Connected) &&
-    Boolean(store.profileInfo?.TelescopeSettings?.FocalLength)
+  () => ready.value && Boolean(store.cameraInfo.Connected) && Boolean(cameraFov.value)
 );
 const selectedObjectCommand = computed(() => atlasSelectionToCommandModel(selectedTarget.value));
 // Of what the target sheet shows, null while it is unknown
@@ -955,12 +952,9 @@ const cameraFov = computed(() => {
   }
 });
 
-// Without these two values no FOV can be drawn.
-const hasMissingEquipmentSettings = computed(() => {
-  const focalLength = store.profileInfo?.TelescopeSettings?.FocalLength;
-  const pixelSize = store.profileInfo?.CameraSettings?.PixelSize;
-  return !focalLength || focalLength <= 0 || !pixelSize || pixelSize <= 0;
-});
+// Asks the calculation itself: N.I.N.A. sends an unset focal length as the text "NaN", which a
+// check of its own let through, so the frame was missing without a word.
+const hasMissingEquipmentSettings = computed(() => !cameraFov.value);
 
 function updateFieldOfView() {
   if (!viewer) return;

@@ -50,13 +50,15 @@ const {
   save: updateTelescopeName,
   glowClass: nameStatusClass,
 } = useProfileSetting('TelescopeSettings-Name', { fallback: '' });
-// An empty or zero profile value shows the old defaults, as before.
+// Unset stays an empty field: a stand-in like 500 mm looks saved, and nobody corrects it when it
+// happens to be right, while N.I.N.A. still has no focal length and no camera frame can be drawn.
+const unsetIsEmpty = { fallback: NaN, fromProfile: (v) => (Number(v) > 0 ? Number(v) : NaN) };
 const { value: focalLength, save: updateFocalLength } = useProfileSetting(
   'TelescopeSettings-FocalLength',
-  { fallback: 500, fromProfile: (v) => v || 500 }
+  unsetIsEmpty
 );
 const { value: focalRatio, save: updateFocalRatio } = useProfileSetting(
   'TelescopeSettings-FocalRatio',
-  { fallback: 5.0, fromProfile: (v) => v || 5.0 }
+  unsetIsEmpty
 );
 </script>
