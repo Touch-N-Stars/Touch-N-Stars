@@ -3,6 +3,9 @@
     <h3 class="tns-section-title">{{ t(`${k}.title`) }}</h3>
     <p class="text-sm text-content-muted">{{ t(`${k}.description`) }}</p>
 
+    <!-- Above the relay check: also the monitor of another rig has to be stoppable -->
+    <SessionMonitorStatus />
+
     <p
       v-if="sessionNotificationState.relayAvailable === false"
       role="status"
@@ -28,22 +31,9 @@
             </div>
             <ToggleButton
               :statusValue="settingsStore.sessionNotifications.background"
-              @update:statusValue="toggleBackground"
+              @update:statusValue="setBackgroundMonitor"
             />
           </div>
-          <p
-            v-if="settingsStore.sessionNotifications.background && monitor"
-            role="status"
-            class="text-xs flex items-center gap-2"
-            :class="monitor.connected ? 'text-status-success' : 'text-content-muted'"
-          >
-            <span
-              class="tns-dot"
-              :class="monitor.connected ? 'bg-status-ok' : 'bg-status-warn'"
-              aria-hidden="true"
-            ></span>
-            {{ t(monitor.connected ? `${k}.monitorConnected` : `${k}.monitorConnecting`) }}
-          </p>
           <div
             v-if="
               settingsStore.sessionNotifications.background &&
@@ -69,7 +59,11 @@
                   : t(`${k}.noSsid`)
               }}
             </p>
-            <button v-if="rigSsids.length" class="tns-btn-secondary sm:w-auto!" @click="resetSsids">
+            <button
+              v-if="rigSsids.length"
+              class="tns-btn-secondary sm:w-auto!"
+              @click="resetRigSsids"
+            >
               {{ t(`${k}.ssidReset`) }}
             </button>
           </div>
@@ -204,35 +198,53 @@
         </div>
       </div>
       <p v-else-if="loading" class="text-sm text-content-muted">{{ t(`${k}.loading`) }}</p>
+      <p v-else-if="errorMessage" role="alert" class="text-sm text-status-danger break-words">
+        {{ errorMessage }}
+      </p>
     </template>
   </section>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted } from 'vue';
 import { Capacitor } from '@capacitor/core';
 import { useI18n } from 'vue-i18n';
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
-import apiPinsService from '@/services/apiPinsService';
 import ToggleButton from '@/components/helpers/toggleButton.vue';
 import InfoModal from '@/components/helpers/infoModal.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
+import SessionMonitorStatus from '@/components/settings/SessionMonitorStatus.vue';
+import {
+  TEST_DELAY_SECONDS,
+  usePinsNotificationSettings,
+} from '@/components/pins/composables/usePinsNotificationSettings';
 import { SessionMonitor } from '@/utils/sessionMonitor';
 import { SEVERITIES } from '@/utils/sessionNotifications';
 import {
   isBackgroundMonitorSupported,
-  refreshMonitorStatus,
   resetRigSsids,
   sessionNotificationState,
+  setBackgroundMonitor,
 } from '@/services/sessionNotificationService';
 
 const k = 'components.settings.sessionNotifications';
-// The phone only shows rig notifications while the app is not in the foreground.
-const TEST_DELAY_SECONDS = 10;
 const { t } = useI18n();
 const store = apiStore();
 const settingsStore = useSettingsStore();
+const {
+  rig,
+  ntfyToken,
+  loading,
+  saving,
+  testing,
+  saved,
+  testSent,
+  errorMessage,
+  load,
+  save,
+  sendTest,
+} = usePinsNotificationSettings();
 
 // 'success' is only meaningful as part of "everything"; offer three levels.
 const severityOptions = SEVERITIES.filter((severity) => severity !== 'success');
@@ -241,121 +253,15 @@ const isIos = Capacitor.getPlatform() === 'ios';
 const rigSsids = computed(
   () => settingsStore.sessionNotifications.ssidsByHost?.[settingsStore.connection.ip] || []
 );
-const monitor = ref(null);
-const rig = ref(null);
-const ntfyToken = ref('');
-const loading = ref(false);
-const saving = ref(false);
-const testing = ref(false);
-const saved = ref(false);
-const testSent = ref(false);
-const errorMessage = ref('');
-let statusTimer = null;
-
-function messageFrom(error) {
-  return error?.response?.data?.detail || error?.message || String(error);
-}
-
-async function updateMonitor() {
-  monitor.value = await refreshMonitorStatus();
-}
-
-async function resetSsids() {
-  await resetRigSsids();
-  await updateMonitor();
-}
-
-function toggleBackground(value) {
-  settingsStore.setSessionNotifications({ background: value });
-  // The service applies the change; read the result back shortly after.
-  setTimeout(updateMonitor, 1500);
-}
+const monitor = computed(() => sessionNotificationState.monitor);
 
 async function openBatterySettings() {
   try {
     await SessionMonitor.openBatterySettings();
   } catch (error) {
-    errorMessage.value = messageFrom(error);
+    errorMessage.value = error?.message || String(error);
   }
 }
 
-async function load() {
-  loading.value = true;
-  errorMessage.value = '';
-  try {
-    const settings = await apiPinsService.getPinsNotificationSettings();
-    if (!settings || typeof settings.ntfy !== 'object') {
-      sessionNotificationState.relayAvailable = false;
-      return;
-    }
-    sessionNotificationState.relayAvailable = true;
-    rig.value = settings;
-  } catch (error) {
-    if (error?.response?.status === 404) {
-      sessionNotificationState.relayAvailable = false;
-    } else {
-      errorMessage.value = t(`${k}.loadError`, { message: messageFrom(error) });
-    }
-  } finally {
-    loading.value = false;
-  }
-}
-
-async function save() {
-  if (!rig.value) return;
-  saving.value = true;
-  saved.value = false;
-  errorMessage.value = '';
-  try {
-    // hasToken is read-only; an empty token field keeps the stored token.
-    const ntfy = {
-      enabled: rig.value.ntfy.enabled,
-      url: rig.value.ntfy.url,
-      minSeverity: rig.value.ntfy.minSeverity,
-      ...(ntfyToken.value ? { token: ntfyToken.value } : {}),
-    };
-    rig.value = await apiPinsService.updatePinsNotificationSettings({
-      includeSystem: rig.value.includeSystem,
-      temperatureThresholdC: rig.value.temperatureThresholdC,
-      diskFreeThresholdGb: rig.value.diskFreeThresholdGb,
-      ntfy,
-    });
-    ntfyToken.value = '';
-    saved.value = true;
-  } catch (error) {
-    errorMessage.value = t(`${k}.saveError`, { message: messageFrom(error) });
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function sendTest() {
-  testing.value = true;
-  testSent.value = false;
-  errorMessage.value = '';
-  try {
-    await apiPinsService.sendPinsTestNotification({
-      severity: 'warning',
-      message: t(`${k}.testMessage`),
-      delaySeconds: TEST_DELAY_SECONDS,
-    });
-    testSent.value = true;
-  } catch (error) {
-    errorMessage.value = messageFrom(error);
-  } finally {
-    testing.value = false;
-  }
-}
-
-onMounted(() => {
-  void load();
-  if (backgroundSupported) {
-    void updateMonitor();
-    statusTimer = setInterval(updateMonitor, 5000);
-  }
-});
-
-onUnmounted(() => {
-  if (statusTimer) clearInterval(statusTimer);
-});
+onMounted(() => void load());
 </script>

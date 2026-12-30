@@ -33,6 +33,8 @@ final class PushProvider: NEAppPushProvider {
     private var reconnectWork: DispatchWorkItem?
     private var watchdogWork: DispatchWorkItem?
     private var running = false
+    // Newest event of the rig when the stream connected; up to there it sends old ones again.
+    private var headAtConnect = Int.max
 
     // MARK: - lifecycle
 
@@ -87,8 +89,9 @@ final class PushProvider: NEAppPushProvider {
     private func adoptInitialCursorIfNeeded() {
         let configId = string(SessionMonitorShared.configId)
         guard !configId.isEmpty, configId != SessionMonitorShared.appliedConfigId else { return }
-        SessionMonitorShared.bootId = configuration[SessionMonitorShared.configInitialBootId] as? String
-        SessionMonitorShared.lastSeq = (configuration[SessionMonitorShared.configInitialSince] as? Int) ?? 0
+        let bootId = configuration[SessionMonitorShared.configInitialBootId] as? String
+        let since = (configuration[SessionMonitorShared.configInitialSince] as? Int) ?? 0
+        SessionMonitorShared.resetCursor(bootId: bootId, since: bootId == nil ? 0 : since)
         SessionMonitorShared.appliedConfigId = configId
     }
 
@@ -111,6 +114,7 @@ final class PushProvider: NEAppPushProvider {
         components.queryItems = query
         guard let url = components.url else { return }
 
+        headAtConnect = Int.max
         task?.cancel(with: .goingAway, reason: nil)
         generation += 1
         let current = generation
@@ -185,22 +189,22 @@ final class PushProvider: NEAppPushProvider {
         }
         switch message["kind"] as? String {
         case "hello":
+            headAtConnect = (message["lastSeq"] as? NSNumber)?.intValue ?? Int.max
             if let bootId = message["bootId"] as? String, bootId != SessionMonitorShared.bootId {
                 // Daemon restarted: sequence numbers start over and it replays its new buffer.
-                SessionMonitorShared.bootId = bootId
-                SessionMonitorShared.lastSeq = 0
+                SessionMonitorShared.resetCursor(bootId: bootId, since: 0)
             }
         case "event":
             guard let event = message["event"] as? [String: Any],
                   let seq = (event["seq"] as? NSNumber)?.intValue,
-                  seq > SessionMonitorShared.lastSeq else { return }
+                  SessionMonitorShared.isNew(seq) else { return }
             SessionMonitorShared.lastSeq = seq
             SessionMonitorShared.lastEventAt = Date().timeIntervalSince1970 * 1000
 
             let severity = event["severity"] as? String ?? "info"
-            guard !SessionMonitorShared.appInForeground,
-                  SessionMonitorShared.severityRank(severity)
-                    >= SessionMonitorShared.severityRank(string(SessionMonitorShared.configMinSeverity, "warning"))
+            guard SessionMonitorShared.severityRank(severity)
+                    >= SessionMonitorShared.severityRank(string(SessionMonitorShared.configMinSeverity, "warning")),
+                  !shownByApp(source: event["source"] as? String ?? "", seq: seq)
             else { return }
             post(seq: seq,
                  severity: severity,
@@ -211,6 +215,17 @@ final class PushProvider: NEAppPushProvider {
         }
     }
 
+    /// True when the app itself shows this event, so the phone must not repeat it. That is
+    /// only certain for a live PINS notification while the app reports a working connection to
+    /// the notification hub of this rig. Alerts of the Raspberry Pi never go over that hub, and
+    /// for an event the rig sends again after a reconnect nobody knows. Same rule as
+    /// SessionMonitorCursor.shownByApp on Android.
+    private func shownByApp(source: String, seq: Int) -> Bool {
+        source == SessionMonitorShared.sourceAppToasts
+            && seq > headAtConnect
+            && SessionMonitorShared.appShowsToasts(of: string(SessionMonitorShared.configStreamUrl))
+    }
+
     private func post(seq: Int, severity: String, title: String, message: String) {
         let content = UNMutableNotificationContent()
         let heading = title.isEmpty ? label("defaultTitle", "PINS") : title
@@ -218,13 +233,31 @@ final class PushProvider: NEAppPushProvider {
         content.body = message
         content.threadIdentifier = "tns-rig"
         content.sound = SessionMonitorShared.severityRank(severity) >= 2 ? .default : nil
-        let identifier = "tns-\(SessionMonitorShared.bootId ?? "rig")-\(seq)"
+        let bootId = SessionMonitorShared.bootId
+        let identifier = "tns-\(bootId ?? "rig")-\(seq)"
         let request = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
-        UNUserNotificationCenter.current().add(request) { [log] error in
-            if let error = error {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { [weak self, log] settings in
+            // iOS accepts a request without permission and shows nothing.
+            guard settings.authorizationStatus != .denied else {
+                self?.notDelivered(seq, bootId: bootId)
+                return
+            }
+            center.add(request) { error in
+                guard let error = error else { return }
                 os_log("Could not post notification: %{public}@", log: log, type: .error,
                        error.localizedDescription)
+                self?.notDelivered(seq, bootId: bootId)
             }
+        }
+    }
+
+    /// Leaves the event to the summary of the app.
+    private func notDelivered(_ seq: Int, bootId: String?) {
+        queue.async {
+            guard bootId == SessionMonitorShared.bootId else { return }
+            let oldest = SessionMonitorShared.undeliveredSeq
+            if oldest == 0 || seq < oldest { SessionMonitorShared.undeliveredSeq = seq }
         }
     }
 }

@@ -22,33 +22,70 @@ public class SessionMonitorPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "allowStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setToastsShown", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "acknowledge", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openBatterySettings", returnType: CAPPluginReturnPromise)
     ]
 
     private var observers: [NSObjectProtocol] = []
+    private var toastClaim: Timer?
 
     override public func load() {
-        SessionMonitorShared.appInForeground = true
-        let center = NotificationCenter.default
-        observers.append(center.addObserver(
-            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
-        ) { _ in
-            SessionMonitorShared.appInForeground = true
-        })
-        observers.append(center.addObserver(
+        // Being visible is not enough: only the app knows whether its connection to the
+        // notification hub stands, see setToastsShown. Everything here only takes that back.
+        SessionMonitorShared.claimToasts(for: nil)
+        observers.append(NotificationCenter.default.addObserver(
             forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
-        ) { _ in
-            SessionMonitorShared.appInForeground = false
+        ) { [weak self] _ in
+            self?.setToastClaim(nil)
         })
     }
 
     deinit {
+        toastClaim?.invalidate()
         observers.forEach { NotificationCenter.default.removeObserver($0) }
+    }
+
+    /// Main thread only.
+    private func setToastClaim(_ streamUrl: String?) {
+        toastClaim?.invalidate()
+        toastClaim = nil
+        SessionMonitorShared.claimToasts(for: streamUrl)
+        guard let streamUrl = streamUrl else { return }
+        toastClaim = Timer.scheduledTimer(
+            withTimeInterval: SessionMonitorShared.toastClaimRenewal, repeats: true
+        ) { _ in
+            SessionMonitorShared.claimToasts(for: streamUrl)
+        }
+    }
+
+    /// setToastsShown({ streamUrl | null }): the rig whose notifications the app shows now.
+    @objc func setToastsShown(_ call: CAPPluginCall) {
+        let streamUrl = call.getString("streamUrl")
+        DispatchQueue.main.async {
+            let visible = UIApplication.shared.applicationState != .background
+            self.setToastClaim(visible ? streamUrl : nil)
+            call.resolve()
+        }
+    }
+
+    /// acknowledge({ bootId, seq }): the app showed everything up to seq.
+    @objc func acknowledge(_ call: CAPPluginCall) {
+        if let bootId = call.getString("bootId"), let seq = call.getInt("seq") {
+            SessionMonitorShared.acknowledge(bootId: bootId, seq: seq)
+        }
+        call.resolve()
+    }
+
+    /// Android only: iOS has no Stop button outside the app.
+    @objc func allowStart(_ call: CAPPluginCall) {
+        call.resolve()
     }
 
     // MARK: - start
 
-    /// start({ streamUrl, token, minSeverity, rigName, bootId?, since?, labels?, ssids })
+    /// start({ streamUrl, token, minSeverity, rigName, rigId, bootId?, since?, labels?, ssids })
     @objc func start(_ call: CAPPluginCall) {
         guard let streamUrl = call.getString("streamUrl"),
               streamUrl.hasPrefix("ws://") || streamUrl.hasPrefix("wss://") else {
@@ -81,20 +118,21 @@ public class SessionMonitorPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             let manager = managers?.first ?? NEAppPushManager()
-            let previous = manager.providerConfiguration ?? [:]
-            let sameStream = previous[SessionMonitorShared.configStreamUrl] as? String == streamUrl
+            let previous: [String: Any]? = manager.providerConfiguration
+            let sameStream = previous?[SessionMonitorShared.configStreamUrl] as? String == streamUrl
 
             var configuration: [String: Any] = [
                 SessionMonitorShared.configStreamUrl: streamUrl,
                 SessionMonitorShared.configToken: call.getString("token") ?? "",
                 SessionMonitorShared.configMinSeverity: call.getString("minSeverity") ?? "warning",
-                SessionMonitorShared.configRigName: call.getString("rigName") ?? "PINS"
+                SessionMonitorShared.configRigName: call.getString("rigName") ?? "PINS",
+                SessionMonitorShared.configRigId: call.getString("rigId") ?? ""
             ]
             if let labels = call.getObject("labels") {
                 configuration[SessionMonitorShared.configLabels] =
                     labels.compactMapValues { $0 as? String }
             }
-            if sameStream, let configId = previous[SessionMonitorShared.configId] {
+            if sameStream, let configId = previous?[SessionMonitorShared.configId] {
                 // Same rig: keep the extension's cursor.
                 configuration[SessionMonitorShared.configId] = configId
             } else {
@@ -168,13 +206,18 @@ public class SessionMonitorPlugin: CAPPlugin, CAPBridgedPlugin {
                 "running": active,
                 "connected": active && SessionMonitorShared.connected,
                 "lastSeq": SessionMonitorShared.lastSeq,
+                "coveredFrom": SessionMonitorShared.coveredFrom,
+                "deliveredSeq": SessionMonitorShared.deliveredSeq,
+                "stoppedByUser": false,
                 "ssids": manager?.matchSSIDs ?? [],
                 "notificationsGranted": settings.authorizationStatus == .authorized,
                 // iOS manages the extension's power use; there is nothing to exempt.
                 "ignoringBatteryOptimizations": true
             ]
-            result["streamUrl"] =
-                manager?.providerConfiguration?[SessionMonitorShared.configStreamUrl] as? String
+            let configuration: [String: Any]? = manager?.providerConfiguration
+            result["streamUrl"] = configuration?[SessionMonitorShared.configStreamUrl] as? String
+            result["rigId"] = configuration?[SessionMonitorShared.configRigId] as? String
+            result["rigName"] = configuration?[SessionMonitorShared.configRigName] as? String
             result["bootId"] = SessionMonitorShared.bootId
             let lastEventAt = SessionMonitorShared.lastEventAt
             result["lastEventAt"] = lastEventAt > 0 ? lastEventAt : nil

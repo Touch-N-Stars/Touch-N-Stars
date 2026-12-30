@@ -1046,8 +1046,8 @@
         "background": "Upozorňovat na pozadí",
         "backgroundInfo": "Udržuje spojení se sestavou, když je aplikace na pozadí nebo odsunutá, a zobrazuje oznámení na telefonu. Android mezitím zobrazuje trvalé oznámení. Spotřebuje trochu víc baterie a funguje jen v dosahu Wi-Fi sestavy.",
         "backgroundUnsupported": "Oznámení na pozadí zatím na tomto zařízení nejsou k dispozici. Po opětovném otevření aplikace dostaneš souhrn událostí.",
-        "monitorConnected": "Sestava je sledována",
-        "monitorConnecting": "Připojování k sestavě…",
+        "watchingRig": "Sleduje se {rig}",
+        "connectingRig": "Připojování k {rig}…",
         "batteryHint": "Optimalizace baterie může v noci přerušit spojení. Povol Touch-N-Stars běžet bez omezení.",
         "batteryButton": "Otevřít nastavení baterie",
         "permissionDenied": "Oznámení jsou pro Touch-N-Stars zablokována. Povol je v nastavení Androidu.",
@@ -1079,6 +1079,7 @@
         "testSent": "Testovací oznámení za {seconds} s. Přepni teď aplikaci na pozadí.",
         "catchUpTitle": "Zatímco jsi byl pryč",
         "catchUpMessage": "Události ze sestavy: {count}",
+        "catchUpIncomplete": "Starší události už na sestavě nejsou uložené, seznam je neúplný.",
         "native": {
           "channelService": "Sledování relace",
           "channelAlerts": "Výstrahy ze sestavy",

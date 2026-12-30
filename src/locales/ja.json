@@ -1055,8 +1055,8 @@
         "background": "バックグラウンドで通知する",
         "backgroundInfo": "アプリがバックグラウンドにあるときやスワイプで閉じたときも機材との接続を維持し、スマートフォンに通知を表示します。動作中、Androidは常駐通知を表示します。バッテリーを少し多く使い、スマートフォンが機材のWi-Fi圏内にあるときだけ動作します。",
         "backgroundUnsupported": "このデバイスではバックグラウンド通知はまだ利用できません。アプリを再び開くと、起きたことの概要が表示されます。",
-        "monitorConnected": "機材を監視中",
-        "monitorConnecting": "機材に接続中…",
+        "watchingRig": "{rig} を監視中",
+        "connectingRig": "{rig} に接続中…",
         "batteryHint": "バッテリー最適化により夜間に接続が切れることがあります。Touch-N-Starsを制限なしで実行できるようにしてください。",
         "batteryButton": "バッテリー設定を開く",
         "permissionDenied": "Touch-N-Starsの通知がブロックされています。Androidの設定で許可してください。",
@@ -1088,6 +1088,7 @@
         "testSent": "{seconds}秒後にテスト通知が届きます。今すぐアプリをバックグラウンドにしてください。",
         "catchUpTitle": "離れている間に",
         "catchUpMessage": "機材のイベント {count} 件:",
+        "catchUpIncomplete": "古いイベントは機材側にもう保存されていないため、この一覧は完全ではありません。",
         "native": {
           "channelService": "セッション監視",
           "channelAlerts": "機材のアラート",

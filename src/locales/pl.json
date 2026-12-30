@@ -1046,8 +1046,8 @@
         "background": "Powiadamiaj w tle",
         "backgroundInfo": "Utrzymuje połączenie z zestawem, gdy aplikacja działa w tle lub została zamknięta z listy ostatnich, i pokazuje powiadomienia na telefonie. Android wyświetla w tym czasie stałe powiadomienie. Zużywa nieco więcej baterii i działa tylko w zasięgu Wi-Fi zestawu.",
         "backgroundUnsupported": "Powiadomienia w tle nie są jeszcze dostępne na tym urządzeniu. Po ponownym otwarciu aplikacji zobaczysz podsumowanie zdarzeń.",
-        "monitorConnected": "Zestaw jest monitorowany",
-        "monitorConnecting": "Łączenie z zestawem…",
+        "watchingRig": "Monitorowanie: {rig}",
+        "connectingRig": "Łączenie z {rig}…",
         "batteryHint": "Optymalizacja baterii może w nocy zerwać połączenie. Pozwól Touch-N-Stars działać bez ograniczeń.",
         "batteryButton": "Otwórz ustawienia baterii",
         "permissionDenied": "Powiadomienia dla Touch-N-Stars są zablokowane. Zezwól na nie w ustawieniach Androida.",
@@ -1079,6 +1079,7 @@
         "testSent": "Powiadomienie testowe za {seconds} s. Przełącz teraz aplikację w tło.",
         "catchUpTitle": "Gdy cię nie było",
         "catchUpMessage": "Zdarzenia z zestawu: {count}",
+        "catchUpIncomplete": "Starsze zdarzenia nie są już zapisane w zestawie, więc ta lista jest niepełna.",
         "native": {
           "channelService": "Monitor sesji",
           "channelAlerts": "Alerty z zestawu",

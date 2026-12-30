@@ -51,8 +51,9 @@ import okhttp3.WebSocketListener;
  * option; everything here is local network only. The process-wide network
  * binding from WifiNetworkBinderPlugin applies to this socket as well.
  *
- * While the app is in the foreground, events are only recorded (lastSeq) and
- * not posted, because the app shows them as toasts itself.
+ * An event is only left out while the app says that it shows the toasts of this very
+ * rig (see {@link SessionMonitorCursor#shownByApp}). Without the app, also after
+ * Android restarted this service on its own, everything is posted.
  */
 public class SessionMonitorService extends Service {
     private static final String TAG = "SessionMonitor";
@@ -63,8 +64,14 @@ public class SessionMonitorService extends Service {
     static final String KEY_TOKEN = "token";
     static final String KEY_MIN_SEVERITY = "minSeverity";
     static final String KEY_RIG_NAME = "rigName";
+    /** The app's id of the rig; stays the same when the rig gets another address. */
+    static final String KEY_RIG_ID = "rigId";
     static final String KEY_BOOT_ID = "bootId";
     static final String KEY_LAST_SEQ = "lastSeq";
+    static final String KEY_COVERED_FROM = "coveredFrom";
+    static final String KEY_UNDELIVERED_SEQ = "undeliveredSeq";
+    /** Stopped in the notification: only the user may start the monitor again. */
+    static final String KEY_STOPPED_BY_USER = "stoppedByUser";
     static final String KEY_LAST_EVENT_AT = "lastEventAt";
     static final String KEY_LABELS = "labels";
 
@@ -87,7 +94,8 @@ public class SessionMonitorService extends Service {
 
     static volatile boolean running = false;
     static volatile boolean connected = false;
-    static volatile boolean appInForeground = true;
+    /** Stream of the rig whose toasts the app shows right now. No app, no toasts: null. */
+    static volatile String toastsShownFor = null;
 
     private HandlerThread workerThread;
     private Handler worker;
@@ -97,7 +105,10 @@ public class SessionMonitorService extends Service {
     private long reconnectDelayMs = RECONNECT_MIN_MS;
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
-    private boolean stopping = false;
+    private volatile boolean stopping = false;
+    // Newest event of the rig when the stream connected; up to there it sends old ones again.
+    private long headAtConnect = Long.MAX_VALUE;
+    private String connectedBootId = null;
 
     private final Runnable silenceWatchdog = () -> {
         Log.w(TAG, "No message from the rig for " + SILENCE_TIMEOUT_MS + " ms, reconnecting");
@@ -125,7 +136,11 @@ public class SessionMonitorService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-            prefs(this).edit().putBoolean(KEY_ENABLED, false).apply();
+            // commit: the process may end right after this.
+            prefs(this).edit()
+                .putBoolean(KEY_ENABLED, false)
+                .putBoolean(KEY_STOPPED_BY_USER, true)
+                .commit();
             stopping = true;
             stopForegroundCompat();
             stopSelf();
@@ -195,6 +210,8 @@ public class SessionMonitorService extends Service {
         String bootId = prefs.getString(KEY_BOOT_ID, null);
         if (bootId != null) uri.appendQueryParameter("bootId", bootId);
 
+        headAtConnect = Long.MAX_VALUE;
+        connectedBootId = null;
         if (socket != null) socket.cancel();
         final int generation = ++socketGeneration;
         Request request = new Request.Builder().url(uri.build().toString()).build();
@@ -268,11 +285,11 @@ public class SessionMonitorService extends Service {
         String kind = message.optString("kind");
         SharedPreferences prefs = prefs(this);
         if ("hello".equals(kind)) {
-            String bootId = message.optString("bootId", null);
-            if (bootId != null && !bootId.equals(prefs.getString(KEY_BOOT_ID, null))) {
-                // Daemon restarted: its sequence numbers start over and it replays
-                // its (new) buffer from the beginning.
-                prefs.edit().putString(KEY_BOOT_ID, bootId).putLong(KEY_LAST_SEQ, 0).apply();
+            headAtConnect = message.optLong("lastSeq", Long.MAX_VALUE);
+            connectedBootId = message.optString("bootId", null);
+            synchronized (SessionMonitorService.class) {
+                SessionMonitorCursor cursor = loadCursor(prefs);
+                if (!cursor.sameRun(connectedBootId)) saveCursor(prefs, cursor);
             }
             return;
         }
@@ -281,23 +298,48 @@ public class SessionMonitorService extends Service {
         JSONObject event = message.optJSONObject("event");
         if (event == null) return;
         long seq = event.optLong("seq", 0);
-        if (seq <= prefs.getLong(KEY_LAST_SEQ, 0)) return;
-        prefs.edit()
-            .putLong(KEY_LAST_SEQ, seq)
-            .putLong(KEY_LAST_EVENT_AT, System.currentTimeMillis())
-            .apply();
-
         String severity = event.optString("severity", "info");
-        if (appInForeground) return;
-        if (severityRank(severity) < severityRank(prefs.getString(KEY_MIN_SEVERITY, "warning"))) return;
-        postEventNotification(seq, severity, event.optString("title", ""), event.optString("message", ""));
+        synchronized (SessionMonitorService.class) {
+            // Read again under the lock: the app may have shown the event in its summary.
+            SessionMonitorCursor cursor = loadCursor(prefs);
+            if (!cursor.isNew(seq)) return;
+            // A late event of the previous rig, after the app switched to another one.
+            if (connectedBootId != null && !connectedBootId.equals(cursor.bootId)) return;
+            String streamUrl = prefs.getString(KEY_STREAM_URL, null);
+            boolean appShowsToasts = streamUrl != null && streamUrl.equals(toastsShownFor);
+            boolean settled =
+                severityRank(severity) < severityRank(prefs.getString(KEY_MIN_SEVERITY, "warning"))
+                    || SessionMonitorCursor.shownByApp(
+                        appShowsToasts, event.optString("source", ""), seq, headAtConnect)
+                    || postEventNotification(
+                        seq, severity, event.optString("title", ""), event.optString("message", ""));
+            // Only now: if the process dies before this, the rig sends the event again.
+            cursor.received(seq, settled);
+            saveCursor(prefs, cursor);
+            prefs.edit().putLong(KEY_LAST_EVENT_AT, System.currentTimeMillis()).apply();
+        }
     }
 
-    static int severityRank(String severity) {
-        if ("error".equals(severity)) return 3;
-        if ("warning".equals(severity)) return 2;
-        if ("success".equals(severity)) return 1;
-        return 0;
+    private static int severityRank(String severity) {
+        return SessionMonitorCursor.severityRank(severity);
+    }
+
+    /** Callers hold the class lock: the service and the app both move the cursor. */
+    static SessionMonitorCursor loadCursor(SharedPreferences prefs) {
+        return new SessionMonitorCursor(
+            prefs.getString(KEY_BOOT_ID, null),
+            prefs.getLong(KEY_LAST_SEQ, 0),
+            prefs.getLong(KEY_COVERED_FROM, 0),
+            prefs.getLong(KEY_UNDELIVERED_SEQ, 0));
+    }
+
+    static void saveCursor(SharedPreferences prefs, SessionMonitorCursor cursor) {
+        prefs.edit()
+            .putString(KEY_BOOT_ID, cursor.bootId)
+            .putLong(KEY_LAST_SEQ, cursor.lastSeq)
+            .putLong(KEY_COVERED_FROM, cursor.coveredFrom)
+            .putLong(KEY_UNDELIVERED_SEQ, cursor.undeliveredSeq)
+            .apply();
     }
 
     // ------------------------------------------------------------------ notifications
@@ -379,9 +421,10 @@ public class SessionMonitorService extends Service {
         }
     }
 
+    /** @return whether the notification went out */
     @SuppressLint("MissingPermission") // guarded by canPostNotifications()
-    private void postEventNotification(long seq, String severity, String title, String message) {
-        if (!canPostNotifications()) return;
+    private boolean postEventNotification(long seq, String severity, String title, String message) {
+        if (!canPostNotifications()) return false;
         boolean alert = severityRank(severity) >= 2;
         String heading = title.isEmpty() ? label("defaultTitle", "PINS") : title;
         int icon = severityIcon(severity);
@@ -423,8 +466,10 @@ public class SessionMonitorService extends Service {
             NotificationManagerCompat manager = NotificationManagerCompat.from(this);
             manager.notify(id, notification);
             manager.notify(EVENT_SUMMARY_BASE_ID + severityRank(severity), summary);
+            return true;
         } catch (SecurityException e) {
             Log.w(TAG, "Notification permission revoked", e);
+            return false;
         }
     }
 
@@ -459,6 +504,8 @@ public class SessionMonitorService extends Service {
     }
 
     private boolean canPostNotifications() {
+        // The user can block all notifications of the app on every Android version.
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return false;
         if (Build.VERSION.SDK_INT < 33) return true;
         return ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
             == PackageManager.PERMISSION_GRANTED;

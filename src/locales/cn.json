@@ -1046,8 +1046,8 @@
         "background": "在后台通知我",
         "backgroundInfo": "在应用位于后台或被划掉时保持与设备的连接，并在手机上显示通知。运行期间 Android 会显示一条常驻通知。这会稍微多耗一些电，并且仅在手机处于设备 Wi-Fi 范围内时有效。",
         "backgroundUnsupported": "此设备暂不支持后台通知。再次打开应用时，你会看到期间发生事件的摘要。",
-        "monitorConnected": "正在监视设备",
-        "monitorConnecting": "正在连接设备…",
+        "watchingRig": "正在监视 {rig}",
+        "connectingRig": "正在连接 {rig}…",
         "batteryHint": "电池优化可能会在夜间中断连接。请允许 Touch-N-Stars 无限制运行。",
         "batteryButton": "打开电池设置",
         "permissionDenied": "Touch-N-Stars 的通知已被阻止。请在 Android 设置中允许。",
@@ -1079,6 +1079,7 @@
         "testSent": "{seconds} 秒后发送测试通知。请现在将应用切到后台。",
         "catchUpTitle": "你离开期间",
         "catchUpMessage": "{count} 个设备事件：",
+        "catchUpIncomplete": "更早的事件已不再保存在设备上，因此此列表不完整。",
         "native": {
           "channelService": "会话监视",
           "channelAlerts": "设备警报",

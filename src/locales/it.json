@@ -1046,8 +1046,8 @@
         "background": "Avvisami in background",
         "backgroundInfo": "Mantiene aperta una connessione al setup mentre l'app è in background o chiusa dalle recenti, e mostra notifiche sul telefono. Android mostra una notifica permanente mentre è attivo. Consuma un po' più di batteria e funziona solo finché il telefono è nel raggio Wi-Fi del setup.",
         "backgroundUnsupported": "Le notifiche in background non sono ancora disponibili su questo dispositivo. Quando riapri l'app ricevi un riepilogo di quanto accaduto.",
-        "monitorConnected": "Monitoraggio del setup attivo",
-        "monitorConnecting": "Connessione al setup…",
+        "watchingRig": "Sorveglianza di {rig} attiva",
+        "connectingRig": "Connessione a {rig}…",
         "batteryHint": "L'ottimizzazione della batteria può interrompere la connessione di notte. Consenti a Touch-N-Stars di funzionare senza restrizioni.",
         "batteryButton": "Apri impostazioni batteria",
         "permissionDenied": "Le notifiche sono bloccate per Touch-N-Stars. Consentile nelle impostazioni di Android.",
@@ -1079,6 +1079,7 @@
         "testSent": "Notifica di prova tra {seconds} s. Metti ora l'app in background.",
         "catchUpTitle": "Mentre eri via",
         "catchUpMessage": "{count} eventi del setup:",
+        "catchUpIncomplete": "Gli eventi più vecchi non sono più salvati sul setup, quindi l'elenco è incompleto.",
         "native": {
           "channelService": "Monitor sessione",
           "channelAlerts": "Allarmi del setup",

@@ -1046,8 +1046,8 @@
         "background": "Avisarme en segundo plano",
         "backgroundInfo": "Mantiene una conexión con el equipo mientras la app está en segundo plano o deslizada fuera, y muestra notificaciones en el teléfono. Android muestra una notificación permanente mientras funciona. Usa algo más de batería y solo funciona mientras el teléfono está dentro del alcance Wi-Fi del equipo.",
         "backgroundUnsupported": "Las notificaciones en segundo plano aún no están disponibles en este dispositivo. Al volver a abrir la app recibes un resumen de lo ocurrido.",
-        "monitorConnected": "Vigilando el equipo",
-        "monitorConnecting": "Conectando con el equipo…",
+        "watchingRig": "Vigilando {rig}",
+        "connectingRig": "Conectando con {rig}…",
         "batteryHint": "La optimización de batería puede cortar la conexión por la noche. Permite que Touch-N-Stars se ejecute sin restricciones.",
         "batteryButton": "Abrir ajustes de batería",
         "permissionDenied": "Las notificaciones están bloqueadas para Touch-N-Stars. Permítelas en los ajustes de Android.",
@@ -1079,6 +1079,7 @@
         "testSent": "Notificación de prueba en {seconds} s. Pon ahora la app en segundo plano.",
         "catchUpTitle": "Mientras estabas fuera",
         "catchUpMessage": "{count} eventos del equipo:",
+        "catchUpIncomplete": "Los eventos más antiguos ya no están guardados en el equipo, por lo que esta lista está incompleta.",
         "native": {
           "channelService": "Monitor de sesión",
           "channelAlerts": "Alertas del equipo",

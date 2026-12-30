@@ -8,12 +8,14 @@ class SignalRNotificationService {
     this.statusCallback = null;
     this.messageCallback = null;
     this.notificationCallback = null;
+    this.listeners = new Set();
 
     this._service = createSignalRService({
       name: 'SignalRNotificationService',
       path: '/hubs/notifications',
       emitStatus: (s) => {
         if (this.statusCallback) this.statusCallback(s);
+        this.listeners.forEach((listener) => listener.onStatus?.());
       },
       registerHandlers: (connection, ctx) => {
         connection.on('ReceiveNotification', (notification) => {
@@ -31,9 +33,19 @@ class SignalRNotificationService {
 
           if (this.notificationCallback) this.notificationCallback(notifObj);
           if (this.messageCallback) this.messageCallback(notifObj);
+          this.listeners.forEach((listener) => listener.onNotification?.(notifObj));
         });
       },
     });
+  }
+
+  /**
+   * For services beside the store, which owns the callbacks above: `onStatus()` after every
+   * change of the connection, `onNotification(notification)` for every received one.
+   */
+  addListener(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   setStatusCallback(callback) {
@@ -77,7 +89,9 @@ class SignalRNotificationService {
   }
 
   disconnect() {
-    return this._service.disconnect();
+    const stopped = this._service.disconnect();
+    this.listeners.forEach((listener) => listener.onStatus?.());
+    return stopped;
   }
 
   sendMessage(methodName, ...args) {

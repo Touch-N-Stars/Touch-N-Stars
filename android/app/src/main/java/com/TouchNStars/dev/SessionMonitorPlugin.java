@@ -32,34 +32,32 @@ import com.getcapacitor.annotation.PermissionCallback;
 )
 public class SessionMonitorPlugin extends Plugin {
 
-    @Override
-    public void load() {
-        // The plugin loads with the activity, i.e. in the foreground.
-        SessionMonitorService.appInForeground = true;
-    }
+    // Being visible is not enough: only the app knows whether its connection to the
+    // notification hub stands, see setToastsShown(). Everything here only takes that back.
 
     @Override
-    protected void handleOnResume() {
-        SessionMonitorService.appInForeground = true;
+    public void load() {
+        SessionMonitorService.toastsShownFor = null;
     }
 
     @Override
     protected void handleOnPause() {
-        SessionMonitorService.appInForeground = false;
+        SessionMonitorService.toastsShownFor = null;
     }
 
     @Override
     protected void handleOnDestroy() {
         // Swiped away / activity finished: the service keeps running on its own.
-        SessionMonitorService.appInForeground = false;
+        SessionMonitorService.toastsShownFor = null;
     }
 
     /**
-     * start({ streamUrl, token, minSeverity, rigName, bootId?, since?, labels? })
+     * start({ streamUrl, token, minSeverity, rigName, rigId, bootId?, since?, labels? })
      *
-     * bootId/since prime the cursor so the first connection does not replay events
-     * the user already saw in the app. They are ignored when the service already
-     * holds a cursor for the same stream.
+     * bootId/since prime the cursor: what happened before is left to the summary in the
+     * app. They are ignored while the service already watches the same stream.
+     *
+     * Rejects with STOPPED_BY_USER after a Stop in the notification, until allowStart().
      */
     @PluginMethod
     public void start(PluginCall call) {
@@ -87,30 +85,35 @@ public class SessionMonitorPlugin extends Plugin {
     private void startService(PluginCall call) {
         Context context = getContext();
         SharedPreferences prefs = SessionMonitorService.prefs(context);
+        if (prefs.getBoolean(SessionMonitorService.KEY_STOPPED_BY_USER, false)) {
+            call.reject("The monitor was stopped in the notification", "STOPPED_BY_USER");
+            return;
+        }
         String streamUrl = call.getString("streamUrl");
+        boolean watching = prefs.getBoolean(SessionMonitorService.KEY_ENABLED, false);
         SharedPreferences.Editor editor = prefs.edit()
             .putBoolean(SessionMonitorService.KEY_ENABLED, true)
             .putString(SessionMonitorService.KEY_TOKEN, call.getString("token", ""))
             .putString(SessionMonitorService.KEY_MIN_SEVERITY, call.getString("minSeverity", "warning"))
+            .putString(SessionMonitorService.KEY_RIG_ID, call.getString("rigId"))
             .putString(SessionMonitorService.KEY_RIG_NAME, call.getString("rigName", "PINS"));
 
         JSObject labels = call.getObject("labels");
         if (labels != null) editor.putString(SessionMonitorService.KEY_LABELS, labels.toString());
 
-        // A different rig (or first start): take the cursor the app hands over.
-        if (!streamUrl.equals(prefs.getString(SessionMonitorService.KEY_STREAM_URL, null))
-            || prefs.getString(SessionMonitorService.KEY_BOOT_ID, null) == null) {
-            editor.putString(SessionMonitorService.KEY_STREAM_URL, streamUrl);
-            String bootId = call.getString("bootId");
-            if (bootId != null) {
-                editor.putString(SessionMonitorService.KEY_BOOT_ID, bootId);
-            } else {
-                editor.remove(SessionMonitorService.KEY_BOOT_ID);
+        synchronized (SessionMonitorService.class) {
+            // A different rig, a first start or one after a stop: take the cursor the app
+            // hands over, instead of posting everything that happened in between.
+            if (!watching
+                || !streamUrl.equals(prefs.getString(SessionMonitorService.KEY_STREAM_URL, null))
+                || prefs.getString(SessionMonitorService.KEY_BOOT_ID, null) == null) {
+                editor.putString(SessionMonitorService.KEY_STREAM_URL, streamUrl);
+                Long since = call.getLong("since");
+                SessionMonitorService.saveCursor(prefs, SessionMonitorCursor.startingAt(
+                    call.getString("bootId"), since != null ? since : 0));
             }
-            Long since = call.getLong("since");
-            editor.putLong(SessionMonitorService.KEY_LAST_SEQ, since != null ? Math.max(0, since) : 0);
+            editor.apply();
         }
-        editor.apply();
 
         try {
             ContextCompat.startForegroundService(context, new Intent(context, SessionMonitorService.class));
@@ -131,6 +134,37 @@ public class SessionMonitorPlugin extends Plugin {
         SessionMonitorService.running = false;
         SessionMonitorService.connected = false;
         call.resolve(status());
+    }
+
+    /** The user switched the monitor on again after stopping it in the notification. */
+    @PluginMethod
+    public void allowStart(PluginCall call) {
+        SessionMonitorService.prefs(getContext()).edit()
+            .putBoolean(SessionMonitorService.KEY_STOPPED_BY_USER, false)
+            .apply();
+        call.resolve(status());
+    }
+
+    /** setToastsShown({ streamUrl | null }): the rig whose notifications the app shows now. */
+    @PluginMethod
+    public void setToastsShown(PluginCall call) {
+        SessionMonitorService.toastsShownFor = call.getString("streamUrl");
+        call.resolve();
+    }
+
+    /** acknowledge({ bootId, seq }): the app showed everything up to seq. */
+    @PluginMethod
+    public void acknowledge(PluginCall call) {
+        Long seq = call.getLong("seq");
+        if (seq != null) {
+            SharedPreferences prefs = SessionMonitorService.prefs(getContext());
+            synchronized (SessionMonitorService.class) {
+                SessionMonitorCursor cursor = SessionMonitorService.loadCursor(prefs);
+                cursor.acknowledge(call.getString("bootId"), seq);
+                SessionMonitorService.saveCursor(prefs, cursor);
+            }
+        }
+        call.resolve();
     }
 
     @PluginMethod
@@ -163,8 +197,17 @@ public class SessionMonitorPlugin extends Plugin {
         result.put("running", SessionMonitorService.running);
         result.put("connected", SessionMonitorService.connected);
         result.put("streamUrl", prefs.getString(SessionMonitorService.KEY_STREAM_URL, null));
-        result.put("bootId", prefs.getString(SessionMonitorService.KEY_BOOT_ID, null));
-        result.put("lastSeq", prefs.getLong(SessionMonitorService.KEY_LAST_SEQ, 0));
+        result.put("rigId", prefs.getString(SessionMonitorService.KEY_RIG_ID, null));
+        result.put("rigName", prefs.getString(SessionMonitorService.KEY_RIG_NAME, null));
+        result.put("stoppedByUser", prefs.getBoolean(SessionMonitorService.KEY_STOPPED_BY_USER, false));
+        SessionMonitorCursor cursor;
+        synchronized (SessionMonitorService.class) {
+            cursor = SessionMonitorService.loadCursor(prefs);
+        }
+        result.put("bootId", cursor.bootId);
+        result.put("lastSeq", cursor.lastSeq);
+        result.put("coveredFrom", cursor.coveredFrom);
+        result.put("deliveredSeq", cursor.deliveredSeq());
         long lastEventAt = prefs.getLong(SessionMonitorService.KEY_LAST_EVENT_AT, 0);
         result.put("lastEventAt", lastEventAt > 0 ? lastEventAt : null);
         result.put("notificationsGranted",

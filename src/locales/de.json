@@ -1087,8 +1087,8 @@
         "background": "Im Hintergrund benachrichtigen",
         "backgroundInfo": "Hält eine Verbindung zum Rig offen, während die App im Hintergrund ist oder weggewischt wurde, und zeigt Benachrichtigungen auf dem Telefon. Android zeigt dabei eine dauerhafte Benachrichtigung. Das braucht etwas mehr Akku und funktioniert nur, solange das Telefon in WLAN-Reichweite des Rigs ist.",
         "backgroundUnsupported": "Benachrichtigungen im Hintergrund sind auf diesem Gerät noch nicht verfügbar. Wenn du die App wieder öffnest, bekommst du eine Zusammenfassung des Geschehenen.",
-        "monitorConnected": "Rig wird überwacht",
-        "monitorConnecting": "Verbinde mit dem Rig…",
+        "watchingRig": "{rig} wird überwacht",
+        "connectingRig": "Verbindung zu {rig} wird aufgebaut…",
         "batteryHint": "Die Akku-Optimierung kann die Verbindung nachts beenden. Erlaube Touch-N-Stars, ohne Einschränkungen zu laufen.",
         "batteryButton": "Akku-Einstellungen öffnen",
         "permissionDenied": "Benachrichtigungen sind für Touch-N-Stars blockiert. Erlaube sie in den Android-Einstellungen.",
@@ -1120,6 +1120,7 @@
         "testSent": "Testbenachrichtigung in {seconds} s. Schick die App jetzt in den Hintergrund.",
         "catchUpTitle": "Während du weg warst",
         "catchUpMessage": "{count} Rig-Ereignisse:",
+        "catchUpIncomplete": "Ältere Ereignisse sind auf dem Rig nicht mehr gespeichert, die Liste ist unvollständig.",
         "native": {
           "channelService": "Sitzungsüberwachung",
           "channelAlerts": "Rig-Warnungen",

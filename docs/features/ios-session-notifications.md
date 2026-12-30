@@ -13,7 +13,7 @@ notifications. The protocol and cursor rules are the same as on Android.
 | File | Target | Role |
 | --- | --- | --- |
 | `ios/App/App/SessionMonitorPlugin.swift` | App | Capacitor plugin `SessionMonitor` (same JS API as Android). Registered in `MainViewController.swift`. |
-| `ios/App/App/SessionMonitorShared.swift` | **App and PushProvider** | Constants, App Group storage (cursor, foreground flag) |
+| `ios/App/App/SessionMonitorShared.swift` | **App and PushProvider** | Constants, App Group storage (cursor, what the app shows itself) |
 | `ios/App/PushProvider/PushProvider.swift` | PushProvider | `NEAppPushProvider` subclass: WebSocket, reconnect, watchdog, notifications |
 | `ios/App/PushProvider/Info.plist` | PushProvider | Extension point `com.apple.networkextension.app-push`, ATS for local `ws://` |
 | `ios/App/PushProvider/PushProvider.entitlements` | PushProvider | `app-push-provider`, App Group |
@@ -64,14 +64,20 @@ The bundle ID, App Group and extension ID are constants in
   and the client Wi-Fi), per rig, at most 10. The card under PINS → System lists them and
   can forget them. The extension only runs on those networks. Elsewhere only ntfy reaches
   the user, and only while the Pi has internet.
-- **Foreground.** The app writes a foreground flag into the App Group. While it is set, the
-  extension only advances the cursor and does not post notifications, because the in-app
-  toasts already show the events.
-- **Cursor.** `bootId`/`lastSeq` live in the App Group. A new configuration (new rig, first
+- **App open.** The app shows the PINS notifications as toasts itself. While its connection
+  to the notification hub of the watched rig stands, it writes a claim into the App Group
+  (`setToastsShown`). Only then the extension leaves out live PINS notifications
+  (`source: "nina"`). It still posts alerts of the Raspberry Pi, which never reach the hub,
+  and events the rig sends again after a reconnect. The claim runs out after 15 s unless the
+  app renews it, so a crashed app cannot silence the phone.
+- **Cursor.** `bootId`/`lastSeq` live in the App Group. `lastSeq` is what was received,
+  `deliveredSeq` how far the user was told: an event that could not be posted (notifications
+  blocked) is left to the summary in the app, which answers with `acknowledge`. A new configuration (new rig, first
   start) hands over the app's cursor through `providerConfiguration` (`configId`,
   `initialBootId`, `initialSince`), so the first connection does not replay the buffer.
 - **No App Group.** If the App Group entitlement is missing, everything still works except
-  the foreground flag and the status the app shows ("Watching the rig").
+  the claim of the app (events then appear twice while it is open) and the connection state
+  the app shows ("Watching ...").
 
 ## Testing (real device only, the extension does not run in the Simulator)
 

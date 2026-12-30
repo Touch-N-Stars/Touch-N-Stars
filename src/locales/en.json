@@ -1087,8 +1087,8 @@
         "background": "Notify me in the background",
         "backgroundInfo": "Keeps a connection to the rig open while the app is in the background or swiped away, and shows phone notifications. Android shows a permanent notification while this runs. It uses a little more battery and only works while the phone is in Wi-Fi range of the rig.",
         "backgroundUnsupported": "Background notifications are not available on this device yet. When you open the app again you get a summary of what happened.",
-        "monitorConnected": "Watching the rig",
-        "monitorConnecting": "Connecting to the rig…",
+        "watchingRig": "Watching {rig}",
+        "connectingRig": "Connecting to {rig}…",
         "batteryHint": "Battery optimisation can stop the connection at night. Allow Touch-N-Stars to run without restrictions.",
         "batteryButton": "Open battery settings",
         "permissionDenied": "Notifications are blocked for Touch-N-Stars. Allow them in the Android settings.",
@@ -1120,6 +1120,7 @@
         "testSent": "Test notification in {seconds} s. Put the app in the background now.",
         "catchUpTitle": "While you were away",
         "catchUpMessage": "{count} rig events:",
+        "catchUpIncomplete": "Older events are no longer stored on the rig, so this list is incomplete.",
         "native": {
           "channelService": "Session monitor",
           "channelAlerts": "Rig alerts",

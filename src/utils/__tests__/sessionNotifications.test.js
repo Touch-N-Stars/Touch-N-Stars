@@ -5,6 +5,8 @@ import {
   isRelayResponse,
   MAX_RIG_SSIDS,
   mergeSsids,
+  notificationKey,
+  planDelivery,
   severityAtLeast,
   sinceForCursor,
   ssidsFromWifiStatus,
@@ -59,7 +61,7 @@ test('the cursor moves to the newest seen event and never backwards in one run',
   );
 });
 
-test('the summary counts relevant events, keeps the worst severity and the newest three', () => {
+test('the summary counts relevant events and shows the worst first, then the newest', () => {
   const events = [
     event(1, 'info'),
     event(2, 'warning', 'Star lost', 'Guider'),
@@ -72,7 +74,7 @@ test('the summary counts relevant events, keeps the worst severity and the newes
   assert.equal(summary.worst, 'error');
   assert.deepEqual(
     summary.latest.map((e) => e.seq),
-    [5, 4, 3]
+    [3, 5, 4]
   );
   assert.equal(summarizeMissedEvents([event(1, 'info')], 'warning'), null);
   assert.equal(summarizeMissedEvents([], 'info'), null);
@@ -108,4 +110,87 @@ test('SSIDs are read from the daemon Wi-Fi status and its connections', () => {
   );
   assert.deepEqual(ssidsFromWifiStatus({ Success: false }), []);
   assert.deepEqual(ssidsFromWifiStatus(null), []);
+});
+
+const pins = (seq, severity, message) => ({ ...event(seq, severity, message), source: 'nina' });
+const host = (seq, severity, message) => ({ ...event(seq, severity, message), source: 'system' });
+const relay = (events, extra = {}) => ({
+  bootId: 'a',
+  lastSeq: events.at(-1)?.seq ?? 0,
+  events,
+  ...extra,
+});
+const seqs = (plan) => plan.unseen.map((e) => e.seq);
+const toast = (message) => ({ key: notificationKey({ message }), at: 0 });
+
+test('only a notification the app really showed as a toast counts as seen', () => {
+  const events = [pins(1, 'warning', 'Star lost'), host(2, 'warning', 'Low disk space')];
+  const options = { minSeverity: 'warning', since: 0 };
+
+  assert.deepEqual(seqs(planDelivery(relay(events), options)), [1, 2]);
+  const plan = planDelivery(relay(events), {
+    ...options,
+    toasts: [toast(' Star lost '), toast('Low disk space')],
+  });
+  assert.deepEqual(seqs(plan), [2], 'alerts of the Raspberry Pi never come as a toast');
+  assert.equal(plan.openToasts.length, 1);
+});
+
+test('one toast accounts for one of several equal notifications', () => {
+  const events = [pins(1, 'warning', 'Star lost'), pins(2, 'warning', 'Star lost')];
+  const plan = planDelivery(relay(events), {
+    minSeverity: 'warning',
+    since: 0,
+    toasts: [toast('Star lost')],
+  });
+  assert.deepEqual(seqs(plan), [2]);
+});
+
+test('the monitor accounts for what reached the user, not for what it received', () => {
+  const events = [3, 4, 5, 6].map((seq) => pins(seq, 'error', `m${seq}`));
+  const monitor = { bootId: 'a', coveredFrom: 3, deliveredSeq: 5, lastSeq: 6 };
+  const options = { minSeverity: 'warning', since: 2 };
+
+  assert.deepEqual(seqs(planDelivery(relay(events), { ...options, monitor })), [3, 6]);
+  assert.deepEqual(
+    seqs(planDelivery(relay(events), { ...options, monitor: { ...monitor, bootId: 'b' } })),
+    [3, 4, 5, 6],
+    'the monitor of another rig says nothing about this one'
+  );
+});
+
+test('what a connected monitor is about to show stays open', () => {
+  const events = [pins(1, 'error'), pins(2, 'error')];
+  const monitor = {
+    bootId: 'a',
+    enabled: true,
+    connected: true,
+    coveredFrom: 0,
+    deliveredSeq: 1,
+    lastSeq: 1,
+  };
+  const options = { minSeverity: 'warning', since: 0 };
+  const waiting = planDelivery(relay(events), { ...options, monitor });
+  assert.deepEqual(seqs(waiting), []);
+  assert.equal(waiting.processedSeq, 1);
+
+  const offline = planDelivery(relay(events), {
+    ...options,
+    monitor: { ...monitor, connected: false },
+  });
+  assert.deepEqual(seqs(offline), [2]);
+  assert.equal(offline.processedSeq, 2);
+});
+
+test('events the relay dropped are reported unless the monitor had shown them', () => {
+  const payload = relay([pins(20, 'info')], { truncated: true });
+  const options = { minSeverity: 'warning', since: 5 };
+  const monitor = { bootId: 'a', coveredFrom: 5, deliveredSeq: 19, lastSeq: 19 };
+
+  assert.equal(planDelivery(payload, options).incomplete, true);
+  assert.equal(planDelivery(payload, { ...options, monitor }).incomplete, false);
+  assert.equal(
+    planDelivery(payload, { ...options, monitor: { ...monitor, deliveredSeq: 18 } }).incomplete,
+    true
+  );
 });

@@ -1046,8 +1046,8 @@
         "background": "Op de achtergrond melden",
         "backgroundInfo": "Houdt een verbinding met de rig open terwijl de app op de achtergrond staat of weggeveegd is, en toont meldingen op de telefoon. Android toont zolang een permanente melding. Dit kost iets meer batterij en werkt alleen zolang de telefoon binnen wifi-bereik van de rig is.",
         "backgroundUnsupported": "Meldingen op de achtergrond zijn op dit apparaat nog niet beschikbaar. Als je de app weer opent, krijg je een overzicht van wat er gebeurd is.",
-        "monitorConnected": "Rig wordt bewaakt",
-        "monitorConnecting": "Verbinden met de rig…",
+        "watchingRig": "{rig} wordt bewaakt",
+        "connectingRig": "Verbinden met {rig}…",
         "batteryHint": "Batterijoptimalisatie kan de verbinding 's nachts verbreken. Sta Touch-N-Stars toe zonder beperkingen te draaien.",
         "batteryButton": "Batterij-instellingen openen",
         "permissionDenied": "Meldingen zijn geblokkeerd voor Touch-N-Stars. Sta ze toe in de Android-instellingen.",
@@ -1079,6 +1079,7 @@
         "testSent": "Testmelding over {seconds} s. Zet de app nu op de achtergrond.",
         "catchUpTitle": "Terwijl je weg was",
         "catchUpMessage": "{count} rig-gebeurtenissen:",
+        "catchUpIncomplete": "Oudere gebeurtenissen zijn niet meer op de rig opgeslagen, deze lijst is onvolledig.",
         "native": {
           "channelService": "Sessiebewaking",
           "channelAlerts": "Rig-waarschuwingen",

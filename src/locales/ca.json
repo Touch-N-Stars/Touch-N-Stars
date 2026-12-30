@@ -1087,8 +1087,8 @@
         "background": "Avisa'm en segon pla",
         "backgroundInfo": "Manté una connexió amb l'equip mentre l'app és en segon pla o lliscada fora, i mostra notificacions al telèfon. Android mostra una notificació permanent mentre funciona. Fa servir una mica més de bateria i només funciona mentre el telèfon és a l'abast del Wi-Fi de l'equip.",
         "backgroundUnsupported": "Les notificacions en segon pla encara no estan disponibles en aquest dispositiu. Quan tornis a obrir l'app rebràs un resum del que ha passat.",
-        "monitorConnected": "Vigilant l'equip",
-        "monitorConnecting": "Connectant amb l'equip…",
+        "watchingRig": "S'està vigilant {rig}",
+        "connectingRig": "S'està connectant a {rig}…",
         "batteryHint": "L'optimització de bateria pot tallar la connexió a la nit. Permet que Touch-N-Stars s'executi sense restriccions.",
         "batteryButton": "Obre la configuració de bateria",
         "permissionDenied": "Les notificacions estan bloquejades per a Touch-N-Stars. Permet-les a la configuració d'Android.",
@@ -1120,6 +1120,7 @@
         "testSent": "Notificació de prova d'aquí a {seconds} s. Posa ara l'app en segon pla.",
         "catchUpTitle": "Mentre eres fora",
         "catchUpMessage": "{count} esdeveniments de l'equip:",
+        "catchUpIncomplete": "Els esdeveniments més antics ja no estan desats a l'equip, per això la llista és incompleta.",
         "native": {
           "channelService": "Monitor de sessió",
           "channelAlerts": "Alertes de l'equip",

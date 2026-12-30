@@ -15,6 +15,10 @@
  *     app collects those network names (matchSSIDs) whenever it reaches the rig.
  * - Catch-up (all platforms): on resume or cold start, a toast summarises what
  *   happened since this device last looked.
+ *
+ * While the app is open it shows the PINS notifications from the hub as toasts. Alerts of
+ * the Raspberry Pi do not go over that hub, so a check every minute shows those that the
+ * background monitor did not already show.
  */
 import { reactive, watch } from 'vue';
 import { Capacitor } from '@capacitor/core';
@@ -23,8 +27,10 @@ import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useToastStore } from '@/store/toastStore';
 import apiPinsService from '@/services/apiPinsService';
+import signalRNotificationService from '@/services/signalRNotificationService';
 import { resolvePinsDaemonApiToken } from '@/services/api/core';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
+import { createPoller } from '@/utils/poller';
 import { SessionMonitor } from '@/utils/sessionMonitor';
 import { WifiSignal } from '@/utils/wifiSignal';
 import { readStoredJson, writeStoredJson } from '@/utils/safeStorage';
@@ -32,6 +38,8 @@ import {
   advanceCursor,
   isRelayResponse,
   mergeSsids,
+  notificationKey,
+  planDelivery,
   sinceForCursor,
   ssidsFromWifiStatus,
   summarizeMissedEvents,
@@ -44,6 +52,12 @@ const HEAD_SINCE = 2147483647;
 // A cursor older than this is from another night; skip the summary, just resync.
 const STALE_CURSOR_MS = 18 * 60 * 60 * 1000;
 const RESUME_WAIT_MS = 30000;
+// The whole buffer of the relay. A smaller limit drops the oldest events without a word.
+const RELAY_BUFFER = 500;
+const FOREGROUND_CHECK_MS = 60 * 1000;
+// The hub and the relay deliver the same notification within moments. A toast without its
+// relay event after this time stands for nothing any more.
+const TOAST_MATCH_MS = 2 * 60 * 1000;
 
 export const sessionNotificationState = reactive({
   // null: unknown yet, false: the daemon has no notify relay (update pinsdaemon)
@@ -53,7 +67,14 @@ export const sessionNotificationState = reactive({
 });
 
 let initialized = false;
-let catchUpRunning = false;
+let deliveryRunning = false;
+// The rig whose missed events were brought up; before that the summary has to come first.
+let caughtUpHost = '';
+// Hub notifications this app showed ({ key, at }) that the relay has not confirmed yet.
+let toasts = [];
+// Bumped when the user switches the monitor on, so an older status cannot switch it off again.
+let userStarts = 0;
+let monitorChange = Promise.resolve();
 
 export function isBackgroundMonitorSupported() {
   const platform = Capacitor.getPlatform();
@@ -143,10 +164,28 @@ function rigName(settingsStore) {
   return instance?.name || settingsStore.connection.ip || 'PINS';
 }
 
+/** The selected rig, independent of the address it is currently reached at. */
+function currentRigId(settingsStore) {
+  const { ip, instances } = settingsStore.connection;
+  const selected = instances?.find((entry) => entry.id === settingsStore.selectedInstanceId);
+  return selected && selected.ip === ip ? selected.id : ip || '';
+}
+
 export async function refreshMonitorStatus() {
   if (!isBackgroundMonitorSupported()) return null;
   try {
-    sessionNotificationState.monitor = await SessionMonitor.getStatus();
+    const startsBefore = userStarts;
+    const status = await SessionMonitor.getStatus();
+    sessionNotificationState.monitor = status;
+    // Stopped in the Android notification: that is the user's decision, also for the app.
+    const settingsStore = useSettingsStore();
+    if (
+      status?.stoppedByUser &&
+      startsBefore === userStarts &&
+      settingsStore.sessionNotifications.background
+    ) {
+      settingsStore.setSessionNotifications({ background: false });
+    }
   } catch (error) {
     sessionNotificationState.monitor = null;
     console.warn('[SessionNotifications] status failed:', error?.message || error);
@@ -154,28 +193,76 @@ export async function refreshMonitorStatus() {
   return sessionNotificationState.monitor;
 }
 
+/** The user switches the monitor on or off; the only way back after a Stop on the phone. */
+export async function setBackgroundMonitor(enabled) {
+  if (enabled && isBackgroundMonitorSupported()) {
+    userStarts += 1;
+    await SessionMonitor.allowStart();
+    userStarts += 1;
+  }
+  useSettingsStore().setSessionNotifications({ background: enabled });
+  await applyBackgroundMonitor();
+}
+
 /**
- * Starts, restarts or stops the background monitor to match the settings. Only stops on
- * an explicit user choice: `isPINS` drops while the app reconnects, and that must not
- * kill the monitor that is supposed to cover exactly those moments.
+ * Starts, restarts or stops the background monitor to match the settings and the selected
+ * rig. It watches one rig, the selected one: choosing another one stops it right away,
+ * whether or not the new rig can be watched. A lost connection stops nothing: `isPINS` drops
+ * while the app reconnects, and the monitor is supposed to cover exactly those moments.
  */
-export async function applyBackgroundMonitor() {
-  if (!isBackgroundMonitorSupported()) return;
+export function applyBackgroundMonitor() {
+  if (!isBackgroundMonitorSupported()) return Promise.resolve();
+  // One after the other: a start for the previous rig must not overtake a stop.
+  monitorChange = monitorChange.then(matchMonitorToSettings).catch((error) => {
+    console.warn('[SessionNotifications] monitor change failed:', error?.message || error);
+  });
+  return monitorChange;
+}
+
+/** Connected and checked: standard N.I.N.A., not a PINS that is still being recognised. */
+function answersWithoutPins(store) {
+  return store.isBackendReachable && store.pinsCheckResolvedOnce && !store.isPINS;
+}
+
+async function stopMonitor() {
+  sessionNotificationState.monitor = await SessionMonitor.stop();
+}
+
+async function matchMonitorToSettings() {
   const settingsStore = useSettingsStore();
   const store = apiStore();
   sessionNotificationState.error = '';
 
+  const status = await refreshMonitorStatus();
+  const rigId = currentRigId(settingsStore);
   if (!settingsStore.sessionNotifications.background) {
-    const status = await refreshMonitorStatus();
-    if (status?.enabled) {
-      sessionNotificationState.monitor = await SessionMonitor.stop();
+    if (status?.enabled) await stopMonitor();
+    return;
+  }
+  if (status?.enabled && status.rigId !== rigId) await stopMonitor();
+  if (!settingsStore.connection.ip) return;
+
+  const head = store.isPINS ? await fetchNotifications(HEAD_SINCE, 1) : null;
+  if (!head) {
+    // The address of this rig was edited and leads to one that cannot be watched: it
+    // answered, as standard N.I.N.A. or with a daemon without the relay.
+    const cannotBeWatched = store.isPINS
+      ? sessionNotificationState.relayAvailable === false
+      : answersWithoutPins(store);
+    const active = sessionNotificationState.monitor;
+    if (
+      cannotBeWatched &&
+      active?.enabled &&
+      active.streamUrl !== apiPinsService.getPinsNotificationStreamUrl()
+    ) {
+      await stopMonitor();
     }
     return;
   }
-  if (!store.isPINS || !settingsStore.connection.ip) return;
-
-  const head = await fetchNotifications(HEAD_SINCE, 1);
-  if (!head) return;
+  // Decided while the rig was asked: the next run in the queue takes care of it.
+  if (!settingsStore.sessionNotifications.background || rigId !== currentRigId(settingsStore)) {
+    return;
+  }
   const ssids = isIos() ? await collectRigSsids(settingsStore) : undefined;
   try {
     sessionNotificationState.monitor = await SessionMonitor.start({
@@ -183,12 +270,17 @@ export async function applyBackgroundMonitor() {
       streamUrl: apiPinsService.getPinsNotificationStreamUrl(),
       token: resolvePinsDaemonApiToken(),
       minSeverity: settingsStore.sessionNotifications.minSeverity,
+      rigId,
       rigName: rigName(settingsStore),
       bootId: head.bootId,
       since: head.lastSeq,
       labels: monitorLabels(),
     });
   } catch (error) {
+    if (error?.code === 'STOPPED_BY_USER') {
+      await refreshMonitorStatus();
+      return;
+    }
     const t = i18n.global.t;
     sessionNotificationState.error =
       error?.code === 'PERMISSION_DENIED'
@@ -204,13 +296,6 @@ export async function applyBackgroundMonitor() {
       settingsStore.setSessionNotifications({ background: false });
     }
   }
-}
-
-/** Remember the newest event while the app is still in the foreground. */
-async function rememberHead() {
-  const settingsStore = useSettingsStore();
-  const head = await fetchNotifications(HEAD_SINCE, 1);
-  if (head) saveCursor(advanceCursor(loadCursor(), head, settingsStore.connection.ip));
 }
 
 function waitForBackend(store, timeoutMs) {
@@ -232,60 +317,139 @@ function waitForBackend(store, timeoutMs) {
   });
 }
 
+function showEvents(summary, { title, intro = [], incomplete = false }) {
+  const t = i18n.global.t;
+  const lines = (summary?.latest || []).map((event) =>
+    event.title ? `${event.title}: ${event.message}` : event.message
+  );
+  const hint = incomplete ? [t('components.settings.sessionNotifications.catchUpIncomplete')] : [];
+  // Events of unknown severity are missing: never less than a warning.
+  const type = toastTypeForSeverity(summary?.worst);
+  useToastStore().showToast({
+    type: incomplete && type === 'info' ? 'warning' : type,
+    title,
+    message: [...intro, ...lines, ...hint].join('\n'),
+    autoClose: type !== 'error',
+    autoCloseDelay: 12000,
+  });
+}
+
 /**
- * Shows a toast with what happened since this device last looked. On Android with the
- * monitor running, events the monitor already handled are skipped: the user got phone
- * notifications for those.
+ * Fetches everything after the cursor and shows what did not reach the user yet. The cursor
+ * moves only after that: a failed request or a crash in between shows it again.
+ *
+ * @param {(summary: object|null, incomplete: boolean) => void} show
  */
+async function deliverMissed(host, cursor, show) {
+  const settingsStore = useSettingsStore();
+  const { minSeverity } = settingsStore.sessionNotifications;
+  // By bootId alone: the same rig may be reached at another address now.
+  let since = sinceForCursor(cursor);
+  // Before the request: events that arrive meanwhile then belong to the monitor.
+  const monitor = await refreshMonitorStatus();
+  let payload = await fetchNotifications(since, RELAY_BUFFER);
+  if (payload && since > 0 && payload.bootId !== cursor.bootId) {
+    // The daemon restarted and counts from 1 again.
+    since = 0;
+    payload = await fetchNotifications(since, RELAY_BUFFER);
+  }
+  if (!payload || settingsStore.connection.ip !== host) return false;
+
+  const { unseen, processedSeq, incomplete, openToasts } = planDelivery(payload, {
+    minSeverity,
+    since,
+    monitor,
+    toasts,
+  });
+  const summary = summarizeMissedEvents(unseen, minSeverity);
+  if (summary || incomplete) show(summary, incomplete);
+
+  const seen = { bootId: payload.bootId, lastSeq: processedSeq, events: [] };
+  saveCursor(advanceCursor(cursor, seen, host));
+  toasts = openToasts.filter((toast) => Date.now() - toast.at < TOAST_MATCH_MS);
+  if (monitor?.bootId === payload.bootId && processedSeq > (monitor.deliveredSeq || 0)) {
+    // Otherwise the monitor would post what was just shown here.
+    await SessionMonitor.acknowledge({ bootId: payload.bootId, seq: processedSeq });
+  }
+  return true;
+}
+
+/** Shows a toast with what happened since this device last looked. */
 export async function runCatchUp() {
   const settingsStore = useSettingsStore();
   const store = apiStore();
-  if (catchUpRunning || !store.isPINS) return;
-  catchUpRunning = true;
+  if (deliveryRunning || !store.isPINS) return;
+  deliveryRunning = true;
   try {
     const host = settingsStore.connection.ip;
     const cursor = loadCursor();
-    const head = await fetchNotifications(HEAD_SINCE, 1);
-    if (!head) return;
-
     const stale = !cursor?.savedAt || Date.now() - cursor.savedAt > STALE_CURSOR_MS;
-    let since = sinceForCursor(cursor, { bootId: head.bootId, host });
-    const monitor = await refreshMonitorStatus();
-    if (monitor?.enabled && monitor.bootId === head.bootId) {
-      since = Math.max(since, monitor.lastSeq || 0);
-    }
 
-    if (!settingsStore.sessionNotifications.catchUp || stale || since >= head.lastSeq) {
+    if (!settingsStore.sessionNotifications.catchUp || stale) {
+      const head = await fetchNotifications(HEAD_SINCE, 1);
+      if (!head) return;
       saveCursor(advanceCursor(cursor, head, host));
+      caughtUpHost = host;
       return;
     }
 
-    const payload = await fetchNotifications(since, 200);
-    if (!payload) return;
-    saveCursor(advanceCursor(cursor, payload, host));
-
-    const summary = summarizeMissedEvents(
-      payload.events,
-      settingsStore.sessionNotifications.minSeverity
-    );
-    if (!summary) return;
     const t = i18n.global.t;
-    const lines = summary.latest.map((event) =>
-      event.title ? `${event.title}: ${event.message}` : event.message
+    const done = await deliverMissed(host, cursor, (summary, incomplete) =>
+      showEvents(summary, {
+        title: t('components.settings.sessionNotifications.catchUpTitle'),
+        intro: summary
+          ? [t('components.settings.sessionNotifications.catchUpMessage', { count: summary.count })]
+          : [],
+        incomplete,
+      })
     );
-    useToastStore().showToast({
-      type: toastTypeForSeverity(summary.worst),
-      title: t('components.settings.sessionNotifications.catchUpTitle'),
-      message: [
-        t('components.settings.sessionNotifications.catchUpMessage', { count: summary.count }),
-        ...lines,
-      ].join('\n'),
-      autoClose: summary.worst !== 'error',
-      autoCloseDelay: 12000,
-    });
+    if (done) caughtUpHost = host;
   } finally {
-    catchUpRunning = false;
+    deliveryRunning = false;
   }
+}
+
+/** While the app is open: alerts that neither a toast nor the background monitor showed. */
+export async function checkInForeground() {
+  const settingsStore = useSettingsStore();
+  const store = apiStore();
+  const host = settingsStore.connection.ip;
+  if (deliveryRunning || isAppBackgrounded.value || !store.isPINS || !store.isBackendReachable) {
+    return;
+  }
+  if (sessionNotificationState.relayAvailable === false) return;
+  if (caughtUpHost !== host) {
+    await runCatchUp();
+    return;
+  }
+  deliveryRunning = true;
+  try {
+    const t = i18n.global.t;
+    await deliverMissed(host, loadCursor(), (summary, incomplete) =>
+      showEvents(summary, {
+        title: t('components.settings.sessionNotifications.title'),
+        incomplete,
+      })
+    );
+  } finally {
+    deliveryRunning = false;
+  }
+}
+
+/**
+ * Tells the background monitor whose notifications the app shows as toasts right now, so the
+ * phone does not repeat them. Only with a working connection to the notification hub.
+ */
+export function updateToastsShown() {
+  if (!isBackgroundMonitorSupported()) return;
+  const shown =
+    !isAppBackgrounded.value &&
+    apiStore().isPINS &&
+    Boolean(signalRNotificationService.isSignalRConnected());
+  const streamUrl = shown ? apiPinsService.getPinsNotificationStreamUrl() : null;
+  void SessionMonitor.setToastsShown({ streamUrl }).catch((error) => {
+    console.warn('[SessionNotifications] toast state failed:', error?.message || error);
+  });
 }
 
 export function initSessionNotifications() {
@@ -299,7 +463,9 @@ export function initSessionNotifications() {
       settingsStore.sessionNotifications.background,
       settingsStore.sessionNotifications.minSeverity,
       store.isPINS,
+      answersWithoutPins(store),
       settingsStore.connection.ip,
+      settingsStore.selectedInstanceId,
       settingsStore.language,
     ],
     () => {
@@ -308,14 +474,40 @@ export function initSessionNotifications() {
     { immediate: true }
   );
 
+  signalRNotificationService.addListener({
+    onStatus: updateToastsShown,
+    onNotification: (notification) => {
+      toasts.push({ key: notificationKey(notification), at: Date.now() });
+      if (toasts.length > RELAY_BUFFER) toasts.shift();
+    },
+  });
+  // Another rig without a reload (setup wizard), or the same one at another address.
+  watch(
+    () => settingsStore.connection.ip,
+    () => {
+      sessionNotificationState.relayAvailable = null;
+      updateToastsShown();
+    },
+    { flush: 'sync' }
+  );
+  watch(
+    () => currentRigId(settingsStore),
+    () => {
+      toasts = [];
+    }
+  );
+  watch([() => store.isPINS, isAppBackgrounded], updateToastsShown, { immediate: true });
+
   // Cold start: the app may have been closed while things happened on the rig.
   void waitForBackend(store, 5 * 60 * 1000).then((ready) => {
     if (ready) void runCatchUp();
   });
+  createPoller(checkInForeground, FOREGROUND_CHECK_MS).start({ immediate: false });
 
   watch(isAppBackgrounded, async (backgrounded) => {
     if (backgrounded) {
-      if (store.isPINS) void rememberHead();
+      // The cursor stays where it is: what arrives from now on is not seen by anybody.
+      caughtUpHost = '';
       return;
     }
     if (!(await waitForBackend(store, RESUME_WAIT_MS))) return;

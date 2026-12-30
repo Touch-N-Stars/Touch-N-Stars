@@ -1046,8 +1046,8 @@
         "background": "Avisar-me em segundo plano",
         "backgroundInfo": "Mantém uma ligação ao equipamento aberta enquanto a app está em segundo plano ou foi deslizada para fora, e mostra notificações no telefone. O Android mostra uma notificação permanente enquanto isto corre. Gasta um pouco mais de bateria e só funciona enquanto o telefone estiver ao alcance do Wi-Fi do equipamento.",
         "backgroundUnsupported": "As notificações em segundo plano ainda não estão disponíveis neste dispositivo. Ao abrir novamente a app, recebe um resumo do que aconteceu.",
-        "monitorConnected": "A vigiar o equipamento",
-        "monitorConnecting": "A ligar ao equipamento…",
+        "watchingRig": "A vigiar {rig}",
+        "connectingRig": "A ligar a {rig}…",
         "batteryHint": "A otimização da bateria pode cortar a ligação durante a noite. Permita que o Touch-N-Stars funcione sem restrições.",
         "batteryButton": "Abrir definições de bateria",
         "permissionDenied": "As notificações estão bloqueadas para o Touch-N-Stars. Permita-as nas definições do Android.",
@@ -1079,6 +1079,7 @@
         "testSent": "Notificação de teste em {seconds} s. Coloque agora a app em segundo plano.",
         "catchUpTitle": "Enquanto esteve fora",
         "catchUpMessage": "{count} eventos do equipamento:",
+        "catchUpIncomplete": "Os eventos mais antigos já não estão guardados no equipamento, por isso esta lista está incompleta.",
         "native": {
           "channelService": "Monitor de sessão",
           "channelAlerts": "Alertas do equipamento",

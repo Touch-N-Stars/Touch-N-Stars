@@ -4,6 +4,10 @@
  * The app keeps a cursor { bootId, lastSeq } so it can tell which events the user
  * has not seen yet, both for the Android background monitor and for the catch-up
  * summary after a resume.
+ *
+ * Received is not the same as seen. An event counts as seen when the app got it over the
+ * PINS notification hub (that shows a toast) or when the background monitor says that it
+ * reached the user. Alerts of the Raspberry Pi only come over the relay.
  */
 
 export const SEVERITIES = ['info', 'success', 'warning', 'error'];
@@ -39,6 +43,65 @@ export function sinceForCursor(cursor, { bootId, host } = {}) {
   return Math.max(0, cursor.lastSeq);
 }
 
+/** What a PINS notification is recognised by: the hub sends no sequence number. */
+export function notificationKey({ title, message } = {}) {
+  return `${title || ''}\n${String(message || '').trim()}`;
+}
+
+/**
+ * Splits a /notifications response into what the user still has to be shown.
+ *
+ * @param {object} payload - response of the relay
+ * @param {object} options
+ * @param {string} options.minSeverity
+ * @param {number} options.since - the `since` the response was asked with
+ * @param {object|null} [options.monitor] - status of the background monitor
+ * @param {{ key: string }[]} [options.toasts] - toasts the app showed, by notificationKey()
+ * @returns {{ unseen: object[], processedSeq: number, incomplete: boolean, openToasts: object[] }}
+ *   the events to show, how far the response is dealt with then, whether the relay had
+ *   already dropped older events nobody saw, and the toasts it does not contain yet
+ */
+export function planDelivery(payload, { minSeverity, since, monitor = null, toasts = [] }) {
+  const watched = monitor?.bootId === payload.bootId ? monitor : null;
+  const coveredFrom = watched?.coveredFrom || 0;
+  const coveredTo = watched?.deliveredSeq || 0;
+  // Connected, but not there yet: the monitor shows these itself in a moment.
+  const monitorTakes = (seq) =>
+    Boolean(watched?.enabled && watched.connected) && seq > (watched.lastSeq || 0);
+
+  // The same message can come several times; each toast accounts for one of them.
+  const openToasts = [...toasts];
+  const shownAsToast = (event) => {
+    if (event.source !== 'nina') return false;
+    const key = notificationKey(event);
+    const index = openToasts.findIndex((toast) => toast.key === key);
+    if (index === -1) return false;
+    openToasts.splice(index, 1);
+    return true;
+  };
+
+  const unseen = [];
+  let processedSeq = payload.lastSeq;
+  for (const event of payload.events) {
+    if (monitorTakes(event.seq)) {
+      processedSeq = event.seq - 1;
+      break;
+    }
+    const covered = event.seq > coveredFrom && event.seq <= coveredTo;
+    const toasted = shownAsToast(event);
+    if (!covered && !toasted && severityAtLeast(event.severity, minSeverity)) unseen.push(event);
+  }
+
+  const oldest = payload.events[0]?.seq ?? payload.lastSeq + 1;
+  const gapCovered = coveredFrom <= since && coveredTo >= oldest - 1;
+  return {
+    unseen,
+    processedSeq,
+    incomplete: Boolean(payload.truncated) && !gapCovered,
+    openToasts,
+  };
+}
+
 /** Cursor after a /notifications response was consumed. */
 export function advanceCursor(cursor, payload, host) {
   const events = payload?.events || [];
@@ -66,8 +129,11 @@ export function summarizeMissedEvents(events, minSeverity = 'warning') {
   return {
     count: relevant.length,
     worst,
-    // Newest first, a handful is enough for a toast.
-    latest: relevant.slice(-3).reverse(),
+    // A handful is enough for a toast: the worst first, then the newest. An error must not
+    // disappear behind three later warnings.
+    latest: [...relevant]
+      .sort((a, b) => severityRank(b.severity) - severityRank(a.severity) || b.seq - a.seq)
+      .slice(0, 3),
   };
 }
 

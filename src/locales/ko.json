@@ -1087,8 +1087,8 @@
         "background": "백그라운드에서 알림 받기",
         "backgroundInfo": "앱이 백그라운드에 있거나 스와이프로 닫혀도 장비와의 연결을 유지하고 휴대폰에 알림을 표시합니다. 실행 중에는 Android가 상시 알림을 표시합니다. 배터리를 조금 더 사용하며, 휴대폰이 장비의 Wi-Fi 범위 안에 있을 때만 작동합니다.",
         "backgroundUnsupported": "이 기기에서는 아직 백그라운드 알림을 사용할 수 없습니다. 앱을 다시 열면 그동안의 일을 요약해서 보여 줍니다.",
-        "monitorConnected": "장비 감시 중",
-        "monitorConnecting": "장비에 연결 중…",
+        "watchingRig": "{rig} 감시 중",
+        "connectingRig": "{rig}에 연결 중…",
         "batteryHint": "배터리 최적화로 인해 밤에 연결이 끊길 수 있습니다. Touch-N-Stars가 제한 없이 실행되도록 허용하세요.",
         "batteryButton": "배터리 설정 열기",
         "permissionDenied": "Touch-N-Stars의 알림이 차단되어 있습니다. Android 설정에서 허용하세요.",
@@ -1120,6 +1120,7 @@
         "testSent": "{seconds}초 후 테스트 알림이 옵니다. 지금 앱을 백그라운드로 보내세요.",
         "catchUpTitle": "자리를 비운 동안",
         "catchUpMessage": "장비 이벤트 {count}건:",
+        "catchUpIncomplete": "오래된 이벤트는 장비에 더 이상 저장되어 있지 않아 이 목록은 완전하지 않습니다.",
         "native": {
           "channelService": "세션 모니터",
           "channelAlerts": "장비 경고",

@@ -4,9 +4,10 @@ import Foundation
 /// The file must be a member of BOTH targets (App and PushProvider).
 ///
 /// State lives in the App Group's UserDefaults so the extension and the app see the same
-/// cursor and foreground flag. Without the App Group entitlement `UserDefaults(suiteName:)`
-/// still works but is not shared: the extension then falls back to the initial cursor it
-/// gets through its providerConfiguration, and posts notifications while the app is open.
+/// cursor. Each key has one writer: the extension owns the cursor, the app what it showed.
+/// Without the App Group entitlement `UserDefaults(suiteName:)` still works but is not
+/// shared: the extension then falls back to the initial cursor it gets through its
+/// providerConfiguration, and posts notifications while the app is open.
 enum SessionMonitorShared {
     static let appGroup = "group.com.TouchNStars.dev"
     static let providerBundleIdentifier = "com.TouchNStars.dev.PushProvider"
@@ -16,6 +17,7 @@ enum SessionMonitorShared {
     static let configToken = "token"
     static let configMinSeverity = "minSeverity"
     static let configRigName = "rigName"
+    static let configRigId = "rigId"
     static let configLabels = "labels"
     static let configId = "configId"
     static let configInitialBootId = "initialBootId"
@@ -27,7 +29,19 @@ enum SessionMonitorShared {
     private static let keyLastEventAt = "sessionMonitor.lastEventAt"
     private static let keyAppliedConfigId = "sessionMonitor.appliedConfigId"
     private static let keyConnected = "sessionMonitor.connected"
-    private static let keyAppInForeground = "sessionMonitor.appInForeground"
+    private static let keyCoveredFrom = "sessionMonitor.coveredFrom"
+    private static let keyUndeliveredSeq = "sessionMonitor.undeliveredSeq"
+    private static let keyToastsShownFor = "sessionMonitor.toastsShownFor"
+    private static let keyToastsShownUntil = "sessionMonitor.toastsShownUntil"
+    private static let keyAckBootId = "sessionMonitor.ackBootId"
+    private static let keyAckSeq = "sessionMonitor.ackSeq"
+
+    /// Events from this source are the PINS notifications the app shows as toasts itself.
+    static let sourceAppToasts = "nina"
+    /// The app renews its claim well within this time. The claim outlives the app process,
+    /// so after a crash it has to run out by itself.
+    static let toastClaimDuration: TimeInterval = 15
+    static let toastClaimRenewal: TimeInterval = 5
 
     static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroup) ?? .standard
@@ -59,9 +73,64 @@ enum SessionMonitorShared {
         set { defaults.set(newValue, forKey: keyConnected) }
     }
 
-    static var appInForeground: Bool {
-        get { defaults.bool(forKey: keyAppInForeground) }
-        set { defaults.set(newValue, forKey: keyAppInForeground) }
+    // MARK: written by the extension
+
+    /// The extension answers for the events after this one, up to `deliveredSeq`.
+    static var coveredFrom: Int {
+        get { defaults.integer(forKey: keyCoveredFrom) }
+        set { defaults.set(newValue, forKey: keyCoveredFrom) }
+    }
+
+    /// The oldest event that did not reach the user, or 0.
+    static var undeliveredSeq: Int {
+        get { defaults.integer(forKey: keyUndeliveredSeq) }
+        set { defaults.set(newValue, forKey: keyUndeliveredSeq) }
+    }
+
+    static func resetCursor(bootId newBootId: String?, since: Int) {
+        bootId = newBootId
+        lastSeq = since
+        coveredFrom = since
+        undeliveredSeq = 0
+    }
+
+    // MARK: written by the app
+
+    /// Stream of the rig whose toasts the app shows right now, or nil.
+    static func claimToasts(for streamUrl: String?) {
+        defaults.set(streamUrl, forKey: keyToastsShownFor)
+        defaults.set(Date().timeIntervalSince1970 + toastClaimDuration, forKey: keyToastsShownUntil)
+    }
+
+    static func appShowsToasts(of streamUrl: String) -> Bool {
+        guard defaults.string(forKey: keyToastsShownFor) == streamUrl else { return false }
+        let left = defaults.double(forKey: keyToastsShownUntil) - Date().timeIntervalSince1970
+        // More than the full duration left: the clock was set back meanwhile.
+        return left > 0 && left <= toastClaimDuration
+    }
+
+    /// The app showed everything up to `seq` (its summary).
+    static func acknowledge(bootId: String, seq: Int) {
+        defaults.set(seq, forKey: keyAckSeq)
+        defaults.set(bootId, forKey: keyAckBootId)
+    }
+
+    // MARK: read by both
+
+    private static var acknowledgedSeq: Int {
+        guard let bootId = bootId, defaults.string(forKey: keyAckBootId) == bootId else { return 0 }
+        return defaults.integer(forKey: keyAckSeq)
+    }
+
+    static func isNew(_ seq: Int) -> Bool {
+        seq > max(lastSeq, acknowledgedSeq)
+    }
+
+    /// How far the user has been told. An event that could not be posted is received, but the
+    /// app still has to bring it up in its summary.
+    static var deliveredSeq: Int {
+        let posted = undeliveredSeq > acknowledgedSeq ? undeliveredSeq - 1 : lastSeq
+        return max(posted, acknowledgedSeq)
     }
 
     static func severityRank(_ severity: String) -> Int {
