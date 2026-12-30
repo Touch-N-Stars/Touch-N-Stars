@@ -65,7 +65,8 @@ export function usePinsServices({ t, runner }) {
       }
 
       appendLog(t('plugins.pins.logs.jobCreated', { jobId: returnedJobId }));
-      runner.followJobLog(ip, returnedJobId);
+      // The switch moved optimistically: show what the daemon really did once the job ended.
+      runner.followJobLog(ip, returnedJobId, { onSettled: checkSambaStatus });
     } catch (error) {
       console.error(error);
       status.value = 'Failed';
@@ -92,7 +93,7 @@ export function usePinsServices({ t, runner }) {
 
       if (returnedJobId) {
         appendLog(t('plugins.pins.logs.jobCreated', { jobId: returnedJobId }));
-        runner.followJobLog(ip, returnedJobId);
+        runner.followJobLog(ip, returnedJobId, { onSettled: checkPhd2Status });
       } else {
         appendLog(t('plugins.pins.logs.phd2Success'));
         status.value = 'Success';

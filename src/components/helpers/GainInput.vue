@@ -5,14 +5,18 @@
     numeric input driven by GainMin/GainMax.
   -->
   <div v-if="hasGainList" class="flex items-center gap-3">
-    <label class="text-xs text-slate-400 shrink-0">{{ label }}</label>
+    <label class="tns-label shrink-0">{{ label }}</label>
     <select
-      class="ml-auto w-36 md:w-40 bg-slate-700/60 border border-slate-600 rounded px-2 py-1 text-xs text-gray-200"
+      class="tns-select-compact ml-auto w-36 md:w-40"
       :value="modelValue"
       @change="emit('change', Number($event.target.value))"
     >
       <option v-if="allowDefault" :value="-1">
-        {{ $t('components.camera.gainDefault') }}
+        {{
+          defaultValue === null
+            ? $t('components.camera.gainDefault')
+            : `${$t('components.camera.gainDefault')} (${defaultValue})`
+        }}
       </option>
       <!-- Keep a value that came from a different camera visible instead of silently showing
            someone else's gain. -->
@@ -29,6 +33,9 @@
     :max="cameraGainMax"
     :step="1"
     :decimalPlaces="0"
+    :inputId="inputId"
+    :useDefaultSentinel="useDefaultSentinel"
+    :defaultValue="defaultValue"
     @change="emit('change', $event)"
   />
 </template>
@@ -44,6 +51,11 @@ const props = defineProps({
   labelKey: { type: String, required: true },
   min: { type: Number, required: true },
   max: { type: Number, required: true },
+  // Passed to NumberInputPicker; null keeps its own defaults
+  inputId: { type: String, default: undefined },
+  useDefaultSentinel: { type: Boolean, default: null },
+  // The value -1 stands for, shown in the placeholder ("Default (100)")
+  defaultValue: { type: Number, default: null },
 });
 
 const emit = defineEmits(['change']);

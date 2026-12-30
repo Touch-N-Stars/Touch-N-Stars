@@ -4,6 +4,7 @@ import { apiStore } from '@/store/store';
 import { getDeviceDateTimePayload } from '@/utils/pinsTimeUtils';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/services/pinsConfig';
 import { getPinsDaemonAuthHeaders } from '@/services/api/core';
+import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 
 const getBaseUrl = () => {
   const settingsStore = useSettingsStore();
@@ -41,6 +42,14 @@ const getUrls = () => {
   };
 };
 
+// The global axios interceptor (utils/errorHandler.js) resolves failed requests with
+// an error envelope ({ Success: false, StatusCode }) instead of rejecting, so a
+// request that did not throw has not necessarily succeeded.
+function isDaemonSuccess(response) {
+  const status = response?.status;
+  return status >= 200 && status < 300 && response?.data?.Success !== false;
+}
+
 export default {
   //-------------------System Time Sync------------------------
   async fetchSystemTime() {
@@ -52,13 +61,15 @@ export default {
         },
         timeout: 5000,
       });
-      return response.data;
+      // The global interceptor turns a failed request into a resolved error envelope
+      return isDaemonSuccess(response) ? response.data : null;
     } catch (error) {
       console.error('Failed to fetch system time:', error);
       return null;
     }
   },
 
+  // Resolves to false when the daemon did not set the time. Never throws.
   async setSystemTime(timestamp) {
     const { PINS_SYSTEM_URL } = getUrls();
     try {
@@ -67,13 +78,17 @@ export default {
           ? getDeviceDateTimePayload(new Date(timestamp * 1000))
           : timestamp;
 
-      await axios.post(`${PINS_SYSTEM_URL}/system/time`, payload, {
+      const response = await axios.post(`${PINS_SYSTEM_URL}/system/time`, payload, {
         headers: {
           Authorization: `Bearer ${PINS_TOKEN}`,
           'Content-Type': 'application/json',
         },
         timeout: 5000,
       });
+      if (!isDaemonSuccess(response)) {
+        console.error('Failed to set system time:', response?.status, response?.data?.Error);
+        return false;
+      }
       return true;
     } catch (error) {
       console.error('Failed to set system time:', error);
@@ -97,13 +112,13 @@ export default {
     }
   },
 
-  async fetchSystemPowerStatus() {
+  async fetchSystemPowerStatus(fresh = false) {
     const { PINS_SYSTEM_URL } = getUrls();
     try {
       const response = await axios.get(`${PINS_SYSTEM_URL}/system/power-status`, {
-        headers: {
-          Authorization: `Bearer ${PINS_TOKEN}`,
-        },
+        params: fresh ? { fresh: true } : undefined,
+        suppressErrorToast: true,
+        headers: getPinsDaemonAuthHeaders(),
         timeout: 5000,
       });
       return response.data;
@@ -118,7 +133,10 @@ export default {
   //(focuser, filterwheel, rotator, telescope, weather switches, flatpanel.)
   getINDIDeviceList(device) {
     const { API_URL } = getUrls();
-    return this._simpleGetRequest(`${API_URL}indi/${device}`);
+    // A driver dropdown waits for several of these lists; a stalled one must not block it.
+    return axios
+      .get(`${API_URL}indi/${device}`, { timeout: 10000 })
+      .then((response) => response.data);
   },
 
   //-------------------INDI Control Panel------------------------
@@ -1096,27 +1114,26 @@ export default {
       });
   },
 
+  // Daemon requests reject on failure (pinsDaemonHttp), unlike the global axios. Callers
+  // see the real HTTP status in error.response and the daemon's reason in error.message.
   _pinsDaemonGetRequest(path, { baseUrl, params, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .get(`${baseUrl}${path}`, {
         headers: getPinsDaemonAuthHeaders(),
         params,
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 
   _pinsDaemonDeleteRequest(path, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .delete(`${baseUrl}${path}`, { headers: getPinsDaemonAuthHeaders(), timeout })
       .then((response) => response.data);
   },
 
   _pinsDaemonPostRequest(path, data, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .post(`${baseUrl}${path}`, data, {
         headers: {
           ...getPinsDaemonAuthHeaders(),
@@ -1124,14 +1141,11 @@ export default {
         },
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 
   _pinsDaemonPutRequest(path, data, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .put(`${baseUrl}${path}`, data, {
         headers: {
           ...getPinsDaemonAuthHeaders(),
@@ -1139,24 +1153,18 @@ export default {
         },
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 
   _pinsDaemonPatchRequest(path, data, { baseUrl, timeout = 10000 } = {}) {
-    return axios
+    return pinsDaemonHttp
       .patch(`${baseUrl}${path}`, data, {
         headers: {
-          Authorization: `Bearer ${PINS_TOKEN}`,
+          ...getPinsDaemonAuthHeaders(),
           'Content-Type': 'application/json',
         },
         timeout,
       })
-      .then((response) => response.data)
-      .catch((error) => {
-        throw error;
-      });
+      .then((response) => response.data);
   },
 };

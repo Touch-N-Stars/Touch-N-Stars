@@ -4,7 +4,7 @@
       <button
         @click="handleMainAction"
         :disabled="
-          (!store.mountIsSlewing &&
+          (!canStop &&
             (framingStore.isSlewing ||
               framingStore.isSlewingAndCentering ||
               framingStore.isRotating ||
@@ -13,7 +13,7 @@
         "
         :class="[
           'px-5 flex-1 w-full rounded-none border-0',
-          store.mountIsSlewing ? 'tns-btn-danger' : 'tns-btn-primary',
+          canStop ? 'tns-btn-danger' : secondary ? 'tns-btn-secondary' : 'tns-btn-primary',
         ]"
       >
         <span
@@ -23,6 +23,7 @@
           class="loader mr-2"
         ></span>
         <StopCircleIcon v-if="store.mountIsSlewing" class="w-6 h-6" />
+        <p v-else-if="isCentering">{{ $t('general.cancel') }}</p>
         <p v-else-if="label">{{ label }}</p>
         <p
           v-else-if="
@@ -70,14 +71,14 @@
     </div>
 
     <!-- Settings Modal -->
-    <Modal :show="showSettingsModal" @close="showSettingsModal = false" :zIndex="'z-[60]'">
+    <Modal :show="showSettingsModal" @close="showSettingsModal = false" :zIndex="'z-modal-nested'">
       <template #header>
         <h2 class="text-xl font-bold">{{ $t('components.settings.title') }}</h2>
       </template>
       <template #body>
         <div class="space-y-4">
           <div
-            class="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg border border-gray-600/30"
+            class="flex items-center justify-between p-3 bg-surface-3/30 rounded-lg border border-line-strong/30"
           >
             <div class="flex items-center gap-3">
               <div class="w-2 h-2 rounded-full bg-cyan-400"></div>
@@ -92,7 +93,7 @@
           </div>
 
           <div
-            class="flex items-center justify-between p-3 bg-gray-700/30 rounded-lg border border-gray-600/30"
+            class="flex items-center justify-between p-3 bg-surface-3/30 rounded-lg border border-line-strong/30"
           >
             <div class="flex items-center gap-3">
               <div class="w-2 h-2 rounded-full bg-purple-400"></div>
@@ -107,7 +108,7 @@
             </div>
           </div>
 
-          <div class="border-t border-gray-600/30 pt-4">
+          <div class="border-t border-line-strong/30 pt-4">
             <SettingInput
               labelKey="components.mount.settings.telescope_settle_time"
               settingKey="TelescopeSettings-SettleTime"
@@ -122,29 +123,42 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useToastStore } from '@/store/toastStore';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { useI18n } from 'vue-i18n';
 import { wait } from '@/utils/utils';
 import toggleButton from '@/components/helpers/toggleButton.vue';
 import Modal from '@/components/helpers/Modal.vue';
-import SettingInput from '@/components/helpers/settings/UpdatePorfileNumber.vue';
+import SettingInput from '@/components/helpers/settings/UpdateProfileNumber.vue';
 import { StopCircleIcon } from '@heroicons/vue/24/outline';
 
 const store = apiStore();
 const framingStore = useFramingStore();
 const settingsStore = useSettingsStore();
+const toastStore = useToastStore();
 const { t } = useI18n();
 const showSettingsModal = ref(false);
 
+const isCentering = computed(() => framingStore.isSlewingAndCentering && !store.mountIsSlewing);
+const canStop = computed(() => store.mountIsSlewing || isCentering.value);
+
 // While slewing this button turns into the stop action. Stopping a moving mount
 // stays a single tap on purpose — no confirmation in front of an emergency stop.
+// While the mount stands still for exposing, solving or the wait before the next centering
+// attempt, it turns into a cancel - an unreachable target (house, tree) would otherwise keep
+// NINA retrying for many minutes.
 function handleMainAction() {
   if (store.mountIsSlewing) {
     framingStore.slewStop();
+    return;
+  }
+  if (isCentering.value) {
+    framingStore.cancelSlewAndCenter();
     return;
   }
   slew();
@@ -171,6 +185,10 @@ const props = defineProps({
   decAngle: Number,
   label: String,
   disabled: Boolean,
+  // Another action leads where this is shown
+  secondary: Boolean,
+  // Name of the target, remembered with the slew so the plan can pick it up
+  name: { type: String, default: '' },
 });
 const emit = defineEmits(['finished']);
 
@@ -192,12 +210,38 @@ async function slew() {
     await unparkMount(); // Überprüfen und Entparken, falls erforderlich
     const center = settingsStore.mount.useCenter;
     const rotate = settingsStore.mount.useRotate && store.rotatorInfo.Connected;
+    let response;
     if (center || rotate) {
       if (framingStore.slewIsStopt) return;
-      await framingStore.slewAndCenterRotate(props.raAngle, props.decAngle, center, rotate);
+      response = await framingStore.slewAndCenterRotate(
+        props.raAngle,
+        props.decAngle,
+        center,
+        rotate,
+        props.name
+      );
     } else {
       console.log('Slew without centering or rotating');
-      await framingStore.slewAndCenterRotate(props.raAngle, props.decAngle, false, false);
+      response = await framingStore.slewAndCenterRotate(
+        props.raAngle,
+        props.decAngle,
+        false,
+        false,
+        props.name
+      );
+    }
+    // A failed centering (no star database, wrong focal length) used to end without a word,
+    // and a successful one too - the user could not tell the two apart.
+    if (framingStore.slewCancelled) return;
+    if (reportBackendRefusal(response, 'components.slewAndCenter.failed')) return;
+    if (center && response?.Success === true) {
+      toastStore.showToast({
+        type: 'success',
+        title: t('components.slewAndCenter.centeredTitle'),
+        message: props.name
+          ? t('components.slewAndCenter.centeredNamed', { name: props.name })
+          : t('components.slewAndCenter.centered'),
+      });
     }
     emit('finished'); // Emit Event nach Erfolg
   } catch (error) {

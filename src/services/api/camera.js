@@ -6,9 +6,9 @@ import { getUrls, simpleGetRequest } from './core';
 const CAMERA = 'camera';
 const GUIDE_CAMERA = 'guidecamera';
 
-function slotAction(slot, action) {
+function slotAction(slot, action, config) {
   const { BASE_URL } = getUrls();
-  return simpleGetRequest(`${BASE_URL}/equipment/${slot}/${action}`);
+  return simpleGetRequest(`${BASE_URL}/equipment/${slot}/${action}`, config);
 }
 
 async function slotGet(slot, path, params, config = {}) {
@@ -23,8 +23,8 @@ const setBinning = (slot, mode) => slotGet(slot, 'set-binning', { binning: mode 
 
 export default {
   //-------------------------------------  Camera ---------------------------------------
-  cameraAction(action) {
-    return slotAction(CAMERA, action);
+  cameraAction(action, config) {
+    return slotAction(CAMERA, action, config);
   },
 
   cameraCancelConnect() {
@@ -34,6 +34,13 @@ export default {
   async getCaptureStatisticsFull() {
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/equipment/camera/capture/statistics/full`);
+  },
+
+  // Upstream ninaAPI: star detection rerun on the stretched preview PNG of the last capture, so
+  // its HFR differs from the raw-image value of getCaptureStatisticsFull() (PINS only).
+  async getLastCaptureStatistics() {
+    const { BASE_URL } = getUrls();
+    return simpleGetRequest(`${BASE_URL}/equipment/camera/capture/statistics`);
   },
 
   async getPreparedImageStatistics() {
@@ -246,8 +253,8 @@ export default {
 
   //-------------------------------------  Guide camera (PINS) ---------------------------------------
   // PINS' second camera slot: the camera's calls on /equipment/guidecamera.
-  guideCameraAction(action) {
-    return slotAction(GUIDE_CAMERA, action);
+  guideCameraAction(action, config) {
+    return slotAction(GUIDE_CAMERA, action, config);
   },
 
   guideCameraCancelConnect() {

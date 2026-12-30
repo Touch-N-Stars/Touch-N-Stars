@@ -14,8 +14,8 @@
         :for="inputId"
         :class="
           labelPosition === 'top'
-            ? 'block text-sm font-medium text-gray-300 mb-2'
-            : 'text-xs md:text-sm text-gray-200'
+            ? 'block text-sm font-medium text-content mb-2'
+            : 'text-xs md:text-sm text-content'
         "
       >
         {{ label }}
@@ -37,7 +37,7 @@
     >
       <button
         type="button"
-        class="flex items-center justify-center shrink-0 w-6 rounded-l-lg bg-gray-700 hover:bg-gray-600 active:bg-gray-500 text-white text-sm font-bold border border-gray-600 select-none"
+        class="flex items-center justify-center shrink-0 w-6 rounded-l-lg bg-surface-3 hover:bg-surface-2 active:bg-surface-1 text-content text-sm font-bold border border-line-strong select-none"
         @click="stepDown"
       >
         &minus;
@@ -61,7 +61,7 @@
       />
       <button
         type="button"
-        class="flex items-center justify-center shrink-0 w-6 rounded-r-lg bg-gray-700 hover:bg-gray-600 active:bg-gray-500 text-white text-sm font-bold border border-gray-600 select-none"
+        class="flex items-center justify-center shrink-0 w-6 rounded-r-lg bg-surface-3 hover:bg-surface-2 active:bg-surface-1 text-content text-sm font-bold border border-line-strong select-none"
         @click="stepUp"
       >
         +
@@ -177,6 +177,10 @@ const sentinelActive = computed(() =>
     : props.min >= -1
 );
 
+// A value that is no number at all (NINA's "NaN" for an unset double, an empty string) shows
+// as an empty field instead of a red "NaN" the picker would then append digits to.
+const hasNumber = computed(() => Number.isFinite(Number(props.modelValue)));
+
 const isDefaultValue = computed(() => {
   if (props.modelValue === null || props.modelValue === undefined) {
     return true;
@@ -205,7 +209,7 @@ const defaultPlaceholder = computed(() => {
 });
 
 const formattedValue = computed(() => {
-  if (isDefaultValue.value) {
+  if (isDefaultValue.value || !hasNumber.value) {
     return '';
   }
   if (props.decimalPlaces !== null) {
@@ -228,6 +232,8 @@ function openPicker() {
   let valueToPass;
   if (isDefaultValue.value) {
     valueToPass = knownDefault.value !== null ? knownDefault.value : props.min;
+  } else if (!hasNumber.value) {
+    valueToPass = knownDefault.value;
   } else {
     valueToPass = props.modelValue;
   }

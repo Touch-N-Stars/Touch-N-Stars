@@ -25,9 +25,18 @@ npm run ratchet:check
 npm run test:run
 ```
 
-`npm run ci:verify` chains all of them plus `typecheck`. `ratchet:check` fails when legacy color
-classes or raw `type="number"` inputs exceed `scripts/ui-ratchet-baseline.json`; after a migration
-lower the limits with `npm run ratchet:update`, never raise them to get a PR through. `typecheck` can OOM, and `test:run`
+`npm run ci:verify` chains all of them plus `typecheck`. `ratchet:check` fails when a pattern
+that has a shared building block grows beyond `scripts/ui-ratchet-baseline.json`: legacy color
+classes, raw `type="number"` inputs, `setInterval`, `animate-spin` outside `Spinner`,
+`fixed inset-0` outside `Modal`, raw overlay z-index values, per-component `-webkit-user-select`,
+`<draggable>` without `fallbackOnBody`, `forceFallback` (definitions in
+`scripts/lib/uiRatchet.mjs`). After a migration lower the limits with `npm run ratchet:update`,
+never raise them to get a PR through. ESLint works the same way for
+`tns/no-dead-axios-catch`: `eslint-suppressions.json` freezes the existing hits, a fixed hit
+makes `lint` fail until `npm run lint:prune` removes its entry; never add entries by hand.
+ESLint bans `apiService.profileChangeValue` outside the exception list in `eslint.config.js`; use `useProfileSetting`, and give a new exception a reason
+there. A new shared building block gets its guard in the same PR - a ratchet metric or a lint
+rule - otherwise the old way keeps spreading. `typecheck` can OOM, and `test:run`
 needs Node ≥ 22.15 (`registerHooks`) — below that every test file fails at module
 instantiation, which looks alarming but says nothing about the code.
 
@@ -45,14 +54,26 @@ A pass proves nothing about real N.I.N.A., PINS or hardware. Screenshots land in
 Not a separate headless backend. The same NINA runs there, so **everything the NINA
 side offers exists in PINS mode too** - the Advanced API on `/v2/api`, the Touch'N'Stars
 plugin server, equipment devices, the whole `/v2/api/equipment/*` surface. The PINS
-daemon on port 8000 is *additional*, and only for host/system concerns (Wi-Fi, timezone,
+daemon on port 8000 is _additional_, and only for host/system concerns (Wi-Fi, timezone,
 keyboard layout, updates).
 
 The HLD's phrase "PINS/headless mode with additional daemon APIs" is easy to misread as
 "PINS has no NINA". It does. Never design a PINS fallback around the assumption that
-`/v2/api` is unavailable there - the correct question is almost always whether a *device*
+`/v2/api` is unavailable there - the correct question is almost always whether a _device_
 is connected, not which runtime mode is active (see the feature-detect rule in
 `.claude/skills/api-endpoint/SKILL.md`).
+
+## Failed HTTP requests resolve, they do not reject
+
+The global axios interceptor (`src/utils/errorHandler.js`) turns every failed request - HTTP
+error or unreachable backend - into a **resolved** response with
+`data = { Success: false, StatusCode, Error, ...serverBody }`. So for the global axios instance
+and almost every `apiService` method, `try { await … } catch (e) { e.response … }` is dead code:
+check `result.Success` / `result.StatusCode` on the resolved value instead. Only the methods in
+`src/services/__tests__/apiServiceErrorContract.snapshot.json` really reject (they use `rawHttp`
+and co. from `src/services/api/core.js`). The lint rule `tns/no-dead-axios-catch` reports the
+dead pattern. In tests, fake a failure with `apiFailure()` from `src/test-helpers/apiFailure.js`,
+never with `throw`, unless the method is in that snapshot.
 
 ## Polling is mandatory
 
@@ -67,15 +88,16 @@ The recurring procedures are documented as on-demand skills in `.claude/skills/`
 here, so they cost no context until they are actually needed. Load the skill
 before working in these areas — the details are not repeated in this file.
 
-| Skill | Covers |
-| --- | --- |
-| `feature-kickoff` | new feature: interview the goal, agree acceptance criteria, write `docs/features/<slug>.md` |
-| `equipment` | device map, INDI driver changes, OFFLINE reload, connect ordering, every `<X>Settings-…` profile trap |
-| `setup-wizard` | wizard steps and their order, z-index staffing, location and coordinate handling |
-| `api-endpoint` | plugin-server controllers, the five base URLs, the apiService facade and its surface snapshot |
-| `changelog` | CHANGELOG entries and the What's New parser contract |
-| `i18n` | locale keys, the checker's rules, translation workflow |
-| `tns-review` | three parallel review agents: functionality, UI, maintainability |
+| Skill             | Covers                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `feature-kickoff` | new feature: interview the goal, agree acceptance criteria, write `docs/features/<slug>.md`           |
+| `equipment`       | device map, INDI driver changes, OFFLINE reload, connect ordering, every `<X>Settings-…` profile trap |
+| `setup-wizard`    | wizard steps and their order, z-index staffing, location and coordinate handling                      |
+| `api-endpoint`    | plugin-server controllers, the five base URLs, the apiService facade and its surface snapshot         |
+| `changelog`       | CHANGELOG entries and the What's New parser contract                                                  |
+| `i18n`            | locale keys, the checker's rules, translation workflow                                                |
+| `tns-review`      | three parallel review agents: functionality, UI, maintainability                                      |
+| `user-logs`       | analyse a user's log bundle (tns-logs-\*.zip): find it, read the manifest, line up NINA/app timelines |
 
 ## Android networking: two confirmed non-bugs
 
@@ -96,11 +118,52 @@ Do not chase these as app-logic bugs.
 Use the `tns-*` utilities from `src/assets/tailwind.css` (`tns-card`, `tns-btn-primary`,
 `tns-btn-secondary`, `tns-input`, `tns-select`, `tns-section-title`, `tns-label`,
 `tns-field-row`, `min-h-touch`), not the legacy raw gray/cyan palette still present in older
-screens. `tns-select-compact` gives up the 48px touch height, so it is for dense rows like the
-sequence editor only.
+screens. `tns-select-compact` and `tns-input-compact` give up the 48px touch height, so they are
+for dense rows like the sequence editor only.
+
+The sequence editor keeps a few raw Tailwind colors on purpose: they tell categories apart, which
+the design tokens have no slot for (item icon colors in `ItemShell`, the nesting-depth borders and
+the cyan/amber/blue trigger, condition and instruction lists in `SequenceItem`, the area dots and
+the purple global triggers in `SequenceCurrentView`, the amber expected/remaining times in the
+condition and wait items). Do not migrate them to tokens.
 
 Loading and missing-device states use the helpers **`Spinner`** (`size` `sm`/`md`/`lg`, takes the
 current text color) and **`DeviceNotConnected`** (`messageKey`) from `src/components/helpers/`.
+
+The main action of a page has to be reachable without scrolling: `tns-action-bar` keeps it at the
+bottom edge, the `short:` variant (a phone held sideways) moves it up front. A page gets one
+`tns-btn-primary` in view, not several. In simple mode a step describes its action once
+(`stepActions` in `SimpleHomePage.vue`) and `SimpleActionButton` renders it.
+`npm run test:browser -- --main-actions` checks this at eight sizes against a simulated rig
+(`scripts/lib/mainActionChecks.mjs`, `rigFixtures.mjs`).
+
+A device that does not connect or drops out has one place: `deviceProblemStore`. Connect through
+`connectDevice()` / `connectProfileDevice()` (`src/utils/deviceConnection.js`), which record the
+outcome there, and show it with `DeviceProblemCard`; which helper fits is decided in
+`src/utils/deviceHelp.js`. An empty `existingEquipmentList` only means "no devices" while
+`store.profileStatus === 'ready'`. `npm run test:browser -- --device-problems` plays the failures
+through in English and German (`scripts/lib/deviceProblemChecks.mjs`).
+
+Open the sky atlas on a target only through `useSkyAtlas()` (`src/composables/useSkyAtlas.js`), never by
+writing `framingStore` and pushing a route: it resets rotation and mosaic of the target before.
+Nothing but the navigation links to `/framing`, which is going away. A sequence target opened for
+editing (`store.skyAtlasPlan.edit`) is written back only by `sequenceV2Store.applyDsoTargetEdit()`.
+What slews to "the target" reads `framingStore.chosenTarget`, which is null until one was chosen - never
+`RAangle`/`DECangle`, which start at the pole. `npm run test:browser -- --atlas-framing` plays that
+through (`scripts/lib/atlasFramingChecks.mjs`), also in all languages at the narrowest sizes. Typed
+coordinates go through `useManualCoordinates()`: they drop the chosen object, and count
+(`framingStore.hasPosition`) only once complete. In the UI the atlas is called "SkyAtlas"; "Celestia
+Atlas" is only the renderer behind it, named in the credits.
+
+Android back button: every `backButton` listener hears every press, so one below a dialog or the
+screen lock has to check `isOnTop()` / `dismissTopModal()` (`src/composables/useModalEscape.js`).
+Up to Android 15 the press arrives in `MainActivity.onBackPressed()`, which passes it on only while
+the page listens and asks to close the app otherwise; Android 16 skips that method.
+
+Overlays pick a layer from the `zIndex` scale in `tailwind.config.cjs` (`z-modal`, `z-dialog`, ...),
+not a raw number. `Modal` closes on Escape exactly when a backdrop tap would, so
+`closeOnBackdropClick="false"` also guards the keyboard. Keep that on any dialog whose close does
+more than hide it: closing the plate solving `DialogModal` cancels the solve and stops the slew.
 
 Numeric fields use the helper **`NumberInputPicker`** (`src/components/helpers/`), never a raw
 `<input type="number">`: it brings the −/+ steppers, clamps to `min`/`max` and opens the touch
@@ -131,7 +194,7 @@ creates a containing block for `position: fixed`, which misplaces Sortable.js's 
 Chrome. Do **not** use `forceFallback: true`.
 
 Long-press on iOS: WebKit has **two** different native menus and they are driven by two
-different properties. "Copy / Look Up / Share" with the magnifier is the *text selection*
+different properties. "Copy / Look Up / Share" with the magnifier is the _text selection_
 callout — that one is `-webkit-user-select`. The image/link preview popup is
 `-webkit-touch-callout`. `@contextmenu.prevent` stops neither. Both are now switched off
 app-wide on `body` in `src/assets/tailwind.css`, with `input`/`textarea`/`[contenteditable]`

@@ -1,12 +1,15 @@
 <template>
   <!-- Nothing in the panel is tappable until the arm delay has passed (see disarmActions) -->
   <div
-    class="grid gap-4"
+    class="flex flex-col gap-4"
     :class="{ 'pointer-events-none': !actionsArmed }"
     :aria-busy="!actionsArmed"
   >
+    <button class="tns-btn-secondary" type="button" @click="emit('edit')">
+      {{ $t('components.celestiaAtlas.editor.edit') }}
+    </button>
     <!-- What the actions below refer to: the tapped object, or the view centre -->
-    <div class="grid gap-1.5">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <div class="flex items-center gap-2">
         <span class="atlas-target-chip" :class="{ 'is-object': hasSelection }">
           <MapPinIcon v-if="hasSelection" class="h-3.5 w-3.5" />
@@ -158,17 +161,17 @@
         class="grid min-w-0 gap-2 border-0 p-0 disabled:opacity-50"
       >
         <ButtonSlewCenterRotate
-          :raAngle="raDeg"
-          :decAngle="decDeg"
-          :disabled="!hasMount || !hasValidCoordinates"
-        />
-        <setSequenceTarget
-          v-if="!framingStore.isMosaicMode"
-          class="w-full"
+          v-if="planLeads"
+          secondary
           :raAngle="raDeg"
           :decAngle="decDeg"
           :name="effectiveTargetName"
+          :disabled="!hasMount || !hasValidCoordinates"
         />
+        <!-- Simple mode: the plan slews there by itself, slewing now only previews the framing -->
+        <p v-if="simpleMode && !framingStore.isMosaicMode" class="text-xs text-content-muted">
+          {{ $t('components.simpleMode.slewOptional') }}
+        </p>
         <SaveFavTargets
           :name="effectiveTargetName"
           :ra="raDeg"
@@ -198,7 +201,7 @@
     <!-- Other ways to pick a target -->
     <section class="atlas-target-section">
       <h4 class="atlas-target-heading">{{ $t('components.celestiaAtlas.target.more') }}</h4>
-      <div class="grid grid-cols-2 gap-2">
+      <div class="grid grid-cols-2 gap-2 max-[359px]:[&_button]:px-2!">
         <FavTargets variant="button" :showFramning="true" :showSeqTarget="false" />
         <FitsPlateSolve
           v-if="fitsPlateSolveAvailable"
@@ -206,27 +209,50 @@
           :showFraming="false"
           :showSeqTarget="false"
         />
-        <button
-          class="tns-btn-secondary col-span-2"
-          type="button"
-          :disabled="!hasValidCoordinates"
-          @click="openFramingModal"
-        >
-          <ArrowTopRightOnSquareIcon class="h-5 w-5 shrink-0" />
-          <span>{{ $t('components.framing.openFraminingModal') }}</span>
-        </button>
       </div>
     </section>
+
+    <!-- What one picks a target for. It stays at the bottom edge of the sheet: below the facts,
+         the sky chart and the camera field it would be out of sight on a phone. -->
+    <fieldset class="atlas-target-lead" :disabled="!actionsEnabled">
+      <setSequenceTarget
+        v-if="planLeads"
+        class="w-full"
+        :raAngle="raDeg"
+        :decAngle="decDeg"
+        :name="effectiveTargetName"
+      />
+      <template v-else>
+        <p v-if="!store.mountInfo.Connected" class="pb-2 text-xs text-status-warn">
+          {{ $t('components.mount.info.notConnected') }}
+        </p>
+        <!-- Side by side only while the longest word of each label fits, otherwise below each other -->
+        <div class="flex flex-wrap items-start gap-2 [&_button]:px-2!">
+          <setSequenceTarget
+            v-if="!framingStore.isMosaicMode"
+            class="min-w-min flex-1"
+            :raAngle="raDeg"
+            :decAngle="decDeg"
+            :name="effectiveTargetName"
+          />
+          <ButtonSlewCenterRotate
+            class="min-w-min flex-1"
+            :raAngle="raDeg"
+            :decAngle="decDeg"
+            :name="effectiveTargetName"
+            :disabled="!hasMount || !hasValidCoordinates"
+          />
+        </div>
+      </template>
+    </fieldset>
   </div>
 </template>
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { Capacitor } from '@capacitor/core';
 import {
-  ArrowTopRightOnSquareIcon,
   ExclamationTriangleIcon,
   MapPinIcon,
   ViewfinderCircleIcon,
@@ -235,6 +261,7 @@ import {
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
 import apiService from '@/services/apiService';
+import { imageHasContent } from '@/utils/imageContent';
 import { timeSync } from '@/utils/timeSync';
 import { degreesToHMS, degreesToDMS } from '@/utils/utils';
 import { equatorialToAltAz, getRiseTransitSet } from '@/utils/astronomy';
@@ -252,6 +279,8 @@ import getImageRotation from '@/components/framing/getImageRotation.vue';
 import RotationRuler from '@/components/framing/RotationRuler.vue';
 import MosaicControls from '@/components/framing/MosaicControls.vue';
 import SkyChart from '@/components/framing/SkyChart.vue';
+import { usePolling } from '@/composables/usePolling';
+import { useSimpleMode } from '@/composables/useSimpleMode';
 
 // The single target panel of the Atlas. Its target is the tapped object while one is
 // selected, otherwise the live view centre; every action below works on that one
@@ -268,7 +297,7 @@ const props = defineProps({
   },
   defaultTargetName: {
     type: String,
-    default: 'Celestia Atlas view',
+    default: 'SkyAtlas view',
   },
   // View-centre sampling only runs while the panel is visible and the Atlas is shown.
   active: {
@@ -302,11 +331,11 @@ const props = defineProps({
     default: null,
   },
 });
-const emit = defineEmits(['clear-selection', 'scrub']);
+const emit = defineEmits(['clear-selection', 'scrub', 'edit']);
 
 const store = apiStore();
 const framingStore = useFramingStore();
-const router = useRouter();
+const { active: simpleMode } = useSimpleMode();
 const { t, te } = useI18n();
 
 const hasSelection = computed(() => props.selection !== null);
@@ -328,8 +357,6 @@ const viewDecDeg = ref(null);
 const viewRaString = ref('');
 const viewDecString = ref('');
 const viewValid = ref(false);
-let rafId = null;
-let lastViewSampleAt = 0;
 const VIEW_SAMPLE_INTERVAL_MS = 100;
 
 function setCommandCoordinates(value) {
@@ -365,29 +392,11 @@ function sampleView() {
   }
 }
 
-function loop(timestamp) {
-  if (timestamp - lastViewSampleAt >= VIEW_SAMPLE_INTERVAL_MS) {
-    sampleView();
-    lastViewSampleAt = timestamp;
-  }
-  rafId = requestAnimationFrame(loop);
-}
-
-function stopSampling() {
-  if (rafId !== null) cancelAnimationFrame(rafId);
-  rafId = null;
-}
-
+// Coordinates are sampled at 10 Hz regardless of the display refresh rate.
+const viewSampling = usePolling(sampleView, VIEW_SAMPLE_INTERVAL_MS, { autoStart: false });
 watch(
-  [() => props.active, hasSelection],
-  ([isActive, selected]) => {
-    stopSampling();
-    if (isActive && !selected) {
-      sampleView();
-      lastViewSampleAt = 0;
-      rafId = requestAnimationFrame(loop);
-    }
-  },
+  () => props.active && !hasSelection.value,
+  (sampling) => (sampling ? viewSampling.start() : viewSampling.stop()),
   { immediate: true }
 );
 
@@ -553,6 +562,8 @@ watch(
   { immediate: true }
 );
 const actionsEnabled = computed(() => actionsArmed.value && hasValidCoordinates.value);
+// Simple mode: the plan goes to the target, so adding it is the step. A mosaic has no such button.
+const planLeads = computed(() => simpleMode.value && !framingStore.isMosaicMode);
 
 const rotationModel = computed({
   get: () => Number(framingStore.rotationAngle ?? 0),
@@ -582,21 +593,6 @@ const mosaicPanels = computed(() => {
   });
 });
 
-function openFramingModal() {
-  if (!hasValidCoordinates.value) return;
-  framingStore.RAangle = raDeg.value;
-  framingStore.DECangle = decDeg.value;
-  framingStore.RAangleString = raString.value;
-  framingStore.DECangleString = decString.value;
-  framingStore.selectedItem = {
-    ...(props.selection?.commandTarget ?? {}),
-    Name: props.selection?.commandTarget?.Name ?? effectiveTargetName.value,
-    RA: raDeg.value,
-    Dec: decDeg.value,
-  };
-  router.push('/framing');
-}
-
 // --- Preview image from the shared Framing Assistant cache ------------------------------
 const targetPreviewUrl = ref('');
 let targetPreviewRequest = 0;
@@ -604,27 +600,6 @@ let targetPreviewRequest = 0;
 function clearTargetPreview() {
   if (targetPreviewUrl.value) URL.revokeObjectURL(targetPreviewUrl.value);
   targetPreviewUrl.value = '';
-}
-
-async function targetPreviewHasContent(url) {
-  const image = new Image();
-  image.decoding = 'async';
-  await new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = reject;
-    image.src = url;
-  });
-  const canvas = document.createElement('canvas');
-  canvas.width = 32;
-  canvas.height = 32;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) return false;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  for (let index = 0; index < pixels.length; index += 4) {
-    if (pixels[index] > 4 || pixels[index + 1] > 4 || pixels[index + 2] > 4) return true;
-  }
-  return false;
 }
 
 async function loadTargetPreview() {
@@ -640,7 +615,7 @@ async function loadTargetPreview() {
       props.selection.decDeg,
       true
     );
-    const hasContent = await targetPreviewHasContent(url);
+    const hasContent = await imageHasContent(url);
     if (request !== targetPreviewRequest || !hasContent) {
       URL.revokeObjectURL(url);
       return;
@@ -658,7 +633,6 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  stopSampling();
   if (chartCoordinatesTimer !== null) clearTimeout(chartCoordinatesTimer);
   targetPreviewRequest++;
   clearTargetPreview();
@@ -702,6 +676,20 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--color-line);
+}
+/* Over the padding of the sheet, so nothing shows beside or below it, and over the icons of the
+   sky chart, which sit on layer 10 */
+.atlas-target-lead {
+  position: sticky;
+  z-index: 11;
+  bottom: -1rem;
+  min-width: 0;
+  margin: 0 -1rem -1rem;
+  padding: 0.5rem 1rem;
+  background: rgb(17 24 39);
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
 }
 .atlas-target-heading {
   font-size: 0.6875rem;

@@ -5,7 +5,7 @@
         {{ t('components.setupWizard.updates.title') }}
       </h2>
       <p class="text-sm text-content-muted mt-1">
-        {{ t('components.setupWizard.updates.description') }}
+        {{ t('components.setupWizard.updates.recommendation') }}
       </p>
     </div>
 
@@ -38,11 +38,16 @@
             </span>
           </li>
         </ul>
+        <!-- A field-test user saw only "astap" in the list and did not know whether he had to
+             update it: say what the names are and that the button takes them all. -->
+        <p class="text-xs text-content-muted">
+          {{ t('components.setupWizard.updates.listHint') }}
+        </p>
         <button class="tns-btn-primary" :disabled="isUpgradeBusy" @click="startUpgrade">
           {{ t('components.setupWizard.updates.startUpgrade') }}
         </button>
         <p class="text-xs text-content-faint">
-          {{ t('components.setupWizard.updates.upgradeHint') }}
+          {{ t('components.setupWizard.updates.upgradeDuration') }}
         </p>
       </template>
     </template>
@@ -53,6 +58,14 @@
     </button>
 
     <p v-if="errorMessage" class="text-sm text-status-danger break-words">{{ errorMessage }}</p>
+
+    <!-- Updating stays the recommended way, but skipping must not feel like a mistake. -->
+    <p
+      v-if="(availablePackages.length || errorMessage) && !isUpgradeBusy"
+      class="text-sm text-content-muted"
+    >
+      {{ t('components.setupWizard.updates.skipHint') }}
+    </p>
   </div>
 </template>
 
@@ -95,24 +108,37 @@ function appendLog(message) {
   pinsStore.appendTerminalLog(message);
 }
 
-const { beginUpgradeTrackingFromStart, resetUpgradeForNewRun, restoreUpgradeState } =
-  usePinsUpgradeTracker({
-    t,
-    appendLog,
-    pinsStore,
-    status,
-    jobId,
-    activeOperation,
-    getIp,
-    shouldWaitForApiRecovery: () => !store.isBackendReachable,
-  });
+const {
+  beginUpgradeTrackingFromStart,
+  adoptRunningUpgrade,
+  resetUpgradeForNewRun,
+  restoreUpgradeState,
+} = usePinsUpgradeTracker({
+  t,
+  appendLog,
+  pinsStore,
+  status,
+  jobId,
+  activeOperation,
+  getIp,
+  shouldWaitForApiRecovery: () => !store.isBackendReachable,
+});
 
 async function checkUpdates() {
   if (isChecking.value) return;
   isChecking.value = true;
   errorMessage.value = '';
   try {
-    updatesResult.value = (await apiPinsService.getPinsUpdatesCheck()) || null;
+    const result = await apiPinsService.getPinsUpdatesCheck();
+    // Read as an empty package list, an answer without one would show "up to date" - only a
+    // real list counts. A failed request (e.g. 502 while the daemon cannot reach the package
+    // mirror) rejects and lands in the catch below.
+    if (!Array.isArray(result?.packages)) {
+      updatesResult.value = null;
+      errorMessage.value = t('components.setupWizard.updates.checkFailed', { message: '—' });
+      return;
+    }
+    updatesResult.value = result;
   } catch (error) {
     console.error('[PinsWizard] Update check failed:', error);
     errorMessage.value = t('components.setupWizard.updates.checkFailed', {
@@ -150,8 +176,9 @@ async function startUpgrade() {
     // daemon restart. The global overlay in App.vue renders the progress.
     beginUpgradeTrackingFromStart(ip, returnedJobId, data);
   } catch (error) {
+    if (adoptRunningUpgrade(ip, error)) return;
     console.error('[PinsWizard] Upgrade start failed:', error);
-    status.value = 'Failed';
+    status.value = error?.response ? 'Failed' : 'Unknown';
     errorMessage.value = t('components.setupWizard.updates.upgradeFailed', {
       message: error.message,
     });
@@ -159,8 +186,8 @@ async function startUpgrade() {
 }
 
 onMounted(() => {
-  // If the app was reloaded mid-upgrade without ever opening the PINS page,
-  // nothing else would resurrect the tracker and its blocking overlay.
+  // App.vue restores an upgrade that outlived a restart once PINS is detected; this
+  // covers the step opening first. The shared tracker ignores the second call.
   restoreUpgradeState();
   checkUpdates();
 });

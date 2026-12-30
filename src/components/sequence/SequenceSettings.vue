@@ -1,11 +1,11 @@
 <template>
   <div class="space-y-6">
-    <!-- Layout of the sequence tab: simple cards or the expert tree -->
+    <!-- Layout of the sequence tab: simple cards, the read-only flow or the full tree -->
     <div class="flex flex-col gap-2 sm:gap-3">
-      <h3 class="font-bold text-base text-cyan-400">
+      <h3 class="tns-section-title">
         {{ $t('components.sequence.simple.viewMode') }}
       </h3>
-      <p class="text-gray-300 text-sm">
+      <p class="text-content-muted text-sm">
         {{ $t('components.sequence.simple.viewModeHint') }}
       </p>
       <div
@@ -34,11 +34,11 @@
 
     <!-- Auto-lock the sequence controls on start -->
     <div class="flex flex-col gap-2 sm:gap-3">
-      <h3 class="font-bold text-base text-cyan-400">
+      <h3 class="tns-section-title">
         {{ $t('components.settings.sequenceAutoLock.title') }}
       </h3>
       <div class="flex items-center justify-between">
-        <p class="text-gray-300 text-sm mr-4">
+        <p class="text-content-muted text-sm mr-4">
           {{ $t('components.settings.sequenceAutoLock.description') }}
         </p>
         <ToggleButton
@@ -56,12 +56,13 @@ import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import ToggleButton from '@/components/helpers/toggleButton.vue';
 
-const VIEW_MODES = ['simple', 'full'];
+const VIEW_MODES = ['simple', 'flow', 'full'];
 
 const sequenceStore = useSequenceStore();
 const settingsStore = useSettingsStore();
-// Older persisted settings have no `sequence` block yet; they get the expert view.
-const viewMode = computed(() =>
-  settingsStore.sequence?.viewMode === 'simple' ? 'simple' : 'full'
-);
+// Older persisted settings have no `sequence` block yet; they get the full view.
+const viewMode = computed(() => {
+  const mode = settingsStore.sequence?.viewMode;
+  return VIEW_MODES.includes(mode) ? mode : 'full';
+});
 </script>

@@ -1,6 +1,18 @@
 <template>
   <div class="flex flex-col gap-3">
+    <!-- Only needed when the driver is missing: closed until asked for, so nobody meets
+         packages and registries on the way to a driver that is already there. -->
+    <button
+      type="button"
+      class="tns-btn-ghost justify-start! px-0! text-sm!"
+      :aria-expanded="open"
+      @click="toggle"
+    >
+      <ChevronDownIcon class="w-4 h-4 transition-transform" :class="{ 'rotate-180': open }" />
+      {{ t('components.setupWizard.driver.installMissing') }}
+    </button>
     <PinsIndi3rdpartyCard
+      v-if="open"
       :drivers="drivers"
       :loading="isLoadingDrivers"
       :installing="isInstalling"
@@ -14,31 +26,35 @@
       @update:selected-asset="selectedAsset = $event"
     />
 
+    <p v-if="open && noInternet" class="text-sm text-status-warn break-words">
+      {{ t('components.mountDriverFinder.noInternet') }}
+    </p>
     <p v-if="installStatus" class="text-sm text-content-muted break-words">{{ installStatus }}</p>
 
-    <!-- zIndex must clear the wizard overlay (z-70) but stay under the PINS
-         upgrade overlay (z-[80]) - all of these teleport to body. -->
+    <!-- zIndex must clear the wizard overlay (z-overlay) but stay under the PINS
+         upgrade overlay (z-dialog) - all of these teleport to body. -->
     <PinsIndiInstallConfirmModal
       :show="showInstallModal"
       :selected-item="selectedDriver"
       :installing="isInstalling"
       :error-message="installError"
-      zIndex="z-[75]"
+      zIndex="z-overlay-modal"
       @close="closeInstallModal"
       @confirm="installDriver"
     />
 
     <PinsIndiRegistryEditModal
       :show="showRegistryModal"
-      zIndex="z-[75]"
+      zIndex="z-overlay-modal"
       @close="showRegistryModal = false"
     />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { ChevronDownIcon } from '@heroicons/vue/24/outline';
 import apiPinsService from '@/services/apiPinsService';
 import PinsIndi3rdpartyCard from '@/components/pins/PinsIndi3rdpartyCard.vue';
 import PinsIndiInstallConfirmModal from '@/components/pins/PinsIndiInstallConfirmModal.vue';
@@ -49,6 +65,7 @@ import {
   parseIndiInstallJobId,
 } from '@/components/pins/composables/indiInstallUtils';
 import { pollJobUntilFinished } from '@/components/pins/composables/pinsJobPolling';
+import { isNoInternet } from '@/components/pins/composables/installIndiDriver';
 
 /**
  * Search, confirm and install a 3rd party INDI driver package.
@@ -78,6 +95,7 @@ const showRegistryModal = ref(false);
 const isInstalling = ref(false);
 const installError = ref('');
 const installStatus = ref('');
+const noInternet = ref(false);
 
 const selectedDriver = computed(
   () => drivers.value.find((pkg) => pkg.assetName === selectedAsset.value) || null
@@ -91,12 +109,19 @@ async function loadDrivers() {
       onlyNotInstalled: true,
       q: searchQuery.value?.trim() || undefined,
     });
+    noInternet.value = false;
     const packages = response?.packages || [];
     drivers.value = packages;
     if (!packages.some((pkg) => pkg.assetName === selectedAsset.value)) {
       selectedAsset.value = packages[0]?.assetName || '';
     }
   } catch (error) {
+    // Without internet the list would just look empty, as if no driver existed.
+    noInternet.value = isNoInternet(error);
+    if (noInternet.value) {
+      drivers.value = [];
+      return;
+    }
     console.error('[PinsWizard] 3rd party driver list failed:', error);
     installStatus.value = t('components.setupWizard.driver.listFailed', {
       message: error.message,
@@ -159,10 +184,12 @@ async function installDriver(formInput) {
   }
 }
 
-// Only rendered inside the expanded "not listed?" panel, so mounting is the
-// moment the user asks for the list.
-onMounted(() => {
+// Opening the panel is the moment the user asks for the list.
+const open = ref(false);
+function toggle() {
+  open.value = !open.value;
+  if (!open.value || drivers.value.length) return;
   if (props.searchSeed) searchQuery.value = props.searchSeed;
   loadDrivers();
-});
+}
 </script>

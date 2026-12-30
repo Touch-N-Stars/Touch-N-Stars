@@ -19,6 +19,23 @@ export function normalizeComparator(raw) {
   return undefined;
 }
 
+// Index order matches NINA's TrackingMode enum (Sidereal=0 ... Stopped=5); the entries are
+// also the i18n keys under components.sequence.items.setTracking
+export const TRACKING_MODE_KEYS = ['sidereal', 'lunar', 'solar', 'king', 'custom', 'stopped'];
+
+// The Advanced API serializes TrackingMode by name ("Sidereal"); a value the app just saved is a
+// number. Normalize to the numeric enum value.
+export function normalizeTrackingMode(raw) {
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string') {
+    const index = TRACKING_MODE_KEYS.indexOf(raw.toLowerCase());
+    if (index !== -1) return index;
+    const n = Number(raw);
+    if (raw.trim() !== '' && !Number.isNaN(n)) return n;
+  }
+  return undefined;
+}
+
 export function removeSuffix(name) {
   if (!name) return '';
   return name.replace(/_Trigger$|_Container$|_Conditions$|_Condition$/, '');

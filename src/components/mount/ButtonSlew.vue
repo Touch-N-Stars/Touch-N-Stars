@@ -9,7 +9,8 @@
         framingStore.isRotating ||
         props.disabled
       "
-      class="tns-btn-primary px-5"
+      class="px-5"
+      :class="secondary ? 'tns-btn-secondary' : 'tns-btn-primary'"
     >
       <span v-if="framingStore.isSlewing" class="loader mr-2"></span>
       <p v-if="label">{{ label }}</p>
@@ -36,6 +37,8 @@ const props = defineProps({
   decAngle: Number,
   label: String,
   disabled: Boolean,
+  // Where the slew only prepares what the page is about
+  secondary: Boolean,
   // Optional: resolves { ra, dec } at click time for time-dependent targets
   getCoordinates: Function,
 });

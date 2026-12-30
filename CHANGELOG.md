@@ -5,6 +5,482 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [App6.8.0-beta9] - 2026-12-22
+
+### Added
+
+- Sequence: A target now shows a small sky image with your camera frame, in the target editor and in the simple view. Tap it to open the target in the SkyAtlas. The image needs internet on the N.I.N.A. computer or the sky map cache of N.I.N.A.
+
+### Changed
+
+- Sequence: When you add an instruction, trigger or condition, the categories are visible right away again. The recommended entries are now a group you can open, and the list shows the last three entries you used. You can fold those away too, and the app remembers it.
+- Guiding: The switches for RA, Dec, the correction pulses and dithers now sit in their own row above the guider graph and are large enough to tap on a phone.
+- Guiding (PINS): "Clear graph" has moved into the graph settings behind the gear icon. With the phone held sideways, the graph makes room while its settings are open.
+- Guiding: An arrow next to the guider graph hides it. The arrow stands out until you have used it once. If you hide the graph on the guiding page, it stays hidden there the next time you open the page.
+- Status bar: Small arrows show which entries open a panel, for example camera, mount and guiding, and whether it is open.
+
+### Fixed
+
+- Dialogs: Scrolling in a dialog or in the list for adding instructions no longer moves the page behind it.
+- Guiding (PINS): On narrow phones the button to clear the guider graph no longer gets in the way of the switches for the RA and Dec curves.
+- On-screen keyboard: The field you are typing in now stays visible on normal pages too, not only in dialogs. While the keyboard is open, the status bar and an open panel such as the guider graph make room, with the phone held sideways the tabs as well, and the page scrolls the field into the middle.
+- Guiding (PHD2): With the phone held upright, the guider graph no longer covers the guide camera image. The image now ends above the graph, so the guide star and the curves are visible together.
+- Android: With the phone held sideways, the strip beside the camera cutout is dark now. Before, it was white while the phone was in light mode. This needs a new app from the store or an APK; the update inside the app does not include it.
+
+## [App6.8.0-beta8] - 2026-12-21
+
+### Added
+
+- Equipment (PINS): New device connections pause when the Pi reports undervoltage or a USB hub reports overcurrent. Check the power supply and retry without disconnecting existing devices. USB detection and fresh readings require an updated PINS daemon.
+- SkyAtlas: Press and hold anywhere on the map to frame that point. Fine-tune the centre and rotation, then apply the framing or cancel to restore the previous view.
+- SkyAtlas, Sequence: Edit the framing of a target that is already in your sequence. "Edit framing" at the target opens it in the SkyAtlas, where you move and rotate the camera frame. "Apply changes" writes position and rotation back to exactly this target and returns to the sequence; "Cancel" changes nothing. Exposures, filters, triggers and conditions stay as they are, and nothing slews or rotates.
+
+### Changed
+
+- SkyAtlas: The atlas is now the central place for planning your images. Targets from the target search on the mount page, the Observation Planner and the Supernovae plugin open there instead of in the framing assistant, with their name and position. The view zooms so that the whole camera frame or mosaic fits.
+- SkyAtlas: "Set to sequence target" now stays in view at the bottom of the target sheet, next to Slew.
+- SkyAtlas: The atlas has the same name everywhere in the app now. Before, it was called Celestia Atlas in the navigation and Sky Atlas on buttons.
+
+### Deprecated
+
+- Framing assistant: It will be removed in one of the next versions. Until then it keeps working as before and stays in the navigation. A note on the page opens the SkyAtlas with the current target, rotation and mosaic.
+
+### Fixed
+
+- SkyAtlas: A target loaded from the favorites or a solved FITS file keeps its name. Before, the actions could still refer to the object selected earlier.
+- Android: Up to Android 15 the back button always asked whether to close the app. It now closes the full-screen image, does nothing while the screen is locked, and leaves the framing in the SkyAtlas without applying it. A dialog on top is closed first.
+- Favorites: Mosaics with a single column are now loaded as a mosaic instead of as a single frame.
+- PlateSolvePlus: "Target + Solve" slews to the target you chose last in the SkyAtlas, the target search or the favorites, at the position you framed. Without a target the button stays off. Before, it could slew to an earlier target or, without one, to the celestial pole.
+- PlateSolvePlus: "Target + Solve" starts centering only after the slew has succeeded. If the slew fails or is stopped, a message says so and the progress is reset. Before, it centered anyway.
+- Mount: Choosing another object in the target search no longer keeps the rotation and mosaic of the object before.
+- Mount: Coordinates typed in as RA/Dec or Alt/Az no longer keep the name, rotation and mosaic of the object chosen before. Once both values are complete they can be opened in the SkyAtlas, also without choosing an object first. Until then slewing and "Set to sequence target" stay off.
+
+## [App6.8.0-beta7] - 2026-12-20
+
+### Added
+
+- Telescopius: Open targets directly in Sky Atlas. For complete mosaics, tap a numbered field centre to inspect the original pointing.
+- Equipment (PINS): The INDI driver lists for focuser, rotator, weather and switch also offer drivers that serve several devices at once, for example the focuser of a Pegasus UPB or the focuser and rotator of an OnStep. Before, they were only listed under the power box or the mount.
+
+### Changed
+
+- Equipment (PINS): While the mount runs on pins' own OnStepX driver, the OnStep's focuser, rotator or weather station connects through the INDI driver only over the network. Over USB the app refuses and says how to switch the connection, because both drivers would fight over the same USB port.
+- Telescopius: CSV import and API settings are now at the top of the page. Tap a list header to expand it and a target to see its full notes.
+
+### Fixed
+
+- Telescopius: Additional CSV lists now survive a reload. The import dialog reports when saving fails.
+
+## [App6.8.0-beta6] - 2026-12-19
+
+### Added
+
+- Sky Atlas: Select a target by entering its J2000 right ascension and declination.
+- Shutdown: After a confirmed shutdown, the dialog shows one of 15 astronomy jokes and an optional link to support Touch-N-Stars on Ko-fi.
+- Equipment (PINS): Each device list now ends with "Set up device via INDI…", which picks the INDI driver, finds the device and connects it in one place, replacing the separate INDI setup button.
+- Equipment (PINS): New "USB connections" card that helps when a device does not connect. It lists every USB connection the rig sees, shows which device is set to it and whether that device is connected, and names common adapter chips (for example CH340 or FTDI) with the kind of device they usually sit in. It warns when a device is set to a connection that is not there, when two devices are set to the same one, or when a numbered name like ttyUSB0 can change after replugging. Tapping a connection lets you say which device is plugged in there, also for pins' own OnStepX mount driver; it takes effect the next time the device connects. When connecting a device fails, a link opens the same overview.
+- Equipment: When a device does not connect, a note right at the device now says what to do next: connect it again, check its USB connection, find its driver or open its settings. Only what makes sense for that device is offered; the last three need PINS. It looks the same after connecting one device, after "Connect All" and in simple mode, names every device that failed and goes away once the device is connected.
+- Equipment: When a connected device drops out, the app now says so and starts with power and cable instead of suggesting another driver. Devices you disconnect in the app show no error.
+
+### Changed
+
+- Simple mode: The next step's button, for example "Connect everything" or "Start taking pictures", now always stays at the bottom of the start page, so it can be reached without scrolling on any phone or tablet. While the plan runs, Stop sits in the same place.
+- Simple mode: Until there is a first picture, the empty preview is only a narrow strip on phones. The equipment list uses two columns, and a device that failed to connect is listed first with its reason.
+- Simple mode: After the button at the bottom changes to the next step, it ignores taps for a moment, so a double tap cannot start two steps.
+- Flat assistant: Start and Stop stay in view at the bottom. In multi mode the button says when no filter is switched on yet.
+- Atlas: Slew, or Add to plan in simple mode, stays at the bottom of the target sheet.
+- Mount: Unpark stands out while the mount is parked and appears only once on the page.
+- Autofocus and built-in guider: On a phone held sideways the start button now comes first instead of below the graph.
+- Equipment pages: When a device is not connected, its page now has a button that leads to the equipment page.
+- Equipment (PINS): The USB check opened from a device now starts with that device. Notes about other devices stand apart, so a flat panel's problem no longer looks like the reason why the mount does not connect.
+- Atlas: Dragging the sky is smoother, above all with the photographic sky survey switched on.
+- Built-in guider: While the guider is stopped, the last frame shows the time it was taken instead of an age that keeps counting up.
+- General: The app uses less processing power while it is open and idle, and on Android it no longer keeps a motion sensor running all the time.
+
+### Fixed
+
+- Camera: With "Sync to mount" on, a failed plate solve no longer keeps the capture button spinning. The app now says that the solve failed.
+- Equipment: "Connect All" now leaves devices alone that are already connected instead of connecting them again.
+- Equipment: When a device does not connect, the app no longer shows a technical message such as "API Status 400" as well, which could still be there after the device was connected. The answer of the rig stands under "More help" at the device and in the log.
+- Equipment, Simple mode: While the devices of the profile are still loading, the app now says so instead of offering the setup assistant. On the start page "Connect everything" waits greyed out in its place and nothing asks you to connect devices yet. If they cannot be loaded, a button tries again.
+- Equipment (PINS): Connecting an Alpaca device listed as OFFLINE now searches for it again instead of restarting an unrelated INDI driver.
+- Equipment (PINS): Without internet the INDI driver installation now says so instead of showing an empty list.
+- Equipment (PINS): The settings cog of an INDI device listed as OFFLINE is no longer greyed out, so its serial port can be changed when a wrong port is what keeps it offline.
+- Dialogs: The on-screen keyboard no longer covers dialogs and the setup assistant on iOS and Android. On Android 15 and newer the app shrinks above the keyboard again instead of lying underneath it.
+- Settings: On phones and tablets the switch that keeps the screen awake now takes effect immediately.
+
+## [App6.8.0-beta5] - 2026-12-11
+
+### Added
+
+- Sequence: New flow view next to Simple and Full. It shows which step comes when and which triggers and conditions act on which steps, and lets you add, move, change and delete steps right there.
+- Meridian flip: Each flip choice shows the meridian limit the mount needs, and with OnStepX on PINS the app warns when the mount's limits or preferred pier side would keep it from flipping.
+
+### Changed
+
+- Simple mode: The start page now shows clearly, with a frame and a note, where your first picture will appear.
+- Autofocus setup assistant: On large camera sensors the measurement frames are taken binned (2x2, or the autofocus binning of the profile), which makes each frame much faster on a Raspberry Pi. The binning is restored afterwards.
+
+### Fixed
+
+- Sequence: The Set Tracking step now shows its current mode in the selection.
+- Autofocus setup assistant: Without stars at the start position the scan now stops after a short search instead of driving the focuser far out, and it no longer drives thousands of steps back before the first frame.
+- Autofocus setup assistant: Without any backlash compensation set, a jump in star size during the backlash measurement no longer asks to lower the compensation, it points to unsteady conditions instead.
+
+## [App6.8.0-beta4] - 2026-12-06
+
+### Fixed
+
+- Slew and Center: A centering that cannot find its target, for example behind a house or tree, can now be cancelled with the slew button or by closing the centering window. Tracking stays on.
+
+## [App6.8.0-beta3] - 2026-12-03
+
+### Added
+
+- Camera, Livestack: The loupe now shows median, maximum and clipped share of the area under it, measured on the raw data (needs the updated Touch'N'Stars plugin). Thanks @mjm1138
+
+## [App6.8.0-beta2] - 2026-12-02
+
+### Fixed
+
+- Status bar: The restart and shutdown button is now also shown when connected to N.I.N.A., not only on PINS.
+- Atlas: Search results are no longer covered by the "tonight" toggle and can be tapped again.
+
+## [App6.8.0-beta1] - 2026-12-01
+
+### Added
+
+- Atlas: The horizon file of the active N.I.N.A. profile is now shown in the sky atlas without importing it first. A horizon drawn or loaded in the Horizon Creator still takes precedence, and the atlas follows a profile switch or a new horizon file set in the settings.
+
+## [App6.7.2] - 2026-11-30
+
+### Fixed
+
+- Sequence: The check before starting a sequence no longer warns that the cooler is off, the mount is parked or the guider is missing when the sequence itself cools the camera, unparks the mount or starts guiding.
+
+## [App6.7.1] - 2026-11-30
+
+### Fixed
+
+- Camera: The focal length shown after a plate solve is now correct for binned images instead of being divided by the binning factor.
+
+## [App6.7.0] - 2026-11-29
+
+Summary of all changes since 6.6.0 (released in 6.7.0-beta1 to 6.7.0-beta5, see below for the individual beta releases).
+
+### Added
+
+- PINS: New simple mode for getting started. The start page is the camera: the newest picture fills the screen with its histogram, sharpness, stars, guiding and the sharpness trend of the night, and the current step floats on it with a test picture button. It leads through the night step by step (connect, cool, focus, polar alignment, guiding setup, target from the sky atlas, pictures, end of night) with a navigation that has only the pages needed for it. It is offered at the end of the setup assistant and can be switched in Settings, Interface.
+- PINS: While the simple mode plan runs, the start page puts guiding, sharpness and star count first and warns when one of them gets worse.
+- PINS: In the simple mode a target from the sky atlas goes straight into the plan, which slews there, centers it and starts guiding by itself; the guider is calibrated once at the best spot, and after a night of restless guiding the Guiding Coach is suggested.
+- PINS: The simple mode plan waits until it is dark, ends a target at dawn or when it gets too low, focuses again every hour, takes an imaging time instead of a number of pictures if wanted, and parks the mount and warms the camera up when it is done. All limits can be changed or switched off in the plan.
+- PINS: In the simple mode focusing by hand takes live pictures on the start page, the autofocus curve shows in the cockpit and in the focus step, and polar alignment says beforehand what the mount will do, explains how to turn the knobs and ticks the step off below 1′.
+- PINS: In the simple mode the mount panel in the status bar can stop tracking, home and park the mount, the meridian flip setup recommends the middle preset and offers a flip test in daylight, and the Live Stack is in the navigation when its plugin is enabled.
+- PINS: In the simple mode logs can be sent to the team from the start page under More, and after the night has ended a button shuts the rig down and says when the power can be switched off.
+- PINS: The driver finder covers camera, mount, filter wheel, focuser and guide camera: tap the model or brand and it is set, and installed if needed. It is in the setup assistant, the INDI setup and, after a failed connect, on the simple mode start page.
+- PINS: A new PINS profile switches on automatic time sync, so the rig without its own clock starts with the right time.
+- Connection: When PINS or N.I.N.A. does not answer, the app now says what is wrong and what to do: a rig without power or in another Wi-Fi, PINS still starting, N.I.N.A. not running, a missing Advanced API or an outdated plugin. It keeps searching and goes back to a known rig by itself when its address has changed or it runs its own hotspot, and offers other rigs and computers it finds.
+- End night: One button on the equipment page and in the power menu ends the night. The box stops the sequence, running jobs like autofocus or flats, the exposure and guiding, parks the mount, closes the dome and the flat panel cover, warms up the camera and disconnects everything, and keeps going when the phone drops off Wi-Fi. Each step can be switched off, and the dialog shows how far it got. It needs the updated Touch'N'Stars plugin.
+- Sequence: Before the start, the app checks the rig and warns about an unsafe safety monitor, a parked or not tracking mount, a camera that is not at its temperature, a missing guider, a missing image folder or less than 5 GB of free disk space. Start anyway is always possible.
+- System: Restarting or shutting down the box warns first when a sequence runs, the mount is not parked, the camera is cooled or the dome or flat panel cover is open, and offers to end the night first.
+- Focuser: The autofocus setup assistant now measures step size and backlash together on the stars and suggests both.
+- Setup assistant: New optional step for a flat panel, and the OnStepX serial port can be picked right in the mount step.
+- Settings: The plate solver settings now offer a binning for the plate solving exposures.
+
+### Changed
+
+- Setup assistant: On PINS the guider step sets up only the built-in guider, which connects by itself together with the guide camera.
+- Setup assistant: The choice between simple and full mode and the updates step explain more concretely what they mean.
+- Plate solving: The star database settings and the setup assistant always name the database that suits the focal length, also when an installed one already covers it.
+- Sequence editor: The expert view is now called full view.
+
+### Fixed
+
+- Mount, sequence, focuser, flats, 10micron and lens calibration: When N.I.N.A. refuses an action or it fails, the app now shows the reason instead of failing silently, and a flat run cancelled elsewhere is reported as stopped.
+- Guiding (PHD2): When PHD2 rejects a guiding algorithm parameter, the app now shows the reason and reloads the value PHD2 actually uses.
+- Connection (Android): With mobile data on, a rig on its own hotspot is found again even when the app last knew it at another address.
+- Connection (iOS): PINS rigs can be found by their own announcement in the network.
+- PINS: The setup assistant can join a Wi-Fi network while the rig still runs its own hotspot, and in the phone app it explains the rig's hotspot, finds the rig by itself and lists it only once.
+- PINS: A failed star database download now says so in plain words with a button to try again, and a running download shows its progress again after reopening the page.
+- Atlas: The survey download keeps the disk reserve of the rig free and no longer starts when the space would not be enough.
+- Sequence: The tolerance of the polar alignment instruction is labeled in arcminutes, as the TPPA plugin reads it.
+
+## [App6.7.0-beta5] - 2026-11-28
+
+### Added
+
+- PINS: In the simple mode the Live Stack is in the navigation when its plugin is enabled.
+
+### Fixed
+
+- Guiding (PHD2): When PHD2 rejects a guiding algorithm parameter, the app now shows the reason and reloads the value PHD2 actually uses.
+
+## [App6.7.0-beta4] - 2026-11-27
+
+### Added
+
+- Setup assistant: New optional step for a flat panel.
+- Setup assistant: The OnStepX serial port can be picked right in the mount step.
+- PINS: In the simple mode the mount panel in the status bar can stop tracking, home and park the mount.
+- PINS: A new PINS profile switches on automatic time sync, so the rig without its own clock starts with the right time.
+
+### Changed
+
+- Setup assistant: On PINS the guider step sets up only the built-in guider, which connects by itself together with the guide camera.
+- Setup assistant: The choice between simple and full mode and the updates step explain more concretely what they mean.
+- Plate solving: The star database settings and the setup assistant always name the database that suits the focal length, also when an installed one already covers it.
+- PINS: In the simple mode the meridian flip setup recommends the middle preset and offers a flip test in daylight.
+- PINS: In the simple mode manual mount moves start at the fastest rate.
+- PINS: In the simple mode the empty start page shows the Touch'N'Stars logo.
+
+### Fixed
+
+- Mount, sequence editor, focuser, 10micron and lens calibration: When N.I.N.A. refuses a slew, a sequence change, a focuser stop or a calibration, the app now shows the reason instead of failing silently.
+- Flats: A failed flat run now says why it failed, and a run cancelled in N.I.N.A. or on another device is reported as stopped instead of failed.
+- Atlas: The survey download keeps the disk reserve of the rig free and no longer starts when the space would not be enough.
+
+## [App6.7.0-beta3] - 2026-11-26
+
+### Added
+
+- PINS: In the simple mode logs can be sent to the team from the start page under More.
+
+### Changed
+
+- PINS: In the simple mode the start page is the camera: the newest picture fills the screen in every phase of the night, the current step floats on it with a test picture button, and the camera page is no longer in the navigation.
+- PINS: In the simple mode focusing by hand takes live pictures on the start page instead of opening the camera page.
+
+## [App6.7.0-beta2] - 2026-11-25
+
+### Added
+
+- PINS: New simple mode for getting started, with a start page that shows the latest picture with sharpness, stars, guiding and the sharpness trend of the night, leads through the night step by step (connect, cool, focus, polar alignment, guiding setup, target from the sky atlas, pictures, end of night) and a navigation with only the pages needed for it; it is offered at the end of the setup assistant and can be switched in Settings, Interface.
+- PINS: The simple mode start page adapts to the night: while the plan runs it puts guiding, sharpness and star count first and warns when one of them gets worse, and the newest picture shows its histogram with min and max pixel counts.
+- PINS: In the simple mode a target from the sky atlas goes straight into the plan, which slews there, centers it and starts guiding by itself; the guider is calibrated once at the best spot, and after a night of restless guiding the Guiding Coach is suggested.
+- PINS: In the simple mode the plan parks the mount and warms the camera up when it is done, so a night left alone does not track into the tripod.
+- PINS: In the simple mode the plan waits until it is dark, without tracking meanwhile, and a target ends at dawn or when it gets too low, with the pictures it has by then; the rest can be taken another night. The limits are set with the target and can be switched off in the plan.
+- PINS: In the simple mode plan an imaging time can be given instead of a number of pictures, also as long as the night allows, and a new target starts with an hour of pictures instead of 2 x 60 s.
+- PINS: In the simple mode the plan focuses again every hour; how often is set in the plan, where it can also be switched off.
+- PINS: The driver finder now also covers focuser and guide camera: tap the model or brand and it is set, and installed if needed. Besides the setup assistant it is in the INDI setup and, after a failed connect, on the simple mode start page.
+- PINS: After the night has ended, the simple mode has a button to shut the rig down, and the shutdown dialog says when the power can be switched off and shows the reason when the shutdown does not work.
+- Settings: The plate solver settings now offer a binning for the plate solving exposures.
+
+### Changed
+
+- Sequence editor: The expert view is now called full view.
+
+### Fixed
+
+- PINS: The setup assistant can join a Wi-Fi network while the rig still runs its own hotspot.
+- PINS: In the phone app the setup assistant explains the rig's hotspot, finds the rig by itself (also on the hotspot), lists a rig only once and needs no name, and no connection error shows before a rig is set up.
+- PINS: In the simple mode NINA's autofocus window no longer covers the cockpit; the curve shows in the cockpit and in the focus step instead, where an autofocus started there can also be cancelled.
+- PINS: Polar alignment in the simple mode says beforehand what the mount will do and asks before it moves, explains how to turn the knobs, keeps the last result on screen after the stop and ticks the step off below 1′; its status lines are translated.
+- Sequence: The tolerance of the polar alignment instruction is labeled in arcminutes, as the TPPA plugin reads it.
+- PINS: A star database download that failed - the rule at the field hotspot without internet - now says so in plain words with a button to try again, also after leaving and reopening the page, and a running download shows its progress again.
+- PINS: A target added to the simple mode plan from the sky atlas starts with a filter instead of an empty field, and a filter chosen for an exposure added before the filter wheel was connected is kept.
+- PINS: In the simple mode plan the filter of an exposure gets a line of its own, so its name is readable on a phone, and a new exposure starts with the next filter the target does not use yet.
+- PINS: In the simple mode a raised number of pictures is taken even when the exposure was already finished.
+- PINS: In the simple mode a plan that runs a second time unparks, warms up and does all its other opening and closing steps again, not only the first of them.
+- PINS: The driver finder recognizes ZWO filter wheel drivers that PINS lists under cameras instead of offering to install them again.
+- PINS: The simple mode and the setup assistant write decimals the way the app language does (2,99 in German), the camera step takes the pixel size the camera reports, and switches tell screen readers what they switch.
+
+## [App6.7.0-beta1] - 2026-11-22
+
+### Added
+
+- Connection: When PINS or N.I.N.A. does not answer, the app now says what is wrong and what to do: a rig without power or in another Wi-Fi, PINS still starting, N.I.N.A. not running, a missing Advanced API or an outdated plugin. It keeps searching and goes back to a known rig by itself when its address has changed or it runs its own hotspot, and offers other rigs and computers it finds.
+- End night: One button on the equipment page and in the power menu ends the night. The box stops the sequence, running jobs like autofocus or flats, the exposure and guiding, parks the mount, closes the dome and the flat panel cover, warms up the camera and disconnects everything, and keeps going when the phone drops off Wi-Fi. Each step can be switched off, and the dialog shows how far it got. The dome only closes over a parked mount, and devices stay connected when a step failed. A mount without a park position is turned to the pole with tracking off. It needs the updated Touch'N'Stars plugin.
+- Sequence: Before the start, the app checks the rig and warns about an unsafe safety monitor, a parked or not tracking mount, a camera that is not at its temperature, a missing guider, a missing image folder or less than 5 GB of free disk space. Steps the sequence does itself, like unparking or cooling, are not warned about. Start anyway is always possible.
+- System: Restarting or shutting down the box warns first when a sequence runs, the mount is not parked, the camera is cooled or the dome or flat panel cover is open, and offers to end the night first.
+- Focuser: The autofocus setup assistant now measures step size and backlash together on the stars and suggests both, no matter from which side the rough focus was approached.
+
+### Fixed
+
+- Connection (Android): With mobile data on, a rig on its own hotspot is found again even when the app last knew it at another address.
+- Connection (iOS): PINS rigs can be found by their own announcement in the network.
+- Sequence: A failed stop or start of the sequence now shows an error instead of failing silently.
+
+## [App6.6.0] - 2026-11-22
+
+### Added
+
+- TPPA: The camera settings of the polar alignment now offer a binning for its exposures.
+
+### Changed
+
+- Log Collector (PINS): Only the guide logs of the last three nights are included, which keeps the log bundles much smaller.
+
+### Fixed
+
+- Hocus Focus: The setup assistant and the rough focus preview now measure their frames even when saving snapshots is turned off.
+
+## [App6.5.0] - 2026-11-17
+
+Summary of all changes since 6.4.0 (released in 6.5.0-beta1 to 6.5.0-beta29, see below for the individual beta releases).
+
+### Added
+
+- Native Guider (PINS): New guiding page for the guider built into PINS, as an alternative to PHD2. It shows the live guide frame, guide graph, target plot with a star view, statistics, calibration, event log, settings and dark library, and every setting has an info button that explains it. The guide star can be chosen with a tap, calibration can slew to a calibration position first, and the guide camera has its own slot in equipment connect and the setup wizard. The guider, the Guiding Coach and the flight recorder were developed by @aduffeck. Thank you!
+- Native Guider (PINS): The Guiding Coach measures the guide camera, the seeing and the mount, tries better settings including shorter exposures and recommends what to change, with live hints while guiding. The Incidents tab replays the frames and telemetry around the moments guiding went wrong and names a likely cause. Developed by @aduffeck.
+- Native Guider (PINS): New Dec backlash play model. It learns the size and shape of the play of the Dec gear from calibration and guiding, holds back corrections that would only take up play on seeing noise, and a chip in the status bar shows the learned play.
+- Native Guider (PINS): New setting "Rotator turns the guide camera". The guider then waits while the rotator turns and continues with a new guide star and the calibration turned with the rotator. Developed by @aduffeck.
+- Guide Log Viewer (PINS plugin): Reviews the guiding of any night from the native guider's guide logs, also with no equipment connected: a night overview coloured by guiding quality, the moments worth a look, a zoomable guide graph, statistics of any time range with an explanation for every value, a target plot, the periodic error of the mount and the calibrations. PHD2 guide logs can be opened too.
+- Sequence editor (NINA): With an up-to-date Touch'N'Stars plugin, NINA now gets the same sequence editor as PINS, with editing directly in the list, loading and saving of sequence files and items from other NINA plugins. Items, triggers and conditions can be dragged into another container.
+- Sequence editor: New simple view for imaging a list of targets, similar to the legacy sequencer in NINA. Each target is a card with its exposure rows, slew and center options, guiding and autofocus triggers, the altitude over the night and the expected clock times. The view is chosen in the sequence settings.
+- Sequence: The sequence status shows the target that is being imaged right now, for example "Target 2 of 3", and the sequence folder can be chosen in the Load / save sequences dialog.
+- Framing: When sending a target to the loaded sequence, the new target can be added as a copy of an existing one with all its exposures.
+- Focus (PINS): Hocus Focus is now part of the focus page, with the key autofocus settings in one card, a setup assistant that measures the right step size with your focuser, and a check after each run that suggests a fix you can apply with one tap. Aberration Inspector and Tilter are tabs of the focus page.
+- Hocus Focus: New AutoFocus option to reverse the initial direction.
+- Settings (Meridian Flip): One question about how far the mount can track past the meridian replaces the three minute values, and a timeline shows when the flip happens. A daylight test lets NINA do a real meridian flip with your settings.
+- PINS alarm: PINS beeps the PowerBox by itself on critical events, also when the app is closed: N.I.N.A. errors and lost devices, lost guiding, mount and meridian flip problems, the safety monitor reporting unsafe, PowerBox over current, a dew heater without data and a full disk. The Alarm section under PINS-Devices, Configuration, PowerBox chooses the events, volume and length, offers a test beep and can mute the alarm for 30 minutes. Needs the updated Touch'N'Stars plugin.
+- PINS: The network tab lists the saved Wi-Fi networks with their priority; each one can be connected, switched to auto-connect or forgotten. Developed by @acocalypso.
+- PINS: Switch between the stable and the unstable software repository, and configure a disk swap of 2, 4 or 8 GB instead of zram. Needs the updated pinsdaemon.
+- PINS: Plugins that need a NINA plugin offer to install it and restart PINS, and the settings have a PINS tab that leads straight to the PINS page.
+- PINS AI Chat: Local multilingual chat with MCP tools, explicit approval of equipment actions, live job results and redacted troubleshooting reports.
+- Camera: New option in the cooler settings to cool down automatically when the camera connects, and to switch on the dew heater along with it.
+- Camera: Histogram and stretch work on the real 16-bit raw data, with exact statistics and separate RGB channels; the histogram is docked beside the image. The camera chip card in the settings sets bit depth and bit scaling. Needs the updated Touch'N'Stars plugin; with an older plugin the preview image is used.
+- Mount (PINS): With the native OnStepX driver, a new OnStepX tab sets the limits, the preferred pier side and the home position, and with a Proxisky UMi also the mount's own settings. The driver settings choose the serial port and the baud rate.
+- Equipment (PINS): The guide camera has its own Alpaca Direct settings again, so two Alpaca cameras without discovery can be used as imaging and guide camera at the same time. Developed by @nitr57.
+- Guiding: The guide camera card also sets readout mode, USB limit and camera options, and with the internal guider the dither settings show how far a dither moves the image on the main camera. Developed by @nitr57.
+- Image history: The image viewer has arrows to the previous and next image; the arrow keys and a sideways swipe do the same.
+- Sequence monitor: The session timeline remembers the chosen start and end on this device.
+- Flat assistant: While flats or dark flats are being taken, the status shows the exposure time the assistant chose next to the last measured ADU.
+- Atlas: The Northern Sky Narrowband Survey (NSNS) can be downloaded as an additional sky background, as colour composite, as single H-alpha, OIII or SII line or as continuum.
+- MLAstro RPA (plugin): Connect an MLAstro One RPA to PINS over USB or Wi-Fi, nudge altitude and azimuth and let TPPA correct the polar alignment automatically. Developed by @ydutertre.
+- LuckyCapture (plugin, PINS): Planetary video capture with the connected PINS camera as SER or lossless AVI, with live preview, region of interest with quick presets, histogram and frame statistics. Developed by @acocalypso.
+- Cone Error (plugin, PINS): A guided measurement of the cone error of the mount that ends with the shim thickness and which end of the dovetail to shim. Developed by @nitr57.
+- AAPA Controller (plugin): Control the Astrophilos Automated Polar Alignment, including one-button polar alignment together with TPPA.
+- Livestack (PINS): The settings dialog holds the plugin options that are otherwise out of reach on PINS, such as working directory, calibration, master library and saved files. Developed by @nitr57.
+
+### Changed
+
+- Interface: The whole app now uses the same cards, headings, colours and dialogs. More dialogs close with the Escape key, number fields have plus and minus buttons and open the touch number pad, many controls are larger and easier to tap, and pages show the same notice when their device is not connected.
+- Interface: On tablets and large screens many pages use more of the screen width.
+- Interface: Questions before deleting something and error messages appear in the app's own style instead of as browser pop-ups.
+- PINS: The PINS page is built in instead of a plugin and has new System and INDI tabs. Installing a NINA plugin package warns that PINS restarts.
+- Flat assistant: Flat runs now run inside the Touch'N'Stars plugin on NINA and PINS and continue while the app is closed. Multi mode, darks after the flats, the live ADU meter and the flat target name now work on NINA as well. Needs the updated Touch'N'Stars plugin.
+- Sequence editor: The Target Scheduler container gets a compact view, and the live status of a sequence is fetched with much less data, which keeps large sequences responsive.
+- Atlas: Updated to a newer Celestia Atlas version with corrected catalogue cross-references. The sky survey source is picked from a select in the Layers panel, and the navigation bar button shows the W of Cassiopeia. Developed by @acocalypso.
+- Logfile Collector (plugin): A failed upload shows the status and the reason given by the server. Developed by @acocalypso.
+
+### Removed
+
+- PINS: The separate Hocus Focus plugin; it is now part of the focus page.
+- PINS: The app no longer beeps the PowerBox itself on warnings and errors; PINS does it now (see Added). The earlier beep settings of the app are not taken over.
+
+### Fixed
+
+- VNC Remote (PINS): The connection works again after the Raspberry Pi update of wayvnc from 2026-11-15. The page now asks for the username and password of the Pi's desktop user and can remember the password on the device. Needs the updated pinsdaemon.
+- PINS: The system update no longer keeps showing Running after it has finished, and a second update started from another device follows the running one. Needs the updated pinsdaemon.
+- Sequence (PINS): Saved sequences no longer end up in the wrong place with a backslash in their file name.
+- Error messages: When the backend refuses a request, or a park, filter change, focuser move, dome or flat panel action fails, the app shows the reason instead of failing silently.
+- Camera: A capture no longer keeps spinning forever when the image is lost, and the app says so when an image never arrives.
+- Connection: Several pages no longer ask the backend for status while the app is in the background, which saves battery and speeds up the reconnect.
+- Mount: Closing the plate solving dialog no longer stops tracking when the mount is not slewing.
+- Focuser: After switching back to the app during an autofocus, the status and the autofocus graph show up right away.
+- Message boxes: A box answered on another device or closed by the backend disappears on every device.
+- Flat assistant: Slew to zenith honours the selected pier side, multi mode stays within the range of the flat device, and DSLR raw images no longer show the brightness four times too low.
+- Guide camera: For cameras with a list of named gains, the chosen gain itself is stored instead of its position in the list.
+- Guiding (PHD2): Opening the guider no longer shows error messages when PHD2 is not running yet.
+- TPPA: When the polar alignment runs in the dialog opened by NINA, its settings no longer open hidden behind it, and no value or green circle is shown before the first measurement.
+- Status bar: The camera panel shows the dew heater switch also for cameras without cooling.
+- Settings: Switches show changes made by a preset or another client without reopening the page.
+- Image viewer: The Android back gesture closes the full-screen image instead of leaving the page.
+- Atlas: Opening the sky atlas no longer briefly flashes the equipment page.
+- Mount (PINS): While no slew rate is known, the page asks to connect a mount. Developed by @nitr57.
+- Night Summary (plugin, NINA): The plugin is recognised again on Windows.
+- Perihelion (plugin): The path in the framing view stays aligned with the sky background. Developed by @acocalypso.
+- Target Scheduler Viewer: "Apply to sequence" is only offered when the sequence editor is available.
+- Translations: Several texts that were always shown in English, such as the rotator dialog under PINS and the PINS rig network mode, are now translated.
+
+## [App6.5.0 - beta 28] - 2026-11-15
+
+### Added
+
+- Sequence: The sequence folder can now be chosen in the Load / save sequences dialog.
+
+### Fixed
+
+- VNC Remote (PINS): The connection works again after the Raspberry Pi update of wayvnc from 2026-11-15, which dropped every VNC client without a login right after connecting, so the window only flashed. The VNC Remote page now asks for the username and password of the Pi's desktop user (pi by default) and can remember the password on the device. The login also works when the app is opened over plain http. Needs the updated pinsdaemon, which turns on the login for wayvnc; other VNC viewers such as RealVNC then ask for the same username and password.
+- Sequence: On PINS, saved sequences no longer end up in the wrong place with a backslash in their file name, so they show up in the file list again.
+
+## [App6.5.0 - beta 27] - 2026-11-13
+
+### Fixed
+
+- PINS: The system update no longer keeps showing Running after it has finished. The app now always ends on Success, Failed with the exit code, or Unknown when the result cannot be determined, for example after a power loss during the update, and the update button becomes usable again. A second update started from another device now follows the running one instead of starting again. Needs the updated pinsdaemon.
+- Focuser: After switching back to the app during an autofocus, the status messages and the autofocus graph now show up right away instead of only after the next focuser step, and the graph no longer shows points twice.
+
+## [App6.5.0 - beta 26] - 2026-11-13
+
+### Added
+
+- PINS alarm: PINS now beeps the PowerBox by itself on critical events, also when the app is closed: N.I.N.A. errors and lost devices, lost guiding, mount and meridian flip problems, the safety monitor reporting unsafe, PowerBox over current or a dew heater without data, and a full disk. It is on by default and sounds only while a sequence runs, except for PowerBox over current and dew heater alarms. Needs the updated Touch'N'Stars plugin; with an older plugin the PowerBox no longer beeps on events.
+- PINS alarm: The new Alarm section under PINS-Devices, Configuration, PowerBox switches the alarm on or off, chooses the events, sets volume and length, lists entries that never beep and shows the recent alarms. A test beep reports whether the PowerBox really beeped, and the alarm can be muted for 30 minutes, also from the error notification.
+- Flat assistant: While flats or dark flats are being taken, the status now shows the exposure time the assistant chose next to the last measured ADU, so there is no need to switch to the Monitor tab to see it.
+
+### Removed
+
+- PINS: The app no longer beeps the PowerBox itself on warnings and errors; PINS does it now (see Added). The earlier beep settings of the app are not taken over.
+
+## [App6.5.0 - beta 25] - 2026-11-12
+
+### Added
+
+- MLAstro RPA (plugin): Connect an MLAstro One RPA to PINS over USB or Wi-Fi, nudge altitude and azimuth in fixed steps, and let TPPA correct the polar alignment automatically. It needs the MLAstro RPA plugin on PINS, which the app offers to install. The page warns that moving the RPA is not blocked during exposures, guiding or a running sequence, and a command that gets no answer in time is reported as possibly executed. Developed by @ydutertre.
+- Guide Log Viewer (PINS plugin): Reviews the guiding of any night from the native guider's guide logs, also with no equipment connected: a night overview coloured by guiding quality, the sessions, the moments worth a look with one tap to each of them, a zoomable guide graph with the total RMS, pulses, settling, dithers, lost stars and the light frames, statistics of any time range with an explanation for every value, a target plot, the periodic error of the mount and the calibrations. PHD2 guide logs can be opened from the device too. Needs the updated PINS and Touch'N'Stars plugin.
+- Native Guider (PINS): The Guiding Coach can also try shorter exposures (1 s and one halfway to the current exposure), since many mounts guide better with them. It needs the updated PINS guider.
+- Native Guider (PINS): A one-time tip suggests a shorter guide exposure when it is longer than 2 s.
+- Native Guider (PINS): The coach's start screen warns when the mount points close to the pole or low above the horizon, and can slew to a calibration position first. A slew is confirmed before the mount moves and is not offered while a sequence runs, the imaging camera exposes or the mount is already slewing. It needs the updated PINS guider and Touch'N'Stars plugin.
+- Native Guider (PINS): The RA worm can be given as its period in seconds instead of the wheel's tooth count. A period outside the 180 to 1200 s the guider takes is flagged.
+- Atlas: The NSNS continuum (starlight without the emission lines) can be downloaded as another sky background; it needs the updated Touch'N'Stars plugin.
+- Native Guider (PINS): The guider's Settings tab now shows the settle settings (pixel tolerance, minimum settle time and timeout) in the Dither group, in Basic and Advanced. Until now they were only in the guider settings on the equipment page. A short note explains that the tolerance is in guide camera pixels and that the exposure starts anyway once the timeout runs out.
+
+### Changed
+
+- Atlas: The Celestia Atlas button in the navigation bar now shows the W of Cassiopeia instead of the sparkles.
+- Interface: Dialogs now share one look across the app, including About, Log, Weather, the instance switcher and the favorites. More of them also close with the Escape key, and the small info dialogs close with a tap beside them.
+- Settings: All settings tabs now use the same cards, headings and colours as the rest of the app. The folder buttons next to path fields are larger and easier to tap.
+- TPPA: The polar alignment page and its settings now use the same cards and colours as the rest of the app. The two error dialogs fit on phone screens instead of being cut off at the sides, and they close with the Escape key.
+- Monitor: The statistics and image history tabs now use the same cards and colours as the rest of the app. The buttons above the image history, the image rotation choice and the graph controls are larger and easier to tap.
+- Equipment: The equipment page, the device settings, the INDI setup and the profile management now use the same cards and colours as the rest of the app. Port and device number in the Alpaca Direct settings and the pre connect delay of the SV241 Pro now have plus and minus buttons and open the touch number pad.
+- PINS: The PINS page, its network, services, system, INDI, software and upgrade tabs and their dialogs now use the same cards and colours as the rest of the app. The priority of a saved Wi-Fi network now has plus and minus buttons and opens the touch number pad, and the refresh buttons are larger and easier to tap.
+- Guider: The PHD2 guider page, its settings and the calibration assistant, calibration review, dark library and profile management dialogs now use the same cards and colours as the rest of the app. Calibrating is shown in the app's accent colour, like on the native guider page.
+- Focus: The focus page, its settings and the Hocus Focus aberration inspector, tilter, star detection and optimizer now use the same cards and colours as the rest of the app. The motor speed and USB capacity choices of PINS focusers are wide enough for their full names on phones.
+- Interface: The plate solving, meridian flip, manual rotator and autofocus dialogs opened by NINA, the notifications, the switches, the number fields with their touch number pad, the image viewer and the location sync question now use the same colours as the rest of the app. The three location sync choices are larger buttons.
+- Atlas: The atlas settings, the sky survey download, the catalogue filters and the about page now use the same colours as the rest of the app. The landscape source and the custom landscape fields are larger and easier to tap.
+- Interface: The dome, filter wheel, flat device, rotator, flat assistant, framing and sequence pages now use the same cards and colours as the rest of the app, and they show the same notice when their device is not connected.
+- Flats: The flat assistant with its sky flat, auto exposure, auto brightness and multi mode now uses the same cards and colours as the rest of the app. The zenith altitude choice is larger and easier to tap.
+- Framing: The framing image controls, the mosaic and rotation settings, the target search and the altitude chart now use the same cards and colours as the rest of the app.
+- Plate solving: The FITS file solver in framing, the atlas and the sequence target now shows its settings, progress and result in the same colours as the rest of the app.
+- Mount: The mount controls, the slew rate sliders, the slew and center options and the mount info now use the same colours as the rest of the app, and the mount shows the same notice as the other devices when it is not connected.
+- Camera: The camera settings, the cooler panel and the capture controls now use the same colours as the rest of the app; cooling, holding and warming keep their own colours.
+- Interface: The navigation bar, the connection screen at startup and the PINS upgrade and time warning dialogs now use the same colours as the rest of the app.
+- Interface: The flat device, filter wheel, rotator and dome controls and settings, the status bar with its progress panel, the instance switcher, the favourite targets, the session timeline, the plugin install dialog, the power dialog and the camera and guider steps of the setup wizard now use the same colours as the rest of the app. Resetting the rotator position uses the same red button as other stopping actions.
+- Native Guider (PINS): The "Frame processing slow" alert now appears only when guide frames stay slow for a minute. A single slow frame is shown as a separate, harmless note with an explanation. It needs the updated PINS guider. Developed by @aduffeck.
+- Logfile Collector (plugin): A failed upload now shows the status and the reason given by the server, for example a size limit, instead of only "Upload failed". Developed by @acocalypso.
+
+### Fixed
+
+- TPPA: When the polar alignment runs in the dialog opened by NINA, its settings no longer open hidden behind that dialog.
+- TPPA: Until the first measurement arrives, errors show a question mark instead of an empty value, the error dialogs say they are waiting, and the circle no longer appears green without a result. The empty status frame is gone as well.
+- Camera, Focus and TPPA: The Drag and Show image labels are now translated.
+- Rotator: Under PINS, the manual rotator dialog now shows current and target position in the app language instead of always in English.
+- Monitor: The loading hint of the last image is now translated, and "No data available yet" is no longer shown in red like an error.
+- Equipment: The loading message shown while switching profiles is now translated.
+- PINS: The INDI registry editor now closes with the Escape key, like the other dialogs.
+- PINS: The hotspot no longer shows a Wi-Fi signal of 0 percent. It reports no signal, so the card now says the signal is unavailable.
+- PINS: After saving the hotspot settings, the result shows Yes or No instead of an untranslated text.
+- PINS: The swap size notes about a pending reboot and a successful save are now shown in the warning and success colours.
+- PINS: The rig network mode in the Wi-Fi card (automatic fallback or field hotspot, its status and the search for the rig after a switch) is now shown in the app language instead of always in English.
+
+## [App6.5.0 - beta 24] - 2026-11-05
+
+### Fixed
+
+- Mount: Closing the plate solving dialog no longer stops tracking when the mount is not slewing, and on PINS the app no longer keeps showing a dialog that ended while it was away.
+- Night Summary (plugin, NINA): On Windows, the plugin page reported Night Summary as missing even though it was installed and running in NINA. It is now recognised again and the page opens as usual.
+
 ## [App6.5.0 - beta 23] - 2026-11-05
 
 ### Added

@@ -12,6 +12,26 @@ import {
 } from '@/services/rigConnectionSupervisor';
 import { usePinsWifiInterfaces } from './usePinsWifiInterfaces';
 import { parseJobIdFromResponse } from './pinsJobPolling';
+import { networkRequestUnanswered } from '@/services/pinsDaemonHttp';
+
+/**
+ * What the daemon says about stationary mode (the rig on a home Wi-Fi):
+ * true while a home Wi-Fi connection is active, false while the rig is set to its field
+ * hotspot only, null when it is undecided (automatic mode without a home Wi-Fi yet:
+ * the user may be about to scan and connect, so their own choice stands).
+ */
+export function stationaryModeFromBackend(status, mode) {
+  const observedMode = mode?.observedMode || status?.observedMode;
+  const desiredMode = mode?.desiredMode || status?.desiredMode;
+  const homeWifiActive =
+    observedMode === 'client' ||
+    observedMode === 'dual' ||
+    (Array.isArray(status?.connections) &&
+      status.connections.some((c) => c?.role === 'client' && c.connected));
+  if (homeWifiActive) return true;
+  if (desiredMode === 'hotspot') return false;
+  return null;
+}
 
 /**
  * Keeps one entry per SSID (first wins), drops hidden networks and sorts by signal.
@@ -99,6 +119,9 @@ export function usePinsWifi({ t, runner }) {
     { autoStart: false, immediate: false }
   );
 
+  // Last stationary state read from the daemon (undefined until the first read)
+  let lastBackendStationary;
+
   watch(selectedSsid, () => {
     selectedBand.value = 'auto';
     wifiPassword.value = '';
@@ -110,13 +133,22 @@ export function usePinsWifi({ t, runner }) {
     try {
       const [response, mode, mobileSignal] = await Promise.all([
         apiPinsService.getPinsWifiStatus(),
-        apiPinsService.getPinsWifiMode(),
+        // Older daemons have no /wifi/mode: without it the status still counts.
+        apiPinsService.getPinsWifiMode().catch(() => null),
         loadMobileWifiSignal(),
       ]);
       wifiStatus.value = response || null;
       wifiMode.value = mode || null;
       mobileWifiSignal.value = mobileSignal;
       wifiConnected.value = Boolean(response?.connected);
+      // Follow the daemon when its state changes (first load, a home Wi-Fi joined, the
+      // hotspot forced), not on every poll: switching on to pick a network while the rig
+      // still runs its hotspot must not be undone by the next status read.
+      const backendStationary = stationaryModeFromBackend(response, mode);
+      if (backendStationary !== null && backendStationary !== lastBackendStationary) {
+        stationaryMode.value = backendStationary;
+      }
+      lastBackendStationary = backendStationary;
     } catch (error) {
       console.error('Failed to load WiFi status:', error);
       wifiStatus.value = null;
@@ -162,6 +194,13 @@ export function usePinsWifi({ t, runner }) {
 
   function toggleStationary(newValue) {
     if (isBusy.value) return;
+    // While the rig is on a home Wi-Fi the switch shows the daemon's state; switching it
+    // off means leaving that network, so it asks first (and then switches to the hotspot)
+    // instead of just hiding the section until the next status poll turns it back on.
+    if (!newValue && stationaryModeFromBackend(wifiStatus.value, wifiMode.value) === true) {
+      requestDisableWifi();
+      return;
+    }
     stationaryMode.value = newValue;
     if (newValue) {
       scanWifi();
@@ -183,16 +222,27 @@ export function usePinsWifi({ t, runner }) {
 
     try {
       await identifySelectedRig();
-      const data = savedNetwork?.uuid
-        ? await apiPinsService.connectPinsSavedWifiNetwork(savedNetwork.uuid)
-        : await apiPinsService.connectPinsWifi({
-            ssid: selectedSsid.value,
-            password: wifiPassword.value,
-            auto_connect: autoConnect.value,
-            band: selectedBand.value === 'auto' ? null : selectedBand.value,
-            client_interface: selectedClientInterface.value || null,
-            hotspot_interface: selectedHotspotInterface.value || null,
-          });
+      let data;
+      try {
+        data = savedNetwork?.uuid
+          ? await apiPinsService.connectPinsSavedWifiNetwork(savedNetwork.uuid)
+          : await apiPinsService.connectPinsWifi({
+              ssid: selectedSsid.value,
+              password: wifiPassword.value,
+              auto_connect: autoConnect.value,
+              band: selectedBand.value === 'auto' ? null : selectedBand.value,
+              client_interface: selectedClientInterface.value || null,
+              hotspot_interface: selectedHotspotInterface.value || null,
+            });
+      } catch (error) {
+        if (!networkRequestUnanswered(error)) throw error;
+        appendLog('The rig did not answer. Looking for it on the network.');
+        await beginNetworkTransition({ requestedMode: 'client' });
+        await loadWifiStatus();
+        wifiConnected.value = Boolean(wifiStatus.value?.connected);
+        status.value = 'Success';
+        return;
+      }
       const returnedJobId = parseJobIdFromResponse(data);
 
       if (returnedJobId) {
@@ -237,7 +287,13 @@ export function usePinsWifi({ t, runner }) {
 
     try {
       await identifySelectedRig();
-      const data = await apiPinsService.setPinsWifiMode(desiredMode);
+      let data = null;
+      try {
+        data = await apiPinsService.setPinsWifiMode(desiredMode);
+      } catch (error) {
+        if (!networkRequestUnanswered(error)) throw error;
+        appendLog('The rig did not answer. Checking whether it switched anyway.');
+      }
       const returnedJobId = data?.job?.jobId || data?.jobId || '';
 
       if (returnedJobId) {

@@ -198,14 +198,10 @@ export const usePluginStore = defineStore('pluginStore', {
       this.addNavigationItem(navigationItem);
     },
   },
+  // pinia-plugin-persistedstate v4: the key defaults to the store id ('pluginStore'),
+  // where the users' plugin choices are stored. Only the plugin list is kept; the rest
+  // is rebuilt on every start (main.js loads with forceReload).
   persist: {
-    enabled: true,
-    strategies: [
-      {
-        key: 'plugin-store',
-        storage: localStorage,
-        paths: ['plugins'],
-      },
-    ],
+    pick: ['plugins'],
   },
 });

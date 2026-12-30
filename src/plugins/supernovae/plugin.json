@@ -1,7 +1,7 @@
 {
   "id": "supernovae",
   "name": "Supernovae",
-  "description": "Browse active supernovae from the Rochester Astronomy catalogue. Filter by magnitude and discovery date, see new discoveries highlighted, and send any target to the framing assistant.",
+  "description": "Browse active supernovae from the Rochester Astronomy catalogue. Filter by magnitude and discovery date, see new discoveries highlighted, and open any target in the SkyAtlas.",
   "version": "1.0.0",
   "author": "Florin Dumitrescu",
   "defaultEnabled": false,

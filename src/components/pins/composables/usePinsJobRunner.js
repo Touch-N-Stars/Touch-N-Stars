@@ -1,17 +1,16 @@
 import { computed, onUnmounted } from 'vue';
 import { storeToRefs } from 'pinia';
-import apiPinsService from '@/services/apiPinsService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { usePinsStore } from '@/store/pinsStore';
 import { PINS_PORT as PORT, DEFAULT_PINS_DAEMON_API_TOKEN as TOKEN } from '@/services/pinsConfig';
-import { isJobSuccess } from './pinsJobPolling';
+import { pollJobUntilFinished } from './pinsJobPolling';
 
 /**
  * Shared operation plumbing for the PINS page tabs: the terminal log and status live in
  * the pins store, so every tab reports into the same terminal on the Update tab.
  * Only one daemon operation runs at a time; `isBusy` gates every action.
  */
-export function usePinsJobRunner({ t }) {
+export function usePinsJobRunner({ t, jobPollIntervalMs = 2000 }) {
   const settingsStore = useSettingsStore();
   const pinsStore = usePinsStore();
   const { terminalStatus: status, activeOperation, currentJobId: jobId } = storeToRefs(pinsStore);
@@ -79,7 +78,7 @@ export function usePinsJobRunner({ t }) {
    * Streams the daemon's job log into the terminal and resolves the final status when the
    * socket closes. `onClosed(ip)` may take over (returning true), as the upgrade tracker does.
    */
-  function followJobLog(ip, id, { onClosed } = {}) {
+  function followJobLog(ip, id, { onClosed, onSettled } = {}) {
     jobId.value = id;
     if (ws) {
       ws.close();
@@ -118,33 +117,40 @@ export function usePinsJobRunner({ t }) {
           return;
         }
 
-        checkFinalStatus(id);
+        checkFinalStatus(id).finally(() => onSettled?.());
       };
     } catch (e) {
       appendLog(t('plugins.pins.logs.wsCreationFailed', { message: e.message }));
       status.value = 'Failed';
+      onSettled?.();
     }
   }
 
   async function checkFinalStatus(id) {
     appendLog(t('plugins.pins.logs.verifyingStatus'));
     try {
-      const result = await apiPinsService.getPinsDaemonJob(id);
-      if (typeof result === 'object') {
-        appendLog(t('plugins.pins.logs.jobReport', { report: JSON.stringify(result, null, 2) }));
+      // The log socket also closes when the connection drops for a moment. A job that is
+      // still running then is followed to its end instead of being reported as failed.
+      const { success, result } = await pollJobUntilFinished(id, {
+        intervalMs: jobPollIntervalMs,
+        maxAttempts: 150,
+        maxConsecutiveErrors: 3,
+      });
+      appendLog(t('plugins.pins.logs.jobReport', { report: JSON.stringify(result, null, 2) }));
 
-        if (isJobSuccess(result)) {
-          status.value = 'Success';
-          appendLog(t('plugins.pins.logs.upgradeSuccess'));
-        } else {
-          status.value = 'Failed';
-          appendLog(
-            t('plugins.pins.logs.upgradeFailed', { exitCode: result.exitCode ?? 'Unknown' })
-          );
-        }
-      } else {
-        appendLog(t('plugins.pins.logs.jobStatus', { status: result }));
+      if (success) {
+        status.value = 'Success';
+        appendLog(t('plugins.pins.logs.jobSucceeded'));
+      } else if (result?.status === 'timeout') {
+        appendLog(t('plugins.pins.logs.jobStatus', { status: 'timeout' }));
         status.value = 'Idle';
+      } else {
+        status.value = 'Failed';
+        appendLog(
+          t('plugins.pins.logs.jobFailed', {
+            exitCode: result?.exitCode ?? result?.exit_code ?? 'Unknown',
+          })
+        );
       }
     } catch (e) {
       appendLog(t('plugins.pins.logs.statusFetchFailed', { message: e.message }));

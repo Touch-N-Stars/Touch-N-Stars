@@ -11,13 +11,20 @@ const apiService = (await import('@/services/apiService')).default;
 const {
   DEVICE_MAP,
   apiActionForApiName,
+  applyIndiDriver,
+  assignSerialPort,
+  evaluateIndiScan,
+  excludedDeviceIds,
   getIndiDriver,
+  isIndiDevice,
+  otherCameraSlot,
   isHiddenIndiDriver,
   isOfflineDevice,
   phd2ConnectBlockers,
   redirectManualFilterWheel,
   reloadIndiDriver,
   resolveReloadedDevice,
+  isUnlistedIndiDriver,
   setProfileDevice,
   MANUAL_FILTER_WHEEL_ID,
 } = await import('@/utils/equipmentDevices');
@@ -307,6 +314,7 @@ test('the guide camera slot maps like the camera, under its own profile section'
     rescanKey: 'guideCamera',
     idKey: 'Id',
     indi: true,
+    indiType: 'camera',
   });
 });
 
@@ -331,4 +339,305 @@ test('PHD2 in PINS waits for the mount and a validated guide camera, nothing els
     }),
     []
   );
+});
+
+// applyIndiDriver: the rescan answer as PINS gave it on the Pi after switching the driver -
+// the old profile device turns OFFLINE, the new driver's device shows up as INDI.
+function stubMountApi(calls, rescanDevices) {
+  const original = {
+    profileChangeValue: apiService.profileChangeValue,
+    mountAction: apiService.mountAction,
+  };
+  apiService.profileChangeValue = async (path, value) => {
+    calls.push(`profileChangeValue:${path}=${value}`);
+    return { Success: true };
+  };
+  apiService.mountAction = async (action) => {
+    calls.push(`mountAction:${action}`);
+    return { Response: rescanDevices, Success: true };
+  };
+  return () => Object.assign(apiService, original);
+}
+
+async function runApply(rescanDevices) {
+  const calls = [];
+  const restore = stubMountApi(calls, rescanDevices);
+  freshPinia();
+  const store = apiStore();
+  store.fetchProfilInfos = async () => {
+    calls.push('fetchProfilInfos');
+  };
+  const { useEquipmentStore } = await import('@/store/equipmentStore');
+  const equipmentStore = useEquipmentStore();
+  try {
+    const result = await applyIndiDriver('mountAction', 'indi_synscan_telescope');
+    return { result, calls, rescanned: equipmentStore.rescanTrigger.mount };
+  } finally {
+    restore();
+  }
+}
+
+test('applyIndiDriver starts the driver with rescan and selects its device', async () => {
+  const { result, calls, rescanned } = await runApply([
+    {
+      Id: 'Telescope Simulator',
+      DisplayName: 'Telescope Simulator (INDI) (OFFLINE)',
+      Category: 'OFFLINE',
+    },
+    { Id: 'No_Device', DisplayName: 'No Mount', Category: '' },
+    { Id: 'SynScan', DisplayName: 'SynScan (INDI)', Category: 'INDI' },
+    { Id: 'OnStepX', DisplayName: 'OnStepX (serial)', Category: 'OnStepX' },
+  ]);
+
+  assert.equal(result.deviceId, 'SynScan');
+  assert.equal(result.deviceCount, 1);
+  assert.equal(result.scan.status, 'one');
+  assert.deepEqual(calls, [
+    'profileChangeValue:TelescopeSettings-IndiDriver=indi_synscan_telescope',
+    'mountAction:rescan',
+    'profileChangeValue:TelescopeSettings-Id=SynScan',
+    'fetchProfilInfos',
+  ]);
+  assert.ok(rescanned > 0, 'open device lists are told to rescan');
+});
+
+test('applyIndiDriver leaves the device choice to the user when it is ambiguous', async () => {
+  const { result, calls } = await runApply([
+    { Id: 'A', DisplayName: 'A (INDI)', Category: 'INDI' },
+    { Id: 'B', DisplayName: 'B (INDI)', Category: 'INDI' },
+  ]);
+  assert.equal(result.deviceId, null);
+  assert.equal(result.deviceCount, 2);
+  assert.equal(result.scan.status, 'several');
+  assert.ok(!calls.some((c) => c.startsWith('profileChangeValue:TelescopeSettings-Id')));
+  assert.equal(calls.at(-1), 'fetchProfilInfos');
+});
+
+test('applyIndiDriver stops when the profile rejects the driver', async () => {
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async () => ({ Success: false, Error: 'nope' });
+  freshPinia();
+  try {
+    await assert.rejects(applyIndiDriver('mountAction', 'indi_x'), /nope/);
+  } finally {
+    apiService.profileChangeValue = original;
+  }
+  await assert.rejects(applyIndiDriver('guiderAction', 'indi_x'), /No INDI device type/);
+});
+
+test('isUnlistedIndiDriver finds a configured driver its own list does not have', () => {
+  const list = [{ Name: 'indi_ieaf_focus' }];
+  assert.equal(isUnlistedIndiDriver('focuser', 'indi_asi_focuser', list), true);
+  assert.equal(isUnlistedIndiDriver('focuser', 'indi_ieaf_focus', list), false);
+  assert.equal(isUnlistedIndiDriver('focuser', 'None', list), false);
+  assert.equal(isUnlistedIndiDriver('focuser', undefined, list), false);
+  // Hidden on purpose, so not brought back either
+  assert.equal(isUnlistedIndiDriver('filterwheel', 'indi_manual_wheel', []), false);
+});
+
+// evaluateIndiScan / excludedDeviceIds: what the INDI setup dialog shows after a rescan.
+test('evaluateIndiScan tells one, several, offline and nothing apart', () => {
+  const live = (id) => ({ Id: id, DisplayName: `${id} (INDI)`, Category: 'INDI' });
+  const offline = { Id: 'Old', DisplayName: 'Old (INDI) (OFFLINE)', Category: 'OFFLINE' };
+  const native = { Id: 'No_Device', DisplayName: 'No Camera', Category: '' };
+
+  assert.equal(evaluateIndiScan([native, live('A')]).status, 'one');
+  assert.deepEqual(
+    evaluateIndiScan([live('A'), live('B')]).candidates.map((d) => d.Id),
+    ['A', 'B']
+  );
+  assert.equal(evaluateIndiScan([live('A'), live('B')]).status, 'several');
+  assert.equal(evaluateIndiScan([native, offline]).status, 'offline');
+  const alpacaOffline = {
+    Id: 'sim',
+    DisplayName: 'Sim @ 127.0.0.1 #0 (OFFLINE)',
+    Category: 'OFFLINE',
+  };
+  assert.equal(evaluateIndiScan([native, alpacaOffline]).status, 'none');
+  assert.equal(evaluateIndiScan([native]).status, 'none');
+  assert.equal(evaluateIndiScan(undefined).status, 'none');
+});
+
+test('evaluateIndiScan never offers the device of the other camera slot', () => {
+  const a = { Id: 'ZWO ASI2600MM', DisplayName: 'ZWO ASI2600MM (INDI)', Category: 'INDI' };
+  const b = { Id: 'ZWO ASI120MM', DisplayName: 'ZWO ASI120MM (INDI)', Category: 'INDI' };
+
+  const two = evaluateIndiScan([a, b], { excludeIds: ['ZWO ASI2600MM'] });
+  assert.equal(two.status, 'one');
+  assert.equal(two.candidates[0].Id, 'ZWO ASI120MM');
+
+  const taken = evaluateIndiScan([a], { excludeIds: ['ZWO ASI2600MM'] });
+  assert.equal(taken.status, 'taken');
+  assert.deepEqual(taken.candidates, []);
+  assert.equal(taken.taken[0].Id, 'ZWO ASI2600MM');
+});
+
+test('excludedDeviceIds pairs the two camera slots and nothing else', () => {
+  freshPinia();
+  const store = apiStore();
+  store.profileInfo = {
+    CameraSettings: { Id: 'Main' },
+    GuideCameraSettings: { Id: 'Guide' },
+  };
+  assert.deepEqual(excludedDeviceIds('guideCameraAction'), ['Main']);
+  assert.deepEqual(excludedDeviceIds('cameraAction'), ['Guide']);
+  assert.deepEqual(excludedDeviceIds('mountAction'), []);
+  assert.equal(otherCameraSlot('focusAction'), null);
+});
+
+test('applyIndiDriver does not give the guide camera the main camera', async () => {
+  const calls = [];
+  const original = {
+    profileChangeValue: apiService.profileChangeValue,
+    guideCameraAction: apiService.guideCameraAction,
+  };
+  apiService.profileChangeValue = async (path, value) => {
+    calls.push(`profileChangeValue:${path}=${value}`);
+    return { Success: true };
+  };
+  apiService.guideCameraAction = async () => ({
+    Response: [{ Id: 'Main', DisplayName: 'Main (INDI)', Category: 'INDI' }],
+    Success: true,
+  });
+  freshPinia();
+  const store = apiStore();
+  store.profileInfo = { CameraSettings: { Id: 'Main' } };
+  store.fetchProfilInfos = async () => {};
+  try {
+    const result = await applyIndiDriver('guideCameraAction', 'indi_asi_ccd');
+    assert.equal(result.deviceId, null);
+    assert.equal(result.scan.status, 'taken');
+    assert.ok(!calls.some((c) => c.startsWith('profileChangeValue:GuideCameraSettings-Id')));
+  } finally {
+    Object.assign(apiService, original);
+  }
+});
+
+test('every INDI-capable device names its INDI device type', () => {
+  for (const [apiAction, mapping] of Object.entries(DEVICE_MAP)) {
+    assert.equal(Boolean(mapping.indiType), mapping.indi, apiAction);
+  }
+});
+
+test('removing the INDI driver moves a selection of its device to No device', async () => {
+  const run = async (profileId, devices) => {
+    const calls = [];
+    const restore = stubMountApi(calls, devices);
+    freshPinia();
+    const store = apiStore();
+    store.profileInfo = { TelescopeSettings: { Id: profileId } };
+    store.fetchProfilInfos = async () => {};
+    try {
+      await applyIndiDriver('mountAction', 'None');
+      return calls.filter((c) => c.startsWith('profileChangeValue:TelescopeSettings-Id'));
+    } finally {
+      restore();
+    }
+  };
+  const noDevice = { Id: 'No_Device', DisplayName: 'No Mount', Category: '' };
+
+  assert.deepEqual(
+    await run('EQMod', [
+      noDevice,
+      { Id: 'EQMod', DisplayName: 'EQMod Mount (INDI) (OFFLINE)', Category: 'OFFLINE' },
+    ]),
+    ['profileChangeValue:TelescopeSettings-Id=No_Device']
+  );
+  // An Alpaca mount stays selected, even while its server is down
+  assert.deepEqual(
+    await run('sim', [
+      noDevice,
+      {
+        Id: 'sim',
+        DisplayName: 'Mount Sky Simulator @ 127.0.0.1 #0 (OFFLINE)',
+        Category: 'OFFLINE',
+      },
+    ]),
+    []
+  );
+});
+
+test('isIndiDevice tells INDI placeholders from other OFFLINE devices', () => {
+  assert.equal(isIndiDevice({ Category: 'INDI', DisplayName: 'X (INDI)' }), true);
+  assert.equal(isIndiDevice({ Category: 'OFFLINE', DisplayName: 'X (INDI) (OFFLINE)' }), true);
+  assert.equal(
+    isIndiDevice({ Category: 'OFFLINE', DisplayName: 'Y @ 1.2.3.4 #0 (OFFLINE)' }),
+    false
+  );
+  assert.equal(isIndiDevice({ Category: 'ZWO', DisplayName: 'ZWO ASI' }), false);
+  assert.equal(isIndiDevice(null), false);
+});
+
+test('assignSerialPort fixes the port and turns auto search off', async () => {
+  const calls = [];
+  const restore = stubApi(calls);
+  setup('indi_eqmod_telescope', calls);
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async (path, value) => {
+    calls.push(`profileChangeValue:${path}=${value}`);
+    return { Success: true };
+  };
+
+  let ok;
+  try {
+    ok = await assignSerialPort('mountAction', '/dev/serial/by-id/usb-FTDI');
+  } finally {
+    apiService.profileChangeValue = original;
+    restore();
+  }
+
+  assert.equal(ok, true);
+  assert.deepEqual(calls, [
+    'profileChangeValue:TelescopeSettings-IndiConnectionMode=CONNECTION_SERIAL',
+    'profileChangeValue:TelescopeSettings-IndiPort=/dev/serial/by-id/usb-FTDI',
+    'profileChangeValue:TelescopeSettings-IndiAutoSearch=false',
+    'fetchProfilInfos',
+  ]);
+});
+
+test("assignSerialPort sets pins' own OnStepX port, not the INDI fields", async () => {
+  const calls = [];
+  const restore = stubApi(calls);
+  const store = setup('indi_lx200_OnStep', calls);
+  store.profileInfo = {
+    TelescopeSettings: { Id: 'OnStepX', IndiDriver: 'indi_lx200_OnStep', SerialPort: '' },
+  };
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async (path, value) => {
+    calls.push(`profileChangeValue:${path}=${value}`);
+    return { Success: true };
+  };
+
+  let ok;
+  try {
+    ok = await assignSerialPort('mountAction', '/dev/serial/by-path/platform-usb-0:1.4.2');
+  } finally {
+    apiService.profileChangeValue = original;
+    restore();
+  }
+
+  assert.equal(ok, true);
+  assert.deepEqual(calls, [
+    'profileChangeValue:TelescopeSettings-SerialPort=/dev/serial/by-path/platform-usb-0:1.4.2',
+    'fetchProfilInfos',
+  ]);
+});
+
+test('assignSerialPort reports a value NINA rejected', async () => {
+  const calls = [];
+  const restore = stubApi(calls);
+  setup('indi_eqmod_telescope', calls);
+  const original = apiService.profileChangeValue;
+  apiService.profileChangeValue = async (path) =>
+    path.endsWith('IndiPort') ? { Success: false, Error: 'nope' } : { Success: true };
+
+  try {
+    assert.equal(await assignSerialPort('mountAction', '/dev/ttyUSB0'), false);
+    // No INDI support or no port: nothing is written.
+    assert.equal(await assignSerialPort('guiderAction', '/dev/ttyUSB0'), false);
+    assert.equal(await assignSerialPort('mountAction', ''), false);
+  } finally {
+    apiService.profileChangeValue = original;
+    restore();
+  }
 });

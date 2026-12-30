@@ -17,8 +17,9 @@ const { createApp } = createRenderer({
   nextSibling: () => null,
 });
 
-// Runs a composable inside a mounted component. unmount() is safe to call twice.
-export function mountComposable(composable) {
+// Runs a composable inside a mounted component. unmount() is safe to call twice. `plugins` are
+// installed first, e.g. the i18n instance a composable with useI18n() needs.
+export function mountComposable(composable, { plugins = [] } = {}) {
   let result;
   const app = createApp(
     defineComponent({
@@ -28,6 +29,7 @@ export function mountComposable(composable) {
       },
     })
   );
+  plugins.forEach((plugin) => app.use(plugin));
   app.mount({});
 
   let mounted = true;

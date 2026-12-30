@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col xs:flex-row gap-1 xs:gap-2">
     <ButtonPark />
-    <ButtonUnpark />
+    <ButtonUnpark :lead="Boolean(store.mountIsParked)" />
     <ButtonHome />
     <ButtonSetAsPark />
     <!-- Full width while stacked, compact in the row so the labelled buttons keep their space -->
@@ -49,7 +49,7 @@
     <div class="grow ml-2 h-[1px] bg-line-strong"></div>
   </div>
   <div>
-    <moveAxis />
+    <moveAxis hideUnpark />
   </div>
 </template>
 
@@ -64,4 +64,7 @@ import ButtonTrackingMode from '@/components/mount/ButtonTrackingMode.vue';
 import ButtonTrackingStop from '@/components/mount/ButtonTrackingStop.vue';
 import MountParkedNotice from '@/components/mount/MountParkedNotice.vue';
 import ProfileToggle from '@/components/helpers/settings/ProfileToggle.vue';
+import { apiStore } from '@/store/store';
+
+const store = apiStore();
 </script>

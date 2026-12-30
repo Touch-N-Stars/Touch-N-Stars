@@ -40,24 +40,20 @@ export const useObservationPlanerStore = defineStore('observationPlanerStore', {
       for (const id of Object.keys(this.previewCache)) this.clearPreview(id);
     },
   },
+  // pinia-plugin-persistedstate v4: the key defaults to the store id, where the users'
+  // filters are stored. previewCache stays out: its blob: URLs are dead after a restart
+  // and only piled up in storage.
   persist: {
-    enabled: true,
-    strategies: [
-      {
-        key: 'observation-planer-store',
-        storage: localStorage,
-        paths: [
-          'q',
-          'typeFilter',
-          'sectorFilter',
-          'sortMode',
-          'limit',
-          'sampleMinutes',
-          'onlyAboveHorizon',
-          'useNinaCache',
-          'lazyPreviews',
-        ],
-      },
+    pick: [
+      'q',
+      'typeFilter',
+      'sectorFilter',
+      'sortMode',
+      'limit',
+      'sampleMinutes',
+      'onlyAboveHorizon',
+      'useNinaCache',
+      'lazyPreviews',
     ],
   },
 });

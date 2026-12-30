@@ -169,6 +169,51 @@ export default {
     return getRawImage(`${API_URL}raw-image/livestack`, { target, filter, maxDim }, signal);
   },
 
+  /**
+   * Statistics of a rectangle of the full-resolution raw data, for the same sources as the
+   * raw-image routes. The rectangle is fx, fy, fw, fh: left, top, width and height as fractions
+   * (0..1) of the frame; the plugin maps them to pixels. JSON reply with imageId, the measured
+   * pixel region and per-channel stats. Rejects on any failure; a backend without the route
+   * (404/405, a page instead of JSON, or plugin 1.6.4.0's pixel-only route) is reported through
+   * regionStatsErrorCode() as 'unsupported'.
+   */
+  async getRawRegionStats(source, { fx, fy, fw, fh }, signal) {
+    const { API_URL } = getUrls();
+    const region = { fx, fy, fw, fh };
+    let path;
+    let params;
+    switch (source?.kind) {
+      case 'prepared':
+        path = 'prepared';
+        params = region;
+        break;
+      case 'history':
+        path = 'history';
+        params = source.filename
+          ? { filename: source.filename, ...region }
+          : { index: source.index, mean: source.mean, median: source.median, ...region };
+        break;
+      case 'livestack':
+        path = 'livestack';
+        params = { target: source.target, filter: source.filter, ...region };
+        break;
+      default:
+        throw new Error(`Unknown raw image source ${source?.kind}`);
+    }
+    const response = await rawHttp.get(`${API_URL}raw-image/${path}/region-stats`, {
+      params,
+      signal,
+      timeout: DEFAULT_TIMEOUT,
+    });
+    const contentType = String(response.headers?.['content-type'] ?? '');
+    if (!contentType.includes('application/json') || typeof response.data !== 'object') {
+      const error = new Error(`Region stats endpoint not available (${contentType || 'no type'})`);
+      error.regionStatsCode = 'unsupported';
+      throw error;
+    }
+    return response.data;
+  },
+
   async imageAction(index, action) {
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/image/${index}/${action}`);

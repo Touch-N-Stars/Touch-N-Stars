@@ -1,8 +1,8 @@
 <template>
-  <div class="flex flex-col gap-2 pt-1 border-t border-gray-700/60">
+  <div class="flex flex-col gap-2 pt-1 border-t border-line">
     <div class="flex items-center justify-between gap-3">
       <span class="flex items-center gap-1">
-        <span class="text-sm font-medium text-gray-300">
+        <span class="text-sm font-medium text-content">
           {{ $t('components.settings.plate_solver.astapDatabaseTitle') }}
         </span>
         <InfoModal
@@ -21,6 +21,22 @@
       </button>
     </div>
 
+    <!-- What is there already: plate solving fails within milliseconds without any database,
+         and nothing else in the app says why. -->
+    <p v-if="installed.length" class="flex items-center gap-2 text-xs text-status-ok">
+      <span class="tns-dot bg-status-ok"></span>
+      {{
+        $t('components.settings.plate_solver.astapDatabaseInstalledList', {
+          list: installed.map((pkg) => pkg.label || pkg.databaseId).join(', '),
+        })
+      }}
+    </p>
+    <p v-else-if="hasInstalled === false" class="text-xs text-status-warn">
+      {{ $t('components.settings.plate_solver.astapDatabaseNoneInstalled') }}
+    </p>
+
+    <p v-if="recommendationText" class="text-xs text-content-muted">{{ recommendationText }}</p>
+
     <div class="flex items-center gap-2">
       <select
         v-model="selectedDatabaseId"
@@ -35,7 +51,12 @@
           }}
         </option>
         <option v-for="pkg in packages" :key="pkg.databaseId" :value="pkg.databaseId">
-          {{ pkg.label || pkg.databaseId }} - {{ pkg.description || pkg.databaseId }}
+          {{ pkg.label || pkg.databaseId }} - {{ pkg.description || pkg.databaseId
+          }}{{
+            pkg.databaseId === recommendedId && !recommendationCovered
+              ? ` (${$t('components.settings.plate_solver.astapDatabaseRecommendedTag')})`
+              : ''
+          }}
         </option>
       </select>
 
@@ -50,7 +71,7 @@
       </button>
     </div>
 
-    <div v-if="checkedAt" class="text-xs text-gray-500">
+    <div v-if="checkedAt" class="text-xs text-content-faint">
       {{
         $t('components.settings.plate_solver.astapDatabaseLastChecked', {
           value: formatCheckedAt(checkedAt),
@@ -58,18 +79,9 @@
       }}
     </div>
 
-    <div v-if="jobId" class="text-xs text-cyan-400">
-      {{
-        $t('components.settings.plate_solver.astapDatabaseJobStatus', {
-          jobId,
-          status: jobStatus || $t('components.settings.plate_solver.astapDatabaseJobStarted'),
-        })
-      }}
-    </div>
-
     <div v-if="isJobActive && progressPhase" class="flex flex-col gap-1" aria-live="polite">
-      <div class="flex items-center justify-between gap-2 text-xs text-gray-300">
-        <span class="capitalize">{{ progressPhase }}</span>
+      <div class="flex items-center justify-between gap-2 text-xs text-content">
+        <span>{{ progressPhaseLabel }}</span>
         <span v-if="progressBytes > 0">
           <template v-if="hasDeterminateProgress">{{ progressPercent }}% · </template>
           {{ formatBytes(progressBytes) }}
@@ -79,7 +91,7 @@
         </span>
       </div>
       <div
-        class="h-2 overflow-hidden rounded-full bg-gray-700"
+        class="h-2 overflow-hidden rounded-full bg-surface-3"
         role="progressbar"
         :aria-label="$t('components.settings.plate_solver.astapDatabaseTitle')"
         :aria-valuemin="0"
@@ -87,12 +99,12 @@
         :aria-valuenow="hasDeterminateProgress ? progressPercent : undefined"
       >
         <div
-          class="h-full rounded-full bg-cyan-500 transition-[width] duration-300"
+          class="h-full rounded-full bg-accent transition-[width] duration-300"
           :class="{ 'animate-pulse': !hasDeterminateProgress }"
           :style="{ width: progressBarWidth }"
         ></div>
       </div>
-      <div v-if="isProgressStalled" class="text-xs text-amber-400">
+      <div v-if="isProgressStalled" class="text-xs text-status-warn">
         {{ $t('components.settings.plate_solver.astapDatabaseProgressStalled') }}
       </div>
     </div>
@@ -100,6 +112,18 @@
     <div v-if="feedbackMessage" :class="feedbackClass" class="text-xs">
       {{ feedbackMessage }}
     </div>
+    <!-- A failed install, seen live or found on opening the page, can be started again -->
+    <button
+      v-if="failedDatabaseId && !isJobActive && !isInstalling"
+      type="button"
+      class="tns-btn-secondary"
+      :disabled="isLoading"
+      @click="retryFailedInstall"
+    >
+      {{
+        $t('components.settings.plate_solver.astapDatabaseRetry', { databaseId: failedDatabaseId })
+      }}
+    </button>
   </div>
 </template>
 
@@ -109,14 +133,22 @@ import { useI18n } from 'vue-i18n';
 import apiPinsService from '@/services/apiPinsService';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
 import InfoModal from '@/components/helpers/infoModal.vue';
+import { useAstapDatabases } from '@/composables/useAstapDatabases';
+import { astapJobDatabaseId } from '@/utils/astapDatabases';
+import { apiStore } from '@/store/store';
+import { localDecimal } from '@/utils/localeNumber';
 
 const { t } = useI18n();
 
-const packages = ref([]);
+const astap = useAstapDatabases();
+const { installed, hasInstalled, recommendedId, recommendationCovered, coveringId, fovDeg } = astap;
+const store = apiStore();
+// The select offers what can still be installed; installed ones are listed above it.
+const packages = astap.installable;
 const selectedDatabaseId = ref('');
-const checkedAt = ref('');
+const checkedAt = astap.checkedAt;
 
-const isLoading = ref(false);
+const isLoading = astap.loading;
 const isInstalling = ref(false);
 const jobId = ref('');
 const jobStatus = ref('');
@@ -126,6 +158,9 @@ const progressBytes = ref(0);
 const progressTotalBytes = ref(0);
 const progressUpdatedAt = ref(0);
 const currentTime = ref(Date.now());
+
+// The database of the last failed install, for the retry button
+const failedDatabaseId = ref('');
 
 const feedbackMessage = ref('');
 const feedbackTone = ref('info');
@@ -158,6 +193,38 @@ const isProgressStalled = computed(
     currentTime.value - progressUpdatedAt.value >= 30000
 );
 
+// Always says which database suits the rig, also when an installed one already serves it:
+// the PINS image ships D80, which covers most telescopes, and a recommendation that only
+// showed up when something was missing left users without any answer (field test).
+const recommendationText = computed(() => {
+  const id = recommendedId.value;
+  const base = 'components.settings.plate_solver';
+  if (!fovDeg.value) {
+    if (recommendationCovered.value) return t(`${base}.astapDatabaseNeedsOptics`);
+    if (!packages.value.some((pkg) => pkg.databaseId === id)) return '';
+    return t(`${base}.astapDatabaseRecommendedDefault`, { id });
+  }
+  const values = {
+    id,
+    fov: localDecimal(fovDeg.value, 1),
+    focal: Math.round(Number(store.profileInfo?.TelescopeSettings?.FocalLength)),
+  };
+  if (coveringId.value === id) return t(`${base}.astapDatabaseFitsInstalled`, values);
+  if (coveringId.value) {
+    return t(`${base}.astapDatabaseCoveredBy`, { ...values, installed: coveringId.value });
+  }
+  if (!packages.value.some((pkg) => pkg.databaseId === id)) return '';
+  return t(`${base}.astapDatabaseRecommendedFocal`, values);
+});
+
+const KNOWN_PHASES = ['downloading', 'installing', 'finalizing', 'complete'];
+// The daemon reports its phases in English; known ones are translated.
+const progressPhaseLabel = computed(() =>
+  KNOWN_PHASES.includes(progressPhase.value)
+    ? t(`components.settings.plate_solver.astapDatabasePhase.${progressPhase.value}`)
+    : progressPhase.value
+);
+
 const installButtonLabel = computed(() => {
   if (isJobActive.value) {
     return t('components.settings.plate_solver.astapDatabaseInstalling');
@@ -170,12 +237,12 @@ const installButtonLabel = computed(() => {
 
 const feedbackClass = computed(() => {
   if (feedbackTone.value === 'success') {
-    return 'text-green-400';
+    return 'text-status-ok';
   }
   if (feedbackTone.value === 'error') {
-    return 'text-red-400';
+    return 'text-status-danger';
   }
-  return 'text-gray-300';
+  return 'text-content';
 });
 
 function normalizeStatus(value) {
@@ -284,24 +351,29 @@ async function loadPackages() {
     return;
   }
 
-  isLoading.value = true;
   try {
-    const payload = (await apiPinsService.getAstapStarDatabases()) || {};
+    await astap.refresh();
     if (isDestroyed) {
       return;
     }
 
-    const availablePackages = Array.isArray(payload.packages) ? payload.packages : [];
-    packages.value = availablePackages;
-    checkedAt.value = payload.checkedAt || '';
+    const availablePackages = packages.value;
 
+    // Preselect the database that suits the rig; after an install the installed one leaves
+    // the list and the selection empties instead of jumping to an unrelated database. Nothing
+    // is preselected when an installed database already serves the rig's field of view.
     if (!availablePackages.some((pkg) => pkg.databaseId === selectedDatabaseId.value)) {
-      selectedDatabaseId.value = availablePackages[0]?.databaseId || '';
+      selectedDatabaseId.value =
+        !recommendationCovered.value &&
+        availablePackages.some((pkg) => pkg.databaseId === recommendedId.value)
+          ? recommendedId.value
+          : '';
     }
 
     if (!availablePackages.length) {
       setFeedback(t('components.settings.plate_solver.astapDatabaseAllInstalled'), 'info');
-    } else if (feedbackTone.value !== 'error') {
+    } else if (feedbackTone.value === 'info') {
+      // An error and the success message of an install that just finished stay readable
       setFeedback('');
     }
   } catch (error) {
@@ -312,10 +384,6 @@ async function loadPackages() {
       }),
       'error'
     );
-  } finally {
-    if (!isDestroyed) {
-      isLoading.value = false;
-    }
   }
 }
 
@@ -348,10 +416,11 @@ async function pollJobStatus() {
 
     if (currentStatus === 'failed') {
       isInstalling.value = false;
-      const exitCode = response?.exitCode ?? response?.exit_code;
+      // The daemon's exit code means nothing to a user; the likely cause and the way out do.
+      failedDatabaseId.value = astapJobDatabaseId(response) || selectedDatabaseId.value;
       setFeedback(
-        t('components.settings.plate_solver.astapDatabaseInstallFailed', {
-          exitCode: typeof exitCode === 'number' ? ` (${exitCode})` : '',
+        t('components.settings.plate_solver.astapDatabaseDownloadFailed', {
+          databaseId: failedDatabaseId.value,
         }),
         'error'
       );
@@ -364,6 +433,17 @@ async function pollJobStatus() {
     if (error?.response?.status === 401) {
       isInstalling.value = false;
       setFeedback(t('components.settings.plate_solver.astapDatabaseUnauthorizedStatus'), 'error');
+      return;
+    }
+
+    // The daemon has no record of the job (e.g. it restarted): asking again cannot help.
+    // The package list shows whether the database made it.
+    if (error?.response?.status === 404) {
+      if (isDestroyed) return;
+      isInstalling.value = false;
+      jobStatus.value = 'unknown';
+      setFeedback(t('components.settings.plate_solver.astapDatabaseJobLost'), 'error');
+      await loadPackages();
       return;
     }
 
@@ -395,6 +475,7 @@ async function installSelectedDatabase() {
   }
 
   isInstalling.value = true;
+  failedDatabaseId.value = '';
   progressPhase.value = '';
   progressPercent.value = 0;
   progressBytes.value = 0;
@@ -462,8 +543,49 @@ async function installSelectedDatabase() {
   }
 }
 
-onMounted(() => {
-  loadPackages();
+function retryFailedInstall() {
+  selectedDatabaseId.value = failedDatabaseId.value;
+  return installSelectedDatabase();
+}
+
+/**
+ * Picks up the rig's last star database job. One still running is shown and followed again,
+ * one that failed is reported with a retry. Without this a download that failed - the normal
+ * case at the field hotspot without internet - vanished as soon as the page was left, and the
+ * page went on saying only what is installed.
+ */
+async function resumeLatestJob() {
+  let job;
+  try {
+    job = await apiPinsService.getPinsDaemonLatestJob();
+  } catch {
+    return;
+  }
+  const databaseId = astapJobDatabaseId(job);
+  if (isDestroyed || !databaseId || jobId.value) return;
+
+  const status = normalizeStatus(job.status);
+  if (status === 'started' || status === 'running') {
+    jobId.value = String(job.jobId);
+    jobStatus.value = status;
+    selectedDatabaseId.value = databaseId;
+    updateProgress(job);
+    scheduleJobPoll(0);
+  } else if (status === 'failed') {
+    failedDatabaseId.value = databaseId;
+    setFeedback(
+      t('components.settings.plate_solver.astapDatabaseLastAttemptFailed', {
+        databaseId,
+        time: formatCheckedAt(Number(job.finishedAt) * 1000),
+      }),
+      'error'
+    );
+  }
+}
+
+onMounted(async () => {
+  await loadPackages();
+  await resumeLatestJob();
 });
 
 onBeforeUnmount(() => {

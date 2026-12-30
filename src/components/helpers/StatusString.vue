@@ -10,7 +10,7 @@
     "
   >
     <span class="tns-stat-label" :title="Name">{{ Name }}</span>
-    <span :class="valueClasses">
+    <span :class="[valueClasses, { 'isolated-value': isolateValue }]">
       <span class="truncate">{{ Value }}</span>
     </span>
   </div>
@@ -36,6 +36,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  isolateValue: Boolean,
   // Compact only: one step smaller and muted (e.g. meridian flip, pier side).
   secondary: {
     type: Boolean,
@@ -51,4 +52,10 @@ const valueClasses = computed(() => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+/* Limit repaints to the changing text for frequently updated readouts. */
+.isolated-value {
+  contain: layout paint;
+  will-change: transform;
+}
+</style>

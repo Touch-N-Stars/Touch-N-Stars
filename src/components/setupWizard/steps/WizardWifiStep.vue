@@ -34,7 +34,12 @@
       class="flex items-start gap-3 rounded-control border border-status-warn/40 bg-status-warn/10 p-3"
     >
       <span class="tns-dot bg-status-warn mt-1.5"></span>
-      <p class="text-sm text-content">{{ t('components.setupWizard.wifi.notConnected') }}</p>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm text-content">{{ t('components.setupWizard.wifi.notConnected') }}</p>
+        <p class="text-xs text-content-muted mt-1">
+          {{ t('components.setupWizard.wifi.notConnectedHint') }}
+        </p>
+      </div>
     </div>
 
     <!-- Network transition feedback -->
@@ -47,14 +52,19 @@
       {{ t('components.setupWizard.wifi.retryFind') }}
     </button>
 
-    <!-- Change network -->
+    <!-- Join a network. Not connected is the first-run state: the rig runs its own hotspot
+         and the phone is on it, so this is the only way into the home network here. -->
     <button
-      v-if="isConnected && !showPicker"
+      v-if="statusLoaded && !showPicker"
       class="tns-btn-secondary"
       :disabled="isBusy"
       @click="openPicker"
     >
-      {{ t('components.setupWizard.wifi.chooseOtherNetwork') }}
+      {{
+        isConnected
+          ? t('components.setupWizard.wifi.chooseOtherNetwork')
+          : t('components.setupWizard.wifi.scan')
+      }}
     </button>
 
     <template v-if="showPicker">
@@ -126,6 +136,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import apiPinsService from '@/services/apiPinsService';
+import { networkRequestUnanswered } from '@/services/pinsDaemonHttp';
 import { usePolling } from '@/composables/usePolling';
 import {
   beginNetworkTransition,
@@ -146,6 +157,8 @@ const isScanning = ref(false);
 const isConnecting = ref(false);
 const isRecovering = ref(false);
 const hasScanned = ref(false);
+// Set after the first status read, so the join button does not flash up while it loads.
+const statusLoaded = ref(false);
 const showPicker = ref(false);
 const errorMessage = ref('');
 
@@ -180,6 +193,7 @@ async function loadStatus() {
     wifiStatus.value = null;
   } finally {
     isLoadingStatus.value = false;
+    statusLoaded.value = true;
   }
 }
 
@@ -221,19 +235,27 @@ async function connectToNetwork() {
   errorMessage.value = '';
   try {
     await identifySelectedRig();
-    const data = await apiPinsService.connectPinsWifi({
-      ssid: selectedSsid.value,
-      password: password.value,
-      auto_connect: autoConnect.value,
-      band: null,
-      client_interface: null,
-      hotspot_interface: null,
-    });
+    let data;
+    let answered = true;
+    try {
+      data = await apiPinsService.connectPinsWifi({
+        ssid: selectedSsid.value,
+        password: password.value,
+        auto_connect: autoConnect.value,
+        band: null,
+        client_interface: null,
+        hotspot_interface: null,
+      });
+    } catch (error) {
+      // No answer at all: the rig may be joining the network right now - look for it.
+      if (!networkRequestUnanswered(error)) throw error;
+      answered = false;
+    }
 
     const jobId = data && typeof data === 'object' ? data.jobId : data;
-    if (jobId) {
+    if (jobId || !answered) {
       // The rig's address changes underneath us - the supervisor finds it again.
-      await beginNetworkTransition({ requestedMode: 'client', operationId: jobId });
+      await beginNetworkTransition({ requestedMode: 'client', operationId: jobId || '' });
     }
 
     await loadStatus();

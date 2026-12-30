@@ -94,6 +94,23 @@ function precessEquatorialCoordinates(raDeg, decDeg, fromEpochJulianYear, toEpoc
   };
 }
 
+/**
+ * Equatorial coordinates of date (JNOW) to J2000, the epoch NINA's slew endpoints expect.
+ */
+export function equinoxOfDateToJ2000(raDeg, decDeg, timestampUtcMs) {
+  const epochJulianYear = 2000 + (timestampUtcMs - J2000_UTC_MS) / JULIAN_YEAR_MS;
+  return precessEquatorialCoordinates(raDeg, decDeg, epochJulianYear, 2000);
+}
+
+/**
+ * J2000 (catalogs, NINA targets) to equatorial coordinates of date, which hour angle and
+ * altitude have to be calculated from.
+ */
+export function j2000ToEquinoxOfDate(raDeg, decDeg, timestampUtcMs) {
+  const epochJulianYear = 2000 + (timestampUtcMs - J2000_UTC_MS) / JULIAN_YEAR_MS;
+  return precessEquatorialCoordinates(raDeg, decDeg, 2000, epochJulianYear);
+}
+
 export function ninaMountToAtlas(mountInfo, timestampUtcMs = Date.now()) {
   if (!mountInfo?.Connected) return null;
   const source = mountInfo.Coordinates ?? {};
@@ -107,8 +124,7 @@ export function ninaMountToAtlas(mountInfo, timestampUtcMs = Date.now()) {
   if (epoch === 'JNOW') {
     const coordinateTime = Date.parse(source.DateTime?.UtcNow ?? '');
     const epochTimestampUtcMs = Number.isFinite(coordinateTime) ? coordinateTime : timestampUtcMs;
-    const epochJulianYear = 2000 + (epochTimestampUtcMs - J2000_UTC_MS) / JULIAN_YEAR_MS;
-    ({ raDeg, decDeg } = precessEquatorialCoordinates(raDeg, decDeg, epochJulianYear, 2000));
+    ({ raDeg, decDeg } = equinoxOfDateToJ2000(raDeg, decDeg, epochTimestampUtcMs));
   }
   return {
     coordinates: toAtlasCoordinates({

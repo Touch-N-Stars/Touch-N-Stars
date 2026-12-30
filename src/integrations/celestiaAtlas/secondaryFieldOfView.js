@@ -48,3 +48,57 @@ export function computeSecondaryFieldOfViewFrame({
 
   return { panelWidth, panelHeight, screenRotationDeg };
 }
+
+// The atlas clock can tick without changing the projected frame. Avoid dirtying
+// a full-screen canvas when its pixels would stay the same.
+export function createSecondaryFramePainter() {
+  let last = null;
+  return (canvas, frame, hasSolved, dpr) => {
+    if (!frame && !last) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const backingWidth = Math.max(1, Math.round(width * dpr));
+    const backingHeight = Math.max(1, Math.round(height * dpr));
+    if (
+      frame &&
+      last?.canvas === canvas &&
+      canvas.width === backingWidth &&
+      canvas.height === backingHeight &&
+      last.width === width &&
+      last.height === height &&
+      last.dpr === dpr &&
+      last.hasSolved === hasSolved &&
+      last.panelWidth === frame.panelWidth &&
+      last.panelHeight === frame.panelHeight &&
+      last.screenRotationDeg === frame.screenRotationDeg
+    )
+      return;
+
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    if (canvas.width !== backingWidth) canvas.width = backingWidth;
+    if (canvas.height !== backingHeight) canvas.height = backingHeight;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, width, height);
+    last = frame ? { canvas, width, height, dpr, hasSolved, ...frame } : null;
+    if (!frame) return;
+    context.save();
+    context.translate(width / 2, height / 2);
+    context.rotate((frame.screenRotationDeg * Math.PI) / 180);
+    context.lineWidth = 2;
+    if (hasSolved) {
+      context.strokeStyle = 'rgb(103, 232, 249)';
+      context.setLineDash([8, 6]);
+    } else {
+      context.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+      context.setLineDash([2, 4]);
+    }
+    context.strokeRect(
+      -frame.panelWidth / 2,
+      -frame.panelHeight / 2,
+      frame.panelWidth,
+      frame.panelHeight
+    );
+    context.restore();
+  };
+}

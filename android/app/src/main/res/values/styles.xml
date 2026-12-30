@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Shows beside a camera cutout in landscape, where the edge-to-edge plugin moves the
+             WebView aside but colors only the top and bottom bars. Without it the strip is white
+             in the system's light mode. Same color as EdgeToEdge in capacitor.config.json. -->
+        <item name="android:windowBackground">@color/window_background</item>
     </style>
 
 

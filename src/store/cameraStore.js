@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
 import { useImagetStore } from './imageStore';
-import { ref, shallowRef, computed, watch, nextTick } from 'vue';
+import { ref, shallowRef, computed, watch, nextTick, onScopeDispose } from 'vue';
 import { timeSync } from '@/utils/timeSync';
 import { useSettingsStore } from './settingsStore';
 import { useMountStore } from './mountStore';
@@ -153,6 +153,7 @@ export const useCameraStore = defineStore('cameraStore', () => {
       }, COOLING_PENDING_MS);
     }
   }
+  onScopeDispose(() => clearTimeout(coolingPendingTimer));
 
   function devicePollMs() {
     return (store.profileInfo?.ApplicationSettings?.DevicePollingInterval ?? 2) * 1000;
@@ -207,9 +208,11 @@ export const useCameraStore = defineStore('cameraStore', () => {
     if (!info.CoolerOn) return false;
     if (commandedWarmUp.value) return true;
     if (holdSetpoint.value != null && info.TemperatureSetPoint === holdSetpoint.value) return false;
-    // AtTargetTemp is not used: ninaAPI defines it as exact equality of sensor
-    // and setpoint, which also happens mid-ramp whenever the camera catches
-    // up with the current integer step.
+    // AtTargetTemp is not used: current ninaAPI reports it only with the cooler
+    // on, no ramp running and the sensor within 1°C of the setpoint, but older
+    // versions define it as exact equality of sensor and setpoint, which also
+    // happens mid-ramp whenever the camera catches up with the current integer
+    // step - and the app cannot tell the versions apart.
     const target = targetTemp.value;
     if (target == null || info.Temperature == null) return false;
     // A cooler manually switched on far from the target reads as "running",
@@ -619,12 +622,13 @@ export const useCameraStore = defineStore('cameraStore', () => {
                 //save plate solve result
                 plateSolveResult.value = resImageData?.Response?.PlateSolveResult || null;
                 console.log('[cameraStore] PlateSolveResult:', plateSolveResult.value);
-                //if solve to mount is enabled, sync coordinates
-                if (plateSolveResult.value && settingsStore.camera.useSyncSolveToMount) {
-                  await mountSotre.syncCoordinates(
-                    plateSolveResult.value.Coordinates.RADegrees,
-                    plateSolveResult.value.Coordinates.Dec
-                  );
+                // A failed solve is a regular result with Success: false and no Coordinates.
+                const coordinates = plateSolveResult.value?.Coordinates;
+                if (plateSolveResult.value && (!plateSolveResult.value.Success || !coordinates)) {
+                  reportSolveFailure();
+                } else if (coordinates && settingsStore.camera.useSyncSolveToMount) {
+                  //if solve to mount is enabled, sync coordinates
+                  await mountSotre.syncCoordinates(coordinates.RADegrees, coordinates.Dec);
                 }
                 return;
               }
@@ -676,6 +680,17 @@ export const useCameraStore = defineStore('cameraStore', () => {
     });
   }
 
+  // Only a notice: the image itself is fine, so a loop goes on.
+  function reportSolveFailure() {
+    console.warn('[cameraStore] Plate solve of the capture failed');
+    const { t } = i18n.global;
+    useToastStore().showToast({
+      type: 'warning',
+      title: t('components.fitsPlatesolve.plateSolve'),
+      message: t('components.fitsPlatesolve.solveFailed'),
+    });
+  }
+
   function reportCaptureFailure(result) {
     console.error('[cameraStore] Capture failed:', result.Error);
     isLooping.value = false;
@@ -720,12 +735,21 @@ export const useCameraStore = defineStore('cameraStore', () => {
   }
 
   /**
-   * Aborts the exposure
+   * Aborts the exposure and ends the loop. Resolves to false when the camera did not confirm it:
+   * then the running exposure goes on to its end, but no further one follows.
    */
   async function abortExposure(apiService) {
     try {
       console.log('[cameraStore] Canceling exposure...');
-      await apiService.cameraAction('abort-exposure');
+      const response = await apiService.cameraAction('abort-exposure');
+      if (!response || response.Success === false) {
+        isLooping.value = false;
+        // Not for a request the app itself cancelled
+        if (!response || isBackendRefusal(response)) {
+          toastBackendError(response, 'components.backendErrors.captureAbort');
+        }
+        return false;
+      }
 
       isAbort.value = true;
       isLoadingImage.value = false;
@@ -738,11 +762,12 @@ export const useCameraStore = defineStore('cameraStore', () => {
         loadingTimeout.value = null;
       }
 
-      console.log('E[cameraStore] xposure successfully aborted.');
-    } catch (error) {
-      console.error('[cameraStore] Error aborting exposure:', error);
-    } finally {
       loading.value = false;
+      return true;
+    } catch (error) {
+      isLooping.value = false;
+      toastBackendError({ Error: error.message }, 'components.backendErrors.captureAbort');
+      return false;
     }
   }
 

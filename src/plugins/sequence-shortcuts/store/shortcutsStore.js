@@ -182,14 +182,10 @@ export const useShortcutsStore = defineStore('shortcuts', {
     },
   },
 
+  // pinia-plugin-persistedstate v4: the key defaults to the store id ('shortcuts'), where
+  // the users' shortcuts are stored. The sequence list is loaded fresh: restored, it
+  // hid new sequences, and a restored isLoadingSequences locked the picker.
   persist: {
-    enabled: true,
-    strategies: [
-      {
-        key: 'shortcuts-store',
-        storage: localStorage,
-        paths: ['shortcuts'],
-      },
-    ],
+    pick: ['shortcuts'],
   },
 });

@@ -1,89 +1,166 @@
 <template>
   <div class="container flex items-center justify-center">
     <div class="container max-w-md">
-      <div v-if="!isConnected" class="text-gray-600">
+      <div v-if="!isConnected" class="text-content-muted">
         {{ $t('components.tppa.not_available') }}
       </div>
       <div v-else>
-        <h5 class="text-xl text-center font-bold text-gray-300 mb-4">
+        <h5 class="text-xl text-center font-bold text-content mb-4">
           {{ $t('components.tppa.title') }}
         </h5>
         <div v-if="!store.cameraInfo.Connected">
-          <p class="text-red-800">{{ $t('components.tppa.camera_mount_required') }}</p>
+          <p class="text-status-danger">{{ $t('components.tppa.camera_mount_required') }}</p>
         </div>
         <div v-else>
-          <div class="pb-2 flex justify-center gap-2">
-            <button
+          <!-- What is about to happen, before the mount moves: ASIAIR users are used to it -->
+          <div
+            v-if="simpleModeActive && !tppaStore.isRunning && !movingToStart"
+            class="mb-3 flex flex-col gap-1 text-sm text-content-muted"
+          >
+            <p>{{ $t('components.tppa.simpleIntroMove') }}</p>
+            <p>{{ $t('components.tppa.simpleIntroAdjust') }}</p>
+          </div>
+          <div data-testid="tppa-actions" class="pb-2 flex justify-center gap-2">
+            <QuickAccessButton
               v-if="!tppaStore.isRunning"
+              :title="$t('components.tppa.settings.title')"
               @click="showSettings = true"
-              class="p-2 bg-gray-700 border border-cyan-600 rounded-full shadow-md hover:bg-cyan-600 transition-colors"
             >
               <Cog6ToothIcon class="w-6 h-6" />
-            </button>
-            <button
+            </QuickAccessButton>
+            <QuickAccessButton
               v-if="tppaStore.isRunning"
+              :title="$t('common.showImage')"
               @click="showImageModal = true"
-              class="p-2 bg-gray-700 border border-cyan-600 rounded-full shadow-md hover:bg-cyan-600 transition-colors"
-              title="Show Image"
             >
               <PhotoIcon class="w-6 h-6" />
-            </button>
+            </QuickAccessButton>
             <MountButton
               v-if="store.mountInfo.Connected && tppaStore.settings.ManualMode"
               :isActive="showMount"
               @click="toggleMount"
             />
-            <ActuellErrorModal />
+            <CurrentErrorModal />
             <ErrorCircle />
           </div>
           <div class="flex gap-2">
-            <button class="tns-btn-primary" @click="startAlignment" :disabled="tppaStore.isRunning">
+            <button
+              class="tns-btn-primary"
+              @click="startAlignment"
+              :disabled="tppaStore.isRunning || movingToStart"
+            >
               {{
-                tppaStore.isRunning
-                  ? $t('components.tppa.running')
-                  : $t('components.tppa.start_alignment')
+                movingToStart
+                  ? $t('components.tppa.movingToStart')
+                  : tppaStore.isRunning
+                    ? $t('components.tppa.running')
+                    : $t('components.tppa.start_alignment')
               }}
             </button>
             <ButtonPause class="w-28" v-if="tppaStore.isRunning" />
-            <button class="tns-btn-danger" @click="stopAlignment">
+            <!-- Stop stays available (it also clears a run the page did not see start), but only
+                 looks urgent while something runs -->
+            <button
+              :class="tppaStore.isRunning || movingToStart ? 'tns-btn-danger' : 'tns-btn-secondary'"
+              @click="stopAlignment"
+            >
               {{ $t('components.tppa.stop_alignment') }}
             </button>
           </div>
+
+          <!-- Why it does not get anywhere: the socket never says so itself -->
+          <div
+            v-if="problemText"
+            role="alert"
+            class="mt-3 p-3 bg-surface-2 border border-status-danger/50 rounded-card text-sm flex flex-col gap-2"
+          >
+            <p class="font-bold text-status-danger">{{ problemText.title }}</p>
+            <p class="text-content">{{ problemText.body }}</p>
+            <router-link
+              v-if="problemText.link"
+              :to="problemText.link"
+              class="tns-btn-secondary"
+              @click="emit('close')"
+            >
+              {{ problemText.linkText }}
+            </router-link>
+          </div>
+
+          <!-- NINA stops tracking together with the alignment -->
+          <div
+            v-if="trackingOffAfterRun"
+            class="mt-3 p-3 bg-surface-2 border border-status-warn/50 rounded-card text-sm flex flex-col gap-2"
+          >
+            <p class="text-content">{{ $t('components.tppa.trackingOffAfterStop') }}</p>
+            <button class="tns-btn-secondary" :disabled="trackingBusy" @click="resumeTracking">
+              {{ $t('components.tppa.resumeTracking') }}
+            </button>
+          </div>
+
+          <p
+            v-if="!tppaStore.isRunning || tppaStore.showTotalError"
+            class="mt-3 text-xs text-content-muted"
+          >
+            {{ $t('components.tppa.goodEnoughHint') }}
+          </p>
+          <p
+            v-if="simpleModeActive && tppaStore.isRunning && tppaStore.showTotalError"
+            class="mt-1 text-xs text-content-muted"
+          >
+            {{ $t('components.tppa.adjustHint') }}
+          </p>
+          <p v-if="polarMarkedDone" class="mt-2 flex items-center gap-2 text-xs text-status-ok">
+            <span class="tns-dot bg-status-ok"></span>
+            {{ $t('components.tppa.markedDone') }}
+          </p>
+          <router-link
+            v-if="simpleModeActive && !tppaStore.isRunning"
+            to="/start"
+            class="tns-btn-ghost w-full! mt-2"
+          >
+            {{ $t('components.simpleMode.backToNight') }}
+          </router-link>
         </div>
         <div v-if="tppaStore.currentMessage" class="mt-10">
+          <p
+            v-if="!tppaStore.isRunning && tppaStore.showTotalError"
+            class="mb-2 text-xs text-content-faint"
+          >
+            {{ $t('components.tppa.lastMeasurement') }}
+          </p>
           <div class="space-y-4">
             <div class="flex space-x-4">
               <p class="w-52">
                 <strong>{{ $t('components.tppa.altitude_error') }}</strong>
               </p>
-              <p class="whitespace-nowrap">{{ tppaStore.showAltitudeError }}</p>
+              <p class="whitespace-nowrap">{{ tppaStore.showAltitudeError || '?' }}</p>
               <div v-if="tppaStore.showAltitudeError">
                 <div
                   v-if="tppaStore.altitudeCorDirectionTop && !tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowUpIcon class="size-6 text-blue-500" />
+                  <ArrowUpIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.up') }}</p>
                 </div>
                 <div
                   v-if="!tppaStore.altitudeCorDirectionTop && !tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowDownIcon class="size-6 text-blue-500" />
+                  <ArrowDownIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.down') }}</p>
                 </div>
                 <div
                   v-if="!tppaStore.altitudeCorDirectionTop && tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowUpIcon class="size-6 text-blue-500" />
+                  <ArrowUpIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.up') }}</p>
                 </div>
                 <div
                   v-if="tppaStore.altitudeCorDirectionTop && tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowDownIcon class="size-6 text-blue-500" />
+                  <ArrowDownIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.down') }}</p>
                 </div>
               </div>
@@ -92,34 +169,34 @@
               <p class="w-52">
                 <strong>{{ $t('components.tppa.azimuth_error') }}</strong>
               </p>
-              <p class="whitespace-nowrap">{{ tppaStore.showAzimuthError }}</p>
+              <p class="whitespace-nowrap">{{ tppaStore.showAzimuthError || '?' }}</p>
               <div v-if="tppaStore.showAzimuthError">
                 <div
                   v-if="tppaStore.azimuthCorDirectionLeft && !tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowLeftIcon class="size-6 text-blue-500" />
+                  <ArrowLeftIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.west') }}</p>
                 </div>
                 <div
                   v-if="!tppaStore.azimuthCorDirectionLeft && !tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowRightIcon class="size-6 text-blue-500" />
+                  <ArrowRightIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.east') }}</p>
                 </div>
                 <div
                   v-if="!tppaStore.azimuthCorDirectionLeft && tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowRightIcon class="size-6 text-blue-500" />
+                  <ArrowRightIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.west') }}</p>
                 </div>
                 <div
                   v-if="tppaStore.azimuthCorDirectionLeft && tppaStore.isSouthernHemisphere"
                   class="flex flex-row space-x-2"
                 >
-                  <ArrowLeftIcon class="size-6 text-blue-500" />
+                  <ArrowLeftIcon class="size-6 text-accent" />
                   <p>{{ $t('components.tppa.east') }}</p>
                 </div>
               </div>
@@ -128,7 +205,7 @@
               <p class="w-52">
                 <strong>{{ $t('components.tppa.total_error') }}</strong>
               </p>
-              <p class="whitespace-nowrap">{{ tppaStore.showTotalError }}</p>
+              <p class="whitespace-nowrap">{{ tppaStore.showTotalError || '?' }}</p>
               <!-- Smiley Display -->
               <span v-if="tppaStore.showTotalError">
                 <span v-if="tppaStore.isWithinTolerance">
@@ -136,7 +213,7 @@
                   <svg
                     viewBox="0 0 24 24"
                     fill="currentColor"
-                    class="h-6 w-6 text-green-500"
+                    class="h-6 w-6 text-status-ok"
                     xmlns="http://www.w3.org/2000/svg"
                   >
                     <path
@@ -178,7 +255,7 @@
                     stroke-width="10"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="h-6 w-6 text-red-500"
+                    class="h-6 w-6 text-status-danger"
                     xmlns="http://www.w3.org/2000/svg"
                   >
                     <circle cx="128" cy="128" r="100" stroke="currentColor" />
@@ -195,23 +272,25 @@
         <!-- Warning banners -->
         <div
           v-if="tppaStore.initialErrorHuge"
-          class="mt-4 p-3 bg-red-900/60 border border-red-500 rounded-md text-red-200 text-sm"
+          class="mt-4 p-3 bg-surface-2 border border-status-danger/50 rounded-card text-content text-sm"
         >
-          <p class="font-bold">{{ $t('components.tppa.warn_huge_title') }}</p>
+          <p class="font-bold text-status-danger">{{ $t('components.tppa.warn_huge_title') }}</p>
           <p>{{ $t('components.tppa.warn_huge_body') }}</p>
         </div>
         <div
           v-else-if="tppaStore.initialErrorLarge"
-          class="mt-4 p-3 bg-yellow-900/60 border border-yellow-500 rounded-md text-yellow-200 text-sm"
+          class="mt-4 p-3 bg-surface-2 border border-status-warn/50 rounded-card text-content text-sm"
         >
-          <p class="font-bold">{{ $t('components.tppa.warn_large_title') }}</p>
+          <p class="font-bold text-status-warn">{{ $t('components.tppa.warn_large_title') }}</p>
           <p>{{ $t('components.tppa.warn_large_body') }}</p>
         </div>
         <div
           v-if="tppaStore.declinationSpreadLarge"
-          class="mt-2 p-3 bg-yellow-900/60 border border-yellow-500 rounded-md text-yellow-200 text-sm"
+          class="mt-2 p-3 bg-surface-2 border border-status-warn/50 rounded-card text-content text-sm"
         >
-          <p class="font-bold">{{ $t('components.tppa.warn_dec_spread_title') }}</p>
+          <p class="font-bold text-status-warn">
+            {{ $t('components.tppa.warn_dec_spread_title') }}
+          </p>
           <p>
             {{
               $t('components.tppa.warn_dec_spread_body', {
@@ -222,9 +301,9 @@
         </div>
         <div
           v-if="tppaStore.nearEastWest"
-          class="mt-2 p-3 bg-yellow-900/60 border border-yellow-500 rounded-md text-yellow-200 text-sm"
+          class="mt-2 p-3 bg-surface-2 border border-status-warn/50 rounded-card text-content text-sm"
         >
-          <p class="font-bold">
+          <p class="font-bold text-status-warn">
             {{
               $t('components.tppa.warn_east_west_title', {
                 deg:
@@ -239,13 +318,11 @@
       </div>
     </div>
   </div>
-  <div v-if="tppaStore.isRunning" class="bg-gray-800/80 p-5 m-5 border border-gray-500 rounded-md">
-    <TppaLastStatus />
-  </div>
+  <TppaLastStatus class="bg-surface-1/80 p-5 m-5" />
   <div></div>
 
   <!-- Settings Modal -->
-  <Modal :show="showSettings" @close="showSettings = false">
+  <Modal :show="showSettings" zIndex="z-dialog" @close="showSettings = false">
     <template #header>
       <h2 class="text-xl font-bold">{{ $t('components.tppa.settings.title') }}</h2>
     </template>
@@ -264,11 +341,16 @@
   />
 
   <!-- Mount Modal -->
-  <ModalTransparent :show="showMount" @close="showMount = false" modal-id="tppa-mount">
+  <ModalTransparent
+    :show="showMount"
+    zIndex="z-dialog"
+    @close="showMount = false"
+    modal-id="tppa-mount"
+  >
     <template #header>
       <div class="flex items-center justify-between w-full">
         <h2 class="text-1xl font-semibold">{{ $t('components.mount.title') }}</h2>
-        <div class="flex items-center gap-2 text-gray-400">
+        <div class="flex items-center gap-2 text-content-muted">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -283,7 +365,7 @@
               d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"
             />
           </svg>
-          <span class="text-xs">Drag</span>
+          <span class="text-xs">{{ $t('common.drag') }}</span>
         </div>
       </div>
     </template>
@@ -310,7 +392,7 @@ import { apiStore } from '@/store/store';
 import { useTppaStore } from '@/store/tppaStore';
 import { useImagetStore } from '@/store/imageStore';
 import TppaLastStatus from '@/components/tppa/TppaLastStatus.vue';
-import ActuellErrorModal from '@/components/tppa/ActuellErrorModal.vue';
+import CurrentErrorModal from '@/components/tppa/CurrentErrorModal.vue';
 import ButtonPause from '@/components/tppa/ButtonPause.vue';
 import ErrorCircle from '@/components/tppa/ErrorCircle.vue';
 import TppaSettings from './TppaSettings.vue';
@@ -319,15 +401,36 @@ import Modal from '../helpers/Modal.vue';
 import ModalTransparent from '@/components/helpers/ModalTransparent.vue';
 import ImageModal from '@/components/helpers/imageModal.vue';
 import MountButton from '@/components/helpers/quickAccessButtons/MountButton.vue';
+import QuickAccessButton from '@/components/helpers/QuickAccessButton.vue';
 import moveAxis from '@/components/mount/moveAxis.vue';
 import { Cog6ToothIcon } from '@heroicons/vue/24/outline';
 import { timeSync } from '@/utils/timeSync';
-import { buildTppaStartMessage, unparkMountForTppa } from '@/utils/tppaStart';
+import { buildTppaStartMessage, slewToTppaStart, unparkMountForTppa } from '@/utils/tppaStart';
+import apiService from '@/services/apiService';
+import { useLogStore } from '@/store/logStore';
+import { useAstapDatabases } from '@/composables/useAstapDatabases';
+import { useSimpleMode } from '@/composables/useSimpleMode';
+import { hasProfileLocation } from '@/utils/location';
+import { newestLogTime } from '@/utils/plateSolveLog';
+import { tppaStartBlocker, tppaValidationError } from '@/utils/tppaProblems';
+import { useToastStore } from '@/store/toastStore';
+import { useSettingsStore } from '@/store/settingsStore';
+import { nightKey } from '@/utils/simpleMode';
 
 const tppaStore = useTppaStore();
 const store = apiStore();
 const imageStore = useImagetStore();
+const logStore = useLogStore();
+const astap = useAstapDatabases();
+const { active: simpleModeActive } = useSimpleMode();
+const toastStore = useToastStore();
+const settingsStore = useSettingsStore();
+// Set when stopping under the tolerance marked the night's polar alignment step as done
+const polarMarkedDone = ref(false);
 const startStop = ref(false);
+// The app slews to the start position before TPPA runs, see slewToTppaStart().
+const movingToStart = ref(false);
+let startCancelled = false;
 const isConnected = ref(false);
 const showSettings = ref(false);
 const showImageModal = ref(false);
@@ -455,14 +558,148 @@ function formatMessage(message) {
   }
 }
 
+// --- Problems ------------------------------------------------------------------------------
+// Newest log time (host clock) when the alignment was started; log lines after it belong to it.
+let startLogTime = null;
+
+function clearProblems() {
+  tppaStore.problem = null;
+}
+
+const problemText = computed(() => {
+  const problem = tppaStore.problem;
+  const settingsLink = (tab) => ({ path: '/settings', query: { tab } });
+  if (problem?.key === 'noLocation') {
+    return {
+      title: t('components.tppa.problem.cannotStart'),
+      body: t('components.tppa.problem.noLocation'),
+      link: settingsLink('connection'),
+      linkText: t('components.simpleMode.setupChecks.locationAction'),
+    };
+  }
+  if (problem?.key === 'noDatabase') {
+    return {
+      title: t('components.tppa.problem.cannotStart'),
+      body: t('components.tppa.problem.noDatabase'),
+      link: settingsLink('plateSolver'),
+      linkText: t('components.simpleMode.setupChecks.databaseAction'),
+    };
+  }
+  if (problem?.key === 'validation') {
+    return {
+      title: t('components.tppa.problem.refused'),
+      body: problem.detail,
+    };
+  }
+  if (problem?.key === 'startSlewFailed') {
+    return {
+      title: t('components.tppa.problem.cannotStart'),
+      body: t('components.tppa.problem.startSlewFailed'),
+    };
+  }
+  if (problem?.key === 'notSent') {
+    return {
+      title: t('components.tppa.problem.cannotStart'),
+      body: t('components.tppa.problem.notSent'),
+    };
+  }
+  return null;
+});
+
+// NINA refuses a start it cannot run (no location) only in its log; without this the page
+// showed "running" for half a minute and then silently nothing.
+watch(
+  () => logStore.LogsInfo.logs,
+  (logs) => {
+    if (startLogTime === null || !tppaStore.isRunning) return;
+    const reason = tppaValidationError(logs, startLogTime + 1);
+    if (!reason) return;
+    tppaStore.problem = { key: 'validation', detail: reason };
+    tppaStore.setRunning(false);
+    startStop.value = false;
+    startLogTime = null;
+  }
+);
+
+// --- Tracking after the alignment -------------------------------------------------------------
+const trackingBusy = ref(false);
+const trackingOffAfterRun = computed(
+  () =>
+    tppaStore.stoppedAfterRun &&
+    !tppaStore.isRunning &&
+    store.mountInfo.Connected &&
+    !store.mountIsParked &&
+    !store.mountInfo.TrackingEnabled
+);
+async function resumeTracking() {
+  trackingBusy.value = true;
+  try {
+    await apiService.setTrackingMode(0); // 0 = sidereal
+  } finally {
+    trackingBusy.value = false;
+  }
+}
+
 async function startAlignment() {
+  // The mount is about to move on its own: in the simple mode say so first.
+  if (simpleModeActive.value) {
+    const confirmed = await toastStore.showConfirmation(
+      t('components.tppa.confirmStartTitle'),
+      t('components.tppa.confirmStartMessage'),
+      t('components.tppa.start_alignment'),
+      t('common.cancel')
+    );
+    if (!confirmed) return;
+  }
+  polarMarkedDone.value = false;
   tppaStore.isPause = false;
+  tppaStore.stoppedAfterRun = false;
   resetErrors();
+  clearProblems();
+
+  const blocker = tppaStartBlocker({
+    hasLocation: hasProfileLocation(store.profileInfo),
+    databaseMissing: astap.missing.value,
+  });
+  if (blocker) {
+    tppaStore.problem = { key: blocker };
+    return;
+  }
+
   await unparkMountForTppa(store);
 
-  const message = buildTppaStartMessage(tppaStore.settings, store);
+  let startSettings = tppaStore.settings;
+  startCancelled = false;
+  movingToStart.value = true;
+  try {
+    startSettings = await slewToTppaStart(tppaStore.settings, store);
+  } catch (error) {
+    console.error('Slew to the TPPA start position failed:', error);
+    if (!startCancelled) tppaStore.problem = { key: 'startSlewFailed' };
+    return;
+  } finally {
+    movingToStart.value = false;
+  }
+  if (startCancelled) return;
+
+  // A start sent into a closed socket was lost without a word (seen right after a stop: the
+  // page showed "running" and NINA never heard of it). Dial first, and only report "running"
+  // when the message actually went out.
+  if (!websocketService.isOpen()) {
+    try {
+      await websocketService.connect();
+    } catch (error) {
+      console.warn('TPPA socket could not be opened:', error);
+    }
+  }
+
+  const message = buildTppaStartMessage(startSettings, store);
   console.log('Sending TPPA start message:', message);
-  websocketService.sendMessage(JSON.stringify(message));
+  startLogTime = newestLogTime(logStore.LogsInfo.logs);
+  if (!websocketService.sendMessage(JSON.stringify(message))) {
+    tppaStore.problem = { key: 'notSent' };
+    return;
+  }
 
   // Set running state immediately
   tppaStore.setRunning(true);
@@ -484,7 +721,19 @@ function resetErrors() {
 }
 
 function stopAlignment() {
+  if (movingToStart.value) {
+    // TPPA has not been told anything yet: stop the app's own slew and do not start.
+    startCancelled = true;
+    apiService.slewStop().catch((error) => console.error('Stopping the slew failed:', error));
+  }
   console.log("Sending 'stop-alignment' to the server");
+  if (tppaStore.isRunning) tppaStore.stoppedAfterRun = true;
+  // Stopping under the tolerance is how the alignment ends: the simple mode's step is done.
+  if (simpleModeActive.value && tppaStore.isWithinTolerance) {
+    settingsStore.setSimpleModeStepMark(nightKey(), 'polar', 'done');
+    polarMarkedDone.value = true;
+  }
+  clearProblems();
   //websocketService.sendMessage('stop-alignment');
   websocketService.sendMessage(
     JSON.stringify({
@@ -534,6 +783,8 @@ onMounted(() => {
   // Load the real TPPA status from the backend on open (an alignment may have
   // been started before mount or on another client).
   tppaStore.fetchInfo();
+  // Whether a star database is there decides if a start can work at all.
+  if (store.isPINS) astap.refresh().catch(() => {});
 
   // Check initial states if there's already a current message
   if (tppaStore.currentMessage?.message?.Response?.Status) {
@@ -562,10 +813,11 @@ onMounted(() => {
     tppaStore.currentMessage = JSON.parse(JSON.stringify(newMessage));
 
     // Update running state based on message
+    // The last measurement stays on screen after a stop: it is the result the user worked
+    // towards. A new start clears it.
     if (message.Response === 'stopped procedure') {
       tppaStore.setRunning(false);
       startStop.value = false;
-      resetErrors();
     } else if (message.Response) {
       // Any other response means TPPA is running
       tppaStore.setRunning(true);
@@ -588,7 +840,6 @@ onMounted(() => {
           console.log('No WebSocket messages for 30 seconds - assuming TPPA stopped');
           tppaStore.setRunning(false);
           startStop.value = false;
-          resetErrors();
         }, 30000);
       } else {
         // Clear timeout when paused

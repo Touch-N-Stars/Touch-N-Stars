@@ -5,6 +5,7 @@ import { installBrowserGlobals, freshPinia } from '../../test-helpers/browserEnv
 installBrowserGlobals();
 
 const { default: axios } = await import('axios');
+const { pinsDaemonHttp } = await import('@/services/pinsDaemonHttp');
 const { default: apiPinsService } = await import('@/services/apiPinsService');
 const { useSettingsStore } = await import('@/store/settingsStore');
 
@@ -15,7 +16,7 @@ settingsStore.connection.port = 5000;
 
 test('localization reads current system values and available choices from pinsdaemon', async (t) => {
   const calls = [];
-  t.mock.method(axios, 'get', async (url, config) => {
+  t.mock.method(pinsDaemonHttp, 'get', async (url, config) => {
     calls.push({ url, config });
     return { data: {} };
   });
@@ -35,7 +36,7 @@ test('localization reads current system values and available choices from pinsda
 
 test('localization updates use the authenticated pinsdaemon endpoint', async (t) => {
   let call;
-  t.mock.method(axios, 'put', async (url, data, config) => {
+  t.mock.method(pinsDaemonHttp, 'put', async (url, data, config) => {
     call = { url, data, config };
     return { data: { jobId: 'localization-1', status: 'queued' } };
   });

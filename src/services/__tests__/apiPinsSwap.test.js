@@ -4,7 +4,7 @@ import { installBrowserGlobals, freshPinia } from '../../test-helpers/browserEnv
 
 installBrowserGlobals();
 freshPinia();
-const { default: axios } = await import('axios');
+const { pinsDaemonHttp } = await import('@/services/pinsDaemonHttp');
 const { default: apiPinsService } = await import('@/services/apiPinsService');
 const { useSettingsStore } = await import('@/store/settingsStore');
 const settings = useSettingsStore();
@@ -12,7 +12,7 @@ settings.connection.ip = '10.0.0.25';
 
 test('swap status reads the selected Pi through the authenticated daemon API', async (t) => {
   let call;
-  t.mock.method(axios, 'get', async (url, config) => {
+  t.mock.method(pinsDaemonHttp, 'get', async (url, config) => {
     call = { url, config };
     return { data: { configuredSizeMb: 4096, pendingReboot: true } };
   });
@@ -24,7 +24,7 @@ test('swap status reads the selected Pi through the authenticated daemon API', a
 
 test('swap updates send a numeric size and preserve the job response', async (t) => {
   let call;
-  t.mock.method(axios, 'put', async (url, data, config) => {
+  t.mock.method(pinsDaemonHttp, 'put', async (url, data, config) => {
     call = { url, data, config };
     return { data: { jobId: 'swap-1', status: 'started' } };
   });
@@ -39,7 +39,7 @@ test('older daemons and storage errors propagate so settings can explain failure
   const error = Object.assign(new Error('Not enough free storage'), {
     response: { status: 409, data: { detail: 'Not enough free storage' } },
   });
-  t.mock.method(axios, 'put', async () => {
+  t.mock.method(pinsDaemonHttp, 'put', async () => {
     throw error;
   });
   await assert.rejects(apiPinsService.updatePinsSystemSwap(8), (value) => value === error);

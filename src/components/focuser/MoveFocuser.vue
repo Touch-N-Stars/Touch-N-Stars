@@ -17,11 +17,11 @@
         :class="
           store.focuserInfo.IsMoving
             ? 'tns-btn-danger w-auto shrink-0 whitespace-nowrap'
-            : 'tns-btn-primary w-auto shrink-0 whitespace-nowrap'
+            : 'tns-btn-secondary w-auto shrink-0 whitespace-nowrap'
         "
         @click="store.focuserInfo.IsMoving ? stopFocuser() : moveFocuser()"
       >
-        <StopIcon v-if="store.focuserInfo.IsMoving" class="h-5 w-5 text-white" />
+        <StopIcon v-if="store.focuserInfo.IsMoving" class="h-5 w-5" />
         <span v-else>{{ $t('components.focuser.move') }}</span>
       </button>
     </div>
@@ -32,6 +32,7 @@
 import { ref, onMounted, watch } from 'vue';
 import { StopIcon } from '@heroicons/vue/24/outline';
 import apiService from '@/services/apiService';
+import { reportBackendRefusal } from '@/utils/backendErrors';
 import { apiStore } from '@/store/store';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 
@@ -52,7 +53,9 @@ async function moveFocuser() {
 
 async function stopFocuser() {
   try {
-    await apiService.focusAction('stop-move');
+    // Refused with 409 while an autofocus, sequence or filter offset run moves the focuser.
+    const response = await apiService.focusAction('stop-move');
+    if (reportBackendRefusal(response, 'components.backendErrors.focuserStop')) return;
     console.log('Focuser stopped');
   } catch (error) {
     console.error('Error stopping focuser:', error);

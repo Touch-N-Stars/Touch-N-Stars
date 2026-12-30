@@ -56,11 +56,11 @@
       <button
         type="button"
         class="tns-btn-secondary w-auto! px-3! text-xs!"
-        :disabled="!canLoadIntoFraming"
-        @click="loadIntoFraming"
+        :disabled="!canEditFraming"
+        @click="editFraming"
       >
-        <CameraFramingIcon class="w-4 h-4 text-cyan-400" />
-        {{ $t('components.sequence.simple.framing') }}
+        <CameraFramingIcon class="w-4 h-4 text-accent" />
+        {{ $t('components.celestiaAtlas.editor.edit') }}
       </button>
       <button
         type="button"
@@ -77,9 +77,11 @@
     <TargetSearch v-if="showSearch" @target-selected="onSearchSelected" />
     <DsoCoordinateFields v-if="showCoordinates && !isRunning" :item="container" />
 
+    <DsoTargetPreview :item="container" />
+
     <!-- Altitude over the night -->
     <SkyChart
-      v-if="canLoadIntoFraming && siteCoordinates"
+      v-if="hasCoordinates && siteCoordinates"
       :target="{ RA: currentRaDeg, Dec: currentDecDeg }"
       :coordinates="siteCoordinates"
     />
@@ -97,7 +99,8 @@
       <p v-if="!target.rows.length" class="text-sm text-content-faint">
         {{ $t('components.sequence.simple.noExposures') }}
       </p>
-      <button type="button" class="tns-btn-secondary" @click="addExposureRow">
+      <SimpleTimeBudget v-if="simpleMode" :target="target" />
+      <button type="button" class="tns-btn-secondary" @click="addExposure">
         <PlusIcon class="w-4 h-4" />
         {{ $t('components.sequence.simple.addExposure') }}
       </button>
@@ -179,6 +182,7 @@
 </template>
 
 <script setup>
+import { usePlanTerms } from '@/composables/usePlanTerms';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
@@ -197,21 +201,18 @@ import SkyChart from '@/components/framing/SkyChart.vue';
 import TargetSearch from '@/plugins/sequence-creator/components/TargetSearch.vue';
 import DsoFavoritePickerModal from '@/components/sequence/items/DsoFavoritePickerModal.vue';
 import DsoCoordinateFields from '@/components/sequence/items/DsoCoordinateFields.vue';
+import DsoTargetPreview from '@/components/sequence/items/DsoTargetPreview.vue';
 import SimpleExposureRow from './SimpleExposureRow.vue';
 import SimpleTargetOptions from './SimpleTargetOptions.vue';
+import SimpleTimeBudget from './SimpleTimeBudget.vue';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useToastStore } from '@/store/toastStore';
 import { apiStore } from '@/store/store';
+import { useSimplePlanTargets } from '@/composables/useSimplePlanTargets';
 import { useDsoContainerTarget } from '@/composables/useDsoContainerTarget';
-import {
-  formatClock,
-  formatDuration,
-  insertionPoint,
-  itemDisplayName,
-  SMART_EXPOSURE_TYPE,
-  TARGET_ORDER,
-} from '@/utils/sequenceSimple';
+import { formatClock, formatDuration, itemDisplayName } from '@/utils/sequenceSimple';
 
+const { seqT } = usePlanTerms();
 // target: an entry from summarizeTargets() in src/utils/sequenceSimple.js
 const props = defineProps({
   target: { type: Object, required: true },
@@ -223,6 +224,7 @@ const { t } = useI18n();
 const store = useSequenceV2Store();
 const toastStore = useToastStore();
 const mainStore = apiStore();
+const { active: simpleMode, newExposure } = useSimplePlanTargets();
 
 const container = computed(() => props.target.container);
 const {
@@ -234,8 +236,9 @@ const {
   currentDecDeg,
   setFromSearch,
   setFromFavorite,
-  canLoadIntoFraming,
-  loadIntoFraming,
+  hasCoordinates,
+  canEditFraming,
+  editFraming,
 } = useDsoContainerTarget(() => container.value);
 
 const showSearch = ref(false);
@@ -278,6 +281,17 @@ const statusDot = computed(() => {
 
 const otherStepNames = computed(() => props.target.otherItems.map(itemDisplayName).join(', '));
 
+// Simple mode: a further filter usually gets the same exposures as the one before.
+function addExposure() {
+  if (!simpleMode.value) return store.addExposureRow(container.value.Id);
+  const last = props.target.rows.at(-1);
+  const exposure =
+    last?.exposureTime > 0 && last.iterations > 0
+      ? { exposureTime: last.exposureTime, iterations: last.iterations }
+      : newExposure.value;
+  return store.addExposureRow(container.value.Id, exposure);
+}
+
 async function onSearchSelected(targetData) {
   await setFromSearch(targetData);
   showSearch.value = false;
@@ -288,17 +302,6 @@ function onFavoriteSelected(favorite) {
   showFavPicker.value = false;
 }
 
-// New rows go behind the last exposure row, or behind the target's steps when there is none.
-function addExposureRow() {
-  const { targetId, insertAfter } = insertionPoint(
-    container.value,
-    SMART_EXPOSURE_TYPE,
-    TARGET_ORDER,
-    'bottom'
-  );
-  store.addItem(targetId, SMART_EXPOSURE_TYPE, insertAfter);
-}
-
 async function copyTarget() {
   const result = await store.copyDsoTarget(container.value.Id);
   if (result.ok) return;
@@ -306,7 +309,7 @@ async function copyTarget() {
     type: 'error',
     title: t('components.sequence.editFailed'),
     message: result.locked
-      ? t('components.sequence.controlsLockedMessage')
+      ? seqT('controlsLockedMessage')
       : result.error || t('components.sequence.simple.copyFailed'),
     autoClose: true,
   });

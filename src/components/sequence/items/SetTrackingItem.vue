@@ -1,17 +1,17 @@
 <template>
   <ItemShell :item="item">
     <template #summary>
-      <span class="text-xs text-slate-400">{{ trackingLabel }}</span>
+      <span class="text-xs text-content-muted">{{ trackingLabel }}</span>
     </template>
 
     <template #editor="{ save }">
       <div class="seq-field-row">
-        <label class="text-xs text-slate-400 shrink-0">{{
+        <label class="tns-label shrink-0">{{
           $t('components.sequence.items.setTracking.trackingMode')
         }}</label>
         <select
-          class="ml-auto w-36 md:w-40 bg-slate-700/60 border border-slate-600 rounded px-2 py-1 text-xs text-gray-200"
-          :value="item.TrackingMode"
+          class="tns-select-compact ml-auto w-36 md:w-40"
+          :value="trackingMode"
           @change="save('TrackingMode', Number($event.target.value))"
         >
           <option :value="0">{{ $t('components.sequence.items.setTracking.sidereal') }}</option>
@@ -30,6 +30,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ItemShell from './ItemShell.vue';
+import { TRACKING_MODE_KEYS, normalizeTrackingMode } from '@/utils/sequenceUtils';
 
 const { t } = useI18n();
 
@@ -37,10 +38,12 @@ const props = defineProps({
   item: { type: Object, required: true },
 });
 
-const TRACKING_MODE_KEYS = ['sidereal', 'lunar', 'solar', 'king', 'custom', 'stopped'];
+const trackingMode = computed(() => normalizeTrackingMode(props.item.TrackingMode));
 
 const trackingLabel = computed(() => {
-  const key = TRACKING_MODE_KEYS[props.item.TrackingMode];
-  return key ? t(`components.sequence.items.setTracking.${key}`) : String(props.item.TrackingMode);
+  const key = TRACKING_MODE_KEYS[trackingMode.value];
+  return key
+    ? t(`components.sequence.items.setTracking.${key}`)
+    : String(props.item.TrackingMode ?? '');
 });
 </script>

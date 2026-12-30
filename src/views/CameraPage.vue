@@ -4,12 +4,11 @@
       <!-- Camera Connection Status -->
       <div class="w-full flex justify-center mb-3">
         <div class="max-w-xl">
-          <div
+          <DeviceNotConnected
             v-if="!store.cameraInfo.Connected"
-            class="p-4 bg-status-danger/10 border border-status-danger/30 rounded-card"
-          >
-            <p class="text-status-danger font-medium">{{ $t('components.camera.connect') }}</p>
-          </div>
+            messageKey="components.camera.connect"
+            offerEquipment
+          />
         </div>
       </div>
 
@@ -38,11 +37,13 @@
             placeholderText="No image captured yet"
             @download="handleDownload"
             @histogram-toggle="showHistogram = !showHistogram"
-            class="bg-gray-900"
+            @loupe-change="loupeState = $event"
+            :loupeStats="regionStatsPanel"
+            class="bg-surface-1"
           >
             <!-- Custom placeholder -->
             <template #placeholder>
-              <div class="flex flex-col items-center justify-center text-gray-400">
+              <div class="flex flex-col items-center justify-center text-content-muted">
                 <img
                   src="../assets/Logo_TouchNStars_600x600.png"
                   alt="TouchNStars Logo"
@@ -62,8 +63,8 @@
                 :class="[
                   'w-10 h-10 rounded-lg shadow-lg flex items-center justify-center transition-colors',
                   showCaptureStats
-                    ? 'bg-accent-action hover:bg-accent-action text-white'
-                    : 'bg-gray-800/90 hover:bg-gray-700 text-white',
+                    ? 'bg-accent-action hover:brightness-110 text-white'
+                    : 'bg-surface-1/90 hover:bg-surface-2 text-white',
                 ]"
                 title="Image Statistics"
               >
@@ -75,8 +76,8 @@
                 :class="[
                   'w-10 h-10 rounded-lg shadow-lg flex items-center justify-center transition-colors',
                   settingsStore.currentImageRotation !== 0
-                    ? 'bg-accent-action hover:bg-accent-action text-white'
-                    : 'bg-gray-800/90 hover:bg-gray-700 text-white',
+                    ? 'bg-accent-action hover:brightness-110 text-white'
+                    : 'bg-surface-1/90 hover:bg-surface-2 text-white',
                 ]"
                 :title="'Rotate image (' + settingsStore.currentImageRotation + '°)'"
               >
@@ -99,7 +100,7 @@
               <button
                 v-if="imageStore.imageData"
                 @click.stop="openSlewModal"
-                class="w-10 h-10 bg-gray-800/90 hover:enabled:bg-gray-700 text-white rounded-lg shadow-lg flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                class="w-10 h-10 bg-surface-1/90 hover:enabled:bg-surface-2 text-white rounded-lg shadow-lg flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 title="Center Here"
                 :disabled="
                   !cameraStore.plateSolveResult || !cameraStore.plateSolveResult.Coordinates
@@ -126,11 +127,11 @@
           <!-- PINS: Capture Stats Overlay -->
           <div
             v-if="store.isPINS && showCaptureStats && store.lastImageStats && imageStore.imageData"
-            class="absolute left-0 top-0 right-0 z-20 flex flex-col p-2 text-xs text-gray-300 bg-black/50"
+            class="absolute left-0 top-0 right-0 z-20 flex flex-col p-2 text-xs text-content bg-black/50"
           >
             <div v-if="statsLoading" class="flex items-center gap-2 py-1 opacity-60">
               <svg
-                class="w-3 h-3 animate-spin text-cyan-400"
+                class="w-3 h-3 animate-spin text-accent"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
@@ -145,7 +146,7 @@
                 />
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
               </svg>
-              <span class="text-cyan-400 text-xs">updating…</span>
+              <span class="text-accent text-xs">updating…</span>
             </div>
             <div
               :class="isLandscape ? 'grid grid-cols-2 pt-14' : 'grid grid-cols-3 pt-36'"
@@ -204,7 +205,7 @@
                   >{{ store.lastImageStats.Min.toFixed(0)
                   }}<span
                     v-if="isValidStat(store.lastImageStats.MinOccurrences)"
-                    class="text-gray-400"
+                    class="text-content-muted"
                     >({{ store.lastImageStats.MinOccurrences }}x)</span
                   ></span
                 >
@@ -217,7 +218,7 @@
                   >{{ store.lastImageStats.Max.toFixed(0)
                   }}<span
                     v-if="isValidStat(store.lastImageStats.MaxOccurrences)"
-                    class="text-gray-400"
+                    class="text-content-muted"
                     >({{ store.lastImageStats.MaxOccurrences }}x)</span
                   ></span
                 >
@@ -252,7 +253,7 @@
             class="absolute inset-0 z-10 flex items-center justify-center bg-black/40"
           >
             <svg
-              class="w-5 h-5 animate-spin text-cyan-400"
+              class="w-5 h-5 animate-spin text-accent"
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
@@ -274,6 +275,7 @@
             collapsibleStats
             toolbarInChart
             class="rounded-none! border-0!"
+            :regionStats="regionStatsPanel"
             :extraStats="isSaveEnabled || store.isPINS ? captureStats : null"
             :saveEnabled="isSaveEnabled || store.isPINS"
             @toggle-save="onToggleSave"
@@ -291,14 +293,19 @@
       <!-- Slew Modal -->
       <div
         v-if="cameraStore.slewModal"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+        ref="slewOverlay"
+        class="fixed inset-0 z-modal-raised flex items-center justify-center bg-black/50"
       >
         <div
+          role="dialog"
+          aria-modal="true"
+          :aria-label="$t('components.sequence.simple.approachMode.center')"
           class="bg-surface-1 rounded-card p-4 overflow-y-auto max-h-[95vh] border border-line scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800/50"
         >
           <CenterHere />
           <button
             @click="cameraStore.slewModal = false"
+            :aria-label="$t('common.close')"
             class="fixed top-2 right-2 min-h-touch min-w-touch flex items-center justify-center text-content-muted hover:text-content bg-surface-1 rounded-full"
           >
             <svg
@@ -333,7 +340,7 @@
       <template #header>
         <div class="flex items-center justify-between w-full">
           <h2 class="text-1xl font-semibold">{{ $t('components.mount.title') }}</h2>
-          <div class="flex items-center gap-2 text-gray-400">
+          <div class="flex items-center gap-2 text-content-muted">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -348,7 +355,7 @@
                 d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"
               />
             </svg>
-            <span class="text-xs">Drag</span>
+            <span class="text-xs">{{ $t('common.drag') }}</span>
           </div>
         </div>
       </template>
@@ -361,7 +368,7 @@
       <template #header>
         <div class="flex items-center justify-between w-full">
           <h2 class="text-1xl font-semibold">{{ $t('components.focuser.title') }}</h2>
-          <div class="flex items-center gap-2 text-gray-400">
+          <div class="flex items-center gap-2 text-content-muted">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -376,7 +383,7 @@
                 d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"
               />
             </svg>
-            <span class="text-xs">Drag</span>
+            <span class="text-xs">{{ $t('common.drag') }}</span>
           </div>
         </div>
       </template>
@@ -397,7 +404,7 @@
       <template #header>
         <div class="flex items-center justify-between w-full">
           <h2 class="text-1xl font-semibold">{{ $t('components.filterwheel.filter') }}</h2>
-          <div class="flex items-center gap-2 text-gray-400">
+          <div class="flex items-center gap-2 text-content-muted">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -412,7 +419,7 @@
                 d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"
               />
             </svg>
-            <span class="text-xs">Drag</span>
+            <span class="text-xs">{{ $t('common.drag') }}</span>
           </div>
         </div>
       </template>
@@ -427,7 +434,7 @@
       <template #header>
         <div class="flex items-center justify-between w-full">
           <h2 class="text-1xl font-semibold">{{ $t('components.rotator.title') }}</h2>
-          <div class="flex items-center gap-2 text-gray-400">
+          <div class="flex items-center gap-2 text-content-muted">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
@@ -442,7 +449,7 @@
                 d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9"
               />
             </svg>
-            <span class="text-xs">Drag</span>
+            <span class="text-xs">{{ $t('common.drag') }}</span>
           </div>
         </div>
       </template>
@@ -457,12 +464,14 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
+import { useModalEscape } from '@/composables/useModalEscape';
 import { useElementSize } from '@vueuse/core';
 import { useOrientation } from '@/composables/useOrientation';
 import { useStageWindow } from '@/composables/useStageWindow';
 import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useImagetStore } from '@/store/imageStore';
+import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
 import CenterHere from '@/components/camera/CenterHere.vue';
@@ -479,10 +488,15 @@ import { ChartBarIcon } from '@heroicons/vue/24/outline';
 
 // Stores
 import { useRawStretch } from '@/composables/useRawStretch';
+import { useRegionStats } from '@/composables/useRegionStats';
 import { useSettingsStore } from '@/store/settingsStore';
 
 const store = apiStore();
 const cameraStore = useCameraStore();
+const slewOverlay = ref(null);
+useModalEscape(slewOverlay, () => {
+  cameraStore.slewModal = false;
+});
 const imageStore = useImagetStore();
 const settingsStore = useSettingsStore();
 
@@ -499,6 +513,13 @@ const { displayUrl: stretchedImageUrl, rendering: stretchRendering } = useRawStr
   () => imageStore.imageData,
   () => ({ kind: 'prepared' }),
   showHistogram
+);
+// Statistics of the loupe's region, shown next to the loupe (and marked on the histogram).
+const loupeState = ref({ active: false, region: null });
+const { panel: regionStatsPanel } = useRegionStats(
+  () => imageStore.imageData,
+  () => ({ kind: 'prepared' }),
+  loupeState
 );
 const showCaptureStats = ref(false);
 const statsLoading = ref(false);

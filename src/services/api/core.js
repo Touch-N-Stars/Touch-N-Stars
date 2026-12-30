@@ -1,9 +1,11 @@
 // Shared infrastructure for all API domain modules:
 // URL building, PINS daemon auth and small request helpers.
 import axios from 'axios';
+import { checkPinsPower } from '../pinsPower';
 import { getActivePinia } from 'pinia';
 import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN } from '../pinsConfig';
 import { getHttpAbortSignal } from '@/utils/httpLifecycle';
+import { noteEquipmentRequest } from './disconnectIntents';
 
 // Perihelion's own standalone server (see PerihelionApiServer.DefaultPort on the plugin side) --
 // a separate port from ninaAPI's /v2/api, since Quick Track deliberately bypasses the sequencer
@@ -116,13 +118,21 @@ rawHttp.interceptors.request.use((config) => {
   return config;
 });
 
-export const simpleGetRequest = (url) => {
-  return axios
-    .get(url)
+// `config` is the axios config of this one request, e.g. { suppressErrorToast: true }
+// (see errorHandler.js) where the caller shows the failure itself.
+export const simpleGetRequest = async (url, config) => {
+  if (store?.isPINS && /\/equipment\/[a-z]+\/connect(?:\?|$)/i.test(url)) {
+    await checkPinsPower(store, true);
+    if (config?.connectCancelled?.()) return { Success: false, StatusCode: 499 };
+  }
+  const request = axios
+    .get(url, config)
     .then((response) => response.data)
     .catch((error) => {
       throw error;
     });
+  noteEquipmentRequest(url, request);
+  return request;
 };
 
 export const getWithParams = (url, params) => {

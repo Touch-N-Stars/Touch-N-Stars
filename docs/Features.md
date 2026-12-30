@@ -5,7 +5,7 @@ Touch-N-Stars is a mobile control client for NINA (Nighttime Imaging 'N' Astrono
 ## Core Functionality & Integration
 
 *   **Mobile Rig Control**: Control and configure NINA or PINS profiles directly from a tablet or smartphone.
-*   **Celestia Atlas Integration**: Offline sky visualization and catalogue search with target selection, framing handoff, mount/FOV overlays, horizon and landscape support, independent brightness limits, and persisted deep-sky type/source marker filters.
+*   **SkyAtlas (Celestia Atlas)**: Offline sky visualization and catalogue search with target selection, framing of new and existing sequence targets, mount/FOV overlays, horizon and landscape support, independent brightness limits, and persisted deep-sky type/source marker filters.
 *   **Comprehensive Equipment Management**: Manage various astronomical equipment, including:
     *   **Camera Control**: Detailed control over camera settings and operations.
     *   **Mount Control**: Precise control over telescope mounts.
@@ -22,7 +22,7 @@ Touch-N-Stars is a mobile control client for NINA (Nighttime Imaging 'N' Astrono
 *   **Flat Assistant**: Tools to assist with flat frame acquisition.
 *   **Flat Device Control**: Control dedicated flat field devices.
 *   **Three Point Polar Alignment (TPPA)**: Dedicated tools for precise polar alignment.
-*   **Framing**: Functionality for framing targets within the field of view.
+*   **Framing**: Position, rotation and mosaics are planned in the SkyAtlas. The classic framing assistant is deprecated and will be removed.
 
 ## User Experience & Utility Features
 

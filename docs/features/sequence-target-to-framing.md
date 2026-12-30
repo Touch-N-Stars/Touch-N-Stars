@@ -1,6 +1,6 @@
 # Sequenz-Target in den Framing-Assistenten laden
 
-Status: implemented
+Status: superseded by [atlas-replaces-framing.md](atlas-replaces-framing.md)
 Date: 2026-08-29
 
 ## Goal

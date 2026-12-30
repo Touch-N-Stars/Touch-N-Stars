@@ -288,7 +288,7 @@
                       :class="btnSolidClass(canSlewTargetCenter)"
                       @click="triggerSlewTargetAndCenter()"
                       :disabled="!canSlewTargetCenter"
-                      title="Slew to Celestia Atlas target, then center"
+                      title="Slew to SkyAtlas target, then center"
                     >
                       {{ t('plugins.platesolveplus.buttons.target_solve') }}
                     </button>
@@ -328,18 +328,18 @@
                         {{
                           tOr(
                             'plugins.platesolveplus.actions_help.target_label',
-                            'Target (Celestia Atlas)'
+                            'Target (SkyAtlas)'
                           )
                         }}:
                       </div>
                       <div class="text-gray-200 font-mono text-right">
                         <span v-if="hasValidTarget">
                           {{
-                            atlasTarget?.Name ||
+                            atlasTarget.name ||
                             tOr('plugins.platesolveplus.common.unnamed', 'Unnamed')
                           }}
-                          · RA {{ Number(targetRaDeg).toFixed(6) }}° · Dec
-                          {{ Number(targetDecDeg).toFixed(6) }}°
+                          · RA {{ atlasTarget.raDeg.toFixed(6) }}° · Dec
+                          {{ atlasTarget.decDeg.toFixed(6) }}°
                         </span>
                         <span v-else>
                           {{
@@ -969,6 +969,7 @@ import StatusIcon from '../components/StatusIcon.vue';
 import SecondarySetupDialog from '../components/platesolveplus/SecondarySetupDialog.vue';
 import { usePspConfig } from '../components/platesolveplus/usePspConfig';
 import { usePspApi } from '../components/platesolveplus/usePspApi';
+import { usePspTargetSlew } from '../components/platesolveplus/usePspTargetSlew';
 import { usePspWebSocket } from '../components/platesolveplus/usePspWebSocket';
 import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
@@ -1196,25 +1197,28 @@ const canCapture = computed(
 const canSolveSync = computed(() => canCapture.value && !!status.mountConnected);
 const canCenterSolve = computed(() => canSolveSync.value && hasOffsetSet.value);
 // -------------------------
-// Celestia Atlas target handed to the shared framing store.
+// The target chosen in the SkyAtlas or the target search. null without one: the mount must
+// never be sent to the start values of the framing store.
 // -------------------------
-const atlasTarget = computed(() => framingStore?.selectedItem || null);
-const targetRaDeg = computed(() => {
-  const v = atlasTarget.value?.RA ?? atlasTarget.value?.ra ?? framingStore?.RAangle;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
+const atlasTarget = computed(() => framingStore.chosenTarget);
+const hasValidTarget = computed(() => atlasTarget.value !== null);
+const { slewing: targetSlewing, slewAndCenter: slewToTargetAndCenter } = usePspTargetSlew({
+  progress,
+  resetProgress: () => {
+    stopFakeProgress();
+    resetProgress();
+  },
+  center: () => triggerCenter(),
+  pushLog,
 });
-const targetDecDeg = computed(() => {
-  const v = atlasTarget.value?.Dec ?? atlasTarget.value?.dec ?? framingStore?.DECangle;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
-});
-const hasValidTarget = computed(() => targetRaDeg.value != null && targetDecDeg.value != null);
 
 // Button: slew to the Celestia Atlas target, then run PlateSolvePlus centering.
 const canSlewTargetCenter = computed(
   () =>
     hasValidTarget.value &&
+    !targetSlewing.value &&
+    !framingStore.isSlewing &&
+    !framingStore.isSlewingAndCentering &&
     !!status.importsReady &&
     !!secondary.connected &&
     !!status.mountConnected &&
@@ -1776,39 +1780,7 @@ async function triggerCenter() {
 
 async function triggerSlewTargetAndCenter() {
   if (!canSlewTargetCenter.value) return;
-
-  const ra = targetRaDeg.value;
-  const dec = targetDecDeg.value;
-  if (ra == null || dec == null) {
-    pushLog(tOr('plugins.platesolveplus.log.no_target', 'No Celestia Atlas target selected'));
-    return;
-  }
-
-  try {
-    // Step 1: Slew mount to target (no centering/rotation in the framing workflow)
-    progress.action = 'slew';
-    progress.stage = 'running';
-    progress.message = tOr(
-      'plugins.platesolveplus.progress.messages.slewing_to_target',
-      'Slewing to target…'
-    );
-    progress.percent = Math.max(progress.percent, 5);
-
-    // framingStore uses degrees for RA/Dec in Touch-N-Stars
-    await framingStore.slewAndCenterRotate(ra, dec, false, false);
-
-    // Step 2: Center via PlateSolvePlus (secondary camera / offset workflow)
-    await triggerCenter();
-  } catch (e) {
-    const msg = e?.message ?? String(e);
-    pushLog(tOr('plugins.platesolveplus.log.slew_target_failed', 'Slew to target failed'), {
-      error: msg,
-    });
-    // keep progress sane
-    stopFakeProgress();
-    progress.stage = 'failed';
-    progress.message = msg;
-  }
+  await slewToTargetAndCenter(atlasTarget.value);
 }
 
 async function calibrateOffset() {

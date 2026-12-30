@@ -160,3 +160,19 @@ test('an aborted capture stays silent even though no image arrived', async (t) =
 
   assert.equal(toastStore.newMessage, false);
 });
+
+test('a refused abort leaves the exposure running until a confirmed abort, but ends the loop', async (t) => {
+  const { cameraStore } = setup(t);
+  cameraStore.loading = true;
+  cameraStore.isLooping = true;
+  const refused = { Success: false, StatusCode: 409, Error: 'Cannot abort' };
+  const toast = t.mock.method(useToastStore(), 'showToast', () => {});
+  assert.equal(await cameraStore.abortExposure({ cameraAction: async () => refused }), false);
+  assert.equal(cameraStore.loading, true);
+  assert.equal(cameraStore.isAbort, false);
+  assert.equal(cameraStore.isLooping, false);
+  assert.equal(toast.mock.calls[0].arguments[0].message, refused.Error);
+  assert.equal(await cameraStore.abortExposure({ cameraAction: async () => DONE }), true);
+  assert.equal(cameraStore.loading, false);
+  assert.equal(cameraStore.isAbort, true);
+});

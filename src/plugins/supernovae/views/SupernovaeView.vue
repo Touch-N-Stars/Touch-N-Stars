@@ -303,7 +303,7 @@
                   </div>
                   <div class="flex gap-2">
                     <button
-                      @click.stop="sendToFraming(entry)"
+                      @click.stop="openInAtlas(entry)"
                       class="flex items-center gap-1 px-3 py-1.5 text-xs bg-indigo-700/60 hover:bg-indigo-600/80 text-indigo-200 rounded transition"
                     >
                       <svg
@@ -319,7 +319,7 @@
                           d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"
                         />
                       </svg>
-                      {{ t('plugins.supernovae.frame') }}
+                      {{ t('components.celestiaAtlas.openInAtlas') }}
                     </button>
                     <button
                       @click.stop="addToFavorites(entry)"
@@ -380,9 +380,9 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import { useSupernovaeStore } from '../store/supernovaeStore';
-import { useFramingStore } from '@/store/framingStore';
+import { useSkyAtlas } from '@/composables/useSkyAtlas';
+import { createAtlasTarget } from '@/integrations/celestiaAtlas/handoff';
 import { useFavTargetStore } from '@/store/favTargetsStore';
 import { apiStore } from '@/store/store';
 import { nightVisibility } from '../utils/visibility.js';
@@ -391,10 +391,9 @@ import ToggleButton from '@/components/helpers/toggleButton.vue';
 
 const { t } = useI18n();
 const store = useSupernovaeStore();
-const framingStore = useFramingStore();
+const { openAtlas } = useSkyAtlas();
 const mainStore = apiStore();
 const favStore = useFavTargetStore();
-const router = useRouter();
 
 const toast = ref(null);
 let toastTimer = null;
@@ -512,11 +511,8 @@ onMounted(() =>
   })
 );
 
-function sendToFraming(entry) {
-  framingStore.RAangle = entry.raDeg;
-  framingStore.DECangle = entry.decDeg;
-  framingStore.selectedItem = { Name: entry.name, RA: entry.raDeg, Dec: entry.decDeg };
-  router.push('/framing');
+function openInAtlas(entry) {
+  openAtlas(createAtlasTarget(entry));
 }
 
 async function addToFavorites(entry) {

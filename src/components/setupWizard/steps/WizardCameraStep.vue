@@ -16,6 +16,8 @@
         {{ t('components.setupWizard.camera.connectDevice') }}
       </span>
       <selectDevices
+        labeledConnect
+        :driverHelp="false"
         apiAction="cameraAction"
         :deviceName="$t('components.connectEquipment.camera.name')"
         :default-device-id="store.profileInfo?.CameraSettings?.Id"
@@ -50,14 +52,20 @@
         {{ t('components.setupWizard.camera.notFoundHint') }}
       </p>
 
+      <BrandDriverFinder
+        deviceType="camera"
+        apiAction="cameraAction"
+        :connected="Boolean(store.cameraInfo?.Connected)"
+        @applied="driverSelect?.loadDrivers()"
+      />
+
       <IndiDriverSelect
         ref="driverSelect"
         deviceType="camera"
-        settingPath="CameraSettings-IndiDriver"
         listAction="cameraAction"
-        rescanKey="camera"
         profileSection="CameraSettings"
         :label="t('components.setupWizard.camera.selectDriver')"
+        :connected="Boolean(store.cameraInfo?.Connected)"
       />
 
       <p class="text-sm text-content-muted">
@@ -75,9 +83,9 @@
     <CameraSensorSettings />
 
     <!-- Camera settings modal: unlike the mount there is no serial/INDI form here.
-         zIndex must clear the wizard overlay (z-70) but stay under the PINS
-         upgrade overlay (z-[80]) - all of these teleport to body. -->
-    <Modal :show="showCameraSettings" zIndex="z-[75]" @close="showCameraSettings = false">
+         zIndex must clear the wizard overlay (z-overlay) but stay under the PINS
+         upgrade overlay (z-dialog) - all of these teleport to body. -->
+    <Modal :show="showCameraSettings" zIndex="z-overlay-modal" @close="showCameraSettings = false">
       <template #header>
         <h2 class="text-2xl font-semibold">{{ $t('components.alpacaDirect.title') }}</h2>
       </template>
@@ -88,7 +96,7 @@
           :selectedDevice="selectedCameraDevice"
           :deviceId="selectedCameraObj?.Id"
         />
-        <p v-else class="text-sm text-gray-300">
+        <p v-else class="text-sm text-content">
           {{ $t('components.alpacaDirect.cameraNoSettings') }}
         </p>
       </template>
@@ -105,6 +113,7 @@ import { useEquipmentStore } from '@/store/equipmentStore';
 import Modal from '@/components/helpers/Modal.vue';
 import selectDevices from '@/components/equipment/selectDevices.vue';
 import SettingsAlpacaDirect from '@/components/equipment/SettingsAlpacaDirect.vue';
+import BrandDriverFinder from '@/components/equipment/BrandDriverFinder.vue';
 import IndiDriverSelect from '../IndiDriverSelect.vue';
 import Indi3rdpartyInstallPanel from '../Indi3rdpartyInstallPanel.vue';
 import CameraSensorSettings from '../CameraSensorSettings.vue';

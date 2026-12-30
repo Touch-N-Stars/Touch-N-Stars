@@ -59,6 +59,13 @@ The current Celestia Atlas boundary and its release checks are documented in
   target for primary controls.
 - Treat coordinate frames, units, timestamps, and hardware command boundaries
   as explicit data contracts.
+- Failed HTTP requests do not reject. The global axios interceptor
+  (`src/utils/errorHandler.js`) resolves them into
+  `{ Success: false, StatusCode, Error }`, so check the result of an
+  `apiService` call instead of reading `error.response` in a `catch` - that
+  branch never runs. Only the methods listed in
+  `src/services/__tests__/apiServiceErrorContract.snapshot.json` reject.
+  ESLint reports the dead pattern (`tns/no-dead-axios-catch`).
 
 Prettier enforces single quotes, semicolons, and two-space indentation. ESLint
 checks `src`, Vite configuration, and its own configuration with a persistent

@@ -44,7 +44,7 @@ test('connects the existing display settings through the host-managed Atlas adap
   assert.match(view, /TelescopeSettings\?\.FocalLength/);
   assert.match(view, /FramingAssistantSettings\?\.CameraWidth/);
   assert.match(view, /FramingAssistantSettings\?\.CameraHeight/);
-  assert.match(view, /rotationDeg: Number\(framingStore\.rotationAngle \?\? 0\)/);
+  assert.match(view, /rotationDeg: frameAngle\.value/);
   assert.match(view, /rotationConvention: ATLAS_POSITION_ANGLE_CONVENTION/);
   assert.doesNotMatch(view, /computeCameraFovDeg/);
   assert.match(view, /starMagnitudeLimit: normalizeAtlasMagnitudeLimit/);
@@ -73,8 +73,7 @@ test('shows selected-target images through the shared Framing Assistant cache', 
   assert.match(targetPanel, /Number\(framingStore\.fov\) \|\| 5/);
   assert.match(targetPanel, /props\.selection\.decDeg,\s*true/);
   assert.match(targetPanel, /URL\.revokeObjectURL/);
-  assert.match(targetPanel, /targetPreviewHasContent/);
-  assert.match(targetPanel, /document\.createElement\('canvas'\)/);
+  assert.match(targetPanel, /await imageHasContent\(url\)/);
   assert.match(targetPanel, /v-if="targetPreviewUrl"/);
   // The preview is redundant once the Atlas draws its own photographic survey.
   assert.match(targetPanel, /if \(!props\.showPreview \|\| !selectionValid\.value\) return;/);
@@ -272,7 +271,7 @@ test('persists touch-sized brightness controls for all three Atlas categories', 
   assert.match(settingsView, /v-model\.number="starMagnitudeLimit"/);
   assert.match(settingsView, /v-model\.number="galaxyMagnitudeLimit"/);
   assert.match(settingsView, /v-model\.number="deepSkyMagnitudeLimit"/);
-  assert.match(settingsView, /class="w-full h-11 accent-cyan-500"/);
+  assert.match(settingsView, /class="w-full h-11 accent-accent-action"/);
   const messages = JSON.parse(englishLocale).components.celestiaAtlas.settings;
   assert.equal(messages.magnitude_limit_auto, 'Auto');
   assert.match(messages.magnitude_limit_hint, /Lower values show only brighter objects/);
@@ -383,7 +382,7 @@ test('routes every Atlas view-center action through the J2000 command boundary',
 });
 
 test('reuses the complete selected-target workflow at the Atlas J2000 command boundary', async () => {
-  const [view, selectedObject, selectionModel, favorites, sheet] = await Promise.all([
+  const [view, selectedObject, selectionModel, favorites, sheet, modal] = await Promise.all([
     readFile(new URL('../../../views/CelestiaAtlasView.vue', import.meta.url), 'utf8'),
     readFile(
       new URL('../../../components/celestiaAtlas/AtlasTargetPanel.vue', import.meta.url),
@@ -392,6 +391,7 @@ test('reuses the complete selected-target workflow at the Atlas J2000 command bo
     readFile(new URL('../selectionModel.js', import.meta.url), 'utf8'),
     readFile(new URL('../../../components/favTargets/SaveFavTargets.vue', import.meta.url), 'utf8'),
     readFile(new URL('../../../components/celestiaAtlas/AtlasSheet.vue', import.meta.url), 'utf8'),
+    readFile(new URL('../../../components/helpers/Modal.vue', import.meta.url), 'utf8'),
   ]);
 
   // One target panel serves both the tapped object and the view centre.
@@ -413,16 +413,17 @@ test('reuses the complete selected-target workflow at the Atlas J2000 command bo
   assert.match(selectedObject, /selection:[\s\S]*type: Object,[\s\S]*default: null/);
   assert.match(selectedObject, /<fieldset[\s\S]*:disabled="!actionsEnabled"/);
   assert.match(selectedObject, /<SaveFavTargets/);
-  assert.match(selectedObject, /@click="openFramingModal"/);
   assert.match(selectedObject, /<setSequenceTarget/);
   assert.match(selectedObject, /<ButtonSlewCenterRotate/);
   assert.match(selectedObject, /<ButtomSyncCoordinatesToMount/);
   assert.match(selectedObject, /<FavTargets variant="button"/);
   assert.match(selectedObject, /<FitsPlateSolve[\s\S]*variant="button"/);
-  assert.match(selectedObject, /\.\.\.\(props\.selection\?\.commandTarget \?\? \{\}\)/);
-  assert.match(selectedObject, /router\.push\('\/framing'\)/);
-  assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub'\]\)/);
+  // The atlas is where framing happens; it does not send anyone to the framing assistant.
+  assert.doesNotMatch(selectedObject, /\/framing'/);
+  assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub', 'edit'\]\)/);
   assert.match(sheet, /atlas-sheet-landscape/);
   assert.match(sheet, /overflow-y: auto/);
-  assert.match(favorites, /<Teleport to="body">/);
+  // The save dialog has to escape the scrolling sheet, which Modal does by teleporting.
+  assert.match(favorites, /<Modal\b/);
+  assert.match(modal, /<teleport to="body">/);
 });

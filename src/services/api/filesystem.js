@@ -346,4 +346,25 @@ export default {
       return [];
     }
   },
+
+  // The same endpoint unflattened, with the ResolvedPort of every by-id/by-path link that
+  // availableSerialPorts() drops. Returns { ok, canceled, inventory } so the caller can tell
+  // a failed request from an empty port list and keep its state on a canceled one.
+  async serialPortInventory() {
+    const { API_URL } = getUrls();
+    const response = await axios.get(`${API_URL}indi/serialports`, {
+      suppressErrorToast: true,
+    });
+    const body = response?.data;
+    if (body?.StatusCode === 499) return { ok: false, canceled: true, inventory: null };
+    const inventory = body?.Response;
+    if (body?.Success === false || !inventory || typeof inventory !== 'object') {
+      return { ok: false, canceled: false, inventory: null };
+    }
+    // Older plugin versions answered with a bare array of ports.
+    if (Array.isArray(inventory)) {
+      return { ok: true, canceled: false, inventory: { Ports: inventory } };
+    }
+    return { ok: true, canceled: false, inventory };
+  },
 };

@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 @config '../../tailwind.config.cjs';
 
+/* A phone held sideways: hardly any height, so the main action goes first there. Not a phone
+   whose window shrank above the on-screen keyboard, hence the width. */
+@custom-variant short (@media (min-width: 560px) and (max-height: 480px));
+
 @theme {
   /* Surfaces — one neutral ramp (slate-based, slightly blue like the night sky) */
   --color-ground: #0a0f1c;
@@ -27,6 +31,12 @@
   --color-status-warn: #fbbf24;
   --color-status-danger: #f87171;
 
+  /* Sequence element kinds in the flow view: what a trigger, a condition and a global
+     trigger reach is drawn in these colors. Same hues as the full editor's lists. */
+  --color-seq-trigger: #22d3ee;
+  --color-seq-condition: #fbbf24;
+  --color-seq-global: #a78bfa;
+
   /* Radii */
   --radius-card: 14px;
   --radius-control: 12px;
@@ -38,9 +48,12 @@
 
 /* Landscape navigation sidebar width — single source of truth.
    Referenced across App/StatusBar/SubNav/overlays via var(--nav-width) and
-   var(--nav-offset) (sidebar + 1rem gap). Change the width here only. */
+   var(--nav-offset) (sidebar + 1rem gap). Change the width here only.
+   The left safe-area inset (landscape iPhone with the camera cutout on the
+   left) is added on top, so the buttons keep their full 6rem column and
+   everything placed after the sidebar moves along. It is 0 everywhere else. */
 :root {
-  --nav-width: 6rem;
+  --nav-width: calc(6rem + env(safe-area-inset-left, 0px));
   --nav-offset: calc(var(--nav-width) + 1rem);
 
   /* Status bar height — single source of truth; the bar itself and all
@@ -54,8 +67,16 @@
      anchored to --above-statusbar add this to stay above the open panel. */
   --status-panel-height: 0px;
 
+  /* Part of the page the on-screen keyboard covers, kept in sync by
+     services/keyboardInset.js. Full-screen overlays end above it with
+     bottom-(--keyboard-inset). */
+  --keyboard-inset: 0px;
+
   /* Stage layout: the content sheet sits inset inside the bar frame. */
   --stage-inset: 6px; /* frame rails left/right of the stage */
+  /* Right rail plus the right safe-area inset (landscape iPhone with the
+     camera cutout on the right), so the stage stays clear of it. */
+  --stage-right: calc(var(--stage-inset) + env(safe-area-inset-right, 0px));
   --stage-radius: 16px;
 
   /* Height the fixed SubNav occupies below the navbar. SubNav.vue raises this
@@ -95,6 +116,40 @@
   [contenteditable='true'] {
     -webkit-user-select: text;
     user-select: text;
+  }
+}
+
+/* The on-screen keyboard is open for a field on a page (services/keyboardInset.js). The status bar
+   and its panel give up their room. Everything that ends above the status bar ends above the
+   keyboard instead, so the page can scroll its last field clear of it. !important beats the values
+   components write to the root element's style. */
+:root.keyboard-open {
+  --statusbar-height: var(--keyboard-inset);
+  --status-panel-height: 0px !important;
+  scroll-padding-top: calc(82px + var(--subnav-offset));
+  scroll-padding-bottom: calc(var(--statusbar-height) + env(safe-area-inset-bottom, 0px));
+
+  [data-status-bar] {
+    display: none;
+  }
+
+  /* The field is scrolled into view right away, which an animated layout would miss */
+  .stage-sheet,
+  .stage-frame {
+    transition: none;
+  }
+
+  @media (orientation: landscape) {
+    scroll-padding-top: var(--subnav-offset);
+  }
+
+  /* A phone held sideways: the tabs go as well */
+  @media (orientation: landscape) and (max-height: 500px) {
+    --subnav-offset: 0px !important;
+
+    .subnav {
+      display: none;
+    }
   }
 }
 
@@ -223,6 +278,11 @@
   @apply tns-select min-h-8 px-2 py-1 text-xs;
 }
 
+/* Text field to match tns-select-compact in the same dense rows. */
+@utility tns-input-compact {
+  @apply tns-input min-h-8 px-2 py-1 text-xs;
+}
+
 /* Heading of a section inside a card or page */
 @utility tns-section-title {
   @apply text-base font-bold text-accent;
@@ -275,6 +335,16 @@
   @apply bg-surface-1 border border-line rounded-card p-4;
 }
 
+/* The main action of a long page: stays at the bottom edge of the stage while its settings
+   scroll, and rests at its own place once they are through. Last child of the page's column. */
+@utility tns-action-bar {
+  @apply sticky z-10 bg-surface-1 border-t border-line py-2;
+  bottom: calc(
+    var(--statusbar-height) + env(safe-area-inset-bottom) + var(--status-panel-height) +
+      var(--stage-inset)
+  );
+}
+
 /* Status dot for chips/rows: pair with bg-status-ok / bg-status-warn / bg-status-danger */
 @utility tns-dot {
   @apply w-2 h-2 rounded-full shrink-0;
@@ -320,6 +390,23 @@
   }
 }
 
+/* Arrow that points out a panel can be opened or closed. Stops after a few seconds and starts
+   again the next time it is shown. */
+@keyframes tns-panel-hint {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@utility tns-panel-hint {
+  color: var(--color-accent) !important; /* wins over the color of the arrow itself */
+  animation: tns-panel-hint 0.9s ease-in-out 6;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* Expandable panel docked onto the status bar (guider graph, camera/mount/filter
    info, progress). Sits inside the stage rails with rounded top corners, so the
    .stage-frame mask can end above it - App.vue's stageFrameStyle adds
@@ -327,8 +414,8 @@
    because it depends on the orientation-driven nav width. */
 @utility tns-status-panel {
   position: fixed;
-  right: var(--stage-inset);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--statusbar-height));
+  right: var(--stage-right);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + var(--statusbar-height) + var(--keyboard-inset));
   border: 1px solid var(--color-cyan-700);
   border-bottom: none;
   border-radius: var(--stage-radius) var(--stage-radius) 0 0;

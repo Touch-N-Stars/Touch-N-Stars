@@ -216,9 +216,9 @@
             v-for="p in tonightPicks"
             :key="p._id"
             class="min-w-0 text-left px-3 py-2 rounded-control bg-surface-2 hover:bg-surface-3 border border-line text-content"
-            @click="openInFramingAssistant(p)"
+            @click="openInAtlas(p)"
             :title="
-              tp('tooltips.openFramingFmt', {
+              tp('tooltips.openAtlasFmt', {
                 ra: fmtRa(p.raDeg),
                 dec: fmtDec(p.decDeg),
                 maxAlt: fmtNum(p.maxAltDeg, 1),
@@ -435,13 +435,13 @@
 
             <button
               class="tns-btn-secondary"
-              @click="openInFramingAssistant(t)"
-              :disabled="!canOpenFraming(t)"
-              :title="tp('buttons.openFraming')"
-              :aria-label="tp('buttons.openFraming')"
+              @click="openInAtlas(t)"
+              :disabled="!canSlew(t)"
+              :title="tr('components.celestiaAtlas.openInAtlas')"
+              :aria-label="tr('components.celestiaAtlas.openInAtlas')"
             >
               <RectangleGroupIcon class="w-5 h-5 shrink-0 text-content-muted" />
-              <span>{{ tp('sections.framing') }}</span>
+              <span>{{ tr('components.celestiaAtlas.name') }}</span>
             </button>
 
             <button
@@ -482,16 +482,18 @@
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import apiService from '../../../services/apiService';
+import { isBackendRefusal } from '@/utils/backendErrors';
 import seedTargets from '../components/astro_targets_seed.json';
 import SkyChart from '@/components/framing/SkyChart.vue';
 import toggleButton from '@/components/helpers/toggleButton.vue';
-import { useFramingStore } from '@/store/framingStore';
+import { useSkyAtlas } from '@/composables/useSkyAtlas';
+import { createAtlasTarget } from '@/integrations/celestiaAtlas/handoff';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { apiStore } from '@/store/store';
 import { useObservationPlanerStore } from '../store/observationPlanerStore';
-import { clampValue as clamp, equatorialToAltAz, getMoonDataForTarget } from '@/utils/astronomy';
+import { getMoonDataForTarget } from '@/utils/astronomy';
+import { buildTrack, calculateTonightScore, parseDecDeg, parseRaHours } from '@/utils/tonightPicks';
 import {
   ArrowPathIcon,
   ArrowUpRightIcon,
@@ -507,78 +509,12 @@ import { useLocationStore, ninaCoords } from '../../../utils/location';
 
 const { t: tr } = useI18n();
 const tp = (key, params) => tr(`observationPlaner.${key}`, params);
-const router = useRouter();
-
-function parseRaToDeg(v) {
-  // Accepts: number (deg or hours), "HH:MM:SS", "HH MM SS", "HHhMMmSSs"
-  // Returns HOURS when given sexagesimal; caller converts to degrees if needed.
-  if (v == null) return null;
-  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-
-  const s = String(v).trim();
-  if (!s) return null;
-
-  const n = Number(s.replace(',', '.'));
-  if (Number.isFinite(n)) return n;
-
-  const cleaned = s
-    .toLowerCase()
-    .replace(/[h]/g, ':')
-    .replace(/[m]/g, ':')
-    .replace(/[s]/g, '')
-    .replace(/\s+/g, ':')
-    .replace(/::+/g, ':')
-    .replace(/[^0-9:+-]/g, ':');
-
-  const parts = cleaned.split(':').filter(Boolean).slice(0, 3);
-  if (!parts.length) return null;
-
-  const hh = Number(parts[0]);
-  const mm = parts.length > 1 ? Number(parts[1]) : 0;
-  const ss = parts.length > 2 ? Number(parts[2]) : 0;
-  if (![hh, mm, ss].every(Number.isFinite)) return null;
-
-  return hh + mm / 60 + ss / 3600;
-}
-
-function parseDecToDeg(v) {
-  // Accepts: number (deg), "+DD:MM:SS", "DD MM SS", "DDdMMmSSs"
-  if (v == null) return null;
-  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-
-  const s = String(v).trim();
-  if (!s) return null;
-
-  const n = Number(s.replace(',', '.'));
-  if (Number.isFinite(n)) return n;
-
-  const sign = s.startsWith('-') ? -1 : 1;
-
-  const cleaned = s
-    .toLowerCase()
-    .replace(/[d°]/g, ':')
-    .replace(/[m]/g, ':')
-    .replace(/[s]/g, '')
-    .replace(/\s+/g, ':')
-    .replace(/::+/g, ':')
-    .replace(/[^0-9:+-]/g, ':');
-
-  const parts = cleaned.split(':').filter(Boolean).slice(0, 3);
-  if (!parts.length) return null;
-
-  const dd = Math.abs(Number(parts[0]));
-  const mm = parts.length > 1 ? Number(parts[1]) : 0;
-  const ss = parts.length > 2 ? Number(parts[2]) : 0;
-  if (![dd, mm, ss].every(Number.isFinite)) return null;
-
-  return sign * (dd + mm / 60 + ss / 3600);
-}
 
 // --------------------------
 // State
 // --------------------------
 
-const framingStore = useFramingStore();
+const { openAtlas } = useSkyAtlas();
 const locationStore = useLocationStore?.() ?? null;
 const sequenceStore = useSequenceStore();
 const store = apiStore();
@@ -934,10 +870,6 @@ function isMountConnectedSync() {
   return store.mountInfo?.Connected === true;
 }
 
-function canOpenFraming(t) {
-  return canSlew(t);
-}
-
 function canSlewWithMountSync(t) {
   if (!canSlew(t)) return false;
   return isMountConnectedSync();
@@ -949,6 +881,12 @@ async function slewOnly(t) {
   mountMsg[t._id] = 'Slewing…';
   try {
     const resp = await apiService.slewAndCenter(t.raDeg, t.decDeg, false);
+    if (isBackendRefusal(resp)) {
+      // A failed, cancelled or refused slew (409 camera/rotator not connected) also answers 200.
+      mountMsg[t._id] = '';
+      mountErr[t._id] = resp.Error || resp.Response || 'Slew failed';
+      return;
+    }
     mountMsg[t._id] = resp?.Response ?? 'Slew command sent';
   } catch (e) {
     mountMsg[t._id] = '';
@@ -962,6 +900,12 @@ async function slewAndCenter(t) {
   mountMsg[t._id] = 'Slew+Center…';
   try {
     const resp = await apiService.slewAndCenter(t.raDeg, t.decDeg, true);
+    if (isBackendRefusal(resp)) {
+      // A failed, cancelled or refused slew (409 camera/rotator not connected) also answers 200.
+      mountMsg[t._id] = '';
+      mountErr[t._id] = resp.Error || resp.Response || 'Slew+Center failed';
+      return;
+    }
     mountMsg[t._id] = resp?.Response ?? 'Slew+Center completed';
   } catch (e) {
     mountMsg[t._id] = '';
@@ -969,42 +913,16 @@ async function slewAndCenter(t) {
   }
 }
 
-async function openInFramingAssistant(t) {
+function openInAtlas(t) {
   selectTarget(t);
-  mountErr[t._id] = '';
-  mountMsg[t._id] = 'Öffne Framing Assistant…';
-
-  // Guard: valid coordinates required
-  if (!t || !Number.isFinite(t.raDeg) || !Number.isFinite(t.decDeg)) {
-    mountMsg[t?._id] = '';
-    mountErr[t?._id] = 'invalid Coordinates (RA/DEC missing)';
-    return;
-  }
-
-  try {
-    // 1) Übergabe an Framing Assistant (lokal via Store)
-    framingStore.RAangle = t.raDeg; // degrees
-    framingStore.DECangle = t.decDeg; // degrees
-    try {
-      framingStore.targetName = t.name || '';
-    } catch {}
-    try {
-      framingStore.rotation = t.rotation ?? 0;
-    } catch {}
-
-    // Optional: Backend synchronisieren
-    try {
-      await apiService.setFramingCoordinates(t.raDeg, t.decDeg);
-    } catch {}
-
-    // 2) open View
-    router.push('/framing');
-
-    mountMsg[t._id] = 'Framing Assistant is open';
-  } catch (e) {
-    mountMsg[t._id] = '';
-    mountErr[t._id] = extractErr(e, 'Open framing failed');
-  }
+  openAtlas(
+    createAtlasTarget({
+      name: t.name,
+      raDeg: t.raDeg,
+      decDeg: t.decDeg,
+      positionAngle: t.rotation,
+    })
+  );
 }
 
 // --------------------------
@@ -1159,15 +1077,11 @@ function normalizeFavorites(list) {
 
     // RA: numbers assumed degrees; strings assumed HMS (hours)
     let raDeg =
-      typeof raRaw === 'number' ? (Number.isFinite(raRaw) ? raRaw : null) : parseRaToDeg(raRaw);
+      typeof raRaw === 'number' ? (Number.isFinite(raRaw) ? raRaw : null) : parseRaHours(raRaw);
 
     // Dec: numbers assumed degrees; strings assumed DMS
     let decDeg =
-      typeof decRaw === 'number'
-        ? Number.isFinite(decRaw)
-          ? decRaw
-          : null
-        : parseDecToDeg(decRaw);
+      typeof decRaw === 'number' ? (Number.isFinite(decRaw) ? decRaw : null) : parseDecDeg(decRaw);
 
     // heuristic: if RA looks like hours (0..24) and no explicit deg field provided
     if (
@@ -1230,23 +1144,6 @@ function hashString(str) {
     h |= 0;
   }
   return Math.abs(h);
-}
-
-// --------------------------
-// Track over window
-// --------------------------
-function buildTrack(raDeg, decDeg, start, end, stepMin, latDeg, lonDeg) {
-  const msStep = Math.max(2, stepMin) * 60 * 1000;
-  const points = [];
-  let best = { altDeg: -999, azDeg: 0, time: new Date(start) };
-
-  for (let t = start.getTime(); t <= end.getTime(); t += msStep) {
-    const dt = new Date(t);
-    const { altDeg, azDeg } = equatorialToAltAz(raDeg, decDeg, dt, latDeg, lonDeg);
-    points.push({ time: dt, altDeg, azDeg });
-    if (altDeg > best.altDeg) best = { altDeg, azDeg, time: dt };
-  }
-  return { points, best };
 }
 
 // --------------------------
@@ -1316,9 +1213,9 @@ const seedTargetsNormalized = computed(() => {
     const name = t?.name ?? t?.Name ?? t?.title ?? `Seed ${idx + 1}`;
     const type = t?.type ?? t?.Type ?? 'unknown';
 
-    const raH = parseRaToDeg(t?.ra ?? t?.Ra ?? t?.RA ?? t?.RaString ?? null);
+    const raH = parseRaHours(t?.ra ?? t?.Ra ?? t?.RA ?? t?.RaString ?? null);
     const raDeg = raH == null ? null : raH * 15.0;
-    const decDeg = parseDecToDeg(t?.dec ?? t?.Dec ?? t?.DEC ?? t?.DecString ?? null);
+    const decDeg = parseDecDeg(t?.dec ?? t?.Dec ?? t?.DEC ?? t?.DecString ?? null);
 
     const stableId = t?.id ?? t?.Id ?? t?._id ?? makeStableFavoriteId(name, raDeg, decDeg);
 
@@ -1433,57 +1330,6 @@ function extractErr(e, fallback) {
     e?.message ||
     '';
   return msg ? String(msg) : fallback;
-}
-
-function calculateTonightScore(target, moon) {
-  const samples = Array.isArray(target?.track?.samples)
-    ? target.track.samples
-    : Array.isArray(target?.track?.points)
-      ? target.track.points
-      : [];
-
-  if (!samples.length) return 0;
-
-  const MIN_ALT = 20;
-
-  // A) Altitude factor
-  const maxAlt = target.track.best?.altDeg ?? 0;
-  const altitudeFactor = clamp(maxAlt / 90, 0, 1);
-
-  // B) Visibility duration
-  const visibleSamples = samples.filter((s) => (s?.altDeg ?? -999) >= MIN_ALT).length;
-
-  const smRaw = target.track.sampleMinutes ?? 5;
-  const sampleMinutes = Number.isFinite(smRaw) ? smRaw : Number(smRaw) || 5;
-
-  const visibilityHours = (visibleSamples * sampleMinutes) / 60;
-
-  // C) Moon penalty
-  let moonPenalty = 0;
-  if (moon) {
-    const illumination = clamp(moon.illumination ?? 0, 0, 1);
-    const separationDeg = moon.separationDeg ?? 180;
-    const separationFactor = clamp((separationDeg - 30) / 90, 0, 1);
-
-    const typeFactor =
-      {
-        galaxy: 1.0,
-        nebula: 0.8,
-        planetary_nebula: 0.3,
-        cluster: 0.2,
-        widefield: 1.2,
-        unknown: 0.7,
-      }[target?.type] ?? 0.7;
-
-    moonPenalty = illumination * (1 - separationFactor) * typeFactor * 2.0;
-  }
-
-  // Favorite bonus
-  const favoriteBonus = target?.source === 'favorite' ? 1.15 : 1.0;
-
-  // Final score
-  const score = altitudeFactor * visibilityHours * favoriteBonus - moonPenalty;
-  return Math.max(0, score);
 }
 
 function tonightKey(score) {

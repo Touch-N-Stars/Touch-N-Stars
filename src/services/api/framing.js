@@ -155,7 +155,8 @@ export default {
     return getWithParams(`${API_URL}ngc/search`, { query, limit });
   },
 
-  async searchTargetPic(width, height, fov, ra, dec, useCache) {
+  // signal: optional AbortSignal that gives up on the image
+  async searchTargetPic(width, height, fov, ra, dec, useCache, signal) {
     try {
       const { TARGETPIC_URL } = getUrls();
       const response = await axios.get(TARGETPIC_URL, {
@@ -168,6 +169,7 @@ export default {
           useCache,
         },
         responseType: 'blob',
+        signal,
       });
       return URL.createObjectURL(response.data);
     } catch (error) {

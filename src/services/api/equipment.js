@@ -3,9 +3,9 @@ import { DEFAULT_TIMEOUT, getUrls, getWithParams, simpleGetRequest } from './cor
 
 export default {
   //-------------------------------------  Filterwheel ---------------------------------------
-  filterAction(action) {
+  filterAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/filterwheel/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/filterwheel/${action}`, config);
   },
 
   filterCancelConnect() {
@@ -39,9 +39,9 @@ export default {
   },
 
   //-------------------------------------  Rotator ---------------------------------------
-  rotatorAction(action) {
+  rotatorAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/rotator/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/rotator/${action}`, config);
   },
 
   rotatorCancelConnect() {
@@ -100,9 +100,9 @@ export default {
   },
 
   //-------------------------------------  dome ---------------------------------------
-  domeAction(action) {
+  domeAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/dome/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/dome/${action}`, config);
   },
 
   domeCancelConnect() {
@@ -111,9 +111,9 @@ export default {
   },
 
   //-------------------------------------  focuser ---------------------------------------
-  focusAction(action) {
+  focusAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/focuser/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/focuser/${action}`, config);
   },
 
   focusCancelConnect() {
@@ -145,9 +145,9 @@ export default {
   },
 
   //-------------------------------------  Switch ----------------------------------------
-  switchAction(action) {
+  switchAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/switch/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/switch/${action}`, config);
   },
 
   switchCancelConnect() {
@@ -172,9 +172,9 @@ export default {
   },
 
   //-------------------------------------  Weather ----------------------------------------
-  weatherAction(action) {
+  weatherAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/weather/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/weather/${action}`, config);
   },
 
   weatherCancelConnect() {
@@ -203,9 +203,9 @@ export default {
       - graph
       - graph/clear           */
 
-  guiderAction(action) {
+  guiderAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/guider/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/guider/${action}`, config);
   },
 
   guiderCancelConnect() {
@@ -241,9 +241,9 @@ export default {
   },
 
   //-------------------------------------  safety ---------------------------------------
-  safetyAction(action) {
+  safetyAction(action, config) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/equipment/safetymonitor/${action}`);
+    return simpleGetRequest(`${BASE_URL}/equipment/safetymonitor/${action}`, config);
   },
 
   safetyCancelConnect() {

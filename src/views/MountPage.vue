@@ -27,6 +27,7 @@
                 <div class="mt-5">
                   <controlMount />
                 </div>
+                <MountSkyChart class="mt-5" />
               </div>
             </div>
           </div>
@@ -99,6 +100,7 @@ import TppaPage from '@/components/tppa/TppaPage.vue';
 import TargetSearch from '@/components/framing/TargetSearch.vue';
 import infoMount from '@/components/mount/infoMount.vue';
 import controlMount from '@/components/mount/controlMount.vue';
+import MountSkyChart from '@/components/mount/MountSkyChart.vue';
 import MeridianFlipSettings from '@/components/mount/settings/MeridianFlipSettings.vue';
 import OnStepXSettings from '@/components/mount/settings/OnStepXSettings.vue';
 import { apiStore } from '@/store/store';
@@ -106,12 +108,14 @@ import { useTppaStore } from '@/store/tppaStore';
 import { useImagetStore } from '@/store/imageStore';
 import SubNav from '@/components/SubNav.vue';
 import { useI18n } from 'vue-i18n';
+import { useSimpleMode } from '@/composables/useSimpleMode';
 const showTppa = ref(false); // eslint-disable-line no-unused-vars
 const { t } = useI18n();
 
 const store = apiStore();
 const tppaStore = useTppaStore();
 const imageStore = useImagetStore();
+const { active: simpleModeActive } = useSimpleMode();
 
 // pins' native OnStepX driver: its controller settings get their own tab
 const isNativeOnStepX = computed(
@@ -121,7 +125,11 @@ const isNativeOnStepX = computed(
 const subNavItems = computed(() => [
   { name: t('components.mount.title'), value: 'showMount' },
   { name: t('components.mount.slew'), value: 'showSlew' },
-  { name: t('components.tppa.tppa'), value: 'showTppa' },
+  // Simple mode avoids the acronym; the full app keeps the name NINA users know.
+  {
+    name: simpleModeActive.value ? t('components.tppa.tabSimple') : t('components.tppa.tppa'),
+    value: 'showTppa',
+  },
   { name: t('components.mount.settings.meridian_flip_settings'), value: 'showSettings' },
   ...(isNativeOnStepX.value
     ? [{ name: t('components.mount.onstepx.title'), value: 'showOnStepX' }]

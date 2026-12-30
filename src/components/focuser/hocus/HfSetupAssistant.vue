@@ -22,7 +22,8 @@
             ></span>
             <span>{{ L(`checks.${c.key}`) }}</span>
           </p>
-          <p class="text-sm text-content-muted">{{ L('checks.engineHint') }}</p>
+          <!-- Whether Auto Focus and Star Detector are set to the plugin shows only after a
+               run, so the result step reports it (notActive) instead of a hint up front. -->
         </div>
 
         <!-- 2. Optics -->
@@ -75,23 +76,23 @@
         </div>
 
         <!-- 4. Rough focus by hand -->
-        <div v-else-if="step === 'rough'" class="flex flex-col gap-3">
-          <HfRoughFocusPreview />
-          <MoveFocuser />
+        <HfRoughFocusPreview v-else-if="step === 'rough'" v-model:samples="handSamples">
           <ButtonsFastChangePositon />
-        </div>
+          <MoveFocuser />
+        </HfRoughFocusPreview>
 
-        <!-- 5. Step size measured on the real optics -->
-        <HfStepSizeProbe
+        <!-- 5. Step size and backlash measured on the real optics -->
+        <HfFocuserProbe
           v-else-if="step === 'measure'"
           :hand-samples="handSamples"
           @running="probeRunning = $event"
+          @refocus="goTo('rough')"
         />
 
         <!-- 6. Test run -->
         <div v-else-if="step === 'run'" class="flex flex-col gap-3">
           <HfSetupIssues :only="SWEEP_ISSUES" />
-          <HfSweepPreview />
+          <HfSweepPreview :frozen="running" />
           <button
             v-if="!running"
             class="tns-btn-primary min-h-touch"
@@ -156,7 +157,7 @@
           >
             {{ L('next') }}
           </button>
-          <button v-else class="tns-btn-primary min-h-touch" @click="emit('close')">
+          <button v-else class="tns-btn-primary min-h-touch" @click="finish">
             {{ L('finish') }}
           </button>
         </div>
@@ -177,13 +178,7 @@ import { useI18n } from 'vue-i18n';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useHocusFocusStore } from '@/store/hocusFocusStore';
-import {
-  evaluateRun,
-  historyEntryId,
-  historySamples,
-  imageScale,
-  suggestPixelScalePreset,
-} from '@/utils/hocusFocusAdvisor';
+import { evaluateRun, imageScale, suggestPixelScalePreset } from '@/utils/hocusFocusAdvisor';
 import Modal from '@/components/helpers/Modal.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import MoveFocuser from '@/components/focuser/MoveFocuser.vue';
@@ -195,7 +190,7 @@ import HfSelectField from './fields/HfSelectField.vue';
 import HfToggleRow from './fields/HfToggleRow.vue';
 import HfRunAdvice from './HfRunAdvice.vue';
 import HfRoughFocusPreview from './HfRoughFocusPreview.vue';
-import HfStepSizeProbe from './HfStepSizeProbe.vue';
+import HfFocuserProbe from './HfFocuserProbe.vue';
 import HfSweepPreview from './HfSweepPreview.vue';
 import { autofocusStartRefusal } from '@/utils/backendErrors';
 import HfSetupIssues from './HfSetupIssues.vue';
@@ -204,7 +199,13 @@ import StarDetectionOptimizer from './optimizer/StarDetectionOptimizer.vue';
 const props = defineProps({
   show: { type: Boolean, default: false },
 });
-const emit = defineEmits(['close']);
+// 'finished': the assistant was gone through to the end (the simple mode stops asking for it).
+const emit = defineEmits(['close', 'finished']);
+
+function finish() {
+  emit('finished');
+  emit('close');
+}
 
 const STEPS = ['check', 'optics', 'rig', 'rough', 'measure', 'run', 'review', 'optimize'];
 // Setup issues that make the test run itself go wrong; the others are shown on the focus page.
@@ -257,23 +258,17 @@ const suggestedLabel = computed(() => {
 });
 
 // --- 4. Rough focus ----------------------------------------------------------------------
-// Frames taken before the rough-focus step are not hand-focus samples.
-const roughIgnoredFrames = ref(new Set());
+// The frames of the last visit to this step; the step-size measurement starts from them.
+const handSamples = ref([]);
 watch(
   () => step.value === 'rough',
   (isRough) => {
-    if (!isRough) return;
-    roughIgnoredFrames.value = new Set(
-      (Array.isArray(store.imageHistoryInfo) ? store.imageHistoryInfo : []).map(historyEntryId)
-    );
+    if (isRough) handSamples.value = [];
   }
 );
 
-// --- 5. Measure --------------------------------------------------------------------------
+// --- 5. Step size and backlash -----------------------------------------------------------
 const probeRunning = ref(false);
-const handSamples = computed(() =>
-  historySamples(store.imageHistoryInfo, roughIgnoredFrames.value)
-);
 
 // --- 6. Run ------------------------------------------------------------------------------
 const running = computed(() => !!store.focuserAfInfo?.autofocus_running);

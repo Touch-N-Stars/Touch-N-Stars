@@ -6,6 +6,8 @@ import { apiStore } from '@/store/store';
 // "updates available" hint) share one result.
 const updatesCheckResult = ref(null);
 const isCheckingUpdates = ref(false);
+// The reason of the last failed check; an empty package list must not read as "up to date".
+const updatesCheckError = ref('');
 
 /** Pending system package updates on the PINS host. */
 export function usePinsUpdates({ t, runner, loadOnPins = false }) {
@@ -22,10 +24,17 @@ export function usePinsUpdates({ t, runner, loadOnPins = false }) {
 
     isCheckingUpdates.value = true;
     try {
-      updatesCheckResult.value = (await apiPinsService.getPinsUpdatesCheck()) || null;
+      const result = await apiPinsService.getPinsUpdatesCheck();
+      if (!Array.isArray(result?.packages)) throw new Error('no package list');
+      updatesCheckResult.value = result;
+      updatesCheckError.value = '';
     } catch (error) {
       console.error(error);
-      appendLog(t('plugins.pins.logs.updateCheckFailed', { message: error.message }));
+      updatesCheckResult.value = null;
+      updatesCheckError.value = t('plugins.pins.logs.updateCheckFailed', {
+        message: error.message,
+      });
+      appendLog(updatesCheckError.value);
     } finally {
       isCheckingUpdates.value = false;
     }
@@ -44,6 +53,7 @@ export function usePinsUpdates({ t, runner, loadOnPins = false }) {
   return {
     updatesCheckResult,
     isCheckingUpdates,
+    updatesCheckError,
     availableUpdatePackages,
     checkUpdates,
   };

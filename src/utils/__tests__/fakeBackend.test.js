@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startFakeBackend } from '../../../scripts/lib/fakeBackend.mjs';
+import { Refusal, startFakeBackend } from '../../../scripts/lib/fakeBackend.mjs';
 
 let backend;
 let rootDir;
@@ -14,7 +14,10 @@ before(async () => {
   fs.writeFileSync(path.join(rootDir, 'data.json'), '{"file":true}');
   backend = await startFakeBackend({
     rootDir,
-    routes: { '/v2/api/equipment/camera/list-devices': () => ['Fake camera'] },
+    routes: {
+      '/v2/api/equipment/camera/list-devices': () => ['Fake camera'],
+      '/v2/api/equipment/camera/connect': () => new Refusal('Failed to connect'),
+    },
   });
 });
 
@@ -38,6 +41,16 @@ test('Advanced API routes answer in the N.I.N.A. envelope', async () => {
 
   assert.equal(body.Success, true);
   assert.deepEqual(body.Response, ['Fake camera']);
+});
+
+test('a refused Advanced API call answers HTTP 200 with the error in the body', async () => {
+  const response = await get('/v2/api/equipment/camera/connect');
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.Success, false);
+  assert.equal(body.StatusCode, 400);
+  assert.equal(body.Error, 'Failed to connect');
 });
 
 test('unknown API calls get a 404 and are recorded', async () => {

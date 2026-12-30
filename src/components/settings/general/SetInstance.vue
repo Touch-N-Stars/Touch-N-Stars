@@ -1,34 +1,46 @@
 <template>
   <div class="space-y-6">
     <!-- Instance Detection Section -->
-    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
-      <h3 class="text-lg font-semibold text-white mb-4">NINA Instance Discovery</h3>
+    <div class="tns-card">
+      <h3 class="text-lg font-semibold text-white mb-4">
+        {{ $t('components.settings.instances.discovery') }}
+      </h3>
       <InstanceDetection v-model="tempInstance" :hide-manual-config="true" />
     </div>
 
     <!-- Add/Edit Instance Form -->
-    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+    <div class="tns-card">
       <h3 class="text-lg font-semibold text-white mb-4">
-        {{ editingInstance ? 'Edit Instance' : 'Add New Instance' }}
+        {{
+          $t(
+            editingInstance
+              ? 'components.settings.instances.edit'
+              : 'components.settings.instances.add'
+          )
+        }}
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
         <div>
-          <label class="block text-sm font-medium text-gray-300 mb-2">Instance Name</label>
+          <label class="block text-sm font-medium text-content mb-2">{{
+            $t('components.instanceDetection.instanceNameLabel')
+          }}</label>
           <input
             v-model="tempInstance.name"
             type="text"
-            class="tns-input w-full py-2"
-            placeholder="My NINA Instance"
+            class="tns-select"
+            :placeholder="$t('components.instanceDetection.instanceNamePlaceholder')"
           />
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-gray-300 mb-2">IP Address / FQDN</label>
+          <label class="block text-sm font-medium text-content mb-2">{{
+            $t('components.instanceDetection.ipLabel')
+          }}</label>
           <input
             v-model="tempInstance.ip"
             type="text"
-            class="tns-input w-full py-2"
+            class="tns-select"
             placeholder="192.168.1.100"
           />
         </div>
@@ -36,7 +48,8 @@
         <div>
           <NumberInputPicker
             v-model="tempInstance.port"
-            :label="`Port`"
+            :label="$t('components.instanceDetection.portLabel')"
+            labelKey="components.instanceDetection.portLabel"
             :min="1"
             :max="65535"
             :step="1"
@@ -52,9 +65,9 @@
       <!-- Error Message -->
       <div
         v-if="emptyFieldsError"
-        class="mb-4 p-3 bg-red-900/30 border border-red-500/50 rounded-md"
+        class="mb-4 p-3 bg-status-danger/10 border border-status-danger/40 rounded-md"
       >
-        <div class="flex items-center text-red-400 text-sm">
+        <div class="flex items-center text-status-danger text-sm">
           <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
             <path
               fill-rule="evenodd"
@@ -72,23 +85,25 @@
           {{ editingInstance ? $t('components.settings.update') : $t('components.settings.add') }}
         </button>
 
-        <button v-if="editingInstance" @click="cancelEdit" class="tns-btn-secondary">Cancel</button>
+        <button v-if="editingInstance" @click="cancelEdit" class="tns-btn-secondary">
+          {{ $t('common.cancel') }}
+        </button>
       </div>
     </div>
 
     <!-- Instance List -->
-    <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+    <div class="tns-card">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-semibold text-white">
-          Configured Instances
-          <span class="text-sm text-gray-400 font-normal ml-2">({{ instances.length }})</span>
+          {{ $t('components.settings.instances.configured') }}
+          <span class="text-sm text-content-muted font-normal ml-2">({{ instances.length }})</span>
         </h3>
       </div>
 
       <!-- Empty State -->
       <div v-if="instances.length === 0" class="text-center py-8">
         <svg
-          class="mx-auto h-12 w-12 text-gray-500 mb-4"
+          class="mx-auto h-12 w-12 text-content-faint mb-4"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -100,8 +115,10 @@
             d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
           />
         </svg>
-        <p class="text-gray-400 text-sm">No instances configured yet</p>
-        <p class="text-gray-500 text-xs mt-1">Use the detection above or add manually</p>
+        <p class="text-content-muted text-sm">{{ $t('components.settings.instances.none') }}</p>
+        <p class="text-content-faint text-xs mt-1">
+          {{ $t('components.settings.instances.noneHint') }}
+        </p>
       </div>
 
       <!-- Instance Cards -->
@@ -113,16 +130,16 @@
           :class="[
             settingsStore.getInstanceColorByIndex(index),
             selectedInstance === instance.id
-              ? 'ring-2 ring-cyan-500 border-cyan-500/50'
-              : 'border-gray-600 hover:border-gray-500',
+              ? 'ring-2 ring-accent border-accent/50'
+              : 'border-line-strong hover:border-content-faint',
           ]"
         >
           <!-- Selected Badge -->
           <div
             v-if="selectedInstance === instance.id"
-            class="absolute -top-2 -right-2 bg-cyan-500 text-white text-xs px-2 py-1 rounded-full font-medium"
+            class="absolute -top-2 -right-2 bg-accent-action text-white text-xs px-2 py-1 rounded-full font-medium"
           >
-            Active
+            {{ $t('components.settings.instances.active') }}
           </div>
 
           <div class="flex items-center justify-between">
@@ -131,11 +148,11 @@
                 <h4 class="font-medium text-white text-lg">{{ instance.name }}</h4>
                 <div
                   v-if="selectedInstance === instance.id"
-                  class="ml-2 w-2 h-2 bg-green-500 rounded-full"
-                  title="Currently selected"
+                  class="ml-2 w-2 h-2 bg-status-ok rounded-full"
+                  :title="$t('components.settings.instances.active')"
                 ></div>
               </div>
-              <div class="flex items-center text-gray-400 text-sm">
+              <div class="flex items-center text-content-muted text-sm">
                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     stroke-linecap="round"
@@ -155,10 +172,16 @@
                 :class="[
                   'p-2 rounded-md transition-colors',
                   selectedInstance === instance.id
-                    ? 'text-green-400 bg-green-900/30'
-                    : 'text-gray-400 hover:text-green-400 hover:bg-green-900/20',
+                    ? 'text-status-ok bg-status-ok/15'
+                    : 'text-content-muted hover:text-status-ok hover:bg-status-ok/10',
                 ]"
-                :title="selectedInstance === instance.id ? 'Currently Active' : 'Set as Active'"
+                :title="
+                  $t(
+                    selectedInstance === instance.id
+                      ? 'components.settings.instances.active'
+                      : 'components.settings.instances.setActive'
+                  )
+                "
               >
                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -171,8 +194,8 @@
 
               <button
                 @click="editInstance(instance.id)"
-                class="p-2 text-gray-400 hover:text-cyan-400 hover:bg-cyan-900/20 rounded-md transition-colors"
-                title="Edit Instance"
+                class="p-2 text-content-muted hover:text-accent hover:bg-accent/10 rounded-md transition-colors"
+                :title="$t('components.settings.instances.edit')"
               >
                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -183,8 +206,8 @@
 
               <button
                 @click="removeInstance(instance.id)"
-                class="p-2 text-gray-400 hover:text-red-400 hover:bg-red-900/20 rounded-md transition-colors"
-                title="Delete Instance"
+                class="p-2 text-content-muted hover:text-status-danger hover:bg-status-danger/10 rounded-md transition-colors"
+                :title="$t('components.settings.instances.delete')"
               >
                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path
@@ -214,7 +237,7 @@ const editingInstance = ref(null);
 const selectedInstance = ref(settingsStore.selectedInstanceId);
 const emptyFieldsError = ref(false);
 const tempInstance = ref({
-  name: 'My NINA',
+  name: '',
   ip: '',
   port: 5000,
 });
@@ -226,10 +249,13 @@ function saveInstance() {
   instanceError.value = null;
 
   // Validate fields
-  if (!tempInstance.value.name || !tempInstance.value.ip || !tempInstance.value.port) {
+  if (!tempInstance.value.ip || !tempInstance.value.port) {
     emptyFieldsError.value = true;
     return;
   }
+
+  // The name is only a label: the address stands in for it
+  if (!tempInstance.value.name?.trim()) tempInstance.value.name = tempInstance.value.ip;
 
   // Save instance
   if (editingInstance.value) {
@@ -261,7 +287,7 @@ function clearForm() {
   editingInstance.value = null;
   emptyFieldsError.value = false;
   tempInstance.value = {
-    name: 'My NINA',
+    name: '',
     ip: '',
     port: 5000,
   };
