@@ -1112,7 +1112,9 @@
         "failed": "INDI 服务器未运行。重新搜索即可启动它。",
         "log": "INDI 服务器的最新消息",
         "withoutDevice": "已启动，但尚未找到设备：{drivers}",
-        "rescan": "重新搜索已安装的驱动"
+        "rescan": "重新搜索已安装的驱动",
+        "rescanFailed": "搜索失败。显示的状态可能已过时。请检查与 PINS 的连接，然后重新搜索。",
+        "starting": "INDI 服务器仍在启动。"
       }
     },
     "deviceProfile": {
@@ -7072,6 +7074,7 @@
         "confirmRenew": "当前访问码会立即失效。之后每个 AI 客户端都需要新的访问码。",
         "confirmRemove": "使用此访问码的 AI 客户端将无法再连接。之后此网络中的任何人都可以读取设备状态，但不能控制。",
         "codeOnce": "请立即复制访问码。它只显示这一次。",
+        "codeUnclear": "PINS 没有确认此更改。之前的访问码可能已失效。如果 AI 客户端无法再连接，请创建新的访问码。",
         "address": "AI 客户端的地址",
         "example": "Claude Code 示例",
         "copy": "复制",

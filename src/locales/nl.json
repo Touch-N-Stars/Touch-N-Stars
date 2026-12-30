@@ -1112,7 +1112,9 @@
         "failed": "De INDI-server draait niet. Zoek opnieuw om hem te starten.",
         "log": "Laatste berichten van de INDI-server",
         "withoutDevice": "Gestart, maar nog geen apparaat gevonden: {drivers}",
-        "rescan": "Geïnstalleerde drivers opnieuw zoeken"
+        "rescan": "Geïnstalleerde drivers opnieuw zoeken",
+        "rescanFailed": "Het zoeken is mislukt. De getoonde status kan verouderd zijn. Controleer de verbinding met PINS en zoek opnieuw.",
+        "starting": "De INDI-server is nog aan het starten."
       }
     },
     "deviceProfile": {
@@ -7072,6 +7074,7 @@
         "confirmRenew": "De huidige code werkt meteen niet meer. Elke AI-client heeft dan de nieuwe nodig.",
         "confirmRemove": "AI-clients met deze code kunnen geen verbinding meer maken. Daarna kan iedereen in dit netwerk de status van de opstelling lezen, maar haar niet bedienen.",
         "codeOnce": "Kopieer de code nu. Hij wordt alleen deze keer getoond.",
+        "codeUnclear": "PINS heeft de wijziging niet bevestigd. De vorige code werkt mogelijk niet meer. Als een AI-client geen verbinding meer kan maken, maak dan een nieuwe code.",
         "address": "Adres voor de AI-client",
         "example": "Voorbeeld voor Claude Code",
         "copy": "Kopiëren",

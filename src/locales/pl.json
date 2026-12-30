@@ -1112,7 +1112,9 @@
         "failed": "Serwer INDI nie działa. Wyszukaj ponownie, aby go uruchomić.",
         "log": "Ostatnie komunikaty serwera INDI",
         "withoutDevice": "Uruchomione, ale nie znaleziono jeszcze urządzenia: {drivers}",
-        "rescan": "Wyszukaj ponownie zainstalowane sterowniki"
+        "rescan": "Wyszukaj ponownie zainstalowane sterowniki",
+        "rescanFailed": "Wyszukiwanie nie powiodło się. Wyświetlany stan może być nieaktualny. Sprawdź połączenie z PINS i wyszukaj ponownie.",
+        "starting": "Serwer INDI jeszcze się uruchamia."
       }
     },
     "deviceProfile": {
@@ -7072,6 +7074,7 @@
         "confirmRenew": "Obecny kod natychmiast przestanie działać. Każdy klient AI będzie potrzebował nowego.",
         "confirmRemove": "Klienci AI z tym kodem nie będą mogli się połączyć. Potem każdy w tej sieci będzie mógł odczytać stan zestawu, ale nie sterować nim.",
         "codeOnce": "Skopiuj kod teraz. Jest pokazywany tylko ten jeden raz.",
+        "codeUnclear": "PINS nie potwierdził zmiany. Poprzedni kod może już nie działać. Jeśli klient AI nie może się połączyć, utwórz nowy kod.",
         "address": "Adres dla klienta AI",
         "example": "Przykład dla Claude Code",
         "copy": "Kopiuj",

@@ -77,6 +77,9 @@
         </div>
       </div>
 
+      <p v-if="codeUnclear" class="text-status-warn" data-testid="mcp-code-unclear">
+        {{ $t('plugins.pins.mcp.codeUnclear') }}
+      </p>
       <p v-if="token" class="text-status-warn">{{ $t('plugins.pins.mcp.codeOnce') }}</p>
       <dl class="flex flex-col gap-2">
         <div
@@ -117,15 +120,20 @@ const {
   token,
   busy,
   error,
+  codeUnclear,
   hasToken,
   canControl,
   fromEnvironment,
+  attach,
+  detach,
   load,
   setEnabled,
   setControl,
   createToken,
   removeToken,
-} = usePinsMcp(apiPinsService);
+} = usePinsMcp(apiPinsService, {
+  rig: `${settingsStore.connection.ip || window.location.host}:${settingsStore.connection.port}`,
+});
 
 const copied = ref('');
 let copiedTimer;
@@ -187,6 +195,12 @@ async function copy(row) {
   }
 }
 
-onMounted(load);
-onBeforeUnmount(() => clearTimeout(copiedTimer));
+onMounted(() => {
+  attach();
+  load();
+});
+onBeforeUnmount(() => {
+  detach();
+  clearTimeout(copiedTimer);
+});
 </script>

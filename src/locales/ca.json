@@ -1153,7 +1153,9 @@
         "failed": "El servidor INDI no està en marxa. Torna a cercar per iniciar-lo.",
         "log": "Últims missatges del servidor INDI",
         "withoutDevice": "Iniciats, però encara sense cap dispositiu: {drivers}",
-        "rescan": "Torna a cercar els controladors instal·lats"
+        "rescan": "Torna a cercar els controladors instal·lats",
+        "rescanFailed": "La cerca ha fallat. L’estat mostrat pot estar desactualitzat. Comprova la connexió amb PINS i torna a cercar.",
+        "starting": "El servidor INDI encara s’està iniciant."
       }
     },
     "deviceProfile": {
@@ -7089,6 +7091,7 @@
         "confirmRenew": "El codi actual deixa de funcionar immediatament. Cada client d'IA necessitarà el nou.",
         "confirmRemove": "Els clients d'IA amb aquest codi ja no es podran connectar. Després, qualsevol persona en aquesta xarxa podrà llegir l'estat de l'equip, però no controlar-lo.",
         "codeOnce": "Copia el codi ara. Només es mostra aquesta vegada.",
+        "codeUnclear": "PINS no ha confirmat el canvi. És possible que el codi anterior ja no sigui vàlid. Si un client d’IA ja no es pot connectar, crea un codi nou.",
         "address": "Adreça per al client d'IA",
         "example": "Exemple per a Claude Code",
         "copy": "Copia",

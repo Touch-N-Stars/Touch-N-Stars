@@ -1112,7 +1112,9 @@
         "failed": "Server INDI neběží. Spustíš ho novým hledáním.",
         "log": "Poslední zprávy serveru INDI",
         "withoutDevice": "Spuštěno, ale zatím bez nalezeného zařízení: {drivers}",
-        "rescan": "Znovu hledat nainstalované ovladače"
+        "rescan": "Znovu hledat nainstalované ovladače",
+        "rescanFailed": "Hledání selhalo. Zobrazený stav může být zastaralý. Zkontrolujte připojení k PINS a hledejte znovu.",
+        "starting": "Server INDI se ještě spouští."
       }
     },
     "deviceProfile": {
@@ -7072,6 +7074,7 @@
         "confirmRenew": "Současný kód okamžitě přestane platit. Každý klient AI pak potřebuje nový.",
         "confirmRemove": "Klienti AI s tímto kódem se už nepřipojí. Potom může kdokoli v této síti číst stav sestavy, ale ne ji ovládat.",
         "codeOnce": "Zkopíruj kód teď. Zobrazí se jen jednou.",
+        "codeUnclear": "PINS změnu nepotvrdil. Předchozí kód už nemusí platit. Pokud se klient AI nemůže připojit, vytvořte nový kód.",
         "address": "Adresa pro klienta AI",
         "example": "Příklad pro Claude Code",
         "copy": "Kopírovat",

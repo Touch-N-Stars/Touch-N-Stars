@@ -1153,7 +1153,9 @@
         "failed": "Der INDI-Server läuft nicht. Such erneut, um ihn zu starten.",
         "log": "Letzte Meldungen des INDI-Servers",
         "withoutDevice": "Gestartet, aber noch kein Gerät gefunden: {drivers}",
-        "rescan": "Installierte Treiber neu suchen"
+        "rescan": "Installierte Treiber neu suchen",
+        "rescanFailed": "Die Suche ist fehlgeschlagen. Der angezeigte Zustand kann veraltet sein. Prüfe die Verbindung zu PINS und suche noch einmal.",
+        "starting": "Der INDI-Server startet noch."
       }
     },
     "deviceProfile": {
@@ -7072,6 +7074,7 @@
         "confirmRenew": "Der bisherige Code gilt sofort nicht mehr. Jeder KI-Client braucht dann den neuen.",
         "confirmRemove": "KI-Clients mit diesem Code können sich nicht mehr verbinden. Danach kann jeder in diesem Netzwerk den Zustand der Anlage lesen, sie aber nicht steuern.",
         "codeOnce": "Kopiere den Code jetzt. Er wird nur dieses eine Mal angezeigt.",
+        "codeUnclear": "PINS hat die Änderung nicht bestätigt. Der bisherige Code gilt möglicherweise nicht mehr. Wenn sich ein KI-Client nicht mehr verbinden kann, erstelle einen neuen Code.",
         "address": "Adresse für den KI-Client",
         "example": "Beispiel für Claude Code",
         "copy": "Kopieren",

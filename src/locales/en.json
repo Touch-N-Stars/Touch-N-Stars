@@ -1153,7 +1153,9 @@
         "failed": "The INDI server is not running. Search again to start it.",
         "log": "Last messages of the INDI server",
         "withoutDevice": "Started, but no device found yet: {drivers}",
-        "rescan": "Search for installed drivers again"
+        "rescan": "Search for installed drivers again",
+        "rescanFailed": "The search failed. The state shown may be out of date. Check the connection to PINS and search again.",
+        "starting": "The INDI server is still starting."
       }
     },
     "deviceProfile": {
@@ -7231,6 +7233,7 @@
         "confirmRenew": "The current code stops working at once. Every AI client then needs the new one.",
         "confirmRemove": "AI clients with this code can no longer connect. After that, anyone in this network can read the state of the rig, but not control it.",
         "codeOnce": "Copy the code now. It is shown only this once.",
+        "codeUnclear": "PINS did not confirm the change. The previous code may no longer work. If an AI client can no longer connect, create a new code.",
         "address": "Address for the AI client",
         "example": "Example for Claude Code",
         "copy": "Copy",

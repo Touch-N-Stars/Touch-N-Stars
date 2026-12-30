@@ -20,6 +20,16 @@
         }}</pre>
       </details>
     </div>
+    <p
+      v-if="rescanFailed"
+      class="text-sm text-status-danger break-words"
+      data-testid="indi-rescan-failed"
+    >
+      {{ t('components.indiSetup.check.rescanFailed') }}
+    </p>
+    <p v-if="starting" class="text-xs text-content-muted break-words">
+      {{ t('components.indiSetup.check.starting') }}
+    </p>
     <p v-if="withoutDevice" class="text-xs text-content-muted break-words">{{ withoutDevice }}</p>
     <button
       type="button"
@@ -36,11 +46,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ArrowPathIcon } from '@heroicons/vue/24/outline';
 import Spinner from '@/components/helpers/Spinner.vue';
 import apiPinsService from '@/services/apiPinsService';
+import { useIndiSetupCheck } from '@/composables/useIndiSetupCheck';
 import { indiSetupProblem } from '@/utils/indiSetup';
 
 /**
@@ -53,8 +64,14 @@ const { t } = useI18n();
 
 const LOG_LINES = 15;
 
-const setup = ref(null);
-const busy = ref(false);
+const {
+  setup,
+  busy,
+  rescanFailed,
+  load,
+  rescan: searchAgain,
+  dispose,
+} = useIndiSetupCheck(apiPinsService);
 
 const problemKind = computed(() => indiSetupProblem(setup.value));
 const problem = computed(() =>
@@ -70,27 +87,19 @@ const installCommand = computed(() =>
 const logLines = computed(() =>
   problemKind.value === 'failed' ? (setup.value.ServerLog ?? []).slice(-LOG_LINES) : []
 );
+const starting = computed(() => !problem.value && setup.value?.ServerState === 'Starting');
 const withoutDevice = computed(() => {
   const drivers = setup.value?.DriversWithoutDevice ?? [];
   if (problem.value || drivers.length === 0) return '';
   return t('components.indiSetup.check.withoutDevice', { drivers: drivers.join(', ') });
 });
 
-async function load() {
-  setup.value = await apiPinsService.getINDISetup();
-}
-
 async function rescan() {
   if (busy.value) return;
-  busy.value = true;
-  try {
-    await apiPinsService.rescanINDIDrivers();
-    await load();
-    emit('rescanned');
-  } finally {
-    busy.value = false;
-  }
+  await searchAgain();
+  emit('rescanned');
 }
 
 onMounted(load);
+onBeforeUnmount(dispose);
 </script>

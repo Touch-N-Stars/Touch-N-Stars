@@ -1112,7 +1112,9 @@
         "failed": "Il server INDI non è in esecuzione. Cerca di nuovo per avviarlo.",
         "log": "Ultimi messaggi del server INDI",
         "withoutDevice": "Avviati, ma ancora nessun dispositivo trovato: {drivers}",
-        "rescan": "Cerca di nuovo i driver installati"
+        "rescan": "Cerca di nuovo i driver installati",
+        "rescanFailed": "La ricerca non è riuscita. Lo stato mostrato potrebbe non essere aggiornato. Controlla la connessione a PINS e cerca di nuovo.",
+        "starting": "Il server INDI è ancora in fase di avvio."
       }
     },
     "deviceProfile": {
@@ -7072,6 +7074,7 @@
         "confirmRenew": "Il codice attuale smette subito di funzionare. Ogni client IA avrà poi bisogno di quello nuovo.",
         "confirmRemove": "I client IA con questo codice non potranno più collegarsi. Dopo, chiunque in questa rete potrà leggere lo stato della strumentazione, ma non controllarla.",
         "codeOnce": "Copia il codice adesso. Viene mostrato solo questa volta.",
+        "codeUnclear": "PINS non ha confermato la modifica. Il codice precedente potrebbe non essere più valido. Se un client IA non riesce più a connettersi, crea un nuovo codice.",
         "address": "Indirizzo per il client IA",
         "example": "Esempio per Claude Code",
         "copy": "Copia",
