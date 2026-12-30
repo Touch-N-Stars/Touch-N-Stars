@@ -193,6 +193,23 @@ export const PINS_DAEMON_ROUTES = {
     defaultSizeGb: 2,
     unsupportedReason: null,
   }),
+  '/notifications': () => ({
+    bootId: 'browser-test',
+    lastSeq: 0,
+    oldestSeq: 0,
+    hubConnected: true,
+    truncated: false,
+    events: [],
+  }),
+  '/notifications/settings': () => ({
+    enabled: true,
+    includeNina: true,
+    includeSystem: true,
+    temperatureThresholdC: 80,
+    diskFreeThresholdGb: 2,
+    diskPath: '/',
+    ntfy: { enabled: true, url: '', minSeverity: 'warning', hasToken: false },
+  }),
   // Stable, so switching offers the unstable channel and its two-step confirmation.
   '/repository': () => ({
     channel: 'trixie',
