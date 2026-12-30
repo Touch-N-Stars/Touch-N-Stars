@@ -301,14 +301,11 @@ const savePortName = async (portIndex) => {
 
 const togglePort = async (port) => {
   isToggling.value = true;
-  const currentPowerLevel = port.PowerLevel;
+  // The driver sends the state together with the last set power. Do not write the power here:
+  // PowerLevel is the actual value, which is 0 while the port is off.
   const success = await store.setDewPortState(port.Index, !port.Enabled);
   if (!success) {
     console.error('Failed to toggle port');
-  } else {
-    // After toggling, update power level: 0 when disabling, current power when enabling
-    const newPowerLevel = port.Enabled ? 0 : currentPowerLevel;
-    await store.setDewPortPowerLevel(port.Index, newPowerLevel);
   }
   isToggling.value = false;
 };
