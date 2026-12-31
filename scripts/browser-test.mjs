@@ -281,6 +281,30 @@ const FOCUSER_PINS_SETTINGS = {
 const FOCUSER_PLUGIN_ROUTES = {
   '/api/autofocus/info': focuserRoute({ Success: true, autofocus_running: false, afError: false }),
   '/api/hocusfocus/status': focuserRoute({ Success: true }),
+  '/api/predictive-focus/status': focuserRoute({
+    Success: true,
+    Installed: true,
+    Response: {
+      State: 'learning',
+      Temperature: -2.5,
+      Samples: 85,
+      LastSample: '2026-10-12T21:40:00Z',
+      Filter: 'L',
+      Prediction: 31102,
+      Coefficient: 138.6,
+      History: [
+        {
+          Time: '2026-10-12T21:20:00Z',
+          Filter: 'L',
+          Temperature: -2,
+          Position: 31190,
+          Predicted: 31182,
+          Direct: 31211,
+          Error: -8,
+        },
+      ],
+    },
+  }),
 };
 
 // The PINS daemon answers only while checkPins runs; elsewhere it stays a 404.
@@ -1158,6 +1182,12 @@ async function checkFocuser(page, viewportName) {
   await page.waitFor(`!!${STORES}.focuserStore.focuserSettings`, 'the PINS focuser settings');
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   await check('/autofocus PINS', 'focuser-pins');
+  await openTab('Predictive Focus');
+  await page.waitFor(
+    `document.body.innerText.includes('−8') || document.body.innerText.includes('-8')`,
+    'focus prediction error'
+  );
+  await check('/autofocus predictive', 'focuser-predictive');
   await openTab('Settings');
   await visitSettingsTabs('/autofocus settings PINS', 'focuser-settings-pins');
   await openTab('Aberration Inspector');

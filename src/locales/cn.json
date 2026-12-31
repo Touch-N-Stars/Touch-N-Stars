@@ -4362,6 +4362,27 @@
       "connectForMore": "连接导星相机后可设置读出模式、USB 限制及相机自身选项。"
     },
     "focuser": {
+      "predictive": {
+        "title": "Predictive Focus",
+        "learning": "Learning mode",
+        "description": "Estimates focus for the last autofocus filter. Keep running autofocus as usual. Learning mode never moves the focuser or starts autofocus.",
+        "waiting": "Waiting for a connected focuser.",
+        "noSensor": "The focuser is not reporting a valid temperature.",
+        "collecting": "Two successful autofocus runs on the same filter are needed to estimate drift.",
+        "prediction": "Estimated focus now",
+        "predicted": "Predicted",
+        "measured": "Measured",
+        "error": "Error",
+        "meanError": "Mean absolute error across filters · {value} (n = {count})",
+        "comparison": "On the same runs (n = {count}) · Thermal model {thermal} · Direct temperature correction {direct}",
+        "samples": "Samples this session",
+        "history": "Recent autofocus runs in steps",
+        "storageError": "Could not read or save all learning data. Check the PI.N.S. log.",
+        "unavailable": "Could not refresh Predictive Focus. Retrying…",
+        "steps": "{value} steps",
+        "lastSample": "Last sample",
+        "coefficient": "Steps per °C"
+      },
       "title": "调焦器",
       "focus": "对焦",
       "new_position": "新位置：",
