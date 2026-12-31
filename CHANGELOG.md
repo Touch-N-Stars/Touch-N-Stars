@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Focus: With the Predictive Focus plugin installed, the new tab shows temperature samples and compares estimated focus with actual autofocus results. Learning mode never moves the focuser.
+- Focus: With the Predictive Focus plugin installed, the new tab shows temperature samples, the learned cooling time constant and the estimated focus with its uncertainty. Compare predictions with actual autofocus results. If the connection drops, the tab stays open and shows the last known values with a warning. Learning mode never moves the focuser.
 
 ## [App6.8.0-beta9] - 2026-12-22
 

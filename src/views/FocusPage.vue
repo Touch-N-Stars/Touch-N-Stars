@@ -30,6 +30,7 @@
         class="max-w-3xl mx-auto"
         :status="predictiveStatus"
         :loading="predictiveLoading"
+        :refresh-failed="predictiveRefreshFailed"
       />
     </div>
 
@@ -114,6 +115,7 @@ const {
   available: predictiveAvailable,
   status: predictiveStatus,
   loading: predictiveLoading,
+  refreshFailed: predictiveRefreshFailed,
 } = usePredictiveFocus(currentTab);
 watch(predictiveAvailable, (available) => {
   if (!available && currentTab.value === 'predictive') {

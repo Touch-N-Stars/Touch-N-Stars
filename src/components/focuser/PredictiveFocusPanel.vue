@@ -2,14 +2,21 @@
   <section class="mt-4 flex flex-col gap-4 text-content">
     <div class="tns-card flex flex-col gap-3">
       <h2 class="tns-section-title flex items-center gap-2">
-        <span v-if="learning" class="tns-dot bg-status-ok"></span>
+        <span v-if="learning && !refreshFailed" class="tns-dot bg-status-ok"></span>
         {{ label('learning') }}
       </h2>
       <p class="text-sm text-content-muted">{{ label('description') }}</p>
       <p v-if="status?.StorageError" class="text-status-danger" role="alert">
         {{ label('storageError') }}
       </p>
-      <Spinner v-if="loading" class="mx-auto" />
+      <p
+        v-if="refreshFailed && (learning || message !== 'unavailable')"
+        class="text-status-danger"
+        role="status"
+      >
+        {{ label('unavailable') }}
+      </p>
+      <Spinner v-if="loading && !status" class="mx-auto" />
       <p v-else-if="!learning" role="status">{{ label(message) }}</p>
       <template v-else>
         <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
@@ -30,6 +37,12 @@
             <dd class="text-lg font-semibold">{{ time(status.LastSample) }}</dd>
           </div>
         </dl>
+        <p v-if="status.TelescopeNameMissing" class="text-sm text-content-muted">
+          {{ label('unnamed') }}
+        </p>
+        <p v-if="status.CoolingTimeConstantMinutes != null" class="text-sm">
+          {{ label('cooling', { minutes: number(status.CoolingTimeConstantMinutes) }) }}
+        </p>
         <p v-if="status.Prediction == null" class="text-sm">{{ label('collecting') }}</p>
         <div
           v-else
@@ -38,7 +51,12 @@
           <span class="break-words min-w-0"
             >{{ label('prediction') }} · {{ status.Filter || '—' }}</span
           >
-          <strong class="text-xl tabular-nums text-accent">{{ steps(status.Prediction) }}</strong>
+          <strong class="text-xl tabular-nums text-accent">
+            <template v-if="Number.isFinite(status.PredictionUncertaintySteps)">
+              {{ number(status.Prediction) }} ± {{ steps(status.PredictionUncertaintySteps) }}
+            </template>
+            <template v-else>{{ steps(status.Prediction) }}</template>
+          </strong>
         </div>
       </template>
     </div>
@@ -92,7 +110,11 @@ import Spinner from '@/components/helpers/Spinner.vue';
 import { getBackendLanguageCode } from '@/i18n';
 import { focusErrors } from '@/composables/usePredictiveFocus';
 
-const props = defineProps({ loading: Boolean, status: { type: Object, default: null } });
+const props = defineProps({
+  loading: Boolean,
+  refreshFailed: Boolean,
+  status: { type: Object, default: null },
+});
 const { t, locale } = useI18n();
 const language = computed(() => getBackendLanguageCode(locale.value) ?? undefined);
 const label = (key, values = {}) => t(`components.focuser.predictive.${key}`, values);

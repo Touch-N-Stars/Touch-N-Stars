@@ -22,27 +22,40 @@ export function usePredictiveFocus(currentTab) {
   const store = apiStore();
   const available = ref(false);
   const status = shallowRef(null);
-  let generation = 0;
   const loading = ref(false);
+  const refreshFailed = ref(false);
+  let generation = 0;
   let missingRoute = false;
   let skipTicks = 0;
+  let probeOnReconnect = false;
+
+  function forgetPlugin() {
+    available.value = false;
+    status.value = null;
+    refreshFailed.value = false;
+  }
 
   watch(
-    [() => store.connectionEpoch, () => store.isTnsPluginConnected, () => store.profileInfo?.Id],
-    () => {
+    [() => store.connectionEpoch, () => store.profileInfo?.Id, () => store.isTnsPluginConnected],
+    ([epoch, profile, connected], [oldEpoch, oldProfile]) => {
+      // Ignore late responses even when the same rig reconnects before they arrive.
       generation++;
       missingRoute = false;
       skipTicks = 0;
       loading.value = false;
-      available.value = false;
-      status.value = null;
+      probeOnReconnect = connected;
+      if (epoch !== oldEpoch || profile !== oldProfile) {
+        forgetPlugin();
+      } else if (!connected && available.value) {
+        refreshFailed.value = true;
+      }
     },
     { flush: 'sync' }
   );
 
   const poller = usePolling(async () => {
     if (!store.isTnsPluginConnected || missingRoute) return;
-    if (available.value && currentTab.value !== 'predictive') return;
+    if (available.value && !probeOnReconnect && currentTab.value !== 'predictive') return;
     if (skipTicks > 0) {
       skipTicks--;
       return;
@@ -52,28 +65,34 @@ export function usePredictiveFocus(currentTab) {
     const result = await apiService.predictiveFocusStatus();
     if (request !== generation) return;
     loading.value = false;
+    if (result?.StatusCode === 499) return;
 
+    probeOnReconnect = false;
     if (result?.Success === true && result.Installed === true && result.Response?.State) {
       status.value = result.Response;
       available.value = true;
-    } else {
-      status.value = null;
-      missingRoute = result?.StatusCode === 404;
-      if (missingRoute || result?.Installed === false) available.value = false;
-      // The server can start before the plugin. Probe again after 30 seconds
-      // while Focus is open, but avoid polling older servers without this route.
-      if (!available.value) skipTicks = 9;
+      refreshFailed.value = false;
+      return;
     }
+
+    missingRoute = result?.StatusCode === 404;
+    if (missingRoute || result?.Installed === false) {
+      forgetPlugin();
+    } else {
+      refreshFailed.value = true;
+    }
+
+    // Discover late plugins after 30 seconds. A missing route waits for reconnect.
+    if (!available.value) skipTicks = 9;
   }, 3000);
 
   watch(currentTab, (tab) => {
     if (tab !== 'predictive') return;
     generation++;
     loading.value = true;
-    status.value = null;
     poller.stop();
     poller.start();
   });
 
-  return { available, status, loading };
+  return { available, status, loading, refreshFailed };
 }
