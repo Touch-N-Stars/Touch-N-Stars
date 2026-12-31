@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- PINS: Rig notifications on the phone. On Android the app can keep a connection to the rig while it is in the background or swiped away and shows a phone notification when PINS reports an error or warning, or when the Raspberry Pi runs low on power, gets too hot or runs out of disk space. On iOS the same works while the phone is on one of the rig's Wi-Fi networks, also with the app closed. This works on the PINS hotspot without internet. On all devices a summary of missed events is shown when the app is opened again. With internet on the Pi, notifications can also go to an ntfy topic. Set it up under PINS, System. This needs a pinsdaemon version with the notification relay. The app always names the rig it watches and has a Stop button for it. Choosing another rig stops watching the previous one, and Stop in the Android notification also switches the setting off.
+
 ## [App6.8.0-beta9] - 2026-12-22
 
 ### Added

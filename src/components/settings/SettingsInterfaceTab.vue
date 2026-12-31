@@ -70,6 +70,8 @@
       </div>
     </div>
 
+    <SessionMonitorCard />
+
     <!-- Touch Input Optimization -->
     <div class="tns-card flex flex-col gap-2 sm:gap-3">
       <h3 class="tns-section-title">
@@ -121,6 +123,7 @@ import { apiStore } from '@/store/store';
 import { Capacitor } from '@capacitor/core';
 import { useRouter } from 'vue-router';
 import { KeepAwake } from '@capacitor-community/keep-awake';
+import SessionMonitorCard from './SessionMonitorCard.vue';
 import ToggleButton from '@/components/helpers/toggleButton.vue';
 import NavbarCustomizationSettings from '@/components/settings/general/NavbarCustomizationSettings.vue';
 import StatusBarCustomizationSettings from '@/components/settings/general/StatusBarCustomizationSettings.vue';

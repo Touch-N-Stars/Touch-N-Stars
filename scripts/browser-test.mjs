@@ -1293,8 +1293,8 @@ async function checkPins(page, viewportName, backend) {
   await checkTab('Services', `document.body.innerText.includes('Samba')`, 'the services');
   await checkTab(
     'System',
-    `!!document.querySelector('select option[value="Europe/Berlin"]')`,
-    'the localization'
+    `!!document.querySelector('select option[value="Europe/Berlin"]') && !!document.querySelector('#pins-notify-temperature')`,
+    'the localization and the rig notifications'
   );
   await checkTab(
     'INDI',

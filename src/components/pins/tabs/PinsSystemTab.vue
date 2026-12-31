@@ -5,6 +5,7 @@
     <!-- Raspberry Pi system locale, regulatory domain, timezone and keyboard -->
     <PinsLocalizationSettings v-if="store.isPINS" />
     <PinsSwapSettings v-if="store.isPINS && !simple" />
+    <PinsNotificationSettings />
 
     <div v-if="simple" class="tns-card flex flex-col gap-3">
       <h3 class="tns-section-title">{{ $t('components.settings.system.title') }}</h3>
@@ -28,6 +29,7 @@ import SystemPowerModal from '@/components/system/SystemPowerModal.vue';
 import TimeSyncSettings from '../system/TimeSyncSettings.vue';
 import PinsLocalizationSettings from '../system/PinsLocalizationSettings.vue';
 import PinsSwapSettings from '../system/PinsSwapSettings.vue';
+import PinsNotificationSettings from '../system/PinsNotificationSettings.vue';
 
 defineProps({
   // Simple mode: without the swap file, with restart and shutdown at hand
