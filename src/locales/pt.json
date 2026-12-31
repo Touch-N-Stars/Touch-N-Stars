@@ -8476,8 +8476,8 @@
         "averageAmps": "Corrente média (A)",
         "rail12v": "Trilho 12V",
         "rail5v": "Trilho 5V",
-        "totalAmps": "Corrente total (A)",
-        "totalWatts": "Watts totais"
+        "totalAmps": "Amperes-hora totais",
+        "totalWatts": "Watts-hora totais"
       },
       "status": {
         "notConnected": "Não conectado"

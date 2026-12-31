@@ -8476,8 +8476,8 @@
         "averageAmps": "Gemiddelde ampère",
         "rail12v": "12V-rail",
         "rail5v": "5V-rail",
-        "totalAmps": "Totaal ampère",
-        "totalWatts": "Totaal watt"
+        "totalAmps": "Totaal ampère-uur",
+        "totalWatts": "Totaal wattuur"
       },
       "status": {
         "notConnected": "Niet verbonden"

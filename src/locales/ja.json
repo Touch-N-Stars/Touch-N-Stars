@@ -8590,8 +8590,8 @@
         "averageAmps": "平均電流",
         "rail12v": "12Vレール",
         "rail5v": "5Vレール",
-        "totalAmps": "合計アンペア数",
-        "totalWatts": "合計ワット数"
+        "totalAmps": "合計アンペア時",
+        "totalWatts": "合計ワット時"
       },
       "status": {
         "notConnected": "未接続"

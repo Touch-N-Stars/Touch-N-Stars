@@ -8476,8 +8476,8 @@
         "averageAmps": "Amperios promedio",
         "rail12v": "Carril de 12 V",
         "rail5v": "Carril de 5V",
-        "totalAmps": "Amperios totales",
-        "totalWatts": "Vatios totales"
+        "totalAmps": "Amperios hora totales",
+        "totalWatts": "Vatios hora totales"
       },
       "status": {
         "notConnected": "No conectado"
