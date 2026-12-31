@@ -39,7 +39,7 @@ function fakeMonitor(t) {
     bootId: null,
     lastSeq: 0,
     coveredFrom: 0,
-    deliveredSeq: 0,
+    missing: [],
     calls: [],
     acknowledged: [],
     toastsShownFor: undefined,
@@ -53,7 +53,7 @@ function fakeMonitor(t) {
     native.calls.push(`start ${options.rigId}`);
     const { rigId, rigName, streamUrl, bootId, since } = options;
     Object.assign(native, { enabled: true, rigId, rigName, streamUrl, bootId });
-    Object.assign(native, { lastSeq: since, coveredFrom: since, deliveredSeq: since });
+    Object.assign(native, { lastSeq: since, coveredFrom: since, missing: [] });
     return status();
   });
   t.mock.method(phone, 'stop', async () => {
@@ -174,11 +174,46 @@ test('the same rig at another address does not start over', async () => {
 test('what the monitor received but could not show is in the summary', async () => {
   lastSeen(0);
   relay.events = [event(1, 'error'), event(2, 'error', 'nina', 'blocked')];
-  Object.assign(native, { enabled: true, bootId: 'boot-a', lastSeq: 2, deliveredSeq: 1 });
+  Object.assign(native, { enabled: true, bootId: 'boot-a', lastSeq: 2, missing: [[2, 2]] });
   await service.runCatchUp();
   assert.match(toasts[0].message, /blocked/);
   assert.doesNotMatch(toasts[0].message, /m1/);
   assert.deepEqual(native.acknowledged, [{ bootId: 'boot-a', seq: 2 }]);
+});
+
+test('a gap the monitor could not fill is reported once', async () => {
+  lastSeen(10);
+  relay.events = Array.from({ length: 500 }, (_, i) => event(i + 12, 'info'));
+  relay.truncated = true;
+  Object.assign(native, { enabled: true, connected: true, bootId: 'boot-a' });
+  Object.assign(native, { coveredFrom: 10, lastSeq: 511, missing: [[11, 11]] });
+  await service.runCatchUp();
+  assert.equal(toasts.length, 1);
+  assert.match(toasts[0].message, /no longer stored/);
+  assert.deepEqual(native.acknowledged, [{ bootId: 'boot-a', seq: 511 }]);
+
+  relay.truncated = false;
+  await service.checkInForeground();
+  assert.equal(toasts.length, 1);
+});
+
+test('an event the monitor never got is shown when it had its time', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  lastSeen(10);
+  relay.events = [event(11, 'error', 'system', 'Low voltage')];
+  Object.assign(native, { enabled: true, connected: true, bootId: 'boot-a' });
+  Object.assign(native, { coveredFrom: 10, lastSeq: 10 });
+  await service.runCatchUp();
+  now += 10_000;
+  await service.checkInForeground();
+  assert.equal(toasts.length, 0, 'the monitor is about to show it');
+
+  now += 60_000;
+  await service.checkInForeground();
+  assert.equal(toasts.length, 1);
+  assert.match(toasts[0].message, /Low voltage/);
+  assert.deepEqual(native.acknowledged.at(-1), { bootId: 'boot-a', seq: 11 });
 });
 
 test('an alert of the Raspberry Pi is shown while the app is open', async () => {

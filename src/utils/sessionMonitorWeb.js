@@ -10,7 +10,7 @@ const UNAVAILABLE = {
   bootId: null,
   lastSeq: 0,
   coveredFrom: 0,
-  deliveredSeq: 0,
+  missing: [],
   lastEventAt: null,
   notificationsGranted: false,
   ignoringBatteryOptimizations: false,

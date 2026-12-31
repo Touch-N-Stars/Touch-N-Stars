@@ -71,8 +71,9 @@ The bundle ID, App Group and extension ID are constants in
   and events the rig sends again after a reconnect. The claim runs out after 15 s unless the
   app renews it, so a crashed app cannot silence the phone.
 - **Cursor.** `bootId`/`lastSeq` live in the App Group. `lastSeq` is what was received,
-  `deliveredSeq` how far the user was told: an event that could not be posted (notifications
-  blocked) is left to the summary in the app, which answers with `acknowledge`. A new configuration (new rig, first
+  `missing` what of it the user was not told: an event that iOS has not confirmed as posted
+  (notifications blocked), and any gap in the numbers (dropped by the rig). The app brings
+  these up in its summary and answers with `acknowledge`. A new configuration (new rig, first
   start) hands over the app's cursor through `providerConfiguration` (`configId`,
   `initialBootId`, `initialSince`), so the first connection does not replay the buffer.
 - **No App Group.** If the App Group entitlement is missing, everything still works except

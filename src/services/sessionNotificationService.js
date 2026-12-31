@@ -58,6 +58,8 @@ const FOREGROUND_CHECK_MS = 60 * 1000;
 // The hub and the relay deliver the same notification within moments. A toast without its
 // relay event after this time stands for nothing any more.
 const TOAST_MATCH_MS = 2 * 60 * 1000;
+// How long the app waits for the monitor to show an event the relay already has.
+const MONITOR_TURN_MS = 30 * 1000;
 
 export const sessionNotificationState = reactive({
   // null: unknown yet, false: the daemon has no notify relay (update pinsdaemon)
@@ -72,6 +74,8 @@ let deliveryRunning = false;
 let caughtUpHost = '';
 // Hub notifications this app showed ({ key, at }) that the relay has not confirmed yet.
 let toasts = [];
+// Events left to the monitor, up to `seq`, because it was about to show them: { bootId, seq, at }
+let leftToMonitor = null;
 // Bumped when the user switches the monitor on, so an older status cannot switch it off again.
 let userStarts = 0;
 let monitorChange = Promise.resolve();
@@ -355,19 +359,29 @@ async function deliverMissed(host, cursor, show) {
   }
   if (!payload || settingsStore.connection.ip !== host) return false;
 
+  if (leftToMonitor?.bootId !== payload.bootId) leftToMonitor = null;
+  const waited = leftToMonitor && Date.now() - leftToMonitor.at >= MONITOR_TURN_MS;
   const { unseen, processedSeq, incomplete, openToasts } = planDelivery(payload, {
     minSeverity,
     since,
     monitor,
+    waitedFor: waited ? leftToMonitor.seq : 0,
     toasts,
   });
+  if (processedSeq >= (leftToMonitor?.seq ?? 0)) leftToMonitor = null;
+  if (processedSeq < payload.lastSeq && !leftToMonitor) {
+    leftToMonitor = { bootId: payload.bootId, seq: payload.lastSeq, at: Date.now() };
+  }
   const summary = summarizeMissedEvents(unseen, minSeverity);
   if (summary || incomplete) show(summary, incomplete);
 
   const seen = { bootId: payload.bootId, lastSeq: processedSeq, events: [] };
   saveCursor(advanceCursor(cursor, seen, host));
   toasts = openToasts.filter((toast) => Date.now() - toast.at < TOAST_MATCH_MS);
-  if (monitor?.bootId === payload.bootId && processedSeq > (monitor.deliveredSeq || 0)) {
+  const openForMonitor =
+    processedSeq > (monitor?.lastSeq || 0) ||
+    monitor?.missing?.some(([first]) => first <= processedSeq);
+  if (monitor?.bootId === payload.bootId && openForMonitor) {
     // Otherwise the monitor would post what was just shown here.
     await SessionMonitor.acknowledge({ bootId: payload.bootId, seq: processedSeq });
   }

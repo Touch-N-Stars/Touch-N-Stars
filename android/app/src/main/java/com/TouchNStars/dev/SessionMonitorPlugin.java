@@ -11,6 +11,7 @@ import android.provider.Settings;
 
 import androidx.core.content.ContextCompat;
 
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
@@ -207,7 +208,11 @@ public class SessionMonitorPlugin extends Plugin {
         result.put("bootId", cursor.bootId);
         result.put("lastSeq", cursor.lastSeq);
         result.put("coveredFrom", cursor.coveredFrom);
-        result.put("deliveredSeq", cursor.deliveredSeq());
+        JSArray missing = new JSArray();
+        for (long[] range : cursor.missing) {
+            missing.put(new JSArray().put(range[0]).put(range[1]));
+        }
+        result.put("missing", missing);
         long lastEventAt = prefs.getLong(SessionMonitorService.KEY_LAST_EVENT_AT, 0);
         result.put("lastEventAt", lastEventAt > 0 ? lastEventAt : null);
         result.put("notificationsGranted",

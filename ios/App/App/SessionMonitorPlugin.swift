@@ -207,7 +207,7 @@ public class SessionMonitorPlugin: CAPPlugin, CAPBridgedPlugin {
                 "connected": active && SessionMonitorShared.connected,
                 "lastSeq": SessionMonitorShared.lastSeq,
                 "coveredFrom": SessionMonitorShared.coveredFrom,
-                "deliveredSeq": SessionMonitorShared.deliveredSeq,
+                "missing": SessionMonitorShared.missing,
                 "stoppedByUser": false,
                 "ssids": manager?.matchSSIDs ?? [],
                 "notificationsGranted": settings.authorizationStatus == .authorized,

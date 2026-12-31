@@ -69,7 +69,7 @@ public class SessionMonitorService extends Service {
     static final String KEY_BOOT_ID = "bootId";
     static final String KEY_LAST_SEQ = "lastSeq";
     static final String KEY_COVERED_FROM = "coveredFrom";
-    static final String KEY_UNDELIVERED_SEQ = "undeliveredSeq";
+    static final String KEY_MISSING = "missing";
     /** Stopped in the notification: only the user may start the monitor again. */
     static final String KEY_STOPPED_BY_USER = "stoppedByUser";
     static final String KEY_LAST_EVENT_AT = "lastEventAt";
@@ -330,7 +330,7 @@ public class SessionMonitorService extends Service {
             prefs.getString(KEY_BOOT_ID, null),
             prefs.getLong(KEY_LAST_SEQ, 0),
             prefs.getLong(KEY_COVERED_FROM, 0),
-            prefs.getLong(KEY_UNDELIVERED_SEQ, 0));
+            SessionMonitorCursor.parse(prefs.getString(KEY_MISSING, "")));
     }
 
     static void saveCursor(SharedPreferences prefs, SessionMonitorCursor cursor) {
@@ -338,7 +338,7 @@ public class SessionMonitorService extends Service {
             .putString(KEY_BOOT_ID, cursor.bootId)
             .putLong(KEY_LAST_SEQ, cursor.lastSeq)
             .putLong(KEY_COVERED_FROM, cursor.coveredFrom)
-            .putLong(KEY_UNDELIVERED_SEQ, cursor.undeliveredSeq)
+            .putString(KEY_MISSING, SessionMonitorCursor.format(cursor.missing))
             .apply();
     }
 

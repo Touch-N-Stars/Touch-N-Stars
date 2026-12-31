@@ -56,18 +56,28 @@ export function notificationKey({ title, message } = {}) {
  * @param {string} options.minSeverity
  * @param {number} options.since - the `since` the response was asked with
  * @param {object|null} [options.monitor] - status of the background monitor
+ * @param {number} [options.waitedFor] - events up to here were left to the monitor before,
+ *   and it had its time
  * @param {{ key: string }[]} [options.toasts] - toasts the app showed, by notificationKey()
  * @returns {{ unseen: object[], processedSeq: number, incomplete: boolean, openToasts: object[] }}
  *   the events to show, how far the response is dealt with then, whether the relay had
  *   already dropped older events nobody saw, and the toasts it does not contain yet
  */
-export function planDelivery(payload, { minSeverity, since, monitor = null, toasts = [] }) {
+export function planDelivery(
+  payload,
+  { minSeverity, since, monitor = null, waitedFor = 0, toasts = [] }
+) {
   const watched = monitor?.bootId === payload.bootId ? monitor : null;
   const coveredFrom = watched?.coveredFrom || 0;
-  const coveredTo = watched?.deliveredSeq || 0;
-  // Connected, but not there yet: the monitor shows these itself in a moment.
+  const coveredTo = watched?.lastSeq || 0;
+  // What the monitor could not show, and what it never got: the rig drops events from its
+  // buffer in a long interruption and from the queue of a slow connection.
+  const missing = watched?.missing || [];
+  const anyMissing = (from, to) => missing.some(([first, last]) => first <= to && from <= last);
+  // Connected, but not there yet: the monitor shows these itself in a moment. Not for ever: it
+  // does not notice a dropped event before the next one arrives.
   const monitorTakes = (seq) =>
-    Boolean(watched?.enabled && watched.connected) && seq > (watched.lastSeq || 0);
+    Boolean(watched?.enabled && watched.connected) && seq > coveredTo && seq > waitedFor;
 
   // The same message can come several times; each toast accounts for one of them.
   const openToasts = [...toasts];
@@ -87,13 +97,15 @@ export function planDelivery(payload, { minSeverity, since, monitor = null, toas
       processedSeq = event.seq - 1;
       break;
     }
-    const covered = event.seq > coveredFrom && event.seq <= coveredTo;
+    const covered =
+      event.seq > coveredFrom && event.seq <= coveredTo && !anyMissing(event.seq, event.seq);
     const toasted = shownAsToast(event);
     if (!covered && !toasted && severityAtLeast(event.severity, minSeverity)) unseen.push(event);
   }
 
   const oldest = payload.events[0]?.seq ?? payload.lastSeq + 1;
-  const gapCovered = coveredFrom <= since && coveredTo >= oldest - 1;
+  const gapCovered =
+    coveredFrom <= since && coveredTo >= oldest - 1 && !anyMissing(since + 1, oldest - 1);
   return {
     unseen,
     processedSeq,

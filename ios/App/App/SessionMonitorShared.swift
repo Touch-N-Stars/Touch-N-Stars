@@ -30,7 +30,7 @@ enum SessionMonitorShared {
     private static let keyAppliedConfigId = "sessionMonitor.appliedConfigId"
     private static let keyConnected = "sessionMonitor.connected"
     private static let keyCoveredFrom = "sessionMonitor.coveredFrom"
-    private static let keyUndeliveredSeq = "sessionMonitor.undeliveredSeq"
+    private static let keyMissing = "sessionMonitor.missing"
     private static let keyToastsShownFor = "sessionMonitor.toastsShownFor"
     private static let keyToastsShownUntil = "sessionMonitor.toastsShownUntil"
     private static let keyAckBootId = "sessionMonitor.ackBootId"
@@ -75,23 +75,59 @@ enum SessionMonitorShared {
 
     // MARK: written by the extension
 
-    /// The extension answers for the events after this one, up to `deliveredSeq`.
+    /// The extension answers for the events after this one, up to `lastSeq`,
+    /// except the missing ones.
     static var coveredFrom: Int {
         get { defaults.integer(forKey: keyCoveredFrom) }
         set { defaults.set(newValue, forKey: keyCoveredFrom) }
     }
 
-    /// The oldest event that did not reach the user, or 0.
-    static var undeliveredSeq: Int {
-        get { defaults.integer(forKey: keyUndeliveredSeq) }
-        set { defaults.set(newValue, forKey: keyUndeliveredSeq) }
+    /// [first, last] of the events that did not reach the user, in order, also those the app
+    /// has shown since. Only the extension changes them, so nothing it adds can be lost.
+    private static var storedMissing: [[Int]] {
+        get { defaults.array(forKey: keyMissing) as? [[Int]] ?? [] }
+        set { defaults.set(newValue, forKey: keyMissing) }
+    }
+
+    /// More are not kept apart: the oldest two become one, with what lies between them.
+    static let maxMissing = 100
+
+    /// Counts the event as missing until `delivered` says otherwise: iOS reports only later
+    /// whether it took the notification, and may end the extension before. The rig numbers its
+    /// events without gaps, so a jump means that some were dropped, from its buffer during a
+    /// long interruption or from the queue of a slow connection. They are missing as well.
+    /// Same rules as SessionMonitorCursor on Android.
+    static func received(_ seq: Int) {
+        guard isNew(seq) else { return }
+        var ranges = missing
+        let first = max(lastSeq, acknowledgedSeq) + 1
+        if let newest = ranges.last, newest[1] + 1 == first {
+            ranges[ranges.count - 1][1] = seq
+        } else {
+            ranges.append([first, seq])
+        }
+        if ranges.count > maxMissing {
+            ranges[0][1] = ranges[1][1]
+            ranges.remove(at: 1)
+        }
+        // First what is missing: the app may read in between.
+        storedMissing = ranges
+        lastSeq = seq
+    }
+
+    /// The event reached the user, or does not concern them.
+    static func delivered(_ seq: Int) {
+        storedMissing = missing.flatMap { range -> [[Int]] in
+            guard range[0] <= seq, seq <= range[1] else { return [range] }
+            return [[range[0], seq - 1], [seq + 1, range[1]]].filter { $0[0] <= $0[1] }
+        }
     }
 
     static func resetCursor(bootId newBootId: String?, since: Int) {
         bootId = newBootId
         lastSeq = since
         coveredFrom = since
-        undeliveredSeq = 0
+        storedMissing = []
     }
 
     // MARK: written by the app
@@ -126,11 +162,10 @@ enum SessionMonitorShared {
         seq > max(lastSeq, acknowledgedSeq)
     }
 
-    /// How far the user has been told. An event that could not be posted is received, but the
-    /// app still has to bring it up in its summary.
-    static var deliveredSeq: Int {
-        let posted = undeliveredSeq > acknowledgedSeq ? undeliveredSeq - 1 : lastSeq
-        return max(posted, acknowledgedSeq)
+    /// What the user has not been told up to `lastSeq`: the app has to bring it up.
+    static var missing: [[Int]] {
+        let shown = acknowledgedSeq
+        return storedMissing.filter { $0[1] > shown }.map { [max($0[0], shown + 1), $0[1]] }
     }
 
     static func severityRank(_ severity: String) -> Int {

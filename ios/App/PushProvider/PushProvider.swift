@@ -198,14 +198,17 @@ final class PushProvider: NEAppPushProvider {
             guard let event = message["event"] as? [String: Any],
                   let seq = (event["seq"] as? NSNumber)?.intValue,
                   SessionMonitorShared.isNew(seq) else { return }
-            SessionMonitorShared.lastSeq = seq
+            SessionMonitorShared.received(seq)
             SessionMonitorShared.lastEventAt = Date().timeIntervalSince1970 * 1000
 
             let severity = event["severity"] as? String ?? "info"
             guard SessionMonitorShared.severityRank(severity)
                     >= SessionMonitorShared.severityRank(string(SessionMonitorShared.configMinSeverity, "warning")),
                   !shownByApp(source: event["source"] as? String ?? "", seq: seq)
-            else { return }
+            else {
+                SessionMonitorShared.delivered(seq)
+                return
+            }
             post(seq: seq,
                  severity: severity,
                  title: event["title"] as? String ?? "",
@@ -239,25 +242,23 @@ final class PushProvider: NEAppPushProvider {
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { [weak self, log] settings in
             // iOS accepts a request without permission and shows nothing.
-            guard settings.authorizationStatus != .denied else {
-                self?.notDelivered(seq, bootId: bootId)
-                return
-            }
+            // It then stays missing, and the app brings it up in its summary.
+            guard settings.authorizationStatus != .denied else { return }
             center.add(request) { error in
-                guard let error = error else { return }
-                os_log("Could not post notification: %{public}@", log: log, type: .error,
-                       error.localizedDescription)
-                self?.notDelivered(seq, bootId: bootId)
+                if let error = error {
+                    os_log("Could not post notification: %{public}@", log: log, type: .error,
+                           error.localizedDescription)
+                } else {
+                    self?.delivered(seq, bootId: bootId)
+                }
             }
         }
     }
 
-    /// Leaves the event to the summary of the app.
-    private func notDelivered(_ seq: Int, bootId: String?) {
+    private func delivered(_ seq: Int, bootId: String?) {
         queue.async {
             guard bootId == SessionMonitorShared.bootId else { return }
-            let oldest = SessionMonitorShared.undeliveredSeq
-            if oldest == 0 || seq < oldest { SessionMonitorShared.undeliveredSeq = seq }
+            SessionMonitorShared.delivered(seq)
         }
     }
 }

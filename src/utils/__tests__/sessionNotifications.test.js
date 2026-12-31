@@ -148,7 +148,7 @@ test('one toast accounts for one of several equal notifications', () => {
 
 test('the monitor accounts for what reached the user, not for what it received', () => {
   const events = [3, 4, 5, 6].map((seq) => pins(seq, 'error', `m${seq}`));
-  const monitor = { bootId: 'a', coveredFrom: 3, deliveredSeq: 5, lastSeq: 6 };
+  const monitor = { bootId: 'a', coveredFrom: 3, lastSeq: 6, missing: [[6, 6]] };
   const options = { minSeverity: 'warning', since: 2 };
 
   assert.deepEqual(seqs(planDelivery(relay(events), { ...options, monitor })), [3, 6]);
@@ -166,13 +166,14 @@ test('what a connected monitor is about to show stays open', () => {
     enabled: true,
     connected: true,
     coveredFrom: 0,
-    deliveredSeq: 1,
     lastSeq: 1,
   };
   const options = { minSeverity: 'warning', since: 0 };
   const waiting = planDelivery(relay(events), { ...options, monitor });
   assert.deepEqual(seqs(waiting), []);
   assert.equal(waiting.processedSeq, 1);
+  const waited = planDelivery(relay(events), { ...options, monitor, waitedFor: 2 });
+  assert.deepEqual(seqs(waited), [2], 'the monitor never got it');
 
   const offline = planDelivery(relay(events), {
     ...options,
@@ -185,12 +186,31 @@ test('what a connected monitor is about to show stays open', () => {
 test('events the relay dropped are reported unless the monitor had shown them', () => {
   const payload = relay([pins(20, 'info')], { truncated: true });
   const options = { minSeverity: 'warning', since: 5 };
-  const monitor = { bootId: 'a', coveredFrom: 5, deliveredSeq: 19, lastSeq: 19 };
+  const monitor = { bootId: 'a', coveredFrom: 5, lastSeq: 19 };
 
   assert.equal(planDelivery(payload, options).incomplete, true);
   assert.equal(planDelivery(payload, { ...options, monitor }).incomplete, false);
   assert.equal(
-    planDelivery(payload, { ...options, monitor: { ...monitor, deliveredSeq: 18 } }).incomplete,
+    planDelivery(payload, { ...options, monitor: { ...monitor, lastSeq: 18 } }).incomplete,
     true
   );
+});
+
+test('a gap in what the monitor received is not covered', () => {
+  // 11 was an error; the rig had dropped it when the monitor connected again
+  const events = Array.from({ length: 500 }, (_, i) => pins(i + 12, 'info'));
+  const payload = relay(events, { truncated: true });
+  const monitor = { bootId: 'a', coveredFrom: 10, lastSeq: 511, missing: [[11, 11]] };
+  const plan = planDelivery(payload, { minSeverity: 'warning', since: 10, monitor });
+  assert.equal(plan.incomplete, true);
+  assert.deepEqual(seqs(plan), []);
+  assert.equal(plan.processedSeq, 511);
+});
+
+test('what the queue of the monitor dropped comes from the buffer, once', () => {
+  const events = [11, 12, 13, 14].map((seq) => pins(seq, 'error', `m${seq}`));
+  const monitor = { bootId: 'a', coveredFrom: 10, lastSeq: 14, missing: [[12, 13]] };
+  const plan = planDelivery(relay(events), { minSeverity: 'warning', since: 10, monitor });
+  assert.deepEqual(seqs(plan), [12, 13]);
+  assert.equal(plan.incomplete, false);
 });
