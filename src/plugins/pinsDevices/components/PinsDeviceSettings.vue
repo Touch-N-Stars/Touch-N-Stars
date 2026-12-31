@@ -292,7 +292,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import PinsDeviceGeneralTab from './PinsDeviceGeneralTab.vue';
 import PinsDeviceSwitchPortsTab from './PinsDeviceSwitchPortsTab.vue';
@@ -364,8 +364,26 @@ const initPortsSubTab = () => {
   else if (hasAdjustablePorts.value) activePortsSubTab.value = 'adjustable';
 };
 
+// The device of the open tab can be disconnected elsewhere (PINS, another client)
+watch(
+  () => [store.isPowerboxConnected, store.isMeteostationConnected, store.isLensControlConnected],
+  ([powerbox, meteoStation, lensControl]) => {
+    const connected = { ports: powerbox, weather: meteoStation, lenscontrol: lensControl };
+    if (connected[activeTab.value] === false) activeTab.value = 'general';
+  }
+);
+
+let isMounted = true;
+onUnmounted(() => {
+  isMounted = false;
+  store.stopPolling();
+});
+
 onMounted(async () => {
   await store.loadAllData();
+  // Polled here and not in a tab: the tabs only exist while a device is connected, and a device
+  // connected later must show up too
+  if (isMounted) store.startPolling(1000);
   initPortsSubTab();
   await nextTick();
   checkScrollable(mainTabBar.value, mainTabCanScrollLeft, mainTabCanScrollRight);

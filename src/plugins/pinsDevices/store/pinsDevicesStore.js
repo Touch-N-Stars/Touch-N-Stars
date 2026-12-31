@@ -3,6 +3,129 @@ import apiService from '@/services/apiService';
 import { createPoller } from '@/utils/poller';
 import { reportBackendRefusal } from '@/utils/backendErrors';
 
+// Values of a device that is not connected
+const emptyPowerbox = () => ({
+  powerboxInfo: {
+    Name: '',
+    Id: '',
+    Connected: false,
+    Firmware: '',
+    DriverVersion: '',
+    PowerPorts: 0,
+    USBPorts: 0,
+    DewPorts: 0,
+    BuckPorts: 0,
+    PWMPorts: 0,
+  },
+  powerboxStatus: {
+    CoreTemp: 0,
+    Temperature: 0,
+    Humidity: 0,
+    DewPoint: 0,
+    UpTime: '',
+    ExtSensor: false,
+    HasWifi: false,
+    UpdateRate: 1,
+    EnvUpdateRate: 1,
+    TemperatureOffset: 0,
+    HumidityOffset: 0,
+    Rail12V: 0,
+    Rail12A: 0,
+    Rail12W: 0,
+    Rail5V: 0,
+    Rail5A: 0,
+    Rail5W: 0,
+    AverageAmps: 0,
+    AmpsPerHour: 0,
+    WattsPerHour: 0,
+  },
+  powerPorts: {
+    MaxPorts: 0,
+    Ports: [],
+  },
+  usbPorts: {
+    MaxPorts: 0,
+    Ports: [],
+  },
+  dewPorts: {
+    MaxPorts: 0,
+    Ports: [],
+  },
+  buckPorts: {
+    MaxPorts: 0,
+    Ports: [],
+  },
+  pwmPorts: {
+    MaxPorts: 0,
+    Ports: [],
+  },
+  wifiInfo: {
+    SSID: '',
+    IPAddress: '',
+    HostName: '',
+    Mode: '',
+    RSSI: 0,
+    Channel: 0,
+  },
+});
+
+const emptyMeteoStation = () => ({
+  meteoStationInfo: {
+    Name: '',
+    DisplayName: '',
+    Id: '',
+    Firmware: '',
+    DriverVersion: '',
+    DriverInfo: '',
+    Description: '',
+    Connected: false,
+  },
+  meteoStationStatus: {
+    Connected: false,
+    Temperature: 0,
+    Humidity: 0,
+    DewPoint: 0,
+    SkyBrightness: 0,
+    SkyQuality: 0,
+    SkyTemperature: 0,
+    CloudCover: 0,
+    UpTime: '',
+    EnvUpdateRate: 1,
+    TemperatureOffset: 0,
+    HumidityOffset: 0,
+  },
+});
+
+const emptyLensControl = () => ({
+  lensControlInfo: {
+    Name: '',
+    DisplayName: '',
+    Id: '',
+    UniqueId: '',
+    Firmware: '',
+    DriverVersion: '',
+    Connected: false,
+    LensName: '',
+    FocalLength: 0,
+    Position: 0,
+    MaxStep: 0,
+    Aperture: 0,
+    MinAperture: 0,
+    MaxAperture: 0,
+  },
+  lensControlStatus: {
+    Connected: false,
+    LensName: '',
+    FocalLength: 0,
+    Position: 0,
+    MaxStep: 0,
+    IsMoving: false,
+    Aperture: 0,
+    MinAperture: 0,
+    MaxAperture: 0,
+  },
+});
+
 export const usePinsDeviceStore = defineStore('pinsDevices', {
   state: () => ({
     devices: {
@@ -10,119 +133,9 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
       meteoStation: 'not connected',
       lensControl: 'not connected',
     },
-    powerboxInfo: {
-      Name: '',
-      Id: '',
-      Connected: false,
-      Firmware: '',
-      DriverVersion: '',
-      PowerPorts: 0,
-      USBPorts: 0,
-      DewPorts: 0,
-      BuckPorts: 0,
-      PWMPorts: 0,
-    },
-    powerboxStatus: {
-      CoreTemp: 0,
-      Temperature: 0,
-      Humidity: 0,
-      DewPoint: 0,
-      UpTime: '',
-      ExtSensor: false,
-      HasWifi: false,
-      UpdateRate: 1,
-      EnvUpdateRate: 1,
-      TemperatureOffset: 0,
-      HumidityOffset: 0,
-      Rail12V: 0,
-      Rail12A: 0,
-      Rail12W: 0,
-      Rail5V: 0,
-      Rail5A: 0,
-      Rail5W: 0,
-      AverageAmps: 0,
-      AmpsPerHour: 0,
-      WattsPerHour: 0,
-    },
-    powerPorts: {
-      MaxPorts: 0,
-      Ports: [],
-    },
-    usbPorts: {
-      MaxPorts: 0,
-      Ports: [],
-    },
-    dewPorts: {
-      MaxPorts: 0,
-      Ports: [],
-    },
-    buckPorts: {
-      MaxPorts: 0,
-      Ports: [],
-    },
-    pwmPorts: {
-      MaxPorts: 0,
-      Ports: [],
-    },
-    wifiInfo: {
-      SSID: '',
-      IPAddress: '',
-      HostName: '',
-      Mode: '',
-      RSSI: 0,
-      Channel: 0,
-    },
-    meteoStationInfo: {
-      Name: '',
-      DisplayName: '',
-      Id: '',
-      Firmware: '',
-      DriverVersion: '',
-      DriverInfo: '',
-      Description: '',
-      Connected: false,
-    },
-    meteoStationStatus: {
-      Connected: false,
-      Temperature: 0,
-      Humidity: 0,
-      DewPoint: 0,
-      SkyBrightness: 0,
-      SkyQuality: 0,
-      SkyTemperature: 0,
-      CloudCover: 0,
-      UpTime: '',
-      EnvUpdateRate: 1,
-      TemperatureOffset: 0,
-      HumidityOffset: 0,
-    },
-    lensControlInfo: {
-      Name: '',
-      DisplayName: '',
-      Id: '',
-      UniqueId: '',
-      Firmware: '',
-      DriverVersion: '',
-      Connected: false,
-      LensName: '',
-      FocalLength: 0,
-      Position: 0,
-      MaxStep: 0,
-      Aperture: 0,
-      MinAperture: 0,
-      MaxAperture: 0,
-    },
-    lensControlStatus: {
-      Connected: false,
-      LensName: '',
-      FocalLength: 0,
-      Position: 0,
-      MaxStep: 0,
-      IsMoving: false,
-      Aperture: 0,
-      MinAperture: 0,
-      MaxAperture: 0,
-    },
+    ...emptyPowerbox(),
+    ...emptyMeteoStation(),
+    ...emptyLensControl(),
     isWiFiConnecting: false,
     isLoading: false,
     error: null,
@@ -147,7 +160,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
       try {
         const response = await apiService.getPinsDevices();
         if (response.Success) {
-          this.devices = response.Response;
+          this.applyDevices(response.Response);
         } else {
           this.error = response.Error || 'Failed to fetch devices';
         }
@@ -200,6 +213,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setPowerPortState(portIndex, enabled) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDevicePowerPortState(portIndex, enabled);
         if (response.Success && response.Response) {
@@ -223,6 +237,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setPowerPortName(portIndex, name) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDevicePowerPortName(portIndex, name);
         if (response.Success && response.Response) {
@@ -246,6 +261,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setPowerPortBootState(portIndex, bootState) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDevicePowerPortBootState(portIndex, bootState);
         if (response.Success && response.Response) {
@@ -280,6 +296,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setUsbPortState(portIndex, enabled) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceUsbPortState(portIndex, enabled);
         if (response.Success && response.Response) {
@@ -301,6 +318,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setUsbPortName(portIndex, name) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceUsbPortName(portIndex, name);
         if (response.Success && response.Response) {
@@ -322,6 +340,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setUsbPortBootState(portIndex, bootState) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceUsbPortBootState(portIndex, bootState);
         if (response.Success && response.Response) {
@@ -354,6 +373,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setDewPortState(portIndex, enabled) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceDewPortState(portIndex, enabled);
         if (response.Success && response.Response) {
@@ -374,6 +394,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setDewPortName(portIndex, name) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceDewPortName(portIndex, name);
         if (response.Success && response.Response) {
@@ -394,6 +415,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setDewPortAutoMode(portIndex, automode) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceDewPortAutoMode(portIndex, automode);
         if (response.Success && response.Response) {
@@ -414,6 +436,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setDewPortAutoThreshold(portIndex, autothreshold) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceDewPortAutoThreshold(
           portIndex,
@@ -437,6 +460,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setDewPortPowerLevel(portIndex, powerlevel) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceDewPortPowerLevel(portIndex, powerlevel);
         if (response.Success && response.Response) {
@@ -470,6 +494,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setBuckPortState(enabled) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceBuckPortState(enabled);
         if (response.Success && response.Response) {
@@ -487,6 +512,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setBuckPortName(name) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceBuckPortName(name);
         if (response.Success && response.Response) {
@@ -504,6 +530,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setBuckPortBootState(bootstate) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceBuckPortBootState(bootstate);
         if (response.Success && response.Response) {
@@ -521,6 +548,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setBuckPortVoltage(voltage) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceBuckPortVoltage(voltage);
         if (response.Success && response.Response) {
@@ -551,6 +579,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setPwmPortState(enabled) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDevicePwmPortState(enabled);
         if (response.Success && response.Response) {
@@ -568,6 +597,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setPwmPortName(name) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDevicePwmPortName(name);
         if (response.Success && response.Response) {
@@ -585,6 +615,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setPwmPortPower(power) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDevicePwmPortPower(power);
         if (response.Success && response.Response) {
@@ -622,7 +653,48 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
       }
     },
 
+    // Devices can be connected and disconnected elsewhere (PINS, another client) while the page is
+    // open. Unlike fetchDevices this leaves isLoading and error alone, it runs with every poll.
+    async refreshDevices() {
+      const response = await apiService.getPinsDevices();
+      // No answer says nothing about the devices: keep them until the backend answers again
+      if (!response?.Success || !response.Response) return;
+
+      const changed = this.applyDevices(response.Response);
+      if (changed.powerBox && this.isPowerboxConnected) {
+        await this.fetchPowerboxInfo();
+        await this.fetchWiFiInfo();
+      }
+      if (changed.meteoStation && this.isMeteostationConnected) {
+        await this.fetchMeteoStationInfo();
+      }
+      if (changed.lensControl && this.isLensControlConnected) {
+        await this.fetchLensControlInfo();
+      }
+    },
+
+    // Takes over the connected devices. A device that was disconnected or replaced loses its
+    // values, otherwise the last ones stayed on the page as if they were current.
+    applyDevices(devices) {
+      const before = this.devices;
+      this.devices = devices;
+      const changed = {
+        powerBox: devices.powerBox !== before.powerBox,
+        meteoStation: devices.meteoStation !== before.meteoStation,
+        lensControl: devices.lensControl !== before.lensControl,
+      };
+      if (changed.powerBox) Object.assign(this, emptyPowerbox());
+      if (changed.meteoStation) Object.assign(this, emptyMeteoStation());
+      if (changed.lensControl) Object.assign(this, emptyLensControl());
+      return changed;
+    },
+
     async pollConnectedDevices() {
+      try {
+        await this.refreshDevices();
+      } catch (error) {
+        console.error('Error refreshing PINS devices:', error);
+      }
       if (this.isPowerboxConnected) {
         await this.fetchPowerboxStatus();
         await this.fetchPowerPorts();
@@ -647,7 +719,6 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
 
       this.isPolling = true;
 
-      await this.fetchDevices();
       await this.pollConnectedDevices();
 
       // stopPolling() may have run during the awaits above (e.g. app backgrounded
@@ -676,6 +747,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setTemperatureOffset(offset) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceTemperatureOffset(offset);
         if (response.Success && response.Response) {
@@ -693,6 +765,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setHumidityOffset(offset) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceHumidityOffset(offset);
         if (response.Success && response.Response) {
@@ -710,6 +783,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setEnvUpdateRate(updateRate) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceEnvUpdateRate(updateRate);
         if (response.Success && response.Response) {
@@ -727,6 +801,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setUpdateRate(updateRate) {
+      this.error = null;
       try {
         const response = await apiService.setPinsDeviceUpdateRate(updateRate);
         if (response.Success && response.Response) {
@@ -760,6 +835,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setMeteoStationTemperatureOffset(offset) {
+      this.error = null;
       try {
         const response = await apiService.setMeteoStationTemperatureOffset(offset);
         if (response.Success && response.Response) {
@@ -777,6 +853,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setMeteoStationHumidityOffset(offset) {
+      this.error = null;
       try {
         const response = await apiService.setMeteoStationHumidityOffset(offset);
         if (response.Success && response.Response) {
@@ -794,6 +871,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setMeteoStationUpdateRate(updateRate) {
+      this.error = null;
       try {
         const response = await apiService.setMeteoStationUpdateRate(updateRate);
         if (response.Success && response.Response) {
@@ -934,6 +1012,7 @@ export const usePinsDeviceStore = defineStore('pinsDevices', {
     },
 
     async setLensControlAperture(aperture) {
+      this.error = null;
       try {
         const response = await apiService.setLensControlAperture(aperture);
         if (response.Success && response.Response) {
