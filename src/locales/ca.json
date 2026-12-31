@@ -8681,8 +8681,8 @@
         "rail12v": "Línia 12V",
         "rail5v": "Línia 5V",
         "averageAmps": "Ampers mitjans",
-        "totalAmps": "Ampers totals",
-        "totalWatts": "Watts totals"
+        "totalAmps": "Ampers hora totals",
+        "totalWatts": "Watts hora totals"
       },
       "status": {
         "notConnected": "No connectat"

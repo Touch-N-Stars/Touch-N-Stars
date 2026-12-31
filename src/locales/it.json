@@ -8476,8 +8476,8 @@
         "averageAmps": "Ampere medi",
         "rail12v": "Linea 12V",
         "rail5v": "Linea 5V",
-        "totalAmps": "Ampere totali",
-        "totalWatts": "Watt totali"
+        "totalAmps": "Amperora totali",
+        "totalWatts": "Wattora totali"
       },
       "status": {
         "notConnected": "Non connesso"

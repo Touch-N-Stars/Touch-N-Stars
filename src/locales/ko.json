@@ -8590,8 +8590,8 @@
         "rail12v": "12V 레일",
         "rail5v": "5V 레일",
         "averageAmps": "평균 전류",
-        "totalAmps": "총 전류",
-        "totalWatts": "총 전력"
+        "totalAmps": "총 암페어시",
+        "totalWatts": "총 와트시"
       },
       "status": {
         "notConnected": "연결 안 됨"

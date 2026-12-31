@@ -8476,8 +8476,8 @@
         "averageAmps": "Średnie ampery",
         "rail12v": "Szyna 12 V",
         "rail5v": "Szyna 5 V",
-        "totalAmps": "Całkowita liczba amperów",
-        "totalWatts": "Całkowita liczba watów"
+        "totalAmps": "Amperogodziny łącznie",
+        "totalWatts": "Watogodziny łącznie"
       },
       "status": {
         "notConnected": "Nie podłączony"

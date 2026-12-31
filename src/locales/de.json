@@ -8592,8 +8592,8 @@
         "averageAmps": "Durchschnittliche Ampere",
         "rail12v": "12V-Schiene",
         "rail5v": "5V-Schiene",
-        "totalAmps": "Gesamtstrom",
-        "totalWatts": "Gesamtwatt"
+        "totalAmps": "Amperestunden gesamt",
+        "totalWatts": "Wattstunden gesamt"
       },
       "status": {
         "notConnected": "Nicht verbunden"

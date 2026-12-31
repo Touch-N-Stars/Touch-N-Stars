@@ -8476,8 +8476,8 @@
         "averageAmps": "Average Amps",
         "rail12v": "12V Rail",
         "rail5v": "5V Rail",
-        "totalAmps": "Total Amps",
-        "totalWatts": "Total Watts"
+        "totalAmps": "总安时",
+        "totalWatts": "总瓦时"
       },
       "status": {
         "notConnected": "未连接"

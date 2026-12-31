@@ -200,19 +200,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue';
 import { usePinsDeviceStore } from '../store/pinsDevicesStore.js';
 
 const store = usePinsDeviceStore();
-
-onMounted(async () => {
-  await store.loadAllData();
-  // Start polling for real-time updates (1 second interval)
-  store.startPolling(1000);
-});
-
-onUnmounted(() => {
-  // Stop polling when component is unmounted
-  store.stopPolling();
-});
 </script>

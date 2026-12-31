@@ -8476,8 +8476,8 @@
         "averageAmps": "Average Amps",
         "rail12v": "12V Rail",
         "rail5v": "5V Rail",
-        "totalAmps": "Total Amps",
-        "totalWatts": "Total Watts"
+        "totalAmps": "Celkem ampérhodin",
+        "totalWatts": "Celkem watthodin"
       },
       "status": {
         "notConnected": "Nepřipojeno"

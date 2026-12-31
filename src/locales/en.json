@@ -8892,8 +8892,8 @@
         "rail12v": "12V Rail",
         "rail5v": "5V Rail",
         "averageAmps": "Average Amps",
-        "totalAmps": "Total Amps",
-        "totalWatts": "Total Watts"
+        "totalAmps": "Total Amp Hours",
+        "totalWatts": "Total Watt Hours"
       },
       "status": {
         "notConnected": "Not connected"
