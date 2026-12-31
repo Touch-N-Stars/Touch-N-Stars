@@ -101,6 +101,18 @@
           <span class="text-gray-400">Current Voltage</span>
           <span class="text-gray-200">{{ port.Voltage.toFixed(2) }}V</span>
         </div>
+
+        <!-- Missing in the response of older TNS plugins -->
+        <div v-if="port.BootState !== undefined" class="flex justify-between">
+          <span class="text-content-muted">{{ $t('plugins.pinsDevices.ports.bootState') }}</span>
+          <span :class="port.BootState ? 'text-accent' : 'text-content-faint'">
+            {{
+              port.BootState
+                ? $t('plugins.pinsDevices.ports.bootStateEnabled')
+                : $t('plugins.pinsDevices.ports.bootStateDisabled')
+            }}
+          </span>
+        </div>
       </template>
 
       <!-- PWM-specific info -->
@@ -181,6 +193,19 @@
         </div>
       </template>
 
+      <!-- Boot State Toggle (buck only, the PWM port has no boot state) -->
+      <button
+        v-if="portType === 'buck' && port.BootState !== undefined"
+        @click="$emit('toggle-boot')"
+        :class="port.BootState ? 'tns-btn-primary' : 'tns-btn-secondary'"
+      >
+        {{
+          port.BootState
+            ? $t('pinsDevices.ports.disableOnStartup')
+            : $t('pinsDevices.ports.enableOnStartup')
+        }}
+      </button>
+
       <!-- Enable/Disable Toggle -->
       <button
         @click="$emit('toggle-enabled')"
@@ -220,7 +245,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['rename', 'toggle-enabled', 'set-voltage', 'set-power']);
+const emit = defineEmits(['rename', 'toggle-enabled', 'toggle-boot', 'set-voltage', 'set-power']);
 
 const { openPicker } = useNumberPicker();
 
