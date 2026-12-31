@@ -321,7 +321,7 @@ const toggleAutoMode = async (port) => {
 
 const openAutoThresholdPicker = (port) => {
   openPicker(
-    'common.autoThreshold',
+    'pinsDevices.dew.autoThreshold',
     0,
     25.5, // the highest threshold the PowerBox SDK accepts
     0.1,
