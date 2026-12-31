@@ -323,7 +323,7 @@ const openAutoThresholdPicker = (port) => {
   openPicker(
     'common.autoThreshold',
     0,
-    50,
+    25.5, // the highest threshold the PowerBox SDK accepts
     0.1,
     port.AutoThreshold,
     (newValue) => handleAutoThresholdChange(port.Index, newValue),
