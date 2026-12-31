@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Equipment (PINS): The driver list shows every INDI driver that is installed on PINS, also newly installed ones, without waiting for an app or plugin update. Drivers of devices that are plugged in come first and are marked as detected; drivers whose device type is not known are listed under "Other drivers". Needs an updated PINS.
+- Equipment (PINS): The INDI setup says when the INDI server is missing, does not run or is blocked by another program, and "Search for installed drivers again" looks for new drivers and starts the server again.
+- Equipment (PINS): The search for drivers and mounts also finds the models and makers that the installed drivers name.
+- PINS: Under Services you can switch the access for AI clients (MCP) on and off, choose whether they may only read or also control the rig, and create the access code they need. Settings that are fixed on PINS are shown as such. Needs an updated PINS.
+
+### Changed
+
+- Equipment (PINS): Installing an INDI driver no longer asks for type and label when PINS finds them out itself.
+- Equipment (PINS): A driver that is set in the profile but no longer installed stays visible and is marked as not installed.
+
 ## [App6.8.0-beta9] - 2026-12-22
 
 ### Added

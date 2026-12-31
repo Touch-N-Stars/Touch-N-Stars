@@ -6,6 +6,15 @@ import { PINS_PORT, DEFAULT_PINS_DAEMON_API_TOKEN as PINS_TOKEN } from '@/servic
 import { getPinsDaemonAuthHeaders } from '@/services/api/core';
 import { pinsDaemonHttp } from '@/services/pinsDaemonHttp';
 
+// The card shows a refusal itself.
+const MCP_CHANGE = { timeout: 10000, suppressErrorToast: true };
+
+// The global axios interceptor resolves a failed request too, with Success: false and no Response.
+const mcpResponse = ({ data }) => {
+  if (!data?.Success) throw new Error(data?.Error || 'No answer from PINS');
+  return data.Response;
+};
+
 const getBaseUrl = () => {
   const settingsStore = useSettingsStore();
   const store = apiStore();
@@ -131,12 +140,76 @@ export default {
   //-------------------INDI------------------------
   //query the list of available INDI devices for a given type
   //(focuser, filterwheel, rotator, telescope, weather switches, flatpanel.)
-  getINDIDeviceList(device) {
+  //With all=true a plugin with PINS' driver catalogue lists every driver it knows, whatever its
+  //type and also when it cannot be started; an older plugin ignores the parameter.
+  getINDIDeviceList(device, { all = false } = {}) {
     const { API_URL } = getUrls();
     // A driver dropdown waits for several of these lists; a stalled one must not block it.
     return axios
-      .get(`${API_URL}indi/${device}`, { timeout: 10000 })
+      .get(`${API_URL}indi/${device}${all ? '?all=true' : ''}`, { timeout: 10000 })
       .then((response) => response.data);
+  },
+
+  // What keeps INDI from working on this PINS. null when unknown, e.g. on an older plugin.
+  async getINDISetup() {
+    const { API_URL } = getUrls();
+    try {
+      const { data } = await axios.get(`${API_URL}indi/setup`, {
+        timeout: 10000,
+        suppressErrorToast: true,
+      });
+      return data?.Success ? data.Response : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // Search for installed INDI drivers again and start an INDI server that could not start
+  // before. False on an older plugin, which reads its list with every request anyway.
+  async rescanINDIDrivers() {
+    const { API_URL } = getUrls();
+    try {
+      const { data } = await axios.post(
+        `${API_URL}indi/drivers/rescan`,
+        {},
+        { timeout: 60000, suppressErrorToast: true }
+      );
+      return Boolean(data?.Success);
+    } catch {
+      return false;
+    }
+  },
+
+  //-------------------MCP server for AI clients------------------------
+  // null when this PINS or its plugin has no MCP settings.
+  async getMcpSettings() {
+    const { API_URL } = getUrls();
+    try {
+      const { data } = await axios.get(`${API_URL}mcp/settings`, {
+        timeout: 10000,
+        suppressErrorToast: true,
+      });
+      return data?.Success ? data.Response : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // `changes`: { Enabled, Control }, each optional. These three throw when PINS refuses.
+  async setMcpSettings(changes) {
+    const { API_URL } = getUrls();
+    return mcpResponse(await axios.put(`${API_URL}mcp/settings`, changes, MCP_CHANGE));
+  },
+
+  // { Token, Settings }. PINS keeps only a hash, so this answer is the only one with the token.
+  async createMcpToken() {
+    const { API_URL } = getUrls();
+    return mcpResponse(await axios.post(`${API_URL}mcp/token`, {}, MCP_CHANGE));
+  },
+
+  async removeMcpToken() {
+    const { API_URL } = getUrls();
+    return mcpResponse(await axios.delete(`${API_URL}mcp/token`, MCP_CHANGE));
   },
 
   //-------------------INDI Control Panel------------------------

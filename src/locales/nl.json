@@ -345,6 +345,10 @@
         "network": {
           "title": "Netwerkkabel (LAN)",
           "hint": "De mount zit op hetzelfde netwerk als PINS. Voer daarna het IP-adres in bij de verbindingsinstellingen van de mount."
+        },
+        "installed": {
+          "title": "Met de geïnstalleerde driver",
+          "hint": "Deze driver noemt je mount. Stel de verbinding, USB-poort of netwerkadres, in bij de verbindingsinstellingen van de mount."
         }
       }
     },
@@ -1098,7 +1102,20 @@
       "connecting": "{device} wordt verbonden…",
       "installing": "{label} wordt geïnstalleerd…",
       "installSuccess": "{label} is geïnstalleerd en staat nu in de driverlijst hierboven.",
-      "installFailed": "Installatie mislukt: {message}"
+      "installFailed": "Installatie mislukt: {message}",
+      "otherDrivers": "Andere drivers",
+      "detected": "herkend",
+      "driverNotInstalled": "niet geïnstalleerd",
+      "check": {
+        "notInstalled": "De INDI-server is niet geïnstalleerd, dus er kan geen INDI-driver draaien. Installeer hem op PINS met het commando hieronder en zoek dan opnieuw.",
+        "foreignServer": "Een ander programma gebruikt de poort die PINS nodig heeft ({server}). Stop het en zoek dan opnieuw.",
+        "failed": "De INDI-server draait niet. Zoek opnieuw om hem te starten.",
+        "log": "Laatste berichten van de INDI-server",
+        "withoutDevice": "Gestart, maar nog geen apparaat gevonden: {drivers}",
+        "rescan": "Geïnstalleerde drivers opnieuw zoeken",
+        "rescanFailed": "Het zoeken is mislukt. De getoonde status kan verouderd zijn. Controleer de verbinding met PINS en zoek opnieuw.",
+        "starting": "De INDI-server is nog aan het starten."
+      }
     },
     "deviceProfile": {
       "loading": "Je apparaten worden geladen…",
@@ -6801,7 +6818,8 @@
       "applied": "Klaar: “{device}” is gekozen. Sluit het aan, zet het aan en tik op “Verbinden”.",
       "appliedSeveral": "De driver is ingesteld en vond meerdere apparaten. Kies het jouwe in de apparatenlijst en tik op “Verbinden”.",
       "appliedNoDevice": "De driver is ingesteld, maar er is nog geen apparaat gevonden. Sluit het aan, zet het aan, vernieuw de apparatenlijst, kies het en tik op “Verbinden”.",
-      "openButton": "Driver zoeken: {device}"
+      "openButton": "Driver zoeken: {device}",
+      "searchInstalled": "Of zoek in de geïnstalleerde drivers"
     }
   },
   "plugins": {
@@ -7035,6 +7053,34 @@
         "login": "Als om inloggen wordt gevraagd: gebruiker ‘{user}’, wachtwoord ‘{password}’, tenzij het is gewijzigd.",
         "outside": "Je opnamen worden opgeslagen in {folder}. De share toont {share}, dus misschien verschijnen ze daar niet.",
         "openAccess": "Zolang dit aanstaat, kan iedereen in dit netwerk deze bestanden zonder wachtwoord openen, wijzigen en verwijderen."
+      },
+      "mcp": {
+        "title": "AI-toegang (MCP)",
+        "description": "Laat een AI-client zoals Claude de status van de opstelling lezen en, als je dat toestaat, de opstelling bedienen.",
+        "broken": "PINS kan de opgeslagen instellingen niet lezen, dus AI-toegang staat uit. Schakel die weer in om nieuwe op te slaan.",
+        "fromEnvironment": "Grijze instellingen liggen op PINS vast door PINS_MCP_*-variabelen en kunnen alleen daar worden gewijzigd.",
+        "failed": "De wijziging is niet gelukt: {error}",
+        "control": "Bediening toestaan",
+        "controlOn": "AI-clients met de toegangscode kunnen de montering bewegen, opnamen maken en sequenties starten.",
+        "controlOff": "AI-clients kunnen alleen lezen.",
+        "controlNeedsCode": "AI-clients kunnen alleen lezen. Maak een toegangscode om bediening toe te staan.",
+        "confirmControl": "AI-clients met de toegangscode kunnen dan de montering bewegen, apparaten schakelen en sequenties starten. Sta dit alleen toe als je ze vertrouwt en er niets kan botsen.",
+        "code": "Toegangscode",
+        "codeSet": "AI-clients hebben de toegangscode nodig om verbinding te maken.",
+        "codeMissing": "Zonder code kan iedereen in dit netwerk de status van de opstelling lezen.",
+        "createCode": "Code maken",
+        "renewCode": "Nieuwe code maken",
+        "removeCode": "Code verwijderen",
+        "confirmRenew": "De huidige code werkt meteen niet meer. Elke AI-client heeft dan de nieuwe nodig.",
+        "confirmRemove": "AI-clients met deze code kunnen geen verbinding meer maken. Daarna kan iedereen in dit netwerk de status van de opstelling lezen, maar haar niet bedienen.",
+        "codeOnce": "Kopieer de code nu. Hij wordt alleen deze keer getoond.",
+        "codeUnclear": "PINS heeft de wijziging niet bevestigd. De vorige code werkt mogelijk niet meer. Als een AI-client geen verbinding meer kan maken, maak dan een nieuwe code.",
+        "address": "Adres voor de AI-client",
+        "example": "Voorbeeld voor Claude Code",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd",
+        "reconnect": "Verbind de AI-client opnieuw na een wijziging hier.",
+        "trustedNetwork": "De verbinding is niet versleuteld. Gebruik haar alleen in een netwerk dat je vertrouwt."
       },
       "phd2Title": "PHD2 automatisch starten",
       "phd2Running": "De service is momenteel actief",

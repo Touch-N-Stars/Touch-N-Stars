@@ -345,6 +345,10 @@
         "network": {
           "title": "Cable de red (LAN)",
           "hint": "La montura está en la misma red que PINS. Después introduce su dirección IP en los ajustes de conexión de la montura."
+        },
+        "installed": {
+          "title": "Con el driver instalado",
+          "hint": "Este driver menciona tu montura. Configura la conexión, puerto USB o dirección de red, en los ajustes de conexión de la montura."
         }
       }
     },
@@ -1098,7 +1102,20 @@
       "connecting": "Conectando {device}…",
       "installing": "Instalando {label}…",
       "installSuccess": "{label} instalado. Ya aparece en la lista de drivers de arriba.",
-      "installFailed": "Error en la instalación: {message}"
+      "installFailed": "Error en la instalación: {message}",
+      "otherDrivers": "Otros drivers",
+      "detected": "detectado",
+      "driverNotInstalled": "no instalado",
+      "check": {
+        "notInstalled": "El servidor INDI no está instalado, así que no puede funcionar ningún driver INDI. Instálalo en PINS con el comando de abajo y busca de nuevo.",
+        "foreignServer": "Otro programa usa el puerto que necesita PINS ({server}). Detenlo y busca de nuevo.",
+        "failed": "El servidor INDI no está en marcha. Busca de nuevo para iniciarlo.",
+        "log": "Últimos mensajes del servidor INDI",
+        "withoutDevice": "Iniciados, pero aún sin ningún dispositivo: {drivers}",
+        "rescan": "Buscar de nuevo los drivers instalados",
+        "rescanFailed": "La búsqueda ha fallado. El estado mostrado puede estar desactualizado. Comprueba la conexión con PINS y busca de nuevo.",
+        "starting": "El servidor INDI todavía se está iniciando."
+      }
     },
     "deviceProfile": {
       "loading": "Cargando tus dispositivos…",
@@ -6801,7 +6818,8 @@
       "applied": "Listo: “{device}” está seleccionado. Enchúfalo, enciéndelo y toca “Conectar”.",
       "appliedSeveral": "El driver está configurado y encontró varios dispositivos. Elige el tuyo en la lista de dispositivos y toca “Conectar”.",
       "appliedNoDevice": "El driver está configurado, pero aún no se encontró ningún dispositivo. Enchúfalo, enciéndelo, actualiza la lista de dispositivos, elígelo y toca “Conectar”.",
-      "openButton": "Buscar driver: {device}"
+      "openButton": "Buscar driver: {device}",
+      "searchInstalled": "O busca en los drivers instalados"
     }
   },
   "plugins": {
@@ -7035,6 +7053,34 @@
         "login": "Si pide iniciar sesión: usuario «{user}», contraseña «{password}», salvo que se haya cambiado.",
         "outside": "Tus imágenes se guardan en {folder}. El recurso compartido muestra {share}, así que puede que no aparezcan ahí.",
         "openAccess": "Mientras esté activado, cualquiera en esta red puede abrir, cambiar y borrar estos archivos sin contraseña."
+      },
+      "mcp": {
+        "title": "Acceso de IA (MCP)",
+        "description": "Permite que un cliente de IA como Claude lea el estado del equipo y, si lo autorizas, lo controle.",
+        "broken": "PINS no puede leer los ajustes guardados, por eso el acceso de IA está desactivado. Actívalo de nuevo para guardar otros.",
+        "fromEnvironment": "Los ajustes en gris están fijados en PINS mediante variables PINS_MCP_* y solo se pueden cambiar allí.",
+        "failed": "El cambio no ha funcionado: {error}",
+        "control": "Permitir el control",
+        "controlOn": "Los clientes de IA con el código de acceso pueden mover la montura, tomar imágenes e iniciar secuencias.",
+        "controlOff": "Los clientes de IA solo pueden leer.",
+        "controlNeedsCode": "Los clientes de IA solo pueden leer. Crea un código de acceso para permitir el control.",
+        "confirmControl": "Los clientes de IA con el código de acceso podrán mover la montura, encender y apagar dispositivos e iniciar secuencias. Permítelo solo si confías en ellos y nada puede chocar.",
+        "code": "Código de acceso",
+        "codeSet": "Los clientes de IA necesitan el código de acceso para conectarse.",
+        "codeMissing": "Sin código, cualquiera en esta red puede leer el estado del equipo.",
+        "createCode": "Crear código",
+        "renewCode": "Crear código nuevo",
+        "removeCode": "Eliminar código",
+        "confirmRenew": "El código actual deja de funcionar al instante. Cada cliente de IA necesitará el nuevo.",
+        "confirmRemove": "Los clientes de IA con este código ya no podrán conectarse. Después, cualquiera en esta red podrá leer el estado del equipo, pero no controlarlo.",
+        "codeOnce": "Copia el código ahora. Solo se muestra esta vez.",
+        "codeUnclear": "PINS no ha confirmado el cambio. Es posible que el código anterior ya no sea válido. Si un cliente de IA ya no puede conectarse, crea un código nuevo.",
+        "address": "Dirección para el cliente de IA",
+        "example": "Ejemplo para Claude Code",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "reconnect": "Vuelve a conectar el cliente de IA después de un cambio aquí.",
+        "trustedNetwork": "La conexión no está cifrada. Úsala solo en una red de confianza."
       },
       "phd2Title": "Inicio automático de PHD2",
       "phd2Running": "El servicio está actualmente funcionando.",

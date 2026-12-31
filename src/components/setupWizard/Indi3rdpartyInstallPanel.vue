@@ -38,6 +38,7 @@
       :selected-item="selectedDriver"
       :installing="isInstalling"
       :error-message="installError"
+      :ask-details="!isCatalogue"
       zIndex="z-overlay-modal"
       @close="closeInstallModal"
       @confirm="installDriver"
@@ -62,10 +63,12 @@ import PinsIndiRegistryEditModal from '@/components/pins/PinsIndiRegistryEditMod
 import {
   buildIndiInstallPayload,
   extractIndiInstallErrorDetail,
+  getIndiInstallDisplayName,
   parseIndiInstallJobId,
 } from '@/components/pins/composables/indiInstallUtils';
 import { pollJobUntilFinished } from '@/components/pins/composables/pinsJobPolling';
 import { isNoInternet } from '@/components/pins/composables/installIndiDriver';
+import { hasIndiCatalogue } from '@/utils/indiDriverList';
 
 /**
  * Search, confirm and install a 3rd party INDI driver package.
@@ -96,6 +99,8 @@ const isInstalling = ref(false);
 const installError = ref('');
 const installStatus = ref('');
 const noInternet = ref(false);
+// PINS finds type and label of its drivers itself, so the install dialog need not ask
+const isCatalogue = ref(false);
 
 const selectedDriver = computed(
   () => drivers.value.find((pkg) => pkg.assetName === selectedAsset.value) || null
@@ -131,9 +136,10 @@ async function loadDrivers() {
   }
 }
 
-function openInstallModal() {
+async function openInstallModal() {
   if (isInstalling.value || !selectedDriver.value) return;
   installError.value = '';
+  isCatalogue.value = await hasIndiCatalogue();
   showInstallModal.value = true;
 }
 
@@ -148,15 +154,16 @@ async function installDriver(formInput) {
 
   let payload;
   try {
-    payload = buildIndiInstallPayload(selectedDriver.value, formInput || {});
+    payload = buildIndiInstallPayload(selectedDriver.value, formInput);
   } catch (error) {
     installError.value = error.message;
     return;
   }
 
+  const label = payload.label ?? getIndiInstallDisplayName(selectedDriver.value);
   isInstalling.value = true;
   installError.value = '';
-  installStatus.value = t(`${props.labelPrefix}.installing`, { label: payload.label });
+  installStatus.value = t(`${props.labelPrefix}.installing`, { label });
 
   try {
     const data = await apiPinsService.installPinsIndi3rdparty(payload);
@@ -170,8 +177,8 @@ async function installDriver(formInput) {
     }
 
     showInstallModal.value = false;
-    installStatus.value = t(`${props.labelPrefix}.installSuccess`, { label: payload.label });
-    await loadDrivers();
+    installStatus.value = t(`${props.labelPrefix}.installSuccess`, { label });
+    await Promise.all([loadDrivers(), apiPinsService.rescanINDIDrivers()]);
     // The freshly installed driver only shows up after re-reading the INDI list.
     emit('installed');
   } catch (error) {

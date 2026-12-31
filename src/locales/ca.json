@@ -386,6 +386,10 @@
         "network": {
           "title": "Cable de xarxa (LAN)",
           "hint": "La muntura és a la mateixa xarxa que PINS. Després introdueix-ne l'adreça IP a la configuració de connexió de la muntura."
+        },
+        "installed": {
+          "title": "Amb el controlador instal·lat",
+          "hint": "Aquest controlador esmenta la teva muntura. Configura la connexió, port USB o adreça de xarxa, a la configuració de connexió de la muntura."
         }
       }
     },
@@ -1139,7 +1143,20 @@
       "connecting": "S'està connectant {device}…",
       "installing": "S'està instal·lant {label}…",
       "installSuccess": "{label} instal·lat. Ara és a la llista de controladors de dalt.",
-      "installFailed": "La instal·lació ha fallat: {message}"
+      "installFailed": "La instal·lació ha fallat: {message}",
+      "otherDrivers": "Altres controladors",
+      "detected": "detectat",
+      "driverNotInstalled": "no instal·lat",
+      "check": {
+        "notInstalled": "El servidor INDI no està instal·lat i cap controlador INDI pot funcionar. Instal·la'l a PINS amb l'ordre de sota i torna a cercar.",
+        "foreignServer": "Un altre programa utilitza el port que necessita PINS ({server}). Atura'l i torna a cercar.",
+        "failed": "El servidor INDI no està en marxa. Torna a cercar per iniciar-lo.",
+        "log": "Últims missatges del servidor INDI",
+        "withoutDevice": "Iniciats, però encara sense cap dispositiu: {drivers}",
+        "rescan": "Torna a cercar els controladors instal·lats",
+        "rescanFailed": "La cerca ha fallat. L’estat mostrat pot estar desactualitzat. Comprova la connexió amb PINS i torna a cercar.",
+        "starting": "El servidor INDI encara s’està iniciant."
+      }
     },
     "deviceProfile": {
       "loading": "S’estan carregant els teus dispositius…",
@@ -6801,7 +6818,8 @@
       "applied": "Fet: \"{device}\" està seleccionat. Endolla’l, engega’l i toca \"Connecta\".",
       "appliedSeveral": "El controlador està configurat i ha trobat diversos dispositius. Tria el teu a la llista de dispositius i toca \"Connecta\".",
       "appliedNoDevice": "El controlador està configurat, però encara no s'ha trobat cap dispositiu. Endolla'l, engega'l, actualitza la llista de dispositius, tria'l i toca \"Connecta\".",
-      "openButton": "Troba el controlador: {device}"
+      "openButton": "Troba el controlador: {device}",
+      "searchInstalled": "O cerca entre els controladors instal·lats"
     }
   },
   "plugins": {
@@ -7052,6 +7070,34 @@
         "login": "Si demana iniciar sessió: usuari «{user}», contrasenya «{password}», si no s’ha canviat.",
         "outside": "Les teves imatges es desen a {folder}. La compartició mostra {share}, així que potser no hi apareixen.",
         "openAccess": "Mentre estigui activada, qualsevol persona d’aquesta xarxa pot obrir, canviar i esborrar aquests fitxers sense contrasenya."
+      },
+      "mcp": {
+        "title": "Accés d'IA (MCP)",
+        "description": "Permet que un client d'IA com Claude llegeixi l'estat de l'equip i, si ho autoritzes, el controli.",
+        "broken": "PINS no pot llegir la configuració desada, per això l'accés d'IA està desactivat. Torna'l a activar per desar-ne una de nova.",
+        "fromEnvironment": "Els ajustos en gris estan fixats a PINS amb variables PINS_MCP_* i només es poden canviar allà.",
+        "failed": "El canvi no ha funcionat: {error}",
+        "control": "Permet el control",
+        "controlOn": "Els clients d'IA amb el codi d'accés poden moure la muntura, fer imatges i iniciar seqüències.",
+        "controlOff": "Els clients d'IA només poden llegir.",
+        "controlNeedsCode": "Els clients d'IA només poden llegir. Crea un codi d'accés per permetre el control.",
+        "confirmControl": "Els clients d'IA amb el codi d'accés podran moure la muntura, engegar i apagar dispositius i iniciar seqüències. Permet-ho només si hi confies i res no pot xocar.",
+        "code": "Codi d'accés",
+        "codeSet": "Els clients d'IA necessiten el codi d'accés per connectar-se.",
+        "codeMissing": "Sense codi, qualsevol persona en aquesta xarxa pot llegir l'estat de l'equip.",
+        "createCode": "Crea un codi",
+        "renewCode": "Crea un codi nou",
+        "removeCode": "Elimina el codi",
+        "confirmRenew": "El codi actual deixa de funcionar immediatament. Cada client d'IA necessitarà el nou.",
+        "confirmRemove": "Els clients d'IA amb aquest codi ja no es podran connectar. Després, qualsevol persona en aquesta xarxa podrà llegir l'estat de l'equip, però no controlar-lo.",
+        "codeOnce": "Copia el codi ara. Només es mostra aquesta vegada.",
+        "codeUnclear": "PINS no ha confirmat el canvi. És possible que el codi anterior ja no sigui vàlid. Si un client d’IA ja no es pot connectar, crea un codi nou.",
+        "address": "Adreça per al client d'IA",
+        "example": "Exemple per a Claude Code",
+        "copy": "Copia",
+        "copied": "Copiat",
+        "reconnect": "Torna a connectar el client d'IA després d'un canvi aquí.",
+        "trustedNetwork": "La connexió no està xifrada. Fes-la servir només en una xarxa de confiança."
       },
       "phd2Title": "Inici automàtic de PHD2",
       "phd2Running": "El servei s'està executant ara",

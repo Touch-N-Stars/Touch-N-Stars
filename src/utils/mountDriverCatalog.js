@@ -52,6 +52,8 @@ export const CONNECTION_IDS = Object.freeze([
   'meadeHandController',
   'usb',
   'network',
+  // Found by searchInstalledMounts, which does not know the cable
+  'installed',
 ]);
 
 // Sky-Watcher's equatorial GoTo mounts all work the same way: EQMod talks to the motor
@@ -426,6 +428,30 @@ export function driverAvailability(driver, installedDrivers) {
   if (installed.has(driver)) return 'installed';
   if (MOUNT_DRIVERS[driver]?.package) return 'installable';
   return 'unavailable';
+}
+
+/**
+ * Mounts found by the models and makers the installed drivers name themselves (PINS' driver
+ * catalogue), for what MOUNT_MODELS does not know. Same shape as its models.
+ *
+ * @param {string} query
+ * @param {Array} drivers installed drivers from the catalogue
+ * @param {Array} known models already found; their drivers are not repeated
+ */
+export function searchInstalledMounts(query, drivers, known = []) {
+  const knownDrivers = new Set(known.flatMap((model) => model.connections.map((c) => c.driver)));
+  const models = (drivers ?? [])
+    .filter((driver) => driver.Types?.includes('telescope') && !knownDrivers.has(driver.Name))
+    .flatMap((driver) =>
+      (driver.Models?.length ? driver.Models : [driver.Label ?? driver.Name]).map((model) => ({
+        id: `${driver.Name}:${model}`,
+        vendor: driver.Manufacturer?.join(', ') || 'INDI',
+        model,
+        aliases: [driver.Name],
+        connections: [{ id: 'installed', driver: driver.Name }],
+      }))
+    );
+  return searchMountModels(query, models);
 }
 
 /** The display label of a driver: the catalog's name, else the raw driver name. */

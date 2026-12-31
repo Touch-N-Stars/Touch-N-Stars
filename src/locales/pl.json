@@ -345,6 +345,10 @@
         "network": {
           "title": "Kabel sieciowy (LAN)",
           "hint": "Montaż jest w tej samej sieci co PINS. Następnie wpisz jego adres IP w ustawieniach połączenia montażu."
+        },
+        "installed": {
+          "title": "Z zainstalowanym sterownikiem",
+          "hint": "Ten sterownik wymienia twój montaż. Połączenie, port USB lub adres sieciowy, ustaw w ustawieniach połączenia montażu."
         }
       }
     },
@@ -1098,7 +1102,20 @@
       "connecting": "Łączenie z {device}…",
       "installing": "Instalowanie {label}…",
       "installSuccess": "Zainstalowano {label}. Jest teraz na liście sterowników powyżej.",
-      "installFailed": "Instalacja nie powiodła się: {message}"
+      "installFailed": "Instalacja nie powiodła się: {message}",
+      "otherDrivers": "Inne sterowniki",
+      "detected": "wykryto",
+      "driverNotInstalled": "niezainstalowany",
+      "check": {
+        "notInstalled": "Serwer INDI nie jest zainstalowany, więc żaden sterownik INDI nie może działać. Zainstaluj go na PINS poleceniem poniżej, a potem wyszukaj ponownie.",
+        "foreignServer": "Inny program używa portu potrzebnego PINS ({server}). Zatrzymaj go, a potem wyszukaj ponownie.",
+        "failed": "Serwer INDI nie działa. Wyszukaj ponownie, aby go uruchomić.",
+        "log": "Ostatnie komunikaty serwera INDI",
+        "withoutDevice": "Uruchomione, ale nie znaleziono jeszcze urządzenia: {drivers}",
+        "rescan": "Wyszukaj ponownie zainstalowane sterowniki",
+        "rescanFailed": "Wyszukiwanie nie powiodło się. Wyświetlany stan może być nieaktualny. Sprawdź połączenie z PINS i wyszukaj ponownie.",
+        "starting": "Serwer INDI jeszcze się uruchamia."
+      }
     },
     "deviceProfile": {
       "loading": "Wczytywanie urządzeń…",
@@ -6801,7 +6818,8 @@
       "applied": "Gotowe: wybrano „{device}”. Podłącz je, włącz i dotknij „Połącz”.",
       "appliedSeveral": "Sterownik jest ustawiony i znalazł kilka urządzeń. Wybierz swoje na liście urządzeń i dotknij „Połącz”.",
       "appliedNoDevice": "Sterownik jest ustawiony, ale nie znaleziono jeszcze urządzenia. Podłącz je, włącz, odśwież listę urządzeń, wybierz je i dotknij „Połącz”.",
-      "openButton": "Znajdź sterownik: {device}"
+      "openButton": "Znajdź sterownik: {device}",
+      "searchInstalled": "Lub szukaj wśród zainstalowanych sterowników"
     }
   },
   "plugins": {
@@ -7035,6 +7053,34 @@
         "login": "Jeśli pojawi się logowanie: użytkownik „{user}”, hasło „{password}”, o ile nie zostało zmienione.",
         "outside": "Twoje zdjęcia są zapisywane w {folder}. Udział pokazuje {share}, więc mogą się tam nie pojawić.",
         "openAccess": "Dopóki jest włączony, każdy w tej sieci może otwierać, zmieniać i usuwać te pliki bez hasła."
+      },
+      "mcp": {
+        "title": "Dostęp AI (MCP)",
+        "description": "Pozwala klientowi AI, takiemu jak Claude, odczytywać stan zestawu, a za Twoją zgodą także nim sterować.",
+        "broken": "PINS nie może odczytać zapisanych ustawień, dlatego dostęp AI jest wyłączony. Włącz go ponownie, aby zapisać nowe.",
+        "fromEnvironment": "Wyszarzone ustawienia są określone w PINS przez zmienne PINS_MCP_* i można je zmienić tylko tam.",
+        "failed": "Zmiana się nie powiodła: {error}",
+        "control": "Zezwól na sterowanie",
+        "controlOn": "Klienci AI z kodem dostępu mogą poruszać montażem, wykonywać zdjęcia i uruchamiać sekwencje.",
+        "controlOff": "Klienci AI mogą tylko odczytywać.",
+        "controlNeedsCode": "Klienci AI mogą tylko odczytywać. Utwórz kod dostępu, aby zezwolić na sterowanie.",
+        "confirmControl": "Klienci AI z kodem dostępu będą mogli poruszać montażem, przełączać urządzenia i uruchamiać sekwencje. Zezwól na to tylko wtedy, gdy im ufasz i nic nie może się zderzyć.",
+        "code": "Kod dostępu",
+        "codeSet": "Klienci AI potrzebują kodu dostępu, aby się połączyć.",
+        "codeMissing": "Bez kodu każdy w tej sieci może odczytać stan zestawu.",
+        "createCode": "Utwórz kod",
+        "renewCode": "Utwórz nowy kod",
+        "removeCode": "Usuń kod",
+        "confirmRenew": "Obecny kod natychmiast przestanie działać. Każdy klient AI będzie potrzebował nowego.",
+        "confirmRemove": "Klienci AI z tym kodem nie będą mogli się połączyć. Potem każdy w tej sieci będzie mógł odczytać stan zestawu, ale nie sterować nim.",
+        "codeOnce": "Skopiuj kod teraz. Jest pokazywany tylko ten jeden raz.",
+        "codeUnclear": "PINS nie potwierdził zmiany. Poprzedni kod może już nie działać. Jeśli klient AI nie może się połączyć, utwórz nowy kod.",
+        "address": "Adres dla klienta AI",
+        "example": "Przykład dla Claude Code",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano",
+        "reconnect": "Po zmianie w tym miejscu połącz klienta AI ponownie.",
+        "trustedNetwork": "Połączenie nie jest szyfrowane. Używaj go tylko w zaufanej sieci."
       },
       "phd2Title": "Autostart PHD2",
       "phd2Running": "Usługa jest aktualnie uruchomiona",

@@ -190,6 +190,26 @@ const RIG_PROFILES = [
   { Id: 'profile-1', Name: 'Main rig', IsActive: true },
   { Id: 'profile-2', Name: 'Travel rig', IsActive: false },
 ];
+const INDI_CATALOGUE = [
+  {
+    Name: 'indi_eqmod_telescope',
+    Label: 'EQMod Mount / Wave 150i / Wave 100i',
+    Installed: true,
+    Models: ['EQMod Mount', 'Wave 150i', 'Wave 100i'],
+    Manufacturer: ['Sky-Watcher'],
+    Types: ['telescope'],
+  },
+  {
+    Name: 'indi_lx200_OnStep',
+    Label: 'OnStep',
+    Installed: true,
+    Types: ['focuser', 'telescope'],
+    Detected: true,
+  },
+  { Name: 'indi_new_thing', Label: 'New Thing', Installed: true, Types: [] },
+  { Name: 'indi_gone_telescope', Label: 'Gone Mount', Installed: false, Types: ['telescope'] },
+  { Name: 'indi_asi_ccd', Label: 'ZWO CCD', Installed: true, Types: ['camera'] },
+];
 const INDI_TYPES = [
   'camera',
   'focuser',
@@ -323,6 +343,22 @@ const BACKEND_ROUTES = {
       rigRoute([{ Name: `indi_${type}_a`, Label: `${type} A` }]),
     ])
   ),
+  // The mount's list as a plugin with PINS' driver catalogue sends it, the others as an older one
+  '/api/indi/telescope': rigRoute(INDI_CATALOGUE),
+  '/api/indi/setup': rigRoute({
+    ServerInstalled: true,
+    ServerState: 'PortInUse',
+    ForeignServer: 'PID 812: indiserver indi_simulator_ccd',
+    DriversWithoutDevice: [],
+    ServerLog: [],
+  }),
+  '/api/mcp/settings': () => ({
+    Enabled: true,
+    Control: false,
+    HasToken: true,
+    Port: 4782,
+    Path: '/mcp',
+  }),
   '/api/indi/serialports': rigRoute(SERIAL_PORTS),
   '/api/indi/properties': rigRoute({ Success: true, Response: [] }),
   '/v2/api/version/pins': () => pinsVersion,
@@ -915,6 +951,20 @@ async function checkEquipment(page, viewportName) {
       (await page.evaluate(`${mountSelect}.value`)) === mountBefore,
       'the INDI setup entry never becomes the selection'
     );
+    const text = await page.evaluate(`${LAST_DIALOG}.innerText`);
+    expect(text.includes('PID 812'), 'the INDI setup names what blocks the INDI server');
+    const list = await page.evaluate(
+      `${LAST_DIALOG}.querySelector('[data-testid="indi-driver-list"]').innerText`
+    );
+    expect(
+      list.indexOf('OnStep') < list.indexOf('EQMod') &&
+        list.indexOf('EQMod') < list.indexOf('New Thing'),
+      'detected drivers come first, those of unknown type last'
+    );
+    expect(
+      !list.includes('Gone Mount') && !list.includes('ZWO CCD'),
+      'only installed drivers for the mount are offered'
+    );
   });
   // The cog stays disabled while the row is still fetching its device list.
   const mountCog = `${deviceRow('Mount')}.querySelector('button')`;
@@ -1290,7 +1340,11 @@ async function checkPins(page, viewportName, backend) {
   );
   await openDialog(buttonWithText('Disconnect WiFi'), 'Wi-Fi disconnect', 'pins-disconnect');
 
-  await checkTab('Services', `document.body.innerText.includes('Samba')`, 'the services');
+  await checkTab(
+    'Services',
+    `document.body.innerText.includes('Samba') && document.body.innerText.includes(':4782/mcp')`,
+    'the services with the AI access'
+  );
   await checkTab(
     'System',
     `!!document.querySelector('select option[value="Europe/Berlin"]')`,

@@ -22,6 +22,32 @@
           {{ entry.brand }}
         </button>
       </div>
+      <template v-if="catalogueDrivers.length">
+        <label class="flex flex-col gap-1">
+          <span class="tns-label">{{ t('components.deviceDriverFinder.searchInstalled') }}</span>
+          <input
+            v-model="query"
+            type="search"
+            class="tns-input"
+            :placeholder="t('components.indiSetup.searchPlaceholder')"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </label>
+        <button
+          v-for="entry in searchResults"
+          :key="entry.driver"
+          type="button"
+          class="tns-btn-secondary text-xs!"
+          @click="select(entry)"
+        >
+          {{ entry.brand }}
+        </button>
+        <p v-if="query.trim() && !searchResults.length" class="text-sm text-content-muted">
+          {{ t('components.indiSetup.noMatch') }}
+        </p>
+      </template>
     </template>
 
     <template v-else>
@@ -111,12 +137,13 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import apiPinsService from '@/services/apiPinsService';
 import { apiStore } from '@/store/store';
 import Spinner from '@/components/helpers/Spinner.vue';
 import { installIndiDriver } from '@/components/pins/composables/installIndiDriver';
 import { extractIndiInstallErrorDetail } from '@/components/pins/composables/indiInstallUtils';
 import { DEVICE_MAP, applyIndiDriver } from '@/utils/equipmentDevices';
+import { fetchInstalledIndiDrivers } from '@/utils/indiDriverList';
+import { indiDriverLabel, prepareIndiDriverList, searchIndiDrivers } from '@/utils/indiSetup';
 import { DEVICE_BRANDS, brandAvailability, driverListTypes } from '@/utils/deviceDriverCatalog';
 
 /**
@@ -141,6 +168,18 @@ const isFocuser = props.deviceType === 'focuser';
 const brands = DEVICE_BRANDS[props.deviceType] ?? [];
 const selected = ref(null);
 const installedDrivers = ref([]);
+// The installed drivers of this type with their models, when PINS finds its drivers itself
+const catalogueDrivers = ref([]);
+const isCatalogue = ref(false);
+const query = ref('');
+const searchResults = computed(() =>
+  query.value.trim()
+    ? searchIndiDrivers(catalogueDrivers.value, query.value).map((driver) => ({
+        brand: indiDriverLabel(driver),
+        driver: driver.Name,
+      }))
+    : []
+);
 const loadingDrivers = ref(false);
 const driverListFailed = ref(false);
 const busy = ref(false);
@@ -169,13 +208,12 @@ async function loadInstalledDrivers() {
   loadingDrivers.value = true;
   driverListFailed.value = false;
   try {
-    const lists = await Promise.all(
-      driverListTypes(props.deviceType).map((type) => apiPinsService.getINDIDeviceList(type))
-    );
-    installedDrivers.value = lists.flatMap((response) => {
-      if (!Array.isArray(response?.Response)) throw new Error(response?.Error || 'no list');
-      return response.Response.map((driver) => driver.Name);
-    });
+    const list = await fetchInstalledIndiDrivers(driverListTypes(props.deviceType));
+    isCatalogue.value = list.isCatalogue;
+    catalogueDrivers.value = list.isCatalogue
+      ? prepareIndiDriverList(props.deviceType, list.drivers, '')
+      : [];
+    installedDrivers.value = list.drivers.map((driver) => driver.Name);
   } catch (error) {
     console.error('[BrandDriverFinder] INDI driver list failed:', error);
     driverListFailed.value = true;
@@ -190,8 +228,7 @@ async function install(entry) {
   try {
     result = await installIndiDriver({
       packageName: entry.package,
-      type: props.deviceType,
-      label: entry.brand,
+      ...(isCatalogue.value ? {} : { type: props.deviceType, label: entry.brand }),
     });
   } catch (error) {
     throw new Error(

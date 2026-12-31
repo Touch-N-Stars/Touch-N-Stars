@@ -250,7 +250,6 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronDownIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
-import apiPinsService from '@/services/apiPinsService';
 import { apiStore } from '@/store/store';
 import Spinner from '@/components/helpers/Spinner.vue';
 import IndiDriverSelect from '@/components/setupWizard/IndiDriverSelect.vue';
@@ -258,11 +257,13 @@ import Indi3rdpartyInstallPanel from '@/components/setupWizard/Indi3rdpartyInsta
 import { extractIndiInstallErrorDetail } from '@/components/pins/composables/indiInstallUtils';
 import { installIndiDriver } from '@/components/pins/composables/installIndiDriver';
 import { applyIndiDriver } from '@/utils/equipmentDevices';
+import { fetchInstalledIndiDrivers } from '@/utils/indiDriverList';
 import {
   MOUNT_DRIVERS,
   driverAvailability,
   mountDriverLabel,
   mountVendors,
+  searchInstalledMounts,
   searchMountModels,
 } from '@/utils/mountDriverCatalog';
 
@@ -291,6 +292,9 @@ const selectedConnection = ref(null);
 
 // Names from the plugin's INDI mount driver list; null until loaded.
 const installedDrivers = ref(null);
+// The same drivers with their models, when PINS finds its drivers itself; else empty.
+const catalogueDrivers = ref([]);
+const isCatalogue = ref(false);
 const loadingDrivers = ref(false);
 const driverListFailed = ref(false);
 
@@ -303,7 +307,10 @@ const errorText = ref('');
 const showAllDrivers = ref(false);
 const driverSelect = ref(null);
 
-const results = computed(() => searchMountModels(query.value));
+const results = computed(() => {
+  const known = searchMountModels(query.value);
+  return [...known, ...searchInstalledMounts(query.value, catalogueDrivers.value, known)];
+});
 const mountConnected = computed(() => Boolean(store.mountInfo?.Connected));
 const busy = computed(() => phase.value !== 'idle');
 const availability = computed(() =>
@@ -320,7 +327,12 @@ const isCurrentDriver = computed(
 watch(busy, (value) => emit('busy', value));
 
 function driverLabel(connection = selectedConnection.value) {
-  return connection ? mountDriverLabel(connection.driver) : '';
+  return connection ? labelOf(connection.driver) : '';
+}
+
+function labelOf(driver) {
+  if (MOUNT_DRIVERS[driver]) return mountDriverLabel(driver);
+  return catalogueDrivers.value.find((entry) => entry.Name === driver)?.Label || driver;
 }
 
 function clearMessages() {
@@ -352,9 +364,10 @@ async function loadInstalledDrivers() {
   loadingDrivers.value = true;
   driverListFailed.value = false;
   try {
-    const response = await apiPinsService.getINDIDeviceList('telescope');
-    if (!Array.isArray(response?.Response)) throw new Error(response?.Error || 'no list');
-    installedDrivers.value = response.Response.map((driver) => driver.Name);
+    const list = await fetchInstalledIndiDrivers(['telescope']);
+    isCatalogue.value = list.isCatalogue;
+    catalogueDrivers.value = list.isCatalogue ? list.drivers : [];
+    installedDrivers.value = list.drivers.map((driver) => driver.Name);
   } catch (error) {
     console.error('[MountDriverFinder] INDI driver list failed:', error);
     driverListFailed.value = true;
@@ -366,16 +379,16 @@ async function loadInstalledDrivers() {
 async function applyDriver(driver) {
   phase.value = 'applying';
   progressText.value = t('components.mountDriverFinder.applying', {
-    name: mountDriverLabel(driver),
+    name: labelOf(driver),
   });
   try {
     const { deviceId } = await applyIndiDriver('mountAction', driver);
     resultText.value = deviceId
       ? t('components.mountDriverFinder.applied', {
-          name: mountDriverLabel(driver),
+          name: labelOf(driver),
           device: deviceId,
         })
-      : t('components.mountDriverFinder.appliedPickDevice', { name: mountDriverLabel(driver) });
+      : t('components.mountDriverFinder.appliedPickDevice', { name: labelOf(driver) });
     // The plain driver list below shows the profile's driver; keep it in step.
     driverSelect.value?.loadDrivers();
     emit('applied', { driver, deviceId });
@@ -406,14 +419,13 @@ async function installAndUse() {
   clearMessages();
   phase.value = 'installing';
   progressText.value = t('components.mountDriverFinder.installing', {
-    name: mountDriverLabel(driver),
+    name: labelOf(driver),
   });
 
   try {
     const result = await installIndiDriver({
       packageName,
-      type: 'telescope',
-      label: mountDriverLabel(driver),
+      ...(isCatalogue.value ? {} : { type: 'telescope', label: labelOf(driver) }),
     });
     if (result !== 'installed') {
       errorText.value = t(`components.mountDriverFinder.${result}`, { name: packageName });
@@ -423,7 +435,7 @@ async function installAndUse() {
     await loadInstalledDrivers();
     if (!installedDrivers.value?.includes(driver)) {
       errorText.value = t('components.mountDriverFinder.installedButMissing', {
-        name: mountDriverLabel(driver),
+        name: labelOf(driver),
       });
       return;
     }

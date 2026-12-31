@@ -386,6 +386,10 @@
         "network": {
           "title": "네트워크 케이블(LAN)",
           "hint": "마운트가 PINS와 같은 네트워크에 있습니다. 이후 마운트 연결 설정에서 IP 주소를 입력하세요."
+        },
+        "installed": {
+          "title": "설치된 드라이버로",
+          "hint": "이 드라이버에 사용 중인 마운트가 나와 있습니다. 연결 방식(USB 포트 또는 네트워크 주소)은 마운트의 연결 설정에서 지정하세요."
         }
       }
     },
@@ -1139,7 +1143,20 @@
       "connecting": "{device} 연결 중…",
       "installing": "{label} 설치 중…",
       "installSuccess": "{label}이(가) 설치되었습니다. 이제 위의 드라이버 목록에 있습니다.",
-      "installFailed": "설치 실패: {message}"
+      "installFailed": "설치 실패: {message}",
+      "otherDrivers": "기타 드라이버",
+      "detected": "감지됨",
+      "driverNotInstalled": "설치되지 않음",
+      "check": {
+        "notInstalled": "INDI 서버가 설치되어 있지 않아 INDI 드라이버를 실행할 수 없습니다. 아래 명령으로 PINS에 설치한 후 다시 검색하세요.",
+        "foreignServer": "PINS에 필요한 포트를 다른 프로그램이 사용 중입니다({server}). 중지한 후 다시 검색하세요.",
+        "failed": "INDI 서버가 실행 중이 아닙니다. 다시 검색하면 시작됩니다.",
+        "log": "INDI 서버의 최근 메시지",
+        "withoutDevice": "시작되었지만 아직 장치를 찾지 못함: {drivers}",
+        "rescan": "설치된 드라이버 다시 검색",
+        "rescanFailed": "검색에 실패했습니다. 표시된 상태가 최신이 아닐 수 있습니다. PINS 연결을 확인한 후 다시 검색하세요.",
+        "starting": "INDI 서버가 아직 시작 중입니다."
+      }
     },
     "deviceProfile": {
       "loading": "장치를 불러오는 중…",
@@ -6801,7 +6818,8 @@
       "applied": "완료: \"{device}\"이(가) 선택되었습니다. 케이블을 꽂고 전원을 켠 뒤 \"연결\"을(를) 누르세요.",
       "appliedSeveral": "드라이버가 설정되었고 여러 장치를 찾았습니다. 장치 목록에서 사용할 장치를 선택하고 \"연결\"을 누르세요.",
       "appliedNoDevice": "드라이버가 설정되었지만 아직 장치를 찾지 못했습니다. 케이블을 꽂고 전원을 켠 뒤 장치 목록을 새로고침하고 선택한 다음 \"연결\"을 누르세요.",
-      "openButton": "드라이버 찾기: {device}"
+      "openButton": "드라이버 찾기: {device}",
+      "searchInstalled": "또는 설치된 드라이버에서 검색"
     }
   },
   "plugins": {
@@ -7035,6 +7053,34 @@
         "login": "로그인을 요청하면: 사용자 \"{user}\", 비밀번호 \"{password}\"(변경하지 않은 경우).",
         "outside": "사진은 {folder}에 저장됩니다. 공유 폴더는 {share}이므로 거기에 나타나지 않을 수 있습니다.",
         "openAccess": "켜져 있는 동안 이 네트워크의 누구나 비밀번호 없이 이 파일을 열고 변경하고 삭제할 수 있습니다."
+      },
+      "mcp": {
+        "title": "AI 접근 (MCP)",
+        "description": "Claude 같은 AI 클라이언트가 장비 상태를 읽고, 허용하면 제어할 수 있게 합니다.",
+        "broken": "PINS가 저장된 설정을 읽을 수 없어 AI 접근이 꺼져 있습니다. 다시 켜면 새 설정이 저장됩니다.",
+        "fromEnvironment": "회색으로 표시된 설정은 PINS의 PINS_MCP_* 변수로 고정되어 있으며 그곳에서만 변경할 수 있습니다.",
+        "failed": "변경하지 못했습니다: {error}",
+        "control": "제어 허용",
+        "controlOn": "접근 코드가 있는 AI 클라이언트는 마운트를 움직이고, 이미지를 촬영하고, 시퀀스를 시작할 수 있습니다.",
+        "controlOff": "AI 클라이언트는 읽기만 할 수 있습니다.",
+        "controlNeedsCode": "AI 클라이언트는 읽기만 할 수 있습니다. 제어를 허용하려면 접근 코드를 만드세요.",
+        "confirmControl": "접근 코드가 있는 AI 클라이언트가 마운트를 움직이고, 장치를 켜고 끄고, 시퀀스를 시작할 수 있게 됩니다. 신뢰할 수 있고 충돌 위험이 없을 때만 허용하세요.",
+        "code": "접근 코드",
+        "codeSet": "AI 클라이언트가 연결하려면 접근 코드가 필요합니다.",
+        "codeMissing": "코드가 없으면 이 네트워크의 누구나 장비 상태를 읽을 수 있습니다.",
+        "createCode": "코드 만들기",
+        "renewCode": "새 코드 만들기",
+        "removeCode": "코드 제거",
+        "confirmRenew": "현재 코드는 즉시 작동을 멈춥니다. 이후 모든 AI 클라이언트에 새 코드가 필요합니다.",
+        "confirmRemove": "이 코드를 쓰는 AI 클라이언트는 더 이상 연결할 수 없습니다. 이후 이 네트워크의 누구나 장비 상태를 읽을 수 있지만 제어할 수는 없습니다.",
+        "codeOnce": "지금 코드를 복사하세요. 이번 한 번만 표시됩니다.",
+        "codeUnclear": "PINS가 변경을 확인해 주지 않았습니다. 이전 코드가 더 이상 작동하지 않을 수 있습니다. AI 클라이언트가 연결되지 않으면 새 코드를 만드세요.",
+        "address": "AI 클라이언트용 주소",
+        "example": "Claude Code 예시",
+        "copy": "복사",
+        "copied": "복사됨",
+        "reconnect": "여기서 변경한 후에는 AI 클라이언트를 다시 연결하세요.",
+        "trustedNetwork": "연결이 암호화되지 않습니다. 신뢰하는 네트워크에서만 사용하세요."
       },
       "phd2Title": "PHD2 자동 시작",
       "phd2Running": "서비스가 실행 중입니다",

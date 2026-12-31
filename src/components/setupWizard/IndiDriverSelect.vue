@@ -8,11 +8,19 @@
       @change="applyDriver"
     >
       <option value="None">{{ t('components.setupWizard.driver.none') }}</option>
-      <option v-for="driver in drivers" :key="driver.Name" :value="driver.Name">
-        {{ driverLabel(driver) }}
+      <option v-for="driver in typedDrivers" :key="driver.Name" :value="driver.Name">
+        {{ optionLabel(driver) }}
       </option>
-      <!-- Set by the brand finder, but filed under another type in PINS' driver list -->
-      <option v-if="unlistedDriver" :value="unlistedDriver">{{ unlistedDriver }}</option>
+      <!-- Set by the brand finder, but filed under another type in PINS' driver list, or no
+           longer installed -->
+      <option v-if="unlistedDriver" :value="unlistedDriver.Name">
+        {{ optionLabel(unlistedDriver) }}
+      </option>
+      <optgroup v-if="otherDrivers.length" :label="t('components.indiSetup.otherDrivers')">
+        <option v-for="driver in otherDrivers" :key="driver.Name" :value="driver.Name">
+          {{ optionLabel(driver) }}
+        </option>
+      </optgroup>
     </select>
     <span v-if="loading" class="text-xs text-content-faint">
       {{ t('components.setupWizard.driver.loading') }}
@@ -36,7 +44,13 @@ import { useI18n } from 'vue-i18n';
 import { apiStore } from '@/store/store';
 import { applyIndiDriver, isUnlistedIndiDriver } from '@/utils/equipmentDevices';
 import { fetchIndiDriverList } from '@/utils/indiDriverList';
-import { indiDriverLabel as driverLabel, prepareIndiDriverList } from '@/utils/indiSetup';
+import {
+  indiDriverLabel,
+  isMissingIndiDriver,
+  isUntypedIndiDriver,
+  prepareIndiDriverList,
+  unlistedIndiDriverEntry,
+} from '@/utils/indiSetup';
 
 /**
  * Single-device INDI driver picker for the setup wizard and the simple mode card. The device
@@ -60,6 +74,10 @@ const { t } = useI18n();
 const store = apiStore();
 
 const drivers = ref([]);
+// As PINS lists them, also the drivers of other types; tells what an unlisted driver is
+const allDrivers = ref([]);
+const typedDrivers = computed(() => drivers.value.filter((d) => !isUntypedIndiDriver(d)));
+const otherDrivers = computed(() => drivers.value.filter(isUntypedIndiDriver));
 const selectedDriver = ref('None');
 const loading = ref(false);
 const saving = ref(false);
@@ -68,9 +86,18 @@ const resultText = ref('');
 
 const unlistedDriver = computed(() => {
   const name = selectedDriver.value;
-  if (loading.value) return '';
-  return isUnlistedIndiDriver(props.deviceType, name, drivers.value) ? name : '';
+  if (loading.value || !isUnlistedIndiDriver(props.deviceType, name, drivers.value)) return null;
+  // A failed list says nothing about the driver
+  return unlistedIndiDriverEntry(name, allDrivers.value);
 });
+
+function optionLabel(driver) {
+  const label = indiDriverLabel(driver);
+  if (isMissingIndiDriver(driver)) {
+    return `${label} (${t('components.indiSetup.driverNotInstalled')})`;
+  }
+  return driver.Detected ? `${label} (${t('components.indiSetup.detected')})` : label;
+}
 
 async function loadDrivers() {
   loading.value = true;
@@ -79,14 +106,12 @@ async function loadDrivers() {
   resultText.value = '';
   try {
     // No current driver here: unlistedDriver adds it, and keeps doing so when it changes
-    drivers.value = prepareIndiDriverList(
-      props.deviceType,
-      await fetchIndiDriverList(props.deviceType),
-      ''
-    );
+    allDrivers.value = await fetchIndiDriverList(props.deviceType);
+    drivers.value = prepareIndiDriverList(props.deviceType, allDrivers.value, '');
   } catch (error) {
     console.error('[PinsWizard] INDI driver list failed:', error);
     // An older list could offer drivers that are gone by now
+    allDrivers.value = [];
     drivers.value = [];
     errorMessage.value = t('components.setupWizard.driver.listFailed', {
       message: error.message,

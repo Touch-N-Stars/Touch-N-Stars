@@ -147,7 +147,7 @@
                     class="tns-select"
                     :disabled="isRowSaving(row) || disabled"
                   >
-                    <option v-for="type in TYPE_OPTIONS" :key="type" :value="type">
+                    <option v-for="type in typeOptions" :key="type" :value="type">
                       {{ type }}
                     </option>
                   </select>
@@ -232,7 +232,7 @@
                           class="tns-select"
                           :disabled="isRowSaving(row) || disabled"
                         >
-                          <option v-for="type in TYPE_OPTIONS" :key="type" :value="type">
+                          <option v-for="type in typeOptions" :key="type" :value="type">
                             {{ type }}
                           </option>
                         </select>
@@ -307,6 +307,9 @@ const TYPE_OPTIONS = Object.freeze([
   'weather',
 ]);
 
+// Newer daemons answer with a section for these and accept them, older ones refuse them.
+const NEW_TYPE_OPTIONS = Object.freeze(['dome', 'safetymonitor']);
+
 const TYPE_ALIASES = Object.freeze({
   cameras: 'camera',
   ccd: 'camera',
@@ -342,6 +345,11 @@ const rows = ref([]);
 const savingByEntryName = ref({});
 const rowMessages = ref({});
 
+const typeOptions = computed(() => [
+  ...TYPE_OPTIONS,
+  ...NEW_TYPE_OPTIONS.filter((type) => registry.value?.entriesByType?.[type]),
+]);
+
 const anySaving = computed(() => {
   return Object.values(savingByEntryName.value).some(Boolean);
 });
@@ -369,7 +377,7 @@ function normalizeType(type) {
   }
 
   const alias = TYPE_ALIASES[raw] || raw;
-  if (TYPE_OPTIONS.includes(alias)) {
+  if (typeOptions.value.includes(alias)) {
     return alias;
   }
 
@@ -539,7 +547,7 @@ function validateRow(row) {
     };
   }
 
-  if (!TYPE_OPTIONS.includes(normalizedType)) {
+  if (!typeOptions.value.includes(normalizedType)) {
     return {
       isValid: false,
       message: t('plugins.pins.indiRegistryModalTypeInvalid'),

@@ -345,6 +345,10 @@
         "network": {
           "title": "网线 (LAN)",
           "hint": "赤道仪与 PINS 在同一网络中。之后请在赤道仪的连接设置中输入其 IP 地址。"
+        },
+        "installed": {
+          "title": "使用已安装的驱动",
+          "hint": "此驱动列出了你的赤道仪。请在赤道仪的连接设置中设置连接方式：USB 端口或网络地址。"
         }
       }
     },
@@ -1098,7 +1102,20 @@
       "connecting": "正在连接 {device}…",
       "installing": "正在安装 {label}…",
       "installSuccess": "{label} 已安装，现在位于上方的驱动列表中。",
-      "installFailed": "安装失败：{message}"
+      "installFailed": "安装失败：{message}",
+      "otherDrivers": "其他驱动",
+      "detected": "已检测到",
+      "driverNotInstalled": "未安装",
+      "check": {
+        "notInstalled": "INDI 服务器未安装，因此无法运行任何 INDI 驱动。请用下面的命令在 PINS 上安装，然后重新搜索。",
+        "foreignServer": "另一个程序占用了 PINS 需要的端口（{server}）。请停止它，然后重新搜索。",
+        "failed": "INDI 服务器未运行。重新搜索即可启动它。",
+        "log": "INDI 服务器的最新消息",
+        "withoutDevice": "已启动，但尚未找到设备：{drivers}",
+        "rescan": "重新搜索已安装的驱动",
+        "rescanFailed": "搜索失败。显示的状态可能已过时。请检查与 PINS 的连接，然后重新搜索。",
+        "starting": "INDI 服务器仍在启动。"
+      }
     },
     "deviceProfile": {
       "loading": "正在加载你的设备…",
@@ -6801,7 +6818,8 @@
       "applied": "完成：已选择“{device}”。请插好设备、打开电源，然后点按“连接”。",
       "appliedSeveral": "驱动已设置，并找到多个设备。请在设备列表中选择你的设备，然后点按“连接”。",
       "appliedNoDevice": "驱动已设置，但尚未找到设备。请插好设备、打开电源，刷新设备列表，选择设备，然后点按“连接”。",
-      "openButton": "查找驱动：{device}"
+      "openButton": "查找驱动：{device}",
+      "searchInstalled": "或在已安装的驱动中搜索"
     }
   },
   "plugins": {
@@ -7035,6 +7053,34 @@
         "login": "如果要求登录：用户“{user}”，密码“{password}”（未更改的情况下）。",
         "outside": "你的照片保存在 {folder}。共享的是 {share}，因此可能不会显示在那里。",
         "openAccess": "开启期间，此网络中的任何人都可以无需密码打开、更改和删除这些文件。"
+      },
+      "mcp": {
+        "title": "AI 访问 (MCP)",
+        "description": "允许 Claude 等 AI 客户端读取设备状态，并在您允许时进行控制。",
+        "broken": "PINS 无法读取已保存的设置，因此 AI 访问已关闭。重新开启即可保存新的设置。",
+        "fromEnvironment": "灰色的设置由 PINS 上的 PINS_MCP_* 变量固定，只能在那里更改。",
+        "failed": "更改未成功：{error}",
+        "control": "允许控制",
+        "controlOn": "持有访问码的 AI 客户端可以移动赤道仪、拍摄图像并启动序列。",
+        "controlOff": "AI 客户端只能读取。",
+        "controlNeedsCode": "AI 客户端只能读取。创建访问码后才能允许控制。",
+        "confirmControl": "持有访问码的 AI 客户端将可以移动赤道仪、开关设备并启动序列。请仅在您信任它们且不会发生碰撞时允许。",
+        "code": "访问码",
+        "codeSet": "AI 客户端需要访问码才能连接。",
+        "codeMissing": "没有访问码时，此网络中的任何人都可以读取设备状态。",
+        "createCode": "创建访问码",
+        "renewCode": "创建新访问码",
+        "removeCode": "删除访问码",
+        "confirmRenew": "当前访问码会立即失效。之后每个 AI 客户端都需要新的访问码。",
+        "confirmRemove": "使用此访问码的 AI 客户端将无法再连接。之后此网络中的任何人都可以读取设备状态，但不能控制。",
+        "codeOnce": "请立即复制访问码。它只显示这一次。",
+        "codeUnclear": "PINS 没有确认此更改。之前的访问码可能已失效。如果 AI 客户端无法再连接，请创建新的访问码。",
+        "address": "AI 客户端的地址",
+        "example": "Claude Code 示例",
+        "copy": "复制",
+        "copied": "已复制",
+        "reconnect": "在此处更改后，请重新连接 AI 客户端。",
+        "trustedNetwork": "连接未加密。请仅在您信任的网络中使用。"
       },
       "phd2Title": "PHD2 自动启动",
       "phd2Running": "服务当前正在运行",

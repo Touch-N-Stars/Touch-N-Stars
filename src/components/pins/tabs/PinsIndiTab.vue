@@ -20,6 +20,7 @@
       :selected-item="selectedDriver"
       :installing="isDriverInstalling"
       :error-message="installError"
+      :ask-details="!isCatalogue"
       @close="closeInstallModal"
       @confirm="installDriver"
     />
@@ -54,6 +55,7 @@ const {
   showInstallModal,
   showRegistryModal,
   installError,
+  isCatalogue,
   loadDrivers,
   openInstallModal,
   closeInstallModal,

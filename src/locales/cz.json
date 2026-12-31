@@ -345,6 +345,10 @@
         "network": {
           "title": "Síťový kabel (LAN)",
           "hint": "Montáž je ve stejné síti jako PINS. Poté zadejte její IP adresu v nastavení připojení montáže."
+        },
+        "installed": {
+          "title": "S nainstalovaným ovladačem",
+          "hint": "Tento ovladač uvádí vaši montáž. Připojení, USB port nebo síťovou adresu, nastavte v nastavení připojení montáže."
         }
       }
     },
@@ -1098,7 +1102,20 @@
       "connecting": "Připojuje se {device}…",
       "installing": "Instaluje se {label}…",
       "installSuccess": "{label} je nainstalováno a je teď v seznamu ovladačů nahoře.",
-      "installFailed": "Instalace se nezdařila: {message}"
+      "installFailed": "Instalace se nezdařila: {message}",
+      "otherDrivers": "Další ovladače",
+      "detected": "rozpoznáno",
+      "driverNotInstalled": "není nainstalován",
+      "check": {
+        "notInstalled": "Server INDI není nainstalován, proto nemůže běžet žádný ovladač INDI. Nainstaluj ho na PINS příkazem níže a pak hledej znovu.",
+        "foreignServer": "Port, který PINS potřebuje, používá jiný program ({server}). Zastav ho a pak hledej znovu.",
+        "failed": "Server INDI neběží. Spustíš ho novým hledáním.",
+        "log": "Poslední zprávy serveru INDI",
+        "withoutDevice": "Spuštěno, ale zatím bez nalezeného zařízení: {drivers}",
+        "rescan": "Znovu hledat nainstalované ovladače",
+        "rescanFailed": "Hledání selhalo. Zobrazený stav může být zastaralý. Zkontrolujte připojení k PINS a hledejte znovu.",
+        "starting": "Server INDI se ještě spouští."
+      }
     },
     "deviceProfile": {
       "loading": "Načítají se tvá zařízení…",
@@ -6801,7 +6818,8 @@
       "applied": "Hotovo: je vybráno „{device}“. Připoj ho kabelem, zapni a klepni na „Připojit“.",
       "appliedSeveral": "Ovladač je nastaven a našel více zařízení. Vyber to své v seznamu zařízení a klepni na „Připojit“.",
       "appliedNoDevice": "Ovladač je nastaven, ale zatím nebylo nalezeno žádné zařízení. Připoj ho kabelem, zapni, obnov seznam zařízení, vyber ho a klepni na „Připojit“.",
-      "openButton": "Najít ovladač: {device}"
+      "openButton": "Najít ovladač: {device}",
+      "searchInstalled": "Nebo hledat v nainstalovaných ovladačích"
     }
   },
   "plugins": {
@@ -7035,6 +7053,34 @@
         "login": "Pokud se zobrazí přihlášení: uživatel „{user}“, heslo „{password}“, pokud nebylo změněno.",
         "outside": "Tvé snímky se ukládají do {folder}. Sdílení ukazuje {share}, proto se tam možná neobjeví.",
         "openAccess": "Dokud je zapnuté, může kdokoli v této síti tyto soubory bez hesla otevřít, změnit a smazat."
+      },
+      "mcp": {
+        "title": "Přístup AI (MCP)",
+        "description": "Umožní klientovi AI, jako je Claude, číst stav sestavy a s tvým svolením ji i ovládat.",
+        "broken": "PINS nemůže přečíst uložená nastavení, proto je přístup AI vypnutý. Zapni ho znovu, aby se uložila nová.",
+        "fromEnvironment": "Zašedlá nastavení jsou v PINS pevně dána proměnnými PINS_MCP_* a lze je změnit jen tam.",
+        "failed": "Změna se nezdařila: {error}",
+        "control": "Povolit ovládání",
+        "controlOn": "Klienti AI s přístupovým kódem mohou pohybovat montáží, pořizovat snímky a spouštět sekvence.",
+        "controlOff": "Klienti AI mohou jen číst.",
+        "controlNeedsCode": "Klienti AI mohou jen číst. Pro povolení ovládání vytvoř přístupový kód.",
+        "confirmControl": "Klienti AI s přístupovým kódem pak mohou pohybovat montáží, spínat zařízení a spouštět sekvence. Povol to jen tehdy, když jim důvěřuješ a nic se nemůže srazit.",
+        "code": "Přístupový kód",
+        "codeSet": "Klienti AI potřebují k připojení přístupový kód.",
+        "codeMissing": "Bez kódu může stav sestavy číst kdokoli v této síti.",
+        "createCode": "Vytvořit kód",
+        "renewCode": "Vytvořit nový kód",
+        "removeCode": "Odebrat kód",
+        "confirmRenew": "Současný kód okamžitě přestane platit. Každý klient AI pak potřebuje nový.",
+        "confirmRemove": "Klienti AI s tímto kódem se už nepřipojí. Potom může kdokoli v této síti číst stav sestavy, ale ne ji ovládat.",
+        "codeOnce": "Zkopíruj kód teď. Zobrazí se jen jednou.",
+        "codeUnclear": "PINS změnu nepotvrdil. Předchozí kód už nemusí platit. Pokud se klient AI nemůže připojit, vytvořte nový kód.",
+        "address": "Adresa pro klienta AI",
+        "example": "Příklad pro Claude Code",
+        "copy": "Kopírovat",
+        "copied": "Zkopírováno",
+        "reconnect": "Po změně zde klienta AI znovu připoj.",
+        "trustedNetwork": "Připojení není šifrované. Používej ho jen v síti, které důvěřuješ."
       },
       "phd2Title": "Automatické spuštění PHD2",
       "phd2Running": "Služba aktuálně běží",

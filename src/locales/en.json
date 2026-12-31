@@ -386,6 +386,10 @@
         "network": {
           "title": "Network cable (LAN)",
           "hint": "The mount is on the same network as PINS. Afterwards enter its IP address in the mount's connection settings."
+        },
+        "installed": {
+          "title": "With the installed driver",
+          "hint": "This driver names your mount. Set the connection, USB port or network address, in the mount's connection settings."
         }
       }
     },
@@ -1139,7 +1143,20 @@
       "connecting": "Connecting {device}…",
       "installing": "Installing {label}…",
       "installSuccess": "{label} installed. It is now in the driver list above.",
-      "installFailed": "Installation failed: {message}"
+      "installFailed": "Installation failed: {message}",
+      "otherDrivers": "Other drivers",
+      "detected": "detected",
+      "driverNotInstalled": "not installed",
+      "check": {
+        "notInstalled": "The INDI server is not installed, so no INDI driver can run. Install it on PINS with the command below, then search again.",
+        "foreignServer": "Another program uses the port PINS needs ({server}). Stop it, then search again.",
+        "failed": "The INDI server is not running. Search again to start it.",
+        "log": "Last messages of the INDI server",
+        "withoutDevice": "Started, but no device found yet: {drivers}",
+        "rescan": "Search for installed drivers again",
+        "rescanFailed": "The search failed. The state shown may be out of date. Check the connection to PINS and search again.",
+        "starting": "The INDI server is still starting."
+      }
     },
     "deviceProfile": {
       "loading": "Loading your devices…",
@@ -6801,7 +6818,8 @@
       "applied": "Done: “{device}” is selected. Plug it in, switch it on and tap Connect.",
       "appliedSeveral": "The driver is set and found several devices. Choose yours in the device list and tap Connect.",
       "appliedNoDevice": "The driver is set, but no device was found yet. Plug it in, switch it on, refresh the device list, choose it and tap Connect.",
-      "openButton": "Find driver: {device}"
+      "openButton": "Find driver: {device}",
+      "searchInstalled": "Or search the installed drivers"
     }
   },
   "plugins": {
@@ -7194,6 +7212,34 @@
         "login": "If it asks for a login: user “{user}”, password “{password}” unless it was changed.",
         "outside": "Your pictures are saved in {folder}. The share shows {share}, so they may not appear there.",
         "openAccess": "While it is on, anyone in this network can open, change and delete these files without a password."
+      },
+      "mcp": {
+        "title": "AI access (MCP)",
+        "description": "Lets an AI client such as Claude read the state of the rig and, if you allow it, control it.",
+        "broken": "PINS cannot read the saved settings, so AI access is off. Switch it on again to save new ones.",
+        "fromEnvironment": "Greyed-out settings are fixed on PINS by PINS_MCP_* variables and can only be changed there.",
+        "failed": "The change did not work: {error}",
+        "control": "Allow control",
+        "controlOn": "AI clients with the access code can move the mount, take images and start sequences.",
+        "controlOff": "AI clients can only read.",
+        "controlNeedsCode": "AI clients can only read. Create an access code to allow control.",
+        "confirmControl": "AI clients with the access code can then move the mount, switch devices and start sequences. Only allow this if you trust them and nothing can collide.",
+        "code": "Access code",
+        "codeSet": "AI clients need the access code to connect.",
+        "codeMissing": "Without a code, anyone in this network can read the state of the rig.",
+        "createCode": "Create code",
+        "renewCode": "Create new code",
+        "removeCode": "Remove code",
+        "confirmRenew": "The current code stops working at once. Every AI client then needs the new one.",
+        "confirmRemove": "AI clients with this code can no longer connect. After that, anyone in this network can read the state of the rig, but not control it.",
+        "codeOnce": "Copy the code now. It is shown only this once.",
+        "codeUnclear": "PINS did not confirm the change. The previous code may no longer work. If an AI client can no longer connect, create a new code.",
+        "address": "Address for the AI client",
+        "example": "Example for Claude Code",
+        "copy": "Copy",
+        "copied": "Copied",
+        "reconnect": "Reconnect the AI client after a change here.",
+        "trustedNetwork": "The connection is not encrypted. Use it only in a network you trust."
       },
       "phd2Title": "PHD2 Autostart",
       "phd2Running": "Service is currently running",

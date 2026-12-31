@@ -134,3 +134,24 @@ test('a job the daemon lost leaves the result open instead of claiming failure',
   assert.notEqual(job.runner.status.value, 'Success');
   assert.equal(job.settled(), 1);
 });
+
+test('installIndiDriver: searches for drivers after the install, with or without a type', async (t) => {
+  const payloads = [];
+  let rescans = 0;
+  stub(t, 'getPinsIndi3rdpartyPackages', async () => packageList);
+  stub(t, 'installPinsIndi3rdparty', async (payload) => {
+    payloads.push(payload);
+    return {};
+  });
+  stub(t, 'rescanINDIDrivers', async () => {
+    rescans += 1;
+    return false; // an older plugin; the install still counts
+  });
+  assert.equal(await installIndiDriver(driver), 'installed');
+  assert.equal(await installIndiDriver({ packageName: 'indi-foo' }), 'installed');
+  assert.deepEqual(payloads, [
+    { assetName: 'indi-foo.deb', type: 'telescope', label: 'Foo' },
+    { assetName: 'indi-foo.deb' },
+  ]);
+  assert.equal(rescans, 2);
+});
