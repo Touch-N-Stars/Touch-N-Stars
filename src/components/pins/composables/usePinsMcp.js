@@ -26,6 +26,11 @@ const createState = () => ({
   codeUnclear: ref(false),
   cards: 0,
   forgetting: undefined,
+  // Creation time PINS gave for the code in `token`
+  tokenCreated: undefined,
+  // Counts what brought new settings, so that an answer asked for earlier cannot undo it
+  asked: 0,
+  applied: 0,
 });
 
 // Per rig, in memory only: a code must never end up in the storage of the phone.
@@ -83,10 +88,23 @@ export function usePinsMcp(api, { rig = '', keepCodeMs = KEEP_CODE_MS } = {}) {
     )
   );
 
+  // The code on screen only stays while PINS still has that one: another device may have renewed
+  // or removed it.
+  function apply(answer, ask) {
+    if (ask < state.applied) return;
+    state.applied = ask;
+    settings.value = answer;
+    if (token.value && answer && !isCurrentCode(answer)) token.value = '';
+  }
+
+  const isCurrentCode = (answer) =>
+    Boolean(answer.HasToken) && answer.TokenCreated === state.tokenCreated;
+
   async function load() {
+    const ask = ++state.asked;
     const answer = await api.getMcpSettings();
     // A change that is running brings its own, newer settings.
-    if (!busy.value) settings.value = answer;
+    if (!busy.value) apply(answer, ask);
   }
 
   async function change(action) {
@@ -98,10 +116,13 @@ export function usePinsMcp(api, { rig = '', keepCodeMs = KEEP_CODE_MS } = {}) {
     } catch (failure) {
       // Another device may have changed the settings in between. While PINS does not answer, the
       // ones on screen stay: without settings the card would disappear along with the error.
-      settings.value = (await api.getMcpSettings()) ?? settings.value;
+      const answer = await api.getMcpSettings();
+      if (answer) apply(answer, ++state.asked);
       error.value = failure?.message || String(failure);
     } finally {
       busy.value = false;
+      // Whatever was asked before the change ended is older than its result.
+      state.applied = ++state.asked;
       forgetCodeLater();
     }
   }
@@ -124,24 +145,25 @@ export function usePinsMcp(api, { rig = '', keepCodeMs = KEEP_CODE_MS } = {}) {
 
   const setEnabled = (enabled) =>
     change(async () => {
-      settings.value = await api.setMcpSettings({ Enabled: enabled });
+      apply(await api.setMcpSettings({ Enabled: enabled }), ++state.asked);
     });
 
   const setControl = (control) =>
     change(async () => {
-      settings.value = await api.setMcpSettings({ Control: control });
+      apply(await api.setMcpSettings({ Control: control }), ++state.asked);
     });
 
   const createToken = () =>
     changeToken(async () => {
       const answer = await api.createMcpToken();
       token.value = answer.Token;
-      settings.value = answer.Settings;
+      state.tokenCreated = answer.Settings?.TokenCreated;
+      apply(answer.Settings, ++state.asked);
     });
 
   const removeToken = () =>
     changeToken(async () => {
-      settings.value = await api.removeMcpToken();
+      apply(await api.removeMcpToken(), ++state.asked);
     });
 
   return {

@@ -171,6 +171,83 @@ test('a code that arrives while the phone is turned shows up in the new card, of
   after.detach();
 });
 
+const withCode = (TokenCreated) => ({ ...READ_ONLY, HasToken: true, TokenCreated });
+
+for (const [name, now] of [
+  ['renewed', withCode('b')],
+  ['removed', READ_ONLY],
+  ['replaced by a variable on PINS', { ...withCode(null), TokenFromEnvironment: true }],
+]) {
+  test(`a code ${name} on another device is gone when the page opens again`, async () => {
+    let settings = withCode('a');
+    const api = fakeApi({
+      getMcpSettings: async () => settings,
+      createMcpToken: async () => ({ Token: 'pins-a', Settings: settings }),
+    });
+    const rig = `second device: ${name}`;
+    const before = usePinsMcp(api, { rig });
+    before.attach();
+    await before.createToken();
+    before.detach();
+
+    const turned = usePinsMcp(api, { rig });
+    turned.attach();
+    await turned.load();
+    assert.equal(turned.token.value, 'pins-a', 'the same code survives turning the phone');
+    turned.detach();
+
+    settings = now;
+    const after = usePinsMcp(api, { rig });
+    after.attach();
+    await after.load();
+    assert.equal(after.token.value, '');
+    assert.deepEqual(after.settings.value, now);
+    after.detach();
+  });
+}
+
+test('a code renewed on another device also goes when this one changes a setting', async () => {
+  const api = fakeApi({
+    createMcpToken: async () => ({ Token: 'pins-a', Settings: withCode('a') }),
+    setMcpSettings: async () => withCode('b'),
+  });
+  const mcp = usePinsMcp(api);
+  await mcp.createToken();
+  await mcp.setControl(true);
+  assert.equal(mcp.token.value, '');
+});
+
+test('while PINS does not answer, the code stays', async () => {
+  const mcp = usePinsMcp(fakeApi({ getMcpSettings: async () => null }));
+  await mcp.createToken();
+  await mcp.load();
+  assert.equal(mcp.token.value, 'pins-new');
+});
+
+test('answers that overtake each other: only the newest question counts', async () => {
+  const answers = [];
+  const api = fakeApi({
+    getMcpSettings: () => new Promise((done) => answers.push(done)),
+    createMcpToken: async () => ({ Token: 'pins-b', Settings: withCode('b') }),
+  });
+  const mcp = usePinsMcp(api);
+  const beforeTheChange = mcp.load();
+  await mcp.createToken();
+  answers[0](withCode('a'));
+  await beforeTheChange;
+  assert.equal(mcp.token.value, 'pins-b');
+  assert.equal(mcp.settings.value.TokenCreated, 'b');
+
+  const first = mcp.load();
+  const second = mcp.load();
+  answers[2](withCode('c'));
+  await second;
+  answers[1](withCode('b'));
+  await first;
+  assert.equal(mcp.settings.value.TokenCreated, 'c');
+  assert.equal(mcp.token.value, '');
+});
+
 test('a code is forgotten some time after the card is gone', async () => {
   const mcp = usePinsMcp(fakeApi(), { rig: 'left', keepCodeMs: 5 });
   mcp.attach();
