@@ -36,7 +36,7 @@
 
     <!-- No Ports Message -->
     <div v-if="!buckPort && !pwmPort" class="p-4 bg-gray-800/30 border border-gray-600 rounded-lg">
-      <p class="text-gray-400 text-sm">{{ $t('common.noPorts') }}</p>
+      <p class="text-gray-400 text-sm">{{ $t('plugins.pinsDevices.ports.noPorts') }}</p>
     </div>
   </div>
 </template>

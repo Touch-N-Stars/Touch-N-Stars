@@ -285,7 +285,7 @@ const openVoltagePicker = () => {
   const currentVoltage = props.port?.SetVoltage || 12;
 
   openPicker(
-    'common.voltage',
+    'plugins.pinsDevices.ports.voltage',
     minVoltage,
     maxVoltage,
     0.1,
