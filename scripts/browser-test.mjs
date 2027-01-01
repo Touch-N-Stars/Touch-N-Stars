@@ -278,9 +278,40 @@ const FOCUSER_PINS_SETTINGS = {
   MotorSpeeds: ['Slow', 'Normal', 'Fast'],
   MotorSpeed: 1,
 };
+let predictiveFailure = false;
+const PREDICTIVE_STATUS = {
+  Success: true,
+  Installed: true,
+  Response: {
+    State: 'learning',
+    Temperature: -2.5,
+    Samples: 85,
+    LastSample: '2026-10-12T21:40:00Z',
+    Filter: 'L',
+    Prediction: 31102,
+    CoolingTimeConstantMinutes: 60,
+    PredictionUncertaintySteps: 12,
+    Coefficient: 138.6,
+    History: [
+      {
+        Time: '2026-10-12T21:20:00Z',
+        Filter: 'L',
+        Temperature: -2,
+        Position: 31190,
+        Predicted: 31182,
+        Direct: 31211,
+        Error: -8,
+      },
+    ],
+  },
+};
 const FOCUSER_PLUGIN_ROUTES = {
   '/api/autofocus/info': focuserRoute({ Success: true, autofocus_running: false, afError: false }),
   '/api/hocusfocus/status': focuserRoute({ Success: true }),
+  '/api/predictive-focus/status': () => {
+    if (!focuserFixtures) return undefined;
+    return predictiveFailure ? { Success: false, StatusCode: 500 } : PREDICTIVE_STATUS;
+  },
 };
 
 // The PINS daemon answers only while checkPins runs; elsewhere it stays a 404.
@@ -1158,6 +1189,36 @@ async function checkFocuser(page, viewportName) {
   await page.waitFor(`!!${STORES}.focuserStore.focuserSettings`, 'the PINS focuser settings');
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   await check('/autofocus PINS', 'focuser-pins');
+  await openTab('Predictive Focus');
+  await page.waitFor(
+    `document.body.innerText.includes('−8') || document.body.innerText.includes('-8')`,
+    'focus prediction error'
+  );
+  await page.waitFor(
+    `document.body.innerText.includes('31102 ± 12 steps') && document.body.innerText.includes('60 min')`,
+    'focus uncertainty and cooling time constant'
+  );
+  await check('/autofocus predictive', 'focuser-predictive');
+
+  const predictionVisible = `document.body.innerText.includes('31102 ± 12 steps')`;
+  const warningVisible = `document.body.innerText.includes('Could not refresh Predictive Focus')`;
+  predictiveFailure = true;
+  await page.waitFor(
+    `${predictionVisible} && ${warningVisible}`,
+    'cached focus with a refresh warning'
+  );
+  await check('/autofocus predictive stale', 'focuser-predictive-stale');
+  await page.evaluate(`${STORES}.store.isTnsPluginConnected = false`);
+  await page.evaluate(WAIT_FOR_QUIET_DOM);
+  if (!(await page.evaluate(predictionVisible))) {
+    failures.push(`${viewportName}: disconnected from the Predictive Focus tab`);
+  }
+  predictiveFailure = false;
+  await page.evaluate(`${STORES}.store.isTnsPluginConnected = true`);
+  await page.waitFor(
+    `${predictionVisible} && !${warningVisible}`,
+    'Predictive Focus to recover in place'
+  );
   await openTab('Settings');
   await visitSettingsTabs('/autofocus settings PINS', 'focuser-settings-pins');
   await openTab('Aberration Inspector');

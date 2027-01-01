@@ -1,7 +1,11 @@
 import axios from 'axios';
-import { getUrls } from './core';
+import { getUrls, simpleGetRequest } from './core';
 
 export default {
+  predictiveFocusStatus() {
+    return simpleGetRequest(`${getUrls().API_URL}predictive-focus/status`, { timeout: 5000 });
+  },
+
   // --------------------------------- Night Summary Plugin ---------------------------------
   nightsummary: {
     async getStatus() {

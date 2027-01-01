@@ -38,9 +38,11 @@ test('the two APIs target different ports: plugin API uses the instance port, Ad
 
   await apiService.fetchTnsPluginVersion(); // TNS plugin API
   await apiService.fetchApiVersion(); // Advanced API (v2)
+  await apiService.predictiveFocusStatus();
 
   assert.equal(calls[0].url, 'http://10.0.0.5:5000/api/version');
   assert.equal(calls[1].url, 'http://10.0.0.5:1888/v2/api/version');
+  assert.equal(calls[2].url, 'http://10.0.0.5:5000/api/predictive-focus/status');
 });
 
 test('URLs are rebuilt per request - an instance switch redirects every call', async (t) => {
