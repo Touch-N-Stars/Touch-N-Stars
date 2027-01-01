@@ -13,6 +13,7 @@ const props = defineProps({
   // SelectedCurve from the optimizer state: Points/CorePoints/RecoveryPoints ({X, Y, ErrorY}),
   // FitCurve ({X, Y}) and Minimum ({X, Y}).
   curve: { type: Object, required: true },
+  stars: { type: Array, default: () => [] },
 });
 
 const { t } = useI18n();
@@ -21,10 +22,10 @@ const L = (key) => t(`components.focuser.hocus.optimizer.${key}`);
 const canvas = ref(null);
 let chart = null;
 
-const toPoint = (p) => ({ x: p.X, y: p.Y, errorY: p.ErrorY || 0 });
-
 function datasets() {
   const c = props.curve;
+  const counts = new Map(props.stars.map((row) => [row.FocuserPosition, row.CountsText]));
+  const toPoint = (p) => ({ x: p.X, y: p.Y, errorY: p.ErrorY || 0, stars: counts.get(p.X) });
   // The desktop draws the sweep's core points and the focus-recovery points apart; without a split,
   // every point is a core point.
   const core = (c.CorePoints?.length ? c.CorePoints : c.Points) || [];
@@ -60,7 +61,7 @@ function datasets() {
       tension: 0.3,
     });
   }
-  if (Number.isFinite(c.Minimum?.X) && Number.isFinite(c.Minimum?.Y)) {
+  if (c.HasFit !== false && Number.isFinite(c.Minimum?.X) && Number.isFinite(c.Minimum?.Y)) {
     out.push({
       label: L('chartMinimum'),
       data: [{ x: c.Minimum.X, y: c.Minimum.Y }],
@@ -127,7 +128,14 @@ function render() {
       responsive: true,
       maintainAspectRatio: false,
       animation: { duration: 0 },
-      plugins: { legend: { labels: { color: '#e5e7eb' } } },
+      plugins: {
+        legend: { labels: { color: '#e5e7eb' } },
+        tooltip: {
+          callbacks: {
+            afterLabel: ({ raw }) => (raw.stars ? `${L('stars')} · ${raw.stars}` : ''),
+          },
+        },
+      },
       scales: {
         x: { type: 'linear', ...axis(L('chartFocuserPosition')) },
         y: axis(L('chartHFR')),

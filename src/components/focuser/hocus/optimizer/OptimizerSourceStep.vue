@@ -55,22 +55,65 @@
       />
     </div>
 
-    <!-- Saved run: the same attempt folders "Load Saved AF" offers -->
+    <!-- Capture advice is based on the first attempt. -->
     <div v-if="v.IsReplay" class="flex flex-col gap-2">
-      <label class="text-sm font-medium text-content">{{ L('savedRun') }}</label>
       <p v-if="loadingRuns" class="text-sm text-content-muted">{{ L('loadingRuns') }}</p>
+      <div v-else-if="runListFailed" class="flex flex-col gap-2">
+        <p class="text-sm text-status-warn">{{ L('runListFailed') }}</p>
+        <button type="button" class="tns-btn-secondary min-h-touch" @click="emit('retry')">
+          {{ t('components.focuser.hocus.starDetection.retry') }}
+        </button>
+      </div>
       <p v-else-if="savedRuns.length === 0" class="text-sm text-status-warn">
         {{ L('noSavedRuns') }}
       </p>
-      <select
-        v-else
-        class="tns-select"
-        :value="state.SourcePaths?.[0] || ''"
-        @change="emit('source', $event.target.value || null)"
-      >
-        <option value="" disabled>{{ L('chooseSavedRun') }}</option>
-        <option v-for="run in savedRuns" :key="run" :value="run">{{ run }}</option>
-      </select>
+      <template v-else>
+        <label
+          v-for="(path, index) in paths"
+          :key="index"
+          class="flex min-w-0 flex-col gap-1 text-sm font-medium text-content"
+        >
+          <span>{{ L('savedRun') }} {{ index + 1 }}</span>
+          <select
+            :id="`hf-opt-run-${index}`"
+            class="tns-select min-w-0 truncate"
+            :title="path"
+            :value="savedRuns.includes(path) ? path : ''"
+            @change="emit('source', index, $event.target.value)"
+          >
+            <option value="" disabled>{{ L('chooseSavedRun') }}</option>
+            <option
+              v-for="{ run, label } in runOptions"
+              :key="run"
+              :value="run"
+              :disabled="run !== path && selectedRuns.has(run.toLowerCase())"
+            >
+              {{ label }}
+            </option>
+          </select>
+        </label>
+        <div
+          v-if="v.RunCount && (savedRuns.length > 1 || paths.length > 1)"
+          class="flex flex-wrap gap-2"
+        >
+          <button
+            type="button"
+            class="tns-btn-secondary w-auto! grow"
+            :disabled="paths.length >= availableCount"
+            @click="emit('set', 'RunCount', paths.length + 1)"
+          >
+            {{ L('addRun') }}
+          </button>
+          <button
+            v-if="paths.length > 1"
+            type="button"
+            class="tns-btn-secondary w-auto! grow"
+            @click="emit('set', 'RunCount', paths.length - 1)"
+          >
+            {{ L('removeRun') }}
+          </button>
+        </div>
+      </template>
     </div>
 
     <div class="flex flex-col gap-1">
@@ -144,20 +187,32 @@ import HfToggleRow from '../fields/HfToggleRow.vue';
 import HfNumberField from '../fields/HfNumberField.vue';
 import DirectoryBrowser from '../DirectoryBrowser.vue';
 import { translateBinningHint, translateBinningDetail } from '@/utils/hocusFocusBinningHint';
+import { savedRunLabel } from './optimizerSources';
 
 const props = defineProps({
   state: { type: Object, required: true },
   savedRuns: { type: Array, default: () => [] },
+  runListFailed: { type: Boolean, default: false },
   loadingRuns: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(['set', 'source']);
+const emit = defineEmits(['set', 'source', 'retry']);
 
 const { t } = useI18n();
 const L = (key) => t(`components.focuser.hocus.optimizer.${key}`);
 const H = (key) => t(`components.focuser.hocus.optimizer.help.${key}`);
 
 const v = computed(() => props.state.Values || {});
+const paths = computed(() => props.state.SourcePaths ?? [null]);
+const runOptions = computed(() =>
+  props.savedRuns.map((run) => ({ run, label: savedRunLabel(run) }))
+);
+
+// Hocus Focus compares duplicate folders case-insensitively, including on Linux.
+const selectedRuns = computed(() => new Set(paths.value.map((path) => path?.toLowerCase())));
+const availableCount = computed(
+  () => new Set(props.savedRuns.map((run) => run.toLowerCase())).size
+);
 const readoutRowClass =
   'flex items-center justify-between gap-3 border-b border-line py-1.5 text-sm';
 

@@ -36,7 +36,7 @@
 
     <!-- No Ports Message -->
     <div v-if="!buckPort && !pwmPort" class="p-4 bg-gray-800/30 border border-gray-600 rounded-lg">
-      <p class="text-gray-400 text-sm">{{ $t('common.noPorts') }}</p>
+      <p class="text-gray-400 text-sm">{{ $t('plugins.pinsDevices.ports.noPorts') }}</p>
     </div>
   </div>
 </template>
@@ -74,14 +74,11 @@ const toggleBuckEnabled = async () => {
 };
 
 const togglePwmEnabled = async () => {
-  const currentPower = pwmPort.value.Power;
+  // The driver sends the state together with the last set power. Do not write the power here:
+  // Power is the actual value, which is 0 while the port is off.
   const success = await store.setPwmPortState(!pwmPort.value.Enabled);
   if (!success) {
     console.error('Failed to toggle port');
-  } else {
-    // After toggling, update power: 0 when disabling, current power when enabling
-    const newPower = pwmPort.value.Enabled ? currentPower : 0;
-    await store.setPwmPortPower(newPower);
   }
 };
 

@@ -23,24 +23,31 @@
         <p v-if="!state" class="py-6 text-center text-content-muted">{{ L('starting') }}</p>
 
         <template v-else-if="state.Active">
-          <OptimizerSourceStep
-            v-if="step === 'SelectSource'"
-            :state="state"
-            :saved-runs="savedRuns"
-            :loading-runs="loadingRuns"
-            @set="setProperty"
-            @source="setSource"
-          />
+          <fieldset v-if="step === 'SelectSource'" class="min-w-0" :disabled="locked || busy">
+            <!-- Restore native selects to the last confirmed values after a refused edit. -->
+            <OptimizerSourceStep
+              :key="editReset"
+              :state="state"
+              :saved-runs="savedRuns"
+              :loading-runs="loadingRuns"
+              :run-list-failed="runListFailed"
+              @retry="loadSavedRuns"
+              @set="setProperty"
+              @source="setSource"
+            />
+          </fieldset>
           <OptimizerProgressStep
             v-else-if="step === 'Acquire' || step === 'Optimize'"
             :state="state"
           />
-          <OptimizerSummaryStep
-            v-else-if="step === 'Summary'"
-            :state="state"
-            @set="setProperty"
-            @command="runCommand"
-          />
+          <fieldset v-else-if="step === 'Summary'" class="min-w-0" :disabled="locked || busy">
+            <OptimizerSummaryStep
+              :key="editReset"
+              :state="state"
+              @set="setProperty"
+              @command="runCommand"
+            />
+          </fieldset>
           <p v-else class="text-sm text-content-muted">{{ L('reviewDesktopOnly') }}</p>
 
           <!-- Actions for the current step -->
@@ -48,14 +55,16 @@
             class="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-line bg-surface-1 pt-3"
           >
             <template v-if="step === 'SelectSource'">
-              <button class="tns-btn-secondary w-auto px-4" @click="endSession">
+              <button
+                class="tns-btn-secondary w-auto px-4"
+                :disabled="locked || busy"
+                @click="endSession"
+              >
                 {{ L('close') }}
               </button>
               <button
                 class="tns-btn-primary w-auto px-4"
-                :disabled="
-                  !canRun('StartCommand') || (state.Values?.IsLive && state.SequenceRunning)
-                "
+                :disabled="!canStart"
                 @click="runCommand('StartCommand')"
               >
                 {{ L('start') }}
@@ -90,7 +99,11 @@
               >
                 {{ L('continueOptimizing') }}
               </button>
-              <button class="tns-btn-secondary w-auto px-4" @click="runCommand('CloseCommand')">
+              <button
+                class="tns-btn-secondary w-auto px-4"
+                :disabled="locked || busy"
+                @click="runCommand('CloseCommand')"
+              >
                 {{ L('close') }}
               </button>
               <button
@@ -101,7 +114,12 @@
                 {{ L('accept') }}
               </button>
             </template>
-            <button v-else class="tns-btn-secondary w-auto px-4" @click="endSession">
+            <button
+              v-else
+              class="tns-btn-secondary w-auto px-4"
+              :disabled="locked || busy"
+              @click="endSession"
+            >
               {{ L('close') }}
             </button>
           </div>
@@ -112,7 +130,7 @@
 
   <!-- One of the wizard's confirmations, relayed from the backend; it waits there until answered -->
   <Modal
-    :show="!!pending"
+    :show="show && !!pending"
     maxWidth="max-w-md"
     zIndex="z-modal-raised"
     :disableClose="true"
@@ -125,14 +143,10 @@
       <div class="flex w-full flex-col gap-6">
         <p class="whitespace-pre-line text-sm text-content">{{ pending?.Message }}</p>
         <div class="flex justify-end gap-3">
-          <button
-            class="tns-btn-secondary w-auto px-4"
-            :disabled="answering"
-            @click="answer(false)"
-          >
+          <button class="tns-btn-secondary w-auto px-4" :disabled="locked" @click="answer(false)">
             {{ L('no') }}
           </button>
-          <button class="tns-btn-primary w-auto px-4" :disabled="answering" @click="answer(true)">
+          <button class="tns-btn-primary w-auto px-4" :disabled="locked" @click="answer(true)">
             {{ L('yes') }}
           </button>
         </div>
@@ -142,14 +156,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import apiService from '@/services/apiService';
-import { isAppBackgrounded } from '@/utils/appLifecycle';
 import Modal from '@/components/helpers/Modal.vue';
 import OptimizerSourceStep from './OptimizerSourceStep.vue';
 import OptimizerProgressStep from './OptimizerProgressStep.vue';
 import OptimizerSummaryStep from './OptimizerSummaryStep.vue';
+import { useOptimizerSession } from './useOptimizerSession';
 
 const props = defineProps({
   show: { type: Boolean, default: false },
@@ -160,135 +174,26 @@ const emit = defineEmits(['close', 'accepted']);
 const { t } = useI18n();
 const L = (key) => t(`components.focuser.hocus.optimizer.${key}`);
 const H = (key) => t(`components.focuser.hocus.optimizer.help.${key}`);
-const api = apiService.hocusfocus.optimizer;
-
-const state = ref(null);
-const requestError = ref('');
-const notice = ref('');
-const savedRuns = ref([]);
-const loadingRuns = ref(false);
-const answering = ref(false);
-
-const step = computed(() => state.value?.Values?.CurrentStep);
-const pending = computed(() => state.value?.PendingConfirmation || null);
-const busy = computed(() => !!state.value?.Values?.IsBusy);
-const canRun = (name) => !!state.value?.Commands?.[name]?.CanExecute;
-
-const errorText = computed(
-  () =>
-    requestError.value ||
-    state.value?.LastCommandError ||
-    (state.value?.Values?.HasError ? state.value.Values.ErrorMessage : '')
-);
-
-function applyState(next) {
-  if (!next) return;
-  state.value = next;
-  if (next.Active === false) {
-    // The session ended: Accept applied the result, Close/Cancel discarded it.
-    stopPolling();
-    if (next.LastOutcome === 'accepted') emit('accepted');
-    emit('close');
-  }
-}
-
-async function call(promise) {
-  try {
-    requestError.value = '';
-    applyState(await promise);
-  } catch (err) {
-    requestError.value = err.message;
-  }
-}
-
-// Resume a session that is still running (it survives the window, a page reload or a sleeping phone),
-// otherwise start a new one.
-async function open() {
-  state.value = null;
-  requestError.value = '';
-  notice.value = '';
-  try {
-    const current = await api.getState();
-    // NINA ends a session left idle for 30 minutes to free its frames; say so rather than silently
-    // starting over.
-    if (!current.Active && current.LastOutcome === 'timedOut') notice.value = L('timedOutNotice');
-    applyState(current.Active ? current : await api.start());
-  } catch (err) {
-    requestError.value = err.message;
-  }
-  loadSavedRuns();
-  startPolling();
-}
-
-async function loadSavedRuns() {
-  loadingRuns.value = true;
-  try {
-    const result = await apiService.hocusfocus.listAutoFocusDirectories();
-    savedRuns.value = result?.DirectoryNames || [];
-  } catch (err) {
-    console.error('[Optimizer] Error listing saved auto-focus runs:', err);
-    savedRuns.value = [];
-  } finally {
-    loadingRuns.value = false;
-  }
-}
-
-const setProperty = (name, value) => call(api.setProperty(name, value));
-const setSource = (relativePath) => call(api.setSource(0, relativePath));
-const runCommand = (name) => call(api.runCommand(name));
-const endSession = async () => {
-  await call(api.end());
-  emit('close');
-};
-
-async function answer(agreed) {
-  if (!pending.value) return;
-  answering.value = true;
-  await call(api.confirm(pending.value.Id, agreed));
-  answering.value = false;
-}
-
-// Closing while it works only hides the window: the run carries on in NINA and can be reopened.
-// With nothing running, closing ends the session, as closing the desktop wizard does.
-function onDismiss() {
-  if (busy.value) emit('close');
-  else endSession();
-}
-
-// --- Polling while the window is open --------------------------------------------------------
-
-let pollTimer = null;
-let pollGeneration = 0;
-
-function startPolling() {
-  stopPolling();
-  const generation = pollGeneration;
-  const poll = async () => {
-    try {
-      if (!isAppBackgrounded.value) {
-        const next = await api.getState();
-        if (generation !== pollGeneration) return;
-        applyState(next);
-      }
-    } catch (err) {
-      if (generation === pollGeneration) requestError.value = err.message;
-    }
-    if (generation === pollGeneration) pollTimer = setTimeout(poll, 1000);
-  };
-  pollTimer = setTimeout(poll, 1000);
-}
-
-function stopPolling() {
-  pollGeneration++;
-  clearTimeout(pollTimer);
-  pollTimer = null;
-}
-
-watch(
-  () => props.show,
-  (visible) => (visible ? open() : stopPolling()),
-  { immediate: true }
-);
-
-onBeforeUnmount(stopPolling);
+const {
+  state,
+  step,
+  busy,
+  pending,
+  locked,
+  editReset,
+  savedRuns,
+  loadingRuns,
+  runListFailed,
+  loadSavedRuns,
+  canStart,
+  canRun,
+  notice,
+  errorText,
+  setProperty,
+  setSource,
+  runCommand,
+  endSession,
+  answer,
+  onDismiss,
+} = useOptimizerSession(toRef(props, 'show'), apiService.hocusfocus, emit, L);
 </script>
