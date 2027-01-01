@@ -52,7 +52,9 @@
             class="flex items-center justify-between gap-3 py-0.5 text-sm"
           >
             <span class="text-content-muted">{{ col.label }}</span>
-            <span class="text-content tabular-nums">{{ format(row[col.key], col) }}</span>
+            <span class="min-w-0 text-right text-content tabular-nums wrap-anywhere">{{
+              format(row[col.key], col)
+            }}</span>
           </div>
         </div>
       </div>

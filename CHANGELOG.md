@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Hocus Focus can now tune star detection across several saved autofocus runs at once. Choose runs with the same equipment, filter and binning. With the updated plugins, compare star totals and focus precision before and after tuning. Tap a run to see its curve, star counts and how many detections recur at another focus position. The optimizer slightly favors settings that find the same stars across images.
+
 ## [App6.8.0-beta9] - 2026-12-22
 
 ### Added
