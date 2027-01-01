@@ -48,6 +48,11 @@
             {{ isMoving ? L('moving') : L('idle') }}
           </span>
         </div>
+        <!-- Only reported by plugin versions that read it from the SDK -->
+        <div v-if="deviceStatus?.SdkVersion" class="flex items-center justify-between text-sm">
+          <span class="text-content-muted">{{ $t('plugins.pinsDevices.lensControl.driver') }}</span>
+          <span class="text-content">{{ deviceStatus.SdkVersion }}</span>
+        </div>
 
         <div
           v-if="isMoving"

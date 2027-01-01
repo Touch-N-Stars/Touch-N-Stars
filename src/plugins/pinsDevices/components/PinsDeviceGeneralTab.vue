@@ -36,7 +36,7 @@
               <span class="text-gray-200">{{ store.powerboxInfo.Firmware }}</span>
             </div>
             <div class="flex justify-between text-sm">
-              <span class="text-gray-400">{{ $t('plugins.pinsDevices.info.driverVersion') }}</span>
+              <span class="text-gray-400">{{ $t('plugins.pinsDevices.lensControl.driver') }}</span>
               <span class="text-gray-200">{{ store.powerboxInfo.DriverVersion }}</span>
             </div>
             <div class="flex justify-between text-sm">
@@ -185,7 +185,7 @@
               <span class="text-gray-200">{{ store.meteoStationInfo.Firmware }}</span>
             </div>
             <div class="flex justify-between text-sm">
-              <span class="text-gray-400">{{ $t('plugins.pinsDevices.info.driverVersion') }}</span>
+              <span class="text-gray-400">{{ $t('plugins.pinsDevices.lensControl.driver') }}</span>
               <span class="text-gray-200">{{ store.meteoStationInfo.DriverVersion }}</span>
             </div>
             <div class="flex justify-between text-sm">

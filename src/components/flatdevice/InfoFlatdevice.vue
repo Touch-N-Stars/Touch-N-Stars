@@ -48,6 +48,13 @@
           : ''
       "
     />
+    <StatusString
+      :compact="compact"
+      secondary
+      :isEnabled="!!store.flatdeviceInfo.DriverVersion"
+      :Name="$t(versionLabelKey)"
+      :Value="store.flatdeviceInfo.DriverVersion"
+    />
   </div>
 </template>
 
@@ -71,6 +78,13 @@ const currentPosition = ref(undefined);
 const isWandererCover = computed(() => {
   return store.flatdeviceInfo.Name && store.flatdeviceInfo.Name.includes('Wanderer');
 });
+
+// Native drivers with a vendor SDK report its version and say so in DriverInfo ("SDK: 1.7.0; ...")
+const versionLabelKey = computed(() =>
+  store.flatdeviceInfo.DriverInfo?.startsWith('SDK:')
+    ? 'plugins.pinsDevices.lensControl.driver'
+    : 'plugins.pinsDevices.info.driverVersion'
+);
 
 async function loadCurrentPosition() {
   try {
