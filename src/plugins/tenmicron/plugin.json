@@ -1,6 +1,7 @@
 {
   "id": "tenmicron",
   "name": "10micron Model Builder",
+  "navGroup": "prepare",
   "description": "10micron mount alignment model builder and manager",
   "version": "1.0.0",
   "author": "Nico",

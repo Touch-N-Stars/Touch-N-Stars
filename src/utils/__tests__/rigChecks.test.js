@@ -8,6 +8,8 @@ import {
 } from '@/utils/rigChecks';
 import { COOL_CAMERA_TYPE, START_GUIDING_TYPE, UNPARK_SCOPE_TYPE } from '@/utils/sequenceSimple';
 
+const TAKE_EXPOSURE_TYPE = 'NINA.Sequencer.SequenceItem.Imaging.TakeExposure';
+
 const ready = () => ({
   mountInfo: { Connected: true, AtPark: false, TrackingEnabled: true },
   cameraInfo: {
@@ -27,7 +29,8 @@ const tree = (...types) => [
     Items: [
       {
         FullTypeName: 'NINA.Sequencer.Container.StartAreaContainer',
-        Items: types.map((type) => ({
+        // With a picture, so that only what a test is about is warned about
+        Items: [...types, TAKE_EXPOSURE_TYPE].map((type) => ({
           FullTypeName: `${type}, NINA.Sequencer`,
           Status: 'CREATED',
         })),
@@ -158,4 +161,38 @@ test('shutdown check is quiet for a secured or disconnected rig', () => {
     []
   );
   assert.deepEqual(shutdownRigCheck({}, false), []);
+});
+
+test('a sequence without a single exposure is reported, an unknown step is trusted', () => {
+  const item = (type, extra = {}) => ({
+    FullTypeName: `NINA.Sequencer.${type}`,
+    Status: 'CREATED',
+    ...extra,
+  });
+  const plan = (...steps) => [
+    { GlobalTriggers: [] },
+    item('Container.StartAreaContainer', { Items: [item('SequenceItem.Telescope.UnparkScope')] }),
+    item('Container.TargetAreaContainer', {
+      Items: [item('Container.DeepSkyObjectContainer', { Items: steps })],
+    }),
+    item('Container.EndAreaContainer', { Items: [item('SequenceItem.Camera.WarmCamera')] }),
+  ];
+  const warned = (sequence) =>
+    keys(sequencePreflight(ready(), sequence, null)).includes('noExposures');
+  const center = item('SequenceItem.Platesolving.Center');
+  const exposure = (Status) => item('SequenceItem.Imaging.TakeExposure', { Status });
+
+  assert.equal(warned(plan()), true);
+  assert.equal(warned(plan(center, item('SequenceItem.Utility.WaitForAltitude'))), true);
+  assert.equal(warned(plan(center, exposure('DISABLED'))), true);
+
+  assert.equal(warned(plan(center, exposure('CREATED'))), false);
+  assert.equal(warned(plan(item('SequenceItem.Imaging.SmartExposure', { Items: [] }))), false);
+  assert.equal(warned(plan(item('SequenceItem.FlatDevice.SkyFlat'))), false);
+  assert.equal(warned(plan(item('SequenceItem.Utility.ExternalScript'))), false);
+  assert.equal(warned(plan({ FullTypeName: 'Some.Plugin.Scheduler', Items: [] })), false);
+  // Not loaded, or from an old plugin without type names
+  assert.equal(warned([]), false);
+  assert.equal(warned(undefined), false);
+  assert.equal(warned([{ GlobalTriggers: [] }, { Name: 'Start_Container', Items: [] }]), false);
 });

@@ -19,7 +19,7 @@ export const useFilterStore = defineStore('filterStore', {
       if (!store.filterInfo.Connected) return;
       try {
         const response = await apiService.filterAction('get-settings');
-        this.filterwheelSettings = response.Response;
+        this.filterwheelSettings = response.Response ?? {};
         console.log('[Filterstore] filterwheel Settings: ', response.Response);
       } catch (error) {
         console.error(' [Filterstore]Error fetching filterwheel Settings:', error.message);

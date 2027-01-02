@@ -79,7 +79,7 @@
       />
     </div>
 
-    <!-- Focuser settings modal (same split as connectEquipment.vue).
+    <!-- Focuser settings modal (same split as DeviceConnectionSettings.vue).
          zIndex must clear the wizard overlay (z-overlay) but stay under the PINS
          upgrade overlay (z-dialog) - all of these teleport to body. -->
     <Modal

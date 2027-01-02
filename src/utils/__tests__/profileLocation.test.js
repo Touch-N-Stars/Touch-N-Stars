@@ -1,8 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const { hasProfileLocation, isMountLocationSyncError, mountSiteDiffers, syncDirectionForSelect } =
-  await import('@/utils/profileLocation');
+const {
+  formatCoord,
+  hasProfileLocation,
+  isMountLocationSyncError,
+  mountSiteDiffers,
+  parseCoordinate,
+  readLocationFields,
+  syncDirectionForSelect,
+} = await import('@/utils/profileLocation');
 
 test('a fresh profile at 0/0 has no location', () => {
   assert.equal(hasProfileLocation({ AstrometrySettings: { Latitude: 0, Longitude: 0 } }), false);
@@ -105,4 +112,38 @@ test('other errors and other locations are not taken for the location sync error
   assert.equal(isMountLocationSyncError('Camera error 48.137', profile), false);
   assert.equal(isMountLocationSyncError(undefined, profile), false);
   assert.equal(isMountLocationSyncError('Unable to set … 48.137 … 11.575', {}), false);
+});
+
+test('coordinates never show 60 seconds or minutes', () => {
+  assert.equal(formatCoord(48.05), "48° 3' 0.0'' N (48.050)");
+  assert.equal(formatCoord(47.999999), "48° 0' 0.0'' N (48.000)");
+  assert.equal(formatCoord(-12.56, 'lon'), "12° 33' 36.0'' W (-12.560)");
+  assert.equal(formatCoord(0, 'lon'), "0° 0' 0.0'' E (0.000)");
+  assert.equal(formatCoord(null), null);
+});
+
+test('a coordinate is one number and nothing else', () => {
+  assert.equal(parseCoordinate('48,137'), 48.137);
+  assert.equal(parseCoordinate(' −70.5° '), -70.5);
+  assert.equal(parseCoordinate(-33.9), -33.9);
+  assert.equal(parseCoordinate('0'), 0);
+  for (const text of ['0-70,5', '70.5 W', '1.2.3', '-', '', 'abc', null, NaN]) {
+    assert.equal(parseCoordinate(text), null, String(text));
+  }
+});
+
+test('the location fields: valid, empty or refused with the field that is wrong', () => {
+  const read = (latitude, longitude, altitude = 0) =>
+    readLocationFields({ latitude, longitude, altitude });
+  assert.deepEqual(read('-24,6', '-70,4', '2600'), {
+    location: { latitude: -24.6, longitude: -70.4, altitude: 2600 },
+    invalid: null,
+  });
+  assert.equal(read('48', '11', '').location.altitude, 0);
+  assert.deepEqual(read('', ' '), { location: null, invalid: null });
+  assert.deepEqual(read('48', '0-70,5'), { location: null, invalid: 'longitude' });
+  assert.equal(read('48', '').invalid, 'longitude');
+  assert.equal(read('48', '181').invalid, 'longitude');
+  assert.equal(read('91', '0').invalid, 'latitude');
+  assert.equal(read('48', '11', '5x').invalid, 'altitude');
 });

@@ -1,6 +1,7 @@
 {
   "id": "platesolveplus",
   "name": "PlateSolvePlus",
+  "navGroup": "capture",
   "description": "Enables plate solving and centering via a second camera (e.g., guiding camera)",
   "version": "1.1.0",
   "author": "Flashy_DE (Alex)",

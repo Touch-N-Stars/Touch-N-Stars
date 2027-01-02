@@ -21,7 +21,8 @@
     "collapse": "折りたたむ",
     "drag": "ドラッグ",
     "showImage": "画像を表示",
-    "onOff": "オン/オフ"
+    "onOff": "オン/オフ",
+    "technicalDetails": "技術的な詳細"
   },
   "general": {
     "cancel": "キャンセル",
@@ -144,7 +145,19 @@
     "installAnyway": "それでもインストール",
     "upToDateNewer": "インストール済みのバージョン ({current}) は、選択したチャンネルの最新リリース ({version}) より新しいです。安定版に戻す場合などは、{version} をインストールできます。",
     "installVersion": "{version} をインストール",
-    "checkFailedTitle": "アップデートの確認に失敗しました"
+    "checkFailedTitle": "アップデートの確認に失敗しました",
+    "installedVersion": "インストール済みのバージョン",
+    "browserHint": "ブラウザでは、アプリは Touch'N'Stars プラグインから提供され、プラグインと一緒に更新されます。",
+    "appHint": "このデバイス上のアプリです。",
+    "pinsHint": "望遠鏡コンピューターのソフトウェアです。アプリとは別に更新され、望遠鏡コンピューター側にインターネット接続が必要です。",
+    "upToDate": "最新です",
+    "versionAvailable": "バージョン {version} が利用可能です",
+    "notChecked": "未確認",
+    "pinsCheckFailed": "アップデートを確認できませんでした。望遠鏡コンピューターにインターネット接続が必要です。",
+    "pinsNoticeTitle": "PINS のアップデート",
+    "pinsNotice": "望遠鏡コンピューターの PINS は、アプリとは別に更新されます。利用可能なアップデート: {count}",
+    "show": "表示",
+    "log": "ログ"
   },
   "setup": {
     "welcome": "ようこそTouch'N'Stars へ",
@@ -168,6 +181,69 @@
     "instanceConfiguration": "@:{'general.backendName'} 接続詳細"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "現在",
+        "history": "履歴",
+        "images": "画像"
+      },
+      "ready": "開始できます",
+      "rigReady": "機材の準備ができました",
+      "notReady": "開始前に確認",
+      "allConnected": "すべての機器が接続されています。",
+      "devicesMissing": "未接続: {names}",
+      "darkFrom": "{time}から暗夜",
+      "dark": "暗くなっています",
+      "noSteps": "シーケンスはまだ空です。",
+      "takesAbout": "所要時間 約{time}",
+      "takesAtMost": "所要時間 最大{time}",
+      "openEnd": "終了時刻はシーケンスの条件で決まります。",
+      "openSequence": "シーケンスを開く",
+      "doneAbout": "{time}頃に終了",
+      "doneBy": "遅くとも{time}に終了",
+      "pass": "{passes}回中{pass}回目",
+      "until": "{time}まで",
+      "notGuiding": "ガイドなしでシーケンスを実行中です。",
+      "flip": "子午線反転まで",
+      "flipAt": "{time}頃",
+      "flipMissing": "シーケンスにありません",
+      "coolingTarget": "目標 {temp} °C",
+      "noPicture": "最初の画像がここに表示されます。",
+      "pictureFailed": "最新の画像を読み込めませんでした。",
+      "noStars": "最新の画像に星がありません",
+      "hfrOthers": "灰色: 他のフィルター",
+      "tonight": "今夜",
+      "pictures": "{count}枚 | {count}枚",
+      "finished": "シーケンスが完了しました",
+      "finishedHint": "フラット撮影に最適なタイミングです。カメラとピントはそのままにしてください。",
+      "darkIn": "あと{time}で暗夜",
+      "dusk": "日暮れ {time}",
+      "dawn": "夜明け {time}",
+      "steps": {
+        "devices": "機器",
+        "mount": "マウント",
+        "safety": "セーフティ・モニター",
+        "guider": "ガイド",
+        "noGuiding": "このシーケンスはガイドを開始しません。",
+        "unparksItself": "パーク中です。シーケンスが解除します。",
+        "coolsItself": "シーケンスがカメラを冷却します。",
+        "focusLater": "星が見えたらすぐに",
+        "polar": "設置のたびに1回"
+      },
+      "startsAtDusk": "暗くなってから開始した場合",
+      "startsNow": "今すぐ開始した場合"
+    },
+    "navMore": {
+      "prepare": "準備",
+      "plan": "ターゲットを選ぶ",
+      "capture": "撮影",
+      "after": "フラットと確認",
+      "system": "システムとツール",
+      "edit": "カスタマイズ",
+      "editDone": "完了",
+      "editTitle": "バーのカスタマイズ",
+      "inBar": "バーに表示"
+    },
     "instanceSwitcher": {
       "title": "インスタンスの切り替え",
       "active": "アクティブ",
@@ -211,11 +287,7 @@
       "discoveryPermissionHintWrapper": "{message} システム設定でアプリに「ローカルネットワーク」または「近隣のデバイス」へのアクセス権限があるか確認してください。"
     },
     "framing": {
-      "pageTitle": "フレーミングアシスタント",
       "missingEquipmentSettings": "機材設定が不足しています：カメラの視野角が正しく計算されるよう、設定 → 機材で焦点距離とピクセルサイズを設定してください。",
-      "confirmSetTargetTitle": "ターゲット選択の確認",
-      "confirmSetTargetMessage": "このターゲットをシーケンスのターゲットとして設定しますか？",
-      "useNinaCache": "@:{'general.backendName'} キャッシュをターゲット画像に使用する",
       "setSequnceTarget": "シーケンスのターゲットに設定",
       "sequenceTargetPicker": {
         "title": "シーケンスのターゲット",
@@ -228,7 +300,11 @@
         "addFailed": "新しいターゲットをシーケンスに追加できませんでした",
         "template": "新しいターゲットの元",
         "copyOf": "{name} のコピー（同じ露出）",
-        "emptyTarget": "空のターゲット（露出なし）"
+        "emptyTarget": "空のターゲット（露出なし）",
+        "addPanels": "{count} 枚のパネルを追加",
+        "mosaicHint": "{count} 枚のパネルはそれぞれ独立したターゲットになり、露出はすべて同じです。順番に撮影するため、1 枚のパネルの {count} 倍の時間がかかります。",
+        "panelsAdded": "{count} 枚のパネルを追加しました。",
+        "panelsIncomplete": "{count} 枚中 {added} 枚のパネルのみ追加されました。"
       },
       "skyChart": {
         "altitude": "高度 (°)",
@@ -249,49 +325,77 @@
         "preserveAlignmentHelp": "アライメントを維持",
         "preserveAlignmentHelpText": "各パネルの回転角を個別に補正します。天球は曲面のため、大きなモザイクの端にあるパネルは中央パネルとわずかに異なる空の向きになります。このオプションを有効にすると、各パネルの撮影前にローテーターが調整され、すべてのパネルが同じ向き（例：北を上）に揃います。ローテーターがない場合はこのオプションを無効にしてください — パネルのつなぎ目の微小なズレは通常スタッキングソフトウェアが自動補正します。",
         "panels": "パネル",
-        "setMosaicTargets": "モザイクターゲットを設定",
-        "panelsSet": "シーケンスに設定済みのパネル",
         "willBeSaved": "パネルは個別に保存されます"
       },
       "search": {
         "title": "検索",
-        "placeholder": "検索語を入力...",
-        "objectTypes": {
-          "Planet": "惑星",
-          "Comet": "彗星",
-          "StellariumObject": "天体",
-          "Star": "恒星",
-          "Moon": "月"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "カメラ回転角",
-        "fov": "画角 (FOV)"
+        "placeholder": "検索語を入力..."
       },
       "getImageRotation": {
         "startCapture": "カメラから回転角を判定",
         "SolveRun": "プレートソルブ",
         "SolveError": "画像の解析中にエラーが発生しました"
       },
-      "moveRotator": "カメラを回転",
-      "infoTargetImage": "画像が真っ黒に表示される場合は、@:{'general.backendName'}で「オフライン・スカイマップ・キャッシュ」を設定するか、「@:{'general.backendName'}キャッシュを使用する」オプションを無効にする必要があります",
       "useCenter": "中心",
       "useRotate": "回転",
-      "customTarget": "カスタムターゲット",
-      "solvedRotation": {
-        "short": "解析済み",
-        "tooltip": "最後に成功したプレートソルブのカメラ回転角"
-      },
       "rotationRuler": {
         "label": "回転角",
         "reset": "リセット"
-      },
-      "deprecated": "フレーミングアシスタントは今後のバージョンで削除されます。重要な機能はすべて SkyAtlas で利用できます。今後の撮影計画には SkyAtlas をご利用ください。"
+      }
     },
     "tutorial": {
       "previous": "前へ",
       "next": "次へ",
-      "skip": "チュートリアルをスキップ"
+      "skip": "チュートリアルをスキップ",
+      "done": "完了",
+      "steps": {
+        "overview": {
+          "title": "今夜の状況をひと目で",
+          "text": "概要では、開始前に足りないもの、シーケンスが順調かどうか、終了時刻を確認できます。「@:{'components.overview.tabs.history'}」と「@:{'components.overview.tabs.images'}」では、その夜の経過を確認できます。"
+        },
+        "navigation": {
+          "title": "画面の移動",
+          "text": "バーにはよく使うページが並び、その他はすべて「@:{'nav.more'}」にあります。表示する項目と順序は設定で選べます。"
+        },
+        "rig": {
+          "title": "画面の移動",
+          "text": "「@:{'nav.today'}」は概要、「@:{'nav.sky'}」はSkyAtlas、「@:{'nav.plan'}」はシーケンスです。「@:{'nav.rig'}」にはデバイス、ツール、設定があります。"
+        },
+        "equipment": {
+          "title": "デバイスを接続",
+          "text": "機材ページには、プロファイルのすべてのデバイスが表示されます。一括でも1台ずつでも接続でき、デバイスをタップすると選択と設定が開きます。"
+        },
+        "home": {
+          "title": "一歩ずつ進める",
+          "text": "スタートページが、接続から最後の1枚まで夜の流れを案内します。常に次のステップが表示されます。"
+        },
+        "atlas": {
+          "title": "ターゲットを選ぶ",
+          "text": "SkyAtlasで天体を検索し、画角に収まるか確認します。そこから架台を向けたり、プランに追加したりできます。"
+        },
+        "sequence": {
+          "title": "計画して開始",
+          "text": "シーケンスが、ターゲット、フィルター、露出などをまとめて自動で撮影します。ほとんどの夜はシンプル表示で十分で、フルエディターではすべてのステップを確認できます。"
+        },
+        "plan": {
+          "title": "あなたのプラン",
+          "text": "プランには、ターゲットと撮影する画像が入っています。開始すると、アプリが自動で進めます。"
+        },
+        "statusBar": {
+          "title": "いつでも確認",
+          "text": "下部のバーには、接続中のデバイスの状態が表示されます。タップすると、ページを離れずに操作できます。月のアイコンで、暗い場所用の赤色モードをオンにできます。"
+        },
+        "settings": {
+          "title": "自分好みに設定",
+          "text": "設定には、すべての項目を探せる検索があります。このツアーは、設定の「@:{'components.settings.areas.help'}」からもう一度開けます。"
+        },
+        "equipmentRig": {
+          "text": "「@:{'nav.rig'}」の機材ページには、プロファイルのすべてのデバイスが表示されます。一括でも1台ずつでも接続でき、デバイスをタップすると選択と設定が開きます。"
+        },
+        "settingsRig": {
+          "text": "設定は「@:{'nav.rig'}」にあり、すべての項目を探せる検索があります。このツアーは、設定の「@:{'components.settings.areas.help'}」からもう一度開けます。"
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "お使いのマウントは？",
@@ -389,8 +493,8 @@
       "driver": {
         "loading": "ドライバーを読み込み中 …",
         "applying": "ドライバーを適用中 …",
-        "listFailed": "ドライバーを読み込めませんでした：{message}",
-        "changeFailed": "ドライバーを適用できませんでした：{message}",
+        "listFailed": "ドライバーの一覧を読み込めませんでした。少し待ってからもう一度お試しください。",
+        "changeFailed": "ドライバーを適用できませんでした。少し待ってからもう一度お試しください。",
         "none": "ドライバーなし",
         "installMissing": "ドライバーが一覧にありませんか？"
       },
@@ -449,10 +553,10 @@
         "startUpgrade": "今すぐ更新",
         "listHint": "一覧には機材上のプログラムが表示されます：PINS本体、プレートソルブ用のASTAP、各プラグイン。「今すぐ更新」でまとめてインストールします。",
         "upgradeDuration": "インターネット接続によって数分かかります。途中で機材がサービスを再起動するので、完了するまでアプリを開いたままにしてください。",
-        "skipHint": "今は機材にインターネットがない、または時間がない場合は、「@:{'components.setupWizard.next'}」をタップして、あとで「@:{'components.simpleMode.more.system'}」から更新してください。",
+        "skipHint": "今は機材にインターネットがない、または時間がない場合は、「@:{'components.setupWizard.next'}」をタップして、あとで「@:{'components.simpleMode.more.settings'}」から更新してください。",
         "recheck": "再確認",
-        "checkFailed": "アップデートの確認に失敗しました：{message}",
-        "upgradeFailed": "アップデートを開始できませんでした：{message}"
+        "checkFailed": "現在、アップデートを確認できません。機材はそのまま使えます。あとでもう一度確認してください。",
+        "upgradeFailed": "アップデートを開始できませんでした。機材はそのまま使えます。あとでもう一度お試しください。"
       },
       "mount": {
         "title": "架台を設定",
@@ -501,6 +605,13 @@
         "altitude": "標高",
         "useCurrentLocation": "現在地を使用",
         "locating": "現在地を取得中…",
+        "gpsErrors": {
+          "insecure": "ブラウザは安全な接続（https）でのみ位置情報を共有します。座標を手入力するか、Touch'N'Starsアプリを使ってください。",
+          "denied": "位置情報へのアクセスが拒否されました。端末またはブラウザの設定で許可するか、座標を手入力してください。",
+          "disabled": "この端末では位置情報がオフになっています。オンにするか、座標を手入力してください。",
+          "timeout": "時間内に現在地を取得できませんでした。できれば屋外でもう一度試すか、座標を手入力してください。",
+          "failed": "現在地を取得できませんでした。座標を手入力してください。"
+        },
         "syncDirection": "マウント接続時",
         "save": "観測地を保存",
         "saving": "保存中…",
@@ -702,11 +813,6 @@
     "settings": {
       "title": "設定",
       "general": "全般",
-      "tabs": {
-        "connection": "接続と位置",
-        "interface": "インターフェース",
-        "system": "システム"
-      },
       "add": "追加",
       "coordinates": "GPS座標",
       "save": "保存",
@@ -724,7 +830,6 @@
         "syncError": "時刻同期に失敗しました。 PINS デバイスへの接続を確認してください。",
         "syncSuccess": "時刻が正常に同期されました。"
       },
-      "connection": "接続設定",
       "language": "言語",
       "imageSavePath": {
         "title": "画像保存パス",
@@ -814,9 +919,15 @@
         "sequence": "シーケンス",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "赤色モード",
+        "description": "暗さに慣れた目を保てるよう、すべてを赤く表示します。ステータスバーの月のアイコンでも切り替えられます。",
+        "limits": "画面キーボード、システムバー、開いた選択リストの色は変わりません。画面の明るさも下げてください。"
+      },
       "keepAwake": {
         "title": "画面をスリープしない",
-        "description": "アプリが開いている間、デバイスの減光やロックを防ぎます。"
+        "description": "アプリが開いている間、デバイスの減光やロックを防ぎます。",
+        "auto": "極軸合わせとピント合わせの間、および架台を手動で動かした後の5分間は、常に点灯したままになります。"
       },
       "backupRestore": {
         "title": "バックアップと復元",
@@ -857,11 +968,26 @@
         "title": "開発版アップデート・チャンネル",
         "description": "公式リポジトリではなく、開発者自身のリポジトリからテストビルドを受け取ります。"
       },
+      "connectionMode": {
+        "title": "接続モード",
+        "legacy": {
+          "title": "旧：Advanced API",
+          "description": "状態とコマンドは Advanced API を経由します。インストールが必要です。"
+        },
+        "compare": {
+          "title": "比較",
+          "description": "旧方式と同じ動作で、Touch'N'Stars プラグインとの差異をログに記録します。Advanced API と、アプリを前面で開いておくことが必要です。"
+        },
+        "v3": {
+          "title": "新：Touch'N'Stars プラグイン",
+          "description": "状態とコマンドは、対応している範囲で Touch'N'Stars プラグインを経由します。"
+        }
+      },
       "showTutorial": "チュートリアルを表示",
       "plugins": {
-        "title": "プラグイン管理",
-        "description": "インストール済みプラグインの管理",
-        "author": "作成者"
+        "author": "作成者",
+        "active": "有効: {count}",
+        "none": "利用可能なプラグインはありません"
       },
       "system": {
         "title": "システム制御",
@@ -975,12 +1101,12 @@
         "astapDatabaseUnknownError": "不明なエラー"
       },
       "equipment": {
-        "title": "機器",
-        "description": "機器設定の管理"
+        "title": "機器"
       },
       "navbarCustomization": {
         "title": "ナビゲーションバーのカスタマイズ",
-        "hint": "ドラッグして並び替え。設定以外のページが少なくとも1つ表示されている必要があります。"
+        "hint": "ドラッグして並び替え。設定以外のページが少なくとも1つ表示されている必要があります。",
+        "barHint": "先頭の項目がバーに表示されます。スマートフォンでは4つ、大きな画面ではさらに多く表示されます。残りは「その他」にあります。"
       },
       "itemCustomization": {
         "alwaysVisible": "常に表示",
@@ -1057,7 +1183,43 @@
         "active": "使用中",
         "setActive": "このリグを使う",
         "delete": "リグを削除"
-      }
+      },
+      "startPage": {
+        "title": "開始ページ",
+        "equipment": "機材"
+      },
+      "areaNavigation": {
+        "title": "4つのエリアのナビゲーション",
+        "description": "ページごとの項目の代わりに「今夜」「星空」「プラン」「機材」を表示します。機器、ツール、プラグインはすべて「機材」にまとまります。"
+      },
+      "overview": {
+        "search": "設定を検索",
+        "empty": "設定が見つかりません。",
+        "all": "すべての設定"
+      },
+      "blocks": {
+        "app": "アプリ",
+        "rig": "望遠鏡と撮影",
+        "pins": "PINSデバイス"
+      },
+      "areas": {
+        "interface": "表示と操作",
+        "navigation": "ナビゲーションとステータスバー",
+        "plugins": "プラグイン",
+        "updates": "アップデート",
+        "appUpdate": "アプリのアップデート",
+        "help": "バックアップとヘルプ",
+        "guides": "使い方",
+        "connection": "接続",
+        "location": "位置情報",
+        "image": "画像とファイル",
+        "device": "時刻・地域・ストレージ",
+        "indi": "INDIドライバー",
+        "software": "リポジトリとプラグイン",
+        "upgrade": "PINS のアップデート",
+        "power": "再起動・シャットダウン"
+      },
+      "updatesCount": "新着 {count}件"
     },
     "alpacaDirect": {
       "title": "Alpaca Direct 設定",
@@ -1125,7 +1287,6 @@
         "onstepPort": "USBポートは架台が使用中"
       },
       "titleWithDevice": "{device}: {problem}",
-      "summary": "未接続:",
       "steps": {
         "lost": "誰も意図して切断していない場合は、電源とケーブルを確認してから、もう一度接続してください。",
         "lostNetwork": "誰も意図して切断していない場合は、電源が入っていて同じネットワークにあるか確認してから、もう一度接続してください。",
@@ -1235,6 +1396,7 @@
       "disconnectAll": "一括切断",
       "connectAllError": "一括接続中にエラーが発生しました",
       "disconnectAllError": "一括切断中にエラーが発生しました",
+      "disconnectAllConfirmation": "すべての機器を切断しますか？実行中のシーケンス、ガイド、露光が中断されます。冷却中のカメラは事前に昇温されません。",
       "filter": {
         "name": "フィルターホイール"
       },
@@ -1356,7 +1518,18 @@
       "pauseSequence": "一時停止",
       "resetSequence": "シーケンス・リセット",
       "skipToEnd": "末尾にスキップ",
+      "skipToEndConfirmation": "残りのステップをすべてスキップして末尾に進みますか？残りの画像は撮影されません。",
       "skipCurrentItem": "現在のアイテムをスキップ",
+      "skipShort": "スキップ",
+      "filesShort": "読み込み / 保存",
+      "jumpToRunning": "実行中のステップへ",
+      "itemStatus": {
+        "running": "実行中",
+        "finished": "完了",
+        "failed": "失敗",
+        "skipped": "スキップ済み",
+        "disabled": "無効"
+      },
       "manageSequences": "シーケンスの読み込み / 保存",
       "saveSequenceAs": "現在のシーケンスを名前を付けて保存",
       "sequenceFolder": "シーケンスフォルダー",
@@ -1444,13 +1617,18 @@
         "noResults": "結果なし",
         "recent": "最近使用",
         "recommended": "おすすめ",
-        "addItem": "アイテムを追加",
-        "addTrigger": "トリガーを追加",
-        "addCondition": "条件を追加",
-        "add": "追加",
-        "item": "アイテム",
-        "trigger": "トリガー",
-        "condition": "条件"
+        "groups": {
+          "camera": "カメラと撮影",
+          "mount": "対象と赤道儀",
+          "focus": "フォーカスとフィルター",
+          "guiding": "ガイド",
+          "wait": "待機",
+          "flats": "フラット",
+          "devices": "機器",
+          "flow": "構成とツール",
+          "plugins": "プラグイン",
+          "all": "すべて"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1463,14 +1641,10 @@
       "monitor": {
         "settings": {
           "title": "表示設定",
-          "showImage": "最新画像を表示",
-          "showImageStats": "最新画像の統計情報を表示",
           "showImgStatsGraph": "HFRチャートを表示",
           "showTimeline": "タイムラインと統計を表示",
           "showGuiderAfGraph": "オートフォーカス・チャートを表示",
-          "imageRotation": "画像の回転",
-          "display_status_under_image": "画像の下にステータスを表示",
-          "sequenceCurrentState": "シーケンスの状態を表示"
+          "imageRotation": "画像の回転"
         }
       },
       "graphControls": {
@@ -1483,7 +1657,6 @@
         "timeDisplay": "表示期間"
       },
       "running": "実行中",
-      "imageHistory": "画像履歴",
       "imageHistoryDelete": {
         "button": "画像を削除",
         "confirmTitle": "画像をディスクから削除しますか？",
@@ -1755,6 +1928,9 @@
         "slewDomeAzimuth": {
           "azimuth": "方位角 (°)"
         },
+        "startLivestacking": {
+          "viewOff": "アプリのLivestackページがオフになっています。オンにしないと、ここでスタックを確認できません。"
+        },
         "stackFlats": {
           "waitForStack": "スタック完了まで待機"
         },
@@ -1881,6 +2057,7 @@
         "estimateHint": "枚数 × 露出時間に、ダウンロードと保存の分として1枚あたり約5秒を加えた推定値です。導入、センタリング、フォーカスは含まれません。",
         "finishAt": "終了予定",
         "globalTriggers": "グローバル",
+        "runSettings": "全般設定と開始",
         "start": "開始",
         "end": "終了",
         "nothing": "なし",
@@ -1987,7 +2164,6 @@
     },
     "mount": {
       "title": "赤道儀",
-      "slew": "導入 (Slew)",
       "skyChart": {
         "title": "赤道儀の現在位置",
         "parked": "赤道儀はパーク中のため、表示する位置がありません。"
@@ -2013,7 +2189,6 @@
         "home": "ホーム位置",
         "set_as_park": "パーク位置として設定",
         "trackingMode": "追尾モード",
-        "manuellControl": "手動制御",
         "slewRate": "導入速度",
         "siderial": "恒星時",
         "sync_coordinates_to_mount": "座標を赤道儀に同期",
@@ -2026,10 +2201,15 @@
         "reverse_axis": "軸方向",
         "slewRateDriverControlled": "導入速度はドライバーによって制御されます",
         "slewRateUnavailable": "赤道儀を接続して導入速度を調整する",
-        "parkedNotice": "赤道儀はパーク中です — 追尾モードを変更するにはアンパークしてください",
+        "slewRateNotReported": "赤道儀の導入速度を読み取れませんでした",
         "parkedShort": "赤道儀はパーク中です",
         "parkedHint": "手動で動かすにはアンパークしてください",
+        "stopSlewAndSequence": "導入とシーケンスを停止",
         "confirmParkMessage": "赤道儀をパークしますか？ 追尾を停止し、赤道儀をパーク位置へ移動します。",
+        "confirmHomeTitle": "ホーム位置へ移動",
+        "confirmHomeMessage": "赤道儀をホーム位置へ移動しますか？現在のターゲットから離れます。",
+        "confirmSetParkTitle": "パーク位置を設定",
+        "confirmSetParkMessage": "現在の位置をパーク位置として使用しますか？以前の位置は上書きされます。",
         "confirmParkTitle": "赤道儀をパーク"
       },
       "info": {
@@ -2330,13 +2510,9 @@
     },
     "guider": {
       "notConnected": "ガイダーを接続してください",
-      "start": "開始",
-      "startWithCal": "キャリブレーションを開始",
       "stop": "停止",
       "rms_error": "RMSエラー",
       "title": "ガイダー",
-      "running": "実行中",
-      "statusLabel": "ステータス",
       "settings": "ガイダー設定",
       "clearGraph": "グラフをクリア",
       "clearGraphConfirm": "ガイドステップの履歴をクリアしますか？グラフは空から始まり、ガイド自体は継続します。",
@@ -2363,11 +2539,6 @@
       "guidingStartTimeout": "ガイド開始タイムアウト (秒)",
       "roiPercentage": "ガイド星探索ROI範囲 (%)",
       "status": {
-        "looping": "ループ中",
-        "lostLock": "ロック ロスト",
-        "guiding": "ガイド中",
-        "stopped": "停止",
-        "calibrating": "キャリブレーション中",
         "unknown": "不明"
       },
       "calibrationAssistant": {
@@ -2481,8 +2652,8 @@
           }
         },
         "starComponents": {
-          "show": "星のコンポーネントを表示",
-          "hide": "星のコンポーネントを非表示"
+          "show": "星を表示",
+          "hide": "星を非表示"
         },
         "autoSelectStar": "ガイド星を自動選択",
         "resetZoom": "ズームをリセット",
@@ -2646,7 +2817,8 @@
           "settings": "設定",
           "dashboard": "ガイド",
           "coach": "コーチ",
-          "incidents": "インシデント"
+          "incidents": "インシデント",
+          "analysis": "分析"
         },
         "strip": {
           "dismissError": "このエラーを非表示",
@@ -2731,17 +2903,16 @@
             "South": "ギア 南",
             "Floating": "ギア 浮動",
             "Unknown": "ギア ?"
-          }
+          },
+          "details": "すべての値",
+          "weakStar": "ガイド星が暗いです（SNR {snr}）。露出を延ばすかゲインを上げると改善します。雲が原因の場合もあります。"
         },
         "controls": {
-          "loop": "ループ",
           "stop": "停止",
-          "guide": "ガイド",
           "calibrate": "校正",
           "pause": "一時停止",
           "resume": "再開",
           "dither": "ディザー",
-          "clearCalibration": "校正消去",
           "ditherTitle": "ディザー",
           "ditherPixels": "移動量（ガイドピクセル）",
           "ditherRaOnly": "RA のみ",
@@ -2791,7 +2962,7 @@
           "stretch_high": "強",
           "overlay": "星のオーバーレイを表示/非表示",
           "resetZoom": "ズームをリセット",
-          "noFrame": "ガイドフレームはまだありません。「ループ」を押して露光を開始してください。",
+          "noFrame": "ガイドフレームはまだありません。「撮影のみ」で露光が始まります。",
           "imageFailed": "ガイドフレームの読み込みに失敗しました",
           "starCount": "{count} 個の星",
           "age": "{seconds} 秒前",
@@ -2826,18 +2997,18 @@
             "useStar": "この星でガイド",
             "useStarHere": "ここの星でガイド",
             "waiting": "次のフレームで選択します…",
-            "done": "ガイド星を選択しました（周囲の副星 {count} 個）。ガイドを押してガイドを開始してください。",
+            "done": "ガイド星を選択しました（周囲の副星 {count} 個）。ガイドを開始できます。",
             "close": "閉じる",
             "unavailable": {
-              "guiding": "別のガイド星を選ぶには、ガイドを停止してループを押してください。",
-              "notLooping": "ガイド星を選ぶにはループを押してください。",
+              "guiding": "別のガイド星を選ぶには、ガイドを停止して「撮影のみ」をタップしてください。",
+              "notLooping": "ガイド星を選ぶには「撮影のみ」をタップしてください。",
               "coach": "Guiding Coach の実行中はできません。"
             },
             "errors": {
               "NoStar": "そこに使える星がありません。星の真上をタップしてください。非常に暗い星は使えません。",
               "NearEdge": "この星はフレームの端に近すぎて追尾できません。",
               "Busy": "ガイダーは使用中です（ガイド、校正、または Guiding Coach）。先にガイドを停止してください。",
-              "NotLooping": "先にループを押してください。ガイド星はループ中のフレームで選択します。",
+              "NotLooping": "先に「撮影のみ」をタップしてください。ガイド星はカメラの撮影中に選択します。",
               "Cancelled": "選択されませんでした。ループが停止したか、その間に別の星が選ばれました。",
               "TimedOut": "新しいガイドフレームが届きません。ガイドカメラは露光を続けていますか？"
             }
@@ -3279,7 +3450,7 @@
             "Guiding": "ガイド",
             "Algorithms": "アルゴリズム",
             "Calibration": "校正",
-            "Dither": "ディザー",
+            "Dither": "ディザーと安定化",
             "Safety": "安全",
             "Incidents": "インシデント"
           },
@@ -3332,19 +3503,19 @@
             "PulseOutput": "ガイド出力",
             "MultiStar": "マルチスターガイド",
             "MaxStars": "最大ガイド星数",
-            "MinSnr": "星の最小 SNR",
-            "SearchRegion": "探索領域",
-            "MinHfd": "星の最小 HFD",
-            "MaxHfd": "星の最大 HFD",
-            "MassChangeEnabled": "星の質量変化の検出",
-            "MassChangeThreshold": "質量変化のしきい値",
-            "PrimaryDropoutFallback": "副星でガイドを継続",
+            "MinSnr": "星の最小信号 (SNR)",
+            "SearchRegion": "星の周囲の探索範囲",
+            "MinHfd": "星の最小サイズ (HFD)",
+            "MaxHfd": "星の最大サイズ (HFD)",
+            "MassChangeEnabled": "急な明るさの変化を検出",
+            "MassChangeThreshold": "許容する明るさの変化",
+            "PrimaryDropoutFallback": "他の星でガイドを継続",
             "SaturationAdu": "飽和 ADU",
             "RaAlgorithm": "RA アルゴリズム",
             "RaAggression": "RA Aggression（補正強度）",
             "RaHysteresis": "RA ヒステリシス",
             "RaLowpass2Aggressiveness": "RA Lowpass2 補正強度",
-            "RaMinMove": "RA 最小移動量",
+            "RaMinMove": "RA 最小補正量",
             "RaCorrectionPace": "RA 補正ペース",
             "PeriodicErrorPrediction": "周期誤差の予測",
             "WormPeriodUnit": "RA ウォームの指定方法",
@@ -3356,28 +3527,28 @@
             "DecHysteresis": "Dec ヒステリシス",
             "DecLowpass2Aggressiveness": "Dec Lowpass2 補正強度",
             "DecFastSwitch": "Dec 高速切り替え",
-            "DecMinMove": "Dec 最小移動量",
+            "DecMinMove": "Dec 最小補正量",
             "DecCorrectionPace": "Dec 補正ペース",
-            "DecGuideMode": "Dec ガイドモード",
+            "DecGuideMode": "Dec の方向",
             "MaxRaDurationMs": "RA 最大パルス",
             "MaxDecDurationMs": "Dec 最大パルス",
             "MinPulseMs": "最小パルス",
             "SimultaneousPulses": "RA と Dec のパルスを同時送信",
             "BacklashCompensation": "Dec バックラッシュ補正",
             "BacklashPulseMs": "Dec バックラッシュパルス",
-            "PulseModel": "パルスモデル",
+            "PulseModel": "ディザーからパルスの効果を学習",
             "CalibrationStepMs": "校正ステップ",
             "ReuseCalibration": "校正を再利用",
-            "AssumeOrthogonal": "Dec を直交と仮定",
-            "DecCompensation": "赤緯補正",
+            "AssumeOrthogonal": "RA と Dec を直角と仮定",
+            "DecCompensation": "赤緯に合わせて調整",
             "DecFlipRequired": "子午線反転後に Dec を反転",
-            "VerifyDecAfterFlip": "反転後の Dec 自己チェック",
+            "VerifyDecAfterFlip": "子午線反転後に Dec を確認",
             "RotatorTurnsGuideCamera": "ローテーターがガイドカメラも回す",
             "DitherMode": "ディザーモード",
             "DitherScale": "ディザースケール",
             "FastRecenter": "ディザー後に高速リセンター",
-            "ReacquireTimeoutSec": "星ロストのタイムアウト",
-            "MaxPulseDutyPercent": "最大補正デューティ",
+            "ReacquireTimeoutSec": "見失った星を探す時間",
+            "MaxPulseDutyPercent": "補正時間の最大割合",
             "PauseWhenSlewing": "導入中は一時停止",
             "PauseWhenTrackingOff": "追尾オフ時は一時停止",
             "SaveGuideLog": "ガイドログを保存",
@@ -3460,6 +3631,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "ガタモデルは Dec アルゴリズム Predictive でのみ有効です。現在は固定パルスを使用しています。 使うには、この設定で「Dec アルゴリズム」を Predictive にしてください。",
             "wormPeriodOutOfRange": "180～1200 秒の範囲外：ガイダーはこの周期を使わず、ガイドフレームから検出します。"
+          },
+          "automatic": "自動",
+          "changedCount": "{count} 件変更",
+          "changed": "デフォルトと異なる",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "両軸"
+          },
+          "settle": "安定化",
+          "axisLabels": {
+            "algorithm": "アルゴリズム",
+            "aggression": "補正強度",
+            "hysteresis": "ヒステリシス",
+            "lowpass2": "Lowpass2 補正強度",
+            "minMove": "最小補正量",
+            "correctionPace": "補正ペース",
+            "maxPulse": "最長パルス",
+            "guideMode": "方向",
+            "fastSwitch": "方向をすばやく切り替え",
+            "backlashCompensation": "バックラッシュを補正",
+            "backlashPulse": "バックラッシュパルス",
+            "backlashModel": "バックラッシュモデル"
           }
         },
         "darks": {
@@ -4349,8 +4543,23 @@
             "learnedTakeUps": "学習した値が何回分のガタ通過に基づいているかです。古いものほど重みが小さいため、モデルは夜の間に変わるガタに追従します。数が大きいほど、学習したガタの信頼性が高くなります。",
             "lastCompensation": "その側に残っていたガタを通過するために、モデルが直前の Dec 補正をどれだけ延長したかです。0 ms はギアがすでに正しい側に当たっていたことを意味します。"
           }
+        },
+        "progress": {
+          "settling": "安定化中: {distance} px, {time}/{settleTime} s",
+          "settled": "安定しました",
+          "calibrating": "校正: {step}",
+          "starting": "校正を開始します",
+          "complete": "校正が完了しました",
+          "step": "{direction}、ステップ {step}",
+          "stepDistance": "{direction}、ステップ {step}（{distance} px）",
+          "clearing": "バックラッシュを解消中、ステップ {step}",
+          "play": "Dec のガタを測定中、{direction} {ms} ms",
+          "playMeasured": "Dec のガタを測定しました",
+          "playNotMeasured": "Dec のガタを測定できませんでした: {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "校正して開始",
+      "onlyPictures": "撮影のみ"
     },
     "guideCamera": {
       "title": "ガイドカメラ",
@@ -4400,24 +4609,31 @@
       "move": "移動",
       "start_autofocus": "オートフォーカス開始",
       "cancel_autofocus": "オートフォーカス中止",
-      "autofocus_graph": "オートフォーカス・グラフ",
-      "autofocus_error": "オートフォーカス・エラー",
       "please_connect_focuser": "フォーカサーを接続してください",
       "current_position": "現在位置:",
-      "temperature": "温度:",
       "moving": "移動中",
-      "stopped": "停止",
       "autofocus_active": "オートフォーカス実行中",
       "autofocus": "オートフォーカス",
       "last_autofocus": "前回のオートフォーカス",
-      "graph": {
-        "measurePoints": "測定点",
-        "quadraticTrendline": "二次近似曲線",
-        "hyperbolicTrendline": "双曲線近似曲線",
-        "quadraticMin": "二次最小値",
-        "hyperbolicMin": "双曲線最小値",
-        "value": "値",
-        "invalidDate": "無効な日付"
+      "run": {
+        "firstPoint": "最初の測定点は最初の露出後に表示されます",
+        "noPoints": "測定点がありません",
+        "start": "開始値を測定中",
+        "point": "測定点 {current} / 約 {total}",
+        "check": "結果を確認中",
+        "moving": "フォーカサー移動中",
+        "position": "位置",
+        "lastHfr": "直近の HFR",
+        "bestHfr": "最良の HFR",
+        "found": "ピントが合いました",
+        "before": "開始前",
+        "change": "変化",
+        "duration": "所要時間",
+        "notFound": "ピントが見つかりませんでした",
+        "goesBack": "フォーカサーは元の位置に戻ります。",
+        "goesBackTo": "フォーカサーは {position} に戻ります。",
+        "log": "メッセージ",
+        "bySequence": "このオートフォーカスはシーケンスが実行しています。終了するにはシーケンスを一時停止してください。"
       },
       "IsStalled": "ストール",
       "HeatingPower": "ヒーター出力：",
@@ -4510,7 +4726,8 @@
         "cropCardTitle": "画像範囲と星の数",
         "cropCardHf": "「オートフォーカスのクロップを使用」がオンの間、Hocus Focus は自身のオートフォーカスを含むすべての星の測定にこのクロップを使います。高輝度星の数の制限もそのオートフォーカスに適用されます。",
         "starDetectionTitle": "星検出（Hocus Focus）",
-        "starDetectionHf": "Hocus Focus が各画像で星を見つけて測定する方法です。"
+        "starDetectionHf": "Hocus Focus が各画像で星を見つけて測定する方法です。",
+        "filterOffsetsOff": "オフの間、N.I.N.A. はフィルターのピントオフセットを使用しません。"
       },
       "indi": {
         "settings": "フォーカサー設定"
@@ -5290,51 +5507,95 @@
             "unsteady": "画像ごとに星の大きさが大きく変動しました。条件が安定するのを待ってから再測定してください。"
           }
         }
+      },
+      "ready": "準備完了",
+      "stop": "停止",
+      "goTo": "指定位置へ…",
+      "moveLocked": "オートフォーカス中はフォーカサーを手動で動かせません。",
+      "last": {
+        "none": "オートフォーカスはまだ実行されていません",
+        "since": "それ以降",
+        "details": "詳細"
       }
     },
     "dome": {
       "title": "ドーム",
       "azimuth": "方位角",
-      "slewing": "導入中",
-      "slewing_stopped": "停止中",
-      "following": "追従",
-      "following_stopped": "追従停止",
-      "at_home": "ホーム位置",
-      "not_at_home": "ホーム位置ではない",
-      "park": "パーク",
-      "unpark": "アンパーク",
       "shutter_close": "シャッター閉",
       "shutter_open": "シャッター開",
       "control": {
         "open": "シャッターを開く",
         "close": "シャッターを閉じる",
-        "stop": "動作停止",
         "errors": {
           "open": "シャッター開扉エラー",
           "close": "シャッター閉扉エラー",
           "stop": "停止エラー",
           "park": "パークエラー",
           "sync": "同期エラー",
-          "stop_slew": "導入停止エラー",
           "slew": "ドーム旋回エラー",
           "home": "ホーム移動エラー",
-          "follow": "望遠鏡追従エラー"
+          "follow": "望遠鏡追従エラー",
+          "set_park": "パーク位置の設定エラー"
         },
-        "slew": "導入",
-        "slew_label": "指定した角度へ導入",
+        "slew": "回転",
+        "slew_label": "指定した方位角へ回転 (°)",
         "follow": "ドームを望遠鏡に追従させる",
         "sync": "望遠鏡に同期",
         "park": "パーク",
-        "home": "ホーム"
+        "home": "ホーム",
+        "stop_all": "停止",
+        "set_park": "パーク位置を設定"
       },
       "please_connect_dome": "ドームを接続してください",
-      "is_sync": "同期中",
-      "not_sync": "非同期",
       "indi": {
         "settings": "ドームの設定"
-      }
+      },
+      "shutter_opening": "シャッターを開いています…",
+      "shutter_closing": "シャッターを閉じています…",
+      "shutter_error": "シャッターがエラーを報告しています",
+      "shutter_unknown": "シャッターの位置が不明です",
+      "turning": "回転中",
+      "standing": "回転していません",
+      "in_home": "ホーム位置",
+      "parked": "パーク中",
+      "shutter_unanswered": "シャッターが動きません。N.I.N.A. が拒否した可能性があります：危険な天候、安全モニター未接続、赤道儀が未パークまたは未接続。理由は N.I.N.A. で確認してください。",
+      "unanswered": "ドームの動きが報告されていません。理由は N.I.N.A. で確認してください。",
+      "follow_needs_shutter": "N.I.N.A. ではシャッターが開いているときのみドームが追従できます。",
+      "follow_needs_mount": "ドームは赤道儀が接続されているときのみ追従できます。",
+      "follow_needs_radius": "N.I.N.A. でドームを追従させるには、ドームの半径が必要です。「寸法」で入力してください。",
+      "geometry": {
+        "title": "寸法",
+        "hint": "N.I.N.A. はこれらの値から開口部の位置を計算します。長さの単位は mm です。",
+        "radius": "ドーム半径 (mm)",
+        "radius_help": "ドームの中心から縁までの距離。基部で測ります。",
+        "gem_axis": "赤緯軸の長さ (mm)",
+        "gem_axis_help": "赤道儀での、赤経軸から望遠鏡の口径中心までの距離。経緯台の場合は 0。",
+        "lateral_axis": "横方向のオフセット (mm)",
+        "lateral_axis_help": "望遠鏡を並べて載せている場合：サドルから望遠鏡の中心までの距離。望遠鏡の向いている方向に見て右が正です。",
+        "east_west": "赤道儀 東/西 (mm)",
+        "east_west_help": "ドームの中心から赤道儀の中心までの距離。東が正です。",
+        "north_south": "赤道儀 北/南 (mm)",
+        "north_south_help": "ドームの中心から赤道儀の中心までの距離。北が正です。",
+        "up_down": "赤道儀の高さ (mm)",
+        "up_down_help": "ドームの基部から赤道儀の中心までの高さ。基部より下は負です。",
+        "tolerance": "方位角の許容差 (°)",
+        "tolerance_help": "開口部のずれがこの値を超えたときだけドームが回転します。"
+      },
+      "follow_ends_with_stop": "ここでオフにできない場合は「停止」で追従が終了します。",
+      "follow_aligned": "開口部は望遠鏡の前にあります。",
+      "follow_not_aligned": "開口部はまだ望遠鏡の前にありません。",
+      "slew_ends_follow": "手動で回転させると追従が終了します。",
+      "stop_hint": "「停止」はドーム全体を止め、追従を終了します。",
+      "confirm_open": "ドームのシャッターを今すぐ開きますか？",
+      "confirm_close": "赤道儀がパークされていないか、接続されていません。屋根が望遠鏡に当たる可能性があります。それでも閉じますか？",
+      "confirm_set_park": "現在の位置をドームのパーク位置として使用しますか？以前の位置は上書きされます。"
     },
     "camera": {
+      "defaults": {
+        "title": "撮影",
+        "hint": "ゲインとオフセットは、独自の値を持つものを除き、シーケンス内の露光にも適用されます。ビニングはシーケンスで露光ごとに設定します。",
+        "locked": "ビニングと読み出しモードは、露光が終わると変更できます。"
+      },
       "connect": "カメラを接続してください",
       "settings": "設定",
       "capture_running": "撮影中",
@@ -5406,37 +5667,46 @@
       "tab_filter": "フィルター",
       "tab_snapshot": "保存 & ソルブ",
       "imageTimeoutTitle": "画像を受信できませんでした",
-      "imageTimeout": "画像が時間内に届きませんでした。"
+      "imageTimeout": "画像が時間内に届きませんでした。",
+      "capture": {
+        "series": "連続",
+        "start": "1枚撮影",
+        "startSeries": "連続撮影を開始",
+        "stop": "停止",
+        "time": "時間",
+        "typeValue": "値を入力",
+        "gainFixed": "このカメラでは他のゲインを選べません。",
+        "locked": "撮影が終わると変更できます。",
+        "moveHint": "押している間だけ動きます"
+      },
+      "tools": {
+        "title": "その他のツール",
+        "center": "ここをセンタリング",
+        "centerHint": "先に画像をプレートソルブしてください。",
+        "crosshair": "クロスヘア",
+        "stats": "画像の統計",
+        "rotate": "画像を回転",
+        "download": "画像をダウンロード"
+      }
     },
     "tppa": {
-      "title": "3点極軸合わせ (TPPA)",
       "camera_mount_required": "カメラの接続が必要です",
       "start_alignment": "極軸合わせ開始",
-      "stop_alignment": "極軸合わせ停止",
-      "altitude_error": "高度誤差:",
-      "azimuth_error": "方位誤差:",
-      "total_error": "総合誤差:",
-      "error_values_missing": "誤差データが見つかりません",
-      "waiting_for_values": "最初の測定を待っています…",
-      "unknown_response_format": "不明なレスポンス形式",
       "east": "東",
       "west": "西",
-      "down": "下",
-      "up": "上",
       "not_available": "利用不可",
-      "running": "実行中",
-      "movingToStart": "開始位置へ移動中…",
-      "plate_solve_start": "プレートソルブ開始",
-      "plate_solve_ok": "プレートソルブ成功",
-      "plate_solve_error": "プレートソルブエラー",
-      "slewing_first_position": "第1位置へ移動中",
-      "slewing_next_position": "次の位置へ移動中",
+      "warn_huge_title": "計算誤差が大きい",
+      "warn_huge_body": "マウントの位置が大きくずれているか、計算で結果を判断できませんでした。 現場の位置を確認し、マウントがおおよそポールを指していること、および 3 つの測定点間で RA 軸のみが移動されていることを確認します。",
+      "warn_large_title": "初期極軸誤差が大きい",
+      "warn_large_body": "修正フェーズの信頼性は低くなります。 マウントを極軸に近づけ、TPPA を再度実行して確認します。",
+      "warn_dec_spread_title": "赤緯広がりが検出されました",
+      "warn_dec_spread_body": "マウントの報告された偏角は、測定間で {arcsec}\" だけ変化しました。これは極軸合わせの精度に影響を与える可能性があります。測定中は赤経軸のみが移動するようにしてください。",
+      "warn_east_west_title": "東/西の {deg}° 以内の補正フィールド",
+      "warn_east_west_body": "現在のフィールドは正確な東または西から 5° 以内にあります。 ライブ ソリューションが不安定な場合は、東/西から離れたフィールドに移動して再実行してください。",
       "capture_running": "露光中",
       "last_messages": "最新のメッセージ",
       "settings": {
-        "title": "TPPA 設定",
-        "StartFromCurrentPosition": "現在位置から開始しますか？",
-        "DirectionEast": "東方向へ移動",
+        "title": "設定",
         "camera_settings": "カメラ設定",
         "camera_settings_hint": "空欄の場合は@:{'general.backendName'}のデフォルト値を使用します",
         "exposure_time": "露光時間 (秒)",
@@ -5444,22 +5714,27 @@
         "filter": "フィルター",
         "filter_default": "デフォルト",
         "binning": "ビニング",
-        "nina_default": "@:{'general.backendName'} デフォルト",
-        "ManualMode": "マニュアルモード"
+        "start": "開始",
+        "byHand": "架台を手で回す",
+        "byHandHint": "モーターや接続のない架台向け",
+        "fromHere": "望遠鏡の現在の向きから開始",
+        "fromHereHint": "オフの場合は天の極の近くへ移動します",
+        "DirectionEast": "東方向へ移動",
+        "finish": "終了",
+        "autoFinish": "自動で終了",
+        "autoFinishHint": "制限値を下回った最初の測定で終了します。ネジを締めた後にもう一度測定してください。",
+        "finishBelow": "総合誤差の上限 (′)",
+        "measurement": "測定",
+        "advanced": "詳細設定"
       },
       "pins_settings": {
-        "title": "PINS TPPA 設定",
-        "movement": "移動",
-        "offsets": "オフセット",
-        "behavior": "動作",
         "default_move_rate": "最大移動レート (°/s)",
-        "default_east_direction": "デフォルト東方向",
+        "default_east_direction": "東へ回す",
         "move_timeout_factor": "移動タイムアウト係数",
-        "default_target_distance": "デフォルト目標距離 (°)",
-        "default_search_radius": "デフォルト検索半径 (°)",
+        "default_target_distance": "ポイント間の距離 (°)",
+        "default_search_radius": "検索半径 (°)",
         "default_azimuth_offset": "方位角オフセット (°)",
         "default_altitude_offset": "高度オフセット (°)",
-        "alignment_tolerance": "アライメント許容誤差",
         "refraction_adjustment": "大気屈折補正",
         "stop_tracking_when_done": "完了時に追尾を停止",
         "settle_time": "安定待機時間 (秒)",
@@ -5473,31 +5748,26 @@
         "help_default_search_radius": "TPPA実行中にプレートソルバーが使用する検索半径（度）です。初期極軸誤差より大きく設定する必要がありますが、大きすぎると解析が遅くなります。",
         "help_default_azimuth_offset": "最初の測定点として、極から始まる方位角オフセット（度）です。",
         "help_default_altitude_offset": "最初の測定点として、極から始まる高度オフセット（度）です。",
-        "help_alignment_tolerance": "ゼロ以外の値を設定すると、誤差がこの許容値（角分）を下回ったときに極軸アライメント手順が自動的に完了します。",
         "help_refraction_adjustment": "有効にすると、位置情報・標高・現在の気象条件に基づいて大気屈折を考慮します。気象ソースが接続されていない場合は標準的な大気パラメーターを使用します。",
         "help_stop_tracking_when_done": "有効にすると、極軸アライメント完了後に赤道儀の追尾を停止します。追尾を続けたい場合は無効にしてください。",
         "help_settle_time": "自動調整使用時に、各移動後に待機する時間（秒）を指定します。",
         "help_auto_pause": "極軸アライメント手順の自動一時停止設定です。",
         "help_log_error": "有効にすると、各調整後の極軸誤差と連続誤差を含むログファイルが作成されます。"
       },
-      "error_modal": {},
-      "tppa": "極軸合わせ (TPPA)",
       "problem": {
         "cannotStart": "極軸合わせを開始できません",
         "refused": "機材が極軸合わせの開始を拒否しました",
         "noLocation": "機材が場所を認識していません。計算に必要なので、先に緯度と経度を設定してください。",
         "noDatabase": "星図がインストールされていないため、画像をプレートソルブできません。インストールしてからやり直してください。",
         "notSent": "開始が機材に届きませんでした。接続を確認して、もう一度「開始」をタップしてください。",
+        "notStoppedTitle": "極軸合わせがまだ実行中の可能性があります",
+        "notStopped": "停止の指示が機材に届きませんでした。接続を確認して、もう一度停止ボタンをタップしてください。",
+        "failed": "極軸合わせに失敗しました",
+        "commandFailed": "極軸合わせが指示を実行しませんでした",
         "startSlewFailed": "望遠鏡を開始位置へ移動できませんでした。マウントを確認して、もう一度「開始」をタップしてください。"
       },
       "trackingOffAfterStop": "極軸合わせの停止時にトラッキングがオフになりました。",
       "resumeTracking": "トラッキングを再開",
-      "goodEnoughHint": "合計誤差が1′(1分角)未満なら良好です。達したら極軸合わせを停止してください。",
-      "tabSimple": "極軸合わせ",
-      "simpleIntroMove": "まず架台が自動で天の極付近の開始位置へ移動し、その後、画像を撮りながら軸の周りを2回少しずつ回転します。ケーブルの長さが十分で、何も邪魔にならないことを確認してください。",
-      "simpleIntroAdjust": "その後、このページに高度と方位のネジを回す方向が表示されます。値は画像ごとに更新されます。合計誤差が1′（1分角）未満になるまで調整し、そのあと自分で極軸合わせを停止してください。",
-      "adjustHint": "高度と方位のネジを矢印の方向へ少しずつ回してください。値は画像ごとに更新されます。",
-      "lastMeasurement": "最後の測定",
       "markedDone": "今夜の極軸合わせは完了としてマークされました。",
       "confirmStartTitle": "極軸合わせを開始しますか？",
       "confirmStartMessage": "架台は天の極付近の開始位置へ移動し、測定中に回転します。ケーブルの長さが十分で、何も邪魔にならないことを確認してください。",
@@ -5507,53 +5777,122 @@
         "captureRetry": "撮影に失敗、再試行中…",
         "solveRetry": "プレートソルブに失敗、再試行中…",
         "nextPoint": "次のポイントへ移動中",
-        "firstPoint": "1点目を測定中",
-        "secondPoint": "2点目を測定中",
-        "finalPoint": "3点目を測定中",
         "waitMount": "架台の停止を待機中",
         "waitDome": "ドームを待機中",
         "settling": "架台の安定を待機中",
         "slewInitial": "開始位置へ移動中",
         "movingAxis": "軸を回転中",
-        "solveAttempt": "画像をプレートソルブ中…"
+        "solveAttempt": "画像をプレートソルブ中…",
+        "turnAxis": "RA軸を回してください",
+        "turnedEnough": "十分に回しました",
+        "calculating": "誤差を計算中…"
       },
-      "warn_dec_spread_body": "マウントの報告された偏角は、測定間で {arcsec}\" だけ変化しました。これは極軸合わせの精度に影響を与える可能性があります。測定中は赤経軸のみが移動するようにしてください。",
-      "warn_dec_spread_title": "赤緯広がりが検出されました",
-      "warn_east_west_body": "現在のフィールドは正確な東または西から 5° 以内にあります。 ライブ ソリューションが不安定な場合は、東/西から離れたフィールドに移動して再実行してください。",
-      "warn_east_west_title": "東/西の {deg}° 以内の補正フィールド",
-      "warn_huge_body": "マウントの位置が大きくずれているか、計算で結果を判断できませんでした。 現場の位置を確認し、マウントがおおよそポールを指していること、および 3 つの測定点間で RA 軸のみが移動されていることを確認します。",
-      "warn_huge_title": "計算誤差が大きい",
-      "warn_large_body": "修正フェーズの信頼性は低くなります。 マウントを極軸に近づけ、TPPA を再度実行して確認します。",
-      "warn_large_title": "初期極軸誤差が大きい"
+      "goodEnough": "十分な精度です。停止できます",
+      "pause": "一時停止",
+      "resume": "再開",
+      "altitude": "高度",
+      "azimuth": "方位",
+      "lastResult": "前回の結果",
+      "intro": {
+        "measure": "測定",
+        "measureAuto": "架台が自動で3つの点へ移動します。",
+        "measureManual": "RA軸を2回回します。回す量はこのページに表示されます。",
+        "adjust": "調整",
+        "adjustText": "点が緑の中心に入るまで、高度と方位のネジを回します。",
+        "startsNearPole": "天の極の近くから開始",
+        "startsHere": "望遠鏡の現在の向きから開始",
+        "byHand": "架台を手で回します"
+      },
+      "measuring": "測定中",
+      "point": "ポイント {number} / 3",
+      "paused": "一時停止中",
+      "dontAdjust": "まだネジに触れないでください。架台は自動で動き続けます。",
+      "manual": {
+        "turn": "RA軸を回してください",
+        "stop": "回すのを止めてください",
+        "turnHint": "ゆっくり、常に同じ方向へ回してください。高度と方位のネジにはまだ触れないでください。",
+        "turnBlind": "常に同じ方向へ少しずつ回してください。値は次の画像で更新されます。",
+        "holdStill": "今は架台を動かさないでください。",
+        "moveMount": "架台を動かす"
+      },
+      "age": "{seconds} 秒前",
+      "notSolved": "画像を解析できませんでした。再試行中",
+      "totalSince": "総合誤差 · 開始時 {value}",
+      "turn": {
+        "up": "上へ",
+        "down": "下へ",
+        "west": "西へ",
+        "east": "東へ",
+        "fits": "OK"
+      },
+      "finish": "完了",
+      "end": "停止",
+      "result": {
+        "good": "極軸合わせは良好です",
+        "notGood": "まだ十分ではありません",
+        "notGoodHint": "1′未満なら良好です。もう一度測定して調整を続けてください。",
+        "before": "調整前",
+        "finishedBelow": "自動で終了: 総合誤差 {limit}′以下",
+        "again": "もう一度測定"
+      }
     },
     "slewAndCenter": {
-      "title": "導入と中心合わせ",
-      "LastSelectedImageSource_wrong": "@:{'general.backendName'} / Framingで画像ソースにオフラインスカイマップを選択してください",
-      "ra": "赤経 (RA):",
-      "dec": "赤緯 (Dec):",
-      "ra_placeholder": "赤経 03:47:28.2",
-      "dec_placeholder": "赤緯 +24:06:19",
-      "slew": "導入 (Slew)",
-      "slew_and_center": "導入と中心合わせ",
-      "errors": {
-        "invalidRAInput": "不正な赤経入力です。",
-        "invalidDECInput": "不正な赤緯入力です。",
-        "apiResponseError": "APIレスポンスエラー:",
-        "mountInfoError": "架台情報の取得エラー:",
-        "invalidAltInput": "不正な高度入力です。",
-        "invalidAzInput": "不正な方位入力です。",
-        "invalidInputTitle": "不正な入力"
+      "goToTarget": "ターゲットへ移動",
+      "stop": "停止",
+      "modeTitle": "ターゲットへの移動方法",
+      "noRotator": "ローテーターが接続されていません",
+      "modes": {
+        "slew": {
+          "title": "導入のみ",
+          "short": "導入のみ",
+          "hint": "高速です。ターゲットが中央から少しずれることがあります。"
+        },
+        "center": {
+          "title": "導入してセンタリング（推奨）",
+          "short": "センタリングあり",
+          "hint": "テスト撮影を行い、ターゲットが中央に来るまで補正します。"
+        },
+        "rotate": {
+          "title": "センタリングしてカメラを回転",
+          "short": "センタリングと回転あり",
+          "hint": "さらにローテーターを選択した角度まで回転します。"
+        }
       },
-      "visibleStars": "表示中の星を検索",
-      "alt": "高度:",
-      "az": "方位:",
+      "steps": {
+        "slewing": "導入中 …",
+        "centering": "センタリング中 …",
+        "rotating": "回転中 …"
+      },
+      "slew": "導入 (Slew)",
       "slew_modal": {
         "deviation_target": "目標との偏差:"
       },
       "failed": "スルーまたはセンタリングに失敗しました",
       "centeredTitle": "ターゲットを中央に導入しました",
       "centered": "ターゲットは画像の中央にあります。",
-      "centeredNamed": "{name}は画像の中央にあります。"
+      "centeredNamed": "{name}は画像の中央にあります。",
+      "run": {
+        "steps": {
+          "slew": "架台がターゲットへ移動中",
+          "check": "テスト画像 {number} を確認中",
+          "correct": "架台が位置を補正中",
+          "rotate": "カメラを回転中"
+        },
+        "distance": "ずれ",
+        "allowed": "許容値",
+        "angle": "カメラ角度",
+        "firstAttempt": "ずれは最初のテスト撮影後に表示されます",
+        "noAttempts": "確認したテスト画像はありません",
+        "notSolved": "位置を認識できません",
+        "positionKnown": "位置を認識しました",
+        "solved": "位置を認識しました",
+        "cancelled": "ターゲットが中央に来る前にキャンセルされました。",
+        "failed": "ターゲットは中央にありません",
+        "notSolvedHint": "画像から位置を認識できませんでした。主な原因は、雲、木などの障害物、ピントのずれ、焦点距離の誤りです。",
+        "endedEarly": "ターゲットが中央に来る前に、導入またはセンタリングが終了しました。",
+        "cancel": "センタリングをキャンセル",
+        "bySequence": "このターゲットはシーケンスがセンタリングしています。終了するにはシーケンスを一時停止してください。"
+      }
     },
     "filterwheel": {
       "title": "フィルターホイール",
@@ -5564,6 +5903,18 @@
       "currentFilter": "現在のフィルター",
       "position": "位置",
       "availableFilters": "利用可能なフィルター",
+      "offsets": {
+        "title": "ピントオフセット",
+        "measure": "オフセットを測定",
+        "hint": "各フィルターで数回ピントを合わせ、その結果からオフセットを計算します。",
+        "running": "測定中: {filter}、フィルター {current}/{total}、反復 {loop}/{loops}",
+        "show": "測定を表示",
+        "pending": "測定が完了しました。オフセットはまだプロファイルに反映されていません。",
+        "review": "結果を確認",
+        "failed": "前回の測定に失敗しました: {reason}",
+        "locked": "測定が終了し、結果を適用または破棄すると、フィルターを再び変更できます。",
+        "unavailable": "このバージョンのプラグインではフィルターオフセットを測定できません。"
+      },
       "settings": {
         "title": "フィルター設定",
         "FilterWheelFilters": {
@@ -5580,7 +5931,15 @@
         "Calibrate": "キャリブレーション",
         "commandFailed": "このデバイスでサポートされていないコマンドです",
         "SlotNum": "スロット数",
-        "slotNumDefault": "デフォルト"
+        "slotNumDefault": "デフォルト",
+        "useDefault": "既定値を使用",
+        "offsetValue": "オフセット {value}",
+        "exposureOwn": "AF {seconds} 秒",
+        "exposureDefault": "AF {seconds} 秒（既定）",
+        "swap": "位置を入れ替える",
+        "swapQuestion": "{filter} は位置 {position} へ、{other} は位置 {otherPosition} へ移動します。フィルターホイール内も同じ配置にしてください。その後、開いているシーケンスを読み込み直してください。",
+        "swapBinning": "2つのビニングは異なり、位置に残ります。N.I.N.A. で変更してください。",
+        "swapLocked": "シーケンスの実行中やホイールの回転中は位置を変更できません。"
       },
       "indi": {
         "settings": "フィルターホイール設定"
@@ -5596,19 +5955,15 @@
     },
     "rotator": {
       "title": "ローテーター",
-      "label": "ローテーター",
       "move": "移動",
-      "control": "制御",
       "please_connect_rotator": "ローテーターを接続してください",
       "connected": "接続済み",
       "disconnected": "未接続",
       "currentPosition": "現在位置",
       "moving": "移動中",
       "stationary": "停止中",
-      "stepSize": "ステップサイズ",
       "settings": {
         "title": "設定",
-        "basic": "基本設定",
         "QUARTER": "90°",
         "HALF": "180°",
         "FULL": "360°",
@@ -5618,23 +5973,34 @@
         "OvershootDirection": "オーバーシュート方向",
         "OvershootAngle": "オーバーシュート角度",
         "Backlash": "バックラッシュ",
-        "ResetPosition": "ゼロ位置をリセット"
+        "ResetPosition": "ゼロ位置をリセット",
+        "confirmReset": "ローテーターの現在位置をゼロ位置として使用しますか？この操作は元に戻せません。"
       },
       "indi": {
         "settings": "ローテーター設定"
       },
-      "solvedPositionAngle": "解析された天空角"
+      "solvedPositionAngle": "解析された天空角",
+      "target": "回転先 (°)",
+      "reverse": "回転方向を反転",
+      "adjusted": "許可範囲外の場合、N.I.N.A. は代わりに {angle} へ回転します。写野は同じです。",
+      "range": "許可範囲：{from} ～ {to}",
+      "stop": "停止"
     },
     "flat": {
       "please_connect_flatDevice": "フラットデバイスを接続してください",
-      "device_name": "名称:",
-      "cover_state": "カバーの状態:",
-      "light_state": "ライトの状態:",
-      "brightness": "輝度:",
-      "toggle_light": "ライトの切替:",
       "cover": {
         "close": "カバーを閉じる",
-        "open": "カバーを開ける"
+        "open": "カバーを開ける",
+        "opening": "カバーを開いています…",
+        "closing": "カバーを閉じています…",
+        "state": {
+          "open": "カバーは開いています",
+          "closed": "カバーは閉じています",
+          "between": "カバーは開閉の途中です",
+          "error": "カバーがエラーを報告しています",
+          "unknown": "カバーの位置が不明です"
+        },
+        "unanswered": "カバーが1分以内に所定の位置に達しませんでした。理由は N.I.N.A. で確認してください。"
       },
       "title": "フラットパネル",
       "settings": {
@@ -5653,12 +6019,15 @@
           "brightness": "明るさ",
           "time": "時間 (秒)",
           "confirmTitle": "設定を削除",
-          "confirmMessage": "この学習済みフラット露出設定を削除してもよろしいですか？"
+          "confirmMessage": "この学習済みフラット露出設定を削除してもよろしいですか？",
+          "add": "露出を追加",
+          "empty": "露出はまだありません。このパネルでフラットを撮影すると N.I.N.A. が追加します。"
         }
       },
       "indi": {
         "settings": "フラットデバイス設定"
-      }
+      },
+      "light": "ライト"
     },
     "flatassistant": {
       "title": "フラットアシスタント",
@@ -5674,33 +6043,13 @@
       "max_brightness": "最大輝度",
       "histogram_mean_target": "ヒストグラム平均目標値",
       "mean_tolerance": "許容誤差",
-      "completed_recordings": "完了記録数:",
-      "status_running": "実行中",
-      "status_success": "成功",
-      "status_stopped": "停止済み",
-      "status_failed": "フラットを撮影できませんでした — 有効な露出を決定できませんでした",
-      "status_adu_live": "最後に測定したADU：{adu}",
       "status_exposure_live": "露出：{time} 秒",
-      "start_auto_exposure": "自動露光開始",
-      "start_auto_brightness": "自動輝度調整開始",
-      "start_sky_flat": "スカイフラット開始",
       "stop": "停止",
-      "auto_exposure": "自動露光",
-      "auto_brightness": "自動輝度",
-      "skyflat": "スカイフラット",
       "button_slew_to_zenith": "天頂へ移動",
       "keep_closed": "フラットパネルを閉じたまま",
-      "mode": "モード",
-      "single_mode": "シングルモード",
-      "multi_mode": "マルチモード",
-      "start_multi_mode": "マルチモードを開始",
-      "multi_mode_no_filters": "フィルターホイールが接続されていません",
-      "multi_mode_pick_filter": "フィルターを1つ以上オンにしてください。",
-      "status_filter_progress": "フィルター：{completed} / {total}",
       "cover_scope_confirm": "わかりました",
       "cover_scope_message": "今すぐ望遠鏡をカバーし、OK を押してダークの撮影を開始します。",
       "cover_scope_title": "今すぐ望遠鏡をカバーしましょう",
-      "darks_to_take": "撮影するDarkflats",
       "operation_failed": "操作が失敗しました",
       "status_failed_darks": "ダークが撮影されていません - 有効な露出を判断できませんでした",
       "status_darks_taken": "{count} 枚のダークを撮影しました。",
@@ -5708,20 +6057,50 @@
       "status_darks_skipped": "ダークをスキップしました。",
       "status_waiting_cover": "ダーク撮影前に望遠鏡のカバーを待っています",
       "status_failed_flats": "有効な露出を決定できませんでした",
-      "status_running_darks": "実行中: {completed} / {total} ダーク",
-      "status_running_flats": "実行中: {completed} / {total} フラット",
       "status_stopped_darks": "早期に停止しました - {total} 件中 {completed} 枚のダークを確保しました",
       "status_stopped_flats": "早期に停止しました - {total} 件中 {completed} 枚のフラットを確保しました",
       "status_success_darks": "完了 - {count} 枚のダークを確保しました",
       "status_success_flats": "完了 - {count} 枚のフラットを確保しました",
-      "filter_label": "フィルター",
       "result_bright": "明るすぎる",
       "result_dim": "薄暗すぎる",
       "status_completed_flats": "完了",
       "status_failed_flats_multi": "すべてのフィルターが有効な露出を決定できませんでした",
       "status_partial_flats_multi": "失敗したフィルター: {filters}",
       "status_running_unknown": "決定中…",
-      "target": "ターゲット"
+      "darkFlats": "フィルターごとのDark Flat枚数",
+      "countsDiffer": "個別の枚数が設定されたフィルターがあります。ここでの変更は選択中のすべてのフィルターに適用されます。",
+      "oneFilterOnly": "複数のフィルターを続けて撮影するには、新しいTouch'N'Starsプラグインが必要です。",
+      "extras": "望遠鏡とターゲット名",
+      "start": "Flatを{count}枚撮影",
+      "newRun": "新しいFlat",
+      "repeat": "未完了のフィルターを再撮影",
+      "lastFlat": "最後のFlat",
+      "levelTarget": "目標 {low}~{high} ADU",
+      "light": {
+        "title": "光源",
+        "panelHint": "パネルは機材が自動で操作します。",
+        "sky": "空",
+        "skyHint": "薄明時用:空の明るさの変化に合わせて露光時間が変わります。",
+        "adjust": "機材が調整する項目",
+        "panel": "Flatパネル",
+        "tablet": "タブレットまたはライトフォイル",
+        "tabletHint": "望遠鏡の前に均一に光らせて置いてください。露出時間は機材が見つけます。"
+      },
+      "values": {
+        "title": "設定値",
+        "exposureRange": "{min}~{max} 秒",
+        "brightnessRange": "{time} 秒、輝度 {min}~{max}",
+        "target": "目標 {mean} %",
+        "toleranceHint": "この設定では、N.I.N.A.はフルスケールの{low}~{high} %のFlatを受け入れます。",
+        "copy": "選択中のすべてのフィルターに使用",
+        "copied": "選択中のすべてのフィルターに適用しました",
+        "notSaved": "値を保存できませんでした"
+      },
+      "blocked": {
+        "sequence": "シーケンスが実行中です。Flatはシーケンスの完了または停止後に撮影できます。",
+        "panel": "Flatパネルが接続されていません。"
+      },
+      "filters": "フィルター"
     },
     "weatherModal": {
       "weatherInformation": "気象情報",
@@ -5747,6 +6126,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "スイッチを接続してください",
       "gauges": "ゲージ",
       "switch": "スイッチ",
       "indi": {
@@ -5754,7 +6134,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "接続前遅延 (ミリ秒)"
-      }
+      },
+      "empty": "デバイスはポートを報告していません。",
+      "value": "値"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5956,22 +6338,33 @@
         "mount_center": "架台位置に中央揃え",
         "mount_follow": "架台に追従",
         "layers": "レイヤー",
-        "mount_center_short": "架台を表示",
-        "mount_follow_short": "架台に追従",
+        "mount_center_short": "架台",
+        "mount_follow_short": "追従",
         "framing": "フレーミング"
       },
       "target": {
         "title": "フレーミング",
-        "source_object": "選択した天体",
         "source_view": "画面中央",
         "clear_selection": "画面中央に戻る",
         "camera_field": "カメラ視野",
         "actions": "操作",
-        "more": "その他"
+        "more": "その他",
+        "altitudeNow": "現在の高度",
+        "field": "カメラの写野",
+        "details": "すべての詳細",
+        "fits": "天体はカメラの写野に収まります。",
+        "larger": "天体はカメラの写野より大きいです。下のモザイクを使うと全体を撮影できます。"
       },
       "tonight": {
         "title": "今夜見える",
-        "intro": "あなたの場所で今夜おすすめのターゲットを、良い順に表示します。タップすると、SkyAtlasで選択されます。",
+        "targets": "ターゲット",
+        "stars": "明るい星",
+        "targetsIntro": "あなたの場所での今夜のおすすめターゲットです(おすすめ順)。タップするとSkyAtlasで選択されます。",
+        "starsIntro": "現在、地平線より上にある星です(高度の高い順)。",
+        "starNow": "高度 {alt}°、方角 {direction} · {magnitude} 等",
+        "starsFailed": "星のリストを読み込めませんでした。",
+        "fits": "カメラの写野に収まります",
+        "larger": "カメラの写野より大きい",
         "noSite": "まずプロファイルで場所を設定すると、今夜のおすすめターゲットがここに表示されます。",
         "noDarkNight": "今夜は、あなたの場所では十分に暗くなりません。",
         "nothing": "今夜は十分な高さまで昇るターゲットがありません。",
@@ -5986,7 +6379,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas を開く",
       "openInAtlas": "SkyAtlas で開く",
       "invalidTarget": "このターゲットには有効な座標がありません。",
       "sequenceEdit": {
@@ -6011,6 +6403,7 @@
       "namePlaceholder": "プロファイル名",
       "nameExists": "その名前はすでに存在します",
       "cannotSwitchConnected": "デバイスが接続中はプロファイルを切り替えられません",
+      "cannotRenameConnected": "使用中でないプロファイルの名前を変更するには、すべてのデバイスを切断してください",
       "cannotRemoveActive": "アクティブなプロファイルは削除できません",
       "cannotRemoveLast": "最後のプロファイルは削除できません",
       "noProfiles": "利用可能なプロファイルがありません",
@@ -6172,10 +6565,15 @@
         "switch": "スイッチ",
         "weather": "天気",
         "safety": "安全",
-        "progress": "進行状況",
+        "progress": "現在の動作",
         "log": "ログ",
         "power": "電源",
         "instance": "インスタンス"
+      },
+      "activity": {
+        "label": "現在",
+        "idle": "待機中",
+        "nothing": "現在実行中の動作はありません。"
       },
       "mount": {
         "parked": "パーク済み",
@@ -6214,11 +6612,63 @@
       "install": "今すぐインストール",
       "windowsHint": "NINA のプラグインマネージャーで {name} をインストールし、NINA を再起動してください。"
     },
+    "rigErrors": {
+      "alreadyConnected": "{device}：すでに接続されています。先に切断してください。",
+      "busy": "{device}：現在使用中です。",
+      "cannotMove": "赤道儀のこの軸は手動で動かせません。",
+      "holdTimeout": "接続が遅すぎるため、赤道儀を停止しました。もう一度押してください。",
+      "mountNotConnected": "プロファイルでは赤道儀のパークが必要ですが、赤道儀が接続されていません。",
+      "mountNotParked": "赤道儀がパークされていないため、ドームシャッターを動かしませんでした。",
+      "moveFailed": "ドライバーが移動を実行しませんでした。",
+      "noDeviceChosen": "デバイスが選択されていません。",
+      "noSuchDevice": "選択したデバイスが見つかりませんでした。デバイスをもう一度検索してください。",
+      "noSuchFilter": "このフィルターはプロファイルにありません。",
+      "noSuchSwitch": "このスイッチは存在しません。",
+      "notAvailable": "このシステムにはそのようなデバイスがありません。",
+      "notConnected": "{device}：接続されていません。",
+      "notReached": "{device}：目標に到達しませんでした。",
+      "folderNotFound": "N.I.N.A. を実行しているコンピューターにこのフォルダは存在しません。",
+      "notResponding": "ドライバーが応答しません。指示がこれから実行される可能性があります。",
+      "notSupported": "デバイスまたはドライバーがこの操作に対応していません。",
+      "notSynced": "空での位置がまだわかりません。先にプレートソルブでローテーターを同期する必要があります。",
+      "parked": "赤道儀はパークされています。",
+      "safetyMonitorNotConnected": "プロファイルではセーフティモニターが必要ですが、接続されていません。",
+      "shutterClosing": "ドームシャッターを閉じています。閉じてからもう一度お試しください。",
+      "shutterNotOpen": "ドームシャッターが開いていません。",
+      "slewing": "赤道儀は別の理由ですでに動いています。待つか、先に停止してください。",
+      "stopFailed": "ドライバーが応答しないため、停止を送信できませんでした。赤道儀を確認してください。",
+      "stopNotConfirmed": "赤道儀が停止したか確認できません。赤道儀を確認して、停止を押してください。",
+      "stopNotSent": "接続が切れたため、停止の指示が機材に届きませんでした。赤道儀を確認し、必要に応じてもう一度停止を押してください。",
+      "timeout": "{device}：時間内に完了しませんでした。",
+      "unsafe": "セーフティモニターが安全でない状態を報告しています。",
+      "storage": {
+        "busy": "すでにコピー中です。完了するまでお待ちください。",
+        "inUse": "別のプログラムがUSBメモリを使用中です。終了してから、もう一度取り出してください。",
+        "noImageFolder": "プロファイルの画像フォルダが存在しません。",
+        "notEjectable": "このドライブはここからは取り出せません。Windowsの「ハードウェアの安全な取り外し」を使用してください。",
+        "notEnoughSpace": "USBメモリの空き容量が足りません。",
+        "notFound": "USBメモリが抜かれました。コピーが完了したファイルは保存されています。",
+        "notReady": "USBメモリの準備ができていません。",
+        "readOnly": "USBメモリに書き込めません。exFATまたはFAT32のものを使用してください。",
+        "timeout": "USBメモリから時間内に応答がありませんでした。"
+      },
+      "files": {
+        "busy": "すでにコピー中です。完了するまでお待ちください。",
+        "intoItself": "フォルダをそれ自身の中に入れることはできません。",
+        "notEnoughSpace": "コピー先フォルダの空き容量が足りません。",
+        "notFound": "コピー先フォルダはもう存在しません。",
+        "readOnly": "このフォルダには書き込めません。",
+        "timeout": "コピーに時間がかかりすぎたため、中止しました。"
+      }
+    },
     "backendErrors": {
       "noReason": "バックエンドから理由が返されませんでした。",
       "mountPark": "パークに失敗しました",
       "mountUnpark": "アンパークに失敗しました",
       "mountHome": "ホーム位置への移動に失敗しました",
+      "mountSetPark": "パーク位置を設定できませんでした",
+      "slewStop": "赤道儀を停止できませんでした",
+      "sequenceSkip": "末尾へのスキップに失敗しました",
       "mountTracking": "追尾を変更できませんでした",
       "mountFlip": "子午線反転に失敗しました",
       "mountSlew": "導入に失敗しました",
@@ -6228,6 +6678,8 @@
       "focuserStop": "フォーカサーを停止できませんでした",
       "phd2AlgoParam": "PHD2 がガイドパラメーターを拒否しました",
       "rotatorMove": "ローテーターの移動に失敗しました",
+      "filterAdd": "フィルターを追加できませんでした",
+      "filterRemove": "フィルターを削除できませんでした",
       "flatLight": "フラットパネルのライトを切り替えられませんでした",
       "flatCover": "フラットパネルのカバーを動かせませんでした",
       "flatBrightness": "フラットパネルの明るさを設定できませんでした",
@@ -6237,13 +6689,27 @@
       "capture": "撮影に失敗しました",
       "captureAbort": "露光を停止できませんでした",
       "captureStart": "撮影を開始できませんでした",
+      "captureSave": "画像を保存できませんでした",
+      "cooling": "冷却に失敗しました",
+      "warming": "昇温に失敗しました",
       "sequenceStart": "シーケンスを開始できませんでした",
       "guidingStart": "ガイドを開始できませんでした",
       "autofocusStart": "オートフォーカスを開始できませんでした",
       "autofocusStop": "オートフォーカスを中止できませんでした",
+      "autofocusRun": "オートフォーカスに失敗しました",
       "binning": "ビニングを変更できませんでした",
+      "binningNotTaken": "カメラは {mode} に切り替わらず、現在は {actual} です。",
       "readout": "読み出しモードを変更できませんでした",
-      "switchSet": "スイッチを設定できませんでした"
+      "switchSet": "スイッチを設定できませんでした",
+      "guidingStop": "ガイドを停止できませんでした",
+      "guidingPictures": "ガイドカメラを開始できませんでした",
+      "guidingStar": "ガイド星を選択できませんでした",
+      "rotatorStop": "ローテーターを停止できませんでした",
+      "deviceSetting": "設定を保存できませんでした",
+      "filterList": "フィルターリストを変更できませんでした",
+      "plateSolveFilter": "プレートソルブ用フィルターを選び直してください。一緒に移動できませんでした",
+      "trainedFlats": "学習済みフラットのフィルターを確認してください。一部を移動できませんでした",
+      "usbCopy": "USBメモリへのコピーに失敗しました"
     },
     "about": {
       "devChannelUnlocked": "開発版アップデート・チャンネルのロックを解除しました。",
@@ -6396,7 +6862,7 @@
           "calibrate": "1回キャリブレーション(約3分)",
           "calibrateHint": "望遠鏡は天の赤道に近い、キャリブレーション精度が最も高い位置へ移動し、そこでガイダーがどう動かすかを学習します。必要なのは1回だけで、キャリブレーションは以降の夜も保持されます。",
           "confirmCalibrateTitle": "ガイダーをキャリブレーションしますか？",
-          "confirmCalibrateMessage": "望遠鏡はキャリブレーション位置へ移動し、ガイダーがそこで数分間キャリブレーションします。その後ガイドは再び停止し、プランがターゲットで開始します。",
+          "confirmCalibrateMessage": "望遠鏡はキャリブレーション位置へ移動し、ガイダーがそこで数分間キャリブレーションします。その後は、プランがターゲットへ移動するまでそこでガイドが続きます。",
           "calibrating": "キャリブレーション中です。数分かかります。",
           "slewingToCalibration": "望遠鏡がキャリブレーション位置へ移動中…",
           "calibratedHint": "キャリブレーション済みです。以降の夜も保持され、プランが各ターゲットで自動的にガイドを開始します。",
@@ -6650,6 +7116,7 @@
         "check": "確認",
         "hfr": "HFR",
         "noFrame": "画像なし",
+        "noStars": "星なし",
         "hfrChange": "以前比 {change} %",
         "guidingLevel": {
           "good": "優秀",
@@ -6663,7 +7130,8 @@
           "notGuiding": "プランはガイドなしで実行されています。",
           "guidingPoor": "ガイド({rms}″)が画像の1ピクセル({scale}″)より大きく、星が甘くなります。風、バランス、ケーブルの緩みがよくある原因です。",
           "hfrRising": "星が以前の画像より{change} %大きくなっています。フォーカスがずれたか、結露や雲が出てきた可能性があります。",
-          "cooling": "センサー温度は{target} °Cではなく{temp} °Cです。"
+          "cooling": "センサー温度は{target} °Cではなく{temp} °Cです。",
+          "starless": "直近{count}枚の画像に星が写っていません。主な原因は雲、結露、ピントのずれです。"
         },
         "hfrNoBaseline": "最初の画像",
         "lastPicture": "最新の画像",
@@ -6698,6 +7166,7 @@
             "now": "現在: 星のサイズ(HFR) {hfr}、以前({baseline})比 {change} %。",
             "nowFirst": "同じフィルターの画像が{count}枚たまると評価されます。",
             "nowNone": "画像がまだありません。",
+            "nowStarless": "最新の画像に星が見つかりませんでした。主な原因は雲、結露、ピントのずれです。",
             "limits": "{good} %増まで緑、{ok} %増まで黄、それ以上は赤です。",
             "fix": "赤になった場合: もう一度フォーカス(オートフォーカス)してください。改善しない場合は、望遠鏡の前面に結露がないか確認してください。"
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "先に観測を終了",
       "shutdownAnyway": "このままシャットダウン",
       "restartAnyway": "このまま再起動",
+      "noExposures": "このシーケンスは撮影しません。露光が含まれていません。",
       "unsafe": "セーフティ・モニターが危険を報告しています。",
       "mountNotConnected": "赤道儀が接続されていません。",
       "mountParked": "赤道儀がパーク中で、シーケンスはアンパークしません。",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "ドライバーを設定しました。複数のデバイスが見つかりました。デバイス一覧で使うものを選び、「接続」をタップしてください。",
       "appliedNoDevice": "ドライバーを設定しましたが、デバイスがまだ見つかりません。接続して電源を入れ、デバイス一覧を更新してから選び、「接続」をタップしてください。",
       "openButton": "ドライバーを探す: {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "この機器は接続されていません。",
+      "allFunctions": "すべての機能"
+    },
+    "rigPage": {
+      "devices": "機器",
+      "tools": "ツール",
+      "system": "システムとプラグイン",
+      "notConnected": "未接続",
+      "equipment": "機器の接続と選択"
+    },
+    "equipmentPage": {
+      "inProfile": "このプロファイル",
+      "notSetUp": "未設定",
+      "device": "デバイス",
+      "openPage": "ページを開く：{device}",
+      "settings": "接続設定",
+      "locked": "変更するにはデバイスを切断してください。",
+      "failed": "うまくいきませんでした。もう一度お試しください。"
     }
   },
   "plugins": {
@@ -7231,13 +7721,7 @@
       "disconnectConfirmMessage": "現在のWiFi接続を切断してホットスポットを再有効化します。続行しますか？",
       "updatesAvailable": "更新が利用可能です（{count}件）",
       "updatesModalTitle": "利用可能な更新",
-      "updatesCheckedAt": "確認日時",
       "checkUpdates": "再確認",
-      "checkingUpdates": "確認中...",
-      "noUpdatesAvailable": "利用可能な更新はありません",
-      "updatesPackage": "パッケージ",
-      "updatesInstalled": "インストール済み",
-      "updatesLatest": "最新",
       "indi3rdpartyTitle": "INDIサードパーティドライバー",
       "indi3rdpartyDescription": "現在インストールされていない追加のINDIドライバーをインストールします。",
       "indi3rdpartySearch": "検索",
@@ -7259,11 +7743,7 @@
       "tabs": {
         "network": "ネットワーク",
         "services": "サービス",
-        "pictures": "画像",
-        "system": "システム",
-        "indi": "INDI",
-        "software": "ソフトウェア",
-        "upgrade": "アップグレード"
+        "pictures": "画像"
       },
       "wifiAdapterRefresh": "アダプタリストを更新する",
       "wifiAdapterSave": "アダプターの選択を保存",
@@ -7799,13 +8279,10 @@
     },
     "filebrowser": {
       "title": "ファイルブラウザ",
-      "subtitle": "画像フォルダの参照と撮影済みファイルの管理を行います。",
-      "jumpToImagePath": "画像保存先へ移動",
+      "jumpToImagePath": "画像フォルダ",
       "goUp": "上へ",
       "refresh": "更新",
       "imagesOnly": "画像/FITSのみ表示",
-      "directoriesCount": "ディレクトリ数: {count}",
-      "filesCount": "ファイル数: {count}",
       "newFolderPlaceholder": "新規フォルダ名",
       "createFolder": "フォルダ作成",
       "loading": "ファイルを読み込み中...",
@@ -7863,6 +8340,57 @@
         "header": "ヘッダー（主要キー）",
         "unsupportedFile": "このファイル形式はプレビューできないため、代わりにデバイスに保存します。",
         "previewFailed": "プレビューを生成できませんでした。ダウンロードボタンを使ってファイルを保存してください。"
+      },
+      "contents": "フォルダ: {directories}、ファイル: {files}",
+      "options": "表示と新規フォルダ",
+      "rename": "名前を変更",
+      "toUsb": "USBへ",
+      "copyTo": "コピー",
+      "moveTo": "移動",
+      "usb": {
+        "title": "USBメモリ {name}",
+        "free": "空き {free} / {total}",
+        "preparing": "USBメモリを準備しています…",
+        "readOnly": "このUSBメモリにはコピーできません。書き込み禁止になっているか、MacやLinux用など、ここでは書き込めない形式です。exFATまたはFAT32のものを使用してください。",
+        "unreadable": "このUSBメモリを読み取れません。パソコンでのフォーマット(exFATまたはFAT32)が必要な場合があります。フォーマットすると中身はすべて消去されます。",
+        "ejected": "USBメモリを抜いても大丈夫です。",
+        "counting": "新しい画像を探しています…",
+        "newImages": "新しい画像: {count} ({size})",
+        "allPresent": "すべての画像がすでにUSBメモリにあります。",
+        "noImages": "コピーする画像はまだありません。",
+        "tooLarge": "このUSBメモリには大きすぎます(FAT32は1ファイル4 GBまで): {count}",
+        "notAll": "新しい画像すべてを入れる空き容量がありません: {count} ({size})。",
+        "newestFit": "最新の画像は入ります: {count} ({size})。",
+        "full": "USBメモリがいっぱいです。",
+        "copy": "USBメモリにコピー",
+        "copyNewest": "最新の画像をコピー",
+        "eject": "取り出す",
+        "ejecting": "完了処理中…",
+        "checking": "新しい画像を確認しています…",
+        "progress": "{files} / {totalFiles} ファイル、{done} / {total}",
+        "doNotUnplug": "まだUSBメモリを抜かないでください。アプリを閉じてもコピーは続きます。",
+        "done": "コピー済み: {count} ({size})",
+        "failed": "読み取れなかったファイル: {count}",
+        "noRoom": "入りきらなかったファイル: {count}",
+        "stillInUse": "まだUSBメモリを取り出せていません。抜く前に「取り出す」をタップしてください。",
+        "canceled": "コピーをキャンセルしました。コピーが完了したファイルはUSBメモリに残ります。",
+        "lastDone": "前回のコピーが完了し、USBメモリを取り出しました。抜いても大丈夫です。",
+        "chooseDrive": "どのUSBメモリですか?",
+        "hintTitle": "USBメモリ {name} を検出しました",
+        "hintText": "画像をコピーしますか?",
+        "hintAction": "表示",
+        "finishedTitle": "画像をコピーしました"
+      },
+      "transfer": {
+        "copyTitle": "フォルダにコピー",
+        "moveTitle": "フォルダに移動",
+        "copyHere": "ここにコピー",
+        "moveHere": "ここに移動",
+        "noFolders": "フォルダはありません。",
+        "copying": "コピー中…",
+        "moving": "移動中…",
+        "failedTitle": "一部が完了しませんでした",
+        "someFailed": "コピーまたは移動できませんでした: {count}。元のファイルは残っています。"
       }
     },
     "sequenceCreator": {
@@ -8285,31 +8813,20 @@
       }
     },
     "livestack": {
-      "beta_note": "このプラグインはまだ開発中であり、エラーが含まれている可能性があります！",
       "target": "ターゲット",
       "available_filters": "利用可能なフィルター",
-      "no_image_available": "利用可能な画像なし",
-      "start_and_select_filter": "Livestackを開始してフィルターを選択すると画像が表示されます",
-      "no_filter": "フィルターなし",
-      "no_filters_available": "このターゲットには利用可能なフィルターがありません",
       "no_target": "ターゲットなし",
       "configuration_title": "Livestack設定",
-      "drag_hint": "ドラッグ",
       "show_rgb_only": "RGBコンポジットのみ表示",
       "track_stack_updates": "常に最新のスタックを表示",
-      "empty_option": "空",
       "image_alt": "Livestack画像 - {filter}",
-      "loading_image": "Livestack画像を読み込み中...",
       "errors": {
         "start_failed": "Livestackの開始に失敗しました",
-        "start_exception": "Livestackの開始エラー：{message}",
         "stop_failed": "Livestackの停止に失敗しました",
-        "stop_exception": "Livestackの停止エラー：{message}",
-        "loading_image": "画像の読み込みエラー：{message}",
-        "failed_to_load": "Livestack画像の読み込みに失敗しました",
+        "failed_to_load": "{filter}の画像を読み込めませんでした",
         "api_version_required": "APIバージョン{version}以上が必要です",
-        "reset_exception": "ライブスタックのリセット中にエラーが発生しました: {message}",
-        "reset_failed": "ライブスタックのリセットに失敗しました"
+        "reset_failed": "ライブスタックのリセットに失敗しました",
+        "reset_unsupported": "インストール済みのAdvanced APIではスタックを削除できません"
       },
       "reset": "スタックをリセット",
       "rgb": {
@@ -8325,7 +8842,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "表示",
           "defaults": "デフォルト"
         },
         "loading": "Livestackの設定を読み込み中...",
@@ -8427,6 +8943,32 @@
           "path_not_responding": "フォルダーが応答しません（ネットワークドライブに接続できない可能性があります）",
           "profile_changed": "その間にプロファイルが切り替えられました。マスターをもう一度追加してください。"
         }
+      },
+      "status": {
+        "running": "実行中",
+        "stopped": "停止中",
+        "waiting": "お待ちください…"
+      },
+      "frames": "{count}枚",
+      "start": "開始",
+      "stop": "停止",
+      "latest": "最新",
+      "menu": {
+        "title": "その他"
+      },
+      "empty": {
+        "stopped": "スタックはまだありません",
+        "stopped_hint": "Livestackは撮影しながらフレームを重ね合わせます。ここで開始してから、シーケンスを開始してください。",
+        "waiting": "最初のフレームを待っています",
+        "waiting_hint": "シーケンスが最初のLightフレームを保存すると、スタックが表示されます。",
+        "to_sequence": "シーケンスへ",
+        "no_rgb": "RGBスタックはまだありません",
+        "no_rgb_hint": "現在はRGB合成のみ表示しています。各フィルターのスタックはすでにあります。",
+        "show_all": "すべてのフィルターを表示"
+      },
+      "reset_confirm": {
+        "title": "スタックを削除しますか?",
+        "message": "これまでのスタックは、すべてのターゲットとフィルターについて破棄されます。保存済みの画像は残ります。"
       }
     },
     "narrowband": {
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "時間",
-      "status": "ステータス",
-      "error": "誤差の距離",
-      "rotation": "回転"
-    },
     "manualRotator": {
       "currentPosition": "現在位置",
       "targetPosition": "目標位置"
@@ -10723,16 +11259,20 @@
     "rotator": "ローテーター",
     "guider": "ガイダー",
     "sequence": "シーケンス",
-    "monitoring": "モニター",
     "flatWizard": "フラット",
-    "framing": "フレーミング",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "設定",
     "about": "情報",
     "home": "スタート",
     "plan": "プラン",
-    "target": "ターゲット"
+    "target": "ターゲット",
+    "more": "その他",
+    "overview": "概要",
+    "today": "今夜",
+    "sky": "星空",
+    "rig": "機材",
+    "polar": "極軸 (TPPA)"
   },
   "nightsummary": {
     "tnsPluginToOld": "Touch N Stars プラグインが古すぎてこの機能を使用できません。バージョン 1.2.8.0 以降に更新してください。",

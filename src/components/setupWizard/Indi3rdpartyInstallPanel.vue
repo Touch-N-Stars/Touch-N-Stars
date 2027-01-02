@@ -29,6 +29,7 @@
     <p v-if="open && noInternet" class="text-sm text-status-warn break-words">
       {{ t('components.mountDriverFinder.noInternet') }}
     </p>
+    <FailureNotice v-if="open && listFailure" v-bind="listFailure" />
     <p v-if="installStatus" class="text-sm text-content-muted break-words">{{ installStatus }}</p>
 
     <!-- zIndex must clear the wizard overlay (z-overlay) but stay under the PINS
@@ -55,6 +56,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronDownIcon } from '@heroicons/vue/24/outline';
+import FailureNotice from '@/components/helpers/FailureNotice.vue';
 import apiPinsService from '@/services/apiPinsService';
 import PinsIndi3rdpartyCard from '@/components/pins/PinsIndi3rdpartyCard.vue';
 import PinsIndiInstallConfirmModal from '@/components/pins/PinsIndiInstallConfirmModal.vue';
@@ -96,6 +98,8 @@ const isInstalling = ref(false);
 const installError = ref('');
 const installStatus = ref('');
 const noInternet = ref(false);
+// { message, detail } when the package list could not be read, see FailureNotice
+const listFailure = ref(null);
 
 const selectedDriver = computed(
   () => drivers.value.find((pkg) => pkg.assetName === selectedAsset.value) || null
@@ -104,6 +108,7 @@ const selectedDriver = computed(
 async function loadDrivers() {
   if (isLoadingDrivers.value) return;
   isLoadingDrivers.value = true;
+  listFailure.value = null;
   try {
     const response = await apiPinsService.getPinsIndi3rdpartyPackages({
       onlyNotInstalled: true,
@@ -123,9 +128,10 @@ async function loadDrivers() {
       return;
     }
     console.error('[PinsWizard] 3rd party driver list failed:', error);
-    installStatus.value = t('components.setupWizard.driver.listFailed', {
-      message: error.message,
-    });
+    listFailure.value = {
+      message: t('components.setupWizard.driver.listFailed'),
+      detail: error.message,
+    };
   } finally {
     isLoadingDrivers.value = false;
   }

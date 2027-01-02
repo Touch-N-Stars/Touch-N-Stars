@@ -1,7 +1,7 @@
 <template>
   <button
     v-if="store.mountInfo.CanFindHome"
-    @click="mountHome"
+    @click="run"
     :class="['tns-btn-secondary', statusClass]"
   >
     {{ $t('components.mount.control.home') }}
@@ -9,37 +9,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
+import { useMountAction } from '@/composables/useMountAction';
 
 const store = apiStore();
-const statusClass = ref('');
-
-async function mountHome() {
-  try {
-    const response = await apiService.mountAction('home');
-    console.log('mountHome', response);
-    if (!response.Success) return;
-
-    statusClass.value = 'glow-green';
-  } catch (error) {
-    console.log('Error mountHome', error);
-    statusClass.value = 'glow-red';
-  }
-
-  // Nach 1 Sekunde den Effekt entfernen
-  setTimeout(() => {
-    statusClass.value = '';
-  }, 1000);
-}
+const { run, statusClass } = useMountAction('home', {
+  // Drives the mount away from the target, like parking.
+  errorKey: 'components.backendErrors.mountHome',
+  confirm: {
+    title: 'components.mount.control.confirmHomeTitle',
+    message: 'components.mount.control.confirmHomeMessage',
+    button: 'components.mount.control.home',
+  },
+});
 </script>
-
-<style scoped>
-.glow-green {
-  box-shadow: 0 0 10px #00ff00; /* Grüner Schein */
-}
-.glow-red {
-  box-shadow: 0 0 10px rgb(255, 0, 0); /* Roter Schein */
-}
-</style>

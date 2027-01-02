@@ -1,9 +1,7 @@
 <template>
-  <div class="block">
-    <label class="block text-sm font-medium text-content mb-2">{{
-      $t('components.settings.image.quality')
-    }}</label>
+  <div>
     <NumberInputPicker
+      :label="$t('components.settings.image.quality')"
       v-model="settingsStore.camera.imageQuality"
       labelKey="components.settings.image.quality"
       :min="1"
@@ -12,7 +10,6 @@
       :decimalPlaces="0"
       placeholder="90"
       inputId="image-quality"
-      wrapperClass="w-full"
       @change="updateSetting"
     />
   </div>

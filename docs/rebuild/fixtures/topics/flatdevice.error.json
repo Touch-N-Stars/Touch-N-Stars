@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "flatdevice.readFailed",
+    "message": "driver gone"
+  }
+}

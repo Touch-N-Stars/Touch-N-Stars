@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6">
-    <PlateSolverSettingsPanel v-if="store.isBackendReachable" />
+    <PlateSolverSettingsPanel v-if="store.profileInfo?.PlateSolveSettings" />
   </div>
 </template>
 

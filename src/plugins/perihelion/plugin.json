@@ -1,6 +1,7 @@
 {
   "id": "perihelion",
   "name": "Perihelion",
+  "navGroup": "plan",
   "description": "Comet and asteroid non-sidereal tracking, computed on-device.",
   "version": "1.2.0",
   "author": "OryxAstro",

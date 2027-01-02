@@ -4,6 +4,12 @@
 // actions are checked against a simulated rig of their own (lib/mainActionChecks.mjs);
 // `--main-actions` runs only these, `--main-actions=cool,flats` only the named ones.
 // `--atlas-framing` runs only the framing of sequence targets in the sky atlas.
+// `--device-problems` runs only the devices that do not connect or drop out.
+// `--tppa` runs only the polar alignment page and its dialogs.
+//
+// The tests are split into parts that run side by side (lib/browserTestParts.mjs), each in a process
+// of its own. `--jobs=1` runs one part at a time, `--part=<name>` only the one with the name
+// from the "===" line of the output.
 //
 // Screenshots land in .cache/browser-tests/ for before/after comparisons of UI refactors.
 // Run `npm run build:app` first.
@@ -12,32 +18,34 @@ import path from 'node:path';
 import { launchChrome, openPage } from './lib/chrome.mjs';
 import { PINS_DAEMON_PATH, startFakeBackend } from './lib/fakeBackend.mjs';
 import { findPageProblems } from './lib/browserChecks.mjs';
-import { checkMainActions } from './lib/mainActionChecks.mjs';
+import { MAIN_ACTION_NAMES, checkMainActions } from './lib/mainActionChecks.mjs';
 import { PINS_DAEMON_ROUTES } from './lib/pinsDaemonFixtures.mjs';
 import { SERIAL_PORTS, SERIAL_SETTINGS, createRig } from './lib/rigFixtures.mjs';
 import { checkDeviceProblems } from './lib/deviceProblemChecks.mjs';
 import { checkAtlasFraming } from './lib/atlasFramingChecks.mjs';
 import { SEQUENCE_ROUTES } from './lib/sequenceFixtures.mjs';
+import { defaultJobs, listParts, runParts } from './lib/browserTestParts.mjs';
 
 const DIST_DIR = path.resolve('dist');
 const SCREENSHOT_DIR = path.resolve('.cache/browser-tests');
 
 const ROUTES = [
+  '/overview',
   '/equipment',
   '/camera',
   '/mount',
+  '/polar-alignment',
   '/autofocus',
   '/guider',
   '/dome',
   '/settings',
   '/flat',
-  '/seq-mon',
   '/switch',
   '/filterwheel',
+  '/filterwheel/offsets',
   '/rotator',
   '/flats',
   '/sequence',
-  '/framing',
   '/pins',
   '/start',
 ];
@@ -407,6 +415,16 @@ const READ_PAGE_STATE = `({
 })`;
 
 const SUBNAV_BUTTONS = `document.querySelectorAll('.subnav-button')`;
+const SETTINGS_AREAS = `[...document.querySelectorAll('[data-testid^="settings-area-"]')]`;
+// On a phone the open area takes the place of the overview, so the way there leads back first.
+async function openSettingsArea(page, id) {
+  await page.evaluate(`document.querySelector('[data-testid="settings-back"]')?.click()`);
+  const entry = `document.querySelector('[data-testid="settings-area-${id}"]')`;
+  await page.waitFor(`!!${entry}`, `the settings area ${id}`);
+  page.exceptions.length = 0;
+  await page.evaluate(`${entry}.click()`);
+  await page.evaluate(WAIT_FOR_QUIET_DOM);
+}
 const INFO_TOGGLE = `document.querySelector('[data-testid="info-modal-toggle"]')`;
 const DIALOG = `document.querySelector('[role="dialog"]')`;
 const CONSOLE_TOGGLE = `document.querySelector('[data-testid="debug-console-toggle"]')`;
@@ -436,31 +454,33 @@ const CONNECT_CAMERA = (connected) => `Object.assign(${STORES}.store, {
   cameraInfo: { Connected: ${connected}, BinningModes: [], ReadoutModes: [] },
 })`;
 const TPPA_ACTIONS = `document.querySelector('[data-testid="tppa-actions"]')`;
-const TPPA_BUTTON = (index) => `${TPPA_ACTIONS}.querySelectorAll('button')[${index}]`;
-const SET_TPPA_RUNNING = (running) => `Object.assign(${STORES}.tppaStore, {
-  isRunning: ${running},
-  showAltitudeError: "00° 12' 34''",
-  showAzimuthError: "-00° 09' 21''",
-  showTotalError: "00° 15' 42''",
-  totalErrorDeg: 0.26,
-  AzimuthErrorDeg: 0.21,
-  AltitudeErrorDEG: 0.156,
-  initialErrorLarge: true,
-  declinationSpreadLarge: true,
-  declinationSpreadArcsec: 12.5,
-  currentMessage: { message: { Response: { Status: 'Capturing image', Progress: 0.4 } } },
+const TPPA_SETTINGS = `document.querySelector('[data-testid="tppa-settings"]')`;
+const TPPA_TEXT = (part) =>
+  `document.querySelector('[data-testid="tppa-${part}"]')?.innerText ?? ''`;
+const TPPA_IDLE = `Object.assign(${STORES}.tppaStore, {
+  isRunning: false,
+  run: null,
+  measurement: null,
+  trail: [],
+  warnings: {},
+  result: null,
 })`;
-const SET_TPPA_WAITING = `Object.assign(${STORES}.tppaStore, {
+const TPPA_TURN = `Object.assign(${STORES}.tppaStore, {
   isRunning: true,
-  showAltitudeError: '',
-  showAzimuthError: '',
-  showTotalError: '',
-  totalErrorDeg: 0,
-  AzimuthErrorDeg: 0,
-  AltitudeErrorDEG: 0,
-  initialErrorLarge: false,
-  declinationSpreadLarge: false,
-  currentMessage: null,
+  measurement: null,
+  run: { point: 2, step: 'turnAxis', turned: 4.5, turnTarget: 10, progress: 0.45 },
+})`;
+const TPPA_ADJUST = `Object.assign(${STORES}.tppaStore, {
+  isRunning: true,
+  run: { point: 3, step: 'capturing', turned: null },
+  startDeg: 0.42,
+  trail: [{ azimuthDeg: 0.35, altitudeDeg: 0.23 }],
+  measurement: { azimuthDeg: -0.2094, altitudeDeg: 0.1558, totalDeg: 0.261, at: Date.now() },
+  warnings: { errorLarge: true, declinationSpread: 12.5 },
+})`;
+const TPPA_RESULT = `Object.assign(${STORES}.tppaStore, {
+  isRunning: false,
+  result: { azimuthDeg: 0.008, altitudeDeg: 0.006, totalDeg: 0.01, startDeg: 0.42, at: Date.now() },
 })`;
 // TppaPage also runs inside the NINA dialog, so its own dialogs can open over another one.
 const DIALOGS = `document.querySelectorAll('[role="dialog"]')`;
@@ -520,27 +540,65 @@ async function visitRoutes(page, viewportName) {
   return failures;
 }
 
-// The settings page renders one tab at a time, so the route visit only sees the first one.
-async function visitSettingsTabs(page, viewportName) {
+// The settings page renders one area at a time, the route visit only sees the overview.
+async function visitSettingsAreas(page, viewportName) {
   const failures = [];
 
   await openRoute(page, '/settings');
-  await page.waitFor(`${SUBNAV_BUTTONS}.length > 1`, 'the settings tabs');
-  const tabCount = await page.evaluate(`${SUBNAV_BUTTONS}.length`);
+  // Without a connection the page opens in the area of the connection
+  await page.evaluate(`document.querySelector('[data-testid="settings-back"]')?.click()`);
+  await page.waitFor(`${SETTINGS_AREAS}.length > 1`, 'the settings areas');
+  const ids = await page.evaluate(
+    `${SETTINGS_AREAS}.map((entry) => entry.dataset.testid.replace('settings-area-', ''))`
+  );
 
-  for (let index = 1; index < tabCount; index++) {
-    page.exceptions.length = 0;
-    const tab = await page.evaluate(`(() => {
-      const button = ${SUBNAV_BUTTONS}[${index}];
-      button.click();
-      return button.title;
-    })()`);
-    await page.evaluate(WAIT_FOR_QUIET_DOM);
-
-    const slug = tab.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    failures.push(...(await checkPage(page, viewportName, `/settings ${tab}`, `settings-${slug}`)));
+  for (const id of ids) {
+    await openSettingsArea(page, id);
+    failures.push(...(await checkPage(page, viewportName, `/settings ${id}`, `settings-${id}`)));
   }
 
+  return failures;
+}
+
+// A window that gets narrower during a search, and a link to a PINS area without a PINS device.
+async function checkSettingsEdges(page, viewportName) {
+  const failures = [];
+  const expect = (passed, problem) => {
+    console.log(`${passed ? 'ok  ' : 'FAIL'} ${viewportName} settings: ${problem}`);
+    if (!passed) failures.push(`${viewportName} settings: ${problem}`);
+  };
+  const SEARCH = `document.querySelector('[data-testid="settings-search"]')`;
+  const INPUT = `(${SEARCH}?.matches('input') ? ${SEARCH} : ${SEARCH}?.querySelector('input'))`;
+  const type = (text) =>
+    page.evaluate(`(() => {
+      const input = ${INPUT};
+      input.value = '${text}';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    })()`);
+
+  await page.setViewport({ width: 1100, height: 700 });
+  await openRoute(page, '/settings');
+  await openSettingsArea(page, 'interface');
+  await type('zzzz');
+  await page.waitFor(`!!document.querySelector('[data-testid="settings-results"]')`, 'the search');
+  await page.setViewport({ width: 950, height: 700 });
+  await page.evaluate(SETTLE);
+  expect(await page.evaluate(`!!${INPUT}`), 'the search field stays while it is in use');
+  await type('');
+  await page.evaluate(SETTLE);
+  expect(
+    await page.evaluate(`!!document.querySelector('[data-testid="settings-back"]')`),
+    'an empty search leads back to the open area'
+  );
+
+  await page.setViewport(VIEWPORTS[viewportName]);
+  await openRoute(page, '/settings?tab=network');
+  await page.evaluate(SETTLE);
+  expect(
+    await page.evaluate(`!document.querySelector('[data-testid="settings-back"]') &&
+      document.body.innerText.includes('PINS environment not detected')`),
+    'a link to a PINS area says that there is no PINS'
+  );
   return failures;
 }
 
@@ -584,9 +642,7 @@ async function checkInfoModal(page, viewportName) {
   };
 
   await openRoute(page, '/settings');
-  await page.evaluate(
-    `[...${SUBNAV_BUTTONS}].find((button) => button.title === 'Plate Solver').click()`
-  );
+  await openSettingsArea(page, 'plateSolver');
   await page.waitFor(`!!${INFO_TOGGLE}`, 'an info button');
   await page.evaluate(`${INFO_TOGGLE}.click()`);
   await page.waitFor(`!!${DIALOG}`, 'the info modal to open');
@@ -635,7 +691,7 @@ async function checkNinaDialog(page, viewportName, backend) {
   expect(await page.evaluate(`!!${DIALOG}`), 'stays open on Escape');
   expect(ninaActions(backend).length === 0, 'sends nothing to NINA on either');
 
-  await page.evaluate(`document.querySelector('[title="Minimize"]').click()`);
+  await page.evaluate(`document.querySelector('[title="Collapse"]').click()`);
   await page.waitFor(`!${DIALOG}`, 'the NINA dialog to minimize');
 
   await closeWithoutButton(() => page.evaluate(`${DIALOG_BACKDROP}.click()`));
@@ -645,12 +701,20 @@ async function checkNinaDialog(page, viewportName, backend) {
   expect(await page.evaluate(`!!${MINIMIZED_CHIP}`), 'stays minimized meanwhile');
   expect(ninaActions(backend).length === 0, 'sends nothing to NINA meanwhile');
 
-  // Control: without this, the checks above would also pass if nothing could be observed.
   await page.evaluate(`${MINIMIZED_CHIP}.click()`);
   await page.waitFor(`!!${DIALOG}`, 'the NINA dialog to restore');
   await page.evaluate(`${DIALOG}.querySelector('[aria-label="Close"]').click()`);
+  await page.waitFor(`!${DIALOG} && !!${MINIMIZED_CHIP}`, 'the close button to minimize');
+  expect(ninaActions(backend).length === 0, 'its close button only minimizes a run');
+
+  // Control: without this, the checks above would also pass if nothing could be observed.
+  await page.evaluate(`${MINIMIZED_CHIP}.click()`);
+  await page.waitFor(`!!${DIALOG}`, 'the NINA dialog to restore again');
+  await page.evaluate(
+    `[...${DIALOG}.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Cancel centering').click()`
+  );
   await page.evaluate(SETTLE);
-  expect(ninaActions(backend).length > 0, 'its close button does reach NINA');
+  expect(ninaActions(backend).length > 0, 'its cancel button does reach NINA');
 
   ninaDialogs = [];
   ninaActions(backend).forEach((request) => backend.unhandled.delete(request));
@@ -716,58 +780,61 @@ async function checkTppa(page, viewportName, backend) {
     await page.evaluate(SETTLE);
     expect((await page.evaluate(`${DIALOGS}.length`)) === count, `${label} closes on Escape`);
   };
-  const checkWaiting = async (button, count, label) => {
-    await openDialog(button, count, label);
-    const dialog = await page.evaluate(`(() => {
-      const dialog = ${LAST_DIALOG};
-      return {
-        waits: dialog.innerText.includes('Waiting for the first measurement'),
-        unknownValues: dialog.innerText.split('?').length === 4,
-        noCircle: !dialog.querySelector('circle'),
-        noEmptyFrame: !dialog.querySelector('.border-line-strong.rounded-card'),
-      };
-    })()`);
-    expect(dialog.waits, `${label} says it is waiting`);
-    expect(dialog.unknownValues, `${label} marks all three values as unknown`);
-    expect(dialog.noCircle, `${label} draws no error circle`);
-    expect(dialog.noEmptyFrame, `${label} shows no empty status frame`);
-  };
-  const checkDialogs = async (openCount, prefix) => {
-    const count = openCount + 1;
-    await page.evaluate(SET_TPPA_WAITING);
-    await page.waitFor(`${TPPA_ACTIONS}.querySelectorAll('button').length === 3`, 'TPPA to run');
-    await checkWaiting(TPPA_BUTTON(1), count, `${prefix}waiting readout`);
-    await closeDialog(openCount, `${prefix}waiting readout`);
-    await checkWaiting(TPPA_BUTTON(2), count, `${prefix}waiting circle`);
-    await closeDialog(openCount, `${prefix}waiting circle`);
-
-    await page.evaluate(SET_TPPA_RUNNING(true));
-    await openDialog(TPPA_BUTTON(1), count, `${prefix}error readout`);
-    await closeDialog(openCount, `${prefix}error readout`);
-    await openDialog(TPPA_BUTTON(2), count, `${prefix}error circle`);
-    expect(
-      await page.evaluate(`${LAST_DIALOG}.innerText.includes('Capturing image')`),
-      `${prefix}error circle shows the status`
+  const checkPhases = async (openCount, prefix) => {
+    const show = async (state, part, texts, label) => {
+      await page.evaluate(`void ${state}`);
+      await page.evaluate(SETTLE);
+      const text = await page.evaluate(TPPA_TEXT(part));
+      expect(
+        texts.every((expected) => text.includes(expected)),
+        `${prefix}${label}`
+      );
+      expect(
+        await page.evaluate(`!!${TPPA_ACTIONS}?.querySelector('button')`),
+        `${prefix}${label}, with its buttons`
+      );
+      expect(
+        await page.evaluate(`(() => {
+          const part = document.querySelector('[data-testid="tppa-${part}"]');
+          const frame = part.closest('[role="dialog"]') ?? document.querySelector('.stage-frame');
+          const { left, right } = part.getBoundingClientRect();
+          const outer = frame.getBoundingClientRect();
+          const inside = [...part.querySelectorAll('*')].every(
+            (element) => element.getBoundingClientRect().right <= outer.right
+          );
+          const centered = Math.abs(left - outer.left - (outer.right - right)) < 60;
+          return inside && (part.dataset.testid === 'tppa-readout' || centered);
+        })()`),
+        `${prefix}${label}, inside its frame`
+      );
+      const name = `tppa-${prefix}${part}.png`.replaceAll(' ', '-');
+      await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, name));
+    };
+    await show(TPPA_TURN, 'measuring', ['Point 2 of 3', '4.5°'], 'says how far to turn');
+    await show(
+      TPPA_ADJUST,
+      'readout',
+      ['15′ 40″', '12′ 34″', '9′ 21″', 'down', 'east'],
+      'shows the errors and which way to turn'
     );
-    await closeDialog(openCount, `${prefix}error circle`);
-
-    await page.evaluate(SET_TPPA_RUNNING(false));
-    await page.waitFor(`${TPPA_ACTIONS}.querySelectorAll('button').length === 1`, 'TPPA to stop');
-    await openDialog(TPPA_BUTTON(0), count, `${prefix}settings`);
+    await show(TPPA_RESULT, 'result', ['36″', '25′ 12″'], 'shows the result');
+    await show(TPPA_IDLE, 'intro', ['Measure', 'Adjust'], 'says what is going to happen');
+    await openDialog(TPPA_SETTINGS, openCount + 1, `${prefix}settings`);
     await closeDialog(openCount, `${prefix}settings`);
   };
 
-  await openRoute(page, '/mount');
+  await openRoute(page, '/polar-alignment');
   await page.evaluate(CONNECT_CAMERA(true));
-  await page.evaluate(`${STORES}.store.mount.currentTab = 'showTppa'`);
   await page.waitFor(`!!${TPPA_ACTIONS}`, 'the TPPA page');
-  await page.evaluate(SET_TPPA_RUNNING(true));
+  await page.evaluate(`void ${TPPA_ADJUST}`);
   await page.evaluate(WAIT_FOR_QUIET_DOM);
-  failures.push(...(await checkPage(page, viewportName, '/mount TPPA', 'mount-tppa')));
-  await checkDialogs(0, '');
+  failures.push(
+    ...(await checkPage(page, viewportName, '/polar-alignment running', 'polar-alignment-running'))
+  );
+  await checkPhases(0, '');
 
   await page.evaluate(`${STORES}.store.isPINS = true`);
-  await openDialog(TPPA_BUTTON(0), 1, 'PINS settings');
+  await openDialog(TPPA_SETTINGS, 1, 'PINS settings');
   await closeDialog(0, 'PINS settings');
   await page.evaluate(`${STORES}.store.isPINS = false`);
 
@@ -775,13 +842,12 @@ async function checkTppa(page, viewportName, backend) {
   await openRoute(page, '/equipment');
   ninaDialogs = [TPPA_DIALOG];
   await page.waitFor(`!!${TPPA_ACTIONS}`, 'the NINA dialog with the TPPA page');
-  await checkDialogs(1, 'nested ');
+  await checkPhases(1, 'nested ');
   expect(ninaActions(backend).length === 0, 'sends nothing to NINA from the nested dialogs');
 
   ninaDialogs = [];
   await page.waitFor(`!${DIALOG}`, 'the NINA dialog to go away');
   await page.evaluate(CONNECT_CAMERA(false));
-  await page.evaluate(`${STORES}.store.mount.currentTab = 'showMount'`);
   return failures;
 }
 
@@ -799,42 +865,49 @@ async function checkImageHistory(page, viewportName, backend) {
     [...backend.unhandled].filter((request) => request.startsWith('DELETE'));
 
   await page.evaluate(`${API_STORE}.imageHistoryInfo = ${JSON.stringify(IMAGE_HISTORY)}`);
+  // The address of the former monitor page still leads here
   await openRoute(page, '/seq-mon');
-  await page.waitFor(`${loadedImages('.image-container img')} === 1`, 'the last image');
+  expect(
+    await page.evaluate(`location.pathname + location.search === '/overview?tab=history'`),
+    '/seq-mon leads to the history tab'
+  );
   const graphControls = `[...document.querySelectorAll('button')].find((button) => button.innerText.trim() === 'Graph Controls')`;
+  await page.waitFor(`!!${graphControls}`, 'the chart');
   await page.evaluate(`${graphControls}.click()`);
   await page.evaluate(WAIT_FOR_QUIET_DOM);
-  failures.push(...(await checkPage(page, viewportName, '/seq-mon stats', 'seq-mon-stats')));
-  // Graph controls, sequence status and exposure totals sit below the first screen.
+  failures.push(...(await checkPage(page, viewportName, '/overview history', 'overview-history')));
+  // Graph controls and exposure totals sit below the first screen.
   await page.evaluate(`${graphControls}.scrollIntoView({ block: 'start' })`);
   await page.evaluate(SETTLE);
-  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'seq-mon-stats-lower.png'));
+  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'overview-history-lower.png'));
 
   await page.evaluate(`document.querySelector('[aria-label="View settings"]').click()`);
   await page.waitFor(`!!${DIALOG}`, 'the view settings to open');
   await page.evaluate(SETTLE);
-  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'seq-mon-settings.png'));
+  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'overview-history-settings.png'));
   const settings = await page.evaluate(READ_LAST_DIALOG);
   expect(settings.onTop && settings.fitsScreen, 'view settings fit on top');
   await page.pressEscape();
   await page.evaluate(SETTLE);
   expect(await page.evaluate(`!${DIALOG}`), 'view settings close on Escape');
 
-  await page.evaluate(`${SUBNAV_BUTTONS}[1].click()`);
+  await page.evaluate(`${SUBNAV_BUTTONS}[2].click()`);
   const tileImages = '.grid .image-container img';
   await page.waitFor(
     `${loadedImages(tileImages)} === ${IMAGE_HISTORY.length}`,
     'the history thumbnails'
   );
   await page.evaluate(WAIT_FOR_QUIET_DOM);
-  // The tab keeps the scroll position of the stats tab; the toolbar sits at the top.
+  // The tab keeps the scroll position of the history tab; the toolbar sits at the top.
   await page.evaluate(`(() => {
     let scroller = document.querySelector('.grid');
     while (scroller && scroller.scrollHeight <= scroller.clientHeight) scroller = scroller.parentElement;
     scroller?.scrollTo(0, 0);
   })()`);
   await page.evaluate(SETTLE);
-  failures.push(...(await checkPage(page, viewportName, '/seq-mon history', 'seq-mon-history')));
+  failures.push(
+    ...(await checkPage(page, viewportName, '/overview pictures', 'overview-pictures'))
+  );
 
   await setPins(page, true);
   await page.waitFor(
@@ -851,7 +924,7 @@ async function checkImageHistory(page, viewportName, backend) {
   );
   await page.evaluate(SETTLE);
   failures.push(
-    ...(await checkPage(page, viewportName, '/seq-mon selection', 'seq-mon-selection'))
+    ...(await checkPage(page, viewportName, '/overview selection', 'overview-selection'))
   );
 
   await page.evaluate(
@@ -859,7 +932,7 @@ async function checkImageHistory(page, viewportName, backend) {
   );
   await page.waitFor(`!!${DIALOG}`, 'the delete confirmation to open');
   await page.evaluate(SETTLE);
-  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'seq-mon-delete.png'));
+  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'overview-pictures-delete.png'));
   const confirmation = await page.evaluate(READ_LAST_DIALOG);
   expect(confirmation.onTop, 'delete confirmation paints on top');
   expect(confirmation.name?.includes('Delete'), 'delete confirmation is named by its header');
@@ -885,18 +958,18 @@ async function checkEquipment(page, viewportName) {
     console.log(`${passed ? 'ok  ' : 'FAIL'} ${viewportName} equipment: ${problem}`);
     if (!passed) failures.push(`${viewportName} equipment: ${problem}`);
   };
-  const deviceRow = (name) =>
-    `[...document.querySelectorAll('label[for="deviceSelect"]')].find((label) => label.innerText.trim() === ${JSON.stringify(`${name}:`)}).parentElement`;
+  const element = (testId) => `document.querySelector('[data-testid="${testId}"]')`;
+  // On a phone an open device covers the list
+  const showList = () => page.evaluate(`${element('equipment-back')}?.click()`);
+  const openMount = async () => {
+    await showList();
+    await page.waitFor(`!!${element('equipment-mount')}`, 'the list of the devices');
+    await page.evaluate(`${element('equipment-mount')}.click()`);
+    await page.waitFor(`${mountSelect}?.value === 'EQMod Mount (INDI)'`, 'the mount list');
+  };
   const manageProfiles = `document.querySelector('[title="Manage Profiles"]')`;
-  // On PINS every INDI-capable device dropdown ends with an entry that opens the INDI setup
-  // dialog (INDI_SETUP_OPTION in src/utils/indiSetup.js).
-  const mountSelect = `${deviceRow('Mount')}.querySelector('select')`;
-  const indiSetupOption = `${mountSelect}.querySelector('option[value="__tns_indi_setup__"]')`;
-  const chooseIndiSetup = `(() => {
-    const select = ${mountSelect};
-    select.value = '__tns_indi_setup__';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`;
+  const mountSetup = element('device-setup-mount');
+  const mountSelect = `${mountSetup}?.querySelector('select')`;
   const openDialog = async (openScript, label, screenshotName, inspect) => {
     await page.evaluate(openScript);
     await page.waitFor(`!!${DIALOG}`, `${label} to open`);
@@ -914,14 +987,14 @@ async function checkEquipment(page, viewportName) {
   equipmentFixtures = true;
   await openRoute(page, '/equipment');
   await page.waitFor(
-    `${deviceRow('Camera')}.querySelector('select').value === 'ZWO ASI2600MM Pro'`,
-    'the camera list'
+    `${element('equipment-mount')}?.innerText.includes('EQMod Mount (INDI)')`,
+    'the name of the mount'
   );
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   failures.push(...(await checkPage(page, viewportName, '/equipment rig', 'equipment-rig')));
 
   await setPins(page, true);
-  await page.waitFor(`!!${indiSetupOption} && !!${manageProfiles}`, 'the PINS controls');
+  await page.waitFor(`!!${manageProfiles}`, 'the PINS controls');
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   failures.push(...(await checkPage(page, viewportName, '/equipment PINS', 'equipment-pins')));
   expect(
@@ -940,27 +1013,15 @@ async function checkEquipment(page, viewportName) {
       );
     }
   );
-  const mountBefore = await page.evaluate(`${mountSelect}.value`);
-  await openDialog(chooseIndiSetup, 'INDI setup', 'equipment-indi', async () => {
-    expect(
-      (await page.evaluate(`${mountSelect}.value`)) === mountBefore,
-      'the INDI setup entry never becomes the selection'
-    );
-  });
-  // The cog stays disabled while the row is still fetching its device list.
-  const mountCog = `${deviceRow('Mount')}.querySelector('button')`;
-  await page.waitFor(`!${mountCog}.disabled`, 'the mount settings button');
-  await openDialog(
-    `${mountCog}.click()`,
-    'mount settings',
-    'equipment-mount-settings',
-    async () => {
-      expect(
-        await page.evaluate(`${LAST_DIALOG}.querySelector('#devicePort').disabled`),
-        'auto search locks the port'
-      );
-    }
+  await openMount();
+  await openDialog(`${element('device-indi-setup')}.click()`, 'INDI setup', 'equipment-indi');
+  const port = `${mountSetup}.querySelector('#devicePort')`;
+  await page.waitFor(`!!${port}?.disabled`, 'the port, locked by the auto search');
+  await page.evaluate(WAIT_FOR_QUIET_DOM);
+  failures.push(
+    ...(await checkPage(page, viewportName, '/equipment mount', 'equipment-mount-settings'))
   );
+  await showList();
 
   // Serial port overview: the flat panel on ttyUSB0 is flagged for its numbered port name,
   // ttyACM0 is free and offers the mount, which is left to the driver's auto search.
@@ -1017,15 +1078,15 @@ async function checkEquipment(page, viewportName) {
 
   // A failed mount connect (the fake backend has no connect route) offers the USB check, which
   // keeps the flat panel's problem apart. More in scripts/lib/deviceProblemChecks.mjs.
-  await page.evaluate(`${deviceRow('Mount')}.scrollIntoView({ block: 'center' })`);
-  await page.evaluate(
-    `[...${deviceRow('Mount')}.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Connect').click()`
-  );
+  await openMount();
+  const connectMount = element('device-connect');
+  await page.waitFor(`${connectMount}?.disabled === false`, 'the mount to offer to connect');
+  await page.evaluate(`${connectMount}.click()`);
   const portCheck = `document.querySelector('[data-testid="serial-port-check"]')`;
   await page.waitFor(`!!${portCheck}`, 'the USB check after a failed connect');
   expect(
-    await page.evaluate(`${deviceRow('Mount')}.innerText.includes('Could not connect')`),
-    'the failed connect is explained next to the link'
+    await page.evaluate(`${mountSetup}.innerText.includes('Could not connect')`),
+    'the failed connect is explained at the device'
   );
   await openDialog(
     `${portCheck}.click()`,
@@ -1057,8 +1118,11 @@ async function checkGuider(page, viewportName) {
     console.log(`${passed ? 'ok  ' : 'FAIL'} ${viewportName} guider: ${problem}`);
     if (!passed) failures.push(`${viewportName} guider: ${problem}`);
   };
-  const buttonWithTitle = (title) =>
-    `document.querySelector('button[title=${JSON.stringify(title)}]')`;
+  const actionButton = (action) => `document.querySelector('[data-testid="guider-${action}"]')`;
+  const openMore = async () => {
+    await page.waitFor(`!!${actionButton('more')}`, 'the PHD2 controls');
+    await page.evaluate(`${actionButton('more')}.click()`);
+  };
   const openTab = async (name) => {
     page.exceptions.length = 0;
     await page.evaluate(
@@ -1083,11 +1147,12 @@ async function checkGuider(page, viewportName) {
   guiderFixtures = true;
   await page.evaluate(`${STORES}.store.isGuiderConnected = true`);
   await openRoute(page, '/guider');
-  await page.waitFor(`!!${buttonWithTitle('Calibration Assistant')}`, 'the PHD2 controls');
+  await page.waitFor(`!!${actionButton('more')}`, 'the PHD2 controls');
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   failures.push(...(await checkPage(page, viewportName, '/guider PHD2', 'guider-phd2')));
+  await openMore();
   await openDialog(
-    buttonWithTitle('Calibration Assistant'),
+    actionButton('calibrationAssistant'),
     'calibration assistant',
     'guider-calibration-assistant'
   );
@@ -1112,11 +1177,8 @@ async function checkGuider(page, viewportName) {
   );
 
   await openTab('Guider');
-  await openDialog(
-    buttonWithTitle('Review Calibration'),
-    'calibration data',
-    'guider-calibration-data'
-  );
+  await openMore();
+  await openDialog(actionButton('calibrationData'), 'calibration data', 'guider-calibration-data');
 
   await setPins(page, false);
   await page.evaluate(`Object.assign(${STORES}.store, {
@@ -1177,7 +1239,10 @@ async function checkFocuser(page, viewportName) {
   });
   ${STORES}.store.profileInfo.FocuserSettings = ${JSON.stringify(FOCUSER_PROFILE_SETTINGS)}`);
   await openRoute(page, '/autofocus');
-  await page.waitFor(`!!document.querySelector('#focuser-position')`, 'the focuser controls');
+  await page.waitFor(
+    `!!document.querySelector('[data-testid="focuser-manual"]')`,
+    'the focuser controls'
+  );
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   await check('/autofocus focuser', 'focuser');
   await openTab('Settings');
@@ -1267,16 +1332,9 @@ async function checkPins(page, viewportName, backend) {
   };
   const buttonWithText = (text) =>
     `[...document.querySelectorAll('button')].find((button) => button.innerText.trim() === ${JSON.stringify(text)})`;
-  const openTab = async (name) => {
-    page.exceptions.length = 0;
-    await page.evaluate(
-      `[...${SUBNAV_BUTTONS}].find((button) => button.title === ${JSON.stringify(name)}).click()`
-    );
-    await page.evaluate(WAIT_FOR_QUIET_DOM);
-  };
   const checkTab = async (name, ready, readyLabel) => {
-    const slug = `pins-${name.toLowerCase()}`;
-    await openTab(name);
+    const slug = `pins-${name}`;
+    await openSettingsArea(page, name);
     try {
       await page.waitFor(ready, readyLabel);
     } catch (error) {
@@ -1328,10 +1386,27 @@ async function checkPins(page, viewportName, backend) {
     );
 
   pinsDaemon = true;
+  // Without the daemon the check failed on the pages before; it tries again after an hour
+  await page.evaluate(`window.realNow = Date.now; Date.now = () => realNow() + 2 * 60 * 60 * 1000`);
   await setPins(page, true);
+  // The app looks for updates by itself and points to them until "Later"
+  const NOTICE = `document.querySelector('[data-testid="pins-update-notice"]')`;
+  const UPDATE_DOT = `document.querySelector('nav [aria-label="Update available"]')`;
+  await openRoute(page, '/overview');
+  await page.waitFor(`!!${NOTICE}`, 'the note about PINS updates');
+  await page.evaluate(`Date.now = window.realNow`);
+  await page.evaluate(SETTLE);
+  await page.screenshot(path.join(SCREENSHOT_DIR, viewportName, 'pins-update-notice.png'));
+  expect(await page.evaluate(`!!${UPDATE_DOT}`), 'the navigation marks the updates');
+  await page.evaluate(`${NOTICE}.querySelector('button').click()`);
+  await page.evaluate(SETTLE);
+  expect(
+    await page.evaluate(`!${NOTICE} && !!${UPDATE_DOT}`),
+    '"Later" hides the note and keeps the mark'
+  );
   await openRoute(page, '/pins');
   await checkTab(
-    'Network',
+    'network',
     `!!document.querySelector('[title="Rescan WiFi networks"]') && document.body.innerText.includes('Star party') && document.body.innerText.includes('Hotspot')`,
     'the Wi-Fi status'
   );
@@ -1351,14 +1426,14 @@ async function checkPins(page, viewportName, backend) {
   );
   await openDialog(buttonWithText('Disconnect WiFi'), 'Wi-Fi disconnect', 'pins-disconnect');
 
-  await checkTab('Services', `document.body.innerText.includes('Samba')`, 'the services');
+  await checkTab('services', `document.body.innerText.includes('Samba')`, 'the services');
   await checkTab(
-    'System',
+    'device',
     `!!document.querySelector('select option[value="Europe/Berlin"]')`,
     'the localization'
   );
   await checkTab(
-    'INDI',
+    'indi',
     `!!document.querySelector('option[value^="indi-eqmod"]')`,
     'the INDI drivers'
   );
@@ -1371,7 +1446,7 @@ async function checkPins(page, viewportName, backend) {
   await openDialog(buttonWithText('Edit config'), 'driver config', 'pins-indi-registry');
 
   await checkTab(
-    'Software',
+    'software',
     `document.body.innerText.includes('pins-plugin-alpaca')`,
     'the plugins'
   );
@@ -1383,17 +1458,18 @@ async function checkPins(page, viewportName, backend) {
     'pins-repository-confirm'
   );
 
-  await checkTab('Upgrade', `!!${buttonWithText('Updates available (2)')}`, 'the update hint');
-  await openDialog(
-    buttonWithText('Updates available (2)'),
-    'update list',
-    'pins-updates',
-    async () => {
-      expect(
-        await page.evaluate(`${LAST_DIALOG}.innerText.includes('pins-daemon')`),
-        'update list names the packages'
-      );
-    }
+  await checkTab(
+    'upgrade',
+    `document.body.innerText.includes('Updates available (2)')`,
+    'the update hint'
+  );
+  await page.evaluate(`${buttonWithText('Available updates')}.click()`);
+  await page.evaluate(SETTLE);
+  expect(
+    await page.evaluate(
+      `document.querySelector('[data-testid="pins-update-list"]')?.innerText.includes('pins-daemon')`
+    ),
+    'update list names the packages'
   );
 
   expect(daemonWrites().length === 0, `sends nothing to the daemon but reads (${daemonWrites()})`);
@@ -1504,15 +1580,37 @@ async function checkSequence(page, viewportName, backend) {
   );
   await page.evaluate(`${dsoEdit}.click()`);
 
-  await checkPopover(
-    `[...document.querySelectorAll('[title="Add item"]')].at(-1)`,
-    `document.querySelector('input[inputmode="search"]')?.parentElement.parentElement`,
-    'add menu',
-    'sequence-add-menu'
-  );
+  const addStep = `[...document.querySelectorAll('button')]
+    .filter((button) => button.innerText.trim().startsWith('Add step')).at(-1)`;
+  await page.evaluate(`${addStep}.click()`);
+  await page.waitFor(`!!document.querySelector('[data-testid="type-picker"]')`, 'the step picker');
+  await page.evaluate(WAIT_FOR_QUIET_DOM);
+  await shot('sequence-add-menu');
+  const picker = await page.evaluate(READ_LAST_DIALOG);
+  expect(picker.onTop, 'step picker paints on top');
+  expect(picker.fitsScreen && picker.fitsDialog, 'step picker fits');
+  await page.pressEscape();
+  await page.evaluate(SETTLE);
+  expect(await page.evaluate(`!${DIALOG}`), 'step picker closes on Escape');
 
-  const manageButton = `[...document.querySelectorAll('button')].find((button) => button.innerText.trim() === 'Load / save sequences')`;
-  await page.evaluate(`${manageButton}.click()`);
+  await page.evaluate(`document.querySelector('[data-testid="sequence-more"]').click()`);
+  await page.waitFor(
+    `!!${DIALOG} && ${DIALOG}.innerText.includes('Reset sequence') && ${DIALOG}.innerText.includes('Clear all')`,
+    'the more menu'
+  );
+  await page.evaluate(WAIT_FOR_QUIET_DOM);
+  await shot('sequence-more');
+  // A sheet at the bottom edge, so it is measured at its own centre, not the screen's.
+  const more = await page.evaluate(readPopover(DIALOG));
+  expect(more.onTop, 'more menu paints on top');
+  expect(more.fits, 'more menu fits');
+  await page.pressEscape();
+  await page.evaluate(SETTLE);
+  expect(await page.evaluate(`!${DIALOG}`), 'more menu closes on Escape');
+
+  await page.evaluate(
+    `document.querySelector('[data-sequence-controls] [title="Load / save sequences"]').click()`
+  );
   await page.waitFor(`!!${DIALOG} && ${DIALOG}.innerText.includes('Flats.json')`, 'the file list');
   await page.evaluate(WAIT_FOR_QUIET_DOM);
   await shot('sequence-files');
@@ -1602,9 +1700,54 @@ if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
   process.exit(1);
 }
 
-const { version } = JSON.parse(fs.readFileSync(path.join(DIST_DIR, 'whats-new.json'), 'utf8'));
-fs.rmSync(SCREENSHOT_DIR, { recursive: true, force: true });
+const option = (name) =>
+  process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const verbose = process.argv.includes('--verbose');
 
+if (!option('part')) {
+  const onlyMainActions = option('main-actions')?.split(',');
+  const unknown = onlyMainActions?.filter((name) => !MAIN_ACTION_NAMES.includes(name)) ?? [];
+  if (unknown.length > 0) {
+    console.error(`Unknown main action: ${unknown}. Known: ${MAIN_ACTION_NAMES.join(', ')}`);
+    process.exit(1);
+  }
+  const jobs = Number(option('jobs') ?? defaultJobs());
+  if (!Number.isInteger(jobs) || jobs < 1) {
+    console.error('--jobs needs a number from 1.');
+    process.exit(1);
+  }
+  const chosen = ['tppa', 'main-actions', 'device-problems', 'atlas-framing'].filter((group) =>
+    process.argv.some((arg) => arg === `--${group}` || arg.startsWith(`--${group}=`))
+  );
+  const parts = listParts({
+    groups:
+      chosen.length > 0 ? chosen : ['pages', 'main-actions', 'device-problems', 'atlas-framing'],
+    viewports: Object.keys(VIEWPORTS),
+    mainActions: onlyMainActions ?? MAIN_ACTION_NAMES,
+    languages: fs.readdirSync('src/locales').map((name) => path.basename(name, '.json')),
+  });
+  fs.rmSync(SCREENSHOT_DIR, { recursive: true, force: true });
+  console.log(`${parts.length} parts, up to ${jobs} at a time`);
+  const failed = await runParts(process.argv[1], parts, {
+    jobs,
+    extraArgs: verbose ? ['--verbose'] : [],
+  });
+
+  console.log(`\nScreenshots: ${SCREENSHOT_DIR}`);
+  if (failed.length > 0) {
+    for (const { part, output } of failed) {
+      const findings = output.split('\n').filter((line) => line.startsWith('PROBLEM '));
+      console.error(`\n${part}\n${findings.join('\n') || '     stopped, see its output above'}`);
+    }
+    console.error(`\nBrowser tests failed in ${failed.length} of ${parts.length} parts.`);
+    process.exit(1);
+  }
+  console.log('Browser tests passed.');
+  process.exit(0);
+}
+
+const [group, detail] = option('part').split(':');
+const { version } = JSON.parse(fs.readFileSync(path.join(DIST_DIR, 'whats-new.json'), 'utf8'));
 const backend = await startFakeBackend({
   rootDir: DIST_DIR,
   routes: BACKEND_ROUTES,
@@ -1614,14 +1757,11 @@ const backend = await startFakeBackend({
 const daemonOrigin = backend.origin.replace(/:\d+$/, `:${PINS_DAEMON_PORT}`);
 const chrome = await launchChrome();
 const failures = [];
-const mainActionsFlag = process.argv.find((arg) => arg.startsWith('--main-actions'));
-const onlyMainActions = mainActionsFlag?.split('=')[1]?.split(',') ?? null;
-const deviceProblemsFlag = process.argv.includes('--device-problems');
-const atlasFramingFlag = process.argv.includes('--atlas-framing');
-const runAll = !mainActionsFlag && !deviceProblemsFlag && !atlasFramingFlag;
 
 try {
-  for (const [viewportName, viewport] of runAll ? Object.entries(VIEWPORTS) : []) {
+  if (group === 'pages' || group === 'tppa') {
+    const viewportName = detail;
+    const viewport = VIEWPORTS[viewportName];
     const page = await openPage(chrome.devTools, {
       allowedOrigin: backend.origin,
       originAliases: { [daemonOrigin]: `${backend.origin}${PINS_DAEMON_PATH}` },
@@ -1630,25 +1770,30 @@ try {
     });
     await page.navigate(`${backend.origin}/equipment`);
     await page.waitFor(`!!document.querySelector('.stage-frame')`, 'the app to connect');
-    for (const type of ['deviceorientationabsolute', 'deviceorientation']) {
-      if (await page.windowListenerCount(type)) {
-        failures.push(`${viewportName}: unexpected ${type} listener at startup`);
+    if (group === 'tppa') {
+      failures.push(...(await checkTppa(page, viewportName, backend)));
+    } else {
+      for (const type of ['deviceorientationabsolute', 'deviceorientation']) {
+        if (await page.windowListenerCount(type)) {
+          failures.push(`${viewportName}: unexpected ${type} listener at startup`);
+        }
       }
+      failures.push(...(await visitRoutes(page, viewportName)));
+      failures.push(...(await visitSettingsAreas(page, viewportName)));
+      failures.push(...(await checkSettingsEdges(page, viewportName)));
+      failures.push(...(await checkInfoModal(page, viewportName)));
+      failures.push(...(await checkModal(page, viewportName)));
+      failures.push(...(await checkNinaDialog(page, viewportName, backend)));
+      failures.push(...(await checkDialogContent(page, viewportName)));
+      failures.push(...(await checkTppa(page, viewportName, backend)));
+      failures.push(...(await checkImageHistory(page, viewportName, backend)));
+      failures.push(...(await checkEquipment(page, viewportName)));
+      failures.push(...(await checkGuider(page, viewportName)));
+      failures.push(...(await checkFocuser(page, viewportName)));
+      failures.push(...(await checkPins(page, viewportName, backend)));
+      failures.push(...(await checkSequence(page, viewportName, backend)));
+      failures.push(...(await checkConnectionHelp(page, viewportName, backend)));
     }
-    failures.push(...(await visitRoutes(page, viewportName)));
-    failures.push(...(await visitSettingsTabs(page, viewportName)));
-    failures.push(...(await checkInfoModal(page, viewportName)));
-    failures.push(...(await checkModal(page, viewportName)));
-    failures.push(...(await checkNinaDialog(page, viewportName, backend)));
-    failures.push(...(await checkDialogContent(page, viewportName)));
-    failures.push(...(await checkTppa(page, viewportName, backend)));
-    failures.push(...(await checkImageHistory(page, viewportName, backend)));
-    failures.push(...(await checkEquipment(page, viewportName)));
-    failures.push(...(await checkGuider(page, viewportName)));
-    failures.push(...(await checkFocuser(page, viewportName)));
-    failures.push(...(await checkPins(page, viewportName, backend)));
-    failures.push(...(await checkSequence(page, viewportName, backend)));
-    failures.push(...(await checkConnectionHelp(page, viewportName, backend)));
     await page.close();
   }
 
@@ -1661,19 +1806,21 @@ try {
   });
   try {
     const options = { chrome, backend: rigBackend, rig, initScript: initScript(version) };
-    if (runAll || mainActionsFlag) {
+    if (group === 'main-actions') {
       const screenshotDir = path.join(SCREENSHOT_DIR, 'main-actions');
       failures.push(
-        ...(await checkMainActions({ ...options, screenshotDir, only: onlyMainActions }))
+        ...(await checkMainActions({ ...options, screenshotDir, only: detail.split(',') }))
       );
     }
-    if (runAll || deviceProblemsFlag) {
+    if (group === 'device-problems') {
       const screenshotDir = path.join(SCREENSHOT_DIR, 'device-problems');
-      failures.push(...(await checkDeviceProblems({ ...options, screenshotDir })));
+      const [language, area] = detail.split(',');
+      failures.push(...(await checkDeviceProblems({ ...options, screenshotDir, language, area })));
     }
-    if (runAll || atlasFramingFlag) {
+    if (group === 'atlas-framing') {
       const screenshotDir = path.join(SCREENSHOT_DIR, 'atlas-framing');
-      failures.push(...(await checkAtlasFraming({ ...options, screenshotDir })));
+      const languages = detail === 'framing' ? null : detail.split(',');
+      failures.push(...(await checkAtlasFraming({ ...options, screenshotDir, languages })));
     }
   } finally {
     await rigBackend.stop();
@@ -1683,12 +1830,8 @@ try {
   await backend.stop();
 }
 
-if (process.argv.includes('--verbose')) {
+if (verbose) {
   console.log(`\nUnanswered backend requests:\n${[...backend.unhandled].sort().join('\n')}`);
 }
-console.log(`\nScreenshots: ${SCREENSHOT_DIR}`);
-if (failures.length > 0) {
-  console.error(`Browser tests failed: ${failures.length} problem(s).`);
-  process.exit(1);
-}
-console.log('Browser tests passed.');
+failures.forEach((failure) => console.log(`PROBLEM ${failure}`));
+if (failures.length > 0) process.exit(1);

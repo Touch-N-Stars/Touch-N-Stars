@@ -1,9 +1,5 @@
 <template>
   <section class="tns-card flex flex-col gap-3">
-    <h3 class="text-base font-semibold text-content">
-      {{ t('plugins.livestack.rgb.title') }}
-    </h3>
-
     <p v-if="!store.rgbCandidates.length" class="text-sm text-content-muted">
       {{ t('plugins.livestack.rgb.no_targets') }}
     </p>

@@ -1,40 +1,39 @@
 <template>
   <button
     v-if="store.mountInfo.CanSetTrackingEnabled"
-    @click="setTrackingMode(4)"
+    @click="stopTracking"
     :disabled="store.mountIsParked"
-    class="tns-btn-danger"
+    class="tns-btn-secondary"
     :class="{ 'border-accent': store.mountInfo.TrackingMode === 'Stopped' }"
   >
-    <StopCircleIcon class="w-8 h-8" />
+    <StopCircleIcon class="w-5 h-5 shrink-0" />
+    {{ $t('components.simpleMode.mountActions.stopTracking') }}
   </button>
 </template>
 
 <script setup>
 import apiService from '@/services/apiService';
-import { useI18n } from 'vue-i18n';
 import { StopCircleIcon } from '@heroicons/vue/24/outline';
 import { apiStore } from '@/store/store';
+import { isBackendRefusal, toastBackendError } from '@/utils/backendErrors';
+import { wait } from '@/utils/utils';
 
 const store = apiStore();
-const { t } = useI18n();
 
-async function setTrackingMode(mode) {
-  //0=Siderial, 1=Lunar, 2=Solar, 3=King, 4=Stopped
+// NINA's tracking mode for "stopped"
+const TRACKING_STOPPED = 4;
+// Two device polls plus slack.
+const TRACKING_SETTLE_MS = 5000;
+
+async function stopTracking() {
   // The mount can be parked between render and click (e.g. by a running sequence).
   if (store.mountIsParked) return;
-  try {
-    const response = await apiService.setTrackingMode(mode);
-    if (!response.Success) return;
-    console.log(t('components.mount.control.trackingMode') + ' set');
-  } catch (error) {
-    console.log(t('components.mount.control.errors.tracking'));
+  const response = await apiService.setTrackingMode(TRACKING_STOPPED);
+  if (!isBackendRefusal(response)) return;
+  // ninaAPI can answer Success: false although the mode changed, so the mount's own state decides.
+  await wait(TRACKING_SETTLE_MS);
+  if (store.mountInfo.TrackingEnabled) {
+    toastBackendError(response, 'components.backendErrors.mountTracking');
   }
 }
 </script>
-
-<style scoped>
-.glow-green {
-  box-shadow: 0 0 10px #00ff00;
-}
-</style>

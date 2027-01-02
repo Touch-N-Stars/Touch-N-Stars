@@ -1,0 +1,4 @@
+{
+  "code": "camera.outOfRange",
+  "message": "The camera has no binning 2x1"
+}

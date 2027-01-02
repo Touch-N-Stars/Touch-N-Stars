@@ -1,0 +1,108 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "NINA.WPF.Base.ViewModel.PlateSolvingStatusVM",
+    "title": "Slew and center",
+    "text": "Solving",
+    "buttons": [
+      {
+        "id": "Cancel",
+        "text": "Cancel",
+        "isDefault": false,
+        "isCancel": true
+      }
+    ],
+    "canClose": true,
+    "plateSolving": {
+      "solves": [
+        {
+          "time": "2026-12-25T21:30:00Z",
+          "success": false,
+          "rotation": 0
+        },
+        {
+          "time": "2026-12-25T21:30:20Z",
+          "success": true,
+          "rotation": 12.5,
+          "raError": 36,
+          "decError": -9,
+          "distance": 36.5,
+          "bearing": 101.25
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1f0c2d4e6a8-2",
+    "type": "NINA.WPF.Base.ViewModel.MeridianFlipVM",
+    "title": "Automated Meridian Flip",
+    "text": "Waiting",
+    "buttons": [
+      {
+        "id": "Cancel",
+        "text": "Cancel",
+        "isDefault": false,
+        "isCancel": true
+      }
+    ],
+    "canClose": true,
+    "meridianFlip": {
+      "remainingSeconds": 90,
+      "steps": [
+        {
+          "id": "PassMeridian",
+          "title": "Pass meridian",
+          "finished": true,
+          "isCurrent": false
+        },
+        {
+          "id": "Settle",
+          "title": "Settle",
+          "finished": false,
+          "isCurrent": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "b1f0c2d4e6a8-3",
+    "type": "NINA.Equipment.Equipment.MyRotator.ManualRotator",
+    "title": "Rotation required",
+    "buttons": [
+      {
+        "id": "Cancel",
+        "text": "Cancel",
+        "isDefault": false,
+        "isCancel": true
+      }
+    ],
+    "canClose": true,
+    "manualRotator": {
+      "position": 10,
+      "targetPosition": 45,
+      "rotation": 35,
+      "direction": "Clockwise"
+    }
+  },
+  {
+    "id": "b1f0c2d4e6a8-3f2b8a54-6c1e-4d0f-9a57-0b7c2d1e8f90",
+    "type": "NINA.Core.MyMessageBox.MyMessageBox",
+    "title": "Meridian Flip",
+    "text": "Continue the sequence?",
+    "buttons": [
+      {
+        "id": "Yes",
+        "text": "Yes",
+        "isDefault": true,
+        "isCancel": false
+      },
+      {
+        "id": "No",
+        "text": "No",
+        "isDefault": false,
+        "isCancel": true
+      }
+    ],
+    "canClose": false
+  }
+]

@@ -6,7 +6,8 @@ Date: 2026-12-21
 ## Goal
 
 The SkyAtlas is where targets are framed, for new targets and for those already in the sequence.
-The classic framing assistant stays for now, says that it will be removed and leads to the atlas.
+The classic framing assistant stayed at first with a note leading to the atlas. It was removed on
+2026-12-26, which supersedes the first non-goal and criteria 1 and 2; `/framing` only redirects.
 
 ## Scope
 
@@ -19,7 +20,7 @@ The classic framing assistant stays for now, says that it will be removed and le
 ## Non-goals
 
 - Removing the framing assistant, its route, components or settings.
-- Generating sequences from mosaics.
+- Generating sequences from mosaics. (Added later: `src/utils/mosaicPlan.js`.)
 - Editing from the classic sequence page (plugins without `/api/sequence/*`): its targets carry no
   ids, so a target could not be told from another one.
 

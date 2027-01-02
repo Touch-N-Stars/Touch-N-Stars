@@ -6,8 +6,9 @@
       ref="overlayElement"
       :class="[
         // bottom-(--keyboard-inset): end above the on-screen keyboard (services/keyboardInset.js)
-        'fixed inset-0 bottom-(--keyboard-inset) flex justify-center text-content bg-black/30',
-        props.sheet ? 'items-end' : 'items-center p-2',
+        'fixed inset-0 bottom-(--keyboard-inset) flex text-content bg-black/30',
+        props.placement ||
+          (props.sheet ? 'justify-center items-end' : 'justify-center items-center p-2'),
         zIndexClass,
       ]"
       @click="handleBackdropClick"
@@ -41,8 +42,9 @@
           <button
             v-if="!disableClose"
             @click="handleClose"
+            :disabled="closeBusy"
             :aria-label="$t('common.close')"
-            class="w-8 h-8 text-content-muted hover:text-content"
+            class="w-8 h-8 text-content-muted hover:text-content disabled:opacity-50"
           >
             <XMarkIcon />
           </button>
@@ -92,8 +94,9 @@
           <button
             v-if="!disableClose"
             @click.stop="handleClose"
+            :disabled="closeBusy"
             :aria-label="$t('common.close')"
-            class="w-6 h-6 shrink-0 flex items-center justify-center text-content-muted hover:text-content"
+            class="w-6 h-6 shrink-0 flex items-center justify-center text-content-muted hover:text-content disabled:opacity-50"
           >
             <XMarkIcon class="w-4 h-4" />
           </button>
@@ -119,9 +122,19 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // The X stays in its place but does nothing: hiding it would move another button under the finger
+  closeBusy: {
+    type: Boolean,
+    default: false,
+  },
   maxWidth: {
     type: String,
     default: 'max-w-2xl',
+  },
+  // Classes that place the dialog somewhere else than in the middle, e.g. next to its button
+  placement: {
+    type: String,
+    default: '',
   },
   bodyMaxHeight: {
     type: String,
@@ -152,7 +165,7 @@ const zIndexClass = computed(() => props.zIndex);
 const emit = defineEmits(['close', 'restore']);
 
 function handleClose() {
-  if (!props.disableClose) {
+  if (!props.disableClose && !props.closeBusy) {
     emit('close');
   }
 }
@@ -178,8 +191,13 @@ useModalEscape(overlayElement, () => {
 // panels), but always dropped back at the default spot above the status bar whenever the
 // dialog is (re-)minimized rather than remembering where it was last dragged to.
 const chipElement = ref(null);
-const DEFAULT_CHIP_BOTTOM = 'calc(var(--above-statusbar) + var(--status-panel-height))';
-const chipPosition = ref({ bottom: DEFAULT_CHIP_BOTTOM, right: '16px' });
+// Clear of the controls a page keeps at the lower right, see useControlsClearance().
+const DEFAULT_CHIP_POSITION = {
+  bottom:
+    'calc(var(--above-statusbar) + var(--status-panel-height) + var(--page-controls-height, 0px))',
+  right: 'calc(16px + var(--page-controls-width, 0px))',
+};
+const chipPosition = ref({ ...DEFAULT_CHIP_POSITION });
 const isDragging = ref(false);
 let offset = { x: 0, y: 0 };
 let dragStart = { x: 0, y: 0 };
@@ -258,7 +276,7 @@ watch(
   () => props.isMinimized,
   (minimized) => {
     if (minimized) {
-      chipPosition.value = { bottom: DEFAULT_CHIP_BOTTOM, right: '16px' };
+      chipPosition.value = { ...DEFAULT_CHIP_POSITION };
     }
   }
 );

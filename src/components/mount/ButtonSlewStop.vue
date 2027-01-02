@@ -1,7 +1,7 @@
 <template>
-  <!-- Width is left to the caller: full width when stacked, compact next to labelled buttons -->
-  <button @click="stopSlew" class="tns-btn-danger shrink-0">
-    <StopCircleIcon class="w-8 h-8" />
+  <button @click="stopSlew" class="tns-btn-danger px-2!">
+    <StopCircleIcon class="w-5 h-5 shrink-0" />
+    {{ $t('components.guider.calibrationAssistant.stopSlew') }}
   </button>
 </template>
 
@@ -17,5 +17,3 @@ function stopSlew() {
   framingStore.slewStop();
 }
 </script>
-
-<style scoped></style>

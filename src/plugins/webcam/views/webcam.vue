@@ -2,7 +2,7 @@
   <!-- The page ends above the StatusBar (and above an open status panel) instead of
        running under it — otherwise the control bar below is unreachable in portrait. -->
   <div
-    class="webcam-page fixed top-[82px] left-0 right-0 landscape:top-0 landscape:left-(--nav-width) z-10 bg-black flex flex-col md:flex-row overflow-hidden"
+    class="webcam-page fixed top-(--nav-top) left-0 right-0 landscape:top-0 landscape:left-(--nav-width) z-10 bg-black flex flex-col md:flex-row overflow-hidden"
     style="
       bottom: calc(
         env(safe-area-inset-bottom, 0px) + var(--statusbar-height) + var(--status-panel-height)

@@ -1,9 +1,7 @@
 <template>
-  <div class="block">
-    <label class="block text-sm font-medium text-content mb-2">{{
-      $t('components.settings.image.strech_factor')
-    }}</label>
+  <div>
     <NumberInputPicker
+      :label="$t('components.settings.image.strech_factor')"
       v-model="strechFactor"
       labelKey="components.settings.image.strech_factor"
       :min="0"
@@ -12,7 +10,6 @@
       :decimalPlaces="1"
       placeholder="0.1"
       inputId="strech-factor"
-      wrapperClass="w-full"
       @change="updateSetting"
     />
   </div>

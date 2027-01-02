@@ -2,7 +2,8 @@
   <button
     @click="openSolveModal"
     class="w-10 h-10 bg-surface-1/90 hover:bg-surface-2 text-content rounded-lg shadow-lg flex items-center justify-center transition-colors"
-    title="Plate Solve"
+    :title="$t('components.fitsPlatesolve.plateSolve')"
+    :aria-label="$t('components.fitsPlatesolve.plateSolve')"
   >
     <NinaPlateSolveIcon />
   </button>

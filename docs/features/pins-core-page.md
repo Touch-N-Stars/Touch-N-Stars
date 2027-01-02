@@ -49,24 +49,24 @@ the structural half; installing NINA plugins together with app plugins is
 
 ## Dimensions considered
 
-| Dimension | Applies | Note |
-| --- | --- | --- |
-| Runtime modes | yes | PINS only; gated on `store.isPINS` like the old nav filter, since the whole page is the pinsdaemon |
-| Polling | no | No new state; the page's existing pollers move with it unchanged |
-| Mobile | yes | Five tabs in the SubNav must fit at phone width; no layout change otherwise |
-| i18n | yes | Tab label for "System" and the nav title need keys; existing `plugins.pins.*` keys may be kept to avoid a 14-locale rename |
-| Equipment safety | no | No hardware commands added |
-| Error paths | no | Unchanged; existing daemon error handling moves along |
-| Native | no | No Capacitor-specific behaviour involved |
-| Persistence | yes | Old `plugin-store` entry for `pins` and navbar ids `plugin-pins` must migrate (criterion 3) |
-| Tests | yes | Composables extracted in D (criterion 7) |
+| Dimension        | Applies | Note                                                                                                                       |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Runtime modes    | yes     | PINS only; gated on `store.isPINS` like the old nav filter, since the whole page is the pinsdaemon                         |
+| Polling          | no      | No new state; the page's existing pollers move with it unchanged                                                           |
+| Mobile           | yes     | Five tabs in the SubNav must fit at phone width; no layout change otherwise                                                |
+| i18n             | yes     | Tab label for "System" and the nav title need keys; existing `plugins.pins.*` keys may be kept to avoid a 14-locale rename |
+| Equipment safety | no      | No hardware commands added                                                                                                 |
+| Error paths      | no      | Unchanged; existing daemon error handling moves along                                                                      |
+| Native           | no      | No Capacitor-specific behaviour involved                                                                                   |
+| Persistence      | yes     | Old `plugin-store` entry for `pins` and navbar ids `plugin-pins` must migrate (criterion 3)                                |
+| Tests            | yes     | Composables extracted in D (criterion 7)                                                                                   |
 
 ## Implementation notes
 
 - Route `/pins`, nav id `pins`; `migrateNavbarIds` (`src/utils/navbarIdMigration.js`) renames
   `plugin-pins` on the next navbar load from the backend.
 - Code lives in `src/components/pins/` (tabs, cards, composables, `system/`), the shell in
-  `src/views/PinsPage.vue`, the store in `src/store/pinsStore.js` (localStorage key
+  `src/components/pins/PinsAreas.vue` (part of the settings page, `/pins` opens it there), the store in `src/store/pinsStore.js` (localStorage key
   `pins-plugin-store` kept).
 - Tabs are mounted with `v-show`, so a running job keeps its log stream across tab switches and
   upgrade tracking survives the service restart that briefly drops PINS detection.

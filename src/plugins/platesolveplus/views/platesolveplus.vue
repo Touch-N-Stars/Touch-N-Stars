@@ -2,7 +2,7 @@
   <div>
     <div class="container py-10">
       <div class="max-w-5xl mx-auto">
-        <div class="flex items-center justify-between mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
           <div>
             <h2 class="text-2xl font-bold text-white">{{ t('plugins.platesolveplus.title') }}</h2>
             <p class="text-gray-400 text-sm mt-1">
@@ -11,7 +11,7 @@
           </div>
 
           <div class="text-xs text-gray-400">
-            <div class="flex items-center gap-2 justify-end">
+            <div class="flex flex-wrap items-center gap-2 md:justify-end">
               <span class="inline-flex items-center gap-2">
                 <span
                   class="w-2 h-2 rounded-full"
@@ -24,8 +24,8 @@
                     : t('plugins.platesolveplus.ws.disconnected')
                 }}
               </span>
-              <span class="text-gray-600">|</span>
-              <span class="font-mono">{{ baseUrl }}</span>
+              <span class="hidden md:inline text-gray-600">|</span>
+              <span class="font-mono break-all">{{ baseUrl }}</span>
             </div>
           </div>
         </div>
@@ -175,7 +175,7 @@
 
                 <!-- Preview -->
                 <div class="border border-gray-700 rounded-lg p-4 bg-black/20">
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <h3 class="text-white font-semibold">
                       {{ t('plugins.platesolveplus.preview.preview_title') }}
                     </h3>
@@ -861,7 +861,7 @@
 
               <div class="mt-3 text-xs text-gray-500">
                 {{ t('plugins.platesolveplus.config.active_url') }}
-                <span class="text-gray-200 font-mono">{{ baseUrl }}</span>
+                <span class="text-gray-200 font-mono break-all">{{ baseUrl }}</span>
               </div>
             </div>
 
@@ -871,7 +871,7 @@
               </h3>
               <div class="mt-2 text-xs text-gray-400">
                 {{ t('plugins.platesolveplus.websocket.endpoint') }}
-                <span class="text-gray-200 font-mono">{{ wsUrl }}</span>
+                <span class="text-gray-200 font-mono break-all">{{ wsUrl }}</span>
               </div>
               <div class="mt-3 flex flex-wrap gap-2">
                 <button

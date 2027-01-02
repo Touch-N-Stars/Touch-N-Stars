@@ -1,5 +1,6 @@
 <template>
   <div
+    :data-sequence-target="container.Id"
     class="tns-card space-y-3"
     :class="isRunning ? 'border-accent/70 shadow-lg shadow-accent/10' : ''"
   >

@@ -8,6 +8,9 @@ import { isInNight } from '@/utils/simpleMode';
 /** Flats per filter the step proposes. */
 export const SIMPLE_FLAT_COUNT = 20;
 
+/** Stands for the values of a run without a filter wheel where filters are keyed by their id. */
+export const FLATS_GENERAL = 'general';
+
 /** The flat assistant mode behind each light source the step offers. */
 export const LIGHT_SOURCE_MODES = { panel: 'AutoBrightness', tablet: 'AutoExposure' };
 

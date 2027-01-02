@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  dialPoint,
   isWpfRotatorContent,
   parseCultureInvariantNumber,
+  rotationArc,
   toManualRotatorView,
 } from '../manualRotatorContent.js';
 
@@ -66,4 +68,41 @@ test('culture-invariant parsing handles both decimal separators', () => {
   assert.equal(parseCultureInvariantNumber('1,234.5'), 1234.5);
   assert.equal(parseCultureInvariantNumber('abc'), 0);
   assert.equal(parseCultureInvariantNumber(Number.NaN), 0);
+});
+
+const isClockwise = (arc) => arc.split(' ')[8] === '1';
+
+test('the arc turns the way N.I.N.A. says, also with a reversed rotator', () => {
+  // [from, to, reverse, clockwise], as measured on PINS with the manual rotator
+  for (const [from, to, reverse, clockwise] of [
+    [325, 0, false, true],
+    [0, 325, false, false],
+    [325, 0, true, false],
+    [0, 325, true, true],
+  ]) {
+    assert.equal(
+      isClockwise(rotationArc(from, to, reverse)),
+      clockwise,
+      `${from} ${to} ${reverse}`
+    );
+  }
+});
+
+test('the arc starts and ends where the lines of the dial point', () => {
+  for (const reverse of [false, true]) {
+    const parts = rotationArc(10, 80, reverse).split(' ').map(Number);
+    const start = dialPoint(10, 50, reverse);
+    const end = dialPoint(80, 50, reverse);
+    assert.deepEqual([parts[1], parts[2], parts[9], parts[10]], [start.x, start.y, end.x, end.y]);
+  }
+});
+
+test('a reversed dial is mirrored: 90° is on the left, 0° stays at the top', () => {
+  assert.equal(Math.round(dialPoint(90, 70).x), 170);
+  assert.equal(Math.round(dialPoint(90, 70, true).x), 30);
+  assert.deepEqual(dialPoint(0, 70, true), dialPoint(0, 70));
+});
+
+test('nothing to turn draws no arc', () => {
+  assert.equal(rotationArc(45, 45), '');
 });

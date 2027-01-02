@@ -1,109 +1,64 @@
 <template>
-  <div class="gap-2 grid grid-cols-1 sm:grid-cols-2 landscape:grid-cols-3">
-    <div v-for="item in displayItems" :key="item.id" class="bg-surface-2 rounded-lg shadow p-2">
-      <div class="text-sm font-semibold">{{ item.source }}</div>
-      <div class="text-xs text-content-muted">{{ item.status }}</div>
-
-      <div v-if="item.showProgress" class="mt-2">
-        <div class="w-full bg-surface-3 rounded-full h-2">
+  <!-- Grows with its lines but does not shrink while open: the page above makes room for this panel
+       and would move with every picture of a series. -->
+  <div
+    ref="listRef"
+    :style="{ minHeight: `${tallest}px` }"
+    class="flex max-h-[50vh] flex-col gap-3 overflow-y-auto p-4"
+    data-testid="activity-list"
+  >
+    <p v-if="!activities.length" class="text-sm text-content-muted">
+      {{ t('components.statusBar.activity.nothing') }}
+    </p>
+    <div v-for="{ source, lines } in activities" :key="source" class="flex flex-col gap-2">
+      <div v-for="(line, index) in lines" :key="index" :class="{ 'pl-3': index > 0 }">
+        <p class="text-sm tabular-nums text-content">
+          <span v-if="index === 0" class="text-content-muted">{{ source }} · </span>{{ line.text }}
+        </p>
+        <div
+          v-if="line.percent !== null"
+          class="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-3"
+        >
           <div
-            :class="item.color"
-            class="h-2 rounded-full transition-all duration-300"
-            :style="{ width: `${item.percentage}%` }"
+            class="h-full rounded-full bg-accent transition-[width] duration-300"
+            :style="{ width: `${line.percent}%` }"
           ></div>
         </div>
-      </div>
-
-      <div class="text-xs text-content-muted mt-2">
-        {{ new Date(item.timestamp).toLocaleTimeString() }}
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, watch } from 'vue';
-import { storeToRefs } from 'pinia';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { useElementSize } from '@vueuse/core';
+import { useI18n } from 'vue-i18n';
+import { useActivityList } from '@/composables/useActivity';
 import { useProgressStore } from '@/store/progressStore';
 import { apiStore } from '@/store/store';
-import signalRProgressService from '@/services/signalRprogressService';
+import { openProgress, progress as signalRProgressService } from '@/services/rig/rigConnections';
 
+const { t } = useI18n();
 const progressStore = useProgressStore();
 const store = apiStore();
-const { progresses } = storeToRefs(progressStore);
+const activities = useActivityList();
 
-const displayItems = computed(() => {
-  const items = [];
+const listRef = ref(null);
+const tallest = ref(0);
+const { height } = useElementSize(listRef, undefined, { box: 'border-box' });
+// Height 0 means the panel is closed
+watch(height, (value) => (tallest.value = value ? Math.max(tallest.value, value) : 0));
 
-  Object.values(progresses.value).forEach((progress) => {
-    // Slot 1 (blau) - status
-    if (progress.status && progress.status !== '') {
-      const percentage =
-        progress.maxProgress > 0 ? (progress.progress / progress.maxProgress) * 100 : 0;
-      const showProgress = progress.progress >= 0;
-      items.push({
-        id: `${progress.source}-slot1`,
-        source: progress.source,
-        status: progress.status,
-        percentage: percentage,
-        showProgress: showProgress,
-        color: 'bg-blue-600',
-        timestamp: progress.timestamp,
-        progressType: progress.progressType,
-      });
-    }
-
-    // Slot 2 (grün) - status2
-    if (progress.status2 && progress.status2 !== '') {
-      const percentage =
-        progress.maxProgress2 > 0 ? (progress.progress2 / progress.maxProgress2) * 100 : 0;
-      const showProgress = progress.progress2 >= 0;
-      items.push({
-        id: `${progress.source}-slot2`,
-        source: progress.source,
-        status: progress.status2,
-        percentage: percentage,
-        showProgress: showProgress,
-        color: 'bg-green-600',
-        timestamp: progress.timestamp,
-        progressType: progress.progressType2,
-      });
-    }
-
-    // Slot 3 (lila) - status3
-    if (progress.status3 && progress.status3 !== '') {
-      const percentage =
-        progress.maxProgress3 > 0 ? (progress.progress3 / progress.maxProgress3) * 100 : 0;
-      const showProgress = progress.progress3 >= 0;
-      items.push({
-        id: `${progress.source}-slot3`,
-        source: progress.source,
-        status: progress.status3,
-        percentage: percentage,
-        showProgress: showProgress,
-        color: 'bg-purple-600',
-        timestamp: progress.timestamp,
-        progressType: progress.progressType3,
-      });
-    }
-  });
-
-  return items;
-});
-
-const handleReconnect = () => {
-  console.log('[infoProgress] Clearing progress items on reconnect');
-  progressStore.clearAll();
+// Without the hub nobody reports the end of a step. The server sends what is still running on every
+// new connection, so the list is emptied when the connection drops, not after it is back.
+// Also when v3 takes over, whose entries stay.
+const handleStatus = (status) => {
+  if (status === 'Reconnecting' || status === 'Closed') progressStore.dropOld();
 };
 
 onMounted(() => {
-  signalRProgressService.setReconnectCallback(handleReconnect);
-
-  if (!signalRProgressService.isSignalRConnected()) {
-    signalRProgressService.connect().catch((err) => {
-      console.error('Failed to connect to progress service:', err);
-    });
-  }
+  signalRProgressService.setStatusCallback(handleStatus);
+  openProgress();
 });
 
 // When the backend becomes reachable again (e.g. after an instance switch that
@@ -111,16 +66,11 @@ onMounted(() => {
 watch(
   () => store.isBackendReachable,
   (reachable) => {
-    if (reachable && !signalRProgressService.isSignalRConnected()) {
-      console.log('[infoProgress] Backend reachable – reconnecting progress service');
-      signalRProgressService.connect().catch((err) => {
-        console.error('[infoProgress] Failed to reconnect progress service:', err);
-      });
-    }
+    if (reachable) openProgress();
   }
 );
 
 onUnmounted(() => {
-  signalRProgressService.setReconnectCallback(null);
+  signalRProgressService.setStatusCallback(null);
 });
 </script>

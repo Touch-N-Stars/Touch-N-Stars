@@ -33,6 +33,7 @@
         class="rounded-card border border-status-warn/40 bg-status-warn/10 p-4 text-status-warn text-sm mb-4"
       >
         {{ $t('plugins.tenmicron.mountNotConnected') }}
+        <ConnectDevice device="mount" class="mt-3" />
       </div>
 
       <!-- Mount status bar (shown when connected) -->
@@ -1283,6 +1284,7 @@
 </template>
 
 <script setup>
+import ConnectDevice from '@/components/equipment/ConnectDevice.vue';
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { usePolling } from '@/composables/usePolling';
 import { hmsToDegrees, dmsToDegrees, degreesToHMS, degreesToDMS } from '@/utils/utils';

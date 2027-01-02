@@ -6,6 +6,9 @@ import { useToastStore } from './toastStore';
 import { useSequenceStore } from './sequenceStore';
 import { useSettingsStore } from './settingsStore';
 import { createPoller } from '@/utils/poller';
+import { timeSync } from '@/utils/timeSync';
+import liveState from '@/services/rig/liveState';
+import { toSequenceValues } from '@/services/rig/oldShapes';
 import { syncFolds } from '@/utils/sequenceFolds';
 import i18n from '@/i18n';
 import {
@@ -26,6 +29,7 @@ import {
   switchFilterUpdate,
 } from '@/utils/sequenceFilter';
 import {
+  collectCoolCameraSteps,
   collectSmartExposureDithers,
   darknessWait,
   findAreaContainer,
@@ -39,6 +43,7 @@ import {
   summarizeDsoContainer,
   AF_AFTER_FILTER_CHANGE_TYPE,
   AF_AFTER_TIME_TYPE,
+  COOL_CAMERA_TYPE,
   DITHER_AFTER_EXPOSURES_TYPE,
   END_AREA_TYPE,
   END_ORDER,
@@ -69,6 +74,10 @@ const RUNTIME_FIELDS = [
   'InterruptReason',
   'Progress',
 ];
+
+// After an edit or a reset by this app the plugin was asked itself. For this long the topic of v3 can
+// still be from before, and would bring back the status and the values of that time.
+const LIVE_BEHIND_MS = 2500;
 
 // First plugin versions whose /sequence/move accepts a target in another container. PINS
 // builds the plugin from its own branch with its own version line.
@@ -177,10 +186,29 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     },
 
     // Returns whether a tree was loaded
-    async loadCurrent() {
+    /** For everybody but _applyLive(), see LIVE_BEHIND_MS. */
+    loadCurrent() {
+      return this._readAhead(() => this._loadTree());
+    },
+
+    async _readAhead(read) {
+      this._readAt = Infinity;
+      try {
+        return await read();
+      } finally {
+        this._readAt = Date.now();
+      }
+    },
+
+    _isLiveBehind() {
+      return Date.now() - (this._readAt ?? 0) < LIVE_BEHIND_MS;
+    },
+
+    async _loadTree() {
       const store = apiStore();
       if (!store.isBackendReachable) return false;
       const epoch = store.connectionEpoch;
+      const { session } = liveState;
       try {
         const res = await apiService.fetchSequenceCurrent();
         // The answer of the instance before a switch is not the sequence of the new one.
@@ -189,6 +217,8 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
         if (Array.isArray(items)) {
           this.data = items;
           this.loaded = true;
+          this._liveFields = {};
+          this._session = session;
           this._syncFolds(this.foldIdsStale ? null : this.folds);
           this.foldIdsStale = false;
           return true;
@@ -235,11 +265,66 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     // Reloads the full tree and the runtime status, e.g. after an own edit.
     async refresh() {
       this.revision = null;
-      if (this.statusEndpointSupported === false) await this.loadCurrent();
-      await this.fetchStatusUpdate();
+      await this._readAhead(async () => {
+        if (this.statusEndpointSupported === false) await this._loadTree();
+        await this._readStatus();
+      });
     },
 
     async fetchStatusUpdate() {
+      if (!apiStore().isBackendReachable) return;
+      if (liveState.delivered('sequence')) await this._applyLive();
+      else await this._readStatus();
+    },
+
+    // What v3 says about the sequence. The tree itself is not in it: that is loaded when its
+    // structure has changed, and with a new session, which hands out the ids anew.
+    async _applyLive() {
+      if (this._isLiveBehind()) return;
+      const { revision } = liveState.delivered('sequence');
+      // NINA has no sequence at all, not even an empty one.
+      if (revision === undefined) return;
+      const isNewSession = this._session !== liveState.session;
+      if (!this.loaded || this.revision !== revision || isNewSession) {
+        // Called by the poller, with every event and before a start: one request is enough.
+        this._liveLoad ??= this._loadLive(revision, isNewSession).finally(() => {
+          this._liveLoad = null;
+        });
+        // Without its content the ids mean nothing.
+        if (!(await this._liveLoad) || this._isLiveBehind()) return;
+      }
+      const live = liveState.delivered('sequence');
+      if (live) this._applyLiveStatus(live);
+    },
+
+    async _loadLive(revision, isNewSession) {
+      if (isNewSession) this.foldIdsStale = true;
+      if (!(await this._loadTree())) return false;
+      this.revision = revision;
+      return true;
+    },
+
+    _applyLiveStatus({ status = {}, values = {} }) {
+      if (Object.values(values).some((value) => value.remainingUntil)) timeSync.ensureSync();
+      // Until the clock of the rig is known the times left could be far off: the next pass has them.
+      const now = timeSync.lastSyncTime ? timeSync.getServerTime() : null;
+      const entries = [];
+      for (const [Id, node] of this._nodesById()) {
+        const known = toSequenceValues(values[Id] ?? {}, now);
+        const entry = { Id, ...known };
+        // Not in the list = has not run yet
+        if (node.Status !== undefined) entry.Status = status[Id] ?? 'CREATED';
+        for (const field of this._liveFields[Id] ?? []) entry[field] ??= null;
+        entries.push(entry);
+      }
+      // What had a value until now and is left out next time has none any more.
+      this._liveFields = Object.fromEntries(
+        Object.entries(values).map(([id, value]) => [id, Object.keys(toSequenceValues(value, now))])
+      );
+      this.applyStatusById(entries);
+    },
+
+    async _readStatus() {
       const store = apiStore();
       if (!store.isBackendReachable) return;
 
@@ -265,7 +350,7 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
             if (res.Revision !== this.revision || !this.loaded) {
               // If the structure changes again between both requests, the stored revision
               // is already outdated and the next tick simply reloads once more.
-              if (await this.loadCurrent()) this.revision = res.Revision;
+              if (await this._loadTree()) this.revision = res.Revision;
             }
             this.applyStatusById(res.Items);
             return;
@@ -284,6 +369,20 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     // runtime fields are written, onto the existing objects, so collapse and edit state in
     // the UI survive.
     applyStatusById(entries) {
+      const byId = this._nodesById();
+      for (const entry of entries) {
+        const node = byId.get(entry.Id);
+        if (!node) continue;
+        if (entry.Status !== undefined && node.Status !== entry.Status) node.Status = entry.Status;
+        for (const field of RUNTIME_FIELDS) {
+          if (entry[field] !== undefined && node[field] !== entry[field]) {
+            node[field] = entry[field];
+          }
+        }
+      }
+    },
+
+    _nodesById() {
       const byId = new Map();
       const index = (items) => {
         for (const item of items ?? []) {
@@ -295,17 +394,7 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
         }
       };
       index(this.data);
-
-      for (const entry of entries) {
-        const node = byId.get(entry.Id);
-        if (!node) continue;
-        if (entry.Status !== undefined && node.Status !== entry.Status) node.Status = entry.Status;
-        for (const field of RUNTIME_FIELDS) {
-          if (entry[field] !== undefined && node[field] !== entry[field]) {
-            node[field] = entry[field];
-          }
-        }
-      }
+      return byId;
     },
 
     // Older plugins (PINS images before /sequence/status existed): match the ninaAPI
@@ -384,7 +473,13 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
     async startPolling() {
       this.stopPolling();
       const generation = this.pollGeneration;
-      await this.refresh();
+      if (liveState.delivered('sequence')) {
+        this.revision = null;
+        this._readAt = 0;
+        await this.fetchStatusUpdate();
+      } else {
+        await this.refresh();
+      }
       // stopPolling() may have run during refresh() (e.g. app backgrounded
       // mid-initialization). It bumps pollGeneration, so bail out instead of
       // starting an interval that stopPolling already meant to prevent.
@@ -629,6 +724,7 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
 
     async addItem(targetId, itemType, insertAfter = true) {
       if (this._isControlsLocked()) return false;
+      const coolStepsBefore = new Set(collectCoolCameraSteps(this.data).map((step) => step.Id));
 
       try {
         const res = await apiService.sequenceAddItem(targetId, itemType, insertAfter);
@@ -648,7 +744,24 @@ export const useSequenceV2Store = defineStore('sequenceV2Store', {
       if (itemType === SMART_EXPOSURE_TYPE && this._globalDitherActive()) {
         await this._zeroSmartExposureDithers();
       }
+      if (itemType === COOL_CAMERA_TYPE) await this._fillCoolCameraSteps(coolStepsBefore);
       return true;
+    },
+
+    // NINA adds "Cool Camera" with 0 °C, which would warm up a camera that is already cold. New
+    // steps get what the profile says instead.
+    _fillCoolCameraSteps(knownIds) {
+      const { Temperature, CoolingDuration } = apiStore().profileInfo?.CameraSettings ?? {};
+      const values = Object.entries({ Temperature, Duration: CoolingDuration }).filter(
+        ([, value]) => Number.isFinite(value)
+      );
+      return this.setProperties(
+        collectCoolCameraSteps(this.data)
+          .filter((step) => !knownIds.has(step.Id))
+          .flatMap(({ Id: id }) =>
+            values.map(([propertyName, value]) => ({ id, propertyName, value }))
+          )
+      );
     },
 
     async addTrigger(itemId, triggerType, insertAfter = true) {

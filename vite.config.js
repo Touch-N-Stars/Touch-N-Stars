@@ -142,7 +142,7 @@ export default defineConfig({
             },
             {
               name: 'interaction-vendor',
-              test: /node_modules[\\/](@daybrush|vue3-moveable|@scena|@egjs|@cfcs|overlap-area|css-styled|framework-utils|croact|@panzoom[\\/]panzoom|vuedraggable|sortablejs)[\\/]/,
+              test: /node_modules[\\/](@panzoom[\\/]panzoom|vuedraggable|sortablejs)[\\/]/,
               priority: 12,
             },
             {

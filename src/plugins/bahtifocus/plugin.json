@@ -1,6 +1,7 @@
 {
   "id": "bahtifocus",
   "name": "BahtiFocus",
+  "navGroup": "prepare",
   "description": "Bahtinov Mask analyzer based on xxx",
   "version": "1.0.0",
   "author": "Christian Wöhrle",

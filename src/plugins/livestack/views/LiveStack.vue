@@ -1,151 +1,171 @@
 <template>
   <div class="livestack-page">
-    <div v-if="pageIsLoading" class="flex flex-col items-center justify-center h-64">
-      <svg
-        class="animate-spin -ml-1 mr-3 h-10 w-10 text-gray-500"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-        ></path>
-      </svg>
+    <div v-if="versionTooOld" class="tns-card m-4 text-center text-status-danger">
+      {{ t('plugins.livestack.errors.api_version_required', { version: MINIMUM_API_VERSION }) }}
     </div>
-    <!-- Error Message when the API version is incompatible -->
-    <div
-      v-else-if="!pageIsLoading && errorMessage"
-      class="border border-red-700 rounded-lg bg-red-900/50 shadow-lg p-4 m-4"
-    >
-      <p class="text-red-400 text-center">
-        {{ errorMessage }}
-      </p>
-    </div>
-    <div v-else-if="pageIsLoading" class="flex flex-col items-center justify-center h-64">
-      <svg
-        class="animate-spin -ml-1 mr-3 h-10 w-10 text-gray-500"
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-        ></path>
-      </svg>
-      <p class="text-gray-500 mt-2">{{ t('loading') }}</p>
-    </div>
-    <!-- Main content when plugin is available -->
-    <div v-else>
-      <!-- Image area fills exactly the stage window with its own rounded
-           clipping, so a zoomed image stays inside the frame (same as CameraPage). -->
-      <div
-        class="fixed z-10 rounded-[var(--stage-radius)] overflow-hidden bg-ground"
-        :style="stageWindowStyle"
-      >
-        <ZoomableImage
-          :imageData="stretchedImageUrl"
-          :loading="isLoading || stretchRendering"
-          :showDownload="true"
-          :showFullscreen="false"
-          :showHistogram="true"
-          controlsClass="right-2 bottom-2 left-2"
-          :initialZoom="currentZoomLevel"
-          height="100%"
-          :altText="imageAltText"
-          :placeholderText="imagePlaceholderText"
-          @image-load="handleImageLoad"
-          @image-error="handleImageError"
-          @download="handleDownload"
-          @histogram-toggle="showHistogram = !showHistogram"
-          @loupe-change="loupeState = $event"
-          :loupeStats="regionStatsPanel"
-          class="bg-gray-900"
-        >
-          <!-- Custom placeholder -->
-          <template #placeholder>
-            <div class="flex flex-col items-center justify-center text-gray-400">
-              <img
-                src="../../../assets/Logo_TouchNStars_600x600.png"
-                alt="TouchNStars Logo"
-                class="w-44 h-44 opacity-50 mb-4"
-              />
-              <p class="text-lg">{{ t('plugins.livestack.no_image_available') }}</p>
-              <p class="text-sm mt-2">{{ t('plugins.livestack.start_and_select_filter') }}</p>
-            </div>
-          </template>
-        </ZoomableImage>
 
-        <!-- Histogram Overlay -->
+    <!-- Fills exactly the stage window with its own rounded clipping, so a zoomed image stays
+         inside the frame (same as CameraPage). -->
+    <div
+      v-else
+      class="fixed z-10 flex rounded-[var(--stage-radius)] overflow-hidden bg-ground"
+      :class="isLandscape ? 'flex-row' : 'flex-col'"
+      :style="stageWindowStyle"
+    >
+      <LivestackHeader
+        v-if="!isLandscape && hasStacks"
+        class="shrink-0 border-b border-line px-3 py-1"
+      />
+
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div class="relative min-h-0 min-w-0 flex-1">
+          <ZoomableImage
+            :imageData="stretchedImageUrl"
+            :loading="isLoading || stretchRendering"
+            :showDownload="true"
+            :showFullscreen="false"
+            :showHistogram="true"
+            controlsClass="right-2 top-2 *:min-w-touch *:min-h-touch"
+            height="100%"
+            :altText="imageAltText"
+            @image-error="pictureFailed"
+            @download="handleDownload"
+            @histogram-toggle="showHistogram = !showHistogram"
+            @loupe-change="loupeState = $event"
+            :loupeStats="regionStatsPanel"
+            class="bg-surface-1"
+          >
+            <template #placeholder>
+              <Spinner v-if="!ready || isLoading" size="lg" class="text-accent" />
+              <div
+                v-else-if="!hasStacks"
+                class="flex max-w-sm flex-col items-center gap-2 px-6 text-center text-content-muted"
+                data-testid="livestack-empty"
+              >
+                <img
+                  src="../../../assets/Logo_TouchNStars_600x600.png"
+                  alt=""
+                  class="h-32 w-32 opacity-50 short:h-20 short:w-20"
+                />
+                <p class="text-lg text-content">{{ emptyState.title }}</p>
+                <p class="text-sm">{{ emptyState.text }}</p>
+                <button
+                  v-if="emptyState.action"
+                  type="button"
+                  class="tns-btn-secondary mt-1 w-auto!"
+                  @click="emptyState.action.run"
+                >
+                  {{ emptyState.action.label }}
+                </button>
+              </div>
+            </template>
+          </ZoomableImage>
+
+          <!-- Sideways there is no height for a line of its own -->
+          <LivestackHeader
+            v-if="isLandscape && hasStacks"
+            class="absolute! left-2 top-2 z-30 max-w-[calc(100%-18rem)] rounded-lg bg-surface-1/90 px-3 shadow-lg"
+          />
+
+          <!-- The last picture stays in view -->
+          <div
+            v-if="problem"
+            role="alert"
+            class="absolute inset-x-2 bottom-2 z-30 mx-auto flex max-w-md items-center gap-2 rounded-lg border border-status-danger/50 bg-surface-1 py-1 pl-3 pr-1 shadow-lg"
+            data-testid="livestack-problem"
+          >
+            <ExclamationTriangleIcon class="h-5 w-5 shrink-0 text-status-danger" />
+            <p class="min-w-0 flex-1 py-1 text-sm text-content">{{ problem.text }}</p>
+            <button
+              v-if="problem.retry"
+              type="button"
+              class="tns-btn-secondary w-auto! px-3!"
+              @click="problem.retry"
+            >
+              {{ t('components.ninaPluginInstall.retry') }}
+            </button>
+            <button
+              type="button"
+              class="flex min-h-touch min-w-10 items-center justify-center text-content-muted"
+              :aria-label="t('common.close')"
+              @click="problem = null"
+            >
+              <XMarkIcon class="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Below the picture, so it never covers what is being stretched -->
         <div
           v-if="showHistogram && livestackStore.currentImageUrl"
-          class="absolute top-40 left-4 landscape:top-22 right-4 z-70"
+          class="shrink-0 overflow-y-auto scrollbar-thin border-t border-line"
+          :class="isLandscape ? 'max-h-[45%]' : 'max-h-[60%]'"
         >
           <HistogramChart
             :imageUrl="livestackStore.currentImageUrl"
             :regionStats="regionStatsPanel"
-            height="100px"
+            :height="isLandscape ? '96px' : '130px'"
             collapsibleStats
             toolbarInChart
+            class="rounded-none! border-0!"
           />
         </div>
       </div>
 
-      <!-- Control Panel Overlay -->
-      <LivestackControlBar @error="errorMessage = $event" />
+      <LivestackControls @problem="problem = $event" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed } from 'vue';
+import { ref, watch, computed, onBeforeUnmount } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
+import { ExclamationTriangleIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import apiService from '@/services/apiService';
-import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
-import { useStageWindow } from '@/composables/useStageWindow';
+import { livestack } from '@/services/rig/rigConnections';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
-import websocketChannelService from '@/services/websocketChannelSocket.js';
-import { useLivestackStore } from '../store/livestackStore.js';
+import Spinner from '@/components/helpers/Spinner.vue';
+import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
+import { useOrientation } from '@/composables/useOrientation';
+import { usePolling } from '@/composables/usePolling';
 import { useRawStretch } from '@/composables/useRawStretch';
 import { useRegionStats } from '@/composables/useRegionStats';
-import { useI18n } from 'vue-i18n';
-import { downloadImage as downloadImageHelper } from '@/utils/imageDownloader';
+import { useStageWindow } from '@/composables/useStageWindow';
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from '@/store/settingsStore';
-import LivestackControlBar from '../components/LivestackControlBar.vue';
-import { storeToRefs } from 'pinia';
-import { timeSync } from '@/utils/timeSync';
+import { downloadImage as downloadImageHelper } from '@/utils/imageDownloader';
+import LivestackControls from '../components/LivestackControls.vue';
+import LivestackHeader from '../components/LivestackHeader.vue';
+import { useLivestackStore } from '../store/livestackStore.js';
+import { listenToLivestack } from '../utils/livestackEvents.js';
+
+const MINIMUM_API_VERSION = '2.2.12.0';
+// The socket does not deliver every update, so the state is read as well
+const REFRESH_MS = 10000;
+const STACK_EVENTS = ['STACK-UPDATED', 'STACK-RGB-CREATED', 'STACK-RGB-REMOVED'];
 
 const { t } = useI18n();
+const router = useRouter();
 const livestackStore = useLivestackStore();
-const { stageWindowStyle } = useStageWindow();
 const store = apiStore();
 const settingsStore = useSettingsStore();
+const { isLandscape } = useOrientation();
+const { stageWindowStyle } = useStageWindow();
+
+const ready = ref(false);
 const isLoading = ref(false);
-const lastUpdated = ref(null);
-const errorMessage = ref(null);
-const wsStatus = ref('disconnected');
-const currentZoomLevel = ref(1);
-const pageIsLoading = ref(true);
+// { text, retry, picture } - what went wrong last, shown over the picture
+const problem = ref(null);
 const showHistogram = ref(false);
+
+// Asked in every pass: v3 needs no ninaAPI, and may take over only after the page was opened
+const isVersionTooOld = () =>
+  !livestack.isDelivered() &&
+  !store.checkVersionNewerOrEqual(store.currentApiVersion, MINIMUM_API_VERSION);
+const versionTooOld = ref(isVersionTooOld());
+const hasStacks = computed(() => livestackStore.activeImages.length > 0);
+
 const livestackRawSource = () =>
   livestackStore.currentImageTarget && livestackStore.currentImageFilter
     ? {
@@ -168,82 +188,120 @@ const { panel: regionStatsPanel } = useRegionStats(
   livestackRawSource,
   loupeState
 );
-const livestackRefs = storeToRefs(livestackStore);
 const imageAltText = computed(() =>
   t('plugins.livestack.image_alt', { filter: livestackStore.selectedFilter?.label ?? '' })
 );
-const imagePlaceholderText = computed(() => t('plugins.livestack.loading_image'));
 
-// Observe changes to target/filter together to avoid duplicate loads
-watch(
-  () => [livestackRefs.selectedTarget.value, livestackRefs.selectedFilter.value],
-  ([newTarget, newFilter], [oldTarget, oldFilter]) => {
-    const targetLabel = newTarget?.label;
-    const filterLabel = newFilter?.label;
-
-    const oldTargetLabel = oldTarget?.label ?? oldTarget;
-    const oldFilterLabel = oldFilter?.label ?? oldFilter;
-
-    // Skip if nothing changed or labels are missing
-    if (!targetLabel || !filterLabel) return;
-    if (targetLabel === oldTargetLabel && filterLabel === oldFilterLabel) return;
-
-    loadImage(targetLabel, filterLabel);
+const emptyState = computed(() => {
+  // Stacks are there, but only the RGB ones are to be shown
+  if (livestackStore.availableImages.length) {
+    return {
+      title: t('plugins.livestack.empty.no_rgb'),
+      text: t('plugins.livestack.empty.no_rgb_hint'),
+      action: {
+        label: t('plugins.livestack.empty.show_all'),
+        run: () => livestackStore.setShowFilters(true),
+      },
+    };
   }
-);
+  const toSequence = {
+    label: t('plugins.livestack.empty.to_sequence'),
+    run: () => router.push('/sequence'),
+  };
+  if (livestackStore.status === 'running') {
+    return {
+      title: t('plugins.livestack.empty.waiting'),
+      text: t('plugins.livestack.empty.waiting_hint'),
+      action: toSequence,
+    };
+  }
+  return {
+    title: t('plugins.livestack.empty.stopped'),
+    text: t('plugins.livestack.empty.stopped_hint'),
+  };
+});
 
-const loadImage = async (target, filter, forceReload = false) => {
-  const targetLabel = target?.label ?? target;
-  const filterLabel = filter?.label ?? filter;
+// --- Picture ---
+const keyOf = (stack) => (stack ? JSON.stringify([stack.target, stack.filter]) : '');
+let loadingStack = null;
+let left = false;
 
-  // Check if we should reload the image (unless forced)
-  if (!forceReload && !livestackStore.shouldReloadImage(targetLabel, filterLabel)) {
-    console.log('Using cached image for', targetLabel, filterLabel);
+function pictureFailed() {
+  problem.value = {
+    text: t('plugins.livestack.errors.failed_to_load', {
+      filter: livestackStore.selectedFilter?.label ?? '',
+    }),
+    retry: () => loadPicture(true),
+    picture: true,
+  };
+}
+
+// Loads the picture of the selected stack unless it is already there
+async function loadPicture(force = false) {
+  const stack = livestackStore.selectedStack;
+  if (!stack) {
+    loadingStack = null;
+    isLoading.value = false;
+    livestackStore.clearCurrentImageUrl();
+    return;
+  }
+  const { target, filter, revision } = stack;
+  const wanted = `${keyOf(stack)}${revision}`;
+  const isShown =
+    livestackStore.currentImageUrl &&
+    livestackStore.currentImageTarget === target &&
+    livestackStore.currentImageFilter === filter &&
+    livestackStore.currentImageRevision === revision;
+  if (loadingStack === wanted) return;
+  if (isShown && !force) {
+    // Back to the picture on show while another one was still on its way
+    loadingStack = null;
+    isLoading.value = false;
     return;
   }
 
-  console.log('Loading new image...');
+  loadingStack = wanted;
   isLoading.value = true;
-  errorMessage.value = null;
-
-  const cameraWidth = store.profileInfo?.FramingAssistantSettings?.CameraWidth;
-  const cameraHeight = store.profileInfo?.FramingAssistantSettings?.CameraHeight;
-  const maxDimension = Math.max(cameraWidth, cameraHeight);
-  const scale = maxDimension > 2000 ? 2000 / maxDimension : 100;
-  console.log(`Calculated scale: ${scale}% for camera size ${cameraWidth}x${cameraHeight}`);
-  try {
-    const newImageUrl = await apiService.getLivestackImage(
-      targetLabel,
-      filterLabel,
+  const { CameraWidth, CameraHeight } = store.profileInfo?.FramingAssistantSettings ?? {};
+  const longSide = Math.max(CameraWidth, CameraHeight);
+  const url = await apiService
+    .getLivestackImage(
+      target,
+      filter,
       settingsStore.camera.imageQuality,
-      scale
-    );
+      longSide > 2000 ? 2000 / longSide : 1
+    )
+    .catch(() => null);
 
-    // Only update the image URL after successful load
-    livestackStore.setCurrentImageUrl(newImageUrl, targetLabel, filterLabel);
-    lastUpdated.value = new Date(timeSync.getServerTime()).toLocaleTimeString();
-  } catch (error) {
-    console.error('Error loading image:', error);
-    errorMessage.value = t('plugins.livestack.errors.loading_image', { message: error.message });
-  } finally {
-    isLoading.value = false;
+  // Another stack was chosen, or the page was left meanwhile
+  if (left || loadingStack !== wanted) {
+    if (url) URL.revokeObjectURL(url);
+    return;
   }
-};
+  loadingStack = null;
+  isLoading.value = false;
+  if (!url) {
+    // An older picture of the same stack may stay, that of another one would carry a wrong name
+    if (
+      livestackStore.currentImageTarget !== target ||
+      livestackStore.currentImageFilter !== filter
+    ) {
+      livestackStore.clearCurrentImageUrl();
+    }
+    pictureFailed();
+    return;
+  }
+  if (problem.value?.picture) problem.value = null;
+  livestackStore.setCurrentImageUrl(url, target, filter, revision);
+}
 
-const forceLoadImage = async (target, filter) => {
-  console.log(`forceLoadImage called: target=${target}, filter=${filter}`);
-  // Force reload even if cached - used for websocket updates
-  await loadImage(target, filter, true);
-};
-
-const handleImageLoad = () => {
-  console.log('Livestack image loaded successfully');
-};
-
-const handleImageError = (event) => {
-  console.error('Error loading livestack image:', event);
-  errorMessage.value = t('plugins.livestack.errors.failed_to_load');
-};
+watch(
+  () => {
+    const stack = livestackStore.selectedStack;
+    return stack ? `${keyOf(stack)}${stack.revision}` : '';
+  },
+  () => loadPicture()
+);
 
 const handleDownload = async (data) => {
   await downloadImageHelper(data.imageData, new Date().toISOString().split('T')[0], {
@@ -252,149 +310,41 @@ const handleDownload = async (data) => {
   });
 };
 
-// WebSocket handlers
-const handleWebSocketStatus = (status) => {
-  wsStatus.value = status;
-  console.log('Livestack WebSocket status:', status);
-};
+// --- State of the rig ---
+async function readStatus() {
+  const before = livestackStore.status;
+  const result = await apiService.livestackStatus().catch(() => null);
+  // A start, a stop or an event in the meantime knows better
+  if (livestackStore.status !== before || before === 'waiting') return;
+  if (result?.Success && result.Response) livestackStore.status = result.Response.toLowerCase();
+}
 
-const handleWebSocketMessage = async (message) => {
-  // Handle STACK-UPDATED events
-  if (message.Type === 'Socket' && message.Success && message.Response) {
-    const { Event } = message.Response;
+async function refresh() {
+  versionTooOld.value = isVersionTooOld();
+  if (versionTooOld.value || store.isBackendReachable === false) return;
+  await Promise.all([readStatus(), livestackStore.checkImageAvailability()]);
+  if (left) return;
+  ready.value = true;
+  // Also tries a picture again that did not come through
+  await loadPicture();
+}
 
-    if (Event === 'STACK-UPDATED') {
-      const { Target, Filter } = message.Response;
+usePolling(refresh, REFRESH_MS);
 
-      // Use authoritative API to get the count for this specific pair
-      await livestackStore.fetchAndUpdateCount(Target, Filter);
-
-      // Resolve current target/ filter labels (store may hold objects or strings)
-      const selectedTargetLabel = livestackStore.selectedTarget?.label;
-      const selectedFilterLabel = livestackStore.selectedFilter?.label;
-
-      // If this is the currently selected target and filter, force reload the image
-      if (
-        (selectedTargetLabel === Target && selectedFilterLabel === Filter) ||
-        (!livestackStore.currentImageUrl && selectedFilterLabel === Filter)
-      ) {
-        console.log('Force reloading current image due to stack update');
-        await forceLoadImage(Target, Filter);
-      }
-    } else if (Event === 'STACK-STATUS') {
-      const { Status } = message.Response;
-      livestackStore.status = Status ? Status.toLowerCase() : Status;
-      console.log('Current status:', livestackStore.status);
-    } else if (Event === 'STACK-RESET') {
-      livestackStore.resetStack();
-    } else if (Event === 'STACK-RGB-CREATED' || Event === 'STACK-RGB-REMOVED') {
-      // The set of available stacks changed - another client may have triggered this
-      await livestackStore.checkImageAvailability();
-      if (store.isPINS) {
-        await livestackStore.loadRgbCandidates();
-      }
-    }
+const stopListening = listenToLivestack(STACK_EVENTS, async (message) => {
+  if (message?.Type !== 'Socket' || !message.Success) return;
+  const { Event, Target, Filter } = message.Response ?? {};
+  if (Event === 'STACK-UPDATED') {
+    await livestackStore.fetchAndUpdateCount(Target, Filter);
+  } else if (Event === 'STACK-RGB-CREATED' || Event === 'STACK-RGB-REMOVED') {
+    // Another client may have triggered this
+    await livestackStore.checkImageAvailability();
+    if (store.isPINS) await livestackStore.loadRgbCandidates();
   }
-};
+});
 
-onMounted(async () => {
-  if (store.isBackendReachable === false) {
-    console.warn('Backend is not reachable - skipping livestack initialization');
-    pageIsLoading.value = false;
-    return;
-  }
-
-  // Check API version - LiveStack requires 2.2.12.0 or higher
-  const minimumApiVersion = '2.2.12.0';
-  const isVersionValid = store.checkVersionNewerOrEqual(store.currentApiVersion, minimumApiVersion);
-
-  if (!isVersionValid) {
-    console.error(
-      `LiveStack requires API version ${minimumApiVersion} or higher. Current version: ${store.currentApiVersion}`
-    );
-    errorMessage.value = t('plugins.livestack.errors.api_version_required', {
-      version: minimumApiVersion,
-    });
-    pageIsLoading.value = false;
-    return;
-  }
-
-  // Whether the NINA plugin is loaded is checked by NinaPluginGate before this view mounts.
-
-  // Setup WebSocket callbacks on the global WebSocket service
-  const originalStatusCallback = websocketChannelService.statusCallback;
-  const originalMessageCallback = websocketChannelService.messageCallback;
-
-  websocketChannelService.setStatusCallback((status) => {
-    handleWebSocketStatus(status);
-    if (originalStatusCallback) originalStatusCallback(status);
-  });
-
-  websocketChannelService.setMessageCallback((message) => {
-    handleWebSocketMessage(message);
-    if (originalMessageCallback) originalMessageCallback(message);
-  });
-
-  // Ensure WebSocket is connected
-  try {
-    if (!websocketChannelService.isWebSocketConnected()) {
-      console.log('WebSocket not connected, attempting to connect...');
-      await websocketChannelService.connect();
-    }
-    // Subscribe to livestack events
-    websocketChannelService.subscribe('STACK-UPDATED');
-    websocketChannelService.subscribe('STACK-STATUS');
-    websocketChannelService.subscribe('STACK-RESET');
-    websocketChannelService.subscribe('STACK-RGB-CREATED');
-    websocketChannelService.subscribe('STACK-RGB-REMOVED');
-  } catch (error) {
-    console.error('Failed to connect WebSocket for livestack:', error);
-  }
-
-  // Initial Livestack state
-  const initialStatus = await apiService.livestackStatus();
-  livestackStore.status = initialStatus.Response ? initialStatus.Response.toLowerCase() : 'stopped';
-
-  // Initial check for available images
-  await livestackStore.checkImageAvailability();
-
-  // Load current image in background if target and filter are available
-  if (livestackStore.selectedTarget && livestackStore.selectedFilter) {
-    console.log(
-      'Loading cached image on mount:',
-      livestackStore.selectedTarget,
-      livestackStore.selectedFilter
-    );
-    const t = livestackStore.selectedTarget?.label;
-    const f = livestackStore.selectedFilter?.label;
-    forceLoadImage(t, f);
-  }
-  pageIsLoading.value = false;
+onBeforeUnmount(() => {
+  left = true;
+  stopListening();
 });
 </script>
-
-<style scoped>
-/* iOS Safari scroll fix - make scrolling work on fixed positioned elements */
-.livestack-page {
-  -webkit-user-select: none;
-  user-select: none;
-}
-
-:deep(.scrollbar-thin) {
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch; /* iOS momentum scrolling */
-}
-
-:deep(.scrollbar-thin::-webkit-scrollbar) {
-  width: 6px;
-}
-
-:deep(.scrollbar-thin::-webkit-scrollbar-track) {
-  background: transparent;
-}
-
-:deep(.scrollbar-thin::-webkit-scrollbar-thumb) {
-  background-color: #4a5568;
-  border-radius: 20px;
-}
-</style>

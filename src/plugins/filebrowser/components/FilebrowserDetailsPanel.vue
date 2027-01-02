@@ -1,5 +1,9 @@
 <template>
-  <div class="p-4 flex flex-col gap-4 bg-surface-1/40">
+  <!-- Below the list on a phone: nothing to say there while nothing is chosen -->
+  <div
+    class="p-4 flex-col gap-4 bg-surface-1/40"
+    :class="selectionCount ? 'flex' : 'hidden lg:flex'"
+  >
     <h3 class="text-sm font-semibold text-content">
       {{ $t('plugins.filebrowser.details') }}
     </h3>
@@ -61,7 +65,7 @@
           class="tns-btn-secondary"
           @click="$emit('rename-entry', selectedEntry, selectedEntryType)"
         >
-          {{ $t('common.edit') }}
+          {{ $t('plugins.filebrowser.rename') }}
         </button>
       </div>
     </template>

@@ -338,8 +338,7 @@ import {
   PauseIcon,
   PlayIcon,
 } from '@heroicons/vue/24/solid';
-import { Capacitor } from '@capacitor/core';
-import { App as CapacitorApp } from '@capacitor/app';
+import { useBackButton } from '@/composables/useBackButton';
 import apiService from '@/services/apiService';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
 import {
@@ -878,18 +877,11 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined') resizeObserver = new ResizeObserver(measure);
   nextTick(() => closeButton.value?.focus?.());
   load();
-  listenForBackButton();
 });
 
 // Android: the hardware back button closes the full-screen replay like its back arrow, instead
-// of leaving the guider page (or the app). A registered listener replaces Capacitor's default.
-let backButtonHandle = null;
-async function listenForBackButton() {
-  if (Capacitor.getPlatform() !== 'android') return;
-  const handle = await CapacitorApp.addListener('backButton', close);
-  if (disposed) handle.remove();
-  else backButtonHandle = handle;
-}
+// of leaving the guider page (or the app).
+useBackButton(() => true, close);
 
 onBeforeUnmount(() => {
   disposed = true;
@@ -900,8 +892,6 @@ onBeforeUnmount(() => {
   resizeObserver = null;
   document.body.style.overflow = previousOverflow;
   previousFocus?.focus?.();
-  backButtonHandle?.remove();
-  backButtonHandle = null;
 });
 </script>
 

@@ -71,7 +71,7 @@
 
       <div class="flex justify-end gap-2 mt-2">
         <button
-          v-if="!isConnected"
+          v-if="!hideConnect && !isConnected"
           class="tns-btn-primary px-4 text-xs md:text-sm"
           :class="statusClassConnect"
           :disabled="isLoading || isSaving || isConnecting || !canConnect"
@@ -80,7 +80,7 @@
           {{ $t('components.alpacaDirect.connect') }}
         </button>
         <button
-          v-else
+          v-else-if="!hideConnect"
           class="tns-btn-danger px-4 text-xs md:text-sm"
           :class="statusClassConnect"
           :disabled="isConnecting"
@@ -111,6 +111,8 @@ const props = defineProps({
   deviceType: { type: String, required: true },
   selectedDevice: { type: String, default: '' },
   deviceId: { type: String, default: '' },
+  // Where the connect button of the device stands beside the settings; it calls saveIfChanged()
+  hideConnect: { type: Boolean, default: false },
 });
 
 const store = apiStore();
@@ -182,6 +184,7 @@ async function loadSettings() {
       port.value = data.Port ?? 5000;
       deviceNumber.value = data.DeviceNumber ?? 0;
       serviceType.value = data.ServiceType ?? 'Http';
+      saved.value = entered();
     } else if (response?.Error) {
       errorMessage.value = response.Error;
     }
@@ -191,6 +194,11 @@ async function loadSettings() {
     isLoading.value = false;
   }
 }
+
+// What the backend has, '' until it answered: then there is nothing to save either
+const saved = ref('');
+const entered = () =>
+  JSON.stringify([ipAddress.value, port.value, deviceNumber.value, serviceType.value]);
 
 async function persistSettings() {
   const response = await apiService.setAlpacaDirectSettings(props.deviceType, {
@@ -207,6 +215,7 @@ async function persistSettings() {
       deviceNumber.value = data.DeviceNumber ?? deviceNumber.value;
       serviceType.value = data.ServiceType ?? serviceType.value;
     }
+    saved.value = entered();
     return true;
   }
   errorMessage.value = response?.Error || 'Failed to save settings.';
@@ -227,13 +236,20 @@ async function save() {
   }
 }
 
+/** @returns {Promise<boolean>} false when the entered values could not be saved */
+async function saveIfChanged() {
+  if (!saved.value || saved.value === entered()) return true;
+  await save();
+  return saved.value === entered();
+}
+defineExpose({ saveIfChanged });
+
 async function connect() {
   if (!canConnect.value) return;
   isConnecting.value = true;
   errorMessage.value = '';
   try {
-    const saved = await persistSettings();
-    if (!saved) {
+    if (!(await persistSettings())) {
       applyGlowFeedback(statusClassConnect, false);
       return;
     }

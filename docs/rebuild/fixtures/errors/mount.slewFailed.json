@@ -1,0 +1,4 @@
+{
+  "code": "mount.slewFailed",
+  "message": "Slew rejected by mount - check mount limits"
+}

@@ -1,114 +1,98 @@
 <template>
   <div class="w-full">
-    <div class="flex items-stretch gap-0 border border-line-strong rounded-control overflow-hidden">
+    <div class="flex items-stretch border border-line-strong rounded-control overflow-hidden">
       <button
+        type="button"
+        data-testid="slew-button"
+        :disabled="(!canStop && (busy || props.disabled)) || !store.mountInfo.Connected"
+        class="flex-1 py-1.5 rounded-none border-0"
+        :class="canStop ? 'tns-btn-danger' : secondary ? 'tns-btn-secondary' : 'tns-btn-primary'"
         @click="handleMainAction"
-        :disabled="
-          (!canStop &&
-            (framingStore.isSlewing ||
-              framingStore.isSlewingAndCentering ||
-              framingStore.isRotating ||
-              props.disabled)) ||
-          !store.mountInfo.Connected
-        "
-        :class="[
-          'px-5 flex-1 w-full rounded-none border-0',
-          canStop ? 'tns-btn-danger' : secondary ? 'tns-btn-secondary' : 'tns-btn-primary',
-        ]"
       >
-        <span
-          v-if="
-            framingStore.isSlewing || framingStore.isSlewingAndCentering || framingStore.isRotating
-          "
-          class="loader mr-2"
-        ></span>
-        <StopCircleIcon v-if="store.mountIsSlewing" class="w-6 h-6" />
-        <p v-else-if="isCentering">{{ $t('general.cancel') }}</p>
-        <p v-else-if="label">{{ label }}</p>
-        <p
-          v-else-if="
-            settingsStore.mount.useCenter &&
-            settingsStore.mount.useRotate &&
-            store.rotatorInfo.Connected
-          "
-        >
-          {{ $t('components.slewAndCenter.slew_and_center') }} &
-          {{ $t('components.framing.useRotate') }}
-        </p>
-        <p v-else-if="settingsStore.mount.useCenter">
-          {{ $t('components.slewAndCenter.slew_and_center') }}
-        </p>
-        <p v-else>{{ $t('components.slewAndCenter.slew') }}</p>
+        <StopCircleIcon v-if="canStop" class="w-6 h-6 shrink-0" />
+        <Spinner v-else-if="busy" size="sm" class="shrink-0" />
+        <span class="min-w-0">
+          <span class="block">
+            {{ $t(`components.slewAndCenter.${canStop ? 'stop' : 'goToTarget'}`) }}
+          </span>
+          <span class="block text-xs font-normal opacity-90" data-testid="slew-detail">
+            {{ $t(`components.slewAndCenter.${step ? `steps.${step}` : `modes.${mode}.short`}`) }}
+          </span>
+        </span>
       </button>
       <button
-        @click="openSettings"
-        :disabled="
-          framingStore.isSlewing ||
-          framingStore.isSlewingAndCentering ||
-          framingStore.isRotating ||
-          props.disabled
-        "
-        :class="[
-          'text-content-muted hover:text-content transition-colors duration-200 px-3 min-w-touch flex items-center justify-center rounded-none border-l bg-surface-3 hover:bg-surface-2 border-line-strong disabled:opacity-50 disabled:cursor-not-allowed',
-        ]"
-        title="Settings"
+        type="button"
+        data-testid="slew-mode-button"
+        :disabled="busy || props.disabled"
+        :aria-label="$t('components.slewAndCenter.modeTitle')"
+        :title="$t('components.slewAndCenter.modeTitle')"
+        aria-haspopup="dialog"
+        class="shrink-0 min-w-touch flex items-center justify-center border-l border-line-strong bg-surface-3 text-content-muted transition-colors hover:bg-surface-2 hover:text-content disabled:opacity-50 disabled:cursor-not-allowed"
+        @click="showModes = true"
       >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-          />
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-          />
-        </svg>
+        <ChevronDownIcon class="w-5 h-5" />
       </button>
     </div>
 
-    <!-- Settings Modal -->
-    <Modal :show="showSettingsModal" @close="showSettingsModal = false" :zIndex="'z-modal-nested'">
+    <Modal
+      :show="showModes"
+      max-width="max-w-md"
+      zIndex="z-modal-nested"
+      @close="showModes = false"
+    >
       <template #header>
-        <h2 class="text-xl font-bold">{{ $t('components.settings.title') }}</h2>
+        <h2 class="text-xl font-bold">{{ $t('components.slewAndCenter.modeTitle') }}</h2>
       </template>
       <template #body>
-        <div class="space-y-4">
-          <div
-            class="flex items-center justify-between p-3 bg-surface-3/30 rounded-lg border border-line-strong/30"
-          >
-            <div class="flex items-center gap-3">
-              <div class="w-2 h-2 rounded-full bg-cyan-400"></div>
-              <span class="text-sm font-medium">{{ $t('components.framing.useCenter') }}</span>
-            </div>
-            <div class="ml-6">
-              <toggleButton
-                @click="toggleUseCenter"
-                :status-value="settingsStore.mount.useCenter"
-              />
-            </div>
+        <div class="w-full flex flex-col gap-4">
+          <div role="radiogroup" class="flex flex-col gap-2">
+            <button
+              v-for="option in SLEW_MODES"
+              :key="option"
+              type="button"
+              role="radio"
+              :aria-checked="mode === option"
+              :disabled="option === 'rotate' && !store.rotatorInfo.Connected"
+              :data-testid="`slew-mode-${option}`"
+              class="flex items-start gap-3 min-h-touch p-3 rounded-control border text-left transition-colors disabled:cursor-not-allowed"
+              :class="
+                mode === option
+                  ? 'border-accent bg-accent/10'
+                  : 'border-line-strong bg-surface-2 enabled:hover:bg-surface-3'
+              "
+              @click="chooseMode(option)"
+            >
+              <span
+                class="mt-0.5 w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center"
+                :class="mode === option ? 'border-accent' : 'border-content-faint'"
+              >
+                <span v-if="mode === option" class="w-2.5 h-2.5 rounded-full bg-accent"></span>
+              </span>
+              <span class="min-w-0">
+                <span
+                  class="block font-semibold"
+                  :class="
+                    option === 'rotate' && !store.rotatorInfo.Connected
+                      ? 'text-content-muted'
+                      : 'text-content'
+                  "
+                >
+                  {{ $t(`components.slewAndCenter.modes.${option}.title`) }}
+                </span>
+                <span class="block text-sm text-content-muted">
+                  {{ $t(`components.slewAndCenter.modes.${option}.hint`) }}
+                </span>
+                <span
+                  v-if="option === 'rotate' && !store.rotatorInfo.Connected"
+                  class="block text-sm text-status-warn"
+                >
+                  {{ $t('components.slewAndCenter.noRotator') }}
+                </span>
+              </span>
+            </button>
           </div>
 
-          <div
-            class="flex items-center justify-between p-3 bg-surface-3/30 rounded-lg border border-line-strong/30"
-          >
-            <div class="flex items-center gap-3">
-              <div class="w-2 h-2 rounded-full bg-purple-400"></div>
-              <span class="text-sm font-medium">{{ $t('components.framing.useRotate') }}</span>
-            </div>
-            <div class="ml-6">
-              <toggleButton
-                @click="toggleUseRotate"
-                :status-value="settingsStore.mount.useRotate"
-                :disabled="!store.rotatorInfo.Connected"
-              />
-            </div>
-          </div>
-
-          <div class="border-t border-line-strong/30 pt-4">
+          <div class="border-t border-line pt-4">
             <SettingInput
               labelKey="components.mount.settings.telescope_settle_time"
               settingKey="TelescopeSettings-SettleTime"
@@ -131,21 +115,36 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useToastStore } from '@/store/toastStore';
 import { reportBackendRefusal } from '@/utils/backendErrors';
 import { useI18n } from 'vue-i18n';
+import { SLEW_MODES, slewMode, slewModeSettings } from '@/utils/slewMode';
 import { wait } from '@/utils/utils';
-import toggleButton from '@/components/helpers/toggleButton.vue';
+import Spinner from '@/components/helpers/Spinner.vue';
 import Modal from '@/components/helpers/Modal.vue';
 import SettingInput from '@/components/helpers/settings/UpdateProfileNumber.vue';
-import { StopCircleIcon } from '@heroicons/vue/24/outline';
+import { ChevronDownIcon, StopCircleIcon } from '@heroicons/vue/24/outline';
 
 const store = apiStore();
 const framingStore = useFramingStore();
 const settingsStore = useSettingsStore();
 const toastStore = useToastStore();
 const { t } = useI18n();
-const showSettingsModal = ref(false);
+const showModes = ref(false);
 
 const isCentering = computed(() => framingStore.isSlewingAndCentering && !store.mountIsSlewing);
 const canStop = computed(() => store.mountIsSlewing || isCentering.value);
+const busy = computed(
+  () => framingStore.isSlewing || framingStore.isSlewingAndCentering || framingStore.isRotating
+);
+
+// What a tap does. A rotator that is not there leaves the choice as it is and is left out.
+const mode = computed(() => slewMode(settingsStore.mount, store.rotatorInfo.Connected));
+
+// What the rig is doing now. While it neither slews nor rotates it exposes and solves.
+const step = computed(() => {
+  if (store.mountIsSlewing) return 'slewing';
+  if (!isCentering.value) return '';
+  if (store.rotatorInfo.Connected && store.rotatorInfo.IsMoving) return 'rotating';
+  return mode.value === 'slew' ? 'slewing' : 'centering';
+});
 
 // While slewing this button turns into the stop action. Stopping a moving mount
 // stays a single tap on purpose — no confirmation in front of an emergency stop.
@@ -164,26 +163,15 @@ function handleMainAction() {
   slew();
 }
 
-function toggleUseCenter() {
-  settingsStore.mount.useCenter = !settingsStore.mount.useCenter;
+function chooseMode(chosen) {
+  Object.assign(settingsStore.mount, slewModeSettings(chosen));
   settingsStore.saveMountSettings();
-}
-
-function toggleUseRotate() {
-  settingsStore.mount.useRotate = !settingsStore.mount.useRotate;
-  settingsStore.saveMountSettings();
-}
-
-function openSettings() {
-  showSettingsModal.value = true;
-  settingsStore.mount.settingsVisited = true;
-  settingsStore.saveMountSettings();
+  showModes.value = false;
 }
 
 const props = defineProps({
   raAngle: Number,
   decAngle: Number,
-  label: String,
   disabled: Boolean,
   // Another action leads where this is shown
   secondary: Boolean,
@@ -208,32 +196,22 @@ async function unparkMount() {
 async function slew() {
   try {
     await unparkMount(); // Überprüfen und Entparken, falls erforderlich
-    const center = settingsStore.mount.useCenter;
-    const rotate = settingsStore.mount.useRotate && store.rotatorInfo.Connected;
-    let response;
-    if (center || rotate) {
-      if (framingStore.slewIsStopt) return;
-      response = await framingStore.slewAndCenterRotate(
-        props.raAngle,
-        props.decAngle,
-        center,
-        rotate,
-        props.name
-      );
-    } else {
-      console.log('Slew without centering or rotating');
-      response = await framingStore.slewAndCenterRotate(
-        props.raAngle,
-        props.decAngle,
-        false,
-        false,
-        props.name
-      );
-    }
+    if (framingStore.slewIsStopt) return;
+    const rotate = mode.value === 'rotate';
+    const center = mode.value !== 'slew';
+    const response = await framingStore.slewAndCenterRotate(
+      props.raAngle,
+      props.decAngle,
+      center,
+      rotate,
+      props.name
+    );
     // A failed centering (no star database, wrong focal length) used to end without a word,
     // and a successful one too - the user could not tell the two apart.
     if (framingStore.slewCancelled) return;
     if (reportBackendRefusal(response, 'components.slewAndCenter.failed')) return;
+    // Stopped by somebody
+    if (response?.Success === false) return;
     if (center && response?.Success === true) {
       toastStore.showToast({
         type: 'success',
@@ -249,23 +227,3 @@ async function slew() {
   }
 }
 </script>
-
-<style scoped>
-.loader {
-  border: 2px solid #f3f3f3;
-  border-top: 2px solid #3498db;
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-</style>

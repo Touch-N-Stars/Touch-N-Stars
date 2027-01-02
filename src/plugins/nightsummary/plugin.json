@@ -1,6 +1,7 @@
 {
   "id": "nightsummary",
   "name": "Night Summary",
+  "navGroup": "after",
   "description": "Imaging session history and statistics from the Night Summary plugin",
   "version": "1.0.0",
   "author": "Nico",

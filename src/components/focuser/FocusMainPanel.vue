@@ -1,157 +1,187 @@
 <template>
-  <div v-if="store.focuserInfo.Connected" class="flex flex-col text-left">
-    <div class="tns-card p-2! sm:p-3!">
-      <MoveFocuser />
-      <div class="pt-1 sm:pt-2">
-        <ButtonsFastChangePositon />
-      </div>
-      <div v-if="store.isPINS" class="pt-2">
-        <setFocuserReverse />
-      </div>
-    </div>
+  <!-- Follows its own width, it also opens in the sheet over other pages. Wide: the curve beside
+       the controls. -->
+  <div class="@container text-left" data-testid="focuser-view">
+    <!-- The run takes the place of the curve. Moving by hand would spoil it. -->
     <div
-      class="mt-2 sm:mt-4 short:order-first short:mt-0 short:mb-2 flex gap-1 sm:gap-2 items-center"
+      v-if="showRun"
+      class="flex flex-col gap-2 [--af-chart-height:clamp(7rem,calc(100dvh-28rem),20rem)] landscape:[--af-chart-height:clamp(8rem,calc(100dvh-13rem),26rem)]"
     >
-      <button
-        v-if="!store.focuserAfInfo.autofocus_running"
-        class="tns-btn-primary"
-        @click="startAutofocus"
-      >
-        {{ $t('components.focuser.start_autofocus') }}
-      </button>
-      <button
-        v-else
-        class="tns-btn-danger"
-        @click="stoppAutofocus"
-        :disabled="sequenceStore.sequenceRunning"
-      >
-        {{ $t('components.focuser.cancel_autofocus') }}
-      </button>
-      <button
-        v-if="store.focuserAfInfo.autofocus_running"
-        @click="showImageModal = true"
-        class="p-2 bg-surface-3 border border-accent-action rounded-full shadow-md hover:bg-accent-action transition-colors"
-        :title="$t('common.showImage')"
-      >
-        <PhotoIcon class="w-6 h-6" />
-      </button>
+      <FocuserHeader />
+      <div class="rounded-card border border-line bg-surface-1 p-3">
+        <AutofocusRun :key="runCount" compact @phase="phase = $event">
+          <template v-if="running">
+            <!-- The plan holds the token of its own autofocus, the app cannot cancel that one -->
+            <p v-if="sequenceStore.sequenceRunning" class="text-sm text-content-muted">
+              {{ t('components.focuser.run.bySequence') }}
+            </p>
+            <button
+              v-else
+              type="button"
+              class="tns-btn-danger min-h-touch w-auto! flex-1"
+              :disabled="busy"
+              @click="cancel"
+            >
+              {{ t('components.focuser.cancel_autofocus') }}
+            </button>
+          </template>
+          <button
+            v-else-if="phase === 'failed'"
+            type="button"
+            class="tns-btn-primary min-h-touch w-auto! flex-1"
+            :disabled="busy"
+            @click="start"
+          >
+            {{ t('components.focuser.start_autofocus') }}
+          </button>
+        </AutofocusRun>
+      </div>
+      <p v-if="running" class="px-1 text-xs text-content-muted">
+        {{ t('components.focuser.moveLocked') }}
+      </p>
+      <FocuserManual v-else />
+      <HfRunAdvice v-if="failed" bare class="tns-card p-3!" />
     </div>
 
-    <div class="flex items-center space-x-2 sm:space-x-3 mt-2 sm:mt-4">
-      <div class="w-3 h-[1px] bg-line-strong"></div>
-      <!-- kurze Linie -->
-      <button
-        @click="store.showAfGraph = !store.showAfGraph"
-        class="w-7 h-7 bg-surface-3 active:bg-accent-action hover:bg-accent-action rounded-md border border-accent/20 flex items-center justify-center"
+    <div
+      v-else
+      class="grid grid-cols-1 gap-2 [--af-chart-height:clamp(7.5rem,calc(100dvh-36rem),20rem)] landscape:[--af-chart-height:clamp(8rem,calc(100dvh-16rem),26rem)] @lg:grid-cols-2 @xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @lg:grid-rows-[auto_auto_auto_1fr] @lg:gap-x-3"
+    >
+      <FocuserHeader class="@lg:col-start-2 @lg:row-start-1" />
+      <LastAutofocus
+        :run="run"
+        :loaded="loaded"
+        :failed="failed"
+        class="@lg:col-start-1 @lg:row-span-4 @lg:row-start-1"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-5 w-5 text-content transition-transform duration-300"
-          :class="{ 'rotate-90': store.showAfGraph }"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        <template v-if="setupNeeded" #none>
+          <p class="text-content" data-testid="autofocus-setup-hint">
+            {{ t('components.simpleMode.steps.focus.setupFirst') }}
+          </p>
+          <button type="button" class="tns-btn-secondary min-h-touch" @click="showSetup = true">
+            {{ t('components.simpleMode.steps.focus.setup') }}
+          </button>
+        </template>
+      </LastAutofocus>
+      <button
+        type="button"
+        class="tns-btn-primary min-h-touch @lg:col-start-2 @lg:row-start-3"
+        :disabled="busy"
+        @click="start"
+      >
+        {{ t('components.focuser.start_autofocus') }}
       </button>
-      <p class="text-xs sm:text-sm italic">{{ $t('components.focuser.autofocus_graph') }}</p>
-      <div class="grow h-[1px] bg-line-strong"></div>
-      <!-- lange Linie -->
+      <FocuserManual class="@lg:col-start-2 @lg:row-start-2" />
+      <HfRunAdvice
+        v-if="showAdvice"
+        bare
+        class="tns-card self-start p-3! @lg:col-start-2 @lg:row-start-4"
+      />
     </div>
 
-    <div v-show="store.showAfGraph" class="mt-3 sm:mt-6">
-      <!--AfStatus-->
-      <div v-if="store.focuserAfInfo.autofocus_running || !delayShowGraph">
-        <div>
-          <AfShowGraph />
-        </div>
-        <div class="tns-card flex flex-col items-center mt-2 min-h-28">
-          <AfStatus />
-        </div>
-      </div>
-      <div v-else-if="!store.focuserAfInfo.afError">
-        <p class="mb-4 text-center">{{ $t('components.focuser.last_autofocus') }}</p>
-        <div class="grow h-screen">
-          <AfFnishGraph />
-        </div>
-      </div>
-      <div v-else class="text-center text-status-danger">
-        <p>{{ $t('components.focuser.autofocus_error') }}</p>
-        <p class="italic">{{ store.focuserAfInfo.afErrorText }}</p>
-      </div>
-    </div>
+    <!-- Outside of both views above: its test run switches between them -->
+    <HfSetupAssistant
+      v-if="hfStore.available"
+      :show="showSetup"
+      @finished="markSetUp"
+      @close="showSetup = false"
+    />
   </div>
-
-  <!-- Image Modal -->
-  <ImageModal
-    :showModal="showImageModal"
-    :imageData="imageStore.imageData"
-    :isLoading="false"
-    @close="showImageModal = false"
-  />
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import AutofocusRun from './AutofocusRun.vue';
+import FocuserHeader from './FocuserHeader.vue';
+import FocuserManual from './FocuserManual.vue';
+import LastAutofocus from './LastAutofocus.vue';
+import HfRunAdvice from './hocus/HfRunAdvice.vue';
+import HfSetupAssistant from './hocus/HfSetupAssistant.vue';
 import apiService from '@/services/apiService';
+import { useAutofocusFailed } from '@/composables/useLastAutofocus';
+import { useAutofocusSetup } from '@/composables/useAutofocusSetup';
+import { useLastAutofocusRun } from '@/composables/useLastAutofocusRun';
+import { useAutofocusStore } from '@/store/autofocusStore';
+import { useDialogStore } from '@/store/dialogStore';
+import { useHocusFocusStore } from '@/store/hocusFocusStore';
 import { useSequenceStore } from '@/store/sequenceStore';
-import { useImagetStore } from '@/store/imageStore';
-import AfFnishGraph from '@/components/focuser/AfFnishGraph.vue';
 import { apiStore } from '@/store/store';
-import { autofocusStartRefusal, toastBackendError } from '@/utils/backendErrors';
-import AfStatus from '@/components/focuser/AfStatus.vue';
-import AfShowGraph from '@/components/focuser/AfShowGraph.vue';
-import ButtonsFastChangePositon from '@/components/focuser/ButtonsFastChangePositon.vue';
-import MoveFocuser from '@/components/focuser/MoveFocuser.vue';
-import ImageModal from '@/components/helpers/imageModal.vue';
-import { PhotoIcon } from '@heroicons/vue/24/outline';
-import setFocuserReverse from './settings/setFocuserReverse.vue';
+import {
+  autofocusStartRefusal,
+  autofocusStopRefusal,
+  toastBackendError,
+} from '@/utils/backendErrors';
 
+// How long the outcome of a run stays before its curve takes over
+const OUTCOME_MS = 5000;
+
+const { t } = useI18n();
 const store = apiStore();
-const imageStore = useImagetStore();
+const autofocusStore = useAutofocusStore();
+const dialogStore = useDialogStore();
 const sequenceStore = useSequenceStore();
-const position = ref(0);
-const delayShowGraph = ref(true);
-const showImageModal = ref(false);
+const hfStore = useHocusFocusStore();
+const failed = useAutofocusFailed();
+const { run, loaded } = useLastAutofocusRun();
+const { setupNeeded, markSetUp } = useAutofocusSetup();
+const showSetup = ref(false);
+// It judges Hocus Focus' newest run, which may be a cancelled one
+const showAdvice = computed(
+  () => failed.value || (!!run.value && run.value.Timestamp === hfStore.lastRun?.Timestamp)
+);
 
-async function startAutofocus() {
-  try {
-    const response = await apiService.focuserAfAction('start');
-    const refusal = autofocusStartRefusal(response);
-    if (refusal !== null) {
-      toastBackendError({ Error: refusal }, 'components.backendErrors.autofocusStart');
-      return;
-    }
-    store.afTimestampLastStart = Date.now();
-    store.afCurveData = [];
-  } catch (error) {
-    console.error('Error during autofocus', error);
+const running = computed(() => !!store.focuserAfInfo?.autofocus_running);
+const showRun = ref(running.value);
+// 'running' | 'done' | 'failed'
+const phase = ref('running');
+// Every run gets a fresh view
+const runCount = ref(0);
+const busy = ref(false);
+let outcomeTimer = null;
+
+watch(running, (isRunning) => {
+  clearTimeout(outcomeTimer);
+  if (isRunning) {
+    runCount.value++;
+    phase.value = 'running';
+    showRun.value = true;
+    return;
   }
-}
-
-async function stoppAutofocus() {
-  try {
-    await apiService.focuserAfAction('stopp');
-  } catch (error) {
-    console.error('Error during autofocus', error);
-  }
-}
-
-onMounted(() => {
-  position.value = store.focuserInfo.Position || 100;
+  outcomeTimer = setTimeout(() => {
+    // What went wrong stays until the next start, unless the run was cancelled
+    if (phase.value !== 'failed' || store.afCancelled) showRun.value = false;
+  }, OUTCOME_MS);
 });
 
-watch(
-  () => store.focuserAfInfo.autofocus_running,
-  (newVal, oldVal) => {
-    console.log('Autofocus Running changed:', oldVal, '->', newVal);
-    if (!newVal) {
-      delayShowGraph.value = false;
-      setTimeout(() => {
-        delayShowGraph.value = true;
-      }, 5000);
-    }
+async function start() {
+  busy.value = true;
+  const refusal = autofocusStartRefusal(await apiService.focuserAfAction('start'));
+  busy.value = false;
+  if (refusal !== null) {
+    toastBackendError({ Error: refusal }, 'components.backendErrors.autofocusStart');
+    return;
   }
-);
+  store.afTimestampLastStart = Date.now();
+  store.afCurveData = [];
+}
+
+async function cancel() {
+  busy.value = true;
+  const refusal = autofocusStopRefusal(await apiService.focuserAfAction('stopp'));
+  busy.value = false;
+  if (refusal !== null) {
+    toastBackendError({ Error: refusal }, 'components.backendErrors.autofocusStop');
+    return;
+  }
+  store.afCancelled = true;
+  await dialogStore.closeAutoFocusDialog({ stop: false });
+}
+
+// N.I.N.A.'s autofocus window needs no copy while the run is shown here
+onMounted(() => autofocusStore.inlineViews++);
+onBeforeUnmount(() => {
+  clearTimeout(outcomeTimer);
+  autofocusStore.inlineViews--;
+});
 </script>

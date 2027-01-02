@@ -61,6 +61,7 @@ import {
 } from '@heroicons/vue/24/outline';
 import { StopIcon } from '@heroicons/vue/24/solid';
 import Spinner from '@/components/helpers/Spinner.vue';
+import { useKeepAwakeWhile } from '@/composables/useKeepAwake';
 
 const props = defineProps({
   position: { type: Number, default: null },
@@ -71,6 +72,9 @@ const props = defineProps({
   stopping: { type: Boolean, default: false },
 });
 defineEmits(['move', 'stop']);
+
+// The controls are only shown while somebody focuses
+useKeepAwakeWhile(true);
 
 const buttons = computed(() => {
   const { small, big } = props.steps;

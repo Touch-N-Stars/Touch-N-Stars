@@ -27,7 +27,8 @@ plugins/
   "author": "Author Name",
   "defaultEnabled": false,
   "enabled": true,
-  "isPins": false
+  "isPins": false,
+  "navGroup": "plan"
 }
 ```
 
@@ -35,6 +36,9 @@ plugins/
 all. `defaultEnabled` is the initial user-facing state; after first load, the
 persisted user choice takes precedence. `isPins` marks plugins whose feature is
 specific to the PINS runtime.
+
+`navGroup` places the entry in the "More" menu by the step of the night it belongs to:
+`prepare`, `plan`, `capture`, `after` or `system`. Without it the plugin goes to `system`.
 
 ## Plugin Entry Point (index.js)
 

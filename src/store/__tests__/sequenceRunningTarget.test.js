@@ -108,3 +108,17 @@ test('falls back to the V2 tree when sequence/json carries no Target', async () 
   assert.equal(store.runningTargetIndex, 0);
   assert.equal(store.targetCount, 2);
 });
+
+test('targets run only while the target area does, also in containers of plugins', () => {
+  const store = setup();
+  const scheduler = { Name: 'Target Scheduler Container', Status: 'RUNNING', Items: [] };
+  store.sequenceInfo = tree([scheduler]);
+  assert.equal(store.targetsRunning, false, 'the sequence itself does not run');
+  store.sequenceRunning = true;
+  assert.equal(store.targetsRunning, true);
+
+  // The end area parks and then warms the camera up
+  store.sequenceInfo = tree([{ ...scheduler, Status: 'FINISHED' }]);
+  store.sequenceInfo[3].Items = [{ Name: 'Warm Camera', Status: 'RUNNING' }];
+  assert.equal(store.targetsRunning, false);
+});

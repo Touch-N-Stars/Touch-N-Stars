@@ -23,10 +23,25 @@ const WEBKIT_SELECTION_RE = /-webkit-(?:user-select|touch-callout)\s*:/g;
 // Opening <draggable> tags, attribute values may contain `>` (arrow functions).
 const DRAGGABLE_TAG_RE = /<draggable\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
 const FORCE_FALLBACK_RE = /\bforce-?[fF]allback\b\s*[:=]\s*["']?true\b/g;
+// A media query, not a key such as `orientation: 'landscape'`
+const ORIENTATION_MEDIA_RE = /\(\s*orientation\s*:\s*(?:landscape|portrait)\s*\)/g;
+
+// Connection rebuild (docs/rebuild/GUIDELINES.md). URLs built on the ninaAPI base or on a literal
+// /v2/ path; prose in comments does not match.
+const ADVANCED_API_RE = /\bBASE_URL\}|['"}]\/v2\//g;
+const DIRECT_CONNECTION_RE =
+  /\bnew\s+(?:\w+\.)?(?:WebSocket|ReconnectingWebSocket|EventSource|HubConnectionBuilder)\s*\(|\bcreateSignalRService\s*\(/g;
 
 function countDraggablesWithoutFallbackOnBody(source) {
   const tags = source.match(DRAGGABLE_TAG_RE) ?? [];
   return tags.filter((tag) => !/fallback-?[oO]n-?[bB]ody/.test(tag)).length;
+}
+
+const DEVICE_HINT_TAG_RE = /<DeviceNotConnected\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+
+function countDeviceHintsWithoutDevice(source) {
+  const tags = source.match(DEVICE_HINT_TAG_RE) ?? [];
+  return tags.filter((tag) => !/\s:?device=/.test(tag)).length;
 }
 
 // Every metric ratchets against scripts/ui-ratchet-baseline.json and may only go down; once
@@ -88,12 +103,49 @@ export const METRICS = {
     extensions: ['.vue', '.js'],
     pattern: FORCE_FALLBACK_RE,
   },
+  deviceHintsWithoutDevice: {
+    label: '<DeviceNotConnected> without device',
+    hint: 'pass device="camera" etc. so the hint offers to connect it, see CLAUDE.md',
+    extensions: ['.vue'],
+    count: countDeviceHintsWithoutDevice,
+  },
+  backButtonListeners: {
+    label: 'backButton listeners outside useBackButton',
+    hint: 'every listener hears every press; use useBackButton (src/composables/useBackButton.js), Modal needs nothing',
+    extensions: ['.vue', '.js'],
+    pattern: /addListener\(\s*(["'])backButton\1/g,
+    excludeFiles: ['src/composables/useBackButton.js'],
+  },
+  orientationMediaQueries: {
+    label: '@media (orientation: ...)',
+    hint: "the on-screen keyboard flips it; use landscape:/portrait: or :root[data-orientation='landscape'], see CLAUDE.md",
+    extensions: ['.vue', '.js'],
+    pattern: ORIENTATION_MEDIA_RE,
+  },
+  advancedApiCalls: {
+    label: 'ninaAPI (/v2) URLs',
+    hint: "the ninaAPI is being replaced; add new backend functions to the Touch'N'Stars plugin, see docs/rebuild/GUIDELINES.md",
+    extensions: ['.vue', '.js'],
+    pattern: ADVANCED_API_RE,
+  },
+  directConnections: {
+    label: 'WebSocket/SignalR/EventSource connections outside src/services/rig/',
+    hint: 'no new connection types, see docs/rebuild/GUIDELINES.md',
+    extensions: ['.vue', '.js'],
+    pattern: DIRECT_CONNECTION_RE,
+    excludeDirs: ['src/services/rig/'],
+  },
 };
+
+function isInDir(normalizedPath, dir) {
+  return normalizedPath.startsWith(dir) || normalizedPath.includes(`/${dir}`);
+}
 
 export function countMetric(metric, filePath, source) {
   if (!metric.extensions.some((extension) => filePath.endsWith(extension))) return 0;
   const normalizedPath = filePath.replace(/\\/g, '/');
   if (metric.excludeFiles?.some((file) => normalizedPath.endsWith(file))) return 0;
+  if (metric.excludeDirs?.some((dir) => isInDir(normalizedPath, dir))) return 0;
   if (metric.count) return metric.count(source);
   return source.match(metric.pattern)?.length ?? 0;
 }

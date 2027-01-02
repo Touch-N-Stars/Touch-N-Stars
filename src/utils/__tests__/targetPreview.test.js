@@ -17,6 +17,8 @@ test('cameraFrameDeg: field of an APS-C camera at 500 mm', () => {
 test('cameraFrameDeg: null while a value is missing', () => {
   assert.equal(cameraFrameDeg(null), null);
   assert.equal(cameraFrameDeg({ ...PROFILE, TelescopeSettings: { FocalLength: 0 } }), null);
+  // How N.I.N.A. sends a focal length that was never set
+  assert.equal(cameraFrameDeg({ ...PROFILE, TelescopeSettings: { FocalLength: 'NaN' } }), null);
 });
 
 test('previewFovDeg: the frame fits at any rotation; a default without a frame', () => {

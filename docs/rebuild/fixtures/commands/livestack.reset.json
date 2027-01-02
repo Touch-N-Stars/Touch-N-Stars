@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v3/livestack/reset",
+  "body": {
+    "requestId": "6f1c2a34-9b7e-4d52-8a10-3e5f7c9b2d41"
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

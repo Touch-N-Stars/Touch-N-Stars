@@ -1,8 +1,9 @@
 <template>
   <!-- `embedded`: inside the "connect" step, which already names it - no card, no title.
-       `hideAction`: "Connect everything" is the page's main action and shown there. -->
-  <section class="flex flex-col gap-3" :class="embedded ? '' : 'tns-card'">
-    <h2 v-if="!embedded" class="tns-section-title">
+       `hideAction`: "Connect everything" is the page's main action and shown there.
+       `problemsOnly`: just what did not connect or dropped out. -->
+  <section class="flex flex-col gap-3" :class="embedded || problemsOnly ? '' : 'tns-card'">
+    <h2 v-if="!embedded && !problemsOnly" class="tns-section-title">
       {{ $t('components.simpleMode.rig.title') }}
     </h2>
 
@@ -34,7 +35,7 @@
           @retry="retryDevice(device.apiName)"
           @ports="openPorts(device.apiAction)"
           @driver="openFinder(device.apiAction)"
-          @settings="router.push('/equipment')"
+          @settings="router.push({ path: '/equipment', query: { device: device.apiName } })"
         />
         <button
           v-else
@@ -50,7 +51,7 @@
       </template>
 
       <!-- Two columns on every screen: eight devices in one column fill a phone twice -->
-      <ul class="grid grid-cols-2 gap-2">
+      <ul v-if="!problemsOnly" class="grid grid-cols-2 gap-2">
         <li
           v-for="device in devices"
           :key="device.apiName"
@@ -67,10 +68,10 @@
       </ul>
     </template>
 
-    <SimpleActionButton v-if="!hideAction" :action="connectAction" />
+    <SimpleActionButton v-if="!hideAction && !problemsOnly" :action="connectAction" />
 
     <div
-      v-if="devices.length && store.isPINS && !isConnecting && !mountInProfile"
+      v-if="!problemsOnly && devices.length && store.isPINS && !isConnecting && !mountInProfile"
       class="flex flex-col gap-2"
     >
       <p class="text-xs text-content-muted">{{ $t('components.simpleMode.rig.noMountHint') }}</p>
@@ -81,7 +82,7 @@
 
     <!-- Not while the profile loads: which devices there are to change is not known yet -->
     <router-link
-      v-if="store.profileStatus !== 'loading'"
+      v-if="!problemsOnly && store.profileStatus !== 'loading'"
       to="/equipment"
       class="flex items-center self-start min-h-touch text-xs text-accent underline"
     >
@@ -124,6 +125,7 @@ import { localDecimal } from '@/utils/localeNumber';
 defineProps({
   embedded: { type: Boolean, default: false },
   hideAction: { type: Boolean, default: false },
+  problemsOnly: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -150,7 +152,9 @@ function connectedDetail(apiName) {
       const parts = [formatTemp(info.Temperature)];
       if (info.IsExposing) parts.push(t('components.simpleMode.rig.exposing'));
       else if (cameraStore.coolingState === 'cooling')
-        parts.push(t('components.simpleMode.rig.coolingTo', { temp: formatTemp(info.TargetTemp) }));
+        parts.push(
+          t('components.simpleMode.rig.coolingTo', { temp: formatTemp(cameraStore.targetTemp) })
+        );
       return parts.filter(Boolean).join(' · ');
     }
     case 'mount': {

@@ -217,6 +217,17 @@ test('failed background actions are toasted with the backend reason', (t) => {
     payload: { action: 'future-action', success: false, error: 'Nope' },
   });
   assert.equal(shown[1].title, 'future-action failed');
+
+  // The user stopped while it was still settling
+  store.handleMessage({
+    type: 'action',
+    payload: {
+      action: 'start-guiding',
+      success: false,
+      error: 'Start of guiding was cancelled.',
+    },
+  });
+  assert.equal(shown.length, 2);
 });
 
 test('critical alerts toast in the UI language, the backend text as fallback', (t) => {

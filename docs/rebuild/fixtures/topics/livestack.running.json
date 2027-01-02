@@ -1,0 +1,41 @@
+{
+  "state": "running",
+  "targets": [
+    {
+      "target": "M 31",
+      "stacks": [
+        {
+          "filter": "Red",
+          "isColor": false,
+          "imageId": "b1f0c2d4e6a8-1",
+          "count": 4
+        },
+        {
+          "filter": "Green",
+          "isColor": false,
+          "imageId": "b1f0c2d4e6a8-2",
+          "count": 3
+        },
+        {
+          "filter": "Blue",
+          "isColor": false,
+          "imageId": "b1f0c2d4e6a8-3",
+          "count": 2
+        },
+        {
+          "filter": "RGB",
+          "isColor": true,
+          "imageId": "b1f0c2d4e6a8-4",
+          "redCount": 4,
+          "greenCount": 3,
+          "blueCount": 2
+        }
+      ],
+      "suggested": {
+        "red": "Red",
+        "green": "Green",
+        "blue": "Blue"
+      }
+    }
+  ]
+}

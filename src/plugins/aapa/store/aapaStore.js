@@ -5,8 +5,13 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
 import { useTppaStore } from '@/store/tppaStore';
 import apiService from '@/services/apiService';
-import websocketTppa from '@/services/websocketTppa';
-import { buildTppaStartMessage, slewToTppaStart, unparkMountForTppa } from '@/utils/tppaStart';
+import { tppa as websocketTppa } from '@/services/rig/rigConnections';
+import {
+  buildTppaStartMessage,
+  loadTppaOptions,
+  slewToTppaStart,
+  unparkMountForTppa,
+} from '@/utils/tppaStart';
 import {
   DEFAULT_WS_PORT,
   LOG_LIMIT,
@@ -200,14 +205,18 @@ export const useAapaStore = defineStore('aapaStore', {
       if (this.assist !== 'startingTppa') return;
       let startSettings;
       try {
-        startSettings = await slewToTppaStart(useTppaStore().settings, api);
+        startSettings = await slewToTppaStart(useTppaStore().settings, api, {
+          isCancelled: () => this.assist !== 'startingTppa',
+        });
       } catch (error) {
         console.error('Slew to the TPPA start position failed:', error);
         if (this.assist === 'startingTppa') this.abortAssist('tppaStartSlewFailed');
         return;
       }
+      if (!startSettings) return;
+      const options = api.isPINS ? await loadTppaOptions() : null;
       if (this.assist !== 'startingTppa') return;
-      const message = buildTppaStartMessage(startSettings, api);
+      const message = buildTppaStartMessage(startSettings, api, options);
       websocketTppa.sendMessage(JSON.stringify(message));
       this.tppaStartedByUs = true;
       clearTimeout(assistTimer);

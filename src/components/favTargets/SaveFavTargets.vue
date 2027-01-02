@@ -50,7 +50,6 @@ import { useFavTargetStore } from '@/store/favTargetsStore';
 import { HeartIcon } from '@heroicons/vue/24/outline';
 import { useI18n } from 'vue-i18n';
 import { degreesToHMS, degreesToDMS } from '@/utils/utils';
-import { useFramingStore } from '@/store/framingStore';
 
 const favTargetsStore = useFavTargetStore();
 const { t } = useI18n();
@@ -64,11 +63,7 @@ const props = defineProps({
   rotation: { type: Number, default: 0 },
   mosaicCols: { type: Number, default: null },
   mosaicRows: { type: Number, default: null },
-  mosaicOverlap: { type: Number, default: null },
-  mosaicPreserveAlignment: { type: Boolean, default: null },
-  // Pre-computed panel centres ({ label, ra, dec, rotation }); when given they
-  // win over framingStore.mosaicPanelCoords, which only the framing page keeps
-  // up to date.
+  // Panel centres ({ label, ra, dec, rotation }), needed to save a mosaic
   panels: { type: Array, default: null },
   showLabel: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
@@ -87,68 +82,12 @@ watch([showModal, () => props.disabled], ([isOpen, isDisabled]) => {
 
 const isMosaic = computed(() => props.mosaicCols > 1 || props.mosaicRows > 1);
 
-function computePanels() {
-  const overlap = props.mosaicOverlap / 100;
-  const cols = props.mosaicCols;
-  const rows = props.mosaicRows;
-  const centerRA = props.ra;
-  const centerDec = props.dec;
-  const centerRot = props.rotation;
-
-  const framingStore = useFramingStore();
-  const scale = framingStore.fov / framingStore.containerWidth;
-  const fovX = framingStore.camWidth * scale;
-  const fovY = framingStore.camHeight * scale;
-
-  const stepRa = fovX * (1 - overlap);
-  const stepDec = fovY * (1 - overlap);
-  let cosDec = Math.cos((centerDec * Math.PI) / 180);
-  if (Math.abs(cosDec) < 1e-8) cosDec = 1e-8;
-
-  const theta = (centerRot * Math.PI) / 180;
-  const cosT = Math.cos(theta);
-  const sinT = Math.sin(theta);
-
-  const panels = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      const dc = col - (cols - 1) / 2;
-      const dr = row - (rows - 1) / 2;
-      const rawX = dc * stepRa;
-      const rawY = dr * stepDec;
-      // Im Uhrzeigersinn rotieren, passend zur visuellen Kamera-Rotation in
-      // FramingAssistantImg (SVG rotiert clockwise um rotationAngleVisu).
-      const rotX = rawX * cosT + rawY * sinT;
-      const rotY = -rawX * sinT + rawY * cosT;
-      const panelRA = centerRA - rotX / cosDec;
-      const panelDec = centerDec - rotY;
-      const panelRot = centerRot;
-      panels.push({
-        label: `${col + 1}-${row + 1}`,
-        ra: panelRA,
-        dec: panelDec,
-        rotation: panelRot,
-      });
-    }
-  }
-  return panels;
-}
-
 async function confirmSave() {
   if (!nameInput.value.trim()) return;
   const baseName = nameInput.value.trim();
 
   if (isMosaic.value) {
-    // Panel-Koordinaten kommen aus dem Store (von FramingAssistantImg aus den
-    // tatsächlich gerenderten Pixelpositionen berechnet) und stimmen damit exakt
-    // mit dem Overlay überein. Fallback auf lokale Berechnung, falls leer.
-    const framingStore = useFramingStore();
-    const panels =
-      props.panels ??
-      (framingStore.mosaicPanelCoords.length > 0
-        ? framingStore.mosaicPanelCoords
-        : computePanels());
-    for (const p of panels) {
+    for (const p of props.panels ?? []) {
       await favTargetsStore.addFavorite({
         Name: `${baseName} Panel ${p.label}`,
         Ra: p.ra,

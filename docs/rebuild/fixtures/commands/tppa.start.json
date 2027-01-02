@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v3/tppa/start",
+  "body": {
+    "requestId": "6f1c2a34-9b7e-4d52-8a10-3e5f7c9b2d41",
+    "manualMode": false,
+    "startFromCurrentPosition": false,
+    "eastDirection": true,
+    "exposureTime": 2.5,
+    "gain": 100,
+    "binning": 2,
+    "filter": "L"
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

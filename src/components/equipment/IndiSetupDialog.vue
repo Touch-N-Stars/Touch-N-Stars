@@ -68,7 +68,7 @@
             <Spinner size="sm" />{{ t('components.setupWizard.driver.loading') }}
           </div>
           <template v-else-if="listError">
-            <p class="text-sm text-status-danger break-words">{{ listError }}</p>
+            <FailureNotice v-bind="listError" />
             <button type="button" class="tns-btn-secondary" @click="loadDrivers">
               {{ t('components.indiSetup.retryList') }}
             </button>
@@ -219,7 +219,7 @@
             </button>
           </template>
 
-          <p v-if="errorText" class="text-sm text-status-danger break-words">{{ errorText }}</p>
+          <FailureNotice v-if="changeError" v-bind="changeError" />
           <button type="button" class="tns-btn-ghost" @click="backToDrivers">
             {{ t('components.indiSetup.otherDriver') }}
           </button>
@@ -241,9 +241,7 @@
           </button>
         </template>
 
-        <p v-if="phase === 'choose' && errorText" class="text-sm text-status-danger break-words">
-          {{ errorText }}
-        </p>
+        <FailureNotice v-if="phase === 'choose' && changeError" v-bind="changeError" />
       </div>
     </template>
   </Modal>
@@ -259,6 +257,7 @@ import {
   LinkIcon,
   XCircleIcon,
 } from '@heroicons/vue/24/outline';
+import FailureNotice from '@/components/helpers/FailureNotice.vue';
 import Modal from '@/components/helpers/Modal.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import BrandDriverFinder from '@/components/equipment/BrandDriverFinder.vue';
@@ -319,14 +318,15 @@ const currentDriver = computed(() => {
 const phase = ref('choose');
 const drivers = ref([]);
 const loadingDrivers = ref(false);
-const listError = ref('');
+// Both { message, detail }, see FailureNotice
+const listError = ref(null);
+const changeError = ref(null);
 const query = ref('');
 const finderBusy = ref(false);
 const appliedDriver = ref('');
 const scan = ref({ status: 'none', candidates: [] });
 const chosenDevice = ref(null);
 const connectError = ref('');
-const errorText = ref('');
 const recovering = ref(null);
 const showPortOverview = ref(false);
 // Cameras connect over USB; for them a port overview has nothing to say.
@@ -377,13 +377,16 @@ const canConfigure = computed(
 async function loadDrivers() {
   if (!indiType.value) return;
   loadingDrivers.value = true;
-  listError.value = '';
+  listError.value = null;
   try {
     const list = await fetchIndiDriverList(indiType.value);
     drivers.value = prepareIndiDriverList(indiType.value, list, currentDriver.value);
   } catch (error) {
     console.error('[IndiSetupDialog] INDI driver list failed:', error);
-    listError.value = t('components.setupWizard.driver.listFailed', { message: error.message });
+    listError.value = {
+      message: t('components.setupWizard.driver.listFailed'),
+      detail: error.message,
+    };
   } finally {
     loadingDrivers.value = false;
   }
@@ -396,7 +399,7 @@ function reset() {
   scan.value = { status: 'none', candidates: [] };
   chosenDevice.value = null;
   connectError.value = '';
-  errorText.value = '';
+  changeError.value = null;
 }
 
 watch(
@@ -420,7 +423,7 @@ function showScan(result) {
 async function applyDriver(driverName) {
   if (props.isConnected || busy.value) return;
   appliedDriver.value = driverName;
-  errorText.value = '';
+  changeError.value = null;
   phase.value = 'applying';
   try {
     const { scan: result } = await applyIndiDriver(props.apiAction, driverName);
@@ -432,7 +435,10 @@ async function applyDriver(driverName) {
     showScan(result);
   } catch (error) {
     console.error('[IndiSetupDialog] INDI driver change failed:', error);
-    errorText.value = t('components.setupWizard.driver.changeFailed', { message: error.message });
+    changeError.value = {
+      message: t('components.setupWizard.driver.changeFailed'),
+      detail: error.message,
+    };
     phase.value = 'choose';
   }
 }
@@ -451,7 +457,10 @@ async function onFinderApplied({ driver }) {
     showScan(evaluateIndiScan(devices, { excludeIds: excludedDeviceIds(props.apiAction) }));
   } catch (error) {
     console.error('[IndiSetupDialog] device list after finder failed:', error);
-    errorText.value = t('components.setupWizard.driver.changeFailed', { message: error.message });
+    changeError.value = {
+      message: t('components.setupWizard.driver.changeFailed'),
+      detail: error.message,
+    };
   }
 }
 
@@ -460,7 +469,7 @@ async function onFinderApplied({ driver }) {
 async function searchAgain() {
   const driver = appliedDriver.value || currentDriver.value;
   if (!driver || busy.value) return;
-  errorText.value = '';
+  changeError.value = null;
   phase.value = 'applying';
   try {
     await reloadIndiDriver(props.apiAction);
@@ -468,19 +477,25 @@ async function searchAgain() {
     showScan(result);
   } catch (error) {
     console.error('[IndiSetupDialog] search again failed:', error);
-    errorText.value = t('components.setupWizard.driver.changeFailed', { message: error.message });
+    changeError.value = {
+      message: t('components.setupWizard.driver.changeFailed'),
+      detail: error.message,
+    };
     phase.value = 'result';
   }
 }
 
 async function chooseDevice(device) {
-  errorText.value = '';
+  changeError.value = null;
   try {
     await setProfileDevice(props.apiAction, String(device.Id));
     chosenDevice.value = device;
   } catch (error) {
     console.error('[IndiSetupDialog] selecting the device failed:', error);
-    errorText.value = t('components.setupWizard.driver.changeFailed', { message: error.message });
+    changeError.value = {
+      message: t('components.setupWizard.driver.changeFailed'),
+      detail: error.message,
+    };
   }
 }
 

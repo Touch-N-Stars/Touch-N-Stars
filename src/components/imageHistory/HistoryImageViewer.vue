@@ -81,6 +81,14 @@ watch(
   { immediate: true }
 );
 
+// Every index means another image from now on.
+watch(
+  () => imageStore.historyPlaces,
+  () => {
+    if (props.modelValue !== null) emit('update:modelValue', null);
+  }
+);
+
 onBeforeUnmount(() => loader.cancel());
 
 const shownStats = computed(() => (shown.value ? props.entries[shown.value.index] : null));

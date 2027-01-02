@@ -1,9 +1,25 @@
 <template>
   <div
     v-if="store.isBackendReachable"
-    class="w-full transition-opacity h-(--statusbar-height) text-sm text-content flex items-center justify-start overflow-x-auto scrollbar-hide safe-area-bottom"
+    class="w-full transition-opacity h-14 text-sm text-content flex items-center justify-start overflow-x-auto scrollbar-hide safe-area-bottom"
     :class="[activeInstanceColor]"
   >
+    <!-- Red light mode -->
+    <button
+      v-if="!isStatusItemHidden('redlight')"
+      type="button"
+      class="tns-status-seg min-w-touch items-center!"
+      :class="{ 'text-accent': redLight }"
+      :style="{ order: getStatusOrder('redlight') }"
+      :aria-label="t('components.settings.redLight.title')"
+      :title="t('components.settings.redLight.title')"
+      :aria-pressed="redLight"
+      data-testid="red-light"
+      @click="redLight = !redLight"
+    >
+      <MoonSolidIcon v-if="redLight" class="w-5 h-5" />
+      <MoonIcon v-else class="w-5 h-5" />
+    </button>
     <!-- Screen lock (screen-lock plugin) -->
     <button
       v-if="isScreenLockPluginEnabled && !isStatusItemHidden('screenlock')"
@@ -185,23 +201,16 @@
         <span class="chip-value">{{ weatherValue }}</span>
       </span>
     </button>
-    <!--Progress -->
-    <button
+    <!-- What PINS is doing. Always the first segment: at its place in the user's order it would be out of
+         sight on a phone. -->
+    <ActivitySegment
       v-if="store.isPINS && !isStatusItemHidden('progress')"
-      class="tns-status-seg"
       :class="segClass('idle', statusBarStore.isPanelOpen('progress'))"
       :aria-expanded="statusBarStore.isPanelOpen('progress')"
-      :style="{ order: getStatusOrder('progress') }"
+      :open="statusBarStore.isPanelOpen('progress')"
+      :style="{ order: -1 }"
       @click.stop.prevent="handleProgressClick"
-    >
-      <span class="chip-value-line">
-        <span class="chip-value">{{ t('components.statusBar.labels.progress') }}</span>
-        <PanelChevron
-          class="w-3.5 h-3.5 -my-0.5 text-content"
-          :open="statusBarStore.isPanelOpen('progress')"
-        />
-      </span>
-    </button>
+    />
     <!--Log -->
     <button
       v-if="!isStatusItemHidden('log')"
@@ -251,7 +260,11 @@
 
     <!-- Keep stateful controls and the guider chart mounted. Render the
          live mount readout only when its panel is visible. -->
-    <div ref="panelRef" :class="statusPanelClasses" v-show="statusBarStore.activePanel">
+    <div
+      ref="panelRef"
+      :class="statusPanelClasses"
+      v-show="statusBarStore.activePanel || slewStopVisible"
+    >
       <div v-show="statusBarStore.isPanelOpen('guider')">
         <SimpleQualityInfo v-if="simpleModeActive" :quality="guidingQuality" class="px-5 pt-4" />
         <GuiderGraph
@@ -297,7 +310,7 @@
       </div>
       <div v-show="statusBarStore.isPanelOpen('filter')" class="p-5 flex flex-col gap-3">
         <InfoFilterwheel />
-        <changeFilter class="sm:max-w-xs" />
+        <FilterButtons />
       </div>
       <div
         v-show="statusBarStore.isPanelOpen('switch')"
@@ -316,6 +329,13 @@
       <div v-if="store.isPINS" v-show="statusBarStore.isPanelOpen('progress')">
         <infoProgress />
       </div>
+      <!-- Part of the panel, so everything docked above the status bar makes room for it -->
+      <SlewStopBar
+        v-if="slewStopVisible"
+        :stopsSequence="slewStopEndsSequence"
+        :stopping="slewStopping"
+        @stop="stopSlew"
+      />
     </div>
   </div>
 </template>
@@ -335,22 +355,30 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useManualFocusStore } from '@/store/manualFocusStore';
 import { useCameraStore } from '@/store/cameraStore';
 import { useStatusBarStore } from '@/store/statusBarStore';
+import { useSequenceStore } from '@/store/sequenceStore';
+import { useGuiderRms } from '@/composables/useGuiderRms';
 import { useOrientation } from '@/composables/useOrientation';
+import { useRedLight } from '@/composables/useRedLight';
+import { useSlewStop } from '@/composables/useSlewStop';
 import infoCamera from '../camera/infoCamera.vue';
 import settingsCameraCooler from '../camera/settingsCameraCooler.vue';
 import infoMount from '../mount/infoMount.vue';
+import SlewStopBar from '../mount/SlewStopBar.vue';
 import InfoFilterwheel from '../filterwheel/InfoFilterwheel.vue';
-import changeFilter from '../filterwheel/changeFilter.vue';
+import FilterButtons from '../filterwheel/FilterButtons.vue';
+import ActivitySegment from './ActivitySegment.vue';
 import infoProgress from './infoProgress.vue';
 import PanelChevron from './PanelChevron.vue';
 import ControlSwitch from '../switch/ControlSwitch.vue';
 import InfoSwitch from '../switch/InfoSwitch.vue';
 import { usePluginStore } from '@/store/pluginStore';
-import { LockOpenIcon, PowerIcon } from '@heroicons/vue/24/outline';
+import { LockOpenIcon, MoonIcon, PowerIcon } from '@heroicons/vue/24/outline';
+import { MoonIcon as MoonSolidIcon } from '@heroicons/vue/24/solid';
 import SimpleQualityInfo from '../simpleMode/SimpleQualityInfo.vue';
 import SimpleHfrTrend from '../simpleMode/SimpleHfrTrend.vue';
 import SimpleMountActions from '../simpleMode/SimpleMountActions.vue';
 import { useSimpleMode } from '@/composables/useSimpleMode';
+import { coolerPowerPercent } from '@/utils/coolerPower';
 import { fmt, LEVEL_STATE, useImagingQuality } from '@/composables/useImagingQuality';
 
 const { t } = useI18n();
@@ -363,14 +391,24 @@ const settingsStore = useSettingsStore();
 const cameraStore = useCameraStore();
 const manualFocus = useManualFocusStore();
 const statusBarStore = useStatusBarStore();
+const sequenceStore = useSequenceStore();
 const pluginStore = usePluginStore();
 const isScreenLockPluginEnabled = computed(
   () => pluginStore.plugins.find((plugin) => plugin.id === 'screen-lock')?.enabled === true
 );
 
+const { redLight } = useRedLight();
+
 function handleScreenLockClick() {
   settingsStore.lockScreen();
 }
+
+const {
+  visible: slewStopVisible,
+  stopsSequence: slewStopEndsSequence,
+  stopping: slewStopping,
+  stop: stopSlew,
+} = useSlewStop();
 
 const showStatusBarPulse = ref(false);
 const selectedInstanceId = computed(() => settingsStore.selectedInstanceId);
@@ -462,6 +500,7 @@ function showDot(state) {
 // items stay stored for that.
 const { active: simpleModeActive } = useSimpleMode();
 const SIMPLE_MODE_ORDER = [
+  'redlight',
   'screenlock',
   'safety',
   'camera',
@@ -490,7 +529,8 @@ function isStatusItemHidden(id) {
 
 // Simple mode rates guiding, focus and cooling the same way as the imaging cockpit. A rating
 // only colours the segment's dot (green, yellow, red); the value stays the number and the
-// docked panel explains the rating. The top edge is left to real alarms (star lost, parked).
+// docked panel explains the rating. The top edge is left to real alarms (star lost, parked mid-target).
+const guiderRms = useGuiderRms();
 const { coolingQuality, focusQuality, guideRms, guidingQuality, hfr } = useImagingQuality();
 const ratedDot = computed(() =>
   simpleModeActive.value
@@ -520,7 +560,7 @@ const cameraValue = computed(() => {
   if (cameraStore.exposureCountdown) return `${cameraStore.exposureCountdown} s`;
   if (store.cameraInfo.CoolerOn) {
     const temp = formatNumber(store.cameraInfo.Temperature, 1) ?? '--';
-    const power = formatNumber(store.cameraInfo.CoolerPower, 0) ?? '0';
+    const power = coolerPowerPercent(store.cameraInfo.CoolerPower);
     // Direction arrow while a temperature ramp is running (real state on
     // PINS/newer ninaAPI, heuristic otherwise - see cameraStore).
     const arrow =
@@ -529,7 +569,7 @@ const cameraValue = computed(() => {
         : cameraStore.coolingState === 'warming'
           ? '↑'
           : '';
-    return `${temp}°${arrow} · ${power}%`;
+    return power === null ? `${temp}°${arrow}` : `${temp}°${arrow} · ${power}%`;
   }
   const gain = formatNumber(store.cameraInfo.Gain, 0);
   return gain !== null ? `Gain ${gain}` : t('components.statusBar.camera.idle');
@@ -550,7 +590,7 @@ const guiderValue = computed(() => {
       ? `${fmt(guideRms.value.total)}″`
       : t('components.statusBar.guiding.idle');
   }
-  const rms = store.guiderInfo.RMSError?.Total;
+  const rms = guiderRms.value?.Total;
   if (!rms) return t('components.statusBar.guiding.idle');
   if (store.profileInfo?.GuiderSettings?.PHD2GuiderScale === 'ARCSECONDS') {
     const arcsec = formatNumber(rms.Arcseconds, 2);
@@ -562,8 +602,10 @@ const guiderValue = computed(() => {
 // Park and slew share the same precedence as mountValue below, otherwise a
 // driver that latches Slewing while parked paints a red chip labelled "Slewing".
 // A running slew is an active, healthy state - green, not the tracking-off warn.
+// Parked is where a mount belongs before and after the night, so it is an alarm only while targets
+// are imaged. The end of a sequence parks first and warms the camera up afterwards: not an alarm.
 const mountState = computed(() => {
-  if (store.mountInfo.AtPark) return 'danger';
+  if (store.mountInfo.AtPark) return sequenceStore.targetsRunning ? 'danger' : 'idle';
   if (store.mountIsSlewing) return 'ok';
   if (!store.mountInfo.TrackingEnabled) return 'warn';
   return 'ok';
@@ -617,7 +659,7 @@ const statusPanelClasses = computed(() => ({
 
 // Track the height of the open status-bar panel, so other fixed-positioned
 // overlays (e.g. controlSequence) can offset themselves above it. The wrapper
-// is hidden (height 0) while no panel is open.
+// is hidden (height 0) while no panel is open and the mount is not slewing.
 const panelRef = ref(null);
 const { height: activeStatusPanelHeight } = useElementSize(panelRef);
 
@@ -678,7 +720,7 @@ function handleProgressClick() {
   /* Add safe area padding for iOS devices */
   padding-bottom: env(safe-area-inset-bottom);
   /* Ensure minimum height is maintained */
-  min-height: calc(var(--statusbar-height) + env(safe-area-inset-bottom)); /* bar + safe area */
+  min-height: calc(3.5rem + env(safe-area-inset-bottom)); /* bar + safe area */
 
   /* Ensure content is properly centered when safe area is applied */
   display: flex;
@@ -690,7 +732,7 @@ function handleProgressClick() {
 @supports not (padding-bottom: env(safe-area-inset-bottom)) {
   .safe-area-bottom {
     padding-bottom: 0.5rem; /* Add some padding for non-iOS devices */
-    min-height: calc(var(--statusbar-height) + 0.5rem); /* bar + padding */
+    min-height: calc(3.5rem + 0.5rem); /* bar + padding */
   }
 }
 
@@ -698,7 +740,7 @@ function handleProgressClick() {
 @media screen and (max-device-width: 428px) and (-webkit-device-pixel-ratio: 3) {
   .safe-area-bottom {
     padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
-    min-height: calc(var(--statusbar-height) + max(env(safe-area-inset-bottom), 0.75rem));
+    min-height: calc(3.5rem + max(env(safe-area-inset-bottom), 0.75rem));
   }
 }
 

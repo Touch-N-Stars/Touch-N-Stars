@@ -4,18 +4,42 @@
       class="atlas-tonight-toggle"
       :class="{ 'is-active': open }"
       type="button"
+      :aria-label="t('components.celestiaAtlas.tonight.title')"
+      :title="t('components.celestiaAtlas.tonight.title')"
       :aria-expanded="open"
       data-testid="atlas-tonight-toggle"
       @click="toggle"
     >
       <MoonIcon class="h-5 w-5 shrink-0" aria-hidden="true" />
-      <span>{{ t('components.celestiaAtlas.tonight.title') }}</span>
+      <span v-if="!compact">{{ t('components.celestiaAtlas.tonight.title') }}</span>
     </button>
     <div v-if="open" class="atlas-tonight-panel" data-testid="atlas-tonight-panel">
-      <p class="atlas-tonight-intro">{{ t('components.celestiaAtlas.tonight.intro') }}</p>
+      <SegmentTabs v-model="tab" class="m-2" :tabs="tabs" />
+      <p class="atlas-tonight-intro">{{ t(`components.celestiaAtlas.tonight.${tab}Intro`) }}</p>
       <p v-if="!hasSite" class="atlas-tonight-hint">
         {{ t('components.celestiaAtlas.tonight.noSite') }}
       </p>
+      <template v-else-if="tab === 'stars'">
+        <p v-if="starsFailed" class="atlas-tonight-hint" role="alert">
+          {{ t('components.celestiaAtlas.tonight.starsFailed') }}
+        </p>
+        <ul v-else>
+          <li v-for="star in stars" :key="star.name">
+            <button class="atlas-tonight-row" type="button" @click="choose(star)">
+              <span class="atlas-tonight-name">{{ star.name }}</span>
+              <span class="atlas-tonight-meta">
+                {{
+                  t('components.celestiaAtlas.tonight.starNow', {
+                    alt: Math.round(star.altDeg),
+                    direction: windDirection(star.azDeg),
+                    magnitude: star.magnitude.toFixed(1),
+                  })
+                }}
+              </span>
+            </button>
+          </li>
+        </ul>
+      </template>
       <p v-else-if="!nightWindow" class="atlas-tonight-hint">
         {{ t('components.celestiaAtlas.tonight.noDarkNight') }}
       </p>
@@ -23,7 +47,7 @@
         {{ t('components.celestiaAtlas.tonight.nothing') }}
       </p>
       <ul v-else>
-        <li v-for="pick in picks" :key="pick.id">
+        <li v-for="pick in shownPicks" :key="pick.id">
           <button class="atlas-tonight-row" type="button" @click="choose(pick)">
             <span class="atlas-tonight-name">{{ pick.name }}</span>
             <span class="atlas-tonight-meta">
@@ -32,6 +56,12 @@
               {{
                 t('components.celestiaAtlas.tonight.maxAlt', { alt: Math.round(pick.maxAltDeg) })
               }}
+              <template v-if="pick.fit">
+                ·
+                <span :class="{ 'text-status-warn': pick.fit === 'larger' }">
+                  {{ t(`components.celestiaAtlas.tonight.${pick.fit}`) }}
+                </span>
+              </template>
             </span>
           </button>
         </li>
@@ -41,14 +71,35 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MoonIcon } from '@heroicons/vue/24/outline';
+import SegmentTabs from '@/components/helpers/SegmentTabs.vue';
+import { useBrightStars, windDirection } from '@/composables/useBrightStars';
 import { useTonightPicks } from '@/composables/useTonightPicks';
 
-const emit = defineEmits(['select']);
+const props = defineProps({
+  /** Only the icon, on a phone held sideways */
+  compact: { type: Boolean, default: false },
+  /** (pick) => 'fits' | 'larger' | null, see fieldFit() */
+  fitOf: { type: Function, default: () => null },
+});
+const emit = defineEmits(['select', 'toggle']);
 const { t, te } = useI18n();
 const { picks, nightWindow, hasSite, refresh } = useTonightPicks();
+const { stars, failed: starsFailed, refresh: refreshStars } = useBrightStars();
+
+const tab = ref('targets');
+const tabs = computed(() =>
+  ['targets', 'stars'].map((value) => ({
+    value,
+    label: t(`components.celestiaAtlas.tonight.${value}`),
+  }))
+);
+// Only while the list is open: looking up the sizes searches the catalogue
+const shownPicks = computed(() =>
+  open.value ? picks.value.map((pick) => ({ ...pick, fit: props.fitOf(pick) })) : []
+);
 
 const open = ref(false);
 const root = ref(null);
@@ -73,8 +124,10 @@ function onPointerDown(event) {
 
 // The window depends on the time of day, so the list is recomputed every time it is opened.
 watch(open, (value) => {
+  emit('toggle', value);
   if (value) {
     refresh();
+    refreshStars();
     window.addEventListener('pointerdown', onPointerDown, true);
   } else {
     window.removeEventListener('pointerdown', onPointerDown, true);

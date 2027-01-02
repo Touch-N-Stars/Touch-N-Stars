@@ -9,6 +9,7 @@ installBrowserGlobals();
 
 const { apiStore } = await import('@/store/store');
 const { useDeviceProblemStore } = await import('@/store/deviceProblemStore');
+const { useToastStore } = await import('@/store/toastStore');
 const { useEquipmentConnection } = await import('@/composables/useEquipmentConnection');
 const { useConnectAction } = await import('@/composables/useConnectAction');
 const { useSimpleSetupChecks } = await import('@/composables/useSimpleSetupChecks');
@@ -146,4 +147,19 @@ test('a missing location is only reported for a loaded profile', async (t) => {
   assert.equal(result.locationMissing.value, false);
   store.profileStatus = 'ready';
   assert.equal(result.locationMissing.value, true);
+});
+
+test('disconnect all asks first and leaves the devices alone when declined', async (t) => {
+  const { rig, result } = await setup(t);
+  let confirmed = false;
+  t.mock.method(useToastStore(), 'showConfirmation', async () => confirmed);
+  await result.disconnectAll();
+  assert.deepEqual(rig.calls, []);
+  confirmed = true;
+  await result.disconnectAll();
+  assert.deepEqual(rig.calls, [
+    'cameraAction:disconnect',
+    'focusAction:disconnect',
+    'flatdeviceAction:disconnect',
+  ]);
 });

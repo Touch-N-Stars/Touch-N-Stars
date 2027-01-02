@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "flats.readFailed",
+    "message": "driver gone"
+  }
+}

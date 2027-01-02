@@ -1,9 +1,7 @@
 <template>
-  <div class="block">
-    <label class="block text-sm font-medium text-content mb-2">{{
-      $t('components.settings.image.black_clipping')
-    }}</label>
+  <div>
     <NumberInputPicker
+      :label="$t('components.settings.image.black_clipping')"
       v-model="setValue"
       labelKey="components.settings.image.black_clipping"
       :min="-10"
@@ -12,7 +10,6 @@
       :decimalPlaces="1"
       placeholder="-2.8"
       inputId="black-clipping"
-      wrapperClass="w-full"
       @change="updateSetting"
     />
   </div>

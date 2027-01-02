@@ -21,7 +21,8 @@
     "collapse": "Collapse",
     "drag": "Drag",
     "showImage": "Show image",
-    "onOff": "On/Off"
+    "onOff": "On/Off",
+    "technicalDetails": "Technical details"
   },
   "general": {
     "cancel": "Cancel",
@@ -144,7 +145,19 @@
     "installAnyway": "Install anyway",
     "upToDateNewer": "Your installed version ({current}) is newer than the latest release of the selected channel ({version}). You can still install {version}, for example to switch back to stable.",
     "installVersion": "Install {version}",
-    "checkFailedTitle": "Update check failed"
+    "checkFailedTitle": "Update check failed",
+    "installedVersion": "Installed version",
+    "browserHint": "In the browser, the app comes from the Touch'N'Stars plugin and is updated together with it.",
+    "appHint": "The app on this device.",
+    "pinsHint": "The software on the telescope computer. It is updated separately from the app and needs an internet connection there.",
+    "upToDate": "Up to date",
+    "versionAvailable": "Version {version} is available",
+    "notChecked": "Not checked yet",
+    "pinsCheckFailed": "Could not check for updates. The telescope computer needs internet for this.",
+    "pinsNoticeTitle": "Updates for PINS",
+    "pinsNotice": "PINS on the telescope computer is updated separately from the app. Updates waiting: {count}",
+    "show": "Show",
+    "log": "Log"
   },
   "setup": {
     "welcome": "Welcome to Touch'N'Stars",
@@ -168,6 +181,69 @@
     "instanceConfiguration": "@:{'general.backendName'} connection details"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "Now",
+        "history": "History",
+        "images": "Pictures"
+      },
+      "ready": "Ready to start",
+      "rigReady": "The rig is ready",
+      "notReady": "Check before the start",
+      "allConnected": "All devices are connected.",
+      "devicesMissing": "Not connected: {names}",
+      "darkFrom": "dark from {time}",
+      "dark": "it is dark",
+      "noSteps": "The sequence is still empty.",
+      "takesAbout": "Takes about {time}",
+      "takesAtMost": "Takes {time} at most",
+      "openEnd": "The sequence decides on its own when it ends.",
+      "openSequence": "Open sequence",
+      "doneAbout": "done about {time}",
+      "doneBy": "done by {time}",
+      "pass": "pass {pass} of {passes}",
+      "until": "until {time}",
+      "notGuiding": "The sequence is running without guiding.",
+      "flip": "Meridian flip in",
+      "flipAt": "around {time}",
+      "flipMissing": "not in the sequence",
+      "coolingTarget": "Target {temp} °C",
+      "noPicture": "Your first picture appears here.",
+      "pictureFailed": "The newest picture could not be loaded.",
+      "noStars": "no stars in the last picture",
+      "hfrOthers": "grey: other filters",
+      "tonight": "Tonight",
+      "pictures": "{count} picture | {count} pictures",
+      "finished": "The sequence is done",
+      "finishedHint": "Flats fit best now: leave the camera and the focus as they are.",
+      "darkIn": "dark in {time}",
+      "dusk": "dusk {time}",
+      "dawn": "dawn {time}",
+      "steps": {
+        "devices": "Devices",
+        "mount": "Mount",
+        "safety": "Safety monitor",
+        "guider": "Guiding",
+        "noGuiding": "The sequence does not start guiding.",
+        "unparksItself": "Parked. The sequence unparks it.",
+        "coolsItself": "The sequence cools the camera.",
+        "focusLater": "As soon as stars are visible",
+        "polar": "Once after every setup"
+      },
+      "startsAtDusk": "If it starts when it gets dark",
+      "startsNow": "If it starts now"
+    },
+    "navMore": {
+      "prepare": "Set up",
+      "plan": "Choose a target",
+      "capture": "Take pictures",
+      "after": "Flats and review",
+      "system": "System and tools",
+      "edit": "Customize",
+      "editDone": "Done",
+      "editTitle": "Customize bar",
+      "inBar": "In the bar"
+    },
     "fitsPlatesolve": {
       "buttonTitle": "FITS Plate Solve",
       "browserTitle": "Select FITS File for Plate Solve",
@@ -243,11 +319,7 @@
       "discoveryPermissionHintWrapper": "{message} Ensure the app has local network/Nearby Devices access in system settings."
     },
     "framing": {
-      "pageTitle": "Framing Assistant",
       "missingEquipmentSettings": "Missing equipment settings: please set focal length and pixel size under Settings → Equipment so the camera FOV is calculated correctly.",
-      "confirmSetTargetTitle": "Confirm Target Selection",
-      "confirmSetTargetMessage": "Are you sure you want to set this target as the sequence target?",
-      "useNinaCache": "Use @:{'general.backendName'} cache for the target image",
       "setSequnceTarget": "Set to sequence target",
       "sequenceTargetPicker": {
         "title": "Sequence target",
@@ -260,7 +332,11 @@
         "addFailed": "The new target could not be added to the sequence",
         "template": "New target based on",
         "copyOf": "Copy of {name} (same exposures)",
-        "emptyTarget": "Empty target (no exposures)"
+        "emptyTarget": "Empty target (no exposures)",
+        "addPanels": "Add {count} panels",
+        "mosaicHint": "Each of the {count} panels becomes a target of its own, all with the same exposures. They are taken one after the other, so the time needed is {count} times that of a single panel.",
+        "panelsAdded": "{count} panels were added.",
+        "panelsIncomplete": "Only {added} of {count} panels were added."
       },
       "skyChart": {
         "altitude": "Altitude (°)",
@@ -281,49 +357,77 @@
         "preserveAlignmentHelp": "Preserve Alignment",
         "preserveAlignmentHelpText": "Corrects the rotation angle for each panel individually. Because the celestial sphere is curved, panels at the edge of a large mosaic have a slightly different sky orientation than the center panel. With this option enabled, the rotator adjusts before each panel so that all panels are identically aligned (e.g. north up). Without a rotator, disable this option — the small misalignment at panel seams is usually corrected automatically by stacking software.",
         "panels": "panels",
-        "setMosaicTargets": "Set mosaic targets",
-        "panelsSet": "panels set in sequence",
         "willBeSaved": "panels will be saved individually"
       },
       "search": {
         "title": "Search",
-        "placeholder": "Enter a search term...",
-        "objectTypes": {
-          "Planet": "Planet",
-          "Comet": "Comet",
-          "StellariumObject": "Object",
-          "Star": "Star",
-          "Moon": "Moon"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Camera rotation",
-        "fov": "Field of View"
+        "placeholder": "Enter a search term..."
       },
       "rotationRuler": {
         "label": "Rotation angle",
         "reset": "Reset"
-      },
-      "solvedRotation": {
-        "short": "solved",
-        "tooltip": "Camera rotation from the last successful plate solve"
       },
       "getImageRotation": {
         "startCapture": "Determine rotation from camera",
         "SolveRun": "Platesolve",
         "SolveError": "Error solving image"
       },
-      "moveRotator": "Rotate camera",
-      "infoTargetImage": "If the image is only displayed in black, the “Offline Sky Map Cache“ must be set up in @:{'general.backendName'} or the “use @:{'general.backendName'} cache” option must be deactivated",
       "useCenter": "Center",
-      "useRotate": "Rotate",
-      "customTarget": "Custom Target",
-      "deprecated": "The framing assistant will be removed in one of the next versions. All important functions are already available in the SkyAtlas. Please use the SkyAtlas for planning your images from now on."
+      "useRotate": "Rotate"
     },
     "tutorial": {
       "previous": "Previous",
       "next": "Next",
-      "skip": "Skip Tutorial"
+      "skip": "Skip Tutorial",
+      "done": "Done",
+      "steps": {
+        "overview": {
+          "title": "Your night at a glance",
+          "text": "The overview shows what is still missing before you start, whether the sequence runs well and when it ends. \"@:{'components.overview.tabs.history'}\" and \"@:{'components.overview.tabs.images'}\" show how the night went."
+        },
+        "navigation": {
+          "title": "Finding your way",
+          "text": "The bar holds the pages you need most, everything else is under \"@:{'nav.more'}\". In the settings you can choose the entries and their order."
+        },
+        "rig": {
+          "title": "Finding your way",
+          "text": "\"@:{'nav.today'}\" is the overview, \"@:{'nav.sky'}\" the SkyAtlas, \"@:{'nav.plan'}\" the sequence. Under \"@:{'nav.rig'}\" you find your devices, the tools and the settings."
+        },
+        "equipment": {
+          "title": "Connect your devices",
+          "text": "The equipment page lists every device of your profile. Connect them all at once or one by one; a tap on a device opens its selection and settings."
+        },
+        "home": {
+          "title": "Step by step",
+          "text": "The start page leads you through the evening, from connecting to the last picture. It always shows the step that comes next."
+        },
+        "atlas": {
+          "title": "Choose a target",
+          "text": "Search for an object in the SkyAtlas and see whether it fits your picture. From there you can point the mount at it or add it to your plan."
+        },
+        "sequence": {
+          "title": "Plan and start",
+          "text": "The sequence takes the pictures for you: targets, filters, exposures and everything in between. The simple view is enough for most nights, the full editor shows every step."
+        },
+        "plan": {
+          "title": "Your plan",
+          "text": "The plan holds your targets and the pictures to take of them. Once it runs, the app works through it by itself."
+        },
+        "statusBar": {
+          "title": "Always in view",
+          "text": "The bar at the bottom shows the state of your connected devices. Tap one to operate it without leaving the page. The moon turns on the red light mode for the dark."
+        },
+        "settings": {
+          "title": "Make it yours",
+          "text": "The settings have a search that finds every option. You can open this tour again there, under \"@:{'components.settings.areas.help'}\"."
+        },
+        "equipmentRig": {
+          "text": "Under \"@:{'nav.rig'}\" the equipment page lists every device of your profile. Connect them all at once or one by one; a tap on a device opens its selection and settings."
+        },
+        "settingsRig": {
+          "text": "The settings are under \"@:{'nav.rig'}\" and have a search that finds every option. You can open this tour again there, under \"@:{'components.settings.areas.help'}\"."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Which mount do you have?",
@@ -421,8 +525,8 @@
       "driver": {
         "loading": "Loading drivers…",
         "applying": "Applying driver…",
-        "listFailed": "Could not load drivers: {message}",
-        "changeFailed": "Could not apply the driver: {message}",
+        "listFailed": "The driver list could not be loaded. Try again in a moment.",
+        "changeFailed": "The driver could not be applied. Try again in a moment.",
         "none": "No driver",
         "installMissing": "Driver not in the list?"
       },
@@ -481,10 +585,10 @@
         "startUpgrade": "Update now",
         "listHint": "The list shows the programs on the rig: PINS itself, ASTAP for plate solving and the plugins. “Update now” installs all of them together.",
         "upgradeDuration": "This takes a few minutes, depending on the internet connection. The rig restarts its services in between, so keep the app open until it has finished.",
-        "skipHint": "No internet at the rig right now, or no time? Tap “@:{'components.setupWizard.next'}” and update later under “@:{'components.simpleMode.more.system'}”.",
+        "skipHint": "No internet at the rig right now, or no time? Tap “@:{'components.setupWizard.next'}” and update later under “@:{'components.simpleMode.more.settings'}”.",
         "recheck": "Check again",
-        "checkFailed": "Update check failed: {message}",
-        "upgradeFailed": "Could not start the update: {message}"
+        "checkFailed": "The update check is not available right now. You can still use your equipment and check again later.",
+        "upgradeFailed": "The update could not be started. You can still use your equipment and try again later."
       },
       "mount": {
         "title": "Set up your mount",
@@ -533,6 +637,13 @@
         "altitude": "Altitude",
         "useCurrentLocation": "Use current location",
         "locating": "Getting your location…",
+        "gpsErrors": {
+          "insecure": "The browser only shares your location over a secure connection (https). Enter the coordinates by hand or use the Touch'N'Stars app.",
+          "denied": "Access to your location was denied. Allow it in the settings of your device or browser, or enter the coordinates by hand.",
+          "disabled": "Location is switched off on this device. Switch it on, or enter the coordinates by hand.",
+          "timeout": "Your device found no location in time. Try again, preferably outdoors, or enter the coordinates by hand.",
+          "failed": "Your location could not be determined. Enter the coordinates by hand."
+        },
         "syncDirection": "When the mount connects",
         "save": "Save location",
         "saving": "Saving…",
@@ -734,11 +845,6 @@
     "settings": {
       "title": "Settings",
       "general": "General",
-      "tabs": {
-        "connection": "Connection & Location",
-        "interface": "Interface",
-        "system": "System"
-      },
       "add": "add",
       "coordinates": "GPS Coordinates",
       "save": "Save",
@@ -756,7 +862,6 @@
         "syncError": "Time synchronisation failed. Check the connection to the PINS device.",
         "loadError": "Could not load time information."
       },
-      "connection": "Connection Settings",
       "language": "Language",
       "imageSavePath": {
         "title": "Image Save Path",
@@ -846,9 +951,15 @@
         "sequence": "Sequence",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "Red light",
+        "description": "Shows everything in red, so your eyes stay used to the dark. The moon in the status bar switches it, too.",
+        "limits": "The on-screen keyboard, the system bars and opened selection lists keep their colors. Turn down the screen brightness as well."
+      },
       "keepAwake": {
         "title": "Keep Screen Awake",
-        "description": "Prevent the device from dimming or locking while the app is open."
+        "description": "Prevent the device from dimming or locking while the app is open.",
+        "auto": "It always stays on during polar alignment and focusing, and for 5 minutes after you move the mount by hand."
       },
       "backupRestore": {
         "title": "Backup & Restore",
@@ -889,11 +1000,26 @@
         "title": "Dev Update Channel",
         "description": "Receives test builds from the developer's own repository instead of the official one."
       },
+      "connectionMode": {
+        "title": "Connection mode",
+        "legacy": {
+          "title": "Old: Advanced API",
+          "description": "State and commands go through the Advanced API, which has to be installed."
+        },
+        "compare": {
+          "title": "Compare",
+          "description": "Like the old way, and differences to the Touch'N'Stars plugin are written to the log. Needs the Advanced API and the app open in the foreground."
+        },
+        "v3": {
+          "title": "New: Touch'N'Stars plugin",
+          "description": "State and commands go through the Touch'N'Stars plugin, as far as it supports that."
+        }
+      },
       "showTutorial": "Show Tutorial",
       "plugins": {
-        "title": "Plugin Management",
-        "description": "Manage installed plugins",
-        "author": "Author"
+        "author": "Author",
+        "active": "{count} active",
+        "none": "No plugins available"
       },
       "system": {
         "title": "System Controls",
@@ -1007,12 +1133,12 @@
         "astapDatabaseRecommendedDefault": "Recommended: {id}. Enter focal length, pixel size and sensor size for a recommendation that fits your telescope."
       },
       "equipment": {
-        "title": "Equipment",
-        "description": "Manage your equipment settings"
+        "title": "Equipment"
       },
       "navbarCustomization": {
         "title": "Navbar Customization",
-        "hint": "Drag to reorder. At least one page besides Settings must remain visible."
+        "hint": "Drag to reorder. At least one page besides Settings must remain visible.",
+        "barHint": "The first entries are in the bar: four on a phone, more on a larger screen. The rest is under “More”."
       },
       "itemCustomization": {
         "alwaysVisible": "Always visible",
@@ -1089,7 +1215,43 @@
         "active": "Active",
         "setActive": "Use this rig",
         "delete": "Remove rig"
-      }
+      },
+      "startPage": {
+        "title": "Start page",
+        "equipment": "Equipment"
+      },
+      "areaNavigation": {
+        "title": "Navigation with four areas",
+        "description": "Today, Sky, Plan and Rig instead of one entry per page. All devices, tools and plugins are then under Rig."
+      },
+      "overview": {
+        "search": "Search settings",
+        "empty": "No setting found.",
+        "all": "All settings"
+      },
+      "blocks": {
+        "app": "App",
+        "rig": "Telescope and imaging",
+        "pins": "PINS device"
+      },
+      "areas": {
+        "interface": "Display and controls",
+        "navigation": "Navigation and status bar",
+        "plugins": "Plugins",
+        "updates": "Updates",
+        "appUpdate": "App update",
+        "help": "Backup and help",
+        "guides": "Guides",
+        "connection": "Connection",
+        "location": "Location",
+        "image": "Images and files",
+        "device": "Time, region, storage",
+        "indi": "INDI drivers",
+        "software": "Package source and plugins",
+        "upgrade": "PINS updates",
+        "power": "Restart or shut down"
+      },
+      "updatesCount": "{count} new"
     },
     "alpacaDirect": {
       "title": "Alpaca Direct Settings",
@@ -1157,7 +1319,6 @@
         "onstepPort": "USB port in use by the mount"
       },
       "titleWithDevice": "{device}: {problem}",
-      "summary": "Not connected:",
       "steps": {
         "lost": "If nobody disconnected it on purpose: check that it has power and its cable is plugged in, then connect it again.",
         "lostNetwork": "If nobody disconnected it on purpose: check that it is switched on and in the same network, then connect it again.",
@@ -1267,6 +1428,7 @@
       "disconnectAll": "Disconnect All",
       "connectAllError": "Error connecting all devices",
       "disconnectAllError": "Error disconnecting all devices",
+      "disconnectAllConfirmation": "Disconnect all devices? This interrupts a running sequence, guiding and exposures. A cooled camera is not warmed up first.",
       "filter": {
         "name": "Filterwheel"
       },
@@ -1388,7 +1550,18 @@
       "pauseSequence": "Pause",
       "resetSequence": "Reset sequence",
       "skipToEnd": "Skip to end",
+      "skipToEndConfirmation": "Skip all remaining steps and go straight to the end? The remaining pictures are not taken.",
       "skipCurrentItem": "Skip current item",
+      "skipShort": "Skip",
+      "filesShort": "Load / save",
+      "jumpToRunning": "Go to running step",
+      "itemStatus": {
+        "running": "Running",
+        "finished": "Done",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "disabled": "Off"
+      },
       "lockControls": "Lock",
       "unlockControls": "Unlock",
       "controlsLockedMessage": "Sequence controls are locked while the sequence is running.",
@@ -1484,6 +1657,7 @@
         "estimateHint": "Estimated from count × exposure time, plus about 5 s per frame for download and saving. Slewing, centering and focusing are not included.",
         "finishAt": "Done at",
         "globalTriggers": "Global",
+        "runSettings": "General settings and start",
         "start": "Start",
         "end": "End",
         "nothing": "Nothing",
@@ -1597,13 +1771,18 @@
         "noResults": "No results",
         "recent": "Recently used",
         "recommended": "Recommended",
-        "addItem": "Add item",
-        "addTrigger": "Add trigger",
-        "addCondition": "Add condition",
-        "add": "Add",
-        "item": "Item",
-        "trigger": "Trigger",
-        "condition": "Condition"
+        "groups": {
+          "camera": "Camera & imaging",
+          "mount": "Target & mount",
+          "focus": "Focus & filters",
+          "guiding": "Guiding",
+          "wait": "Wait",
+          "flats": "Flats",
+          "devices": "Devices",
+          "flow": "Structure & tools",
+          "plugins": "Plugins",
+          "all": "All"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1616,14 +1795,10 @@
       "monitor": {
         "settings": {
           "title": "View settings",
-          "showImage": "Show last image",
-          "showImageStats": "Show last image stats",
           "showImgStatsGraph": "Show HFR-Chart",
           "showTimeline": "Show timeline & statistics",
           "showGuiderAfGraph": "Show autofocus-chart",
-          "imageRotation": "Image Rotation",
-          "display_status_under_image": "Show status below image",
-          "sequenceCurrentState": "Show Sequence state"
+          "imageRotation": "Image Rotation"
         }
       },
       "graphControls": {
@@ -1636,7 +1811,6 @@
         "timeDisplay": "Time Range"
       },
       "running": "RUNNING",
-      "imageHistory": "Image History",
       "imageHistoryDelete": {
         "button": "Delete image",
         "confirmTitle": "Delete image from disk?",
@@ -1908,6 +2082,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimuth (°)"
         },
+        "startLivestacking": {
+          "viewOff": "The Livestack page of the app is switched off. Without it you do not see the stack here."
+        },
         "stackFlats": {
           "waitForStack": "Wait for Stack"
         },
@@ -2019,7 +2196,6 @@
     },
     "mount": {
       "title": "Mount",
-      "slew": "Slew",
       "skyChart": {
         "title": "Current mount position",
         "parked": "The mount is parked, so there is no position to chart."
@@ -2045,13 +2221,13 @@
         "home": "Home",
         "set_as_park": "Set as park",
         "trackingMode": "Tracking Mode",
-        "manuellControl": "Manual control",
         "slewRate": "Slew rate",
         "slewRateDriverControlled": "Slew rate is controlled by the driver",
         "slewRateUnavailable": "Connect a mount to adjust the slew rate",
-        "parkedNotice": "Mount is parked — unpark it to change the tracking mode",
+        "slewRateNotReported": "The slew rates of the mount could not be read",
         "parkedShort": "Mount is parked",
         "parkedHint": "Unpark the mount to move it manually",
+        "stopSlewAndSequence": "Stop slew and sequence",
         "siderial": "Sidereal",
         "sync_coordinates_to_mount": "Sync coordinates with mount",
         "errors": {
@@ -2062,7 +2238,11 @@
         "slewRateINDI": "Slewspeed",
         "reverse_axis": "Axis direction",
         "confirmParkTitle": "Park mount",
-        "confirmParkMessage": "Park the mount? This stops tracking and moves the mount to its park position."
+        "confirmParkMessage": "Park the mount? This stops tracking and moves the mount to its park position.",
+        "confirmHomeTitle": "Move to home",
+        "confirmHomeMessage": "Move the mount to its home position? It leaves the current target.",
+        "confirmSetParkTitle": "Set park position",
+        "confirmSetParkMessage": "Use the current position as the park position? This overwrites the previous one."
       },
       "info": {
         "notConnected": "Please connect mount",
@@ -2362,13 +2542,9 @@
     },
     "guider": {
       "notConnected": "Please connect guider",
-      "start": "Start",
-      "startWithCal": "Starting with calibration",
       "stop": "Stop",
       "rms_error": "RMS Error",
       "title": "Guider",
-      "running": "RUNNING",
-      "statusLabel": "Status",
       "settings": "Guider Settings",
       "clearGraph": "Clear graph",
       "clearGraphConfirm": "Clear the guide step history? The graph starts empty and guiding itself keeps running.",
@@ -2395,11 +2571,6 @@
       "guidingStartTimeout": "Guiding Start Timeout (s)",
       "roiPercentage": "ROI Percentage to Find Guide Star (%)",
       "status": {
-        "looping": "Looping",
-        "lostLock": "Lost Lock",
-        "guiding": "Guiding",
-        "stopped": "Stopped",
-        "calibrating": "Calibrating",
         "unknown": "Unknown"
       },
       "calibrationAssistant": {
@@ -2580,8 +2751,8 @@
           }
         },
         "starComponents": {
-          "show": "Show Star Components",
-          "hide": "Hide Star Components"
+          "show": "Show star",
+          "hide": "Hide star"
         },
         "autoSelectStar": "Auto-select guide star",
         "resetZoom": "Reset Zoom",
@@ -2678,7 +2849,8 @@
           "settings": "Settings",
           "dashboard": "Guiding",
           "coach": "Coach",
-          "incidents": "Incidents"
+          "incidents": "Incidents",
+          "analysis": "Analysis"
         },
         "strip": {
           "dismissError": "Dismiss this error",
@@ -2763,17 +2935,16 @@
             "South": "gear S",
             "Floating": "gear floating",
             "Unknown": "gear ?"
-          }
+          },
+          "details": "All values",
+          "weakStar": "The guide star is weak (SNR {snr}). A longer exposure or more gain helps, clouds may be the reason."
         },
         "controls": {
-          "loop": "Loop",
           "stop": "Stop",
-          "guide": "Guide",
           "calibrate": "Calibrate",
           "pause": "Pause",
           "resume": "Resume",
           "dither": "Dither",
-          "clearCalibration": "Clear cal.",
           "ditherTitle": "Dither",
           "ditherPixels": "Amount (guide pixels)",
           "ditherRaOnly": "RA only",
@@ -2823,7 +2994,7 @@
           "stretch_high": "High",
           "overlay": "Show/hide star overlay",
           "resetZoom": "Reset zoom",
-          "noFrame": "No guide frame yet. Press Loop to start exposures.",
+          "noFrame": "No guide frame yet. “Only take pictures” starts the exposures.",
           "imageFailed": "Loading the guide frame failed",
           "starCount": "{count} stars",
           "age": "{seconds} s ago",
@@ -2858,18 +3029,18 @@
             "useStar": "Guide on this star",
             "useStarHere": "Guide on the star here",
             "waiting": "Choosing it on the next frame…",
-            "done": "Guide star chosen, with {count} secondary stars around it. Press Guide to start guiding.",
+            "done": "Guide star chosen, with {count} secondary stars around it. You can start guiding now.",
             "close": "Close",
             "unavailable": {
-              "guiding": "Stop guiding and press Loop to choose another guide star.",
-              "notLooping": "Press Loop to choose a guide star.",
+              "guiding": "To choose another guide star, stop guiding and tap “Only take pictures”.",
+              "notLooping": "To choose a guide star, tap “Only take pictures”.",
               "coach": "Not while the Guiding Coach is running."
             },
             "errors": {
               "NoStar": "No usable star there. Tap right on a star; very faint stars can't be used.",
               "NearEdge": "This star is too close to the edge of the frame to be tracked.",
               "Busy": "The guider is busy guiding, calibrating or running the Guiding Coach. Stop guiding first.",
-              "NotLooping": "Press Loop first: the guide star is chosen on a looping frame.",
+              "NotLooping": "Tap “Only take pictures” first: the guide star is chosen while the camera takes pictures.",
               "Cancelled": "Not chosen: looping stopped, or another star was chosen meanwhile.",
               "TimedOut": "No new guide frame arrived. Is the guide camera still exposing?"
             }
@@ -3311,7 +3482,7 @@
             "Guiding": "Guiding",
             "Algorithms": "Algorithms",
             "Calibration": "Calibration",
-            "Dither": "Dither",
+            "Dither": "Dither and settling",
             "Safety": "Safety",
             "Incidents": "Incidents"
           },
@@ -3358,67 +3529,67 @@
             "Offset": "Offset",
             "Binning": "Binning",
             "FocalLengthMm": "Guide focal length",
-            "PixelSizeUm": "Pixel size override",
+            "PixelSizeUm": "Pixel size (by hand)",
             "NoiseReduction": "Noise reduction",
             "UseDarkLibrary": "Use dark library",
             "PulseOutput": "Guide output",
             "MultiStar": "Multi-star guiding",
-            "MaxStars": "Max guide stars",
-            "MinSnr": "Min star SNR",
-            "SearchRegion": "Search region",
-            "MinHfd": "Min star HFD",
-            "MaxHfd": "Max star HFD",
-            "MassChangeEnabled": "Star mass change detection",
-            "MassChangeThreshold": "Mass change threshold",
-            "PrimaryDropoutFallback": "Keep guiding on secondaries",
-            "SaturationAdu": "Saturation ADU",
+            "MaxStars": "Most guide stars",
+            "MinSnr": "Smallest star signal (SNR)",
+            "SearchRegion": "Search field around the star",
+            "MinHfd": "Smallest star size (HFD)",
+            "MaxHfd": "Largest star size (HFD)",
+            "MassChangeEnabled": "Detect sudden brightness changes",
+            "MassChangeThreshold": "Allowed brightness change",
+            "PrimaryDropoutFallback": "Keep guiding on other stars",
+            "SaturationAdu": "Saturated from (ADU)",
             "RaAlgorithm": "RA algorithm",
             "RaAggression": "RA aggression",
             "RaHysteresis": "RA hysteresis",
             "RaLowpass2Aggressiveness": "RA Lowpass2 aggressiveness",
-            "RaMinMove": "RA min move",
+            "RaMinMove": "Smallest RA correction",
             "RaCorrectionPace": "RA correction pace",
-            "PeriodicErrorPrediction": "Periodic error prediction",
-            "WormPeriodUnit": "RA worm given in",
-            "WormTeeth": "RA worm wheel teeth",
-            "WormPeriodSeconds": "RA worm period",
+            "PeriodicErrorPrediction": "Predict periodic error",
+            "WormPeriodUnit": "Worm given in",
+            "WormTeeth": "Worm wheel teeth",
+            "WormPeriodSeconds": "Worm period",
             "ForgetPeriodicError": "Forget periodic error",
             "DecAlgorithm": "Dec algorithm",
             "DecAggression": "Dec aggression",
             "DecHysteresis": "Dec hysteresis",
             "DecLowpass2Aggressiveness": "Dec Lowpass2 aggressiveness",
-            "DecFastSwitch": "Dec fast switch",
-            "DecMinMove": "Dec min move",
+            "DecFastSwitch": "Switch Dec direction quickly",
+            "DecMinMove": "Smallest Dec correction",
             "DecCorrectionPace": "Dec correction pace",
-            "DecGuideMode": "Dec guide mode",
-            "MaxRaDurationMs": "Max RA pulse",
-            "MaxDecDurationMs": "Max Dec pulse",
-            "MinPulseMs": "Min pulse",
-            "SimultaneousPulses": "Simultaneous RA and Dec pulses",
-            "BacklashCompensation": "Dec backlash compensation",
+            "DecGuideMode": "Dec directions",
+            "MaxRaDurationMs": "Longest RA pulse",
+            "MaxDecDurationMs": "Longest Dec pulse",
+            "MinPulseMs": "Shortest pulse",
+            "SimultaneousPulses": "RA and Dec pulses at once",
+            "BacklashCompensation": "Compensate Dec backlash",
             "BacklashPulseMs": "Dec backlash pulse",
-            "PulseModel": "Pulse model",
+            "PulseModel": "Learn pulse effect from dithers",
             "CalibrationStepMs": "Calibration step",
             "ReuseCalibration": "Reuse calibration",
-            "AssumeOrthogonal": "Assume Dec orthogonal",
-            "DecCompensation": "Declination compensation",
+            "AssumeOrthogonal": "Assume RA and Dec at right angles",
+            "DecCompensation": "Adapt to the declination",
             "DecFlipRequired": "Reverse Dec after meridian flip",
-            "VerifyDecAfterFlip": "Post-flip Dec self-check",
+            "VerifyDecAfterFlip": "Check Dec after meridian flip",
             "RotatorTurnsGuideCamera": "Rotator turns the guide camera",
             "DitherMode": "Dither mode",
             "DitherScale": "Dither scale",
-            "FastRecenter": "Fast recenter after dither",
-            "ReacquireTimeoutSec": "Lost star timeout",
-            "MaxPulseDutyPercent": "Max correction duty",
-            "PauseWhenSlewing": "Pause while mount slews",
-            "PauseWhenTrackingOff": "Pause when tracking is off",
+            "FastRecenter": "Return quickly after a dither",
+            "ReacquireTimeoutSec": "Search a lost star for",
+            "MaxPulseDutyPercent": "Highest share of correction time",
+            "PauseWhenSlewing": "Pause while the mount slews",
+            "PauseWhenTrackingOff": "Pause without tracking",
             "SaveGuideLog": "Write guide log",
             "IncidentRecorder": "Record incidents",
-            "IncidentBudgetMb": "Incident disk budget",
+            "IncidentBudgetMb": "Disk space for incidents",
             "SimulatorScenario": "Simulator scenario",
             "SimulateFault": "Simulate a fault",
             "BacklashModel": "Dec backlash model",
-            "BacklashRemeasureAfterSlewDeg": "Re-measure Dec play after a slew of"
+            "BacklashRemeasureAfterSlewDeg": "Re-measure backlash after a slew of"
           },
           "descriptions": {
             "GuideSource": "Where the guide frames come from. Guide camera: the camera in the guide camera slot of the equipment. Simulator: a built-in simulation of mount, sky and camera, to try the guider without hardware or in daylight.",
@@ -3492,6 +3663,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "The play model works only with the Predictive Dec algorithm; the fixed pulse is used for now. Switch \"Dec algorithm\" to Predictive in these settings to use it.",
             "wormPeriodOutOfRange": "Outside 180 to 1200 s: the guider doesn't use this period and detects it from the guide frames."
+          },
+          "automatic": "Automatic",
+          "changedCount": "{count} changed",
+          "changed": "Changed from the default",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "Both axes"
+          },
+          "settle": "Settling",
+          "axisLabels": {
+            "algorithm": "Algorithm",
+            "aggression": "Aggression",
+            "hysteresis": "Hysteresis",
+            "lowpass2": "Lowpass2 aggression",
+            "minMove": "Smallest correction",
+            "correctionPace": "Correction pace",
+            "maxPulse": "Longest pulse",
+            "guideMode": "Directions",
+            "fastSwitch": "Switch direction quickly",
+            "backlashCompensation": "Compensate backlash",
+            "backlashPulse": "Backlash pulse",
+            "backlashModel": "Backlash model"
           }
         },
         "darks": {
@@ -4381,8 +4575,23 @@
             "learnedTakeUps": "How many crossings of the play the learned values are based on. Older ones count less, so the model follows a play that changes during the night. The higher the number, the more reliable the learned play.",
             "lastCompensation": "How much the model lengthened the last Dec correction to cross the play still left on that side. 0 ms means the gear already rested against the right side."
           }
+        },
+        "progress": {
+          "settling": "Settling: {distance} px, {time}/{settleTime} s",
+          "settled": "Settled",
+          "calibrating": "Calibrating: {step}",
+          "starting": "Calibration is starting",
+          "complete": "Calibration complete",
+          "step": "{direction}, step {step}",
+          "stepDistance": "{direction}, step {step} ({distance} px)",
+          "clearing": "Clearing backlash, step {step}",
+          "play": "Measuring Dec backlash, {direction} {ms} ms",
+          "playMeasured": "Dec backlash measured",
+          "playNotMeasured": "Dec backlash not measured: {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "Calibrate and start",
+      "onlyPictures": "Only take pictures"
     },
     "guideCamera": {
       "title": "Guide Camera",
@@ -4432,24 +4641,40 @@
       "move": "Move",
       "start_autofocus": "Start autofocus",
       "cancel_autofocus": "Cancel autofocus",
-      "autofocus_graph": "Autofocus graph",
-      "autofocus_error": "Autofocus error",
       "please_connect_focuser": "Please connect focuser",
       "current_position": "Current position:",
-      "temperature": "Temperature:",
       "moving": "Moving",
-      "stopped": "Stopped",
       "autofocus_active": "Autofocus active",
       "autofocus": "Autofocus",
       "last_autofocus": "Last autofocus",
-      "graph": {
-        "measurePoints": "Measure Points",
-        "quadraticTrendline": "Quadratic Trendline",
-        "hyperbolicTrendline": "Hyperbolic Trendline",
-        "quadraticMin": "Quadratic Min",
-        "hyperbolicMin": "Hyperbolic Min",
-        "value": "Value",
-        "invalidDate": "Invalid Date"
+      "ready": "Ready",
+      "stop": "Stop",
+      "goTo": "Go to…",
+      "moveLocked": "The focuser cannot be moved by hand during the autofocus.",
+      "last": {
+        "none": "No autofocus has been run yet",
+        "since": "Since then",
+        "details": "Details"
+      },
+      "run": {
+        "firstPoint": "The first point appears after the first exposures",
+        "noPoints": "No points were measured",
+        "start": "Measuring the starting value",
+        "point": "Point {current} of about {total}",
+        "check": "Checking the result",
+        "moving": "Focuser is moving",
+        "position": "Position",
+        "lastHfr": "Last HFR",
+        "bestHfr": "Best HFR",
+        "found": "Focus found",
+        "before": "Before",
+        "change": "Change",
+        "duration": "Duration",
+        "notFound": "No focus found",
+        "goesBack": "The focuser returns to where it was.",
+        "goesBackTo": "The focuser returns to {position}.",
+        "log": "Messages",
+        "bySequence": "The sequence runs this autofocus. Pause the sequence to end it."
       },
       "IsStalled": "Stalled",
       "HeatingPower": "Heating Power:",
@@ -4542,7 +4767,8 @@
         "cropCardTitle": "Image area and star count",
         "cropCardHf": "Hocus Focus uses this crop for every star measurement, its autofocus included, as long as Use AutoFocus Crop is on. The brightest stars limit also applies to its autofocus.",
         "starDetectionTitle": "Star detection (Hocus Focus)",
-        "starDetectionHf": "How Hocus Focus finds and measures the stars in each image."
+        "starDetectionHf": "How Hocus Focus finds and measures the stars in each image.",
+        "filterOffsetsOff": "While this is off, N.I.N.A. does not use the focus offsets of the filters."
       },
       "indi": {
         "settings": "Focuser Settings"
@@ -5327,44 +5553,74 @@
     "dome": {
       "title": "Dome",
       "azimuth": "Azimuth",
-      "slewing": "Slewing",
-      "slewing_stopped": "Slewing stopped",
-      "following": "Following",
-      "following_stopped": "Following stopped",
-      "at_home": "Home",
-      "not_at_home": "Not at home",
-      "park": "Park",
-      "unpark": "Unpark",
       "shutter_close": "Shutter closed",
       "shutter_open": "Shutter open",
       "control": {
         "open": "Open shutter",
         "close": "Close shutter",
-        "stop": "Stop shutter movement",
         "errors": {
           "open": "Error open shutter",
           "close": "Error close shutter",
           "stop": "Error stop shutter",
           "park": "Error Park",
           "sync": "Error sync",
-          "stop_slew": "Error stop slew",
           "slew": "Error slew",
           "home": "Error home",
-          "follow": "Error follow Telescope"
+          "follow": "Error follow Telescope",
+          "set_park": "Error setting the park position"
         },
-        "slew": "Slew",
-        "slew_label": "Slew to degrees",
+        "slew": "Turn",
+        "slew_label": "Turn to azimuth (°)",
         "follow": "Dome follow telescope",
         "sync": "Sync with telescope",
         "park": "Park",
-        "home": "Home"
+        "home": "Home",
+        "stop_all": "Stop",
+        "set_park": "Set park position"
       },
       "please_connect_dome": "Please connect the dome",
-      "is_sync": "Sync",
-      "not_sync": "Not sync",
       "indi": {
         "settings": "Dome Settings"
-      }
+      },
+      "shutter_opening": "Shutter opening …",
+      "shutter_closing": "Shutter closing …",
+      "shutter_error": "Shutter reports an error",
+      "shutter_unknown": "Shutter position unknown",
+      "turning": "Turning",
+      "standing": "Not turning",
+      "in_home": "At home position",
+      "parked": "Parked",
+      "shutter_unanswered": "The shutter does not move. N.I.N.A. may have refused it: unsafe weather, safety monitor not connected, mount not parked or not connected. The reason is in N.I.N.A.",
+      "unanswered": "The dome reports no movement. Look in N.I.N.A. for the reason.",
+      "follow_needs_shutter": "N.I.N.A. lets the dome follow only while the shutter is open.",
+      "follow_needs_mount": "The dome can follow only when the mount is connected.",
+      "follow_needs_radius": "N.I.N.A. can only let the dome follow when it knows the dome radius. Enter it under \"Dimensions\".",
+      "geometry": {
+        "title": "Dimensions",
+        "hint": "N.I.N.A. calculates from these where the opening has to be. Lengths in mm.",
+        "radius": "Dome radius (mm)",
+        "radius_help": "From the center to the rim of the dome, measured along the base.",
+        "gem_axis": "Declination axis length (mm)",
+        "gem_axis_help": "Distance from the right ascension axis to the center of the telescope opening on an equatorial mount. 0 for an alt-azimuth mount.",
+        "lateral_axis": "Sideways offset (mm)",
+        "lateral_axis_help": "With telescopes side by side: distance from the saddle to the center of the telescope. Positive is to the right, looking along the telescope.",
+        "east_west": "Mount east/west (mm)",
+        "east_west_help": "How far the center of the mount is from the center of the dome. Positive is to the east.",
+        "north_south": "Mount north/south (mm)",
+        "north_south_help": "How far the center of the mount is from the center of the dome. Positive is to the north.",
+        "up_down": "Mount height (mm)",
+        "up_down_help": "How far the center of the mount is above the base of the dome. Negative is below.",
+        "tolerance": "Azimuth tolerance (°)",
+        "tolerance_help": "The dome turns only when the opening is off by more than this."
+      },
+      "follow_ends_with_stop": "If it cannot be switched off here, Stop ends it.",
+      "follow_aligned": "The opening is in front of the telescope.",
+      "follow_not_aligned": "The opening is not in front of the telescope yet.",
+      "slew_ends_follow": "Turning by hand ends the following.",
+      "stop_hint": "Stop halts the whole dome and ends the following.",
+      "confirm_open": "Open the dome shutter now?",
+      "confirm_close": "The mount is not parked or not connected. The roof could hit the telescope. Close it anyway?",
+      "confirm_set_park": "Use the current position as the park position of the dome? This overwrites the previous one."
     },
     "safetyMonitor": {
       "indi": {
@@ -5372,6 +5628,11 @@
       }
     },
     "camera": {
+      "defaults": {
+        "title": "Capture",
+        "hint": "Gain and offset also apply to exposures in the sequence, except those with values of their own. Binning is set in the sequence for each exposure.",
+        "locked": "Binning and readout mode can be changed once the exposure is done."
+      },
       "connect": "Please connect camera",
       "settings": "Settings",
       "capture_running": "Capture running",
@@ -5443,23 +5704,33 @@
       "tab_filter": "Filter",
       "tab_snapshot": "Save & Solve",
       "imageTimeoutTitle": "No image received",
-      "imageTimeout": "The image did not arrive in time."
+      "imageTimeout": "The image did not arrive in time.",
+      "capture": {
+        "series": "Series",
+        "start": "Take a picture",
+        "startSeries": "Start the series",
+        "stop": "Stop",
+        "time": "Time",
+        "typeValue": "Type a value",
+        "gainFixed": "This camera offers no other gain.",
+        "locked": "Can be changed once the picture is done.",
+        "moveHint": "Moves while you hold it"
+      },
+      "tools": {
+        "title": "More tools",
+        "center": "Center here",
+        "centerHint": "Plate solve the image first.",
+        "crosshair": "Crosshair",
+        "stats": "Image statistics",
+        "rotate": "Rotate image",
+        "download": "Download image"
+      }
     },
     "tppa": {
-      "title": "Three Point Polar Alignment",
       "camera_mount_required": "Camera must be connected",
       "start_alignment": "Start Alignment",
-      "stop_alignment": "Stop Alignment",
-      "altitude_error": "Altitude Error:",
-      "azimuth_error": "Azimuth Error:",
-      "total_error": "Total Error:",
-      "error_values_missing": "Missing error values",
-      "waiting_for_values": "Waiting for the first measurement…",
-      "unknown_response_format": "Unknown response format",
       "east": "East",
       "west": "West",
-      "down": "Down",
-      "up": "Up",
       "not_available": "Not available",
       "warn_huge_title": "Calculated error is huge",
       "warn_huge_body": "Either the mount is far off alignment or the calculation could not determine the result. Check site location, confirm the mount is roughly pointing to the pole, and that only the RA axis was moved between the three measurement points.",
@@ -5469,19 +5740,10 @@
       "warn_dec_spread_body": "The mount's reported declination changed by {arcsec}\" between measurements. This may affect polar alignment accuracy — ensure only the RA axis moves during measurement.",
       "warn_east_west_title": "Correction field within {deg}° of East/West",
       "warn_east_west_body": "The current field is within 5° of exact East or West. If the live solution is unstable, slew to a field farther from East/West and rerun.",
-      "running": "RUNNING",
-      "movingToStart": "Moving to the start…",
-      "plate_solve_start": "Platesolve start",
-      "plate_solve_ok": "Platesolve successful",
-      "plate_solve_error": "Platesolve error",
-      "slewing_first_position": "Slewing to first position",
-      "slewing_next_position": "Slewing to next position",
       "capture_running": "Exposure running",
       "last_messages": "Last messages",
       "settings": {
-        "title": "TPPA Settings",
-        "StartFromCurrentPosition": "Start from current position?",
-        "DirectionEast": "Direction East",
+        "title": "Settings",
         "camera_settings": "Camera Settings",
         "camera_settings_hint": "Leave empty for @:{'general.backendName'} defaults",
         "exposure_time": "Exposure Time (s)",
@@ -5489,22 +5751,27 @@
         "filter": "Filter",
         "filter_default": "Default",
         "binning": "Binning",
-        "nina_default": "@:{'general.backendName'} Default",
-        "ManualMode": "Manual mode"
+        "start": "Start",
+        "byHand": "Turn the mount by hand",
+        "byHandHint": "For mounts without a motor or a connection",
+        "fromHere": "Start where the telescope points",
+        "fromHereHint": "Otherwise it slews close to the celestial pole",
+        "DirectionEast": "Direction East",
+        "finish": "Finish",
+        "autoFinish": "Finish by itself",
+        "autoFinishHint": "Ends at the first reading below the limit. Measure again after tightening the screws.",
+        "finishBelow": "Total error below (′)",
+        "measurement": "Measurement",
+        "advanced": "Advanced"
       },
       "pins_settings": {
-        "title": "PINS TPPA Settings",
-        "movement": "Movement",
-        "offsets": "Offsets",
-        "behavior": "Behavior",
         "default_move_rate": "Max Move Rate (°/s)",
-        "default_east_direction": "Default East Direction",
+        "default_east_direction": "Turn towards the east",
         "move_timeout_factor": "Move Timeout Factor",
-        "default_target_distance": "Default Target Distance (°)",
-        "default_search_radius": "Default Search Radius (°)",
+        "default_target_distance": "Distance between the points (°)",
+        "default_search_radius": "Search radius (°)",
         "default_azimuth_offset": "Azimuth Offset (°)",
         "default_altitude_offset": "Altitude Offset (°)",
-        "alignment_tolerance": "Alignment Tolerance",
         "refraction_adjustment": "Refraction Adjustment",
         "stop_tracking_when_done": "Stop Tracking When Done",
         "settle_time": "Settle Time (s)",
@@ -5518,31 +5785,26 @@
         "help_default_search_radius": "The search radius in degrees for your plate solver during TPPA. Should be larger than your initial polar alignment error, but not too large to ensure quick solves.",
         "help_default_azimuth_offset": "The azimuth offset in degrees from the pole position to start from for the first measurement point.",
         "help_default_altitude_offset": "The altitude offset in degrees from the pole position to start from for the first measurement point.",
-        "help_alignment_tolerance": "When set to a non-zero value, the polar alignment routine automatically completes when the error is below this tolerance (in arcminutes).",
         "help_refraction_adjustment": "When enabled, the application will factor in atmospheric refraction based on your location, elevation and current weather conditions. Uses standard atmospheric parameters if no weather source is connected.",
         "help_stop_tracking_when_done": "When enabled, the mount will stop tracking after polar alignment is finished. Disable if you want your mount to continue tracking.",
         "help_settle_time": "When using automated adjustments, specifies the amount of time in seconds to wait after each movement.",
         "help_auto_pause": "Automatic pause setting for the polar alignment procedure.",
         "help_log_error": "When enabled, a log file will be created with the polar alignment error adjustments and continuous errors after each adjustment."
       },
-      "error_modal": {},
-      "tppa": "TPPA",
       "problem": {
         "cannotStart": "Polar alignment cannot start",
         "refused": "The rig refused to start the polar alignment",
         "noLocation": "The rig does not know its location. Set latitude and longitude first, the calculation depends on them.",
         "noDatabase": "No star map is installed, so no picture can be plate solved. Install one and start again.",
         "notSent": "The start did not reach the rig. Check the connection and tap Start again.",
+        "notStoppedTitle": "The alignment may still be running",
+        "notStopped": "The stop did not reach the rig. Check the connection and tap Stop again.",
+        "failed": "The polar alignment failed",
+        "commandFailed": "The polar alignment did not carry out the command",
         "startSlewFailed": "The telescope could not move to the start position. Check the mount and tap Start again."
       },
       "trackingOffAfterStop": "Polar alignment switched tracking off when it stopped.",
       "resumeTracking": "Turn tracking back on",
-      "goodEnoughHint": "A total error below 1′ (one arc minute) is good. Once it is reached, stop the alignment.",
-      "tabSimple": "Polar alignment",
-      "simpleIntroMove": "First the mount moves by itself to a start position near the celestial pole, then it turns twice a little around its axis while it takes pictures. Check that the cables are long enough and nothing is in the way.",
-      "simpleIntroAdjust": "Then this page shows which way to turn the altitude and azimuth knobs. The numbers update after every picture. Keep adjusting until the total error is below 1′ (one arc minute), then stop the alignment yourself.",
-      "adjustHint": "Turn the altitude and azimuth knobs a little at a time the way the arrows point. The numbers update after every picture.",
-      "lastMeasurement": "Last measurement",
       "markedDone": "Polar alignment is marked as done for tonight.",
       "confirmStartTitle": "Start polar alignment?",
       "confirmStartMessage": "The mount now moves to the start position near the celestial pole and turns during the measurement. Check that the cables are long enough and nothing is in the way.",
@@ -5552,45 +5814,122 @@
         "captureRetry": "The picture failed, trying again…",
         "solveRetry": "Plate solving failed, trying again…",
         "nextPoint": "Moving to the next point",
-        "firstPoint": "Measuring the first point",
-        "secondPoint": "Measuring the second point",
-        "finalPoint": "Measuring the third point",
         "waitMount": "Waiting for the mount to stop",
         "waitDome": "Waiting for the dome",
         "settling": "Letting the mount settle",
         "slewInitial": "Moving to the start position",
         "movingAxis": "Turning the axis",
-        "solveAttempt": "Plate solving the picture…"
+        "solveAttempt": "Plate solving the picture…",
+        "turnAxis": "Turn the RA axis",
+        "turnedEnough": "Turned far enough",
+        "calculating": "Calculating the error…"
+      },
+      "goodEnough": "Good enough, you can stop",
+      "pause": "Pause",
+      "resume": "Resume",
+      "altitude": "Altitude",
+      "azimuth": "Azimuth",
+      "lastResult": "Last result",
+      "intro": {
+        "measure": "Measure",
+        "measureAuto": "The mount moves to three points by itself.",
+        "measureManual": "You turn the RA axis twice. This page tells you how far.",
+        "adjust": "Adjust",
+        "adjustText": "You turn the altitude and azimuth knobs until the dot sits in the green center.",
+        "startsNearPole": "Starts close to the celestial pole",
+        "startsHere": "Starts where the telescope points",
+        "byHand": "You turn the mount by hand"
+      },
+      "measuring": "Measuring",
+      "point": "Point {number} of 3",
+      "paused": "Paused",
+      "dontAdjust": "Do not touch the knobs yet. The mount moves on by itself.",
+      "manual": {
+        "turn": "Turn the RA axis",
+        "stop": "Stop turning",
+        "turnHint": "Turn slowly and always in the same direction. Do not touch the altitude and azimuth knobs yet.",
+        "turnBlind": "Always turn in the same direction, a little at a time. The value changes with the next picture.",
+        "holdStill": "Do not move the mount now.",
+        "moveMount": "Move the mount"
+      },
+      "age": "{seconds} s ago",
+      "notSolved": "Picture not solved, trying again",
+      "totalSince": "Total error · {value} at the start",
+      "turn": {
+        "up": "up",
+        "down": "down",
+        "west": "to the west",
+        "east": "to the east",
+        "fits": "fits"
+      },
+      "finish": "Done",
+      "end": "Stop",
+      "result": {
+        "good": "Polar alignment is good",
+        "notGood": "Not good enough yet",
+        "notGoodHint": "Below 1′ is good. Measure again and turn the knobs further.",
+        "before": "Before",
+        "finishedBelow": "Finished by itself: total error below {limit}′",
+        "again": "Measure again"
       }
     },
     "slewAndCenter": {
-      "title": "Slew and Center",
-      "LastSelectedImageSource_wrong": "Please select offline sky map as image source in @:{'general.backendName'} / Framing",
-      "ra": "RA:",
-      "dec": "Dec:",
-      "ra_placeholder": "RA 03:47:28.2",
-      "dec_placeholder": "Dec +24:06:19",
-      "slew": "Slew",
-      "slew_and_center": "Slew and Center",
-      "errors": {
-        "invalidRAInput": "Invalid RA input.",
-        "invalidDECInput": "Invalid DEC input.",
-        "apiResponseError": "Error in API response:",
-        "mountInfoError": "Error fetching mount information:",
-        "invalidAltInput": "Invalid alt input.",
-        "invalidAzInput": "Invalid az input.",
-        "invalidInputTitle": "Invalid input"
+      "goToTarget": "Go to target",
+      "stop": "Stop",
+      "modeTitle": "How to go to the target",
+      "noRotator": "No rotator connected",
+      "modes": {
+        "slew": {
+          "title": "Slew only",
+          "short": "slew only",
+          "hint": "Fast. The target may be a little off the middle."
+        },
+        "center": {
+          "title": "Slew and center (recommended)",
+          "short": "with centering",
+          "hint": "Takes test pictures and corrects until the target is in the middle."
+        },
+        "rotate": {
+          "title": "Center and rotate the camera",
+          "short": "with centering and rotating",
+          "hint": "Also turns the rotator to the chosen angle."
+        }
       },
-      "visibleStars": "Visible Star Search",
-      "alt": "Alt:",
-      "az": "Az:",
+      "steps": {
+        "slewing": "Slewing …",
+        "centering": "Centering …",
+        "rotating": "Rotating …"
+      },
+      "slew": "Slew",
       "slew_modal": {
         "deviation_target": "Deviation to the target:"
       },
       "failed": "Slew or centering failed",
       "centeredTitle": "Target centered",
       "centered": "The target is in the middle of the picture.",
-      "centeredNamed": "{name} is in the middle of the picture."
+      "centeredNamed": "{name} is in the middle of the picture.",
+      "run": {
+        "steps": {
+          "slew": "The mount is slewing to the target",
+          "check": "Checking test picture {number}",
+          "correct": "The mount is correcting the position",
+          "rotate": "The camera is being rotated"
+        },
+        "distance": "Off target by",
+        "allowed": "Allowed",
+        "angle": "Camera angle",
+        "firstAttempt": "How far off the target is shows after the first test picture",
+        "noAttempts": "No test picture was checked",
+        "notSolved": "Position not recognized",
+        "positionKnown": "Position recognized",
+        "solved": "Position recognized",
+        "cancelled": "Cancelled before the target was centered.",
+        "failed": "Target not centered",
+        "notSolvedHint": "The position could not be recognized in the picture. Clouds, a tree, poor focus or a wrong focal length are the usual reasons.",
+        "endedEarly": "Slewing or centering ended before the target was in the middle.",
+        "cancel": "Cancel centering",
+        "bySequence": "The sequence centers this target. Pause the sequence to end it."
+      }
     },
     "filterwheel": {
       "title": "Filter Wheel",
@@ -5617,7 +5956,27 @@
         "Calibrate": "Calibrate",
         "commandFailed": "Command not supported by this device",
         "SlotNum": "Number of Slots",
-        "slotNumDefault": "Default"
+        "slotNumDefault": "Default",
+        "useDefault": "Use the default",
+        "offsetValue": "Offset {value}",
+        "exposureOwn": "AF {seconds} s",
+        "exposureDefault": "AF {seconds} s (default)",
+        "swap": "Swap places",
+        "swapQuestion": "{filter} moves to position {position}, {other} to position {otherPosition}. The filters have to sit in the wheel this way. Load an open sequence again afterwards.",
+        "swapBinning": "Their binnings differ and stay with the position; change them in N.I.N.A.",
+        "swapLocked": "The position cannot be changed while a sequence runs or the wheel turns."
+      },
+      "offsets": {
+        "title": "Focus offsets",
+        "measure": "Measure offsets",
+        "hint": "Focuses with every filter several times and works out the offsets from it.",
+        "running": "Measuring: {filter}, filter {current} of {total}, iteration {loop} of {loops}",
+        "show": "Show measurement",
+        "pending": "The measurement is done. Its offsets are not in the profile yet.",
+        "review": "Check result",
+        "failed": "The last measurement failed: {reason}",
+        "locked": "The filters can be changed again once the measurement has ended and its result was accepted or discarded.",
+        "unavailable": "This version of the plugin cannot measure filter offsets."
       },
       "indi": {
         "settings": "Filter Wheel Settings"
@@ -5633,20 +5992,16 @@
     },
     "rotator": {
       "title": "Rotator",
-      "label": "Rotator",
       "move": "Move",
-      "control": "Control",
       "please_connect_rotator": "Please connect rotator",
       "connected": "Connected",
       "disconnected": "Disconnected",
       "currentPosition": "Current Position",
       "moving": "Moving",
       "stationary": "Stationary",
-      "stepSize": "Step Size",
       "solvedPositionAngle": "Solved sky angle",
       "settings": {
         "title": "Settings",
-        "basic": "Basic Settings",
         "QUARTER": "90°",
         "HALF": "180°",
         "FULL": "360°",
@@ -5656,22 +6011,33 @@
         "OvershootDirection": "Overshoot Direction",
         "OvershootAngle": "Overshoot Angle",
         "Backlash": "Backlash",
-        "ResetPosition": "Reset zero position"
+        "ResetPosition": "Reset zero position",
+        "confirmReset": "Use the current position of the rotator as its zero position? This cannot be undone."
       },
       "indi": {
         "settings": "Rotator Settings"
-      }
+      },
+      "target": "Turn to (°)",
+      "stop": "Stop",
+      "reverse": "Reverse direction",
+      "adjusted": "Outside the allowed range, N.I.N.A. turns to {angle} instead. The picture has the same frame there.",
+      "range": "Allowed range: {from} to {to}"
     },
     "flat": {
       "please_connect_flatDevice": "Please connect the flat device",
-      "device_name": "Name:",
-      "cover_state": "Cover State:",
-      "light_state": "Light State:",
-      "brightness": "Brightness:",
-      "toggle_light": "Light:",
       "cover": {
-        "close": "close cover",
-        "open": "open cover"
+        "close": "Close cover",
+        "open": "Open cover",
+        "opening": "Cover opening …",
+        "closing": "Cover closing …",
+        "state": {
+          "open": "Cover open",
+          "closed": "Cover closed",
+          "between": "Cover neither open nor closed",
+          "error": "Cover reports an error",
+          "unknown": "Cover position unknown"
+        },
+        "unanswered": "The cover did not get there within a minute. Look in N.I.N.A. for the reason."
       },
       "title": "Flatpanel",
       "settings": {
@@ -5690,12 +6056,15 @@
           "brightness": "Brightness",
           "time": "Time (s)",
           "confirmTitle": "Remove Setting",
-          "confirmMessage": "Are you sure you want to remove this trained flat exposure setting?"
+          "confirmMessage": "Are you sure you want to remove this trained flat exposure setting?",
+          "add": "Add exposure",
+          "empty": "No exposures yet. N.I.N.A. adds them when it takes flats with this panel."
         }
       },
       "indi": {
         "settings": "Flat Device Settings"
-      }
+      },
+      "light": "Light"
     },
     "flatassistant": {
       "title": "Flat assistant",
@@ -5703,7 +6072,6 @@
       "target_name": "Target name",
       "target_name_from_favorites": "Take name from favorites",
       "count": "Flats to take",
-      "darks_to_take": "Darkflats to take",
       "exposure_time": "Exposure time",
       "min_exposure_time": "Min exposure time",
       "max_exposure_time": "Max exposure time",
@@ -5712,11 +6080,7 @@
       "max_brightness": "Max brightness",
       "histogram_mean_target": "Histogram mean target",
       "mean_tolerance": "Mean tolerance",
-      "completed_recordings": "Completed recordings:",
-      "status_running_flats": "Running: {completed} / {total} flats",
-      "status_running_darks": "Running: {completed} / {total} darks",
       "status_running_unknown": "Determining…",
-      "filter_label": "Filter",
       "status_success_flats": "Done - {count} flats captured",
       "status_success_darks": "Done - {count} darks captured",
       "status_completed_flats": "Completed",
@@ -5732,33 +6096,48 @@
       "status_darks_incomplete": "Darks: {completed} of {total} captured.",
       "status_darks_skipped": "Darks skipped.",
       "status_waiting_cover": "Waiting for the scope to be covered before the darks",
-      "status_adu_live": "Last measured ADU: {adu}",
       "status_exposure_live": "Exposure: {time} s",
-      "target": "Target",
       "cover_scope_title": "Cover your scope now",
       "cover_scope_message": "Cover your scope now and press OK to start taking the darks.",
       "cover_scope_confirm": "OK",
       "operation_failed": "Operation failed",
-      "start_auto_exposure": "Start auto exposure",
-      "start_auto_brightness": "Start autobrightness",
-      "start_sky_flat": "Start sky flat",
       "stop": "Stop",
-      "auto_exposure": "Auto exposure",
-      "auto_brightness": "Auto brightness",
-      "skyflat": "Skyflat",
       "button_slew_to_zenith": "Slew to zenith",
       "keep_closed": "Keep flat panel closed",
-      "mode": "Mode",
-      "single_mode": "Single Mode",
-      "multi_mode": "Multi Mode",
-      "start_multi_mode": "Start Multi Mode",
-      "multi_mode_no_filters": "No filter wheel connected",
-      "multi_mode_pick_filter": "Switch on at least one filter.",
-      "status_filter_progress": "Filter: {completed} / {total}",
-      "status_failed": "failed",
-      "status_running": "Running",
-      "status_stopped": "Stopped",
-      "status_success": "Success"
+      "filters": "Filters",
+      "darkFlats": "Dark flats per filter",
+      "countsDiffer": "Some filters have a number of their own. A change here applies to all chosen filters.",
+      "oneFilterOnly": "Several filters in one run need a newer Touch'N'Stars plugin.",
+      "extras": "Telescope and target name",
+      "start": "Take {count} flat | Take {count} flats",
+      "newRun": "New flats",
+      "repeat": "Repeat unfinished filters",
+      "lastFlat": "The last flat",
+      "levelTarget": "Target {low} to {high} ADU",
+      "light": {
+        "title": "Light",
+        "panel": "Flat panel",
+        "panelHint": "The rig switches the panel itself.",
+        "tablet": "Tablet or light foil",
+        "tabletHint": "Put it evenly lit in front of the telescope. The rig finds the exposure time.",
+        "sky": "Sky",
+        "skyHint": "For twilight: the exposure time follows the changing brightness of the sky.",
+        "adjust": "What the rig adjusts"
+      },
+      "values": {
+        "title": "Values",
+        "exposureRange": "{min} to {max} s",
+        "brightnessRange": "{time} s, brightness {min} to {max}",
+        "target": "Target {mean} %",
+        "toleranceHint": "With these values N.I.N.A. accepts flats between {low} and {high} % of the full scale.",
+        "copy": "Use for all chosen filters",
+        "copied": "Used for all chosen filters",
+        "notSaved": "The value could not be saved"
+      },
+      "blocked": {
+        "sequence": "The sequence is running. Flats can be taken once it is done or stopped.",
+        "panel": "The flat panel is not connected."
+      }
     },
     "weatherModal": {
       "weatherInformation": "Weather Information",
@@ -5784,6 +6163,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "Please connect the switch",
       "gauges": "Gauges",
       "switch": "Switch",
       "indi": {
@@ -5791,7 +6171,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "Pre Connect Delay (ms)"
-      }
+      },
+      "empty": "The device reports no ports.",
+      "value": "Value"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5993,22 +6375,33 @@
         "mount_center": "Centre on mount",
         "mount_follow": "Follow mount",
         "layers": "Layers",
-        "mount_center_short": "Show mount",
-        "mount_follow_short": "Follow mount",
+        "mount_center_short": "Mount",
+        "mount_follow_short": "Follow",
         "framing": "Framing"
       },
       "target": {
         "title": "Framing",
-        "source_object": "Selected object",
         "source_view": "View centre",
         "clear_selection": "Back to view centre",
         "camera_field": "Camera field",
         "actions": "Actions",
-        "more": "More"
+        "more": "More",
+        "altitudeNow": "Altitude now",
+        "field": "Camera field",
+        "details": "All details",
+        "fits": "The object fits into your camera field.",
+        "larger": "The object is larger than your camera field. A mosaic below shows all of it."
       },
       "tonight": {
         "title": "Visible tonight",
-        "intro": "The best targets for tonight at your location, best first. Tap one to select it in the SkyAtlas.",
+        "targets": "Targets",
+        "stars": "Bright stars",
+        "targetsIntro": "The best targets for tonight at your location, best first. Tap one to select it in the SkyAtlas.",
+        "starsIntro": "Above the horizon right now, highest first.",
+        "starNow": "{alt}° high in the {direction} · {magnitude} mag",
+        "starsFailed": "The list of stars could not be loaded.",
+        "fits": "fits your camera field",
+        "larger": "larger than your camera field",
         "noSite": "Set your location in the profile first, then the best targets for tonight show up here.",
         "noDarkNight": "It does not get dark enough tonight at your location.",
         "nothing": "No target gets high enough in the sky tonight.",
@@ -6023,7 +6416,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Open SkyAtlas",
       "openInAtlas": "Open in SkyAtlas",
       "invalidTarget": "This target has no valid coordinates.",
       "sequenceEdit": {
@@ -6048,6 +6440,7 @@
       "namePlaceholder": "Profile name",
       "nameExists": "Name already exists",
       "cannotSwitchConnected": "Cannot switch profile while devices are connected",
+      "cannotRenameConnected": "Disconnect all devices to rename a profile that is not active",
       "cannotRemoveActive": "Cannot remove the active profile",
       "cannotRemoveLast": "Cannot remove the last profile",
       "noProfiles": "No profiles available",
@@ -6162,10 +6555,15 @@
         "switch": "Switch",
         "weather": "Weather",
         "safety": "Safety",
-        "progress": "Progress",
+        "progress": "Current action",
         "log": "Log",
         "power": "Power",
         "instance": "Instance"
+      },
+      "activity": {
+        "label": "Now",
+        "idle": "Idle",
+        "nothing": "Nothing is running right now."
       },
       "camera": {
         "idle": "Idle"
@@ -6214,11 +6612,63 @@
       "install": "Install now",
       "windowsHint": "Install {name} in the NINA plugin manager and restart NINA."
     },
+    "rigErrors": {
+      "alreadyConnected": "{device} is already connected. Disconnect it first.",
+      "busy": "{device} is in use right now.",
+      "cannotMove": "This axis of the mount cannot be moved by hand.",
+      "holdTimeout": "The connection was too slow, so the mount was stopped. Press again.",
+      "mountNotConnected": "The profile requires a parked mount, but no mount is connected.",
+      "mountNotParked": "The mount is not parked, so the dome shutter was not moved.",
+      "moveFailed": "The driver did not carry out the movement.",
+      "noDeviceChosen": "No device is selected.",
+      "noSuchDevice": "The selected device was not found. Search for devices again.",
+      "noSuchFilter": "This filter does not exist in the profile.",
+      "noSuchSwitch": "This switch does not exist.",
+      "notAvailable": "This system does not have such a device.",
+      "notConnected": "{device} is not connected.",
+      "notReached": "{device} did not reach its target.",
+      "folderNotFound": "This folder does not exist on the computer N.I.N.A. runs on.",
+      "notResponding": "The driver does not respond. The command may still be carried out.",
+      "notSupported": "The device or its driver does not support this.",
+      "notSynced": "The position on the sky is not known yet. The rotator has to be synchronized by a plate solve first.",
+      "parked": "The mount is parked.",
+      "safetyMonitorNotConnected": "The profile requires a safety monitor, but none is connected.",
+      "shutterClosing": "The dome shutter is closing. Try again when it is closed.",
+      "shutterNotOpen": "The dome shutter is not open.",
+      "slewing": "The mount is already moving for another reason. Wait or stop it first.",
+      "stopFailed": "The stop could not be sent because the driver does not respond. Check the mount.",
+      "stopNotConfirmed": "It is not certain that the mount has stopped. Check the mount and press stop.",
+      "stopNotSent": "The stop did not reach the rig because the connection was lost. Check the mount and press stop again if needed.",
+      "timeout": "{device} did not finish in time.",
+      "unsafe": "The safety monitor reports unsafe conditions.",
+      "storage": {
+        "busy": "Something is already being copied. Wait until it is finished.",
+        "inUse": "Another program still uses the USB drive. Close it and eject the drive again.",
+        "noImageFolder": "The image folder of the profile does not exist.",
+        "notEjectable": "This drive cannot be ejected from here. Use “Safely Remove Hardware” in Windows.",
+        "notEnoughSpace": "There is not enough space on the USB drive.",
+        "notFound": "The USB drive was unplugged. What had been copied completely is on it.",
+        "notReady": "The USB drive is not ready.",
+        "readOnly": "The USB drive cannot be written to. Use a drive with exFAT or FAT32.",
+        "timeout": "The USB drive did not respond in time."
+      },
+      "files": {
+        "busy": "Something is already being copied. Wait until it is finished.",
+        "intoItself": "A folder cannot be put into itself.",
+        "notEnoughSpace": "There is not enough space in the target folder.",
+        "notFound": "The target folder no longer exists.",
+        "readOnly": "This folder cannot be written to.",
+        "timeout": "Copying took too long and was stopped."
+      }
+    },
     "backendErrors": {
       "noReason": "The backend gave no reason.",
       "mountPark": "Parking failed",
       "mountUnpark": "Unparking failed",
       "mountHome": "Homing failed",
+      "mountSetPark": "The park position could not be set",
+      "slewStop": "The mount could not be stopped",
+      "sequenceSkip": "Skipping to the end failed",
       "mountTracking": "Tracking could not be changed",
       "mountFlip": "Meridian flip failed",
       "mountSlew": "Slew failed",
@@ -6228,6 +6678,8 @@
       "focuserStop": "Focuser could not be stopped",
       "phd2AlgoParam": "PHD2 rejected the guiding parameter",
       "rotatorMove": "Rotator move failed",
+      "filterAdd": "Filter could not be added",
+      "filterRemove": "Filter could not be removed",
       "flatLight": "Switching the flat panel light failed",
       "flatCover": "Moving the flat panel cover failed",
       "flatBrightness": "Setting the flat panel brightness failed",
@@ -6237,13 +6689,27 @@
       "capture": "Capture failed",
       "captureAbort": "Could not stop the exposure",
       "captureStart": "Capture could not be started",
+      "captureSave": "The picture could not be saved",
+      "cooling": "Cooling failed",
+      "warming": "Warming failed",
       "sequenceStart": "Sequence could not be started",
       "guidingStart": "Guiding could not be started",
       "autofocusStart": "Autofocus could not be started",
       "autofocusStop": "Autofocus could not be cancelled",
+      "autofocusRun": "Autofocus failed",
       "binning": "Binning could not be changed",
+      "binningNotTaken": "The camera did not take {mode} and is now at {actual}.",
       "readout": "Readout mode could not be changed",
-      "switchSet": "Switch could not be set"
+      "switchSet": "Switch could not be set",
+      "guidingStop": "Guiding could not be stopped",
+      "guidingPictures": "The guide camera could not be started",
+      "guidingStar": "No guide star could be chosen",
+      "rotatorStop": "Rotator could not be stopped",
+      "deviceSetting": "The setting could not be saved",
+      "filterList": "The filter list could not be changed",
+      "plateSolveFilter": "Choose the plate solving filter again, it could not be moved along",
+      "trainedFlats": "Check the filters of the trained flats, they could not all be moved along",
+      "usbCopy": "Copying to the USB drive failed"
     },
     "about": {
       "devChannelUnlocked": "Dev update channel unlocked.",
@@ -6396,7 +6862,7 @@
           "calibrate": "Calibrate once (about 3 min)",
           "calibrateHint": "The telescope moves to a spot close to the celestial equator, where the calibration is most accurate, and learns there how the guider moves it. This is needed only once: the calibration is kept for all later nights.",
           "confirmCalibrateTitle": "Calibrate the guider?",
-          "confirmCalibrateMessage": "The telescope moves to the calibration spot and the guider calibrates there for a few minutes. Afterwards guiding stops again – your plan starts it at the target.",
+          "confirmCalibrateMessage": "The telescope moves to the calibration spot and the guider calibrates there for a few minutes. Afterwards guiding goes on there until your plan moves to the target.",
           "calibrating": "Calibrating – this takes a few minutes.",
           "slewingToCalibration": "The telescope is moving to the calibration spot…",
           "calibratedHint": "Calibrated. The calibration is kept for later nights too; your plan starts guiding at every target by itself.",
@@ -6650,6 +7116,7 @@
         "check": "Check",
         "hfr": "HFR",
         "noFrame": "no picture yet",
+        "noStars": "no stars",
         "hfrChange": "{change} % vs. before",
         "guidingLevel": {
           "good": "excellent",
@@ -6663,7 +7130,8 @@
           "notGuiding": "The plan is running without guiding.",
           "guidingPoor": "Guiding ({rms}″) is larger than one image pixel ({scale}″) – stars get soft. Wind, balance or a loose cable are common causes.",
           "hfrRising": "Stars are {change} % larger than in the earlier pictures. Focus may have drifted, or dew or clouds are coming in.",
-          "cooling": "Sensor is at {temp} °C instead of {target} °C."
+          "cooling": "Sensor is at {temp} °C instead of {target} °C.",
+          "starless": "The last {count} pictures show no stars. Usual causes are clouds, dew or a lost focus."
         },
         "hfrNoBaseline": "first pictures",
         "lastPicture": "last picture",
@@ -6698,6 +7166,7 @@
             "now": "Now: star size (HFR) {hfr}, {change} % compared with before ({baseline}).",
             "nowFirst": "Rated as soon as {count} pictures of one filter are there.",
             "nowNone": "No picture yet.",
+            "nowStarless": "No stars were found in the newest picture. Usual causes are clouds, dew or a lost focus.",
             "limits": "Green up to {good} % larger, yellow up to {ok} %, red above.",
             "fix": "If it turns red: focus again (autofocus). If that does not help, check the front of the telescope for dew."
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "End the night first",
       "shutdownAnyway": "Shut down anyway",
       "restartAnyway": "Restart anyway",
+      "noExposures": "The sequence takes no pictures: it contains no exposures.",
       "unsafe": "The safety monitor reports unsafe.",
       "mountNotConnected": "The mount is not connected.",
       "mountParked": "The mount is parked and the sequence does not unpark it.",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "The driver is set and found several devices. Choose yours in the device list and tap Connect.",
       "appliedNoDevice": "The driver is set, but no device was found yet. Plug it in, switch it on, refresh the device list, choose it and tap Connect.",
       "openButton": "Find driver: {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "This device is not connected.",
+      "allFunctions": "All functions"
+    },
+    "rigPage": {
+      "devices": "Devices",
+      "tools": "Tools",
+      "system": "System and plugins",
+      "notConnected": "not connected",
+      "equipment": "Connect and choose devices"
+    },
+    "equipmentPage": {
+      "inProfile": "In this profile",
+      "notSetUp": "Not set up",
+      "device": "Device",
+      "openPage": "Open the page: {device}",
+      "settings": "Connection settings",
+      "locked": "Disconnect the device to change these.",
+      "failed": "That did not work. Please try again."
     }
   },
   "plugins": {
@@ -7239,11 +7729,7 @@
       "tabs": {
         "network": "Network",
         "services": "Services",
-        "pictures": "Pictures",
-        "software": "Software",
-        "upgrade": "Upgrade",
-        "system": "System",
-        "indi": "INDI"
+        "pictures": "Pictures"
       },
       "wifiTitle": "WiFi Configuration",
       "wifiAdaptersTitle": "WiFi Adapter Assignment",
@@ -7435,13 +7921,7 @@
       "disconnectConfirmMessage": "This will disconnect the current WiFi connection and re-enable the hotspot. Do you want to continue?",
       "updatesAvailable": "Updates available ({count})",
       "updatesModalTitle": "Available updates",
-      "updatesCheckedAt": "Checked at",
       "checkUpdates": "Check again",
-      "checkingUpdates": "Checking...",
-      "noUpdatesAvailable": "No updates available",
-      "updatesPackage": "Package",
-      "updatesInstalled": "Installed",
-      "updatesLatest": "Latest",
       "indi3rdpartyTitle": "INDI 3rdparty Drivers",
       "indi3rdpartyDescription": "Install additional INDI drivers that are not currently installed.",
       "indi3rdpartySearch": "Search",
@@ -8101,13 +8581,10 @@
     },
     "filebrowser": {
       "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
-      "jumpToImagePath": "Image Save Path",
+      "jumpToImagePath": "Image folder",
       "goUp": "Up",
       "refresh": "Refresh",
       "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
       "newFolderPlaceholder": "New folder name",
       "createFolder": "Create Folder",
       "loading": "Loading files...",
@@ -8165,6 +8642,57 @@
         "header": "Header (top keys)",
         "unsupportedFile": "This file type cannot be previewed, saving it to the device instead.",
         "previewFailed": "The preview could not be rendered. Use the download button to save the file instead."
+      },
+      "contents": "Folders: {directories}, files: {files}",
+      "options": "View and new folder",
+      "rename": "Rename",
+      "toUsb": "To USB",
+      "copyTo": "Copy",
+      "moveTo": "Move",
+      "usb": {
+        "title": "USB drive {name}",
+        "free": "{free} of {total} free",
+        "preparing": "The drive is being prepared…",
+        "readOnly": "Nothing can be copied to this drive: it is write-protected, or its format cannot be written here, such as that of a Mac or Linux drive. Use a drive with exFAT or FAT32.",
+        "unreadable": "This drive cannot be read. It may have to be formatted on a computer (exFAT or FAT32), which deletes everything on it.",
+        "ejected": "You can unplug the drive now.",
+        "counting": "Looking for new images…",
+        "newImages": "New images: {count} ({size})",
+        "allPresent": "All images are already on the drive.",
+        "noImages": "There are no images to copy yet.",
+        "tooLarge": "Too large for this drive, FAT32 allows 4 GB per file: {count}",
+        "notAll": "There is not enough space for all new images: {count} ({size}).",
+        "newestFit": "The newest ones fit: {count} ({size}).",
+        "full": "The drive is full.",
+        "copy": "Copy to USB drive",
+        "copyNewest": "Copy the newest images",
+        "eject": "Eject",
+        "ejecting": "Finishing…",
+        "checking": "Checking what is new…",
+        "progress": "{files} of {totalFiles} files, {done} of {total}",
+        "doNotUnplug": "Do not unplug the drive yet. Copying continues when you close the app.",
+        "done": "Copied: {count} ({size})",
+        "failed": "Could not be read: {count}",
+        "noRoom": "Did not fit: {count}",
+        "stillInUse": "The drive could not be ejected yet. Tap “Eject” before you unplug it.",
+        "canceled": "Copying was canceled. What was copied completely stays on the drive.",
+        "lastDone": "The last copy is finished and the drive was ejected. You can unplug it.",
+        "chooseDrive": "Which USB drive?",
+        "hintTitle": "USB drive {name} detected",
+        "hintText": "Do you want to copy your images to it?",
+        "hintAction": "Show",
+        "finishedTitle": "Images copied"
+      },
+      "transfer": {
+        "copyTitle": "Copy to folder",
+        "moveTitle": "Move to folder",
+        "copyHere": "Copy here",
+        "moveHere": "Move here",
+        "noFolders": "No folders in here.",
+        "copying": "Copying…",
+        "moving": "Moving…",
+        "failedTitle": "Not everything worked",
+        "someFailed": "Could not be copied or moved: {count}. The originals are still there."
       }
     },
     "sequenceCreator": {
@@ -8587,32 +9115,47 @@
       }
     },
     "livestack": {
-      "beta_note": "This plugin is still under development and may contain some errors!",
       "target": "Target",
       "available_filters": "Available Filters",
-      "no_image_available": "No image available",
-      "start_and_select_filter": "Start livestack and select a filter to see images",
-      "no_filter": "No filter",
-      "no_filters_available": "No filters available for this target",
       "no_target": "No target",
       "configuration_title": "Livestack Settings",
-      "drag_hint": "Drag",
       "show_rgb_only": "Show RGB composition only",
       "track_stack_updates": "Always show the latest stack",
-      "empty_option": "Empty",
       "image_alt": "Livestack image - {filter}",
-      "loading_image": "Loading livestack image...",
-      "reset": "Reset stack",
+      "reset": "Delete stack…",
+      "status": {
+        "running": "Running",
+        "stopped": "Stopped",
+        "waiting": "One moment…"
+      },
+      "frames": "{count} frame | {count} frames",
+      "start": "Start",
+      "stop": "Stop",
+      "latest": "Latest",
+      "menu": {
+        "title": "More"
+      },
+      "empty": {
+        "stopped": "No stack yet",
+        "stopped_hint": "Livestack adds up the frames while they are being taken. Start it here, then start your sequence.",
+        "waiting": "Waiting for the first frame",
+        "waiting_hint": "The stack appears as soon as the sequence has saved its first light frame.",
+        "to_sequence": "To the sequence",
+        "no_rgb": "No RGB stack yet",
+        "no_rgb_hint": "Only the RGB composition is shown at the moment. The single filters have stacks already.",
+        "show_all": "Show all filters"
+      },
+      "reset_confirm": {
+        "title": "Delete the stack?",
+        "message": "All stacks collected so far are discarded, for every target and filter. Your saved images stay."
+      },
       "errors": {
-        "start_failed": "Failed to start livestack",
-        "start_exception": "Error starting livestack: {message}",
-        "stop_failed": "Failed to stop livestack",
-        "stop_exception": "Error stopping livestack: {message}",
-        "reset_failed": "Failed to reset livestack",
-        "reset_exception": "Error resetting livestack: {message}",
-        "loading_image": "Error loading image: {message}",
-        "failed_to_load": "Failed to load livestack image",
-        "api_version_required": "API version {version} or higher required"
+        "start_failed": "Livestack could not be started",
+        "stop_failed": "Livestack could not be stopped",
+        "reset_failed": "The stack could not be deleted",
+        "failed_to_load": "The {filter} picture could not be loaded",
+        "api_version_required": "API version {version} or higher required",
+        "reset_unsupported": "The installed Advanced API cannot delete the stack"
       },
       "rgb": {
         "title": "RGB combination",
@@ -8627,7 +9170,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "Display",
           "defaults": "Defaults"
         },
         "loading": "Loading Livestack settings...",
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "Time",
-      "status": "Status",
-      "error": "Error Distance",
-      "rotation": "Rotation"
-    },
     "manualRotator": {
       "currentPosition": "Current position",
       "targetPosition": "Target position"
@@ -11060,16 +11596,20 @@
     "rotator": "Rotator",
     "guider": "Guider",
     "sequence": "Seq.",
-    "monitoring": "Monitor",
     "flatWizard": "Flats",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Settings",
     "about": "About",
     "home": "Start",
     "plan": "Plan",
-    "target": "Target"
+    "target": "Target",
+    "more": "More",
+    "overview": "Overview",
+    "today": "Today",
+    "sky": "Sky",
+    "rig": "Rig",
+    "polar": "Polar (TPPA)"
   },
   "luckycapture": {
     "noCamera": "No connected camera",

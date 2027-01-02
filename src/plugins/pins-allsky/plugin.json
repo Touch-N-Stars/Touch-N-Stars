@@ -1,6 +1,7 @@
 {
   "id": "pins-allsky",
   "name": "AllSky Capture",
+  "navGroup": "capture",
   "description": "Pi HQ camera timelapses, keograms, and startrails for PINS rigs.",
   "version": "1.0.0",
   "author": "PINS AllSky Contributors",

@@ -43,7 +43,9 @@
             ? 'bg-accent-action text-white hover:brightness-110'
             : 'bg-surface-1/90 hover:bg-surface-2 text-content'
         "
-        title="Toggle Histogram"
+        :title="$t('components.simpleMode.live.histogram')"
+        :aria-label="$t('components.simpleMode.live.histogram')"
+        :aria-pressed="showHistogramActive"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +62,7 @@
 
       <!-- Crosshair Button -->
       <ImageCrosshairButton
-        v-if="showCrosshair"
+        v-if="showCrosshair && showCrosshairButton"
         :active="showCrosshairActive"
         :label="$t('components.helpers.zoomableImage.toggleCrosshair')"
         @toggle="handleCrosshairToggle"
@@ -89,7 +91,13 @@
       <SolvePreparedImage v-if="showSolve" />
 
       <!-- Extra Buttons Slot -->
-      <slot name="extra-buttons" />
+      <!-- The slot can offer the actions whose buttons are switched off -->
+      <slot
+        name="extra-buttons"
+        :download="handleDownload"
+        :crosshairActive="showCrosshairActive"
+        :toggleCrosshair="handleCrosshairToggle"
+      />
     </div>
 
     <!-- Main Image -->
@@ -198,7 +206,7 @@ const props = defineProps({
   },
   // Positioning of the control cluster, relative to this component's box.
   controlsClass: {
-    type: String,
+    type: [String, Array],
     default: 'top-2 right-2',
   },
   altText: {
@@ -226,6 +234,11 @@ const props = defineProps({
     default: false,
   },
   showCrosshair: {
+    type: Boolean,
+    default: true,
+  },
+  // False keeps the crosshair itself and leaves its switch to the extra-buttons slot
+  showCrosshairButton: {
     type: Boolean,
     default: true,
   },

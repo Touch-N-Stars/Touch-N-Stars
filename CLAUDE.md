@@ -11,6 +11,17 @@ Guidance for AI agents working in this repository.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules, i18n requirements.
 - [src/plugins/plugins.md](src/plugins/plugins.md) — plugin authoring.
 
+## Active rebuild: binding for every task
+
+The connections to the backends are being rebuilt and the ninaAPI is being replaced. The rules below
+are loaded automatically; read [docs/rebuild/STATUS.md](docs/rebuild/STATUS.md) before any work on
+connections, backend calls, polling or live state. Pass both on to every subagent that writes or
+reviews code.
+
+@docs/rebuild/GUIDELINES.md
+
+## About this file
+
 This file collects hard-won, non-obvious facts that are easy to get wrong and are not
 derivable from reading the code quickly. Keep it high-signal; verify before relying on it.
 
@@ -29,11 +40,14 @@ npm run test:run
 that has a shared building block grows beyond `scripts/ui-ratchet-baseline.json`: legacy color
 classes, raw `type="number"` inputs, `setInterval`, `animate-spin` outside `Spinner`,
 `fixed inset-0` outside `Modal`, raw overlay z-index values, per-component `-webkit-user-select`,
-`<draggable>` without `fallbackOnBody`, `forceFallback` (definitions in
+`<draggable>` without `fallbackOnBody`, `forceFallback`, `@media (orientation: …)`, ninaAPI URLs and
+connections outside `src/services/rig/` (definitions in
 `scripts/lib/uiRatchet.mjs`). After a migration lower the limits with `npm run ratchet:update`,
 never raise them to get a PR through. ESLint works the same way for
 `tns/no-dead-axios-catch`: `eslint-suppressions.json` freezes the existing hits, a fixed hit
 makes `lint` fail until `npm run lint:prune` removes its entry; never add entries by hand.
+`no-undef` knows only the browser names listed in `eslint.config.js`; add a missing one there, but never a word like
+`name` or `event` that would hide a forgotten variable.
 ESLint bans `apiService.profileChangeValue` outside the exception list in `eslint.config.js`; use `useProfileSetting`, and give a new exception a reason
 there. A new shared building block gets its guard in the same PR - a ratchet metric or a lint
 rule - otherwise the old way keeps spreading. `typecheck` can OOM, and `test:run`
@@ -47,7 +61,10 @@ backend in `scripts/lib/fakeBackend.mjs` and fails on uncaught exceptions, raw i
 pages and horizontal overflow. No device is connected there, so it covers the disconnected state
 only; pages that need more get fixtures through `BACKEND_ROUTES` in `scripts/browser-test.mjs`.
 A pass proves nothing about real N.I.N.A., PINS or hardware. Screenshots land in
-`.cache/browser-tests/` for before/after comparisons of UI work.
+`.cache/browser-tests/` for before/after comparisons of UI work. It runs as parts side by side,
+each with its own Chrome and backend (`scripts/lib/browserTestParts.mjs`): checks of different parts
+must not rely on each other, and a check waits for a state instead of a fixed time. `--jobs=1` runs
+one at a time, `--part=<name>` repeats a single one.
 
 ## PINS is NINA, forked to Linux
 
@@ -81,6 +98,9 @@ NINA's `/v2/socket` WebSocket does **not** deliver every equipment/state change.
 polling (`fetchAllInfos` in `src/store/store.js`) must not be replaced by WebSocket events.
 Battery/performance work has to keep the polling and optimize elsewhere: adaptive intervals,
 dropping unchanged payloads before store writes, batched backend endpoints.
+
+This is about the ninaAPI socket. The new `/ws/events` will make polling the fallback, but only once
+`docs/rebuild/STATUS.md` marks phase 3 as done.
 
 ## Skills: the deep procedures live outside this file
 
@@ -144,26 +164,96 @@ outcome there, and show it with `DeviceProblemCard`; which helper fits is decide
 `store.profileStatus === 'ready'`. `npm run test:browser -- --device-problems` plays the failures
 through in English and German (`scripts/lib/deviceProblemChecks.mjs`).
 
+A hint that a device is missing always offers the way out: `DeviceNotConnected` with `device` (apiName from
+`deviceSlots.js`), or `ConnectDevice` under a text of its own (`compact` for tight rows). It connects in
+place, shows the problem card, and links to `/equipment`.
+
+The equipment page is an overview too: one line per slot (`EquipmentRow`), and `DeviceSetup` for the open one, whose
+apiName stands in the address (`/equipment?device=mount`; link there, not just to `/equipment`, when a device is meant).
+`useDeviceChooser()` holds list, selection and connect for it and for the wizard's `selectDevices`. Which connection
+settings a device gets is decided in `src/utils/deviceConnectionPanels.js`. `selectGuiderCam` stays mounted on the page
+while hidden: it finds out whether PHD2 may be connected, also for "connect all".
+
+Steps, triggers and conditions are added through `sequence/TypePicker.vue` in both editors. Names come from
+N.I.N.A. in its own language, so `src/utils/sequenceSearchWords.js` holds the other words a search has to find
+(by FullTypeName, per language, never shown); groups and the types offered per place are in `sequenceTypes.js`.
+
 Open the sky atlas on a target only through `useSkyAtlas()` (`src/composables/useSkyAtlas.js`), never by
 writing `framingStore` and pushing a route: it resets rotation and mosaic of the target before.
-Nothing but the navigation links to `/framing`, which is going away. A sequence target opened for
+The former framing assistant is gone, `/framing` only redirects. A sequence target opened for
 editing (`store.skyAtlasPlan.edit`) is written back only by `sequenceV2Store.applyDsoTargetEdit()`.
 What slews to "the target" reads `framingStore.chosenTarget`, which is null until one was chosen - never
 `RAangle`/`DECangle`, which start at the pole. `npm run test:browser -- --atlas-framing` plays that
-through (`scripts/lib/atlasFramingChecks.mjs`), also in all languages at the narrowest sizes. Typed
-coordinates go through `useManualCoordinates()`: they drop the chosen object, and count
-(`framingStore.hasPosition`) only once complete. In the UI the atlas is called "SkyAtlas"; "Celestia
+through (`scripts/lib/atlasFramingChecks.mjs`), also in all languages at the narrowest sizes. Search,
+typed coordinates (RA/Dec or Alt/Az) and the bright stars live in the atlas only. In the UI the atlas is called "SkyAtlas"; "Celestia
 Atlas" is only the renderer behind it, named in the credits.
 
-Android back button: every `backButton` listener hears every press, so one below a dialog or the
-screen lock has to check `isOnTop()` / `dismissTopModal()` (`src/composables/useModalEscape.js`).
+A device opens over the current page with `deviceSheetStore.open(id)`; the ids are those of the navigation
+entries (`autofocus`, not `focuser`), see `src/utils/deviceSheets.js`.
+
+With `settingsStore.areaNavigation` the navigation bar shows four areas, in the same place as the classic
+one. Anything fixed takes its offsets from `--nav-top`, `--nav-bar-top` and
+`--statusbar-height`, never from 82px or 5rem. `src/utils/navAreas.js` decides what the Rig page lists.
+`/` is the way to the start page only when the app loads; within the app the router stays where it is,
+because the SkyAtlas entry links there.
+
+The focus page (`FocusMainPanel`, also the focuser's sheet) shows an autofocus itself. While it is open it counts in
+`autofocusStore.inlineViews`, which keeps the NINA window of the run away; leaving it during a run minimizes that window.
+
+The flat assistant (`/flats`) has one form: `useFlatSetup()` holds the choices (`settingsStore.flats.setup`) and starts
+the run; with a filter wheel the values are always those of the filter in the profile, without one the general ones.
+N.I.N.A.'s tolerance is a part of the target, not of the full scale (`flatLevelBounds` in `src/utils/flatAssistant.js`).
+`src/utils/flatAppRun.js` is only the fallback for plugins that cannot run flats themselves.
+
+Which commands a guider offers in its state is decided in `src/utils/guiderActions.js` for all of them; `GuiderActionBar`
+shows them, `useGuiderCommands()` sends them for PHD2 and the others, `NativeGuiderControls` for the built-in guider.
+The guiding RMS outside the guider page comes from `useGuiderRms()`, never from `guiderInfo.RMSError` directly: with the
+built-in guider N.I.N.A. counts over another span than its page.
+
+The settings of the built-in guider (`NativeSettingsSheet`) are an overview of groups that open one at a time; what a line
+shows of a setting is decided in `src/utils/nativeGuiderSettings.js`. A new setting of the backend appears by itself, but one
+of a single axis belongs into `AXIS_SETTINGS` there. With `names` the sheet stays the flat list of the wizard.
+
+The dome API answers a movement before N.I.N.A. has decided on it, so `useDomeControl()` waits until the dome shows it
+and says so when nothing moves. `stop` ends every movement and the following; it never asks and never waits.
+
+N.I.N.A. reports no movement of a flat panel cover, so `useFlatCover()` waits until it is where it should be. Outside the
+allowed range the rotator turns to another position than asked; `src/utils/rotatorState.js` repeats that rule to say so.
+
+The Advanced API reports a filter by its position (`Id`) but changes to it by its place in the profile list, so both must
+stay equal: never write `Position`. `useFilterList().swap()` swaps what the two slots hold instead.
+
+The filter offsets are measured on `/filterwheel/offsets`, on N.I.N.A. and PINS alike. The run lives in the plugin and goes on
+without a page; until its result is accepted or discarded the filter list stays locked, because the result belongs to the slots.
+`offsetTable()` in `src/utils/filterOffsets.js` mirrors the plugin's `BuildOffsetTable`: change both or neither.
+
+The app settings (`SettingsComp`) are an overview of areas too, built from the same parts (`useOverview()`, `OverviewNav`,
+`SettingRow`, `SearchField`). `src/utils/settingsAreas.js` lists the areas; the label of a new setting belongs into `search`
+there, or the search does not find it. The PINS administration is a block of it: `/pins` opens the same page at that block, and
+`PinsAreas` keeps its tabs mounted once opened, because a running job lives in them.
+The updates of the app and of PINS share one area (`/settings?tab=upgrade`). `usePinsUpdateReminder()` looks for PINS updates by
+itself, once a day, after an app update and after an upgrade, never during a sequence (`src/utils/pinsUpdateCheck.js`).
+
+Polar alignment (TPPA) is the page `/polar-alignment`, not a tab of the mount. `TppaPage` also opens inside
+the NINA dialog, so its layout follows its own width (`@container`), not the screen. TPPA never sends which of the
+three points it is at: `src/utils/tppaRun.js` counts them from the status lines, `tppaStore.handleMessage()` holds
+the run, also while the page is closed. While it waits for the axis to be turned by hand it ignores a stop unless a
+pause follows.
+`npm run test:browser -- --tppa` checks both.
+
+Android back button: only through `useBackButton()` (`src/composables/useBackButton.js`), never with a
+`backButton` listener of its own - each listener hears every press. `Modal` and `useModalEscape` do it
+by themselves; a handler that may be covered returns false while it is not on top (`isOnTop()`).
 Up to Android 15 the press arrives in `MainActivity.onBackPressed()`, which passes it on only while
 the page listens and asks to close the app otherwise; Android 16 skips that method.
 
 Overlays pick a layer from the `zIndex` scale in `tailwind.config.cjs` (`z-modal`, `z-dialog`, ...),
 not a raw number. `Modal` closes on Escape exactly when a backdrop tap would, so
 `closeOnBackdropClick="false"` also guards the keyboard. Keep that on any dialog whose close does
-more than hide it: closing the plate solving `DialogModal` cancels the solve and stops the slew.
+more than hide it. In `DialogModal` the windows with a run (autofocus, slew and center) only minimize
+while it goes on; ending it has a button of its own.
+A page with fixed controls at the lower right reports them through `useControlsClearance()`, so the button of a
+minimized window stays clear of them.
 
 Numeric fields use the helper **`NumberInputPicker`** (`src/components/helpers/`), never a raw
 `<input type="number">`: it brings the −/+ steppers, clamps to `min`/`max` and opens the touch
@@ -181,6 +271,10 @@ usual way to hit this. Fix at the call site with **`w-auto!`**; the `!` is requi
 Tailwind sorts `w-full` after `w-auto`, so the base would otherwise win. `shrink-0` does not
 help — it makes it worse. Same trap for the base `px-4`/`text-sm` when a button has to fit a
 cramped row: override with `px-2! text-xs!` (see `ButtonTrackingMode.vue`).
+
+Landscape or portrait comes from `useOrientation()`; in CSS use `landscape:`/`portrait:` or
+`:root[data-orientation='landscape']`, never `@media (orientation: …)` or width against height:
+with the on-screen keyboard open an upright phone is wider than high.
 
 Haptics: a global click listener (`src/services/globalHaptics.js`) taps every control that
 actually does something - `<button>`, `[role=button]`, checkboxes/radios and navbar entries.

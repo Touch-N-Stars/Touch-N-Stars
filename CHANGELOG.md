@@ -9,13 +9,171 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- SkyAtlas: A mosaic can now be added to the plan or sequence with one tap. Every panel becomes a target of its own with the same exposures.
+- Overview: A new start page shows what is missing before the sequence, whether it runs well and, when it can be told, when it ends, with the HFR of the night as a chart. Settings let you start with the equipment page instead.
+- Images: The full-size view now has the loupe with its measured values. A tap on the picture on the overview opens it; on larger screens the three pictures before it are shown below.
+- Mount: While the mount slews, every page shows a stop button above the status bar. During a sequence it stops the sequence too.
+- App: Red light mode for the night. Switch it with the moon in the status bar or in the settings. On Android it dims the bars of the system too.
+- Devices: Camera, mount, focuser, guider, filter wheel, rotator, flat panel and switches now open as a sheet over the page from the status bar and the overview.
+- Overview: A checklist for the evening covers devices, mount, camera, focus, polar alignment and guiding, and a line shows how far the night has come.
+- Polar alignment: TPPA now has a page of its own instead of a tab of the mount. It shows the error and which way to turn large enough to read from the tripod, next to the current picture.
+- Navigation: Optional layout with the four areas Today, Sky, Plan and Rig, off by default. Turn it on in the interface settings.
+- App: For testers, a hidden setting chooses how the app talks to N.I.N.A.: through the Advanced API, through the Touch'N'Stars plugin, or both compared in the log.
+- Filter wheel: The filter offset calculator is now part of the filter page and works with N.I.N.A. too, not only with PINS. The page shows how far a measurement is and when its result waits.
+- File browser: Plug a USB stick into the N.I.N.A. computer or the Raspberry Pi and copy all new images to it with one tap. Needs the new Touch'N'Stars plugin.
+- File browser: FITS and XISF files show a small preview, and files and folders can be copied and moved to other folders.
 - Focus: With the Predictive Focus plugin installed, the new tab shows temperature samples, the learned cooling time constant and the estimated focus with its uncertainty. Compare predictions with actual autofocus results. If the connection drops, the tab stays open and shows the last known values with a warning. Learning mode never moves the focuser.
 - Hocus Focus can now tune star detection across several saved autofocus runs at once. Choose runs with the same equipment, filter and binning. With the updated plugins, compare star totals and focus precision before and after tuning. Tap a run to see its curve, star counts and how many detections recur at another focus position. The optimizer slightly favors settings that find the same stars across images.
 - Flat panel, rotator and tilter: The page of a connected flat panel or rotator now shows the version of its driver, or of the SDK when the driver uses one, as for Wanderer devices. The tilter tab shows the SDK version of a connected Wanderer ETA with an updated plugin.
 
 ### Changed
 
+- Setup and PINS: Failed update checks and driver changes are now explained in plain words, with the technical details one tap away.
+- Polar alignment: The page now has a view for each step: what is going to happen, the three points, a target with the way to its center, and the result. When you turn the mount by hand it shows how far to turn and when to stop.
+- Polar alignment: It can now finish by itself once the total error is below a limit you choose, also with N.I.N.A. Off by default.
+- Slew and center: The window now shows the step, how far off the target the mount is with a bar for every test picture, and says at the end whether the target is centered. Closing it while it runs only minimizes it; to cancel there is now a button of its own.
+- Autofocus: The window shows how far the run is, the last and the best HFR, and says at the end whether the focus was found. Closing it while it measures only minimizes it; to stop there is now a button of its own.
+- Status bar (PINS): The current action, such as an exposure with its progress, now stands at the left of the bar. A tap shows everything that is running.
+- Sequence: A sequence without a single exposure is no longer shown as ready, and the app asks before it starts.
+- Mount and SkyAtlas: The slew button is now called "Go to target" and says whether it also centers and rotates. The arrow beside it explains the three ways, and while it runs the button shows the step.
+- Devices: Where a page asks you to connect a device, you can now connect it right there or go to the equipment page.
+- Mount: The direction buttons now come first, and there is only one button for park and unpark.
+- Mount: The "Slew" tab is gone. Targets are chosen in the SkyAtlas, which now also has the bright stars and Alt/Az coordinates.
+- SkyAtlas: More room for the sky on a phone held sideways, the chosen target is no longer covered by its card, and the target card says whether the target fits the picture.
+- Camera: The camera sheet shows the cooling first, states it once and in full, and the buttons for cooling and warming are larger.
+- Camera: Gain, offset, binning and readout mode can now be changed in the camera sheet.
+- Camera: The camera page now works like a camera app. A tap on exposure time, gain, binning or filter opens a ruler or the choices below the picture instead of over it. The shutter becomes a stop button during a series. It waits until the filter wheel has arrived and shows when it will start a series.
+- Camera: Mount and focus have named buttons and open beside or below the picture instead of in a window over it. The focus buttons say how far they move, and the rotator is in the tools menu.
+- Camera: Only histogram, loupe and plate solve stay on the picture. The other tools are in a menu with names.
+- Focuser: The curve of the last autofocus now stands first, with its values and how much the temperature has changed since. An autofocus runs right on the page instead of in a window over it. Held sideways, the controls stand beside the curve.
+- Flat assistant: You now choose the light, the filters and how many flats to take; one filter or several is no longer a separate mode. The values of each filter open with a tap and can be used for all chosen filters.
+- Dome: One stop button that is always in reach, the shutter also shows opening, closing and errors, and the page says when the dome does not move or cannot follow. Opening asks first, closing only when the roof could hit the telescope. The park position can be set.
+- Guiding: Every guider now has the same bar at the bottom with the next step or Stop, and the rarer commands with their names behind "More". Stopping asks only while a sequence runs, and a refused stop is shown.
+- Guiding (PINS): On a phone there are four tabs instead of eight. The guiding error stands large at the top, the other values open with a tap, and the settings of the graph are behind its gear icon.
+- Guiding (PINS): The settings now start with an overview of the groups. Every setting is one line with its value, changed values are marked, and a search finds them by the names known from PHD2 too.
+- Guiding (PHD2): The buttons no longer lie on the picture, and the start button says when it calibrates first.
+- Flat assistant: While flats are taken the page shows only the progress, the last flat and the result of every filter. Filters that did not work out can be repeated with one tap.
+- Focuser: The buttons now say how many steps they move, and a tap on the position between them lets you enter one.
+- Livestack: The page now looks like the camera page. Target, state and number of frames stand above the picture, the filters are one tap away below it, and start and stop have a name.
+- Livestack: Deleting the stack is now in the menu and asks first. When nothing is stacked yet, the page says what to do next.
+- Equipment: The page now starts with one line per device of the profile, each with its own connect button. A tap opens the device with its selection and connection settings; on larger screens it stands beside the list.
+- Rotator: Position, turning and settings are on one page, with buttons for small steps and a labelled stop. The page says when N.I.N.A. turns elsewhere because of the allowed range.
+- Flat panel: The cover shows opening and closing and says when it does not get there. The brightness has a slider, and the trained exposures take one line each.
+- Filter wheel: Filters and wheel are on one page, with one line per filter. Two filters can swap places, and an autofocus time of its own can go back to the default.
+- Switches: Long names are no longer cut off, and ports with fine steps can be set in those steps.
+- SkyAtlas: The altitude of the target stays in view while its card scrolls.
+- Status bar: A parked mount is only shown as an alarm while targets are being imaged.
+- Screen: It now stays on by itself during polar alignment and focusing, and for a while after moving the mount by hand.
+- Overview: Three pictures in a row without stars now show a warning instead of "Everything is running well".
+- Monitor: The page is now part of the overview. "History" has the timeline, the chart, the exposure times and the last autofocus, "Pictures" has all images.
+- Navigation: The bar no longer scrolls. It shows the entries you use most, the rest is under "More", and an entry stays in place when its device disconnects.
+- Mount, sequence and equipment: Home, Set as park, Skip to end and Disconnect All now ask before they start.
+- Mount: The buttons that stop a slew and stop tracking are now labelled.
+- Sequence: The control bar now fits in one row and covers less of the plan. Less common actions are behind "More".
+- Sequence: Adding a step, trigger or condition opens the same large list in the full editor and in the flow. The ones that fit the place are on top, everything else is grouped by task.
+- Sequence: The search for steps also finds other common words such as "mount", "TPPA" or "tracking", and forgives missing accents and small typos.
+- Sequence: While a sequence runs, a button takes you to the running step whenever it is out of view.
+- Sequence: In the simple view, the general settings fold away while the sequence runs, so the targets come first.
+- Sequence: The status of a step is now translated, and on narrow screens it no longer cuts off the name.
+- Flat panel, power box, dew heater, dome and rotator: On/off switches now react at once and pulse until the device confirms.
+- Settings: They now start with an overview and a search instead of tabs, with one line per setting. The PINS administration is part of them; its menu entry still leads there.
+- Settings: The updates of the app and of PINS are now on one page that shows the version and state of both. The connection is listed under App.
+- Tutorial: The tour is new. It follows the course of a night and matches the navigation you chose. It is now available in every language.
+- PINS: The app now looks for PINS updates by itself once a day and right after an app update. A dot in the navigation and a note on the start page point to them.
+- File browser: The list is in view at once, rarely used options are behind a button. It is now switched on; you can switch it off in the settings.
+- Sequence: The view can now be switched between simple, flow and full right on the page, and the flow view offers the target you last slewed to.
+- App: On the first start the app speaks the language of the device.
+- Sequence: The "Start live stacking" step now says when the Livestack page of the app is off and turns it on with one tap.
+- App: The German texts now address you informally ("du") everywhere.
 - PI'N'Stars devices: The version below the firmware of the PowerBox and the MeteoStation is now labeled SDK Version, as for LensControl. It was labeled Driver Version.
+
+### Fixed
+
+- Settings: A focal length or focal ratio that was never set now shows as an empty field instead of 500 mm and f/5, and the SkyAtlas says when it is missing.
+- Location: A coordinate the app cannot read, such as "0-70.5", is no longer saved as 0 without a word, and the minus sign can now be typed on the iPhone too.
+- SkyAtlas: Adding a target to the plan now suggests a new target instead of replacing the first one.
+- SkyAtlas: Search results, coordinates and "Visible tonight" now open in front of the target card instead of behind it.
+- SkyAtlas: Target names no longer put a "?" into the FITS header.
+- Start page: A minimized window no longer covers the stop button.
+- Guiding: After the one-time calibration in the simple mode guiding now simply goes on until the plan moves to its target.
+- Rotator: With "Reverse" on, the window of the manual rotator now draws the turn in the direction N.I.N.A. means, and its arrow shows in every language.
+- Sequence: Targets between 0° and −1° declination keep their minus sign when they are edited.
+- Sequence: The triggers for the programmable meridian flip and for reconnecting the camera no longer offer fields N.I.N.A. does not have, and a constant or variable no longer keeps showing a name that was refused.
+- Profiles: Renaming another profile no longer leaves you on it, and is locked while devices are connected.
+- Dome: The dimensions of the dome can be entered, and the page says when following the telescope needs the radius.
+- Mount: Only the tracking rates the mount knows are offered, and unparking right after parking waits instead of failing.
+- Camera: A refused binning shows the previous one again, and binning and stopping the cooling are sent only once.
+- Autofocus and polar alignment: The fields only take values N.I.N.A. accepts, such as 1 to 5 attempts or an exposure of at least 0.1 s.
+- German: Missing umlauts in several texts.
+- Dialogs: After minimizing a window, the next one of its kind opens again instead of appearing minimized while the sequence waits for an answer.
+- Sequence: The value of a constant or a variable is shown again and can be changed, and formulas are kept.
+- Settings: "+" no longer saves a wrong value for the centering and rotation tolerance and the crop of the autofocus.
+- Mount: When the mount refuses a sync, the app now says so with the reason instead of reporting success.
+- Mount: With a mouse, changing the direction no longer stops the new movement at once.
+- Autofocus: A failed autofocus no longer counts as done tonight after the next one was cancelled or PINS was restarted.
+- Images: A saved filter that fits no picture any more goes back to "All" instead of leaving the list empty.
+- Meridian flip (PINS): The window now shows the time left.
+- Filter wheel: Names can contain dots, brackets and letters of any language.
+- Flat panel: The brightness shown is now the one of the panel, no longer always 100 after switching the light on.
+- Switches: The field of a value now follows when the value changes elsewhere.
+- Guiding (PINS): The page opens on the tab used last.
+- Flat assistant: The result of an old run no longer appears on a device that had nothing to do with it.
+- Flat assistant: The bar with the measured brightness now shows the target of the current filter and the range N.I.N.A. really accepts.
+- Focuser: It can no longer be moved by hand during an autofocus, which spoiled the measurement.
+- Focuser: The last autofocus is shown again after a restart, and a cancelled one no longer takes its place.
+- Focuser: A position beyond the end of the focuser can no longer be entered, and a refused move is reported.
+- Camera: The shutter waits until a binning change is through, and the app says so when the camera did not take the binning instead of saving it.
+- Polar alignment: When the stop does not reach the rig, the page says so and keeps the stop button.
+- Settings: The centering tolerance can no longer be set to 0, which N.I.N.A. refuses.
+- Polar alignment (PINS): Distance between the points, direction, search radius, move rate and the limit to finish at now apply to the next alignment instead of only after a restart.
+- Polar alignment: Stopping while the mount is turned by hand now really ends the alignment instead of leaving it running unseen.
+- Autofocus: After a cancelled or failed autofocus, a later good one of the sequence is no longer shown as failed, and a cancelled one is called cancelled.
+- Camera: "Center here" went twice as far as marked when the picture was taken with 2x2 binning, and to the wrong place in mirrored pictures and near the pole.
+- Camera: "Center here" now fits on a phone held sideways, a tap sets the target, and the marked star stays visible. The binning is kept afterwards.
+- Focuser: After a small step the arrow buttons no longer stay locked for five seconds, and the app says so when a move fails.
+- Camera: Changing exposure time, gain or plate solve during a series now takes effect with the next picture. Before, the series kept the values it was started with.
+- Camera: Changing the binning no longer changes only one axis with INDI cameras.
+- Rig: The list now also shows guide camera, safety monitor and weather station, which were only counted before.
+- SkyAtlas: Many targets were shown with the wrong constellation.
+- Equipment: "To the equipment page" now leads there even when the page is hidden in the navigation, instead of going round in circles.
+- Mount: A connected mount whose slew rates cannot be read is no longer reported as not connected.
+- Android: The back button now closes the open dialog, such as the settings, instead of changing the page behind it.
+- Navigation: The SkyAtlas entry now opens the atlas from every page instead of going to the start page.
+- Mount: A slew that was stopped is no longer treated as finished, so nothing continues from the wrong place.
+- Simple mode: At the end of the night the mount only parks once the sequence has really stopped.
+- Livestack: A late or outdated picture no longer replaces the current one or shows an error.
+- Settings: "Keep Screen Awake" now works from the start of the app, even before the rig answers.
+- Simple mode: The status bar no longer says "no picture yet" when the newest picture has no stars.
+- Sequence: A second tap on "Start sequence" no longer sends a second start, and leaving the page during the check before it cancels the start.
+- Livestack: A picture that cannot be loaded or a refused start no longer empties the whole page, and a refused start is no longer shown as running.
+- Livestack: The page now catches up by itself when an update of the stack was missed, and no longer loads pictures several times after a few visits.
+- Livestack, VNC: The controls of the page no longer cover the "More" menu.
+- The navigation no longer jumps to the side when the on-screen keyboard opens on a phone held upright.
+- Mount: The app now says so when parking, unparking, homing, setting the park position or stopping the mount fails.
+- Monitor: On a phone held sideways, the settings button no longer covers the delete button of the image.
+- Guiding (PINS): The graph and its RMS start anew after a long pause, instead of pressing the new values into a line beside those of an earlier run.
+- Guiding (PINS): Stopping while it still settles no longer reports a failed start, and the steps of calibration and settling are translated.
+- Polar alignment: When it finishes by itself, a message of N.I.N.A. no longer covers the result.
+- App: It no longer keeps asking the rig for data when it goes to the background while it is still connecting.
+- Connection: When a connection is closed again right after opening, the app now waits longer before each new attempt.
+- Time synchronization (PINS): The mount time now shows the clock of the mount instead of that of the computer, or says that the driver has none.
+- Filter wheel: The position of the current filter is shown again.
+- PlateSolvePlus: The page now fits on a phone.
+- Setup wizard: The location step no longer goes blank while you type the coordinates.
+- Number fields: The number pad shows the name of the field instead of an internal key, for example for Smart Exposure.
+- Camera: The cooler power is hidden when the camera does not report it, instead of showing -1%.
+- Location: When the device gives no position, the app says why and what to do, instead of a technical message of the browser.
+- Sequence: A new "Cool Camera" step starts with the temperature and cooling time of the profile instead of 0 °C.
+- Autofocus: Before the first autofocus the focus page offers the setup assistant.
+- Autofocus setup: The suggested step size is no longer called too small right after the test run.
+- Location: Coordinates no longer show 60.0 seconds.
+- Connection: An error message of a driver no longer shows the source code of a web page.
+- SkyAtlas: The target preview now loads a real picture of the sky when there is internet, and no longer shows a white square without it.
+- Dialogs: A minimized window no longer covers the buttons of the camera, livestack and sequence pages.
+- Setup (PINS): Reloading the app on the location step no longer changes how the location is sent to the mount.
+- Setup (PINS): "All functions" now opens the overview and the full sequence view instead of the simple ones.
+- Guiding (PINS): Overview, status bar and guider page now show the same RMS of the built-in guider.
+- Autofocus and centering: During a sequence the hint now names the "Pause" button, which ends them.
 
 ## [App6.8.0-beta9] - 2026-12-22
 
@@ -53,9 +211,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SkyAtlas: "Set to sequence target" now stays in view at the bottom of the target sheet, next to Slew.
 - SkyAtlas: The atlas has the same name everywhere in the app now. Before, it was called Celestia Atlas in the navigation and Sky Atlas on buttons.
 
-### Deprecated
+### Removed
 
-- Framing assistant: It will be removed in one of the next versions. Until then it keeps working as before and stays in the navigation. A note on the page opens the SkyAtlas with the current target, rotation and mosaic.
+- Framing assistant: The page is gone. Targets, rotation and mosaics are planned in the SkyAtlas.
 
 ### Fixed
 

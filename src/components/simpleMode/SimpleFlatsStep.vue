@@ -7,6 +7,7 @@
     <DeviceNotConnected
       v-else-if="!store.cameraInfo.Connected && !running"
       messageKey="components.simpleMode.needsCamera"
+      device="camera"
     />
 
     <!-- Running: progress per filter, then the dark flats -->

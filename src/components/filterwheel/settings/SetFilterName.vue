@@ -15,6 +15,7 @@
 
 <script setup>
 import { useProfileSetting } from '@/composables/useProfileSetting';
+import { cleanFilterName } from '@/utils/filterList';
 
 const props = defineProps({
   modelValue: {
@@ -32,13 +33,12 @@ const { value, save } = useProfileSetting(() => props.settingKey, {
   source: () => props.modelValue,
 });
 
-// Allow harmless separators (dash, underscore, space) in filter names such as
-// "Ha 3nm" or "L-eXtreme"; everything else is stripped while typing.
 function sanitizeName(event) {
-  value.value = event.target.value.replace(/[^a-zA-Z0-9äöüÄÖÜß _-]/g, '');
+  // Not while a character is still being composed (Japanese, Korean, Chinese)
+  if (!event.isComposing) value.value = cleanFilterName(event.target.value);
 }
 
 function updateSetting() {
-  save(value.value.trim());
+  save(cleanFilterName(value.value).trim());
 }
 </script>

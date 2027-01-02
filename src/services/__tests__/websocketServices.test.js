@@ -13,9 +13,11 @@ installBrowserGlobals();
 
 // Import AFTER the globals exist: the services instantiate their
 // ReconnectingWebSocket at module load.
-const { default: channelService } = await import('@/services/websocketChannelSocket');
-const { default: mountService } = await import('@/services/websocketMountControl');
-const { default: tppaService } = await import('@/services/websocketTppa');
+const { default: channelService } = await import('@/services/rig/legacy/websocketChannelSocket');
+const { default: mountService } = await import('@/services/rig/legacy/websocketMountControl');
+const { default: tppaService } = await import('@/services/rig/legacy/websocketTppa');
+const { default: nativeGuiderService } =
+  await import('@/services/rig/legacy/websocketNativeGuider');
 const { useSettingsStore } = await import('@/store/settingsStore');
 const { apiStore } = await import('@/store/store');
 
@@ -40,6 +42,20 @@ function setup(t) {
   });
   return { settingsStore, store };
 }
+
+// First: what counts is that nobody has used the service yet.
+test('a resume does not open the feed of the native guider before its first use', async (t) => {
+  setup(t);
+  // Before the first assertion: an open socket keeps the process alive when one fails.
+  t.after(() => nativeGuiderService.disconnect());
+  nativeGuiderService.resumeAfterBackground();
+  assert.equal(liveSockets().length, 0);
+  nativeGuiderService.connect();
+  lastSocket().emitOpen();
+  nativeGuiderService.resumeAfterBackground();
+  assert.equal(liveSockets().length, 2, 'dialed again');
+  assert.equal(lastSocket().url, 'ws://10.0.0.5:5000/ws/internal-guider');
+});
 
 // --- URL wiring per instance ------------------------------------------------
 
@@ -101,13 +117,12 @@ test('tppa socket dials /v2/tppa on the selected instance', async (t) => {
   assert.equal(tppaService.isOpen(), true);
 });
 
-test('tppa socket feeds extra listeners next to the page callback', async (t) => {
+test('tppa socket feeds every listener until it unsubscribes', async (t) => {
   setup(t);
   const fromPage = [];
   const fromListener = [];
-  tppaService.setMessageCallback((m) => fromPage.push(m));
+  t.after(tppaService.addMessageListener((m) => fromPage.push(m)));
   const unsubscribe = tppaService.addMessageListener((m) => fromListener.push(m));
-  t.after(() => tppaService.setMessageCallback(null));
 
   const p = tppaService.connect();
   lastSocket().emitOpen();
@@ -168,6 +183,26 @@ test('channel subscriptions are replayed on every reopen', async (t) => {
     '{"action":"subscribe","eventType":"IMAGE-SAVE"}',
     '{"action":"subscribe","eventType":"STACK-UPDATED"}',
   ]);
+});
+
+test('a message listener survives a new callback and a reconnect, and can be taken away', async (t) => {
+  setup(t);
+  const heard = [];
+  const remove = channelService.addMessageListener((message) => heard.push(message.n));
+  const p = channelService.connect();
+  lastSocket().emitOpen();
+  await p;
+  channelService.setMessageCallback(() => {});
+  lastSocket().emitMessage(JSON.stringify({ n: 1 }));
+
+  channelService.forceReconnect();
+  lastSocket().emitOpen();
+  lastSocket().emitMessage(JSON.stringify({ n: 2 }));
+  assert.deepEqual(heard, [1, 2]);
+
+  remove();
+  lastSocket().emitMessage(JSON.stringify({ n: 3 }));
+  assert.deepEqual(heard, [1, 2]);
 });
 
 // --- zombie (half-open) socket watchdog --------------------------------------

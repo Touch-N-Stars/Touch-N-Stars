@@ -7,7 +7,8 @@
       :class="[statusClass]"
       class="tns-select w-full py-2"
     >
-      <option value="">{{ $t('common.select') }}</option>
+      <!-- Nothing to choose: only shows that the profile has no value yet -->
+      <option v-if="!modelValue" value="" disabled>{{ $t('common.select') }}</option>
       <option v-for="option in options" :key="option" :value="option">
         {{ $t(translationPrefix + option) }}
       </option>

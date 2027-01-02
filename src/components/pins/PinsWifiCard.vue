@@ -1,17 +1,6 @@
 <template>
-  <div class="tns-card relative overflow-hidden flex flex-col gap-4">
-    <div class="absolute top-0 right-20 p-4 opacity-10 pointer-events-none">
-      <svg class="w-16 h-16 text-content" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"
-        />
-      </svg>
-    </div>
-
-    <div class="flex flex-row items-center justify-between gap-3 w-full relative z-10">
+  <div class="tns-card flex flex-col gap-4">
+    <div class="flex flex-row items-center justify-between gap-3 w-full">
       <div class="min-w-0">
         <h3 class="tns-section-title mb-1">{{ $t('plugins.pins.wifiTitle') }}</h3>
         <p class="text-content-muted text-sm">{{ $t('plugins.pins.stationaryDescription') }}</p>
@@ -47,9 +36,7 @@
       </div>
     </div>
 
-    <div
-      class="w-full relative z-10 rounded-card border border-line bg-surface-2 p-4 flex flex-col gap-3"
-    >
+    <div class="w-full rounded-card border border-line bg-surface-2 p-4 flex flex-col gap-3">
       <div>
         <h4 class="text-base font-semibold text-content">
           {{ $t('plugins.pins.networkMode.title') }}
@@ -138,7 +125,7 @@
 
     <div
       v-if="!simple"
-      class="w-full relative z-10 rounded-card border border-line bg-surface-2 p-4 flex flex-col gap-3"
+      class="w-full rounded-card border border-line bg-surface-2 p-4 flex flex-col gap-3"
     >
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
@@ -235,7 +222,7 @@
 
     <div
       v-if="stationaryMode || allowConcurrentMode"
-      class="w-full relative z-10 flex flex-col gap-3 mt-2 animate-fade-in-up"
+      class="w-full flex flex-col gap-3 mt-2 animate-fade-in-up"
     >
       <div
         class="rounded-control border p-3 text-sm"
@@ -441,7 +428,7 @@
       </div>
     </div>
 
-    <div class="w-full relative z-10 border-t border-line pt-4 mt-1 flex flex-col gap-3">
+    <div class="w-full border-t border-line pt-4 mt-1 flex flex-col gap-3">
       <div class="flex items-start justify-between gap-4">
         <div class="min-w-0">
           <h4 class="text-base font-semibold text-content">

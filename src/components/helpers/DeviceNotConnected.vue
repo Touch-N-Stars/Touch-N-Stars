@@ -1,16 +1,16 @@
 <template>
   <div class="rounded-card border border-status-danger/30 bg-status-danger/10 p-4" role="status">
     <p class="text-center font-medium text-status-danger">{{ $t(messageKey) }}</p>
-    <router-link v-if="offerEquipment" to="/equipment" class="tns-btn-primary mt-3">
-      {{ $t('components.connectEquipment.open') }}
-    </router-link>
+    <ConnectDevice v-if="device" :device="device" class="mt-3" />
   </div>
 </template>
 
 <script setup>
+import ConnectDevice from '@/components/equipment/ConnectDevice.vue';
+
 defineProps({
   messageKey: { type: String, required: true },
-  // For a page that is empty without the device: the way to connect it
-  offerEquipment: { type: Boolean, default: false },
+  // apiName of the missing device (deviceSlots.js): offers to connect it
+  device: { type: String, default: '' },
 });
 </script>

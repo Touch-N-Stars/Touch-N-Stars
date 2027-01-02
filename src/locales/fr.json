@@ -21,7 +21,8 @@
     "collapse": "Réduire",
     "drag": "Glisser",
     "showImage": "Afficher l'image",
-    "onOff": "Marche/Arrêt"
+    "onOff": "Marche/Arrêt",
+    "technicalDetails": "Détails techniques"
   },
   "general": {
     "cancel": "Annuler",
@@ -144,7 +145,19 @@
     "installAnyway": "Installer quand même",
     "upToDateNewer": "Votre version installée ({current}) est plus récente que la dernière version du canal sélectionné ({version}). Vous pouvez tout de même installer {version}, par exemple pour revenir à la version stable.",
     "installVersion": "Installer {version}",
-    "checkFailedTitle": "Échec de la recherche de mise à jour"
+    "checkFailedTitle": "Échec de la recherche de mise à jour",
+    "installedVersion": "Version installée",
+    "browserHint": "Dans le navigateur, l'application est fournie par le plugin Touch'N'Stars et mise à jour avec lui.",
+    "appHint": "L'application sur cet appareil.",
+    "pinsHint": "Le logiciel de l'ordinateur du télescope. Il est mis à jour séparément de l'application et a besoin d'une connexion Internet sur place.",
+    "upToDate": "À jour",
+    "versionAvailable": "La version {version} est disponible",
+    "notChecked": "Pas encore vérifié",
+    "pinsCheckFailed": "Impossible de rechercher des mises à jour. L'ordinateur du télescope a besoin d'Internet pour cela.",
+    "pinsNoticeTitle": "Mises à jour pour PINS",
+    "pinsNotice": "PINS sur l'ordinateur du télescope est mis à jour séparément de l'application. Mises à jour en attente : {count}",
+    "show": "Afficher",
+    "log": "Journal"
   },
   "setup": {
     "welcome": "Bienvenue dans Touch'N'Stars",
@@ -168,6 +181,69 @@
     "mountNotConnected": "Support non connecté"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "En cours",
+        "history": "Historique",
+        "images": "Images"
+      },
+      "ready": "Prêt à démarrer",
+      "rigReady": "L'équipement est prêt",
+      "notReady": "À vérifier avant le départ",
+      "allConnected": "Tous les appareils sont connectés.",
+      "devicesMissing": "Non connectés : {names}",
+      "darkFrom": "nuit noire dès {time}",
+      "dark": "il fait nuit",
+      "noSteps": "La séquence est encore vide.",
+      "takesAbout": "Dure environ {time}",
+      "takesAtMost": "Dure {time} au maximum",
+      "openEnd": "La séquence décide elle-même quand elle se termine.",
+      "openSequence": "Ouvrir la séquence",
+      "doneAbout": "fin vers {time}",
+      "doneBy": "fin au plus tard à {time}",
+      "pass": "passage {pass} sur {passes}",
+      "until": "jusqu'à {time}",
+      "notGuiding": "La séquence s'exécute sans guidage.",
+      "flip": "Retournement dans",
+      "flipAt": "vers {time}",
+      "flipMissing": "absent de la séquence",
+      "coolingTarget": "Cible {temp} °C",
+      "noPicture": "Votre première image apparaîtra ici.",
+      "pictureFailed": "La dernière image n'a pas pu être chargée.",
+      "noStars": "aucune étoile sur la dernière image",
+      "hfrOthers": "gris : autres filtres",
+      "tonight": "Cette nuit",
+      "pictures": "{count} image | {count} images",
+      "finished": "La séquence est terminée",
+      "finishedHint": "C'est le bon moment pour les flats : ne touchez ni à la caméra ni à la mise au point.",
+      "darkIn": "nuit noire dans {time}",
+      "dusk": "crépuscule {time}",
+      "dawn": "aube {time}",
+      "steps": {
+        "devices": "Appareils",
+        "mount": "Monture",
+        "safety": "Moniteur de sécurité",
+        "guider": "Guidage",
+        "noGuiding": "La séquence ne démarre pas le guidage.",
+        "unparksItself": "Parquée. La séquence la déparque.",
+        "coolsItself": "La séquence refroidit la caméra.",
+        "focusLater": "Dès que des étoiles sont visibles",
+        "polar": "Une fois après chaque installation"
+      },
+      "startsAtDusk": "Si elle démarre à la tombée de la nuit",
+      "startsNow": "Si elle démarre maintenant"
+    },
+    "navMore": {
+      "prepare": "Préparer",
+      "plan": "Choisir une cible",
+      "capture": "Photographier",
+      "after": "Flats et bilan",
+      "system": "Système et outils",
+      "edit": "Personnaliser",
+      "editDone": "Terminé",
+      "editTitle": "Modifier la barre",
+      "inBar": "Dans la barre"
+    },
     "instanceDetection": {
       "autoDetectionTitle": "Détection automatique",
       "scanButton": "Analyser",
@@ -202,11 +278,7 @@
       "discoveryPermissionHintWrapper": "{message} Vérifiez que l’application dispose de l’accès au réseau local / aux appareils à proximité dans les paramètres système."
     },
     "framing": {
-      "pageTitle": "Assistant de Cadrage",
       "missingEquipmentSettings": "Paramètres d'équipement manquants : veuillez définir la distance focale et la taille des pixels dans Paramètres → Équipement pour que le champ de vue de la caméra soit calculé correctement.",
-      "confirmSetTargetTitle": "Confirmer la sélection de la cible",
-      "confirmSetTargetMessage": "Êtes-vous sûr de choisir cette nouvelle cible?",
-      "useNinaCache": "Utiliser le cache @:{'general.backendName'} pour cette image de la cible",
       "setSequnceTarget": "Définir comme cible de la séquence",
       "sequenceTargetPicker": {
         "title": "Cible de la séquence",
@@ -219,30 +291,21 @@
         "addFailed": "La nouvelle cible n'a pas pu être ajoutée à la séquence",
         "template": "Nouvelle cible basée sur",
         "copyOf": "Copie de {name} (mêmes poses)",
-        "emptyTarget": "Cible vide (sans poses)"
+        "emptyTarget": "Cible vide (sans poses)",
+        "addPanels": "Ajouter {count} panneaux",
+        "mosaicHint": "Chacun des {count} panneaux devient une cible à part entière, tous avec les mêmes poses. Ils sont pris l'un après l'autre : il faut donc {count} fois le temps d'un seul panneau.",
+        "panelsAdded": "{count} panneaux ont été ajoutés.",
+        "panelsIncomplete": "Seulement {added} panneaux sur {count} ont été ajoutés."
       },
       "search": {
         "title": "Chercher",
-        "placeholder": "Entrer un élément de recherche...",
-        "objectTypes": {
-          "Planet": "Planète",
-          "Comet": "Comète",
-          "StellariumObject": "Objet",
-          "Star": "Étoile",
-          "Moon": "Lune"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Rotation de la caméra",
-        "fov": "Champ de vision"
+        "placeholder": "Entrer un élément de recherche..."
       },
       "getImageRotation": {
         "startCapture": "Déterminer la rotation de la caméra",
         "SolveRun": "Platesolve",
         "SolveError": "Erreur de résolution d'image"
       },
-      "moveRotator": "Rotation de la caméra",
-      "infoTargetImage": "Si l'image n'est affichée qu'en noir, le «cache de carte du ciel hors ligne» doit être configuré dans @:{'general.backendName'} ou l'option «Utiliser @:{'general.backendName'} Cache» doit être désactivée",
       "useCenter": "Centrer",
       "useRotate": "Tourner",
       "skyChart": {
@@ -264,25 +327,66 @@
         "preserveAlignmentHelp": "Préserver l'alignement",
         "preserveAlignmentHelpText": "Corrige l'angle de rotation pour chaque panneau individuellement. Parce que la sphère céleste est courbée, les panneaux situés au bord d’une grande mosaïque ont une orientation du ciel légèrement différente de celle du panneau central. Lorsque cette option est activée, le rotateur s'ajuste avant chaque panneau afin que tous les panneaux soient alignés de manière identique (par exemple, nord vers le haut). Sans rotateur, désactivez cette option : le petit désalignement au niveau des joints des panneaux est généralement corrigé automatiquement par un logiciel d'empilage.",
         "panels": "panneaux",
-        "setMosaicTargets": "Définir des cibles de mosaïque",
-        "panelsSet": "panneaux disposés en séquence",
         "willBeSaved": "les panneaux seront enregistrés individuellement"
-      },
-      "customTarget": "Cible personnalisée",
-      "solvedRotation": {
-        "short": "résolu",
-        "tooltip": "Rotation de la caméra du dernier plate solve réussi"
       },
       "rotationRuler": {
         "label": "Angle de rotation",
         "reset": "Réinitialiser"
-      },
-      "deprecated": "L'assistant de cadrage sera supprimé dans l'une des prochaines versions. Toutes les fonctions importantes sont déjà disponibles dans le SkyAtlas. Utilisez désormais le SkyAtlas pour planifier vos images."
+      }
     },
     "tutorial": {
       "previous": "Précédent",
       "next": "Suivant",
-      "skip": "Sauter le tutoriel"
+      "skip": "Sauter le tutoriel",
+      "done": "Terminé",
+      "steps": {
+        "overview": {
+          "title": "Votre nuit en un coup d'œil",
+          "text": "L'aperçu montre ce qui manque encore avant le départ, si la séquence se déroule bien et quand elle se termine. « @:{'components.overview.tabs.history'} » et « @:{'components.overview.tabs.images'} » montrent comment la nuit s'est passée."
+        },
+        "navigation": {
+          "title": "Se repérer",
+          "text": "La barre contient les pages les plus utiles, tout le reste se trouve sous « @:{'nav.more'} ». Dans les paramètres, vous choisissez les entrées et leur ordre."
+        },
+        "rig": {
+          "title": "Se repérer",
+          "text": "« @:{'nav.today'} » est l'aperçu, « @:{'nav.sky'} » le SkyAtlas, « @:{'nav.plan'} » la séquence. Sous « @:{'nav.rig'} » se trouvent vos appareils, les outils et les paramètres."
+        },
+        "equipment": {
+          "title": "Connecter vos appareils",
+          "text": "La page d'équipement affiche tous les appareils de votre profil. Connectez-les tous à la fois ou un par un ; touchez un appareil pour ouvrir son choix et ses réglages."
+        },
+        "home": {
+          "title": "Étape par étape",
+          "text": "La page d'accueil vous guide tout au long de la soirée, de la connexion à la dernière image. Elle montre toujours la prochaine étape."
+        },
+        "atlas": {
+          "title": "Choisir une cible",
+          "text": "Cherchez un objet dans le SkyAtlas et voyez s'il tient dans votre image. De là, vous pouvez pointer la monture dessus ou l'ajouter à votre plan."
+        },
+        "sequence": {
+          "title": "Planifier et démarrer",
+          "text": "La séquence prend les images pour vous : cibles, filtres, poses et tout le reste. La vue simple suffit pour la plupart des nuits, l'éditeur complet montre chaque étape."
+        },
+        "plan": {
+          "title": "Votre plan",
+          "text": "Le plan contient vos cibles et les images à en prendre. Une fois lancé, l'application l'exécute toute seule."
+        },
+        "statusBar": {
+          "title": "Toujours visible",
+          "text": "La barre du bas montre l'état de vos appareils connectés. Touchez-en un pour l'utiliser sans quitter la page. La lune active la lumière rouge pour l'obscurité."
+        },
+        "settings": {
+          "title": "À votre goût",
+          "text": "Les paramètres ont une recherche qui trouve chaque option. Vous pouvez y rouvrir cette visite, sous « @:{'components.settings.areas.help'} »."
+        },
+        "equipmentRig": {
+          "text": "Sous « @:{'nav.rig'} », la page d'équipement affiche tous les appareils de votre profil. Connectez-les tous à la fois ou un par un ; touchez un appareil pour ouvrir son choix et ses réglages."
+        },
+        "settingsRig": {
+          "text": "Les paramètres se trouvent sous « @:{'nav.rig'} » et ont une recherche qui trouve chaque option. Vous pouvez y rouvrir cette visite, sous « @:{'components.settings.areas.help'} »."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Quelle monture avez-vous ?",
@@ -380,8 +484,8 @@
       "driver": {
         "loading": "Chargement des pilotes…",
         "applying": "Application du pilote…",
-        "listFailed": "Impossible de charger les pilotes : {message}",
-        "changeFailed": "Impossible d'appliquer le pilote : {message}",
+        "listFailed": "Impossible de charger la liste des pilotes. Réessaie dans un instant.",
+        "changeFailed": "Impossible d'appliquer le pilote. Réessaie dans un instant.",
         "none": "Aucun pilote",
         "installMissing": "Le pilote n’est pas dans la liste ?"
       },
@@ -440,10 +544,10 @@
         "startUpgrade": "Mettre à jour",
         "listHint": "La liste montre les programmes du setup : PINS lui-même, ASTAP pour le plate solving et les plugins. « Mettre à jour » les installe tous ensemble.",
         "upgradeDuration": "Cela prend quelques minutes, selon la connexion Internet. Le setup redémarre ses services entre-temps ; garde donc l'app ouverte jusqu'à la fin.",
-        "skipHint": "Pas d'Internet sur le setup en ce moment, ou pas le temps ? Touche « @:{'components.setupWizard.next'} » et mets à jour plus tard sous « @:{'components.simpleMode.more.system'} ».",
+        "skipHint": "Pas d'Internet sur le setup en ce moment, ou pas le temps ? Touche « @:{'components.setupWizard.next'} » et mets à jour plus tard sous « @:{'components.simpleMode.more.settings'} ».",
         "recheck": "Vérifier à nouveau",
-        "checkFailed": "Échec de la recherche de mises à jour : {message}",
-        "upgradeFailed": "Impossible de lancer la mise à jour : {message}"
+        "checkFailed": "La recherche de mises à jour n'est pas disponible pour le moment. Tu peux quand même utiliser ton matériel et réessayer plus tard.",
+        "upgradeFailed": "Impossible de lancer la mise à jour. Tu peux quand même utiliser ton matériel et réessayer plus tard."
       },
       "mount": {
         "title": "Configurer ta monture",
@@ -492,6 +596,13 @@
         "altitude": "Altitude",
         "useCurrentLocation": "Utiliser la position actuelle",
         "locating": "Récupération de votre position…",
+        "gpsErrors": {
+          "insecure": "Le navigateur ne partage ta position que via une connexion sécurisée (https). Saisis les coordonnées à la main ou utilise l'application Touch'N'Stars.",
+          "denied": "L'accès à ta position a été refusé. Autorise-le dans les réglages de ton appareil ou de ton navigateur, ou saisis les coordonnées à la main.",
+          "disabled": "La localisation est désactivée sur cet appareil. Active-la ou saisis les coordonnées à la main.",
+          "timeout": "Ton appareil n'a pas trouvé sa position à temps. Réessaie, de préférence en extérieur, ou saisis les coordonnées à la main.",
+          "failed": "Ta position n'a pas pu être déterminée. Saisis les coordonnées à la main."
+        },
         "syncDirection": "À la connexion de la monture",
         "save": "Enregistrer le lieu",
         "saving": "Enregistrement…",
@@ -693,16 +804,10 @@
     "settings": {
       "title": "Paramètres",
       "general": "Général",
-      "tabs": {
-        "connection": "Connexion et emplacement",
-        "interface": "Interface",
-        "system": "Système"
-      },
       "add": "ajouter",
       "coordinates": "Coordonnées GPS",
       "save": "Enregistrer",
       "infoSetLocationSync": "Veuillez d'abord définir la synchronisation de localisation sur la monture",
-      "connection": "Paramètres de connexion",
       "language": "Langue",
       "image": {
         "title": "Image",
@@ -763,9 +868,15 @@
         "sequence": "Séquence",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "Lumière rouge",
+        "description": "Affiche tout en rouge pour que vos yeux restent habitués à l'obscurité. La lune dans la barre d'état permet aussi de l'activer.",
+        "limits": "Le clavier à l'écran, les barres système et les listes ouvertes gardent leurs couleurs. Réduisez aussi la luminosité de l'écran."
+      },
       "keepAwake": {
         "title": "Garder l'écran éveillé",
-        "description": "Empêche l'appareil de s'assombrir ou de se verrouiller pendant que l'application est ouverte."
+        "description": "Empêche l'appareil de s'assombrir ou de se verrouiller pendant que l'application est ouverte.",
+        "auto": "Il reste toujours allumé pendant l'alignement polaire et la mise au point, ainsi que 5 minutes après un déplacement manuel de la monture."
       },
       "backupRestore": {
         "title": "Sauvegarde et restauration",
@@ -806,11 +917,26 @@
         "title": "Canal de mise à jour dev",
         "description": "Reçoit les versions de test depuis le dépôt personnel du développeur au lieu du dépôt officiel."
       },
+      "connectionMode": {
+        "title": "Mode de connexion",
+        "legacy": {
+          "title": "Ancien : Advanced API",
+          "description": "L'état et les commandes passent par l'Advanced API, qui doit être installée."
+        },
+        "compare": {
+          "title": "Comparaison",
+          "description": "Comme l'ancien mode, et les écarts avec le plugin Touch'N'Stars sont inscrits dans le journal. Nécessite l'Advanced API et l'application ouverte au premier plan."
+        },
+        "v3": {
+          "title": "Nouveau : plugin Touch'N'Stars",
+          "description": "L'état et les commandes passent par le plugin Touch'N'Stars, dans la mesure où il le permet."
+        }
+      },
       "showTutorial": "Afficher le tutoriel",
       "plugins": {
-        "title": "Gestion des plugins",
-        "description": "Gérer les plugins installés",
-        "author": "Auteur"
+        "author": "Auteur",
+        "active": "Actifs : {count}",
+        "none": "Aucun plugin disponible"
       },
       "system": {
         "title": "Contrôles système",
@@ -924,8 +1050,7 @@
         "astapDatabaseUnknownError": "Erreur inconnue"
       },
       "equipment": {
-        "title": "Équipement",
-        "description": "Gérer vos paramètres d'équipement"
+        "title": "Équipement"
       },
       "update": "Mettre à jour",
       "errors": {
@@ -959,7 +1084,8 @@
       },
       "navbarCustomization": {
         "hint": "Faites glisser pour réorganiser. Au moins une page en plus des Paramètres doit rester visible.",
-        "title": "Personnalisation de la barre de navigation"
+        "title": "Personnalisation de la barre de navigation",
+        "barHint": "Les premières entrées sont dans la barre : quatre sur un téléphone, davantage sur un écran plus grand. Le reste se trouve sous « Plus »."
       },
       "itemCustomization": {
         "alwaysVisible": "Toujours visible",
@@ -1048,7 +1174,43 @@
         "active": "Actif",
         "setActive": "Utiliser ce rig",
         "delete": "Supprimer le rig"
-      }
+      },
+      "startPage": {
+        "title": "Page de démarrage",
+        "equipment": "Équipement"
+      },
+      "areaNavigation": {
+        "title": "Navigation en quatre espaces",
+        "description": "Ce soir, Ciel, Plan et Matériel au lieu d'une entrée par page. Tous les appareils, outils et plugins se trouvent alors sous Matériel."
+      },
+      "overview": {
+        "search": "Rechercher un réglage",
+        "empty": "Aucun réglage trouvé.",
+        "all": "Tous les réglages"
+      },
+      "blocks": {
+        "app": "Application",
+        "rig": "Télescope et prise de vue",
+        "pins": "Appareil PINS"
+      },
+      "areas": {
+        "interface": "Affichage et commandes",
+        "navigation": "Navigation et barre d'état",
+        "plugins": "Plugins",
+        "updates": "Mises à jour",
+        "appUpdate": "Mise à jour de l'application",
+        "help": "Sauvegarde et aide",
+        "guides": "Guides",
+        "connection": "Connexion",
+        "location": "Emplacement",
+        "image": "Images et fichiers",
+        "device": "Heure, région, stockage",
+        "indi": "Pilotes INDI",
+        "software": "Dépôt de paquets et plugins",
+        "upgrade": "Mises à jour PINS",
+        "power": "Redémarrer ou éteindre"
+      },
+      "updatesCount": "Nouveau : {count}"
     },
     "alpacaDirect": {
       "title": "Paramètres Alpaca Direct",
@@ -1116,7 +1278,6 @@
         "onstepPort": "Port USB utilisé par la monture"
       },
       "titleWithDevice": "{device} : {problem}",
-      "summary": "Non connecté :",
       "steps": {
         "lost": "Si personne ne l’a déconnecté volontairement : vérifie qu’il est alimenté et que son câble est branché, puis reconnecte-le.",
         "lostNetwork": "Si personne ne l’a déconnecté volontairement : vérifie qu’il est allumé et sur le même réseau, puis reconnecte-le.",
@@ -1226,6 +1387,7 @@
       "disconnectAll": "Déconnecter tout",
       "connectAllError": "Erreur de connexion de tous les équipements",
       "disconnectAllError": "Erreur de déconnexion de tous les équipements",
+      "disconnectAllConfirmation": "Déconnecter tous les équipements ? Cela interrompt la séquence en cours, le guidage et les poses. Une caméra refroidie n’est pas réchauffée au préalable.",
       "filter": {
         "name": "Roue à filtres"
       },
@@ -1347,7 +1509,18 @@
       "pauseSequence": "Pause",
       "resetSequence": "Remettre à zéro la séquence",
       "skipToEnd": "Passer à la fin",
+      "skipToEndConfirmation": "Ignorer toutes les étapes restantes et passer directement à la fin ? Les images restantes ne seront pas prises.",
       "skipCurrentItem": "Passer l'élément actuel",
+      "skipShort": "Passer",
+      "filesShort": "Charger / enregistrer",
+      "jumpToRunning": "Aller à l'étape en cours",
+      "itemStatus": {
+        "running": "En cours",
+        "finished": "Terminé",
+        "failed": "Échec",
+        "skipped": "Ignoré",
+        "disabled": "Désactivé"
+      },
       "manageSequences": "Charger / enregistrer des séquences",
       "saveSequenceAs": "Enregistrer la séquence actuelle sous",
       "sequenceFolder": "Dossier des séquences",
@@ -1435,13 +1608,18 @@
         "noResults": "Aucun résultat",
         "recent": "Utilisés récemment",
         "recommended": "Recommandés",
-        "addItem": "Ajouter un élément",
-        "addTrigger": "Ajouter un déclencheur",
-        "addCondition": "Ajouter une condition",
-        "add": "Ajouter",
-        "item": "Élément",
-        "trigger": "Déclencheur",
-        "condition": "Condition"
+        "groups": {
+          "camera": "Caméra et prise de vue",
+          "mount": "Cible et monture",
+          "focus": "Mise au point et filtres",
+          "guiding": "Guidage",
+          "wait": "Attente",
+          "flats": "Flats",
+          "devices": "Appareils",
+          "flow": "Structure et outils",
+          "plugins": "Plugins",
+          "all": "Tout"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1452,13 +1630,9 @@
       "monitor": {
         "settings": {
           "title": "Paramètres de visualisation",
-          "showImage": "Montrer la dernière image",
-          "showImageStats": "Montrer les statistiques de la dernière image",
           "showImgStatsGraph": "Montrer le graphique HFR",
           "showTimeline": "Afficher chronologie et statistiques",
           "showGuiderAfGraph": "Montrer le graphique d'autofocus",
-          "display_status_under_image": "Afficher le statut sous l'image",
-          "sequenceCurrentState": "Afficher l'état de la séquence",
           "imageRotation": "Rotation des images"
         }
       },
@@ -1472,7 +1646,6 @@
         "timeDisplay": "Plage horaire"
       },
       "running": "EN COURS D'EXÉCUTION",
-      "imageHistory": "Historique des images",
       "imageHistoryDelete": {
         "button": "Supprimer l'image",
         "confirmTitle": "Supprimer l'image du disque ?",
@@ -1737,6 +1910,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut (°)"
         },
+        "startLivestacking": {
+          "viewOff": "La page Livestack de l'application est désactivée. Sans elle, l'empilement n'est pas visible ici."
+        },
         "stackFlats": {
           "waitForStack": "Attendre l'empilement"
         },
@@ -1872,6 +2048,7 @@
         "estimateHint": "Estimé à partir de nombre × temps de pose, plus environ 5 s par image pour le téléchargement et l'enregistrement. Pointage, centrage et mise au point non inclus.",
         "finishAt": "Fin à",
         "globalTriggers": "Global",
+        "runSettings": "Réglages généraux et début",
         "start": "Début",
         "end": "Fin",
         "nothing": "Rien",
@@ -1978,7 +2155,6 @@
     },
     "mount": {
       "title": "Monture",
-      "slew": "Déplacer",
       "skyChart": {
         "title": "Position actuelle de la monture",
         "parked": "La monture est parquée, il n'y a donc aucune position à afficher."
@@ -2004,7 +2180,6 @@
         "home": "Position de référence",
         "set_as_park": "Définir Park",
         "trackingMode": "Mode de suivi",
-        "manuellControl": "Contrôle manuel",
         "slewRate": "Vitesse de déplacement",
         "siderial": "Sidéral",
         "sync_coordinates_to_mount": "Synchroniser les coordonnées avec la monture",
@@ -2017,10 +2192,15 @@
         "reverse_axis": "Direction des axes",
         "slewRateDriverControlled": "La vitesse de déplacement est contrôlée par le pilote",
         "slewRateUnavailable": "Connectez une monture pour ajuster la vitesse de déplacement",
-        "parkedNotice": "La monture est parquée — déparquez-la pour changer le mode de suivi",
+        "slewRateNotReported": "Impossible de lire les vitesses de déplacement de la monture",
         "parkedShort": "Monture parquée",
         "parkedHint": "Déparquez la monture pour la déplacer manuellement",
+        "stopSlewAndSequence": "Arrêter le déplacement et la séquence",
         "confirmParkMessage": "Parquer la monture ? Cela arrête le suivi et déplace la monture vers sa position de repos.",
+        "confirmHomeTitle": "Aller à la position home",
+        "confirmHomeMessage": "Déplacer la monture vers sa position home ? Elle quitte la cible actuelle.",
+        "confirmSetParkTitle": "Définir la position de parking",
+        "confirmSetParkMessage": "Utiliser la position actuelle comme position de parking ? La précédente sera remplacée.",
         "confirmParkTitle": "Parquer la monture"
       },
       "info": {
@@ -2321,13 +2501,9 @@
     },
     "guider": {
       "notConnected": "Veuillez connecter le guideur",
-      "start": "Démarrer",
-      "startWithCal": "Démarrer avec calibration",
       "stop": "Arrêter",
       "rms_error": "Erreur RMS",
       "title": "Guideur",
-      "running": "EN COURS D'EXÉCUTION",
-      "statusLabel": "Statut",
       "settings": "Paramètres du guideur",
       "clearGraph": "Effacer le graphique",
       "clearGraphConfirm": "Effacer l'historique des pas de guidage ? Le graphique repart à vide et le guidage continue.",
@@ -2354,11 +2530,6 @@
       "guidingStartTimeout": "Délai d'expiration (s) de démarrage du guidage",
       "roiPercentage": "Pourcentage de ROI pour trouver l'étoile guide (%)",
       "status": {
-        "looping": "Boucle",
-        "lostLock": "Étoile perdue",
-        "guiding": "Guidage",
-        "stopped": "Arrêté",
-        "calibrating": "Calibration",
         "unknown": "Inconnu"
       },
       "calibrationAssistant": {
@@ -2527,8 +2698,8 @@
         "imageGammaHint": "Bas = plus étiré, Haut = linéaire",
         "reviewCalibration": "Vérifier l'étalonnage",
         "starComponents": {
-          "hide": "Masquer les composants étoiles",
-          "show": "Afficher les composants étoiles"
+          "show": "Afficher l'étoile",
+          "hide": "Masquer l'étoile"
         },
         "applyStep": "Appliquer",
         "calculatedStep": "Pas calculé",
@@ -2637,7 +2808,8 @@
           "settings": "Réglages",
           "dashboard": "Guidage",
           "coach": "Coach",
-          "incidents": "Incidents"
+          "incidents": "Incidents",
+          "analysis": "Analyse"
         },
         "strip": {
           "dismissError": "Masquer cette erreur",
@@ -2722,17 +2894,16 @@
             "South": "engrenage S",
             "Floating": "engrenage flottant",
             "Unknown": "engrenage ?"
-          }
+          },
+          "details": "Toutes les valeurs",
+          "weakStar": "L'étoile guide est faible (SNR {snr}). Une pose plus longue ou plus de gain aide ; des nuages peuvent en être la cause."
         },
         "controls": {
-          "loop": "Boucle",
           "stop": "Stop",
-          "guide": "Guider",
           "calibrate": "Calibrer",
           "pause": "Pause",
           "resume": "Reprendre",
           "dither": "Dither",
-          "clearCalibration": "Suppr. calib.",
           "ditherTitle": "Dither",
           "ditherPixels": "Quantité (pixels de guidage)",
           "ditherRaOnly": "RA seulement",
@@ -2782,7 +2953,7 @@
           "stretch_high": "Élevé",
           "overlay": "Afficher/masquer les étoiles",
           "resetZoom": "Réinit. zoom",
-          "noFrame": "Aucune image de guidage. Appuyez sur Boucle pour démarrer les poses.",
+          "noFrame": "Aucune image de guidage. « Prendre seulement des images » démarre les poses.",
           "imageFailed": "Échec du chargement de l'image de guidage",
           "starCount": "{count} étoiles",
           "age": "il y a {seconds} s",
@@ -2817,18 +2988,18 @@
             "useStar": "Guider sur cette étoile",
             "useStarHere": "Guider sur l'étoile ici",
             "waiting": "Sélection sur la prochaine image…",
-            "done": "Étoile guide choisie, avec {count} étoiles secondaires autour. Appuyez sur Guider pour lancer le guidage.",
+            "done": "Étoile guide choisie, avec {count} étoiles secondaires autour. Vous pouvez maintenant démarrer le guidage.",
             "close": "Fermer",
             "unavailable": {
-              "guiding": "Arrêtez le guidage et appuyez sur Boucle pour choisir une autre étoile guide.",
-              "notLooping": "Appuyez sur Boucle pour choisir une étoile guide.",
+              "guiding": "Pour choisir une autre étoile guide, arrêtez le guidage et touchez « Prendre seulement des images ».",
+              "notLooping": "Pour choisir une étoile guide, touchez « Prendre seulement des images ».",
               "coach": "Impossible pendant que le Guiding Coach tourne."
             },
             "errors": {
               "NoStar": "Aucune étoile utilisable ici. Touchez une étoile au plus près ; les étoiles très faibles ne conviennent pas.",
               "NearEdge": "Cette étoile est trop près du bord de l'image pour être suivie.",
               "Busy": "Le guideur est occupé (guidage, calibration ou Guiding Coach). Arrêtez d'abord le guidage.",
-              "NotLooping": "Appuyez d'abord sur Boucle : l'étoile guide est choisie sur une image en boucle.",
+              "NotLooping": "Touchez d'abord « Prendre seulement des images » : l'étoile guide est choisie pendant que la caméra prend des images.",
               "Cancelled": "Non choisie : la boucle s'est arrêtée ou une autre étoile a été choisie entre-temps.",
               "TimedOut": "Aucune nouvelle image de guidage reçue. La caméra de guidage expose-t-elle encore ?"
             }
@@ -3270,7 +3441,7 @@
             "Guiding": "Guidage",
             "Algorithms": "Algorithmes",
             "Calibration": "Calibration",
-            "Dither": "Dither",
+            "Dither": "Dither et stabilisation",
             "Safety": "Sécurité",
             "Incidents": "Incidents"
           },
@@ -3323,19 +3494,19 @@
             "PulseOutput": "Sortie de guidage",
             "MultiStar": "Guidage multi-étoiles",
             "MaxStars": "Étoiles guides max.",
-            "MinSnr": "SNR min. de l'étoile",
-            "SearchRegion": "Région de recherche",
-            "MinHfd": "HFD min. de l'étoile",
-            "MaxHfd": "HFD max. de l'étoile",
-            "MassChangeEnabled": "Détection des changements de masse",
-            "MassChangeThreshold": "Seuil de changement de masse",
-            "PrimaryDropoutFallback": "Continuer avec les secondaires",
+            "MinSnr": "Signal minimal de l'étoile (SNR)",
+            "SearchRegion": "Zone de recherche autour de l'étoile",
+            "MinHfd": "Taille minimale de l'étoile (HFD)",
+            "MaxHfd": "Taille maximale de l'étoile (HFD)",
+            "MassChangeEnabled": "Détecter les sauts de luminosité",
+            "MassChangeThreshold": "Variation de luminosité admise",
+            "PrimaryDropoutFallback": "Continuer avec d'autres étoiles",
             "SaturationAdu": "Saturation (ADU)",
             "RaAlgorithm": "Algorithme RA",
             "RaAggression": "Agressivité RA",
             "RaHysteresis": "Hystérésis RA",
             "RaLowpass2Aggressiveness": "Agressivité Lowpass2 RA",
-            "RaMinMove": "Mouvement min. RA",
+            "RaMinMove": "Plus petite correction RA",
             "RaCorrectionPace": "Rythme de correction RA",
             "PeriodicErrorPrediction": "Prédiction de l'erreur périodique",
             "WormPeriodUnit": "Vis RA indiquée en",
@@ -3347,28 +3518,28 @@
             "DecHysteresis": "Hystérésis Dec",
             "DecLowpass2Aggressiveness": "Agressivité Lowpass2 Dec",
             "DecFastSwitch": "Inversion rapide Dec",
-            "DecMinMove": "Mouvement min. Dec",
+            "DecMinMove": "Plus petite correction Dec",
             "DecCorrectionPace": "Rythme de correction Dec",
-            "DecGuideMode": "Mode de guidage Dec",
+            "DecGuideMode": "Directions Dec",
             "MaxRaDurationMs": "Impulsion RA max.",
             "MaxDecDurationMs": "Impulsion Dec max.",
             "MinPulseMs": "Impulsion min.",
             "SimultaneousPulses": "Impulsions RA et Dec simultanées",
             "BacklashCompensation": "Compensation du jeu Dec",
             "BacklashPulseMs": "Impulsion anti-jeu Dec",
-            "PulseModel": "Modèle d'impulsion",
+            "PulseModel": "Apprendre l'effet des impulsions par les dithers",
             "CalibrationStepMs": "Pas de calibration",
             "ReuseCalibration": "Réutiliser la calibration",
-            "AssumeOrthogonal": "Supposer la Dec orthogonale",
-            "DecCompensation": "Compensation de déclinaison",
+            "AssumeOrthogonal": "Supposer RA et Dec perpendiculaires",
+            "DecCompensation": "Adapter à la déclinaison",
             "DecFlipRequired": "Inverser Dec après retournement",
-            "VerifyDecAfterFlip": "Autotest Dec après retournement",
+            "VerifyDecAfterFlip": "Vérifier Dec après le retournement",
             "RotatorTurnsGuideCamera": "Le rotateur tourne la caméra de guidage",
             "DitherMode": "Mode de dither",
             "DitherScale": "Échelle de dither",
             "FastRecenter": "Recentrage rapide après dither",
-            "ReacquireTimeoutSec": "Délai en cas d'étoile perdue",
-            "MaxPulseDutyPercent": "Rapport cyclique max.",
+            "ReacquireTimeoutSec": "Chercher une étoile perdue pendant",
+            "MaxPulseDutyPercent": "Part maximale du temps de correction",
             "PauseWhenSlewing": "Pause pendant les pointages",
             "PauseWhenTrackingOff": "Pause si le suivi est arrêté",
             "SaveGuideLog": "Écrire le journal de guidage",
@@ -3451,6 +3622,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "Le modèle de jeu ne fonctionne qu'avec l'algorithme Dec Predictive ; l'impulsion fixe est utilisée pour l'instant. Pour l'utiliser, réglez « Algorithme Dec » sur Predictive dans ces paramètres.",
             "wormPeriodOutOfRange": "En dehors de 180 à 1200 s : le guideur n'utilise pas cette période et la détecte à partir des images de guidage."
+          },
+          "automatic": "Automatique",
+          "changedCount": "{count} modifiés",
+          "changed": "Différent de la valeur par défaut",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "Les deux axes"
+          },
+          "settle": "Stabilisation",
+          "axisLabels": {
+            "algorithm": "Algorithme",
+            "aggression": "Agressivité",
+            "hysteresis": "Hystérésis",
+            "lowpass2": "Agressivité Lowpass2",
+            "minMove": "Plus petite correction",
+            "correctionPace": "Rythme de correction",
+            "maxPulse": "Impulsion la plus longue",
+            "guideMode": "Directions",
+            "fastSwitch": "Inverser rapidement",
+            "backlashCompensation": "Compenser le jeu",
+            "backlashPulse": "Impulsion anti-jeu",
+            "backlashModel": "Modèle du jeu"
           }
         },
         "darks": {
@@ -4340,8 +4534,23 @@
             "learnedTakeUps": "Sur combien de traversées du jeu reposent les valeurs apprises. Les plus anciennes comptent moins, ainsi le modèle suit un jeu qui change au cours de la nuit. Plus le nombre est élevé, plus le jeu appris est fiable.",
             "lastCompensation": "De combien le modèle a allongé la dernière correction Dec pour traverser le jeu qui restait de ce côté. 0 ms signifie que l'engrenage reposait déjà du bon côté."
           }
+        },
+        "progress": {
+          "settling": "Stabilisation : {distance} px, {time}/{settleTime} s",
+          "settled": "Stabilisé",
+          "calibrating": "Calibration : {step}",
+          "starting": "La calibration commence",
+          "complete": "Calibration terminée",
+          "step": "{direction}, étape {step}",
+          "stepDistance": "{direction}, étape {step} ({distance} px)",
+          "clearing": "Rattrapage du jeu, étape {step}",
+          "play": "Mesure du jeu Dec, {direction} {ms} ms",
+          "playMeasured": "Jeu Dec mesuré",
+          "playNotMeasured": "Jeu Dec non mesuré : {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "Calibrer et démarrer",
+      "onlyPictures": "Prendre seulement des images"
     },
     "guideCamera": {
       "title": "Caméra de guidage",
@@ -4391,24 +4600,31 @@
       "move": "Déplacer",
       "start_autofocus": "Lancer l'autofocus",
       "cancel_autofocus": "Annuler l'autofocus",
-      "autofocus_graph": "Graphique d'autofocus",
-      "autofocus_error": "Erreur d'autofocus",
       "please_connect_focuser": "Veuillez connecter le focaliseur",
       "current_position": "Position actuelle:",
-      "temperature": "Température:",
       "moving": "En mouvement",
-      "stopped": "Arrêté",
       "autofocus_active": "Autofocus actif",
       "autofocus": "Mise au point automatique",
       "last_autofocus": "Dernier autofocus",
-      "graph": {
-        "measurePoints": "Points de mesure",
-        "quadraticTrendline": "Courbe de tendance quadratique",
-        "hyperbolicTrendline": "Courbe de tendance hyperbolique",
-        "quadraticMin": "Minimum quadratique",
-        "hyperbolicMin": "Minimum hyperbolique",
-        "value": "Valeur",
-        "invalidDate": "Date invalide"
+      "run": {
+        "firstPoint": "Le premier point apparaît après les premières poses",
+        "noPoints": "Aucun point n’a été mesuré",
+        "start": "Mesure de la valeur de départ",
+        "point": "Point {current} sur environ {total}",
+        "check": "Vérification du résultat",
+        "moving": "Le focaliseur se déplace",
+        "position": "Position",
+        "lastHfr": "Dernier HFR",
+        "bestHfr": "Meilleur HFR",
+        "found": "Mise au point trouvée",
+        "before": "Avant",
+        "change": "Écart",
+        "duration": "Durée",
+        "notFound": "Mise au point non trouvée",
+        "goesBack": "Le focaliseur revient à sa position précédente.",
+        "goesBackTo": "Le focaliseur revient à {position}.",
+        "log": "Messages",
+        "bySequence": "Cet autofocus est exécuté par la séquence. Mettez la séquence en pause pour y mettre fin."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Pas de décalage initiaux",
@@ -4461,7 +4677,8 @@
         "cropCardTitle": "Zone d'image et nombre d'étoiles",
         "cropCardHf": "Hocus Focus utilise ce recadrage pour chaque mesure d'étoiles, y compris son autofocus, tant que « Utiliser le Recadrage Autofocus » est activé. La limite des étoiles les plus brillantes s'applique aussi à son autofocus.",
         "starDetectionTitle": "Détection d'étoiles (Hocus Focus)",
-        "starDetectionHf": "Comment Hocus Focus trouve et mesure les étoiles dans chaque image."
+        "starDetectionHf": "Comment Hocus Focus trouve et mesure les étoiles dans chaque image.",
+        "filterOffsetsOff": "Tant que cette option est désactivée, N.I.N.A. n'utilise pas les décalages de mise au point des filtres."
       },
       "indi": {
         "settings": "Paramètres du porte-oculaire"
@@ -5281,51 +5498,95 @@
             "unsteady": "La taille des étoiles a sauté d'une image à l'autre. Attendez des conditions plus stables et mesurez à nouveau."
           }
         }
+      },
+      "ready": "Prêt",
+      "stop": "Arrêter",
+      "goTo": "Aller à…",
+      "moveLocked": "Le focaliseur ne peut pas être déplacé à la main pendant l'autofocus.",
+      "last": {
+        "none": "Aucun autofocus effectué",
+        "since": "Depuis",
+        "details": "Détails"
       }
     },
     "dome": {
       "title": "Dôme",
       "azimuth": "Azimut",
-      "slewing": "En mouvement",
-      "slewing_stopped": "Mouvement arrêté",
-      "following": "En suivi",
-      "following_stopped": "Suivi arrêté",
-      "at_home": "À la position de référence",
-      "not_at_home": "Pas à la position de référence",
-      "park": "Parquer",
-      "unpark": "Déparquer",
       "shutter_close": "Obturateur fermé",
       "shutter_open": "Obturateur ouvert",
       "control": {
         "open": "Ouvrir l'obturateur",
         "close": "Fermer l'obturateur",
-        "stop": "Arrêter le mouvement de l'obturateur",
         "errors": {
           "open": "Erreur lors de l'ouverture de l'obturateur",
           "close": "Erreur lors de la fermeture de l'obturateur",
           "stop": "Erreur lors de l'arrêt de l'obturateur",
           "park": "Erreur de parking",
           "sync": "Erreur de synchronisation",
-          "stop_slew": "Erreur d'arrêt de déplacement",
           "slew": "Erreur lors du déplacement du dôme",
           "home": "Erreur de position de référence",
-          "follow": "Erreur de suivi du télescope"
+          "follow": "Erreur de suivi du télescope",
+          "set_park": "Erreur lors de la définition de la position de parking"
         },
-        "slew": "Déplacer",
-        "slew_label": "Déplacer vers degrés",
+        "slew": "Tourner",
+        "slew_label": "Tourner vers l'azimut (°)",
         "follow": "Le dôme suit le télescope",
         "sync": "Synchroniser avec le télescope",
         "park": "Parquer",
-        "home": "Position de référence"
+        "home": "Position de référence",
+        "stop_all": "Arrêter",
+        "set_park": "Définir la position de parking"
       },
       "please_connect_dome": "Veuillez connecter le dôme",
-      "is_sync": "Synchronisé",
-      "not_sync": "Non synchronisé",
       "indi": {
         "settings": "Paramètres du dôme"
-      }
+      },
+      "shutter_opening": "Ouverture de l'obturateur …",
+      "shutter_closing": "Fermeture de l'obturateur …",
+      "shutter_error": "L'obturateur signale une erreur",
+      "shutter_unknown": "Position de l'obturateur inconnue",
+      "turning": "En rotation",
+      "standing": "Pas de rotation",
+      "in_home": "À la position de référence",
+      "parked": "Parqué",
+      "shutter_unanswered": "L'obturateur ne bouge pas. N.I.N.A. l'a peut-être refusé : météo dangereuse, moniteur de sécurité non connecté, monture non parquée ou non connectée. La raison se trouve dans N.I.N.A.",
+      "unanswered": "Le dôme ne signale aucun mouvement. Consultez la raison dans N.I.N.A.",
+      "follow_needs_shutter": "N.I.N.A. ne laisse le dôme suivre que si l'obturateur est ouvert.",
+      "follow_needs_mount": "Le dôme ne peut suivre que si la monture est connectée.",
+      "follow_needs_radius": "N.I.N.A. ne peut faire suivre le dôme que s'il connaît son rayon. Saisis-le sous « Dimensions ».",
+      "geometry": {
+        "title": "Dimensions",
+        "hint": "N.I.N.A. en déduit où l'ouverture doit se trouver. Longueurs en mm.",
+        "radius": "Rayon du dôme (mm)",
+        "radius_help": "Du centre au bord du dôme, mesuré à la base.",
+        "gem_axis": "Longueur de l'axe de déclinaison (mm)",
+        "gem_axis_help": "Distance entre l'axe d'ascension droite et le centre de l'ouverture du télescope sur une monture équatoriale. 0 pour une monture altazimutale.",
+        "lateral_axis": "Décalage latéral (mm)",
+        "lateral_axis_help": "Avec des télescopes côte à côte : distance entre la selle et le centre du télescope. Positif vers la droite, en regardant dans la direction du télescope.",
+        "east_west": "Monture est/ouest (mm)",
+        "east_west_help": "Distance entre le centre de la monture et le centre du dôme. Positif vers l'est.",
+        "north_south": "Monture nord/sud (mm)",
+        "north_south_help": "Distance entre le centre de la monture et le centre du dôme. Positif vers le nord.",
+        "up_down": "Hauteur de la monture (mm)",
+        "up_down_help": "Hauteur du centre de la monture au-dessus de la base du dôme. Négatif en dessous.",
+        "tolerance": "Tolérance d'azimut (°)",
+        "tolerance_help": "Le dôme ne tourne que si l'ouverture s'écarte de plus de cette valeur."
+      },
+      "follow_ends_with_stop": "S'il ne peut pas être désactivé ici, « Arrêter » met fin au suivi.",
+      "follow_aligned": "L'ouverture est devant le télescope.",
+      "follow_not_aligned": "L'ouverture n'est pas encore devant le télescope.",
+      "slew_ends_follow": "Tourner à la main met fin au suivi.",
+      "stop_hint": "« Arrêter » immobilise tout le dôme et met fin au suivi.",
+      "confirm_open": "Ouvrir l'obturateur du dôme maintenant ?",
+      "confirm_close": "La monture n'est pas parquée ou pas connectée. Le toit pourrait heurter le télescope. Fermer quand même ?",
+      "confirm_set_park": "Utiliser la position actuelle comme position de parking du dôme ? La précédente sera remplacée."
     },
     "camera": {
+      "defaults": {
+        "title": "Prise de vue",
+        "hint": "Le gain et le décalage s'appliquent aussi aux poses de la séquence, sauf à celles qui ont leurs propres valeurs. Le regroupement est défini dans la séquence pour chaque pose.",
+        "locked": "Le regroupement et le mode de lecture pourront être modifiés une fois la pose terminée."
+      },
       "connect": "Veuillez connecter la caméra",
       "settings": "Paramètres",
       "capture_running": "Prise de vue en cours",
@@ -5346,7 +5607,7 @@
       "target_temperature": "Température cible (°C)",
       "warm_up_time": "Temps de réchauffement (min)",
       "cooling_time": "Temps de refroidissement (min)",
-      "binning_mode": "Regroupement",
+      "binning_mode": "Binning",
       "readout_mode": "Mode de lecture",
       "usb_limit": "Limite USB",
       "set_use_platesolve": "Utiliser Platesolve",
@@ -5397,37 +5658,46 @@
       "tab_filter": "Filtre",
       "tab_snapshot": "Enregistrer et résoudre",
       "imageTimeoutTitle": "Aucune image reçue",
-      "imageTimeout": "L'image n'est pas arrivée à temps."
+      "imageTimeout": "L'image n'est pas arrivée à temps.",
+      "capture": {
+        "series": "Série",
+        "start": "Prendre une image",
+        "startSeries": "Démarrer la série",
+        "stop": "Arrêter",
+        "time": "Temps",
+        "typeValue": "Saisir une valeur",
+        "gainFixed": "Cette caméra ne propose pas d'autre gain.",
+        "locked": "Modifiable une fois l'image terminée.",
+        "moveHint": "Bouge tant que vous appuyez"
+      },
+      "tools": {
+        "title": "Plus d'outils",
+        "center": "Centrer ici",
+        "centerHint": "Lancez d'abord la résolution de plaques sur l'image.",
+        "crosshair": "Réticule",
+        "stats": "Statistiques de l'image",
+        "rotate": "Faire pivoter l'image",
+        "download": "Télécharger l'image"
+      }
     },
     "tppa": {
-      "title": "Alignement polaire à trois points",
       "camera_mount_required": "La caméra doit être connectée",
       "start_alignment": "Démarrer l'alignement",
-      "stop_alignment": "Arrêter l'alignement",
-      "altitude_error": "Erreur d'altitude:",
-      "azimuth_error": "Erreur d'azimut:",
-      "total_error": "Erreur totale:",
-      "error_values_missing": "Valeurs d'erreur manquantes",
-      "waiting_for_values": "En attente de la première mesure…",
-      "unknown_response_format": "Format de réponse inconnu",
       "east": "Est",
       "west": "Ouest",
-      "down": "Bas",
-      "up": "Haut",
       "not_available": "Non disponible",
-      "running": "EN COURS D'EXÉCUTION",
-      "movingToStart": "Déplacement vers le départ…",
-      "plate_solve_start": "Début de Platesolve",
-      "plate_solve_ok": "Platesolve réussi",
-      "plate_solve_error": "Erreur de Platesolve",
-      "slewing_first_position": "Déplacement vers la première position",
-      "slewing_next_position": "Déplacement vers la position suivante",
+      "warn_huge_title": "L'erreur calculée est énorme",
+      "warn_huge_body": "Soit la monture est loin de l'alignement, soit le calcul n'a pas pu déterminer le résultat. Vérifiez l'emplacement du site, confirmez que le support pointe à peu près vers le poteau et que seul l'axe RA a été déplacé entre les trois points de mesure.",
+      "warn_large_title": "L'erreur d'alignement polaire initiale est importante",
+      "warn_large_body": "La phase de correction sera moins fiable. Rapprochez la monture de l'alignement polaire et exécutez à nouveau TPPA pour vérifier.",
+      "warn_dec_spread_title": "Écart de déclinaison détecté",
+      "warn_dec_spread_body": "La déclinaison signalée par la monture a changé de {arcsec}\" entre les mesures. Cela peut affecter la précision de l'alignement polaire : assurez-vous que seul l'axe RA bouge pendant la mesure.",
+      "warn_east_west_title": "Champ de correction dans {deg}° d’Est/Ouest",
+      "warn_east_west_body": "Le champ actuel est à moins de 5° de l’est ou de l’ouest exact. Si la solution active est instable, déplacez-vous vers un champ plus éloigné de l'est/de l'ouest et réexécutez.",
       "capture_running": "Exposition en cours",
       "last_messages": "Derniers messages",
       "settings": {
-        "title": "Paramètres TPPA",
-        "StartFromCurrentPosition": "Démarrer depuis la position actuelle?",
-        "DirectionEast": "Direction Est",
+        "title": "Paramètres",
         "camera_settings": "Paramètres de caméra",
         "camera_settings_hint": "Laisser vide pour les valeurs par défaut de @:{'general.backendName'}",
         "exposure_time": "Temps d'exposition (s)",
@@ -5435,22 +5705,27 @@
         "filter": "Filtre",
         "filter_default": "Défaut",
         "binning": "Regroupement",
-        "nina_default": "Défaut @:{'general.backendName'}",
-        "ManualMode": "Mode manuel"
+        "start": "Départ",
+        "byHand": "Tourner la monture à la main",
+        "byHandHint": "Pour les montures sans moteur ou sans connexion",
+        "fromHere": "Commencer là où pointe le télescope",
+        "fromHereHint": "Sinon, il se déplace près du pôle céleste",
+        "DirectionEast": "Direction Est",
+        "finish": "Fin",
+        "autoFinish": "Terminer automatiquement",
+        "autoFinishHint": "S'arrête à la première mesure sous la limite. Mesurez à nouveau après avoir serré les vis.",
+        "finishBelow": "Erreur totale inférieure à (′)",
+        "measurement": "Mesure",
+        "advanced": "Avancé"
       },
       "pins_settings": {
-        "title": "Paramètres TPPA PINS",
-        "movement": "Mouvement",
-        "offsets": "Décalages",
-        "behavior": "Comportement",
         "default_move_rate": "Vitesse de déplacement maximale (°/s)",
-        "default_east_direction": "Direction est par défaut",
+        "default_east_direction": "Tourner vers l'est",
         "move_timeout_factor": "Facteur de délai d'expiration de déplacement",
-        "default_target_distance": "Distance cible par défaut (°)",
-        "default_search_radius": "Rayon de recherche par défaut (°)",
+        "default_target_distance": "Distance entre les points (°)",
+        "default_search_radius": "Rayon de recherche (°)",
         "default_azimuth_offset": "Décalage en azimut (°)",
         "default_altitude_offset": "Décalage en altitude (°)",
-        "alignment_tolerance": "Tolérance d'alignement",
         "refraction_adjustment": "Correction de la réfraction atmosphérique",
         "stop_tracking_when_done": "Arrêter le suivi une fois terminé",
         "settle_time": "Temps de stabilisation (s)",
@@ -5464,31 +5739,26 @@
         "help_default_search_radius": "Le rayon de recherche en degrés pour votre résolveur de plaques pendant TPPA. Doit être supérieur à votre erreur d'alignement polaire initiale, mais pas trop grand pour garantir des résolutions rapides.",
         "help_default_azimuth_offset": "Le décalage en azimut en degrés par rapport à la position du pôle pour le premier point de mesure.",
         "help_default_altitude_offset": "Le décalage en altitude en degrés par rapport à la position du pôle pour le premier point de mesure.",
-        "help_alignment_tolerance": "Lorsqu'une valeur non nulle est définie, la procédure d'alignement polaire se termine automatiquement lorsque l'erreur est inférieure à cette tolérance (en minutes d'arc).",
         "help_refraction_adjustment": "Lorsqu'il est activé, l'application tient compte de la réfraction atmosphérique en fonction de votre position, altitude et conditions météorologiques actuelles. Utilise des paramètres atmosphériques standard si aucune source météo n'est connectée.",
         "help_stop_tracking_when_done": "Lorsqu'il est activé, la monture arrêtera le suivi une fois l'alignement polaire terminé. Désactivez si vous souhaitez que votre monture continue le suivi.",
         "help_settle_time": "Lors de l'utilisation des ajustements automatisés, spécifie le temps en secondes à attendre après chaque déplacement.",
         "help_auto_pause": "Paramètre de pause automatique pour la procédure d'alignement polaire.",
         "help_log_error": "Lorsqu'il est activé, un fichier journal sera créé avec les ajustements de l'erreur d'alignement polaire et les erreurs continues après chaque ajustement."
       },
-      "error_modal": {},
-      "tppa": "TPPA",
       "problem": {
         "cannotStart": "L'alignement polaire ne peut pas démarrer",
         "refused": "Le montage a refusé de démarrer l'alignement polaire",
         "noLocation": "Le montage ne connaît pas sa position. Définissez d'abord la latitude et la longitude, le calcul en dépend.",
         "noDatabase": "Aucune carte du ciel n'est installée, aucune image ne peut donc être résolue. Installez-en une et recommencez.",
         "notSent": "Le démarrage n'est pas parvenu au montage. Vérifiez la connexion et appuyez à nouveau sur Démarrer.",
+        "notStoppedTitle": "L'alignement est peut-être encore en cours",
+        "notStopped": "L'arrêt n'est pas parvenu à l'équipement. Vérifiez la connexion et appuyez à nouveau sur le bouton d'arrêt.",
+        "failed": "L'alignement polaire a échoué",
+        "commandFailed": "L'alignement polaire n'a pas exécuté la commande",
         "startSlewFailed": "Le télescope n'a pas pu se déplacer vers la position de départ. Vérifiez la monture et appuyez à nouveau sur Démarrer."
       },
       "trackingOffAfterStop": "L'alignement polaire a désactivé le suivi à son arrêt.",
       "resumeTracking": "Réactiver le suivi",
-      "goodEnoughHint": "Une erreur totale inférieure à 1′ (une minute d'arc) est bonne. Une fois atteinte, arrêtez l'alignement.",
-      "tabSimple": "Alignement polaire",
-      "simpleIntroMove": "La monture se rend d’abord seule à une position de départ près du pôle céleste, puis tourne deux fois un peu autour de son axe en prenant des images. Vérifie que les câbles sont assez longs et que rien ne gêne.",
-      "simpleIntroAdjust": "Ensuite, cette page indique dans quel sens tourner les vis d’altitude et d’azimut. Les valeurs se mettent à jour après chaque image. Continue de régler jusqu’à ce que l’erreur totale soit inférieure à 1′ (une minute d’arc), puis arrête toi-même l’alignement.",
-      "adjustHint": "Tourne les vis d’altitude et d’azimut par petites étapes dans le sens des flèches. Les valeurs se mettent à jour après chaque image.",
-      "lastMeasurement": "Dernière mesure",
       "markedDone": "La mise en station est marquée comme faite pour cette nuit.",
       "confirmStartTitle": "Lancer la mise en station ?",
       "confirmStartMessage": "La monture va maintenant à la position de départ près du pôle céleste et tourne pendant la mesure. Vérifie que les câbles sont assez longs et que rien ne gêne.",
@@ -5498,53 +5768,122 @@
         "captureRetry": "Image échouée, nouvel essai…",
         "solveRetry": "Résolution échouée, nouvel essai…",
         "nextPoint": "Déplacement vers le point suivant",
-        "firstPoint": "Mesure du premier point",
-        "secondPoint": "Mesure du deuxième point",
-        "finalPoint": "Mesure du troisième point",
         "waitMount": "Attente de l’arrêt de la monture",
         "waitDome": "Attente de la coupole",
         "settling": "Stabilisation de la monture",
         "slewInitial": "Déplacement vers la position de départ",
         "movingAxis": "Rotation de l’axe",
-        "solveAttempt": "Résolution astrométrique de l’image…"
+        "solveAttempt": "Résolution astrométrique de l’image…",
+        "turnAxis": "Tournez l'axe AD",
+        "turnedEnough": "Rotation suffisante",
+        "calculating": "Calcul de l'erreur…"
       },
-      "warn_dec_spread_body": "La déclinaison signalée par la monture a changé de {arcsec}\" entre les mesures. Cela peut affecter la précision de l'alignement polaire : assurez-vous que seul l'axe RA bouge pendant la mesure.",
-      "warn_dec_spread_title": "Écart de déclinaison détecté",
-      "warn_east_west_body": "Le champ actuel est à moins de 5° de l’est ou de l’ouest exact. Si la solution active est instable, déplacez-vous vers un champ plus éloigné de l'est/de l'ouest et réexécutez.",
-      "warn_east_west_title": "Champ de correction dans {deg}° d’Est/Ouest",
-      "warn_huge_body": "Soit la monture est loin de l'alignement, soit le calcul n'a pas pu déterminer le résultat. Vérifiez l'emplacement du site, confirmez que le support pointe à peu près vers le poteau et que seul l'axe RA a été déplacé entre les trois points de mesure.",
-      "warn_huge_title": "L'erreur calculée est énorme",
-      "warn_large_body": "La phase de correction sera moins fiable. Rapprochez la monture de l'alignement polaire et exécutez à nouveau TPPA pour vérifier.",
-      "warn_large_title": "L'erreur d'alignement polaire initiale est importante"
+      "goodEnough": "C'est suffisant, vous pouvez arrêter",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "altitude": "Altitude",
+      "azimuth": "Azimut",
+      "lastResult": "Dernier résultat",
+      "intro": {
+        "measure": "Mesurer",
+        "measureAuto": "La monture se déplace d'elle-même vers trois points.",
+        "measureManual": "Vous tournez l'axe AD deux fois. Cette page vous indique de combien.",
+        "adjust": "Régler",
+        "adjustText": "Vous tournez les vis d'altitude et d'azimut jusqu'à ce que le point soit au centre vert.",
+        "startsNearPole": "Commence près du pôle céleste",
+        "startsHere": "Commence là où pointe le télescope",
+        "byHand": "Vous tournez la monture à la main"
+      },
+      "measuring": "Mesure en cours",
+      "point": "Point {number} sur 3",
+      "paused": "En pause",
+      "dontAdjust": "Ne touchez pas encore aux vis. La monture continue d'elle-même.",
+      "manual": {
+        "turn": "Tournez l'axe AD",
+        "stop": "Arrêtez de tourner",
+        "turnHint": "Tournez lentement et toujours dans le même sens. Ne touchez pas encore aux vis d'altitude et d'azimut.",
+        "turnBlind": "Tournez toujours dans le même sens, un peu à la fois. La valeur change avec l'image suivante.",
+        "holdStill": "Ne bougez pas la monture maintenant.",
+        "moveMount": "Déplacer la monture"
+      },
+      "age": "il y a {seconds} s",
+      "notSolved": "Image non résolue, nouvel essai",
+      "totalSince": "Erreur totale · {value} au départ",
+      "turn": {
+        "up": "vers le haut",
+        "down": "vers le bas",
+        "west": "vers l'ouest",
+        "east": "vers l'est",
+        "fits": "OK"
+      },
+      "finish": "Terminé",
+      "end": "Arrêter",
+      "result": {
+        "good": "L'alignement polaire est bon",
+        "notGood": "Pas encore assez bon",
+        "notGoodHint": "En dessous de 1′, c'est bon. Mesurez à nouveau et continuez le réglage.",
+        "before": "Avant",
+        "finishedBelow": "Terminé automatiquement : erreur totale inférieure à {limit}′",
+        "again": "Mesurer à nouveau"
+      }
     },
     "slewAndCenter": {
-      "title": "Déplacer et centrer",
-      "LastSelectedImageSource_wrong": "Veuillez sélectionner la carte du ciel hors ligne comme source d'image dans @:{'general.backendName'} / Cadrage",
-      "ra": "RA :",
-      "dec": "Déc:",
-      "ra_placeholder": "RA 03:47:28.2",
-      "dec_placeholder": "Déc +24:06:19",
-      "slew": "Déplacer",
-      "slew_and_center": "Déplacer et centrer",
-      "errors": {
-        "invalidRAInput": "Entrée RA invalide.",
-        "invalidDECInput": "Entrée DEC invalide.",
-        "apiResponseError": "Erreur dans la réponse de l'API:",
-        "mountInfoError": "Erreur lors de la récupération des informations de la monture:",
-        "invalidAltInput": "Entrée Alt invalide.",
-        "invalidAzInput": "Entrée Az invalide.",
-        "invalidInputTitle": "Entrée invalide"
+      "goToTarget": "Aller à la cible",
+      "stop": "Stop",
+      "modeTitle": "Comment aller à la cible ?",
+      "noRotator": "Aucun rotateur connecté",
+      "modes": {
+        "slew": {
+          "title": "Déplacer seulement",
+          "short": "déplacer seulement",
+          "hint": "Rapide. La cible peut être un peu décentrée."
+        },
+        "center": {
+          "title": "Déplacer et centrer (recommandé)",
+          "short": "avec centrage",
+          "hint": "Prend des images test et corrige jusqu'à ce que la cible soit au centre."
+        },
+        "rotate": {
+          "title": "Centrer et tourner la caméra",
+          "short": "avec centrage et rotation",
+          "hint": "Tourne aussi le rotateur à l'angle choisi."
+        }
       },
-      "visibleStars": "Recherche d'étoiles visibles",
-      "alt": "Alt :",
-      "az": "Az :",
+      "steps": {
+        "slewing": "Déplacement …",
+        "centering": "Centrage …",
+        "rotating": "Rotation …"
+      },
+      "slew": "Déplacer",
       "slew_modal": {
         "deviation_target": "Déviation vers la cible:"
       },
       "failed": "Pointage ou centrage échoué",
       "centeredTitle": "Cible centrée",
       "centered": "La cible est au centre de l'image.",
-      "centeredNamed": "{name} est au centre de l'image."
+      "centeredNamed": "{name} est au centre de l'image.",
+      "run": {
+        "steps": {
+          "slew": "La monture se déplace vers la cible",
+          "check": "Vérification de l'image test {number}",
+          "correct": "La monture corrige la position",
+          "rotate": "Rotation de la caméra"
+        },
+        "distance": "Écart",
+        "allowed": "Autorisé",
+        "angle": "Angle caméra",
+        "firstAttempt": "L'écart s'affiche après la première image test",
+        "noAttempts": "Aucune image test n'a été vérifiée",
+        "notSolved": "Position non reconnue",
+        "positionKnown": "Position reconnue",
+        "solved": "Position reconnue",
+        "cancelled": "Annulé avant que la cible soit centrée.",
+        "failed": "Cible non centrée",
+        "notSolvedHint": "La position n'a pas pu être reconnue sur l'image. Les causes habituelles sont des nuages, un arbre, une mauvaise mise au point ou une focale incorrecte.",
+        "endedEarly": "Le déplacement ou le centrage s'est terminé avant que la cible soit au centre.",
+        "cancel": "Annuler le centrage",
+        "bySequence": "La séquence centre cette cible. Mettez la séquence en pause pour y mettre fin."
+      }
     },
     "filterwheel": {
       "title": "Roue à Filtres",
@@ -5555,6 +5894,18 @@
       "currentFilter": "Filtre Actuel",
       "position": "Position",
       "availableFilters": "Filtres Disponibles",
+      "offsets": {
+        "title": "Décalages de mise au point",
+        "measure": "Mesurer les décalages",
+        "hint": "Fait plusieurs mises au point avec chaque filtre et en déduit les décalages.",
+        "running": "Mesure en cours : {filter}, filtre {current} sur {total}, itération {loop} sur {loops}",
+        "show": "Afficher la mesure",
+        "pending": "La mesure est terminée. Ses décalages ne sont pas encore dans le profil.",
+        "review": "Vérifier le résultat",
+        "failed": "La dernière mesure a échoué : {reason}",
+        "locked": "Les filtres pourront de nouveau être modifiés une fois la mesure terminée et son résultat accepté ou rejeté.",
+        "unavailable": "Cette version du plugin ne peut pas mesurer les décalages des filtres."
+      },
       "settings": {
         "title": "Paramètres de filtre",
         "FilterWheelFilters": {
@@ -5571,7 +5922,15 @@
         "commandFailed": "Commande non prise en charge par cet appareil",
         "deviceSpecific": "Paramètres de l'appareil",
         "SlotNum": "Nombre de positions",
-        "slotNumDefault": "Par défaut"
+        "slotNumDefault": "Par défaut",
+        "useDefault": "Utiliser la valeur par défaut",
+        "offsetValue": "Décalage {value}",
+        "exposureOwn": "AF {seconds} s",
+        "exposureDefault": "AF {seconds} s (par défaut)",
+        "swap": "Échanger les places",
+        "swapQuestion": "{filter} passe en position {position}, {other} en position {otherPosition}. Les filtres doivent être placés ainsi dans la roue. Rechargez ensuite une séquence ouverte.",
+        "swapBinning": "Leurs binnings diffèrent et restent liés à la position ; modifiez-les dans N.I.N.A.",
+        "swapLocked": "La position ne peut pas être modifiée pendant une séquence ou une rotation de la roue."
       },
       "indi": {
         "settings": "Paramètres de la roue à filtres"
@@ -5587,19 +5946,15 @@
     },
     "rotator": {
       "title": "Rotateur",
-      "label": "Rotateur",
       "move": "Déplacer",
-      "control": "Contrôle",
       "please_connect_rotator": "Veuillez connecter le rotateur",
       "connected": "Connecté",
       "disconnected": "Déconnecté",
       "currentPosition": "Position Actuelle",
       "moving": "En Mouvement",
       "stationary": "Stationnaire",
-      "stepSize": "Taille du pas",
       "settings": {
         "title": "Paramètres du Rotateur",
-        "basic": "Paramètres de base",
         "QUARTER": "Quart (90°)",
         "HALF": "Moitié (180°)",
         "FULL": "Complet (360°)",
@@ -5609,23 +5964,34 @@
         "OvershootDirection": "Direction du dépassement",
         "OvershootAngle": "Angle de dépassement",
         "Backlash": "Jeu",
-        "ResetPosition": "Réinitialiser la position zéro"
+        "ResetPosition": "Réinitialiser la position zéro",
+        "confirmReset": "Utiliser la position actuelle du rotateur comme position zéro ? Cette action ne peut pas être annulée."
       },
       "indi": {
         "settings": "Paramètres du rotateur"
       },
-      "solvedPositionAngle": "Angle ciel résolu"
+      "solvedPositionAngle": "Angle ciel résolu",
+      "target": "Tourner à (°)",
+      "reverse": "Inverser le sens",
+      "adjusted": "Hors de la plage autorisée, N.I.N.A. tourne à {angle}. Le cadrage de l'image y est le même.",
+      "range": "Plage autorisée : {from} à {to}",
+      "stop": "Arrêter"
     },
     "flat": {
       "please_connect_flatDevice": "Veuillez connecter le dispositif de flat",
-      "device_name": "Nom:",
-      "cover_state": "État du couvercle:",
-      "light_state": "État de l'éclairage:",
-      "brightness": "Luminosité:",
-      "toggle_light": "Lumière:",
       "cover": {
-        "close": "fermer le couvercle",
-        "open": "ouvrir le couvercle"
+        "close": "Fermer le couvercle",
+        "open": "Ouvrir le couvercle",
+        "opening": "Ouverture du couvercle …",
+        "closing": "Fermeture du couvercle …",
+        "state": {
+          "open": "Couvercle ouvert",
+          "closed": "Couvercle fermé",
+          "between": "Couvercle ni ouvert ni fermé",
+          "error": "Le couvercle signale une erreur",
+          "unknown": "Position du couvercle inconnue"
+        },
+        "unanswered": "Le couvercle n'est pas arrivé en une minute. La raison se trouve dans N.I.N.A."
       },
       "title": "Panneau de flat",
       "settings": {
@@ -5644,12 +6010,15 @@
           "brightness": "Luminosité",
           "time": "Temps (s)",
           "confirmTitle": "Supprimer le paramètre",
-          "confirmMessage": "Êtes-vous sûr de vouloir supprimer ce paramètre d'exposition de flat entraîné ?"
+          "confirmMessage": "Êtes-vous sûr de vouloir supprimer ce paramètre d'exposition de flat entraîné ?",
+          "add": "Ajouter une exposition",
+          "empty": "Aucune exposition pour l'instant. N.I.N.A. les ajoute en prenant des flats avec ce panneau."
         }
       },
       "indi": {
         "settings": "Paramètres du dispositif de flat"
-      }
+      },
+      "light": "Lumière"
     },
     "flatassistant": {
       "title": "Assistant de flat",
@@ -5665,33 +6034,13 @@
       "max_brightness": "Luminosité max",
       "histogram_mean_target": "Cible de moyenne d'histogramme",
       "mean_tolerance": "Tolérance de moyenne",
-      "completed_recordings": "Enregistrements terminés:",
-      "start_auto_exposure": "Démarrer l'auto-exposition",
-      "start_auto_brightness": "Démarrer la luminosité automatique",
-      "start_sky_flat": "Démarrer le flat du ciel",
       "stop": "Arrêter",
-      "auto_exposure": "Auto-exposition",
-      "auto_brightness": "Luminosité automatique",
-      "skyflat": "Flat du ciel",
       "button_slew_to_zenith": "Déplacer vers le zénith",
       "keep_closed": "Garder le panneau de flat fermé",
-      "status_adu_live": "Dernière ADU mesurée : {adu}",
       "status_exposure_live": "Exposition : {time} s",
-      "status_failed": "échec",
-      "status_running": "En cours",
-      "status_stopped": "Arrêté",
-      "status_success": "Terminé",
-      "mode": "Mode",
-      "multi_mode": "Modes multiples",
-      "multi_mode_no_filters": "Aucune roue à filtres connectée",
-      "multi_mode_pick_filter": "Activez au moins un filtre.",
-      "single_mode": "Mode unique",
-      "start_multi_mode": "Démarrer le mode multiple",
-      "status_filter_progress": "Filtre: {completed} / {total}",
       "cover_scope_confirm": "D'ACCORD",
       "cover_scope_message": "Couvrez votre lunette maintenant et appuyez sur OK pour commencer à prendre les darks.",
       "cover_scope_title": "Couvrez votre lunette maintenant",
-      "darks_to_take": "Darkflats à prendre",
       "operation_failed": "L'opération a échoué",
       "status_failed_darks": "Aucun dark capturé - impossible de déterminer une exposition valide",
       "status_darks_taken": "{count} darks capturés.",
@@ -5699,20 +6048,50 @@
       "status_darks_skipped": "Darks ignorés.",
       "status_waiting_cover": "En attente de la couverture de la lunette avant les darks",
       "status_failed_flats": "Impossible de déterminer une exposition valide",
-      "status_running_darks": "En cours d'exécution : {completed} / {total} darks",
-      "status_running_flats": "En cours : {completed} / {total} flats",
       "status_stopped_darks": "Arrêté plus tôt – {completed} sur {total} darks capturés",
       "status_stopped_flats": "Arrêté prématurément – {completed} sur {total} flats capturés",
       "status_success_darks": "Terminé – {count} darks capturés",
       "status_success_flats": "Terminé – {count} flats capturés",
-      "filter_label": "Filtre",
       "result_bright": "trop brillant",
       "result_dim": "trop sombre",
       "status_completed_flats": "Complété",
       "status_failed_flats_multi": "Tous les filtres n'ont pas réussi à déterminer une exposition valide",
       "status_partial_flats_multi": "Filtres ayant échoué : {filters}",
       "status_running_unknown": "Déterminer…",
-      "target": "Cible"
+      "darkFlats": "Dark Flats par filtre",
+      "countsDiffer": "Certains filtres ont leur propre nombre. Une modification ici s'applique à tous les filtres choisis.",
+      "oneFilterOnly": "Plusieurs filtres à la suite nécessitent un plugin Touch'N'Stars plus récent.",
+      "extras": "Télescope et nom de la cible",
+      "start": "Prendre {count} Flat | Prendre {count} Flats",
+      "newRun": "Nouveaux Flats",
+      "repeat": "Refaire les filtres inachevés",
+      "lastFlat": "Le dernier Flat",
+      "levelTarget": "Cible {low} à {high} ADU",
+      "light": {
+        "title": "Lumière",
+        "panelHint": "Le setup commande lui-même le panneau.",
+        "sky": "Ciel",
+        "skyHint": "Pour le crépuscule : le temps de pose suit la luminosité changeante du ciel.",
+        "adjust": "Ce que le setup ajuste",
+        "panel": "Panneau de Flat",
+        "tablet": "Tablette ou feuille lumineuse",
+        "tabletHint": "Placez-la éclairée uniformément devant le télescope ; le montage trouve le temps de pose."
+      },
+      "values": {
+        "title": "Valeurs",
+        "exposureRange": "{min} à {max} s",
+        "brightnessRange": "{time} s, luminosité {min} à {max}",
+        "target": "Cible {mean} %",
+        "toleranceHint": "Avec ces valeurs, N.I.N.A. accepte les Flats entre {low} et {high} % de la pleine échelle.",
+        "copy": "Appliquer à tous les filtres choisis",
+        "copied": "Appliqué à tous les filtres choisis",
+        "notSaved": "La valeur n'a pas pu être enregistrée"
+      },
+      "blocked": {
+        "sequence": "La séquence est en cours. Les Flats peuvent être pris une fois terminée ou arrêtée.",
+        "panel": "Le panneau de Flat n'est pas connecté."
+      },
+      "filters": "Filtres"
     },
     "weatherModal": {
       "weatherInformation": "Informations météorologiques",
@@ -5738,6 +6117,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "Veuillez connecter l'interrupteur",
       "gauges": "Jauges",
       "switch": "Commutateur",
       "indi": {
@@ -5745,7 +6125,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "Délai de pré-connexion (ms)"
-      }
+      },
+      "empty": "L'appareil ne signale aucun port.",
+      "value": "Valeur"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5947,22 +6329,33 @@
         "mount_center": "Centrer sur la monture",
         "mount_follow": "Suivre la monture",
         "layers": "Calques",
-        "mount_center_short": "Voir monture",
-        "mount_follow_short": "Suivre monture",
+        "mount_center_short": "Monture",
+        "mount_follow_short": "Suivre",
         "framing": "Framing"
       },
       "target": {
         "title": "Framing",
-        "source_object": "Objet sélectionné",
         "source_view": "Centre de la vue",
         "clear_selection": "Revenir au centre de la vue",
         "camera_field": "Champ de la caméra",
         "actions": "Actions",
-        "more": "Plus"
+        "more": "Plus",
+        "altitudeNow": "Hauteur actuelle",
+        "field": "Champ de la caméra",
+        "details": "Tous les détails",
+        "fits": "L'objet tient dans le champ de votre caméra.",
+        "larger": "L'objet est plus grand que le champ de votre caméra. Une mosaïque, plus bas, le couvre en entier."
       },
       "tonight": {
         "title": "Visible cette nuit",
-        "intro": "Les meilleures cibles de cette nuit à votre position, les meilleures en premier. Touchez-en une pour la sélectionner dans le SkyAtlas.",
+        "targets": "Cibles",
+        "stars": "Étoiles brillantes",
+        "targetsIntro": "Les meilleures cibles de cette nuit à votre position, les meilleures d'abord. Touchez-en une pour la sélectionner dans le SkyAtlas.",
+        "starsIntro": "Au-dessus de l'horizon en ce moment, les plus hautes d'abord.",
+        "starNow": "{alt}° de hauteur, direction {direction} · {magnitude} mag",
+        "starsFailed": "La liste des étoiles n'a pas pu être chargée.",
+        "fits": "tient dans le champ de votre caméra",
+        "larger": "plus grand que le champ de votre caméra",
         "noSite": "Définissez d'abord votre position dans le profil : les meilleures cibles de la nuit s'afficheront ici.",
         "noDarkNight": "Il ne fait pas assez sombre cette nuit à votre position.",
         "nothing": "Aucune cible ne monte assez haut dans le ciel cette nuit.",
@@ -5977,7 +6370,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Ouvrir le SkyAtlas",
       "openInAtlas": "Ouvrir dans le SkyAtlas",
       "invalidTarget": "Cette cible n'a pas de coordonnées valides.",
       "sequenceEdit": {
@@ -6002,6 +6394,7 @@
       "namePlaceholder": "Nom du profil",
       "nameExists": "Le nom existe déjà",
       "cannotSwitchConnected": "Impossible de changer de profil lorsque des appareils sont connectés",
+      "cannotRenameConnected": "Déconnecte tous les appareils pour renommer un profil qui n'est pas actif",
       "cannotRemoveActive": "Impossible de supprimer le profil actif",
       "cannotRemoveLast": "Impossible de supprimer le dernier profil",
       "noProfiles": "Aucun profil disponible",
@@ -6172,10 +6565,15 @@
         "switch": "Interrupteur",
         "weather": "Météo",
         "safety": "Sécurité",
-        "progress": "Progression",
+        "progress": "Action en cours",
         "log": "Journal",
         "power": "Alimentation",
         "instance": "Instance"
+      },
+      "activity": {
+        "label": "En cours",
+        "idle": "Inactif",
+        "nothing": "Rien en cours pour le moment."
       },
       "mount": {
         "parked": "Parquée",
@@ -6214,11 +6612,63 @@
       "install": "Installer maintenant",
       "windowsHint": "Installe {name} dans le gestionnaire de plugins de NINA et redémarre NINA."
     },
+    "rigErrors": {
+      "alreadyConnected": "{device} : déjà connecté. Déconnectez-le d'abord.",
+      "busy": "{device} : en cours d'utilisation.",
+      "cannotMove": "Cet axe de la monture ne peut pas être déplacé manuellement.",
+      "holdTimeout": "La connexion était trop lente, la monture a donc été arrêtée. Appuyez à nouveau.",
+      "mountNotConnected": "Le profil exige une monture parquée, mais aucune monture n'est connectée.",
+      "mountNotParked": "La monture n'est pas parquée, l'obturateur du dôme n'a donc pas été actionné.",
+      "moveFailed": "Le pilote n'a pas exécuté le mouvement.",
+      "noDeviceChosen": "Aucun appareil n'est sélectionné.",
+      "noSuchDevice": "L'appareil sélectionné est introuvable. Relancez la recherche d'appareils.",
+      "noSuchFilter": "Ce filtre n'existe pas dans le profil.",
+      "noSuchSwitch": "Cet interrupteur n'existe pas.",
+      "notAvailable": "Ce système ne dispose pas d'un tel appareil.",
+      "notConnected": "{device} : non connecté.",
+      "notReached": "{device} : cible non atteinte.",
+      "folderNotFound": "Ce dossier n'existe pas sur l'ordinateur où N.I.N.A. est exécuté.",
+      "notResponding": "Le pilote ne répond pas. La commande peut encore être exécutée.",
+      "notSupported": "L'appareil ou son pilote ne prend pas cela en charge.",
+      "notSynced": "La position sur le ciel n'est pas encore connue. Le rotateur doit d'abord être synchronisé par plate solving.",
+      "parked": "La monture est parquée.",
+      "safetyMonitorNotConnected": "Le profil exige un moniteur de sécurité, mais aucun n'est connecté.",
+      "shutterClosing": "L'obturateur du dôme est en cours de fermeture. Réessayez quand il sera fermé.",
+      "shutterNotOpen": "L'obturateur du dôme n'est pas ouvert.",
+      "slewing": "La monture est déjà en mouvement pour une autre raison. Attendez ou arrêtez-la d'abord.",
+      "stopFailed": "L'arrêt n'a pas pu être envoyé car le pilote ne répond pas. Vérifiez la monture.",
+      "stopNotConfirmed": "Il n'est pas certain que la monture se soit arrêtée. Vérifiez la monture et appuyez sur arrêter.",
+      "stopNotSent": "L'arrêt n'est pas parvenu à l'équipement car la connexion a été perdue. Vérifiez la monture et appuyez à nouveau sur arrêter si nécessaire.",
+      "timeout": "{device} : pas terminé à temps.",
+      "unsafe": "Le moniteur de sécurité signale des conditions dangereuses.",
+      "storage": {
+        "busy": "Une copie est déjà en cours. Attends qu'elle soit terminée.",
+        "inUse": "Un autre programme utilise encore la clé USB. Ferme-le et éjecte à nouveau la clé.",
+        "noImageFolder": "Le dossier d'images du profil n'existe pas.",
+        "notEjectable": "Ce lecteur ne peut pas être éjecté d'ici. Utilise « Retirer le périphérique en toute sécurité » dans Windows.",
+        "notEnoughSpace": "Il n'y a pas assez d'espace sur la clé USB.",
+        "notFound": "La clé USB a été retirée. Ce qui avait été entièrement copié s'y trouve.",
+        "notReady": "La clé USB n'est pas prête.",
+        "readOnly": "Impossible d'écrire sur la clé USB. Utilise une clé en exFAT ou FAT32.",
+        "timeout": "La clé USB n'a pas répondu à temps."
+      },
+      "files": {
+        "busy": "Une copie est déjà en cours. Attends qu'elle soit terminée.",
+        "intoItself": "Un dossier ne peut pas être placé dans lui-même.",
+        "notEnoughSpace": "Il n'y a pas assez d'espace dans le dossier cible.",
+        "notFound": "Le dossier cible n'existe plus.",
+        "readOnly": "Impossible d'écrire dans ce dossier.",
+        "timeout": "La copie a pris trop de temps et a été arrêtée."
+      }
+    },
     "backendErrors": {
       "noReason": "Le backend n'a donné aucune raison.",
       "mountPark": "Échec du parking",
       "mountUnpark": "Échec du déparking",
       "mountHome": "Échec du retour en position home",
+      "mountSetPark": "Impossible de définir la position de parking",
+      "slewStop": "Impossible d’arrêter la monture",
+      "sequenceSkip": "Échec du passage à la fin",
       "mountTracking": "Le suivi n'a pas pu être modifié",
       "mountFlip": "Échec du Meridian Flip",
       "mountSlew": "Échec du pointage",
@@ -6228,6 +6678,8 @@
       "focuserStop": "Impossible d’arrêter le focuser",
       "phd2AlgoParam": "PHD2 a refusé le paramètre de guidage",
       "rotatorMove": "Échec du déplacement du rotateur",
+      "filterAdd": "Impossible d'ajouter le filtre",
+      "filterRemove": "Impossible de supprimer le filtre",
       "flatLight": "Impossible d'allumer/éteindre le panneau à flat",
       "flatCover": "Impossible de déplacer le cache du panneau à flat",
       "flatBrightness": "Impossible de régler la luminosité du panneau à flat",
@@ -6237,13 +6689,27 @@
       "capture": "Échec de la capture",
       "captureAbort": "Impossible d’arrêter la pose",
       "captureStart": "Impossible de démarrer la capture",
+      "captureSave": "Impossible d'enregistrer l'image",
+      "cooling": "Échec du refroidissement",
+      "warming": "Échec du réchauffement",
       "sequenceStart": "Impossible de démarrer la séquence",
       "guidingStart": "Impossible de démarrer le guidage",
       "autofocusStart": "Impossible de démarrer l'autofocus",
       "autofocusStop": "Impossible d’annuler l’autofocus",
+      "autofocusRun": "Échec de l'autofocus",
       "binning": "Impossible de modifier le binning",
+      "binningNotTaken": "La caméra n'a pas pris {mode} et est maintenant en {actual}.",
       "readout": "Impossible de modifier le mode de lecture",
-      "switchSet": "Impossible de régler l'interrupteur"
+      "switchSet": "Impossible de régler l'interrupteur",
+      "guidingStop": "Impossible d'arrêter le guidage",
+      "guidingPictures": "Impossible de démarrer la caméra de guidage",
+      "guidingStar": "Impossible de choisir une étoile guide",
+      "rotatorStop": "Impossible d'arrêter le rotateur",
+      "deviceSetting": "Impossible d'enregistrer le réglage",
+      "filterList": "Impossible de modifier la liste des filtres",
+      "plateSolveFilter": "Choisissez à nouveau le filtre de résolution astrométrique, il n'a pas pu être déplacé",
+      "trainedFlats": "Vérifiez les filtres des flats entraînés, tous n'ont pas pu être déplacés",
+      "usbCopy": "Échec de la copie sur la clé USB"
     },
     "about": {
       "devChannelUnlocked": "Canal de mise à jour dev déverrouillé.",
@@ -6396,7 +6862,7 @@
           "calibrate": "Calibrer une fois (environ 3 min)",
           "calibrateHint": "Le télescope se déplace vers un point proche de l'équateur céleste, où la calibration est la plus précise, et y apprend comment le guideur le déplace. Ce n'est nécessaire qu'une fois : la calibration est conservée pour toutes les nuits suivantes.",
           "confirmCalibrateTitle": "Calibrer le guideur ?",
-          "confirmCalibrateMessage": "Le télescope se déplace vers le point de calibration et le guideur s'y calibre pendant quelques minutes. Ensuite, le guidage s'arrête à nouveau – votre plan le démarre sur la cible.",
+          "confirmCalibrateMessage": "Le télescope se déplace vers le point de calibration et le guideur s'y calibre pendant quelques minutes. Ensuite, le guidage s'y poursuit jusqu'à ce que votre plan se déplace vers la cible.",
           "calibrating": "Calibration en cours – cela prend quelques minutes.",
           "slewingToCalibration": "Le télescope se déplace vers le point de calibration…",
           "calibratedHint": "Calibré. La calibration est conservée pour les nuits suivantes ; votre plan démarre le guidage seul à chaque cible.",
@@ -6650,6 +7116,7 @@
         "check": "Contrôle",
         "hfr": "HFR",
         "noFrame": "pas encore d'image",
+        "noStars": "aucune étoile",
         "hfrChange": "{change} % par rapport à avant",
         "guidingLevel": {
           "good": "excellent",
@@ -6663,7 +7130,8 @@
           "notGuiding": "Le plan s'exécute sans guidage.",
           "guidingPoor": "Le guidage ({rms}″) est supérieur à un pixel d'image ({scale}″) – les étoiles deviennent floues. Vent, équilibrage ou câble lâche sont des causes fréquentes.",
           "hfrRising": "Les étoiles sont {change} % plus grandes que dans les images précédentes. La mise au point a peut-être dérivé, ou de la buée ou des nuages arrivent.",
-          "cooling": "Le capteur est à {temp} °C au lieu de {target} °C."
+          "cooling": "Le capteur est à {temp} °C au lieu de {target} °C.",
+          "starless": "Les {count} dernières images ne montrent aucune étoile. Causes fréquentes : nuages, buée ou mise au point perdue."
         },
         "hfrNoBaseline": "premières images",
         "lastPicture": "dernière image",
@@ -6698,6 +7166,7 @@
             "now": "Actuellement : taille des étoiles (HFR) {hfr}, {change} % par rapport à avant ({baseline}).",
             "nowFirst": "Évalué dès que {count} images d'un même filtre sont disponibles.",
             "nowNone": "Pas encore d'image.",
+            "nowStarless": "Aucune étoile trouvée dans la dernière image. Causes fréquentes : nuages, buée ou mise au point perdue.",
             "limits": "Vert jusqu'à {good} % plus grand, jaune jusqu'à {ok} %, rouge au-delà.",
             "fix": "Si c'est rouge : refaites la mise au point (autofocus). Si cela n'aide pas, vérifiez la buée à l'avant du télescope."
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "Terminer d'abord la nuit",
       "shutdownAnyway": "Éteindre quand même",
       "restartAnyway": "Redémarrer quand même",
+      "noExposures": "La séquence ne prend aucune image : elle ne contient aucune pose.",
       "unsafe": "Le moniteur de sécurité signale un danger.",
       "mountNotConnected": "La monture n'est pas connectée.",
       "mountParked": "La monture est parquée et la séquence ne la déparque pas.",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "Le pilote est configuré et a trouvé plusieurs appareils. Choisis le tien dans la liste des appareils et touche « Connecter ».",
       "appliedNoDevice": "Le pilote est configuré, mais aucun appareil n'a encore été trouvé. Branche-le, allume-le, actualise la liste des appareils, choisis-le et touche « Connecter ».",
       "openButton": "Trouver le pilote : {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "Cet appareil n'est pas connecté.",
+      "allFunctions": "Toutes les fonctions"
+    },
+    "rigPage": {
+      "devices": "Appareils",
+      "tools": "Outils",
+      "system": "Système et plugins",
+      "notConnected": "non connecté",
+      "equipment": "Connecter et choisir les appareils"
+    },
+    "equipmentPage": {
+      "inProfile": "Dans ce profil",
+      "notSetUp": "Non configurés",
+      "device": "Appareil",
+      "openPage": "Ouvrir la page : {device}",
+      "settings": "Paramètres de connexion",
+      "locked": "Déconnecte l'appareil pour modifier ces réglages.",
+      "failed": "Cela n'a pas fonctionné. Réessaie."
     }
   },
   "plugins": {
@@ -7231,13 +7721,7 @@
       "disconnectConfirmMessage": "Cela déconnectera la connexion WiFi actuelle et réactivera le point d'accès. Voulez-vous continuer ?",
       "updatesAvailable": "Mises à jour disponibles ({count})",
       "updatesModalTitle": "Mises à jour disponibles",
-      "updatesCheckedAt": "Vérifié à",
       "checkUpdates": "Revérifier",
-      "checkingUpdates": "Vérification...",
-      "noUpdatesAvailable": "Aucune mise à jour disponible",
-      "updatesPackage": "Paquet",
-      "updatesInstalled": "Installé",
-      "updatesLatest": "Dernier",
       "indi3rdpartyTitle": "Pilotes tiers INDI",
       "indi3rdpartyDescription": "Installez des pilotes INDI supplémentaires qui ne sont pas actuellement installés.",
       "indi3rdpartySearch": "Recherche",
@@ -7259,11 +7743,7 @@
       "tabs": {
         "network": "Réseau",
         "services": "Services",
-        "pictures": "Images",
-        "system": "Système",
-        "indi": "INDI",
-        "software": "Logiciel",
-        "upgrade": "Mise à niveau"
+        "pictures": "Images"
       },
       "wifiAdapterRefresh": "Actualiser la liste des adaptateurs",
       "wifiAdapterSave": "Enregistrer la sélection de l'adaptateur",
@@ -8174,31 +8654,20 @@
       }
     },
     "livestack": {
-      "beta_note": "Ce plugin est toujours en cours de développement et peut contenir des erreurs!",
       "target": "Cible",
       "available_filters": "Filtres disponibles",
-      "no_image_available": "Aucune image disponible",
-      "start_and_select_filter": "Démarrez Livestack et sélectionnez un filtre pour voir les images",
-      "no_filter": "Aucun filtre",
-      "no_filters_available": "Aucun filtre disponible pour cette cible",
       "no_target": "Pas de cible",
       "configuration_title": "Paramètres de la pile en direct",
-      "drag_hint": "Glisser",
       "show_rgb_only": "Afficher uniquement la composition RVB",
       "track_stack_updates": "Afficher toujours la dernière pile",
-      "empty_option": "Vide",
       "image_alt": "Image Livestack – {filter}",
-      "loading_image": "Chargement de l'image Livestack...",
       "errors": {
         "start_failed": "Échec du démarrage du livestack",
-        "start_exception": "Erreur lors du démarrage du livestack : {message}",
         "stop_failed": "Échec de l'arrêt du livestack",
-        "stop_exception": "Erreur lors de l'arrêt du livestack : {message}",
-        "loading_image": "Erreur de chargement de l'image : {message}",
-        "failed_to_load": "Échec du chargement de l'image Livestack",
+        "failed_to_load": "L'image {filter} n'a pas pu être chargée",
         "api_version_required": "Version de l'API {version} ou supérieure requise",
-        "reset_exception": "Erreur lors de la réinitialisation du livestack : {message}",
-        "reset_failed": "Échec de la réinitialisation de Livestack"
+        "reset_failed": "Échec de la réinitialisation de Livestack",
+        "reset_unsupported": "L'Advanced API installée ne peut pas supprimer la pile"
       },
       "reset": "Réinitialiser la pile",
       "rgb": {
@@ -8214,7 +8683,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "Affichage",
           "defaults": "Valeurs par défaut"
         },
         "loading": "Chargement des paramètres Livestack...",
@@ -8316,6 +8784,32 @@
           "path_not_responding": "Le dossier ne répond pas (lecteur réseau inaccessible ?)",
           "profile_changed": "Le profil a changé entre-temps. Ajoutez à nouveau le master."
         }
+      },
+      "status": {
+        "running": "En cours",
+        "stopped": "Arrêté",
+        "waiting": "Un instant…"
+      },
+      "frames": "{count} image | {count} images",
+      "start": "Démarrer",
+      "stop": "Arrêter",
+      "latest": "Dernier",
+      "menu": {
+        "title": "Plus"
+      },
+      "empty": {
+        "stopped": "Pas encore de pile",
+        "stopped_hint": "Livestack additionne les images pendant la prise de vue. Démarrez-le ici, puis lancez votre séquence.",
+        "waiting": "En attente de la première image",
+        "waiting_hint": "La pile apparaît dès que la séquence a enregistré son premier light.",
+        "to_sequence": "Vers la séquence",
+        "no_rgb": "Pas encore de pile RGB",
+        "no_rgb_hint": "Seule la composition RGB est affichée pour le moment. Les filtres individuels ont déjà des piles.",
+        "show_all": "Afficher tous les filtres"
+      },
+      "reset_confirm": {
+        "title": "Supprimer la pile ?",
+        "message": "Toutes les piles accumulées jusqu'ici sont supprimées, pour chaque cible et chaque filtre. Vos images enregistrées sont conservées."
       }
     },
     "narrowband": {
@@ -9400,34 +9894,31 @@
       "loopShort": "#{n}"
     },
     "filebrowser": {
-      "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
-      "jumpToImagePath": "Image Save Path",
-      "goUp": "Up",
-      "refresh": "Refresh",
-      "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
-      "newFolderPlaceholder": "New folder name",
-      "createFolder": "Create Folder",
-      "loading": "Loading files...",
-      "empty": "This folder is empty.",
-      "openFolder": "Open",
-      "details": "Selection Details",
+      "title": "Explorateur de fichiers",
+      "jumpToImagePath": "Dossier d'images",
+      "goUp": "Remonter",
+      "refresh": "Actualiser",
+      "imagesOnly": "Images/FITS uniquement",
+      "newFolderPlaceholder": "Nom du nouveau dossier",
+      "createFolder": "Créer un dossier",
+      "loading": "Chargement des fichiers…",
+      "empty": "Ce dossier est vide.",
+      "openFolder": "Ouvrir",
+      "details": "Détails de la sélection",
       "type": "Type",
-      "directory": "Directory",
-      "file": "File",
-      "size": "Size",
-      "modified": "Modified",
+      "directory": "Dossier",
+      "file": "Fichier",
+      "size": "Taille",
+      "modified": "Modifié",
       "isImage": "Image/FITS",
-      "selectEntryHint": "Select a file or directory to see details.",
-      "loadError": "Failed to load directory contents.",
-      "createError": "Failed to create directory.",
-      "deleteError": "Failed to delete entry.",
-      "deleteDirectoryTitle": "Delete Directory",
-      "deleteDirectoryMessage": "Delete directory \"{name}\" recursively?",
-      "deleteFileTitle": "Delete File",
-      "deleteFileMessage": "Delete file \"{name}\"?",
+      "selectEntryHint": "Sélectionne un fichier ou un dossier pour voir les détails.",
+      "loadError": "Impossible de charger le contenu du dossier.",
+      "createError": "Impossible de créer le dossier.",
+      "deleteError": "Impossible de supprimer l'élément.",
+      "deleteDirectoryTitle": "Supprimer le dossier",
+      "deleteDirectoryMessage": "Supprimer le dossier « {name} » et tout son contenu ?",
+      "deleteFileTitle": "Supprimer le fichier",
+      "deleteFileMessage": "Supprimer le fichier « {name} » ?",
       "searchPlaceholder": "Rechercher dans ce dossier…",
       "noMatches": "Aucune entrée ne correspond au filtre.",
       "sortBy": "Trier par",
@@ -9465,6 +9956,57 @@
         "header": "En-tête (clés principales)",
         "unsupportedFile": "Ce type de fichier ne peut pas être prévisualisé, il sera enregistré sur l’appareil à la place.",
         "previewFailed": "L’aperçu n’a pas pu être généré. Utilisez le bouton de téléchargement pour enregistrer le fichier."
+      },
+      "contents": "Dossiers : {directories}, fichiers : {files}",
+      "options": "Affichage et nouveau dossier",
+      "rename": "Renommer",
+      "toUsb": "Vers USB",
+      "copyTo": "Copier",
+      "moveTo": "Déplacer",
+      "usb": {
+        "title": "Clé USB {name}",
+        "free": "{free} libres sur {total}",
+        "preparing": "Préparation de la clé…",
+        "readOnly": "Rien ne peut être copié sur cette clé : elle est protégée en écriture, ou son format n'est pas accessible en écriture ici, comme celui d'une clé Mac ou Linux. Utilise une clé en exFAT ou FAT32.",
+        "unreadable": "Cette clé est illisible. Il faut peut-être la formater sur un ordinateur (exFAT ou FAT32), ce qui efface tout son contenu.",
+        "ejected": "Tu peux maintenant retirer la clé.",
+        "counting": "Recherche de nouvelles images…",
+        "newImages": "Nouvelles images : {count} ({size})",
+        "allPresent": "Toutes les images sont déjà sur la clé.",
+        "noImages": "Il n'y a pas encore d'images à copier.",
+        "tooLarge": "Trop volumineux pour cette clé, FAT32 permet 4 Go par fichier : {count}",
+        "notAll": "Il n'y a pas assez d'espace pour toutes les nouvelles images : {count} ({size}).",
+        "newestFit": "Les plus récentes tiennent : {count} ({size}).",
+        "full": "La clé est pleine.",
+        "copy": "Copier sur la clé USB",
+        "copyNewest": "Copier les plus récentes",
+        "eject": "Éjecter",
+        "ejecting": "Finalisation…",
+        "checking": "Recherche des nouveautés…",
+        "progress": "{files} fichiers sur {totalFiles}, {done} sur {total}",
+        "doNotUnplug": "Ne retire pas encore la clé. La copie continue même si tu fermes l'application.",
+        "done": "Copiées : {count} ({size})",
+        "failed": "Illisibles : {count}",
+        "noRoom": "Pas assez de place : {count}",
+        "stillInUse": "La clé n'a pas encore pu être éjectée. Appuie sur « Éjecter » avant de la retirer.",
+        "canceled": "La copie a été annulée. Ce qui a été entièrement copié reste sur la clé.",
+        "lastDone": "La dernière copie est terminée et la clé a été éjectée. Tu peux la retirer.",
+        "chooseDrive": "Quelle clé USB ?",
+        "hintTitle": "Clé USB {name} détectée",
+        "hintText": "Veux-tu y copier tes images ?",
+        "hintAction": "Afficher",
+        "finishedTitle": "Images copiées"
+      },
+      "transfer": {
+        "copyTitle": "Copier dans un dossier",
+        "moveTitle": "Déplacer dans un dossier",
+        "copyHere": "Copier ici",
+        "moveHere": "Déplacer ici",
+        "noFolders": "Aucun dossier ici.",
+        "copying": "Copie en cours…",
+        "moving": "Déplacement en cours…",
+        "failedTitle": "Tout n'a pas fonctionné",
+        "someFailed": "Impossible de copier ou de déplacer : {count}. Les originaux sont toujours là."
       }
     },
     "phd2logviewer": {
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "Heure",
-      "status": "Statut",
-      "error": "Distance d'erreur",
-      "rotation": "Rotation"
-    },
     "manualRotator": {
       "currentPosition": "Position actuelle",
       "targetPosition": "Position cible"
@@ -10723,16 +11259,20 @@
     "rotator": "Rotat.",
     "guider": "Guide",
     "sequence": "Séq.",
-    "monitoring": "Moniteur",
     "flatWizard": "Flats",
-    "framing": "Cadrage",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Réglages",
     "about": "Info",
     "home": "Accueil",
     "plan": "Plan",
-    "target": "Cible"
+    "target": "Cible",
+    "more": "Plus",
+    "overview": "Aperçu",
+    "today": "Ce soir",
+    "sky": "Ciel",
+    "rig": "Matériel",
+    "polar": "Polaire (TPPA)"
   },
   "nightsummary": {
     "tnsPluginToOld": "Le plugin Touch N Stars est trop ancien pour cette fonctionnalité. Veuillez mettre à jour vers la version 1.2.8.0 ou ultérieure.",

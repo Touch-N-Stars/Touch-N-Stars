@@ -242,6 +242,7 @@ async function saveLocation() {
   locationStore.loadMountCoords(); // fire-and-forget
 }
 
+locationStore.followPinsDetection();
 onMounted(async () => {
   if (store.isBackendReachable) {
     await locationStore.loadFromAstrometrySettings();

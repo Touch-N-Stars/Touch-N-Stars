@@ -2,10 +2,13 @@ import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
+import { isBackendRefusal } from '@/utils/backendErrors';
 import i18n from '@/i18n';
 import { createPoller } from '@/utils/poller';
 import { flatMaxADU } from '@/utils/flatAdu';
 import { useSettingsStore } from '@/store/settingsStore';
+import liveState from '@/services/rig/liveState';
+import { waitForState } from '@/utils/waitForState';
 import {
   isServerWorkflowStatus,
   mapFilterResults,
@@ -22,24 +25,14 @@ const IDLE_STATUS_INTERVAL_MS = 5000;
 // update of the plugin is picked up without reconnecting.
 const SERVER_WORKFLOW_REPROBE_MS = 60000;
 
-// How many reported flat run ids a device remembers (the plugin keeps only its last run).
-const SEEN_RUN_IDS_MAX = 20;
+// v3 tells about a new run by itself, at most a second after it has started.
+const LIVE_START_TIMEOUT_MS = 3000;
+
+// How many flat runs without a shown outcome a device remembers (the plugin keeps only its last run).
+const OPEN_RUN_IDS_MAX = 20;
 
 export const useFlatassistantStore = defineStore('flatassistantStore', {
   state: () => ({
-    count: 20,
-    darkCount: 0,
-    ExposureTime: 2,
-    minExposureTime: 0.01,
-    maxExposureTime: 20,
-    brightness: 100,
-    minBrightness: 0,
-    maxBrightness: 32000,
-    histogramMean: 35,
-    meanTolerance: 10,
-    binning: '1x1',
-    gain: 100,
-    offset: 0,
     status: {
       State: '',
       TotalIterations: 0,
@@ -67,6 +60,10 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
     filterResults: {},
     // Name of the filter currently being processed in multi-mode, null otherwise.
     currentFilterName: null,
+    currentFilterId: null,
+    // The run the app drives itself (utils/flatAppRun.js): { active, filters }, null otherwise.
+    // Stays after its end, for the result.
+    appRun: null,
     // Whether the Touch'N'Stars plugin runs flat assistant runs itself (single and
     // multi filter, dark flats) so they survive the app being closed.
     // null = not probed yet, true/false = probed.
@@ -75,6 +72,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
     serverRunId: null,
   }),
   getters: {
+    /** Flats or dark flats are being taken, also between two filters of a run the app drives. */
+    isRunning: (state) => state.status.State === 'Running' || state.appRun?.active === true,
     // Full-scale ADU that currentADU is measured against (see flatMaxADU).
     maxADU(state) {
       return flatMaxADU(state.currentADUBitDepth, apiStore().cameraInfo?.BitDepth);
@@ -82,6 +81,7 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
   },
   actions: {
     async fetchFlatsInfos() {
+      if (liveState.sourceOf('flats') === 'v3') return;
       try {
         const store = apiStore();
 
@@ -191,6 +191,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         }
         return this.serverWorkflow === true;
       }
+      // v3 has taken over while this was under way.
+      if (liveState.sourceOf('flats') === 'v3') return true;
 
       if (!isServerWorkflowStatus(payload)) {
         // Older PINS plugin: its multi-mode endpoint has no dark flats and no per-filter results.
@@ -210,6 +212,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
       this.serverRunId = null;
       this.filterResults = {};
       this.currentFilterName = null;
+      this.currentFilterId = null;
+      this.appRun = null;
       this.status = {
         State: '',
         TotalIterations: 0,
@@ -218,6 +222,7 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         CompletedFilters: -1,
       };
       this._coverPromptRunId = null;
+      this._runIdBeforeStart = null;
       this._serverWorkflowProbeAt = 0;
     },
 
@@ -236,6 +241,7 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
       // app was reopened): reset the per-run view state once.
       if (s.RunId && s.RunId !== this.serverRunId) {
         this.serverRunId = s.RunId;
+        this.appRun = null;
         this.workflowStopRequested = Boolean(s.StopRequested);
         if (isRunning) {
           this.lastRun = null;
@@ -246,10 +252,22 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         }
       }
 
+      const settingsStore = useSettingsStore();
+      const openRunIds = settingsStore.openFlatRunIds ?? [];
+      // A run started here can be over before the first status of it arrives.
+      const startedHere =
+        typeof this._runIdBeforeStart === 'string' && s.RunId !== this._runIdBeforeStart;
+      const isOpenRun = Boolean(s.RunId) && (startedHere || openRunIds.includes(s.RunId));
+      if (startedHere) this._runIdBeforeStart = null;
+      if (isRunning && s.RunId && !openRunIds.includes(s.RunId)) {
+        settingsStore.openFlatRunIds = [...openRunIds, s.RunId].slice(-OPEN_RUN_IDS_MAX);
+      }
+
       this.status = s;
       const multiFilter = (s.Filters?.length ?? 0) > 1;
       this.currentRunType = s.Type === 'darks' ? 'darks' : multiFilter ? 'flats-multi' : 'flats';
       this.currentFilterName = isRunning && multiFilter ? (s.CurrentFilterName ?? null) : null;
+      this.currentFilterId = isRunning ? (s.CurrentFilterId ?? null) : null;
       if (s.StopRequested) this.workflowStopRequested = true;
 
       if (isRunning && s.CurrentADU !== null && s.CurrentADU !== undefined) {
@@ -265,21 +283,17 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         this.promptCoverConfirmation(s.RunId);
       }
 
-      if (s.State === 'Finished' && s.RunId) {
-        const settingsStore = useSettingsStore();
-        const seen = settingsStore.seenFlatRunIds ?? [];
-        if (!seen.includes(s.RunId)) {
-          settingsStore.seenFlatRunIds = [...seen, s.RunId].slice(-SEEN_RUN_IDS_MAX);
-          const summary = buildServerRunSummary(s, {
-            dimLabel: i18n.global.t('components.flatassistant.result_dim'),
-            brightLabel: i18n.global.t('components.flatassistant.result_bright'),
-          });
-          // The App.vue watcher shows the outcome toast, but only for a null -> run change;
-          // a run that finished unseen while an older result was still shown is committed here.
-          const replacesShownRun = this.lastRun !== null;
-          this.lastRun = summary;
-          if (replacesShownRun) this.commitRunOutcome(summary);
-        }
+      if (s.State === 'Finished' && isOpenRun) {
+        settingsStore.openFlatRunIds = openRunIds.filter((id) => id !== s.RunId);
+        const summary = buildServerRunSummary(s, {
+          dimLabel: i18n.global.t('components.flatassistant.result_dim'),
+          brightLabel: i18n.global.t('components.flatassistant.result_bright'),
+        });
+        // The App.vue watcher shows the outcome toast, but only for a null -> run change;
+        // a run that finished unseen while an older result was still shown is committed here.
+        const replacesShownRun = this.lastRun !== null;
+        this.lastRun = summary;
+        if (replacesShownRun) this.commitRunOutcome(summary);
       }
     },
 
@@ -317,6 +331,7 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
      */
     async startServerRun({ mode, keepClosed, darkCount, filters, targetName }) {
       const settingsStore = useSettingsStore();
+      const runIdBeforeStart = this.serverRunId ?? '';
       this.startManagedRun(filters.length > 1 ? 'flats-multi' : 'flats');
       for (const filter of filters) {
         if (filter.filterId !== null && filter.filterId !== undefined) {
@@ -357,7 +372,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
       try {
         const response = await apiService.flatMultiMode(payload);
         if (response?.Success === false) {
-          this.notifyOperationIssue(response, 'warning');
+          // Not for a request the app itself has given up
+          if (isBackendRefusal(response)) this.notifyOperationIssue(response, 'warning');
           return false;
         }
       } catch (error) {
@@ -365,6 +381,14 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
         return false;
       }
 
+      if (liveState.sourceOf('flats') === 'v3') {
+        const isKnown = () => (this.serverRunId ?? '') !== runIdBeforeStart;
+        // The topic can have been quicker than the answer, then the run is open already.
+        if (!isKnown()) this._runIdBeforeStart = runIdBeforeStart;
+        await waitForState(isKnown, LIVE_START_TIMEOUT_MS);
+        return true;
+      }
+      this._runIdBeforeStart = runIdBeforeStart;
       // Pick the new run up right away instead of waiting for the next idle tick.
       await this.fetchServerRunStatus({ force: true });
       return true;
@@ -393,10 +417,6 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
       // PINS / SkyFlat report -1 — outcome unknown from REST alone, don't claim success
       if (total < 0) return false;
       return total > 0 && completed >= total;
-    },
-
-    shouldOfferDarks(status) {
-      return this.darkCount > 0 && this.didRunSucceed(status) && !this.workflowStopRequested;
     },
 
     formatOperationMessage(payload) {
@@ -662,6 +682,8 @@ export const useFlatassistantStore = defineStore('flatassistantStore', {
 
     async stopWorkflow() {
       this.workflowStopRequested = true;
+      // v3 stops a run whoever started it.
+      if (liveState.takesCommands('flats')) return Promise.allSettled([apiService.flatMultiStop()]);
       return Promise.allSettled([
         apiService.flatassistantAction('stop'),
         apiService.flatMultiStop(),

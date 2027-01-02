@@ -8,38 +8,55 @@ const GuidingPage = () => import('@/views/GuidingPage.vue');
 const DomePage = () => import('@/views/DomePage.vue');
 const SettingsPage = () => import('@/views/SettingsPage.vue');
 const FlatdevicePage = () => import('@/views/FlatdevicePage.vue');
-const SequenceMonitoring = () => import('@/views/SequenceMonitoring.vue');
 const SwitchPage = () => import('@/views/SwitchPage.vue');
 const FilterwheelPage = () => import('@/views/FilterwheelPage.vue');
+const FilterOffsetsPage = () => import('@/views/FilterOffsetsPage.vue');
 const RotatorPage = () => import('@/views/RotatorPage.vue');
 const Flatassistant = () => import('@/views/FlatassistantPage.vue');
 const FocusPage = () => import('@/views/FocusPage.vue');
 const SequencePage = () => import('@/views/SequencePage.vue');
-const FramingPage = () => import('@/views/FramingPage.vue');
-const PinsPage = () => import('@/views/PinsPage.vue');
+const OverviewPage = () => import('@/views/OverviewPage.vue');
+const PolarAlignmentPage = () => import('@/views/PolarAlignmentPage.vue');
+const RigPage = () => import('@/views/RigPage.vue');
 const SimpleHomePage = () => import('@/views/SimpleHomePage.vue');
 
 const routes = [
+  // The guard below sends it on to the start page the user picked
+  { path: '/', component: EquipmentPage },
+  { path: '/overview', component: OverviewPage },
+  { path: '/rig', component: RigPage },
   {
-    path: '/',
+    path: '/equipment',
     component: EquipmentPage,
+    props: ({ query }) => ({ device: query.device }),
   },
-  { path: '/equipment', component: EquipmentPage },
   { path: '/camera', component: CameraPage },
   { path: '/mount', component: MountPage },
+  { path: '/polar-alignment', component: PolarAlignmentPage },
   { path: '/autofocus', component: FocusPage },
   { path: '/guider', component: GuidingPage },
   { path: '/dome', component: DomePage },
-  { path: '/settings', component: SettingsPage },
+  { path: '/settings', component: SettingsPage, props: ({ query }) => ({ tab: query.tab }) },
   { path: '/flat', component: FlatdevicePage },
-  { path: '/seq-mon', component: SequenceMonitoring },
+  // The former monitor page is part of the overview
+  {
+    path: '/seq-mon',
+    redirect: ({ query }) => ({ path: '/overview', query: { tab: query.tab ?? 'history' } }),
+  },
   { path: '/switch', component: SwitchPage },
   { path: '/filterwheel', component: FilterwheelPage },
+  { path: '/filterwheel/offsets', component: FilterOffsetsPage },
   { path: '/rotator', component: RotatorPage },
   { path: '/flats', component: Flatassistant },
   { path: '/sequence', component: SequencePage },
-  { path: '/framing', component: FramingPage },
-  { path: '/pins', component: PinsPage },
+  // The former framing assistant; targets are framed in the SkyAtlas
+  { path: '/framing', redirect: '/' },
+  // The settings, at the block of the PINS device
+  {
+    path: '/pins',
+    component: SettingsPage,
+    props: ({ query }) => ({ block: 'pins', tab: query.tab }),
+  },
   // Home page of the PINS simple mode. Reachable directly as well; it explains itself when
   // the mode is off or the backend is not PINS.
   { path: '/start', component: SimpleHomePage },
@@ -57,10 +74,12 @@ const router = createRouter({
 });
 
 const NAV_ITEM_ROUTES = {
+  overview: '/overview',
   equipment: '/equipment',
   camera: '/camera',
   autofocus: '/autofocus',
   mount: '/mount',
+  polar: '/polar-alignment',
   dome: '/dome',
   flat: '/flat',
   switch: '/switch',
@@ -68,15 +87,12 @@ const NAV_ITEM_ROUTES = {
   rotator: '/rotator',
   guider: '/guider',
   sequence: '/sequence',
-  monitoring: '/seq-mon',
   flats: '/flats',
-  framing: '/framing',
   settings: '/settings',
 };
 
-function getFirstVisibleRoute(settingsStore) {
+function getFirstVisibleRoute(settingsStore, hidden) {
   const order = settingsStore.navbar?.itemOrder ?? Object.keys(NAV_ITEM_ROUTES);
-  const hidden = settingsStore.navbar?.hiddenItems ?? [];
   for (const id of order) {
     if (!hidden.includes(id) && NAV_ITEM_ROUTES[id]) {
       return NAV_ITEM_ROUTES[id];
@@ -91,11 +107,19 @@ function getFirstVisibleRoute(settingsStore) {
 router.beforeEach((to, from, next) => {
   const settingsStore = useSettingsStore();
 
-  if (
-    (to.path === '/' || to.path === '/equipment') &&
-    settingsStore.navbar?.hiddenItems?.includes('equipment')
-  ) {
-    next(getFirstVisibleRoute(settingsStore));
+  // Hidden entries belong to the classic navigation; the four areas show all of theirs. Hiding
+  // only decides where the app starts: a link to a hidden page still has to lead there.
+  const hidden = settingsStore.areaNavigation ? [] : (settingsStore.navbar?.hiddenItems ?? []);
+
+  if (to.path === '/' && from.matched.length > 0) {
+    // Within the app only the SkyAtlas entry links here. The atlas opens over the current page;
+    // going on to the start page would close it again.
+    next(false);
+  } else if (to.path === '/') {
+    const start = settingsStore.startPage === 'equipment' ? 'equipment' : 'overview';
+    next(
+      hidden.includes(start) ? getFirstVisibleRoute(settingsStore, hidden) : NAV_ITEM_ROUTES[start]
+    );
   } else {
     next();
   }

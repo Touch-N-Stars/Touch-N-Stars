@@ -353,6 +353,68 @@ export function hfrSeries(history, max = 30, isDeleted = () => false) {
   return points.reverse();
 }
 
+/**
+ * The measured light frames of one night over time, for the HFR chart. Frames without stars have
+ * no HFR and are left out: the time axis shows the gap.
+ *
+ * @returns {{ atMs: number, hfr: number, filter: string }[]} oldest first
+ */
+export function hfrOfNight(history, night, isDeleted = () => false) {
+  return (Array.isArray(history) ? history : [])
+    .filter(
+      (entry, index) =>
+        entry?.ImageType === 'LIGHT' &&
+        finiteOrNull(entry.HFR) > 0 &&
+        Number.isFinite(Date.parse(entry.Date)) &&
+        !isDeleted(entry, index) &&
+        isInNight(entry.Date, night)
+    )
+    .map(({ Date: date, HFR, Filter }) => ({
+      atMs: Date.parse(date),
+      hfr: Number(HFR),
+      filter: Filter ?? '',
+    }));
+}
+
+/** So many pictures in a row without stars are no chance any more: clouds, dew, lost focus. */
+export const STARLESS_ALERT_FRAMES = 3;
+
+/**
+ * How many of the newest light frames in a row have no stars, 0 when the newest one has some.
+ * Only one night counts: the clouds of yesterday say nothing about the pictures of today.
+ */
+export function starlessFrames(history, night, isDeleted = () => false) {
+  const list = Array.isArray(history) ? history : [];
+  let count = 0;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const entry = list[i];
+    if (entry?.ImageType !== 'LIGHT' || isDeleted(entry, i)) continue;
+    if (finiteOrNull(entry.HFR) > 0 || !isInNight(entry.Date, night)) break;
+    count += 1;
+  }
+  return count;
+}
+
+/**
+ * Range and round tick values of an HFR axis. It spans at least 0.5, so the noise of a steady
+ * night does not fill the whole height and read as a change.
+ *
+ * @returns {{ min: number, max: number, ticks: number[] }}
+ */
+export function hfrAxis(values) {
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const span = Math.max((high - low) * 1.2, 0.5);
+  const min = Math.max(0, (low + high - span) / 2);
+  const max = min + span;
+  const step = [0.2, 0.5, 1, 2, 5, 10].find((size) => span / size <= 3.5) ?? span / 2;
+  const ticks = [];
+  for (let n = Math.ceil(min / step - 1e-9); n * step <= max + 1e-9; n++) {
+    ticks.push(Number((n * step).toFixed(2)));
+  }
+  return { min, max, ticks };
+}
+
 // --- Phases of the night -------------------------------------------------------------------
 
 /**

@@ -10,10 +10,8 @@ export default {
       const { API_URL } = getUrls();
       const response = await axios.post(
         `${API_URL}phd2/connect`,
-        {
-          instance: 1,
-          hostname: 'localhost',
-        },
+        // Where PHD2 is, the plugin knows from the profile
+        {},
         { suppressErrorToast: quiet }
       );
       console.log('PHD2 TNS API connect:', response.data);
@@ -26,10 +24,7 @@ export default {
   async disconnectPHD2() {
     try {
       const { API_URL } = getUrls();
-      const response = await axios.post(`${API_URL}phd2/disconnect`, {
-        instance: 1,
-        hostname: 'localhost',
-      });
+      const response = await axios.post(`${API_URL}phd2/disconnect`, {});
       console.log('PHD2 TNS API disconnect:', response.data);
       return response.data;
     } catch (error) {

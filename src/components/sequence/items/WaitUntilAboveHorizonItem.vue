@@ -70,13 +70,14 @@
         <NumberInputPicker
           :modelValue="decDeg"
           label="°"
+          signedZero
           labelKey="waithoriz-dec-d"
           :min="-90"
           :max="90"
           :step="1"
           labelPosition="top"
           wrapperClass="w-full"
-          @change="saveDec($event, c.DecMinutes, c.DecSeconds)"
+          @change="saveDecDegrees"
         />
         <NumberInputPicker
           :modelValue="c.DecMinutes"
@@ -87,7 +88,7 @@
           :step="1"
           labelPosition="top"
           wrapperClass="w-full"
-          @change="saveDec(decDeg, $event, c.DecSeconds)"
+          @change="saveDecMinutes"
         />
         <NumberInputPicker
           :modelValue="c.DecSeconds"
@@ -99,7 +100,7 @@
           :decimalPlaces="1"
           labelPosition="top"
           wrapperClass="w-full"
-          @change="saveDec(decDeg, c.DecMinutes, $event)"
+          @change="saveDecSeconds"
         />
       </div>
     </template>
@@ -110,6 +111,7 @@
 import { computed } from 'vue';
 import ItemShell from './ItemShell.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
+import { useDeclination } from '@/composables/useDeclination';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 
 const props = defineProps({
@@ -125,21 +127,13 @@ const raStr = computed(() => {
   return `${String(co.RAHours).padStart(2, '0')}:${String(co.RAMinutes).padStart(2, '0')}`;
 });
 
-const decDeg = computed(() => {
-  const co = c.value;
-  const isNegative = co.NegativeDec || (co.DecDegrees ?? 0) < 0;
-  const absDeg = Math.abs(co.DecDegrees ?? 0);
-  return isNegative ? -absDeg : absDeg;
-});
+const { decDeg, saveDecDegrees, saveDecMinutes, saveDecSeconds } = useDeclination(
+  () => c.value,
+  (degrees) => store.setProperty(props.item.Id, 'Dec', degrees)
+);
 
 function saveRa(h, m, s) {
   const decimal = Number(h) + Number(m) / 60 + Number(s) / 3600;
   store.setProperty(props.item.Id, 'Ra', decimal);
-}
-
-function saveDec(d, m, s) {
-  const sign = Number(d) < 0 ? -1 : 1;
-  const decimal = sign * (Math.abs(Number(d)) + Number(m) / 60 + Number(s) / 3600);
-  store.setProperty(props.item.Id, 'Dec', decimal);
 }
 </script>

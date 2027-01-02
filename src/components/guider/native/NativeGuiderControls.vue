@@ -1,122 +1,13 @@
 <template>
-  <!-- Three columns on phones: four would clip longer labels (e.g. German "Kalibrieren"). -->
-  <div
-    class="tns-card p-2! grid grid-cols-3 gap-1.5"
-    :class="showMark ? 'sm:grid-cols-7' : 'sm:grid-cols-6'"
-  >
-    <!-- The mount is on its way to the calibration position; Stop cancels the slew -->
-    <p
-      v-if="calibrationSlewRunning"
-      class="col-span-full flex items-center gap-2 px-1 text-xs text-accent"
-      role="status"
-      data-testid="native-guider-calibration-slew"
-    >
-      <ArrowPathIcon class="w-4 h-4 shrink-0 animate-spin" />
-      {{ t('components.guider.native.controls.calibrationSlewRunning') }}
-    </p>
-
-    <!-- Loop / Stop -->
-    <button
-      v-if="showLoop"
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('loop') || busy"
-      @click="run('loop')"
-    >
-      <ArrowPathIcon class="w-5 h-5" :class="{ 'animate-spin': pending === 'loop' }" />
-      {{ t('components.guider.native.controls.loop') }}
-    </button>
-    <button
-      v-else
-      type="button"
-      class="tns-btn-danger flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('stop') || busy"
-      @click="stop"
-    >
-      <StopIcon class="w-5 h-5" />
-      {{ t('components.guider.native.controls.stop') }}
-    </button>
-
-    <!-- Guide (without a calibration it opens the calibrate dialog first) -->
-    <button
-      type="button"
-      class="tns-btn-primary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('guide') || busy"
-      @click="guide"
-    >
-      <PlayIcon class="w-5 h-5" :class="{ 'animate-pulse': pending === 'start-guiding' }" />
-      {{ t('components.guider.native.controls.guide') }}
-    </button>
-
-    <!-- Force calibration -->
-    <button
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('calibrate') || busy"
-      @click="calibrate"
-    >
-      <ArrowsPointingOutIcon class="w-5 h-5" :class="{ 'animate-pulse': calibrationSlewRunning }" />
-      {{ t('components.guider.native.controls.calibrate') }}
-    </button>
-
-    <!-- Pause / Resume -->
-    <button
-      v-if="store.state === 'Paused'"
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs! border-status-warn/60!"
-      :disabled="!can('resume') || busy"
-      @click="run('resume')"
-    >
-      <PlayPauseIcon class="w-5 h-5 text-status-warn" />
-      {{ t('components.guider.native.controls.resume') }}
-    </button>
-    <button
-      v-else
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('pause') || busy"
-      @click="run('pause')"
-    >
-      <PauseIcon class="w-5 h-5" />
-      {{ t('components.guider.native.controls.pause') }}
-    </button>
-
-    <!-- Dither -->
-    <button
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('dither') || busy"
-      @click="showDither = true"
-    >
-      <ArrowsRightLeftIcon class="w-5 h-5" />
-      {{ t('components.guider.native.controls.dither') }}
-    </button>
-
-    <!-- Clear calibration -->
-    <button
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="!can('clearCalibration') || busy"
-      @click="clearCalibration"
-    >
-      <TrashIcon class="w-5 h-5" />
-      {{ t('components.guider.native.controls.clearCalibration') }}
-    </button>
-
-    <!-- Mark incident (flight recorder): only while guiding or calibrating -->
-    <button
-      v-if="showMark"
-      type="button"
-      class="tns-btn-secondary flex-col gap-0.5! px-1! text-xs!"
-      :disabled="marking"
-      :title="t('components.guider.native.incidents.mark.title')"
-      data-testid="native-guider-mark-incident"
-      @click="openMark"
-    >
-      <FlagIcon class="w-5 h-5 text-status-danger" :class="{ 'animate-pulse': marking }" />
-      {{ t('components.guider.native.incidents.mark.button') }}
-    </button>
-
+  <GuiderActionBar
+    :main="actions.main"
+    :more="actions.more"
+    :pending="PENDING_ACTIONS[pending]"
+    :disabled="busy || marking"
+    :inline="inline"
+    @run="perform"
+  />
+  <div class="contents">
     <!-- Mark incident dialog: an optional one-line note -->
     <Modal :show="showMarkDialog" max-width="max-w-sm" @close="showMarkDialog = false">
       <template #header>
@@ -275,45 +166,33 @@
 import { computed, nextTick, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import {
-  ArrowPathIcon,
-  ArrowsPointingOutIcon,
-  ArrowsRightLeftIcon,
-  FlagIcon,
-  PauseIcon,
-  PlayIcon,
-  PlayPauseIcon,
-  StopIcon,
-  TrashIcon,
-} from '@heroicons/vue/24/outline';
+import GuiderActionBar from '@/components/guider/GuiderActionBar.vue';
 import Modal from '@/components/helpers/Modal.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import toggleButton from '@/components/helpers/toggleButton.vue';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
-import { canPerform } from '@/utils/nativeGuider';
+import { useGuiderStop } from '@/composables/useGuiderStop';
+import { guiderActions } from '@/utils/guiderActions';
 import { kindText } from '@/utils/nativeGuiderIncidents';
 import { readStored, writeStored } from '@/utils/safeStorage';
+
+// Where the page places the buttons itself
+defineProps({ inline: { type: Boolean, default: false } });
 
 const { t, te } = useI18n();
 const router = useRouter();
 const store = useNativeGuiderStore();
 const mainStore = apiStore();
 const toastStore = useToastStore();
+const { mayStop } = useGuiderStop();
 
-// States the flight recorder records in (and accepts a manual mark).
-const RECORDING_STATES = ['Calibrating', 'Guiding', 'LostLock', 'Reacquiring', 'Paused'];
 const showMarkDialog = ref(false);
 const markNote = ref('');
 const markInput = ref(null);
 const marking = ref(false);
-const showMark = computed(
-  () =>
-    store.isAvailable &&
-    RECORDING_STATES.includes(store.state) &&
-    store.incidentList?.enabled !== false
-);
+const canMark = computed(() => store.incidentList?.enabled !== false);
 
 const showDither = ref(false);
 const ditherPixels = ref(Number(readStored('nativeGuider.ditherPixels', '3')) || 3);
@@ -336,19 +215,35 @@ const mountBlocker = computed(() => {
 
 const pending = computed(() => store.pendingAction);
 const busy = computed(() => !!store.pendingAction);
-// While slewing to the calibration position the guider is stopped, but Stop cancels the slew.
-const showLoop = computed(
-  () =>
-    !calibrationSlewRunning.value &&
-    ['Stopped', 'Failed', 'Disconnected', 'Unknown'].includes(store.state)
-);
-
-function can(action) {
-  return canPerform(action, store.state, {
-    connected: store.isAvailable,
+const actions = computed(() =>
+  guiderActions({
+    state: store.state,
     isCalibrated: store.isCalibrated,
     calibrationSlew: calibrationSlewRunning.value,
-  });
+    supports: [
+      'loop',
+      'resume',
+      'pause',
+      'dither',
+      'calibrate',
+      'clearCalibration',
+      ...(canMark.value ? ['mark'] : []),
+    ],
+  })
+);
+// The guider's name of a command -> the button that sent it
+const PENDING_ACTIONS = { 'start-guiding': 'start', loop: 'loop', stop: 'stop', resume: 'resume' };
+
+function perform(action) {
+  const commands = {
+    start: () => run('start-guiding', { calibrate: false }),
+    calibrate,
+    stop,
+    dither: () => (showDither.value = true),
+    mark: openMark,
+    clearCalibration,
+  };
+  return (commands[action] ?? (() => run(action)))();
 }
 
 function confirm(titleKey, messageKey) {
@@ -382,29 +277,9 @@ async function run(action, params = {}) {
 }
 
 async function stop() {
-  const guiding = ['Guiding', 'Calibrating', 'Paused', 'LostLock', 'Reacquiring'].includes(
-    store.state
-  );
-  if (
-    !store.coachRunning &&
-    guiding &&
-    !(await confirm(
-      'components.guider.native.controls.confirmStopTitle',
-      'components.guider.native.controls.confirmStop'
-    ))
-  ) {
-    return;
-  }
+  // A running coach session has a question of its own in run()
+  if (!store.coachRunning && !(await mayStop(store.state))) return;
   await run('stop');
-}
-
-/** Guides; without a calibration it asks first like Calibrate, so a slew can be chosen. */
-async function guide() {
-  if (!store.isCalibrated) {
-    calibrate();
-    return;
-  }
-  await run('start-guiding', { calibrate: false });
 }
 
 /** Asks first, also for the first calibration, and offers to slew to a calibration position. */

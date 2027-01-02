@@ -1,0 +1,12 @@
+{
+  "Connected": false,
+  "CoverState": "Unknown",
+  "LocalizedCoverState": "Unknown",
+  "LightOn": false,
+  "LocalizedLightOnState": "Off",
+  "Brightness": 0,
+  "MinBrightness": 0,
+  "MaxBrightness": 0,
+  "SupportsOpenClose": false,
+  "SupportsOnOff": false
+}

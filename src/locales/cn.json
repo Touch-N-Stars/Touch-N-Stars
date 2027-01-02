@@ -21,7 +21,8 @@
     "collapse": "收起",
     "drag": "拖拽",
     "showImage": "显示图像",
-    "onOff": "开/关"
+    "onOff": "开/关",
+    "technicalDetails": "技术详情"
   },
   "general": {
     "cancel": "取消",
@@ -144,7 +145,19 @@
     "installAnyway": "仍然安装",
     "upToDateNewer": "您安装的版本 ({current}) 比所选渠道的最新发布版本 ({version}) 更新。您仍可安装 {version}，例如切换回稳定版。",
     "installVersion": "安装 {version}",
-    "checkFailedTitle": "检查更新失败"
+    "checkFailedTitle": "检查更新失败",
+    "installedVersion": "已安装版本",
+    "browserHint": "在浏览器中，应用由 Touch'N'Stars 插件提供，并随插件一起更新。",
+    "appHint": "此设备上的应用。",
+    "pinsHint": "望远镜电脑上的软件。它与应用分开更新，并且望远镜电脑需要连接互联网。",
+    "upToDate": "已是最新",
+    "versionAvailable": "版本 {version} 可用",
+    "notChecked": "尚未检查",
+    "pinsCheckFailed": "无法检查更新。望远镜电脑需要连接互联网。",
+    "pinsNoticeTitle": "PINS 更新",
+    "pinsNotice": "望远镜电脑上的 PINS 与应用分开更新。待安装的更新：{count}",
+    "show": "查看",
+    "log": "日志"
   },
   "setup": {
     "welcome": "欢迎使用 Touch'N'Stars",
@@ -168,6 +181,69 @@
     "mountNotConnected": "赤道仪未连接"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "当前",
+        "history": "历史",
+        "images": "图像"
+      },
+      "ready": "可以开始",
+      "rigReady": "设备已就绪",
+      "notReady": "开始前请检查",
+      "allConnected": "所有设备均已连接。",
+      "devicesMissing": "未连接：{names}",
+      "darkFrom": "{time} 起天黑",
+      "dark": "天已黑",
+      "noSteps": "序列仍为空。",
+      "takesAbout": "大约需要 {time}",
+      "takesAtMost": "最多需要 {time}",
+      "openEnd": "序列会根据条件自行结束。",
+      "openSequence": "打开序列",
+      "doneAbout": "约 {time} 完成",
+      "doneBy": "最迟 {time} 完成",
+      "pass": "第 {pass} 次，共 {passes} 次",
+      "until": "直到 {time}",
+      "notGuiding": "序列正在无导星运行。",
+      "flip": "距中天翻转",
+      "flipAt": "约 {time}",
+      "flipMissing": "序列中没有",
+      "coolingTarget": "目标 {temp} °C",
+      "noPicture": "您的第一张图像将显示在这里。",
+      "pictureFailed": "无法加载最新图像。",
+      "noStars": "最近一张图像中没有星点",
+      "hfrOthers": "灰色：其他滤镜",
+      "tonight": "今晚",
+      "pictures": "{count} 张图像 | {count} 张图像",
+      "finished": "序列已完成",
+      "finishedHint": "现在最适合拍摄平场：请保持相机和对焦不变。",
+      "darkIn": "{time} 后天黑",
+      "dusk": "黄昏 {time}",
+      "dawn": "黎明 {time}",
+      "steps": {
+        "devices": "设备",
+        "mount": "赤道仪",
+        "safety": "安全监控器",
+        "guider": "导星",
+        "noGuiding": "该序列不会启动导星。",
+        "unparksItself": "已停靠。序列会解除停靠。",
+        "coolsItself": "序列会为相机制冷。",
+        "focusLater": "看到星星后即可进行",
+        "polar": "每次架设后做一次"
+      },
+      "startsAtDusk": "如果天黑时开始",
+      "startsNow": "如果现在开始"
+    },
+    "navMore": {
+      "prepare": "准备",
+      "plan": "选择目标",
+      "capture": "拍摄",
+      "after": "平场与回顾",
+      "system": "系统与工具",
+      "edit": "自定义",
+      "editDone": "完成",
+      "editTitle": "自定义导航栏",
+      "inBar": "在栏中"
+    },
     "instanceDetection": {
       "autoDetectionTitle": "自动检测",
       "scanButton": "扫描",
@@ -202,11 +278,7 @@
       "discoveryPermissionHintWrapper": "{message} 请在系统设置中确保应用拥有局域网/附近设备的访问权限。"
     },
     "framing": {
-      "pageTitle": "取景助手",
       "missingEquipmentSettings": "缺少设备设置：请在设置 → 设备中设置焦距和像素大小，以便正确计算相机视场。",
-      "confirmSetTargetTitle": "确认目标选择",
-      "confirmSetTargetMessage": "您确定要将此目标设置为序列目标吗？",
-      "useNinaCache": "使用 @:{'general.backendName'} 缓存作为目标图像",
       "setSequnceTarget": "设置为序列目标",
       "sequenceTargetPicker": {
         "title": "序列目标",
@@ -219,30 +291,21 @@
         "addFailed": "无法将新目标添加到序列中",
         "template": "新目标基于",
         "copyOf": "{name} 的副本（相同曝光）",
-        "emptyTarget": "空目标（无曝光）"
+        "emptyTarget": "空目标（无曝光）",
+        "addPanels": "添加 {count} 个面板",
+        "mosaicHint": "{count} 个面板各自成为一个独立目标，曝光设置全部相同。它们会依次拍摄，因此所需时间是单个面板的 {count} 倍。",
+        "panelsAdded": "已添加 {count} 个面板。",
+        "panelsIncomplete": "仅添加了 {added} 个面板，共 {count} 个。"
       },
       "search": {
         "title": "搜索",
-        "placeholder": "输入搜索内容...",
-        "objectTypes": {
-          "Planet": "行星",
-          "Comet": "彗星",
-          "StellariumObject": "对象",
-          "Star": "恒星",
-          "Moon": "月球"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "相机旋转角度",
-        "fov": "视场角"
+        "placeholder": "输入搜索内容..."
       },
       "getImageRotation": {
         "startCapture": "从相机确定旋转角度",
         "SolveRun": "天文定位",
         "SolveError": "解析图像错误"
       },
-      "moveRotator": "旋转相机",
-      "infoTargetImage": "如果图像仅显示为黑色，必须在@:{'general.backendName'}中设置\"离线星图缓存\"或禁用\"使用@:{'general.backendName'}缓存\"选项",
       "useCenter": "居中",
       "useRotate": "旋转",
       "skyChart": {
@@ -259,30 +322,71 @@
         "columns": "列数",
         "overlap": "重叠 ％",
         "panels": "面板",
-        "panelsSet": "面板按顺序设置",
         "preserveAlignment": "保持对齐",
         "preserveAlignmentHelp": "保持对齐",
         "preserveAlignmentHelpText": "单独校正每个面板的旋转角度。由于天球是弯曲的，因此大型马赛克边缘的面板与中心面板的天空方向略有不同。启用此选项后，旋转器会在每个面板之前进行调整，以便所有面板完全对齐（例如北向上）。如果没有旋转器，请禁用此选项 - 面板接缝处的小偏差通常会通过堆叠软件自动纠正。",
         "rows": "行数",
-        "setMosaicTargets": "设置马赛克目标",
         "title": "马赛克模式",
         "willBeSaved": "面板将单独保存"
-      },
-      "customTarget": "自定义目标",
-      "solvedRotation": {
-        "short": "已解析",
-        "tooltip": "上次成功 Plate Solve 得到的相机旋转角"
       },
       "rotationRuler": {
         "label": "旋转角度",
         "reset": "重置"
-      },
-      "deprecated": "取景助手将在后续某个版本中移除。所有重要功能现已在 SkyAtlas 中提供。今后请使用 SkyAtlas 规划你的拍摄。"
+      }
     },
     "tutorial": {
       "previous": "上一步",
       "next": "下一步",
-      "skip": "跳过教程"
+      "skip": "跳过教程",
+      "done": "完成",
+      "steps": {
+        "overview": {
+          "title": "今晚一目了然",
+          "text": "概览会显示开始前还缺什么、序列运行是否正常以及何时结束。“@:{'components.overview.tabs.history'}”和“@:{'components.overview.tabs.images'}”会显示这一晚的情况。"
+        },
+        "navigation": {
+          "title": "认识导航",
+          "text": "导航栏中是最常用的页面，其他内容都在“@:{'nav.more'}”中。你可以在设置中选择要显示的项目及其顺序。"
+        },
+        "rig": {
+          "title": "认识导航",
+          "text": "“@:{'nav.today'}”是概览，“@:{'nav.sky'}”是 SkyAtlas，“@:{'nav.plan'}”是序列。在“@:{'nav.rig'}”中可以找到你的设备、工具和设置。"
+        },
+        "equipment": {
+          "title": "连接设备",
+          "text": "设备页面会列出配置文件中的所有设备。可以一次全部连接，也可以逐个连接；点按设备即可打开它的选择和设置。"
+        },
+        "home": {
+          "title": "一步一步来",
+          "text": "起始页会引导你完成整个夜晚，从连接设备到最后一张照片。它始终显示接下来的步骤。"
+        },
+        "atlas": {
+          "title": "选择目标",
+          "text": "在 SkyAtlas 中搜索天体，看看它是否适合你的画面。然后可以将赤道仪指向它，或把它加入计划。"
+        },
+        "sequence": {
+          "title": "计划并开始",
+          "text": "序列会替你完成拍摄：目标、滤镜、曝光以及中间的一切。大多数夜晚用简单视图就够了，完整编辑器则显示每个步骤。"
+        },
+        "plan": {
+          "title": "你的计划",
+          "text": "计划中包含你的目标和要拍摄的照片。开始运行后，应用会自动完成。"
+        },
+        "statusBar": {
+          "title": "始终可见",
+          "text": "底部的状态栏显示已连接设备的状态。点按设备即可操作，无需离开当前页面。月亮图标可打开适合黑暗环境的红光模式。"
+        },
+        "settings": {
+          "title": "按你的习惯设置",
+          "text": "设置中有搜索功能，可以找到每个选项。你可以在那里的“@:{'components.settings.areas.help'}”中再次打开本教程。"
+        },
+        "equipmentRig": {
+          "text": "在“@:{'nav.rig'}”中，设备页面会列出配置文件中的所有设备。可以一次全部连接，也可以逐个连接；点按设备即可打开它的选择和设置。"
+        },
+        "settingsRig": {
+          "text": "设置位于“@:{'nav.rig'}”中，带有搜索功能，可以找到每个选项。你可以在那里的“@:{'components.settings.areas.help'}”中再次打开本教程。"
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "你用的是哪款赤道仪？",
@@ -380,8 +484,8 @@
       "driver": {
         "loading": "正在加载驱动 …",
         "applying": "正在应用驱动 …",
-        "listFailed": "无法加载驱动：{message}",
-        "changeFailed": "无法应用驱动：{message}",
+        "listFailed": "无法加载驱动列表。请稍后再试。",
+        "changeFailed": "无法应用驱动。请稍后再试。",
         "none": "无驱动",
         "installMissing": "列表中没有驱动？"
       },
@@ -440,10 +544,10 @@
         "startUpgrade": "立即更新",
         "listHint": "列表显示设备上的程序：PINS 本身、用于解析（plate solving）的 ASTAP 以及插件。“立即更新”会一次性全部安装。",
         "upgradeDuration": "这需要几分钟，取决于网络连接。期间设备会重启其服务，请保持应用打开直到完成。",
-        "skipHint": "设备现在没有网络，或者没有时间？点击“@:{'components.setupWizard.next'}”，稍后在“@:{'components.simpleMode.more.system'}”中更新。",
+        "skipHint": "设备现在没有网络，或者没有时间？点击“@:{'components.setupWizard.next'}”，稍后在“@:{'components.simpleMode.more.settings'}”中更新。",
         "recheck": "重新检查",
-        "checkFailed": "检查更新失败：{message}",
-        "upgradeFailed": "无法启动更新：{message}"
+        "checkFailed": "目前无法检查更新。你仍然可以使用设备，稍后再检查。",
+        "upgradeFailed": "无法启动更新。你仍然可以使用设备，稍后再试。"
       },
       "mount": {
         "title": "设置赤道仪",
@@ -492,6 +596,13 @@
         "altitude": "海拔",
         "useCurrentLocation": "使用当前位置",
         "locating": "正在获取你的位置…",
+        "gpsErrors": {
+          "insecure": "浏览器仅通过安全连接（https）共享你的位置。请手动输入坐标，或使用 Touch'N'Stars 应用。",
+          "denied": "位置访问被拒绝。请在设备或浏览器设置中允许访问，或手动输入坐标。",
+          "disabled": "此设备的定位功能已关闭。请将其打开，或手动输入坐标。",
+          "timeout": "设备未能及时获取位置。请重试（最好在室外），或手动输入坐标。",
+          "failed": "无法确定你的位置。请手动输入坐标。"
+        },
         "syncDirection": "赤道仪连接时",
         "save": "保存位置",
         "saving": "正在保存…",
@@ -693,16 +804,10 @@
     "settings": {
       "title": "设置",
       "general": "一般的",
-      "tabs": {
-        "connection": "连接与位置",
-        "interface": "界面",
-        "system": "系统"
-      },
       "add": "添加",
       "coordinates": "GPS坐标",
       "save": "保存",
       "infoSetLocationSync": "请先设置位置同步到赤道仪",
-      "connection": "连接设置",
       "language": "语言",
       "image": {
         "title": "图像",
@@ -763,9 +868,15 @@
         "sequence": "序列",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "红光模式",
+        "description": "所有内容都显示为红色，让眼睛保持暗适应。也可以用状态栏中的月亮图标切换。",
+        "limits": "屏幕键盘、系统栏和打开的选择列表会保留原来的颜色。请同时调低屏幕亮度。"
+      },
       "keepAwake": {
         "title": "保持屏幕唤醒",
-        "description": "防止应用程序打开时设备变暗或锁定。"
+        "description": "防止应用程序打开时设备变暗或锁定。",
+        "auto": "极轴校准和对焦期间屏幕始终保持常亮，手动移动赤道仪后也会保持 5 分钟。"
       },
       "backupRestore": {
         "title": "备份与恢复",
@@ -806,11 +917,26 @@
         "title": "开发版更新通道",
         "description": "从开发者自己的代码仓库接收测试版本，而不是官方仓库。"
       },
+      "connectionMode": {
+        "title": "连接模式",
+        "legacy": {
+          "title": "旧：Advanced API",
+          "description": "状态和命令通过 Advanced API 传输，必须先安装它。"
+        },
+        "compare": {
+          "title": "对比",
+          "description": "与旧方式相同，并将与 Touch'N'Stars 插件的差异写入日志。需要 Advanced API，且应用须在前台打开。"
+        },
+        "v3": {
+          "title": "新：Touch'N'Stars 插件",
+          "description": "状态和命令通过 Touch'N'Stars 插件传输（在其支持的范围内）。"
+        }
+      },
       "showTutorial": "显示教程",
       "plugins": {
-        "title": "插件管理",
-        "description": "管理已安装的插件",
-        "author": "作者"
+        "author": "作者",
+        "active": "已启用 {count} 个",
+        "none": "没有可用的插件"
       },
       "system": {
         "title": "系统控制",
@@ -924,8 +1050,7 @@
         "astapDatabaseUnknownError": "未知错误"
       },
       "equipment": {
-        "title": "设备",
-        "description": "管理您的设备设置"
+        "title": "设备"
       },
       "update": "更新",
       "errors": {
@@ -959,7 +1084,8 @@
       },
       "navbarCustomization": {
         "hint": "拖动以重新排序。除了“设置”之外，至少还有一页必须保持可见。",
-        "title": "导航栏定制"
+        "title": "导航栏定制",
+        "barHint": "排在前面的条目显示在导航栏中：手机上四个，屏幕更大时更多。其余的在“更多”中。"
       },
       "itemCustomization": {
         "alwaysVisible": "始终可见",
@@ -1048,7 +1174,43 @@
         "active": "使用中",
         "setActive": "使用此设备",
         "delete": "移除设备"
-      }
+      },
+      "startPage": {
+        "title": "起始页",
+        "equipment": "设备"
+      },
+      "areaNavigation": {
+        "title": "四区导航",
+        "description": "用“今晚”、“星空”、“计划”和“器材”代替每页一个入口。所有设备、工具和插件都在“器材”中。"
+      },
+      "overview": {
+        "search": "搜索设置",
+        "empty": "未找到设置。",
+        "all": "所有设置"
+      },
+      "blocks": {
+        "app": "应用",
+        "rig": "望远镜与拍摄",
+        "pins": "PINS 设备"
+      },
+      "areas": {
+        "interface": "显示与操作",
+        "navigation": "导航与状态栏",
+        "plugins": "插件",
+        "updates": "更新",
+        "appUpdate": "应用更新",
+        "help": "备份与帮助",
+        "guides": "指南",
+        "connection": "连接",
+        "location": "位置",
+        "image": "图像与文件",
+        "device": "时间、地区、存储",
+        "indi": "INDI 驱动程序",
+        "software": "软件包仓库与插件",
+        "upgrade": "PINS 更新",
+        "power": "重启或关机"
+      },
+      "updatesCount": "{count} 个新更新"
     },
     "alpacaDirect": {
       "title": "Alpaca Direct 设置",
@@ -1116,7 +1278,6 @@
         "onstepPort": "USB 端口已被赤道仪占用"
       },
       "titleWithDevice": "{device}：{problem}",
-      "summary": "未连接：",
       "steps": {
         "lost": "如果没有人特意断开它：请检查电源和线缆，然后重新连接。",
         "lostNetwork": "如果没有人特意断开它：请检查它是否已开启并位于同一网络中，然后重新连接。",
@@ -1226,6 +1387,7 @@
       "disconnectAll": "全部断开",
       "connectAllError": "连接所有设备时出错",
       "disconnectAllError": "断开所有设备时出错",
+      "disconnectAllConfirmation": "断开所有设备？这将中断正在运行的序列、导星和曝光。制冷相机不会预先回温。",
       "filter": {
         "name": "滤镜轮"
       },
@@ -1347,7 +1509,18 @@
       "pauseSequence": "暂停",
       "resetSequence": "重置序列",
       "skipToEnd": "跳到结尾",
+      "skipToEndConfirmation": "跳过所有剩余步骤并直接转到结尾？剩余的图像将不会拍摄。",
       "skipCurrentItem": "跳过当前项目",
+      "skipShort": "跳过",
+      "filesShort": "加载 / 保存",
+      "jumpToRunning": "转到当前步骤",
+      "itemStatus": {
+        "running": "运行中",
+        "finished": "已完成",
+        "failed": "失败",
+        "skipped": "已跳过",
+        "disabled": "已禁用"
+      },
       "manageSequences": "加载/保存序列",
       "saveSequenceAs": "将当前序列另存为",
       "sequenceFolder": "序列文件夹",
@@ -1435,13 +1608,18 @@
         "noResults": "无结果",
         "recent": "最近使用",
         "recommended": "推荐",
-        "addItem": "添加项目",
-        "addTrigger": "添加触发器",
-        "addCondition": "添加条件",
-        "add": "添加",
-        "item": "项目",
-        "trigger": "触发器",
-        "condition": "条件"
+        "groups": {
+          "camera": "相机与拍摄",
+          "mount": "目标与赤道仪",
+          "focus": "对焦与滤镜",
+          "guiding": "导星",
+          "wait": "等待",
+          "flats": "平场",
+          "devices": "设备",
+          "flow": "流程与工具",
+          "plugins": "插件",
+          "all": "全部"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1452,13 +1630,9 @@
       "monitor": {
         "settings": {
           "title": "查看设置",
-          "showImage": "显示最后一张图像",
-          "showImageStats": "显示最后一张图像统计",
           "showImgStatsGraph": "显示 HFR 图表",
           "showTimeline": "显示时间线与统计",
           "showGuiderAfGraph": "显示自动对焦图表",
-          "display_status_under_image": "在图片下方显示状态",
-          "sequenceCurrentState": "显示序列状态",
           "imageRotation": "图像旋转"
         }
       },
@@ -1472,7 +1646,6 @@
         "timeDisplay": "时间范围"
       },
       "running": "运行中",
-      "imageHistory": "图像历史",
       "imageHistoryDelete": {
         "button": "删除图像",
         "confirmTitle": "从磁盘删除图像？",
@@ -1737,6 +1910,9 @@
         "slewDomeAzimuth": {
           "azimuth": "方位角 (°)"
         },
+        "startLivestacking": {
+          "viewOff": "应用的 Livestack 页面已关闭。不启用它，就无法在这里看到叠加图像。"
+        },
         "stackFlats": {
           "waitForStack": "等待叠加"
         },
@@ -1872,6 +2048,7 @@
         "estimateHint": "按 数量 × 曝光时间 估算，并为每帧的下载和保存加约 5 秒。不包括指向、居中和对焦。",
         "finishAt": "完成于",
         "globalTriggers": "全局",
+        "runSettings": "常规设置与开始",
         "start": "开始",
         "end": "结束",
         "nothing": "无",
@@ -1978,7 +2155,6 @@
     },
     "mount": {
       "title": "赤道仪",
-      "slew": "转动",
       "skyChart": {
         "title": "赤道仪当前位置",
         "parked": "赤道仪已停靠，没有可显示的位置。"
@@ -2004,7 +2180,6 @@
         "home": "归位",
         "set_as_park": "设为停靠位置",
         "trackingMode": "跟踪模式",
-        "manuellControl": "手动控制",
         "slewRate": "转动速率",
         "siderial": "恒星时",
         "sync_coordinates_to_mount": "与赤道仪同步坐标",
@@ -2017,10 +2192,15 @@
         "reverse_axis": "轴向方向",
         "slewRateDriverControlled": "转动速度由驱动控制",
         "slewRateUnavailable": "连接赤道仪后才能调整转动速度",
-        "parkedNotice": "赤道仪已停靠 — 解除停靠后才能更改跟踪模式",
+        "slewRateNotReported": "无法读取赤道仪的转动速度",
         "parkedShort": "赤道仪已停靠",
         "parkedHint": "解除停靠后才能手动移动赤道仪",
+        "stopSlewAndSequence": "停止转向和序列",
         "confirmParkMessage": "停靠赤道仪？这将停止跟踪并将赤道仪移动到停靠位置。",
+        "confirmHomeTitle": "移动到原点位置",
+        "confirmHomeMessage": "将赤道仪移动到原点位置？它将离开当前目标。",
+        "confirmSetParkTitle": "设置停靠位置",
+        "confirmSetParkMessage": "将当前位置用作停靠位置？之前的位置将被覆盖。",
         "confirmParkTitle": "停靠赤道仪"
       },
       "info": {
@@ -2321,13 +2501,9 @@
     },
     "guider": {
       "notConnected": "请连接导星系统",
-      "start": "开始",
-      "startWithCal": "开始并校准",
       "stop": "停止",
       "rms_error": "RMS 误差",
       "title": "导星系统",
-      "running": "运行中",
-      "statusLabel": "状态",
       "settings": "引导设置",
       "clearGraph": "清除图表",
       "clearGraphConfirm": "确定清除导星步骤的历史记录吗？图表将从空白开始，导星本身会继续运行。",
@@ -2354,11 +2530,6 @@
       "guidingStartTimeout": "引导启动超时（秒）",
       "roiPercentage": "寻找导星的 ROI 百分比 (%)",
       "status": {
-        "looping": "拍摄中",
-        "lostLock": "丢失导星",
-        "guiding": "导星中",
-        "stopped": "已停止",
-        "calibrating": "校准中",
         "unknown": "未知"
       },
       "calibrationAssistant": {
@@ -2527,8 +2698,8 @@
         "imageGammaHint": "低 = 拉伸强, 高 = 线性",
         "reviewCalibration": "检查校准",
         "starComponents": {
-          "hide": "隐藏星形组件",
-          "show": "显示星型组件"
+          "show": "显示星点",
+          "hide": "隐藏星点"
         },
         "applyStep": "应用",
         "calculatedStep": "计算出的步长",
@@ -2637,7 +2808,8 @@
           "settings": "设置",
           "dashboard": "导星",
           "coach": "Coach",
-          "incidents": "异常"
+          "incidents": "异常",
+          "analysis": "分析"
         },
         "strip": {
           "dismissError": "隐藏此错误",
@@ -2722,17 +2894,16 @@
             "South": "齿轮 南",
             "Floating": "齿轮 悬空",
             "Unknown": "齿轮 ?"
-          }
+          },
+          "details": "所有数值",
+          "weakStar": "导星星点较弱（SNR {snr}）。延长曝光或提高增益会有帮助，也可能是云层所致。"
         },
         "controls": {
-          "loop": "循环",
           "stop": "停止",
-          "guide": "导星",
           "calibrate": "校准",
           "pause": "暂停",
           "resume": "继续",
           "dither": "抖动",
-          "clearCalibration": "清除校准",
           "ditherTitle": "抖动",
           "ditherPixels": "幅度（导星像素）",
           "ditherRaOnly": "仅 RA",
@@ -2782,7 +2953,7 @@
           "stretch_high": "高",
           "overlay": "显示/隐藏星点叠加",
           "resetZoom": "重置缩放",
-          "noFrame": "暂无导星画面。按“循环”开始曝光。",
+          "noFrame": "暂无导星画面。“仅拍摄画面”会开始曝光。",
           "imageFailed": "加载导星画面失败",
           "starCount": "{count} 颗星",
           "age": "{seconds} 秒前",
@@ -2817,18 +2988,18 @@
             "useStar": "用此星导星",
             "useStarHere": "用此处的星导星",
             "waiting": "将在下一帧选定…",
-            "done": "已选定导星，周围有 {count} 颗副星。按“导星”开始导星。",
+            "done": "已选定导星，周围有 {count} 颗副星。现在可以开始导星。",
             "close": "关闭",
             "unavailable": {
-              "guiding": "停止导星并按“循环”以选择其他导星星点。",
-              "notLooping": "按“循环”以选择导星星点。",
+              "guiding": "要选择其他导星星点，请停止导星并点按“仅拍摄画面”。",
+              "notLooping": "要选择导星星点，请点按“仅拍摄画面”。",
               "coach": "Guiding Coach 运行时不可用。"
             },
             "errors": {
               "NoStar": "此处没有可用的星点。请准确点击星点；太暗的星无法使用。",
               "NearEdge": "此星离画面边缘太近，无法跟踪。",
               "Busy": "导星器正忙（导星、校准或 Guiding Coach）。请先停止导星。",
-              "NotLooping": "请先按“循环”：导星星点在循环画面上选定。",
+              "NotLooping": "请先点按“仅拍摄画面”：导星星点在相机拍摄时选定。",
               "Cancelled": "未选定：循环已停止，或期间已选择了其他星点。",
               "TimedOut": "没有收到新的导星画面。导星相机还在曝光吗？"
             }
@@ -3270,7 +3441,7 @@
             "Guiding": "导星",
             "Algorithms": "算法",
             "Calibration": "校准",
-            "Dither": "抖动",
+            "Dither": "抖动与稳定",
             "Safety": "安全",
             "Incidents": "异常事件"
           },
@@ -3323,19 +3494,19 @@
             "PulseOutput": "导星输出",
             "MultiStar": "多星导星",
             "MaxStars": "最大导星星数",
-            "MinSnr": "最小星点 SNR",
-            "SearchRegion": "搜索区域",
-            "MinHfd": "最小星点 HFD",
-            "MaxHfd": "最大星点 HFD",
-            "MassChangeEnabled": "星点质量变化检测",
-            "MassChangeThreshold": "质量变化阈值",
-            "PrimaryDropoutFallback": "用副星继续导星",
+            "MinSnr": "最低星点信号 (SNR)",
+            "SearchRegion": "星点周围的搜索范围",
+            "MinHfd": "最小星点尺寸 (HFD)",
+            "MaxHfd": "最大星点尺寸 (HFD)",
+            "MassChangeEnabled": "检测亮度突变",
+            "MassChangeThreshold": "允许的亮度变化",
+            "PrimaryDropoutFallback": "用其他星继续导星",
             "SaturationAdu": "饱和 ADU",
             "RaAlgorithm": "RA 算法",
             "RaAggression": "RA 激进度",
             "RaHysteresis": "RA 滞后",
             "RaLowpass2Aggressiveness": "RA Lowpass2 激进度",
-            "RaMinMove": "RA 最小移动量",
+            "RaMinMove": "RA 最小修正量",
             "RaCorrectionPace": "RA 校正节奏",
             "PeriodicErrorPrediction": "周期误差预测",
             "WormPeriodUnit": "RA 蜗杆输入方式",
@@ -3347,28 +3518,28 @@
             "DecHysteresis": "Dec 滞后",
             "DecLowpass2Aggressiveness": "Dec Lowpass2 激进度",
             "DecFastSwitch": "Dec 快速切换",
-            "DecMinMove": "Dec 最小移动量",
+            "DecMinMove": "Dec 最小修正量",
             "DecCorrectionPace": "Dec 校正节奏",
-            "DecGuideMode": "Dec 导星模式",
+            "DecGuideMode": "Dec 方向",
             "MaxRaDurationMs": "最大 RA 脉冲",
             "MaxDecDurationMs": "最大 Dec 脉冲",
             "MinPulseMs": "最小脉冲",
             "SimultaneousPulses": "RA 和 Dec 脉冲同时发送",
             "BacklashCompensation": "Dec 回差补偿",
             "BacklashPulseMs": "Dec 回差脉冲",
-            "PulseModel": "脉冲模型",
+            "PulseModel": "从抖动中学习脉冲效果",
             "CalibrationStepMs": "校准步长",
             "ReuseCalibration": "重用校准",
-            "AssumeOrthogonal": "假定 Dec 正交",
-            "DecCompensation": "赤纬补偿",
+            "AssumeOrthogonal": "假定 RA 与 Dec 垂直",
+            "DecCompensation": "按赤纬调整",
             "DecFlipRequired": "中天翻转后反转 Dec",
-            "VerifyDecAfterFlip": "翻转后 Dec 自检",
+            "VerifyDecAfterFlip": "中天翻转后检查 Dec",
             "RotatorTurnsGuideCamera": "旋转器带动导星相机",
             "DitherMode": "抖动模式",
             "DitherScale": "抖动比例",
             "FastRecenter": "抖动后快速回中",
-            "ReacquireTimeoutSec": "丢失导星超时",
-            "MaxPulseDutyPercent": "最大修正占空比",
+            "ReacquireTimeoutSec": "搜索丢失星点的时长",
+            "MaxPulseDutyPercent": "修正时间最大占比",
             "PauseWhenSlewing": "赤道仪转动时暂停",
             "PauseWhenTrackingOff": "跟踪关闭时暂停",
             "SaveGuideLog": "写入导星日志",
@@ -3451,6 +3622,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "间隙模型仅适用于 Dec 算法 Predictive；目前使用固定脉冲。 要使用它，请在这些设置中将“Dec 算法”设为 Predictive。",
             "wormPeriodOutOfRange": "不在 180 到 1200 秒之间：导星不会使用此周期，而是从导星帧中检测周期。"
+          },
+          "automatic": "自动",
+          "changedCount": "已更改 {count} 项",
+          "changed": "与默认值不同",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "两轴"
+          },
+          "settle": "稳定",
+          "axisLabels": {
+            "algorithm": "算法",
+            "aggression": "激进度",
+            "hysteresis": "滞后",
+            "lowpass2": "Lowpass2 激进度",
+            "minMove": "最小修正量",
+            "correctionPace": "校正节奏",
+            "maxPulse": "最长脉冲",
+            "guideMode": "方向",
+            "fastSwitch": "快速切换方向",
+            "backlashCompensation": "补偿回差",
+            "backlashPulse": "回差脉冲",
+            "backlashModel": "回差模型"
           }
         },
         "darks": {
@@ -4340,8 +4534,23 @@
             "learnedTakeUps": "已学习数值所依据的间隙穿越次数。较早的次数权重较低，因此模型能跟随夜间变化的间隙。数值越高，学到的间隙越可靠。",
             "lastCompensation": "模型为穿过该侧剩余的间隙，把上一次 Dec 修正延长了多少。0 ms 表示齿轮已经靠在正确的一侧。"
           }
+        },
+        "progress": {
+          "settling": "稳定中: {distance} px, {time}/{settleTime} s",
+          "settled": "已稳定",
+          "calibrating": "校准：{step}",
+          "starting": "校准开始",
+          "complete": "校准完成",
+          "step": "{direction}，第 {step} 步",
+          "stepDistance": "{direction}，第 {step} 步（{distance} px）",
+          "clearing": "正在消除回差，第 {step} 步",
+          "play": "正在测量 Dec 回差，{direction} {ms} ms",
+          "playMeasured": "Dec 回差已测量",
+          "playNotMeasured": "未测得 Dec 回差：{reason}"
         }
-      }
+      },
+      "calibrateAndStart": "校准并开始",
+      "onlyPictures": "仅拍摄画面"
     },
     "guideCamera": {
       "title": "导星相机",
@@ -4391,24 +4600,31 @@
       "move": "移动",
       "start_autofocus": "启动自动对焦",
       "cancel_autofocus": "取消自动对焦",
-      "autofocus_graph": "自动对焦图表",
-      "autofocus_error": "自动对焦错误",
       "please_connect_focuser": "请连接调焦器",
       "current_position": "当前位置：",
-      "temperature": "温度：",
       "moving": "移动中",
-      "stopped": "已停止",
       "autofocus_active": "自动对焦激活中",
       "autofocus": "自动对焦",
       "last_autofocus": "上次自动对焦",
-      "graph": {
-        "measurePoints": "测量点",
-        "quadraticTrendline": "二次趋势线",
-        "hyperbolicTrendline": "双曲趋势线",
-        "quadraticMin": "二次最小值",
-        "hyperbolicMin": "双曲最小值",
-        "value": "值",
-        "invalidDate": "无效日期"
+      "run": {
+        "firstPoint": "首次曝光后将显示第一个测量点",
+        "noPoints": "没有测量到任何点",
+        "start": "正在测量初始值",
+        "point": "第 {current} 点，共约 {total} 点",
+        "check": "正在检查结果",
+        "moving": "调焦器移动中",
+        "position": "位置",
+        "lastHfr": "最近 HFR",
+        "bestHfr": "最佳 HFR",
+        "found": "已找到焦点",
+        "before": "之前",
+        "change": "变化",
+        "duration": "用时",
+        "notFound": "未找到焦点",
+        "goesBack": "调焦器将返回原位置。",
+        "goesBackTo": "调焦器将返回 {position}。",
+        "log": "消息",
+        "bySequence": "此自动对焦由序列执行。暂停序列即可结束。"
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "初始偏移步骤",
@@ -4461,7 +4677,8 @@
         "cropCardTitle": "图像区域与星点数量",
         "cropCardHf": "只要“使用自动对焦裁剪”开启，Hocus Focus 的每次星点测量（包括其自动对焦）都使用此裁剪。最亮星数量限制同样适用于其自动对焦。",
         "starDetectionTitle": "星星检测（Hocus Focus）",
-        "starDetectionHf": "Hocus Focus 如何在每张图像中查找并测量星点。"
+        "starDetectionHf": "Hocus Focus 如何在每张图像中查找并测量星点。",
+        "filterOffsetsOff": "关闭时，N.I.N.A. 不使用滤镜的对焦偏移。"
       },
       "indi": {
         "settings": "对焦设置"
@@ -5281,51 +5498,95 @@
             "unsteady": "图像之间的星点大小跳动。请等待更稳定的条件后重新测量。"
           }
         }
+      },
+      "ready": "就绪",
+      "stop": "停止",
+      "goTo": "移动到…",
+      "moveLocked": "自动对焦期间无法手动移动调焦器。",
+      "last": {
+        "none": "尚未执行过自动对焦",
+        "since": "此后",
+        "details": "详情"
       }
     },
     "dome": {
       "title": "穹顶",
       "azimuth": "方位角",
-      "slewing": "转动中",
-      "slewing_stopped": "转动已停止",
-      "following": "跟随中",
-      "following_stopped": "跟随已停止",
-      "at_home": "在归位位置",
-      "not_at_home": "不在归位位置",
-      "park": "停靠",
-      "unpark": "解除停靠",
       "shutter_close": "快门关闭",
       "shutter_open": "快门打开",
       "control": {
         "open": "打开快门",
         "close": "关闭快门",
-        "stop": "停止快门移动",
         "errors": {
           "open": "打开快门时出错",
           "close": "关闭快门时出错",
           "stop": "停止快门时出错",
           "park": "停靠错误",
           "sync": "同步错误",
-          "stop_slew": "停止转动错误",
           "slew": "圆顶转动出错",
           "home": "归位错误",
-          "follow": "跟随望远镜错误"
+          "follow": "跟随望远镜错误",
+          "set_park": "设置停靠位置时出错"
         },
         "slew": "转动",
-        "slew_label": "转动到度数",
+        "slew_label": "转动到方位角 (°)",
         "follow": "穹顶跟随望远镜",
         "sync": "与望远镜同步",
         "park": "停靠",
-        "home": "归位"
+        "home": "归位",
+        "stop_all": "停止",
+        "set_park": "设置停靠位置"
       },
       "please_connect_dome": "请连接穹顶",
-      "is_sync": "已同步",
-      "not_sync": "未同步",
       "indi": {
         "settings": "圆顶设置"
-      }
+      },
+      "shutter_opening": "快门正在打开…",
+      "shutter_closing": "快门正在关闭…",
+      "shutter_error": "快门报告错误",
+      "shutter_unknown": "快门位置未知",
+      "turning": "正在转动",
+      "standing": "未转动",
+      "in_home": "位于归位位置",
+      "parked": "已停靠",
+      "shutter_unanswered": "快门没有移动。N.I.N.A. 可能拒绝了该操作：天气不安全、安全监视器未连接、赤道仪未停靠或未连接。具体原因请在 N.I.N.A. 中查看。",
+      "unanswered": "穹顶未报告任何移动。请在 N.I.N.A. 中查看原因。",
+      "follow_needs_shutter": "N.I.N.A. 仅在快门打开时允许穹顶跟随。",
+      "follow_needs_mount": "只有连接赤道仪后，穹顶才能跟随。",
+      "follow_needs_radius": "N.I.N.A. 只有在知道穹顶半径时才能让穹顶跟随。请在“尺寸”中输入。",
+      "geometry": {
+        "title": "尺寸",
+        "hint": "N.I.N.A. 根据这些数值计算开口应处的位置。长度单位为 mm。",
+        "radius": "穹顶半径 (mm)",
+        "radius_help": "从穹顶中心到边缘的距离，沿底部测量。",
+        "gem_axis": "赤纬轴长度 (mm)",
+        "gem_axis_help": "赤道仪上从赤经轴到望远镜口径中心的距离。地平式支架填 0。",
+        "lateral_axis": "横向偏移 (mm)",
+        "lateral_axis_help": "望远镜并排安装时：从鞍座到望远镜中心的距离。沿望远镜指向看，向右为正。",
+        "east_west": "赤道仪东/西 (mm)",
+        "east_west_help": "赤道仪中心与穹顶中心的距离。向东为正。",
+        "north_south": "赤道仪北/南 (mm)",
+        "north_south_help": "赤道仪中心与穹顶中心的距离。向北为正。",
+        "up_down": "赤道仪高度 (mm)",
+        "up_down_help": "赤道仪中心高出穹顶底部的距离。低于底部为负。",
+        "tolerance": "方位角容差 (°)",
+        "tolerance_help": "仅当开口偏差超过此值时，穹顶才会转动。"
+      },
+      "follow_ends_with_stop": "如果无法在此关闭，“停止”会结束跟随。",
+      "follow_aligned": "开口已对准望远镜。",
+      "follow_not_aligned": "开口尚未对准望远镜。",
+      "slew_ends_follow": "手动转动会结束跟随。",
+      "stop_hint": "“停止”会停下整个穹顶并结束跟随。",
+      "confirm_open": "现在打开穹顶快门吗？",
+      "confirm_close": "赤道仪未停靠或未连接。屋顶可能会撞到望远镜。仍要关闭吗？",
+      "confirm_set_park": "将当前位置用作穹顶的停靠位置？之前的位置将被覆盖。"
     },
     "camera": {
+      "defaults": {
+        "title": "拍摄",
+        "hint": "增益和偏移也适用于序列中的曝光，自带设定值的曝光除外。像素合并在序列中为每次曝光单独设置。",
+        "locked": "曝光结束后才能更改像素合并和读出模式。"
+      },
       "connect": "请连接相机",
       "settings": "设置",
       "capture_running": "拍摄运行中",
@@ -5397,37 +5658,46 @@
       "tab_filter": "滤镜",
       "tab_snapshot": "保存并解析",
       "imageTimeoutTitle": "未收到图像",
-      "imageTimeout": "图像未能及时到达。"
+      "imageTimeout": "图像未能及时到达。",
+      "capture": {
+        "series": "连拍",
+        "start": "拍摄一张",
+        "startSeries": "开始连拍",
+        "stop": "停止",
+        "time": "时间",
+        "typeValue": "输入数值",
+        "gainFixed": "此相机没有其他增益可选。",
+        "locked": "拍摄完成后才能更改。",
+        "moveHint": "按住时移动"
+      },
+      "tools": {
+        "title": "更多工具",
+        "center": "在此居中",
+        "centerHint": "请先对图像进行天文定位。",
+        "crosshair": "十字准线",
+        "stats": "图像统计",
+        "rotate": "旋转图像",
+        "download": "下载图像"
+      }
     },
     "tppa": {
-      "title": "三点极轴对准",
       "camera_mount_required": "必须连接相机",
       "start_alignment": "开始对准",
-      "stop_alignment": "停止对准",
-      "altitude_error": "高度误差：",
-      "azimuth_error": "方位误差：",
-      "total_error": "总误差：",
-      "error_values_missing": "缺少误差值",
-      "waiting_for_values": "等待首次测量结果…",
-      "unknown_response_format": "未知的响应格式",
       "east": "东",
       "west": "西",
-      "down": "下",
-      "up": "上",
       "not_available": "不可用",
-      "running": "运行中",
-      "movingToStart": "正在移动到起点…",
-      "plate_solve_start": "天文定位开始",
-      "plate_solve_ok": "天文定位成功",
-      "plate_solve_error": "天文定位错误",
-      "slewing_first_position": "转向第一个位置",
-      "slewing_next_position": "转向下一个位置",
+      "warn_huge_title": "计算出的误差非常大",
+      "warn_huge_body": "可能赤道仪严重偏离对准，或计算无法得出结果。请检查观测地位置，确认赤道仪大致指向天极，并确认三个测量点之间只移动了赤经轴。",
+      "warn_large_title": "初始极轴误差较大",
+      "warn_large_body": "校正阶段的可靠性会降低。请让赤道仪更接近极轴对准，然后重新运行 TPPA 进行验证。",
+      "warn_dec_spread_title": "检测到赤纬偏差",
+      "warn_dec_spread_body": "赤道仪报告的赤纬在两次测量之间变化了 {arcsec}\"。这可能影响极轴对准精度——请确保测量期间只有赤经轴在移动。",
+      "warn_east_west_title": "校正视场距正东/正西不足 {deg}°",
+      "warn_east_west_body": "当前视场距正东或正西不足 5°。如果实时解算不稳定，请转到离东/西更远的视场后重新运行。",
       "capture_running": "曝光运行中",
       "last_messages": "最新消息",
       "settings": {
-        "title": "TPPA 设置",
-        "StartFromCurrentPosition": "从当前位置开始？",
-        "DirectionEast": "指向东方",
+        "title": "设置",
         "camera_settings": "相机设置",
         "camera_settings_hint": "留空则使用 @:{'general.backendName'} 默认值",
         "exposure_time": "曝光时间 (秒)",
@@ -5435,22 +5705,27 @@
         "filter": "滤镜",
         "filter_default": "默认值",
         "binning": "像素合并",
-        "nina_default": "@:{'general.backendName'} 默认值",
-        "ManualMode": "手动模式"
+        "start": "开始",
+        "byHand": "手动转动赤道仪",
+        "byHandHint": "适用于没有电机或未连接的赤道仪",
+        "fromHere": "从望远镜当前指向处开始",
+        "fromHereHint": "否则会转到天极附近",
+        "DirectionEast": "指向东方",
+        "finish": "结束",
+        "autoFinish": "自动结束",
+        "autoFinishHint": "首次测得低于限值时停止。拧紧螺丝后请再测一次。",
+        "finishBelow": "总误差低于 (′)",
+        "measurement": "测量",
+        "advanced": "高级"
       },
       "pins_settings": {
-        "title": "PINS TPPA 设置",
-        "movement": "移动",
-        "offsets": "偏移量",
-        "behavior": "行为",
         "default_move_rate": "最大移动速率 (°/s)",
-        "default_east_direction": "默认东方向",
+        "default_east_direction": "向东转动",
         "move_timeout_factor": "移动超时因子",
-        "default_target_distance": "默认目标距离 (°)",
-        "default_search_radius": "默认搜索半径 (°)",
+        "default_target_distance": "测量点间距 (°)",
+        "default_search_radius": "搜索半径 (°)",
         "default_azimuth_offset": "方位角偏移量 (°)",
         "default_altitude_offset": "高度角偏移量 (°)",
-        "alignment_tolerance": "对准容差",
         "refraction_adjustment": "大气折射修正",
         "stop_tracking_when_done": "完成后停止追踪",
         "settle_time": "稳定时间 (s)",
@@ -5464,31 +5739,26 @@
         "help_default_search_radius": "TPPA 期间板块解析的搜索半径（度）。应大于初始极轴对准误差，但不宜过大，以确保快速解析。",
         "help_default_azimuth_offset": "第一测量点相对于极点位置的方位角偏移量（度）。",
         "help_default_altitude_offset": "第一测量点相对于极点位置的高度角偏移量（度）。",
-        "help_alignment_tolerance": "设置为非零值时，当误差低于此容差（弧分）时，极轴对准程序将自动完成。",
         "help_refraction_adjustment": "启用后，应用程序将根据您的位置、海拔和当前气象条件计算大气折射修正。若未连接气象数据源，则使用标准大气参数。",
         "help_stop_tracking_when_done": "启用后，极轴对准完成后赤道仪将停止追踪。若希望赤道仪继续追踪，请禁用此选项。",
         "help_settle_time": "使用自动调整时，指定每次移动后等待的时间（秒）。",
         "help_auto_pause": "极轴对准过程的自动暂停设置。",
         "help_log_error": "启用后，将创建一个日志文件，记录极轴对准误差调整及每次调整后的连续误差。"
       },
-      "error_modal": {},
-      "tppa": "极轴对准 (TPPA)",
       "problem": {
         "cannotStart": "无法开始极轴校准",
         "refused": "设备拒绝开始极轴校准",
         "noLocation": "设备不知道其位置。请先设置纬度和经度，计算依赖于它们。",
         "noDatabase": "未安装星图，无法对任何图像进行板解算。请安装后重新开始。",
         "notSent": "开始指令未到达设备。请检查连接后再次点击开始。",
+        "notStoppedTitle": "极轴校准可能仍在进行",
+        "notStopped": "停止指令未送达设备。请检查连接，然后再次点按停止按钮。",
+        "failed": "极轴校准失败",
+        "commandFailed": "极轴校准未执行该指令",
         "startSlewFailed": "望远镜无法移动到起始位置。请检查赤道仪后再次点击开始。"
       },
       "trackingOffAfterStop": "极轴校准停止时关闭了跟踪。",
       "resumeTracking": "重新打开跟踪",
-      "goodEnoughHint": "总误差低于 1′（一角分）即为良好。达到后请停止校准。",
-      "tabSimple": "极轴校准",
-      "simpleIntroMove": "赤道仪会先自行移动到天极附近的起始位置，然后一边拍摄一边绕轴转动两次。请确认线缆足够长，且没有东西阻挡。",
-      "simpleIntroAdjust": "之后此页面会显示高度和方位螺丝该往哪个方向拧。每拍一张图数值都会更新。请继续调整，直到总误差低于 1′（一角分），然后手动停止校准。",
-      "adjustHint": "按箭头方向一点点地拧高度和方位螺丝。每拍一张图数值都会更新。",
-      "lastMeasurement": "上次测量",
       "markedDone": "今晚的极轴校准已标记为完成。",
       "confirmStartTitle": "开始极轴校准？",
       "confirmStartMessage": "赤道仪现在会移动到天极附近的起始位置，并在测量过程中转动。请确认线缆足够长，且没有东西阻挡。",
@@ -5498,53 +5768,122 @@
         "captureRetry": "拍摄失败，正在重试…",
         "solveRetry": "解析失败，正在重试…",
         "nextPoint": "正在前往下一个点",
-        "firstPoint": "正在测量第一个点",
-        "secondPoint": "正在测量第二个点",
-        "finalPoint": "正在测量第三个点",
         "waitMount": "正在等待赤道仪停止",
         "waitDome": "正在等待圆顶",
         "settling": "赤道仪正在稳定",
         "slewInitial": "正在前往起始位置",
         "movingAxis": "正在转动轴",
-        "solveAttempt": "正在解析图像…"
+        "solveAttempt": "正在解析图像…",
+        "turnAxis": "转动赤经轴",
+        "turnedEnough": "已转动足够",
+        "calculating": "正在计算误差…"
       },
-      "warn_dec_spread_body": "赤道仪报告的赤纬在两次测量之间变化了 {arcsec}\"。这可能影响极轴对准精度——请确保测量期间只有赤经轴在移动。",
-      "warn_dec_spread_title": "检测到赤纬偏差",
-      "warn_east_west_body": "当前视场距正东或正西不足 5°。如果实时解算不稳定，请转到离东/西更远的视场后重新运行。",
-      "warn_east_west_title": "校正视场距正东/正西不足 {deg}°",
-      "warn_huge_body": "可能赤道仪严重偏离对准，或计算无法得出结果。请检查观测地位置，确认赤道仪大致指向天极，并确认三个测量点之间只移动了赤经轴。",
-      "warn_huge_title": "计算出的误差非常大",
-      "warn_large_body": "校正阶段的可靠性会降低。请让赤道仪更接近极轴对准，然后重新运行 TPPA 进行验证。",
-      "warn_large_title": "初始极轴误差较大"
+      "goodEnough": "已经足够好，可以停止",
+      "pause": "暂停",
+      "resume": "继续",
+      "altitude": "高度",
+      "azimuth": "方位",
+      "lastResult": "上次结果",
+      "intro": {
+        "measure": "测量",
+        "measureAuto": "赤道仪会自动转到三个点。",
+        "measureManual": "你需要转动赤经轴两次，本页会提示转动多少。",
+        "adjust": "调整",
+        "adjustText": "转动高度和方位旋钮，直到圆点位于绿色中心。",
+        "startsNearPole": "从天极附近开始",
+        "startsHere": "从望远镜当前指向处开始",
+        "byHand": "手动转动赤道仪"
+      },
+      "measuring": "正在测量",
+      "point": "第 {number} 点，共 3 点",
+      "paused": "已暂停",
+      "dontAdjust": "先不要动旋钮，赤道仪会自动继续移动。",
+      "manual": {
+        "turn": "转动赤经轴",
+        "stop": "停止转动",
+        "turnHint": "请缓慢并始终朝同一方向转动。先不要动高度和方位旋钮。",
+        "turnBlind": "始终朝同一方向转动，每次一点。数值会随下一张图像更新。",
+        "holdStill": "现在不要移动赤道仪。",
+        "moveMount": "移动赤道仪"
+      },
+      "age": "{seconds} 秒前",
+      "notSolved": "图像解析失败，正在重试",
+      "totalSince": "总误差 · 开始时 {value}",
+      "turn": {
+        "up": "向上",
+        "down": "向下",
+        "west": "向西",
+        "east": "向东",
+        "fits": "合适"
+      },
+      "finish": "完成",
+      "end": "停止",
+      "result": {
+        "good": "极轴校准良好",
+        "notGood": "还不够好",
+        "notGoodHint": "低于 1′ 即为良好。请重新测量并继续调整。",
+        "before": "之前",
+        "finishedBelow": "已自动结束：总误差低于 {limit}′",
+        "again": "重新测量"
+      }
     },
     "slewAndCenter": {
-      "title": "转动与居中",
-      "LastSelectedImageSource_wrong": "请在 @:{'general.backendName'} / Framing 中选择离线星图作为图像源",
-      "ra": "赤经：",
-      "dec": "赤纬：",
-      "ra_placeholder": "赤经 03:47:28.2",
-      "dec_placeholder": "赤纬 +24:06:19",
-      "slew": "转动",
-      "slew_and_center": "转动与居中",
-      "errors": {
-        "invalidRAInput": "无效的赤经输入。",
-        "invalidDECInput": "无效的赤纬输入。",
-        "apiResponseError": "API 响应错误：",
-        "mountInfoError": "获取赤道仪信息时出错：",
-        "invalidAltInput": "无效的高度输入。",
-        "invalidAzInput": "无效的方位角输入。",
-        "invalidInputTitle": "输入无效"
+      "goToTarget": "前往目标",
+      "stop": "停止",
+      "modeTitle": "如何前往目标？",
+      "noRotator": "未连接旋转器",
+      "modes": {
+        "slew": {
+          "title": "仅转动",
+          "short": "仅转动",
+          "hint": "速度快。目标可能略微偏离中央。"
+        },
+        "center": {
+          "title": "转动并居中（推荐）",
+          "short": "并居中",
+          "hint": "拍摄测试图像并修正，直到目标位于中央。"
+        },
+        "rotate": {
+          "title": "居中并旋转相机",
+          "short": "并居中和旋转",
+          "hint": "还会将旋转器转到所选角度。"
+        }
       },
-      "visibleStars": "可见星搜索",
-      "alt": "高度：",
-      "az": "方位角：",
+      "steps": {
+        "slewing": "转动中 …",
+        "centering": "居中 …",
+        "rotating": "旋转中 …"
+      },
+      "slew": "转动",
       "slew_modal": {
         "deviation_target": "与目标偏差："
       },
       "failed": "转动或居中失败",
       "centeredTitle": "目标已居中",
       "centered": "目标位于画面中央。",
-      "centeredNamed": "{name} 位于画面中央。"
+      "centeredNamed": "{name} 位于画面中央。",
+      "run": {
+        "steps": {
+          "slew": "赤道仪正在转向目标",
+          "check": "正在检查测试图像 {number}",
+          "correct": "赤道仪正在修正位置",
+          "rotate": "相机正在旋转"
+        },
+        "distance": "偏差",
+        "allowed": "允许",
+        "angle": "相机角度",
+        "firstAttempt": "拍摄第一张测试图像后将显示偏差",
+        "noAttempts": "未检查任何测试图像",
+        "notSolved": "未识别位置",
+        "positionKnown": "已识别位置",
+        "solved": "已识别位置",
+        "cancelled": "在目标居中之前已取消。",
+        "failed": "目标未居中",
+        "notSolvedHint": "无法从图像中识别位置。常见原因是云、树木遮挡、对焦不良或焦距设置错误。",
+        "endedEarly": "转动或居中在目标到达中央之前已结束。",
+        "cancel": "取消居中",
+        "bySequence": "此目标由序列居中。暂停序列即可结束。"
+      }
     },
     "filterwheel": {
       "title": "滤镜轮",
@@ -5555,6 +5894,18 @@
       "currentFilter": "当前滤镜",
       "position": "位置",
       "availableFilters": "可用滤镜",
+      "offsets": {
+        "title": "对焦偏移",
+        "measure": "测量偏移",
+        "hint": "用每个滤镜多次对焦，并据此计算偏移。",
+        "running": "正在测量：{filter}，滤镜 {current}/{total}，第 {loop}/{loops} 次迭代",
+        "show": "显示测量",
+        "pending": "测量已完成，偏移尚未写入配置文件。",
+        "review": "查看结果",
+        "failed": "上次测量失败：{reason}",
+        "locked": "测量结束并接受或放弃结果后，才能再次更改滤镜。",
+        "unavailable": "此版本的插件无法测量滤镜偏移。"
+      },
       "settings": {
         "title": "滤镜设置",
         "FilterWheelFilters": {
@@ -5571,7 +5922,15 @@
         "commandFailed": "该设备不支持命令",
         "deviceSpecific": "设备设置",
         "SlotNum": "插槽数量",
-        "slotNumDefault": "默认"
+        "slotNumDefault": "默认",
+        "useDefault": "使用默认值",
+        "offsetValue": "偏移 {value}",
+        "exposureOwn": "AF {seconds} 秒",
+        "exposureDefault": "AF {seconds} 秒（默认）",
+        "swap": "交换位置",
+        "swapQuestion": "{filter} 移至位置 {position}，{other} 移至位置 {otherPosition}。滤镜轮中的滤镜也必须这样放置。之后请重新加载已打开的序列。",
+        "swapBinning": "两者的像素合并不同，且会保留在原位置；请在 N.I.N.A. 中更改。",
+        "swapLocked": "序列运行或滤镜轮转动时无法更改位置。"
       },
       "indi": {
         "settings": "滤镜轮设置"
@@ -5587,19 +5946,15 @@
     },
     "rotator": {
       "title": "旋转器",
-      "label": "旋转器",
       "move": "移动",
-      "control": "控制",
       "please_connect_rotator": "请连接旋转器",
       "connected": "已连接",
       "disconnected": "未连接",
       "currentPosition": "当前位置",
       "moving": "正在移动",
       "stationary": "静止",
-      "stepSize": "步进大小",
       "settings": {
         "title": "旋转器设置",
-        "basic": "基本设置",
         "QUARTER": "四分之一 (90°)",
         "HALF": "一半 (180°)",
         "FULL": "完整 (360°)",
@@ -5609,23 +5964,34 @@
         "OvershootDirection": "超调方向",
         "OvershootAngle": "过冲角",
         "Backlash": "反向间隙",
-        "ResetPosition": "重置零位"
+        "ResetPosition": "重置零位",
+        "confirmReset": "将旋转器的当前位置用作零位？此操作无法撤销。"
       },
       "indi": {
         "settings": "旋转器设置"
       },
-      "solvedPositionAngle": "解析出的天空角"
+      "solvedPositionAngle": "解析出的天空角",
+      "target": "旋转到 (°)",
+      "reverse": "反转方向",
+      "adjusted": "超出允许范围时，N.I.N.A. 会改为旋转到 {angle}。该处的画面取景相同。",
+      "range": "允许范围：{from} 至 {to}",
+      "stop": "停止"
     },
     "flat": {
       "please_connect_flatDevice": "请连接平场设备",
-      "device_name": "名称：",
-      "cover_state": "盖子状态：",
-      "light_state": "灯光状态：",
-      "brightness": "亮度：",
-      "toggle_light": "灯光：",
       "cover": {
         "close": "关闭盖子",
-        "open": "打开盖子"
+        "open": "打开盖子",
+        "opening": "盖子正在打开…",
+        "closing": "盖子正在关闭…",
+        "state": {
+          "open": "盖子已打开",
+          "closed": "盖子已关闭",
+          "between": "盖子未完全打开或关闭",
+          "error": "盖子报告错误",
+          "unknown": "盖子位置未知"
+        },
+        "unanswered": "盖子在一分钟内未到位。具体原因请在 N.I.N.A. 中查看。"
       },
       "title": "平场面板",
       "settings": {
@@ -5644,12 +6010,15 @@
           "brightness": "亮度",
           "time": "时间（秒）",
           "confirmTitle": "删除设置",
-          "confirmMessage": "您确定要删除这个已训练的平场曝光设置吗？"
+          "confirmMessage": "您确定要删除这个已训练的平场曝光设置吗？",
+          "add": "添加曝光",
+          "empty": "还没有曝光设置。使用此面板拍摄平场时，N.I.N.A. 会自动添加。"
         }
       },
       "indi": {
         "settings": "平场设备设置"
-      }
+      },
+      "light": "灯光"
     },
     "flatassistant": {
       "title": "平场助手",
@@ -5665,33 +6034,13 @@
       "max_brightness": "最大亮度",
       "histogram_mean_target": "直方图平均目标",
       "mean_tolerance": "平均容差",
-      "completed_recordings": "已完成记录：",
-      "start_auto_exposure": "开始自动曝光",
-      "start_auto_brightness": "开始自动亮度",
-      "start_sky_flat": "开始天空平场",
       "stop": "停止",
-      "auto_exposure": "自动曝光",
-      "auto_brightness": "自动亮度",
-      "skyflat": "天空平场",
       "button_slew_to_zenith": "转向天顶",
       "keep_closed": "保持平板关闭",
-      "status_adu_live": "最后测量的 ADU：{adu}",
       "status_exposure_live": "曝光：{time} 秒",
-      "status_failed": "失败",
-      "status_running": "运行中",
-      "status_stopped": "已停止",
-      "status_success": "成功",
-      "mode": "模式",
-      "multi_mode": "多模式",
-      "multi_mode_no_filters": "未连接滤镜轮",
-      "multi_mode_pick_filter": "请至少启用一个滤镜。",
-      "single_mode": "单模式",
-      "start_multi_mode": "启动多重模式",
-      "status_filter_progress": "滤镜: {completed} / {total}",
       "cover_scope_confirm": "OK",
       "cover_scope_message": "请现在盖上望远镜，然后按“确定”开始拍摄暗场。",
       "cover_scope_title": "请盖上望远镜",
-      "darks_to_take": "要拍摄的 Darkflats",
       "operation_failed": "操作失败",
       "status_failed_darks": "未拍摄暗场——无法确定有效曝光",
       "status_darks_taken": "已拍摄 {count} 张暗场。",
@@ -5699,20 +6048,50 @@
       "status_darks_skipped": "已跳过暗场。",
       "status_waiting_cover": "等待盖上望远镜后拍摄暗场",
       "status_failed_flats": "无法确定有效曝光",
-      "status_running_darks": "进行中：{completed} / {total} 张暗场",
-      "status_running_flats": "进行中：{completed} / {total} 张平场",
       "status_stopped_darks": "提前停止——已拍摄 {completed} / {total} 张暗场",
       "status_stopped_flats": "提前停止——已拍摄 {completed} / {total} 张平场",
       "status_success_darks": "完成——已拍摄 {count} 张暗场",
       "status_success_flats": "完成——已拍摄 {count} 张平场",
-      "filter_label": "滤镜",
       "result_bright": "太亮",
       "result_dim": "太暗",
       "status_completed_flats": "已完成",
       "status_failed_flats_multi": "所有滤镜都无法确定有效曝光",
       "status_partial_flats_multi": "失败的滤镜：{filters}",
       "status_running_unknown": "正在确定…",
-      "target": "目标"
+      "darkFlats": "每个滤镜的 Dark Flat 数",
+      "countsDiffer": "部分滤镜有各自的数量。此处的更改适用于所有已选滤镜。",
+      "oneFilterOnly": "一次拍摄多个滤镜需要更新版本的 Touch'N'Stars 插件。",
+      "extras": "望远镜和目标名称",
+      "start": "拍摄 {count} 张 Flat",
+      "newRun": "重新拍摄 Flat",
+      "repeat": "重拍未完成的滤镜",
+      "lastFlat": "最近一张 Flat",
+      "levelTarget": "目标 {low} 至 {high} ADU",
+      "light": {
+        "title": "光源",
+        "panelHint": "设备会自动控制面板。",
+        "sky": "天空",
+        "skyHint": "适用于晨昏：曝光时间会随天空亮度变化。",
+        "adjust": "设备调整的项目",
+        "panel": "Flat 面板",
+        "tablet": "平板或光膜",
+        "tabletHint": "将它均匀发光地放在望远镜前；设备会找到曝光时间。"
+      },
+      "values": {
+        "title": "参数",
+        "exposureRange": "{min} 至 {max} 秒",
+        "brightnessRange": "{time} 秒，亮度 {min} 至 {max}",
+        "target": "目标 {mean} %",
+        "toleranceHint": "使用这些参数时，N.I.N.A. 接受满量程 {low} 至 {high} % 之间的 Flat。",
+        "copy": "应用于所有已选滤镜",
+        "copied": "已应用于所有已选滤镜",
+        "notSaved": "无法保存该参数"
+      },
+      "blocked": {
+        "sequence": "序列正在运行。序列完成或停止后才能拍摄 Flat。",
+        "panel": "Flat 面板未连接。"
+      },
+      "filters": "滤镜"
     },
     "weatherModal": {
       "weatherInformation": "天气信息",
@@ -5738,6 +6117,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "请连接开关",
       "gauges": "仪表",
       "switch": "开关",
       "indi": {
@@ -5745,7 +6125,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "连接前延迟 (ms)"
-      }
+      },
+      "empty": "设备未报告任何端口。",
+      "value": "数值"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5947,22 +6329,33 @@
         "mount_center": "以赤道仪为中心",
         "mount_follow": "跟随赤道仪",
         "layers": "图层",
-        "mount_center_short": "显示赤道仪",
-        "mount_follow_short": "跟随赤道仪",
+        "mount_center_short": "赤道仪",
+        "mount_follow_short": "跟随",
         "framing": "构图"
       },
       "target": {
         "title": "构图",
-        "source_object": "选中的天体",
         "source_view": "视图中心",
         "clear_selection": "返回视图中心",
         "camera_field": "相机视场",
         "actions": "操作",
-        "more": "更多"
+        "more": "更多",
+        "altitudeNow": "当前高度",
+        "field": "相机视场",
+        "details": "全部详情",
+        "fits": "目标可以完整放入相机视场。",
+        "larger": "目标大于相机视场。使用下方的马赛克可以拍下全貌。"
       },
       "tonight": {
         "title": "今晚可见",
-        "intro": "你所在位置今晚最适合的目标，最佳的排在最前。点按一个即可在星图中选中它。",
+        "targets": "目标",
+        "stars": "亮星",
+        "targetsIntro": "你所在位置今晚的最佳目标，最好的排在最前。点按即可在 SkyAtlas 中选择。",
+        "starsIntro": "当前位于地平线以上，最高的排在最前。",
+        "starNow": "高度 {alt}°，方向 {direction} · {magnitude} 等",
+        "starsFailed": "无法加载亮星列表。",
+        "fits": "可放入相机视场",
+        "larger": "大于相机视场",
         "noSite": "请先在配置文件中设置你的位置，这里就会显示今晚最适合的目标。",
         "noDarkNight": "今晚你所在的位置天不够黑。",
         "nothing": "今晚没有目标升到足够高。",
@@ -5977,7 +6370,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "打开 SkyAtlas",
       "openInAtlas": "在 SkyAtlas 中打开",
       "invalidTarget": "此目标没有有效坐标。",
       "sequenceEdit": {
@@ -6002,6 +6394,7 @@
       "namePlaceholder": "个人资料名称",
       "nameExists": "名称已存在",
       "cannotSwitchConnected": "无法在设备连接时切换配置文件",
+      "cannotRenameConnected": "请断开所有设备，以重命名未激活的配置文件",
       "cannotRemoveActive": "无法删除活动的配置文件",
       "cannotRemoveLast": "无法删除最后一个配置文件",
       "noProfiles": "没有可用的配置文件",
@@ -6172,10 +6565,15 @@
         "switch": "开关",
         "weather": "天气",
         "safety": "安全",
-        "progress": "进度",
+        "progress": "当前操作",
         "log": "日志",
         "power": "电源",
         "instance": "实例"
+      },
+      "activity": {
+        "label": "当前",
+        "idle": "空闲",
+        "nothing": "当前没有正在进行的操作。"
       },
       "mount": {
         "parked": "已停靠",
@@ -6214,11 +6612,63 @@
       "install": "立即安装",
       "windowsHint": "请在 NINA 插件管理器中安装 {name} 并重启 NINA。"
     },
+    "rigErrors": {
+      "alreadyConnected": "{device}：已连接。请先断开连接。",
+      "busy": "{device}：正在使用中。",
+      "cannotMove": "无法手动移动赤道仪的这个轴。",
+      "holdTimeout": "连接过慢，赤道仪已停止。请再次按下。",
+      "mountNotConnected": "配置文件要求赤道仪处于停放状态，但未连接赤道仪。",
+      "mountNotParked": "赤道仪未停放，因此未移动圆顶天窗。",
+      "moveFailed": "驱动程序未执行该移动。",
+      "noDeviceChosen": "未选择设备。",
+      "noSuchDevice": "未找到所选设备。请重新搜索设备。",
+      "noSuchFilter": "配置文件中不存在此滤镜。",
+      "noSuchSwitch": "此开关不存在。",
+      "notAvailable": "此系统没有这种设备。",
+      "notConnected": "{device}：未连接。",
+      "notReached": "{device}：未到达目标位置。",
+      "folderNotFound": "运行 N.I.N.A. 的计算机上不存在此文件夹。",
+      "notResponding": "驱动程序无响应。该指令仍可能被执行。",
+      "notSupported": "设备或其驱动程序不支持此操作。",
+      "notSynced": "尚不清楚天空中的位置。必须先通过板解算同步旋转器。",
+      "parked": "赤道仪已停放。",
+      "safetyMonitorNotConnected": "配置文件要求使用安全监视器，但未连接。",
+      "shutterClosing": "圆顶天窗正在关闭。请在关闭后重试。",
+      "shutterNotOpen": "圆顶天窗未打开。",
+      "slewing": "赤道仪正因其他原因移动。请等待或先将其停止。",
+      "stopFailed": "驱动程序无响应，无法发送停止指令。请检查赤道仪。",
+      "stopNotConfirmed": "无法确定赤道仪是否已停止。请检查赤道仪并按停止。",
+      "stopNotSent": "连接已断开，停止指令未送达设备。请检查赤道仪，必要时再次按停止。",
+      "timeout": "{device}：未能及时完成。",
+      "unsafe": "安全监视器报告条件不安全。",
+      "storage": {
+        "busy": "正在复制其他内容，请等待完成。",
+        "inUse": "另一个程序仍在使用 U 盘。请关闭该程序，然后再次弹出 U 盘。",
+        "noImageFolder": "配置文件中的图像文件夹不存在。",
+        "notEjectable": "无法从此处弹出该驱动器。请使用 Windows 中的“安全删除硬件”。",
+        "notEnoughSpace": "U 盘空间不足。",
+        "notFound": "U 盘已被拔出。已完整复制的文件在 U 盘上。",
+        "notReady": "U 盘尚未就绪。",
+        "readOnly": "无法写入 U 盘。请使用 exFAT 或 FAT32 格式的 U 盘。",
+        "timeout": "U 盘未及时响应。"
+      },
+      "files": {
+        "busy": "正在复制其他内容，请等待完成。",
+        "intoItself": "无法将文件夹放入其自身。",
+        "notEnoughSpace": "目标文件夹空间不足。",
+        "notFound": "目标文件夹已不存在。",
+        "readOnly": "无法写入此文件夹。",
+        "timeout": "复制时间过长，已停止。"
+      }
+    },
     "backendErrors": {
       "noReason": "后端未给出原因。",
       "mountPark": "停放失败",
       "mountUnpark": "取消停放失败",
       "mountHome": "回到原点失败",
+      "mountSetPark": "无法设置停靠位置",
+      "slewStop": "无法停止赤道仪",
+      "sequenceSkip": "跳到结尾失败",
       "mountTracking": "无法更改跟踪",
       "mountFlip": "中天翻转失败",
       "mountSlew": "转动失败",
@@ -6228,6 +6678,8 @@
       "focuserStop": "无法停止调焦器",
       "phd2AlgoParam": "PHD2 拒绝了导星参数",
       "rotatorMove": "旋转器移动失败",
+      "filterAdd": "无法添加滤镜",
+      "filterRemove": "无法移除滤镜",
       "flatLight": "无法开关平场板灯光",
       "flatCover": "无法移动平场板盖",
       "flatBrightness": "无法设置平场板亮度",
@@ -6237,13 +6689,27 @@
       "capture": "拍摄失败",
       "captureAbort": "无法停止曝光",
       "captureStart": "无法开始拍摄",
+      "captureSave": "无法保存图像",
+      "cooling": "制冷失败",
+      "warming": "升温失败",
       "sequenceStart": "无法启动序列",
       "guidingStart": "无法启动导星",
       "autofocusStart": "无法启动自动对焦",
       "autofocusStop": "无法取消自动对焦",
+      "autofocusRun": "自动对焦失败",
       "binning": "无法更改像素合并",
+      "binningNotTaken": "相机未接受 {mode}，当前为 {actual}。",
       "readout": "无法更改读出模式",
-      "switchSet": "无法设置开关"
+      "switchSet": "无法设置开关",
+      "guidingStop": "无法停止导星",
+      "guidingPictures": "无法启动导星相机",
+      "guidingStar": "无法选定导星星点",
+      "rotatorStop": "无法停止旋转器",
+      "deviceSetting": "无法保存设置",
+      "filterList": "无法更改滤镜列表",
+      "plateSolveFilter": "请重新选择解析滤镜，未能随之移动",
+      "trainedFlats": "请检查已训练平场的滤镜，未能全部随之移动",
+      "usbCopy": "复制到 U 盘失败"
     },
     "about": {
       "devChannelUnlocked": "开发版更新通道已解锁。",
@@ -6396,7 +6862,7 @@
           "calibrate": "校准一次（约 3 分钟）",
           "calibrateHint": "望远镜会移动到靠近天赤道的位置（校准在那里最准确），并在那里学习导星器如何移动它。只需做一次：校准会保留给之后的所有夜晚。",
           "confirmCalibrateTitle": "校准导星器？",
-          "confirmCalibrateMessage": "望远镜会移动到校准位置，导星器在那里校准几分钟。之后导星会再次停止，你的计划会在目标处启动它。",
+          "confirmCalibrateMessage": "望远镜会移动到校准位置，导星器在那里校准几分钟。之后导星会在那里继续，直到你的计划移动到目标。",
           "calibrating": "校准中，需要几分钟。",
           "slewingToCalibration": "望远镜正在移动到校准位置…",
           "calibratedHint": "已校准。校准会保留给之后的夜晚；你的计划会在每个目标自动开始导星。",
@@ -6650,6 +7116,7 @@
         "check": "检查",
         "hfr": "HFR",
         "noFrame": "还没有照片",
+        "noStars": "无星点",
         "hfrChange": "较之前 {change} %",
         "guidingLevel": {
           "good": "优秀",
@@ -6663,7 +7130,8 @@
           "notGuiding": "计划正在不导星的情况下运行。",
           "guidingPoor": "导星误差（{rms}″）大于一个图像像素（{scale}″），星点会变软。常见原因是风、配重平衡或线缆松动。",
           "hfrRising": "星点比之前的照片大 {change} %。可能是焦点漂移，或有露水或云层靠近。",
-          "cooling": "传感器温度为 {temp} °C，目标为 {target} °C。"
+          "cooling": "传感器温度为 {temp} °C，目标为 {target} °C。",
+          "starless": "最近 {count} 张图像中没有星点。常见原因是云、结露或失焦。"
         },
         "hfrNoBaseline": "最初几张照片",
         "lastPicture": "最新照片",
@@ -6698,6 +7166,7 @@
             "now": "当前：星点大小 (HFR) {hfr}，较之前（{baseline}）{change} %。",
             "nowFirst": "同一滤镜拍满 {count} 张照片后开始评估。",
             "nowNone": "还没有照片。",
+            "nowStarless": "最新图像中未找到星点。常见原因是云、结露或失焦。",
             "limits": "变大最多 {good} % 为绿色，最多 {ok} % 为黄色，更多为红色。",
             "fix": "如果变红：重新对焦（自动对焦）。如果没有帮助，请检查望远镜前端是否有露水。"
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "先结束观测",
       "shutdownAnyway": "仍然关机",
       "restartAnyway": "仍然重启",
+      "noExposures": "该序列不会拍摄图像：其中没有任何曝光。",
       "unsafe": "安全监控器报告不安全。",
       "mountNotConnected": "赤道仪未连接。",
       "mountParked": "赤道仪处于停靠状态，序列不会解除停靠。",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "驱动已设置，并找到多个设备。请在设备列表中选择你的设备，然后点按“连接”。",
       "appliedNoDevice": "驱动已设置，但尚未找到设备。请插好设备、打开电源，刷新设备列表，选择设备，然后点按“连接”。",
       "openButton": "查找驱动：{device}"
+    },
+    "deviceSheet": {
+      "notConnected": "此设备未连接。",
+      "allFunctions": "全部功能"
+    },
+    "rigPage": {
+      "devices": "设备",
+      "tools": "工具",
+      "system": "系统和插件",
+      "notConnected": "未连接",
+      "equipment": "连接并选择设备"
+    },
+    "equipmentPage": {
+      "inProfile": "此配置文件中",
+      "notSetUp": "未设置",
+      "device": "设备",
+      "openPage": "打开页面：{device}",
+      "settings": "连接设置",
+      "locked": "请先断开设备连接，再更改这些设置。",
+      "failed": "操作失败，请重试。"
     }
   },
   "plugins": {
@@ -7231,13 +7721,7 @@
       "disconnectConfirmMessage": "这将断开当前的 WiFi 连接并重新启用热点。您想继续吗？",
       "updatesAvailable": "可用更新 ({count})",
       "updatesModalTitle": "可用更新",
-      "updatesCheckedAt": "检查于",
       "checkUpdates": "再次检查",
-      "checkingUpdates": "检查...",
-      "noUpdatesAvailable": "无可用更新",
-      "updatesPackage": "软件包",
-      "updatesInstalled": "已安装",
-      "updatesLatest": "最新的",
       "indi3rdpartyTitle": "INDI 第三方驱动程序",
       "indi3rdpartyDescription": "安装当前未安装的其他 INDI 驱动程序。",
       "indi3rdpartySearch": "搜索",
@@ -7257,13 +7741,9 @@
       "dhcpClientsRefresh": "刷新客户列表",
       "dhcpClientsTitle": "连接的客户端",
       "tabs": {
-        "network": "Network",
-        "services": "Services",
-        "pictures": "照片",
-        "system": "系统",
-        "indi": "INDI",
-        "software": "Software",
-        "upgrade": "Upgrade"
+        "network": "网络",
+        "services": "服务",
+        "pictures": "照片"
       },
       "wifiAdapterRefresh": "刷新网卡列表",
       "wifiAdapterSave": "保存网卡选择",
@@ -8174,31 +8654,20 @@
       }
     },
     "livestack": {
-      "beta_note": "该插件仍在开发中，可能包含一些错误！",
       "target": "目标",
       "available_filters": "可用滤镜",
-      "no_image_available": "暂无图像",
-      "start_and_select_filter": "启动 Livestack 并选择滤镜以查看图像",
-      "no_filter": "无滤镜",
-      "no_filters_available": "此目标没有可用滤镜",
       "no_target": "没有目标",
       "configuration_title": "Livestack 设置",
-      "drag_hint": "拖拽",
       "show_rgb_only": "仅显示 RGB 合成",
       "track_stack_updates": "始终显示最新堆栈",
-      "empty_option": "空",
       "image_alt": "Livestack 图像 - {filter}",
-      "loading_image": "加载 Livestack 图像...",
       "errors": {
         "start_failed": "无法启动 Livestack",
-        "start_exception": "启动 Livestack 时出错：{message}",
         "stop_failed": "无法停止 Livestack",
-        "stop_exception": "停止 Livestack 时出错：{message}",
-        "loading_image": "加载图像出错：{message}",
-        "failed_to_load": "无法加载 Livestack 图像",
+        "failed_to_load": "无法加载 {filter} 图像",
         "api_version_required": "需要 API 版本 {version} 或更高",
-        "reset_exception": "Error resetting livestack: {message}",
-        "reset_failed": "Failed to reset livestack"
+        "reset_failed": "Failed to reset livestack",
+        "reset_unsupported": "已安装的 Advanced API 无法删除叠加图像"
       },
       "reset": "Reset stack",
       "rgb": {
@@ -8214,7 +8683,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "显示",
           "defaults": "默认值"
         },
         "loading": "正在加载 Livestack 设置...",
@@ -8316,6 +8784,32 @@
           "path_not_responding": "文件夹无响应（网络驱动器无法访问？）",
           "profile_changed": "期间切换了配置文件。请重新添加主帧。"
         }
+      },
+      "status": {
+        "running": "运行中",
+        "stopped": "已停止",
+        "waiting": "请稍候…"
+      },
+      "frames": "{count} 帧",
+      "start": "开始",
+      "stop": "停止",
+      "latest": "最新",
+      "menu": {
+        "title": "更多"
+      },
+      "empty": {
+        "stopped": "尚无叠加图像",
+        "stopped_hint": "Livestack 会在拍摄过程中叠加图像。请先在此启动，然后启动序列。",
+        "waiting": "正在等待第一帧",
+        "waiting_hint": "序列保存第一张 Light 帧后，叠加图像就会出现。",
+        "to_sequence": "前往序列",
+        "no_rgb": "尚无 RGB 叠加图像",
+        "no_rgb_hint": "目前仅显示 RGB 合成图像。各单独滤镜已有叠加图像。",
+        "show_all": "显示所有滤镜"
+      },
+      "reset_confirm": {
+        "title": "删除叠加图像？",
+        "message": "将丢弃迄今为止所有目标和滤镜的叠加图像。已保存的图像会保留。"
       }
     },
     "narrowband": {
@@ -9400,34 +9894,31 @@
       "loopShort": "#{n}"
     },
     "filebrowser": {
-      "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
-      "jumpToImagePath": "Image Save Path",
-      "goUp": "Up",
-      "refresh": "Refresh",
-      "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
-      "newFolderPlaceholder": "New folder name",
-      "createFolder": "Create Folder",
-      "loading": "Loading files...",
-      "empty": "This folder is empty.",
-      "openFolder": "Open",
-      "details": "Selection Details",
-      "type": "Type",
-      "directory": "Directory",
-      "file": "File",
-      "size": "Size",
-      "modified": "Modified",
-      "isImage": "Image/FITS",
-      "selectEntryHint": "Select a file or directory to see details.",
-      "loadError": "Failed to load directory contents.",
-      "createError": "Failed to create directory.",
-      "deleteError": "Failed to delete entry.",
-      "deleteDirectoryTitle": "Delete Directory",
-      "deleteDirectoryMessage": "Delete directory \"{name}\" recursively?",
-      "deleteFileTitle": "Delete File",
-      "deleteFileMessage": "Delete file \"{name}\"?",
+      "title": "文件浏览器",
+      "jumpToImagePath": "图像文件夹",
+      "goUp": "向上",
+      "refresh": "刷新",
+      "imagesOnly": "仅图像/FITS",
+      "newFolderPlaceholder": "新文件夹名称",
+      "createFolder": "创建文件夹",
+      "loading": "正在加载文件…",
+      "empty": "此文件夹为空。",
+      "openFolder": "打开",
+      "details": "所选项详情",
+      "type": "类型",
+      "directory": "文件夹",
+      "file": "文件",
+      "size": "大小",
+      "modified": "修改时间",
+      "isImage": "图像/FITS",
+      "selectEntryHint": "选择文件或文件夹以查看详情。",
+      "loadError": "无法加载文件夹内容。",
+      "createError": "无法创建文件夹。",
+      "deleteError": "无法删除该项目。",
+      "deleteDirectoryTitle": "删除文件夹",
+      "deleteDirectoryMessage": "删除文件夹“{name}”及其所有内容？",
+      "deleteFileTitle": "删除文件",
+      "deleteFileMessage": "删除文件“{name}”？",
       "searchPlaceholder": "在此文件夹中搜索…",
       "noMatches": "没有符合筛选条件的条目。",
       "sortBy": "排序方式",
@@ -9465,6 +9956,57 @@
         "header": "头信息（主要关键字）",
         "unsupportedFile": "此文件类型无法预览，将改为保存到设备。",
         "previewFailed": "无法渲染预览。请使用下载按钮保存文件。"
+      },
+      "contents": "文件夹：{directories}，文件：{files}",
+      "options": "视图和新建文件夹",
+      "rename": "重命名",
+      "toUsb": "到 USB",
+      "copyTo": "复制",
+      "moveTo": "移动",
+      "usb": {
+        "title": "U 盘 {name}",
+        "free": "可用 {free}，共 {total}",
+        "preparing": "正在准备 U 盘…",
+        "readOnly": "无法向此 U 盘复制：它已写保护，或其格式在此处无法写入，例如 Mac 或 Linux 格式。请使用 exFAT 或 FAT32 格式的 U 盘。",
+        "unreadable": "无法读取此 U 盘。可能需要在电脑上格式化（exFAT 或 FAT32），这会删除其中的所有内容。",
+        "ejected": "现在可以拔出 U 盘了。",
+        "counting": "正在查找新图像…",
+        "newImages": "新图像：{count}（{size}）",
+        "allPresent": "所有图像都已在 U 盘上。",
+        "noImages": "还没有可复制的图像。",
+        "tooLarge": "对此 U 盘来说过大，FAT32 每个文件最大 4 GB：{count}",
+        "notAll": "空间不足，无法容纳所有新图像：{count}（{size}）。",
+        "newestFit": "可容纳最新的图像：{count}（{size}）。",
+        "full": "U 盘已满。",
+        "copy": "复制到 U 盘",
+        "copyNewest": "复制最新图像",
+        "eject": "弹出",
+        "ejecting": "正在完成…",
+        "checking": "正在检查新内容…",
+        "progress": "{files}/{totalFiles} 个文件，{done}/{total}",
+        "doNotUnplug": "请先不要拔出 U 盘。关闭应用后复制仍会继续。",
+        "done": "已复制：{count}（{size}）",
+        "failed": "无法读取：{count}",
+        "noRoom": "空间不足：{count}",
+        "stillInUse": "尚未能弹出 U 盘。请在拔出前点按“弹出”。",
+        "canceled": "复制已取消。已完整复制的文件保留在 U 盘上。",
+        "lastDone": "上次复制已完成，U 盘已弹出，可以拔出。",
+        "chooseDrive": "选择哪个 U 盘？",
+        "hintTitle": "检测到 U 盘 {name}",
+        "hintText": "要把图像复制到 U 盘吗？",
+        "hintAction": "显示",
+        "finishedTitle": "图像已复制"
+      },
+      "transfer": {
+        "copyTitle": "复制到文件夹",
+        "moveTitle": "移动到文件夹",
+        "copyHere": "复制到此处",
+        "moveHere": "移动到此处",
+        "noFolders": "此处没有文件夹。",
+        "copying": "正在复制…",
+        "moving": "正在移动…",
+        "failedTitle": "部分操作未成功",
+        "someFailed": "无法复制或移动：{count}。原始文件仍在。"
       }
     },
     "phd2logviewer": {
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "时间",
-      "status": "状态",
-      "error": "误差距离",
-      "rotation": "旋转"
-    },
     "manualRotator": {
       "currentPosition": "当前位置",
       "targetPosition": "目标位置"
@@ -10723,16 +11259,20 @@
     "rotator": "旋转仪",
     "guider": "导星",
     "sequence": "序列",
-    "monitoring": "监控",
     "flatWizard": "平场向导",
-    "framing": "取景",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "设置",
     "about": "关于",
     "home": "开始",
     "plan": "计划",
-    "target": "目标"
+    "target": "目标",
+    "more": "更多",
+    "overview": "概览",
+    "today": "今晚",
+    "sky": "星空",
+    "rig": "器材",
+    "polar": "极轴 (TPPA)"
   },
   "nightsummary": {
     "tnsPluginToOld": "Touch N Stars 插件版本过旧，不支持此功能。请更新至 1.2.8.0 或更新版本。",

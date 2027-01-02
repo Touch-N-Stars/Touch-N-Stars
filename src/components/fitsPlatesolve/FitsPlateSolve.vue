@@ -1,10 +1,6 @@
 <template>
   <!-- Trigger Button — v-bind="$attrs" forwards positioning classes (fixed, right-*, z-*) from parent -->
-  <div
-    v-if="variant === 'fab'"
-    v-bind="$attrs"
-    :class="props.showBadgeLabel ? 'relative pb-3' : ''"
-  >
+  <div v-if="variant === 'fab'" v-bind="$attrs">
     <button
       @click="start"
       class="p-2 bg-surface-3 border border-accent-action rounded-full shadow-md z-10"
@@ -27,12 +23,6 @@
         <circle cx="12" cy="14" r="3.2" />
       </svg>
     </button>
-    <span
-      v-if="props.showBadgeLabel"
-      class="absolute left-1/2 -translate-x-1/2 top-[calc(100%-20px)] text-[8.5px] font-semibold text-white/80 text-center leading-tight bg-surface-1/60 border border-line-strong/30 rounded px-1 py-0.5 whitespace-nowrap"
-    >
-      Solve
-    </span>
   </div>
   <button
     v-else-if="variant === 'button'"
@@ -447,7 +437,6 @@ const toastStore = useToastStore();
 const props = defineProps({
   showFraming: { type: Boolean, default: true },
   showSeqTarget: { type: Boolean, default: false },
-  showBadgeLabel: { type: Boolean, default: false },
   variant: { type: String, default: 'fab' }, // 'fab' = floating cyan circle | 'inline' = slate row button | 'button' = labelled tns-btn-secondary
 });
 
@@ -630,9 +619,8 @@ async function solve(blind) {
     if (positionAngle === null) {
       throw new Error(t('components.fitsPlatesolve.solveFailed'));
     }
-    // Write coordinates into framingStore exactly like selectTarget() in TargetSearch.vue.
-    // Use degreesToHMS/DMS so slewAndCenter.vue can parse the strings correctly —
-    // the API DecString uses "41° 16' 07\"" format which dmsToDegrees cannot handle.
+    // The strings are built here because the API's DecString comes as 41° 16' 07", a format
+    // dmsToDegrees() cannot read.
     framingStore.RAangle = result.value.ra;
     framingStore.DECangle = result.value.dec;
     framingStore.RAangleString = degreesToHMS(result.value.ra);

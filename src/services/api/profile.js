@@ -1,18 +1,20 @@
 import axios from 'axios';
-import { getUrls, simpleGetRequest } from './core';
+import { getUrls, overV3, simpleGetRequest } from './core';
 import { markProfileStale } from './profileStaleness';
 
 export default {
   //-------------------------------------  profile ---------------------------------------
   profileAction(action) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/profile/${action}`);
+    return overV3('profile', action) ?? simpleGetRequest(`${BASE_URL}/profile/${action}`);
   },
 
   //   change-value
   async profileChangeValue(settingpath, newValue) {
     try {
       const { BASE_URL } = getUrls();
+      const v3 = overV3('profile', 'change-value', { settingpath, newValue });
+      if (v3) return await v3;
       const response = await axios.get(`${BASE_URL}/profile/change-value`, {
         params: {
           settingpath,
@@ -33,6 +35,8 @@ export default {
   async profileSwitch(profileid) {
     try {
       const { BASE_URL } = getUrls();
+      const v3 = overV3('profile', 'switch', { profileid });
+      if (v3) return await v3;
       const response = await axios.get(`${BASE_URL}/profile/switch`, {
         params: { profileid: profileid },
       });
@@ -49,6 +53,8 @@ export default {
   async profileAdd() {
     try {
       const { BASE_URL } = getUrls();
+      const v3 = overV3('profile', 'add');
+      if (v3) return await v3;
       const response = await axios.get(`${BASE_URL}/profile/add`);
       return response.data;
     } catch (error) {
@@ -62,6 +68,8 @@ export default {
   async profileClone(id) {
     try {
       const { BASE_URL } = getUrls();
+      const v3 = overV3('profile', 'clone', { profileid: id });
+      if (v3) return await v3;
       const response = await axios.get(`${BASE_URL}/profile/clone`, {
         params: { profileid: id },
       });
@@ -77,6 +85,8 @@ export default {
   async profileRemove(id) {
     try {
       const { BASE_URL } = getUrls();
+      const v3 = overV3('profile', 'remove', { profileid: id });
+      if (v3) return await v3;
       const response = await axios.get(`${BASE_URL}/profile/remove`, {
         params: { profileid: id },
       });
@@ -101,9 +111,7 @@ export default {
   },
 
   async getProfileHorizon() {
-    const { BASE_URL } = getUrls();
-    const response = await axios.get(`${BASE_URL}/profile/horizon`);
-    const { Azimuths, Altitudes } = response.data.Response;
+    const { Azimuths, Altitudes } = (await this.profileAction('horizon')).Response;
     if (!Azimuths || !Altitudes || Azimuths.length === 0) return [];
     return Azimuths.map((az, i) => ({ az, alt: Altitudes[i] }));
   },

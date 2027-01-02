@@ -202,7 +202,7 @@ const monitor = settingsStore.monitorViewSetting;
 
 useBackgroundAwarePolling(() => timeline.poll(), 5000, ref(true), { immediate: true });
 
-// The monitor's image filter applies to everything derived from frames
+// The image filter of the page applies to everything derived from frames
 const frames = computed(() => {
   const all = store.imageHistoryInfo || [];
   const indexOf = new Map(all.map((image, index) => [image, index]));
@@ -378,9 +378,8 @@ function toggleSelected({ row, bar }) {
   selected.value = same ? null : { row, start: bar.start };
 }
 
-// The last-image panel above shows the selected image; bring it into view
+// The page shows the selected image full size
 function openImage(index) {
   sequenceStore.setSelectedImageIndex(index);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 </script>

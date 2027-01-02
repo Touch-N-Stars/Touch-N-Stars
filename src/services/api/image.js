@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { DEFAULT_TIMEOUT, getUrls, rawHttp, simpleGetRequest } from './core';
+import { DEFAULT_TIMEOUT, getUrls, overV3, rawHttp, simpleGetRequest } from './core';
 
 // rawHttp, not the global axios: its interceptor turns every failure into a mock success and
 // drops the body, but the caller needs the status and the plugin's JSON error code to tell an
@@ -37,6 +37,8 @@ const LIVESTACK_MASTER_TIMEOUT = 60000;
 export default {
   //-------------------------------------  Image History ---------------------------------------
   async imageHistoryAll() {
+    const v3 = overV3('images', 'list');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/image-history`, {
@@ -67,12 +69,16 @@ export default {
 
   //-------------------------------------  plate solve  ---------------------------------------
   async solvePreparedImage() {
+    const v3 = overV3('images', 'solve');
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     return simpleGetRequest(`${BASE_URL}/prepared-image/solve`);
   },
 
   //-------------------------------------  Image  ---------------------------------------
   async getImagePrepared(quality, resize = false, scale = 100) {
+    const v3 = overV3('picture', 'prepared', { quality, resize, scale });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/prepared-image`, {
@@ -91,6 +97,8 @@ export default {
   },
 
   async getSequenceImage(index, quality, resize, scale) {
+    const v3 = overV3('picture', 'saved', { index, quality, resize, scale });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/image/${index}`, {
@@ -111,6 +119,8 @@ export default {
   },
 
   async getSequenceThumbnail(index, imageType = null) {
+    const v3 = overV3('picture', 'thumbnail', { index, imageType });
+    if (v3) return (await v3).data;
     try {
       const { BASE_URL } = getUrls();
       const params = imageType ? { imageType } : {};
@@ -216,7 +226,10 @@ export default {
 
   async imageAction(index, action) {
     const { BASE_URL } = getUrls();
-    return simpleGetRequest(`${BASE_URL}/image/${index}/${action}`);
+    return (
+      overV3('images', action, { index }) ??
+      simpleGetRequest(`${BASE_URL}/image/${index}/${action}`)
+    );
   },
 
   /**
@@ -228,6 +241,8 @@ export default {
    * docs/features/image-history-delete.md); an official ninaAPI answers 404.
    */
   async deleteHistoryImage(id, filename = null) {
+    const v3 = overV3('images', 'delete', { id });
+    if (v3) return v3;
     const { BASE_URL } = getUrls();
     const params = filename ? { filename } : {};
     const response = await axios.delete(`${BASE_URL}/image-history/${encodeURIComponent(id)}`, {
@@ -296,6 +311,8 @@ export default {
   },
 
   async livestackStart() {
+    const v3 = overV3('livestack', 'start');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/start`);
@@ -307,6 +324,8 @@ export default {
   },
 
   async livestackStop() {
+    const v3 = overV3('livestack', 'stop');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/stop`);
@@ -318,6 +337,8 @@ export default {
   },
 
   async livestackStatus() {
+    const v3 = overV3('livestack', 'status');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/status`);
@@ -329,6 +350,8 @@ export default {
   },
 
   async livestackImageAvailable() {
+    const v3 = overV3('livestack', 'available');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/image/available`);
@@ -339,20 +362,32 @@ export default {
     }
   },
 
-  async getLivestackImage(target, filter, quality = 80, scale = 100) {
+  // An object URL, or null when there is no picture
+  async getLivestackImage(target, filter, quality = 80, scale = 1) {
+    const v3 = overV3('picture', 'livestack', { target, filter, quality, scale, resize: true });
+    if (v3) {
+      const { status, data } = await v3;
+      return status === 200 ? URL.createObjectURL(data) : null;
+    }
     try {
       const { BASE_URL } = getUrls();
       const encodedTarget = encodeURIComponent(target);
-      const response = await axios.get(`${BASE_URL}/livestack/image/${encodedTarget}/${filter}`, {
-        params: {
-          stream: true,
-          quality: quality,
-          scale: scale,
-          resize: true,
-        },
-        responseType: 'blob',
-      });
-      return URL.createObjectURL(response.data);
+      const response = await axios.get(
+        `${BASE_URL}/livestack/image/${encodedTarget}/${encodeURIComponent(filter)}`,
+        {
+          params: {
+            stream: true,
+            quality: quality,
+            scale: scale,
+            resize: true,
+          },
+          responseType: 'blob',
+        }
+      );
+      // A failed request resolves with an error object, and the API reports some errors as JSON
+      const picture = response.data;
+      if (!(picture instanceof Blob) || picture.type.includes('json')) return null;
+      return URL.createObjectURL(picture);
     } catch (error) {
       console.error('Error fetching livestack image:', error);
       throw error;
@@ -360,11 +395,13 @@ export default {
   },
 
   async livestackImageInfo(target, filter) {
+    const v3 = overV3('livestack', 'info', { target, filter });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const encodedTarget = encodeURIComponent(target);
       const response = await axios.get(
-        `${BASE_URL}/livestack/image/${encodedTarget}/${filter}/info`
+        `${BASE_URL}/livestack/image/${encodedTarget}/${encodeURIComponent(filter)}/info`
       );
       return response.data;
     } catch (error) {
@@ -377,6 +414,8 @@ export default {
   },
 
   async livestackReset() {
+    const v3 = overV3('livestack', 'reset');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/reset`);
@@ -388,6 +427,8 @@ export default {
   },
 
   async livestackRgbAvailable() {
+    const v3 = overV3('livestack', 'rgb-available');
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/rgb/available`);
@@ -399,6 +440,8 @@ export default {
   },
 
   async livestackCreateRgb(target, red, green, blue) {
+    const v3 = overV3('livestack', 'rgb-create', { target, red, green, blue });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/rgb/create`, {
@@ -412,6 +455,8 @@ export default {
   },
 
   async livestackDeleteRgb(target) {
+    const v3 = overV3('livestack', 'rgb-delete', { target });
+    if (v3) return v3;
     try {
       const { BASE_URL } = getUrls();
       const response = await axios.get(`${BASE_URL}/livestack/rgb/delete`, {

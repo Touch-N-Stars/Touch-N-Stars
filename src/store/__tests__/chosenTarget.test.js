@@ -83,17 +83,10 @@ test('editing a sequence target does not make it the chosen one', (t) => {
   assert.equal(framingStore.chosenTarget.name, 'M 31');
 });
 
-test('a new object from the search starts without the rotation and mosaic of the last', (t) => {
+test('rotation and mosaic of the framing come along into the atlas', (t) => {
   const { atlas, framingStore } = setup(t);
-  const before = { rotationAngle: 57, isMosaicMode: true, mosaicCols: 3, mosaicRows: 2 };
-  framingStore.$patch(before);
-  framingStore.chooseNewTarget(M31);
-  atlas.openFramingTarget();
-  assert.equal(apiStore().skyAtlasPlan.positionAngle, 0);
-  assert.equal(apiStore().skyAtlasPlan.mosaic, null);
-
-  // Handed over on purpose, from the favorites or the framing assistant, they come along.
-  framingStore.$patch(before);
+  framingStore.chooseTarget(M31);
+  framingStore.$patch({ rotationAngle: 57, isMosaicMode: true, mosaicCols: 3, mosaicRows: 2 });
   atlas.openFramingTarget();
   assert.equal(apiStore().skyAtlasPlan.positionAngle, 57);
   assert.equal(apiStore().skyAtlasPlan.mosaic.columns, 3);

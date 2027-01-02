@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
   top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
 }
 .editor {
-  bottom: var(--above-statusbar);
+  bottom: calc(var(--above-statusbar) + var(--status-panel-height));
 }
 .editor-actions button,
 .editor :deep(button) {
@@ -225,7 +225,7 @@ onBeforeUnmount(() => {
   .editor {
     padding-block: 0.25rem;
     /* The sky ends 1.5rem (upright) or 2rem (sideways) above the edge of the screen already. */
-    bottom: calc(var(--above-statusbar) - 1.75rem);
+    bottom: calc(var(--above-statusbar) + var(--status-panel-height) - 1.75rem);
   }
   .editor :deep(.ruler-header) {
     gap: 0.25rem;

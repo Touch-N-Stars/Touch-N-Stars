@@ -21,7 +21,8 @@
     "collapse": "Replega",
     "drag": "Arrossega",
     "showImage": "Mostra la imatge",
-    "onOff": "Engegat/Apagat"
+    "onOff": "Engegat/Apagat",
+    "technicalDetails": "Detalls tècnics"
   },
   "general": {
     "cancel": "Cancel·la",
@@ -137,6 +138,8 @@
     "updateNow": "Actualitza ara",
     "working": "Treballant…",
     "checkFailedTitle": "La comprovació d'actualització ha fallat",
+    "installedVersion": "Versió instal·lada",
+    "browserHint": "Al navegador, l'aplicació prové del connector Touch'N'Stars i s'actualitza juntament amb ell.",
     "checkNow": "Comproveu si hi ha actualitzacions",
     "checking": "S'està comprovant…",
     "upToDateMessage": "Ja esteu executant la darrera versió.",
@@ -144,7 +147,17 @@
     "installAnyway": "Instal·la igualment",
     "upToDateNewer": "La versió instal·lada ({current}) és més nova que la darrera publicació del canal seleccionat ({version}). Encara podeu instal·lar {version}, per exemple per tornar a l'estable.",
     "installVersion": "Instal·la {version}",
-    "upToDateTitle": "No hi ha cap actualització disponible"
+    "upToDateTitle": "No hi ha cap actualització disponible",
+    "appHint": "L'aplicació en aquest dispositiu.",
+    "pinsHint": "El programari de l'ordinador del telescopi. S'actualitza per separat de l'aplicació i allà necessita connexió a Internet.",
+    "upToDate": "Actualitzat",
+    "versionAvailable": "La versió {version} està disponible",
+    "notChecked": "Encara no comprovat",
+    "pinsCheckFailed": "No s'han pogut cercar actualitzacions. L'ordinador del telescopi necessita Internet per fer-ho.",
+    "pinsNoticeTitle": "Actualitzacions de PINS",
+    "pinsNotice": "PINS a l'ordinador del telescopi s'actualitza per separat de l'aplicació. Actualitzacions pendents: {count}",
+    "show": "Mostra",
+    "log": "Registre"
   },
   "setup": {
     "welcome": "Benvingut a Touch'N'Stars",
@@ -168,6 +181,69 @@
     "instanceConfiguration": "Detalls de connexió @:{'general.backendName'}"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "Ara",
+        "history": "Historial",
+        "images": "Imatges"
+      },
+      "ready": "A punt per començar",
+      "rigReady": "L'equip està a punt",
+      "notReady": "Cal revisar abans de començar",
+      "allConnected": "Tots els dispositius estan connectats.",
+      "devicesMissing": "Sense connectar: {names}",
+      "darkFrom": "fosc a partir de les {time}",
+      "dark": "ja és fosc",
+      "noSteps": "La seqüència encara és buida.",
+      "takesAbout": "Dura uns {time}",
+      "takesAtMost": "Dura {time} com a màxim",
+      "openEnd": "La seqüència decideix per si mateixa quan acaba.",
+      "openSequence": "Obre la seqüència",
+      "doneAbout": "acaba cap a les {time}",
+      "doneBy": "acaba abans de les {time}",
+      "pass": "passada {pass} de {passes}",
+      "until": "fins a les {time}",
+      "notGuiding": "La seqüència s'executa sense guiatge.",
+      "flip": "Gir de meridià en",
+      "flipAt": "cap a les {time}",
+      "flipMissing": "no és a la seqüència",
+      "coolingTarget": "Objectiu {temp} °C",
+      "noPicture": "Aquí apareixerà la teva primera imatge.",
+      "pictureFailed": "No s'ha pogut carregar la imatge més recent.",
+      "noStars": "cap estrella a l'última imatge",
+      "hfrOthers": "gris: altres filtres",
+      "tonight": "Aquesta nit",
+      "pictures": "{count} imatge | {count} imatges",
+      "finished": "La seqüència ha acabat",
+      "finishedHint": "Ara és el millor moment per als flats: deixa la càmera i l'enfocament com estan.",
+      "darkIn": "fosc d'aquí a {time}",
+      "dusk": "capvespre {time}",
+      "dawn": "alba {time}",
+      "steps": {
+        "devices": "Dispositius",
+        "mount": "Muntura",
+        "safety": "Monitor de seguretat",
+        "guider": "Guiatge",
+        "noGuiding": "La seqüència no inicia el guiatge.",
+        "unparksItself": "Aparcada. La seqüència la desaparca.",
+        "coolsItself": "La seqüència refreda la càmera.",
+        "focusLater": "Quan es vegin estrelles",
+        "polar": "Un cop després de cada muntatge"
+      },
+      "startsAtDusk": "Si comença quan es faci fosc",
+      "startsNow": "Si comença ara"
+    },
+    "navMore": {
+      "prepare": "Preparació",
+      "plan": "Tria un objectiu",
+      "capture": "Fes fotos",
+      "after": "Flats i revisió",
+      "system": "Sistema i eines",
+      "edit": "Personalitza",
+      "editDone": "Fet",
+      "editTitle": "Personalitza la barra",
+      "inBar": "A la barra"
+    },
     "fitsPlatesolve": {
       "buttonTitle": "Resolució de placa FITS",
       "browserTitle": "Selecciona un fitxer FITS per a la resolució de placa",
@@ -243,11 +319,7 @@
       "discoveryPermissionHintWrapper": "{message} Assegura't que l'aplicació tingui accés a la xarxa local o als dispositius propers a la configuració del sistema."
     },
     "framing": {
-      "pageTitle": "Assistent d'enquadrament",
       "missingEquipmentSettings": "Manca configuració d'equip: estableix la longitud focal i la mida del píxel a Configuració → Equip perquè el camp de visió de la càmera es calculi correctament.",
-      "confirmSetTargetTitle": "Confirma la selecció de l'objectiu",
-      "confirmSetTargetMessage": "Estàs segur que vols establir aquest objectiu com a objectiu de la seqüència?",
-      "useNinaCache": "Usa la memòria cau de @:{'general.backendName'} per a la imatge de l'objectiu",
       "setSequnceTarget": "Estableix com a objectiu de la seqüència",
       "sequenceTargetPicker": {
         "title": "Objectiu de la seqüència",
@@ -260,7 +332,11 @@
         "addFailed": "No s'ha pogut afegir el nou objectiu a la seqüència",
         "template": "Nou objectiu basat en",
         "copyOf": "Còpia de {name} (mateixes exposicions)",
-        "emptyTarget": "Objectiu buit (sense exposicions)"
+        "emptyTarget": "Objectiu buit (sense exposicions)",
+        "addPanels": "Afegeix {count} panells",
+        "mosaicHint": "Cadascun dels {count} panells es converteix en un objectiu propi, tots amb les mateixes exposicions. Es fan l'un darrere l'altre, de manera que cal {count} vegades el temps d'un sol panell.",
+        "panelsAdded": "S'han afegit {count} panells.",
+        "panelsIncomplete": "Només s'han afegit {added} de {count} panells."
       },
       "skyChart": {
         "altitude": "Altitud (°)",
@@ -281,49 +357,77 @@
         "preserveAlignmentHelp": "Preserva l'alineació",
         "preserveAlignmentHelpText": "Corregeix l'angle de rotació de cada panell individualment. Com que l'esfera celeste és corba, els panells a la vora d'un mosaic gran tenen una orientació del cel lleugerament diferent al panell central. Amb aquesta opció activada, el rotador s'ajusta abans de cada panell perquè tots els panells estiguin alineats de manera idèntica (p. ex., nord cap amunt). Sense rotador, desactiva aquesta opció; el petit desalineament a les unions dels panells normalment es corregeix automàticament pel programari d'apilament.",
         "panels": "panells",
-        "setMosaicTargets": "Estableix objectius de mosaic",
-        "panelsSet": "panells col·locats en seqüència",
         "willBeSaved": "els panells es desaran individualment"
       },
       "search": {
         "title": "Cerca",
-        "placeholder": "Introdueix un terme de cerca...",
-        "objectTypes": {
-          "Planet": "Planeta",
-          "Comet": "Cometa",
-          "StellariumObject": "Objecte",
-          "Star": "Estrella",
-          "Moon": "Lluna"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Rotació de la càmera",
-        "fov": "Camp de visió"
+        "placeholder": "Introdueix un terme de cerca..."
       },
       "getImageRotation": {
         "startCapture": "Determina la rotació des de la càmera",
         "SolveRun": "Plate Solve",
         "SolveError": "Error en resoldre la imatge"
       },
-      "moveRotator": "Gira la càmera",
-      "infoTargetImage": "Si la imatge només es mostra en negre, cal configurar la \"memòria cau del mapa del cel sense connexió\" a @:{'general.backendName'} o desactivar l'opció \"usa la memòria cau de @:{'general.backendName'}\"",
       "useCenter": "Centra",
       "useRotate": "Gira",
-      "customTarget": "Objectiu personalitzat",
-      "solvedRotation": {
-        "short": "resolt",
-        "tooltip": "Rotació de la càmera de l'últim plate solve correcte"
-      },
       "rotationRuler": {
         "label": "Angle de rotació",
         "reset": "Restablir"
-      },
-      "deprecated": "L'assistent d'enquadrament s'eliminarà en una de les pròximes versions. Totes les funcions importants ja estan disponibles al SkyAtlas. A partir d'ara, fes servir el SkyAtlas per planificar les teves imatges."
+      }
     },
     "tutorial": {
       "previous": "Anterior",
       "next": "Següent",
-      "skip": "Salta el tutorial"
+      "skip": "Salta el tutorial",
+      "done": "Fet",
+      "steps": {
+        "overview": {
+          "title": "La teva nit d'un cop d'ull",
+          "text": "El resum mostra què falta abans de començar, si la seqüència va bé i quan acaba. «@:{'components.overview.tabs.history'}» i «@:{'components.overview.tabs.images'}» mostren com ha anat la nit."
+        },
+        "navigation": {
+          "title": "Com orientar-te",
+          "text": "La barra conté les pàgines que més necessites; tota la resta és a «@:{'nav.more'}». A la configuració pots triar les entrades i el seu ordre."
+        },
+        "rig": {
+          "title": "Com orientar-te",
+          "text": "«@:{'nav.today'}» és el resum, «@:{'nav.sky'}» el SkyAtlas i «@:{'nav.plan'}» la seqüència. A «@:{'nav.rig'}» trobes els teus dispositius, les eines i la configuració."
+        },
+        "equipment": {
+          "title": "Connecta els teus dispositius",
+          "text": "La pàgina d'equip mostra tots els dispositius del teu perfil. Connecta'ls tots alhora o d'un en un; toca un dispositiu per obrir-ne la selecció i la configuració."
+        },
+        "home": {
+          "title": "Pas a pas",
+          "text": "La pàgina d'inici et guia durant la nit, des de la connexió fins a l'última imatge. Sempre mostra el pas següent."
+        },
+        "atlas": {
+          "title": "Tria un objectiu",
+          "text": "Cerca un objecte al SkyAtlas i mira si cap a la teva imatge. Des d'allà pots apuntar-hi la muntura o afegir-lo al teu pla."
+        },
+        "sequence": {
+          "title": "Planifica i comença",
+          "text": "La seqüència fa les imatges per tu: objectius, filtres, exposicions i tota la resta. Amb la vista simple n'hi ha prou per a la majoria de nits; l'editor complet mostra cada pas."
+        },
+        "plan": {
+          "title": "El teu pla",
+          "text": "El pla conté els teus objectius i les imatges que se'n faran. Un cop en marxa, l'aplicació l'executa tota sola."
+        },
+        "statusBar": {
+          "title": "Sempre a la vista",
+          "text": "La barra inferior mostra l'estat dels dispositius connectats. Toca'n un per fer-lo servir sense sortir de la pàgina. La lluna activa la llum vermella per a la foscor."
+        },
+        "settings": {
+          "title": "Al teu gust",
+          "text": "La configuració té una cerca que troba cada opció. Allà pots tornar a obrir aquest recorregut, a «@:{'components.settings.areas.help'}»."
+        },
+        "equipmentRig": {
+          "text": "A «@:{'nav.rig'}», la pàgina d'equip mostra tots els dispositius del teu perfil. Connecta'ls tots alhora o d'un en un; toca un dispositiu per obrir-ne la selecció i la configuració."
+        },
+        "settingsRig": {
+          "text": "La configuració és a «@:{'nav.rig'}» i té una cerca que troba cada opció. Allà pots tornar a obrir aquest recorregut, a «@:{'components.settings.areas.help'}»."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Quina muntura tens?",
@@ -421,8 +525,8 @@
       "driver": {
         "loading": "Carregant els controladors…",
         "applying": "Aplicant el controlador…",
-        "listFailed": "No s'han pogut carregar els controladors: {message}",
-        "changeFailed": "No s'ha pogut aplicar el controlador: {message}",
+        "listFailed": "No s'ha pogut carregar la llista de controladors. Torna-ho a provar d'aquí a un moment.",
+        "changeFailed": "No s'ha pogut aplicar el controlador. Torna-ho a provar d'aquí a un moment.",
         "none": "Sense controlador",
         "installMissing": "El controlador no és a la llista?"
       },
@@ -481,10 +585,10 @@
         "startUpgrade": "Actualitza ara",
         "listHint": "La llista mostra els programes de l'equip: el mateix PINS, ASTAP per al plate solving i els connectors. «Actualitza ara» els instal·la tots junts.",
         "upgradeDuration": "Triga uns minuts, segons la connexió a Internet. Mentrestant l'equip reinicia els seus serveis, així que deixa l'app oberta fins que acabi.",
-        "skipHint": "Ara no hi ha Internet a l'equip o no tens temps? Toca «@:{'components.setupWizard.next'}» i actualitza més tard a «@:{'components.simpleMode.more.system'}».",
+        "skipHint": "Ara no hi ha Internet a l'equip o no tens temps? Toca «@:{'components.setupWizard.next'}» i actualitza més tard a «@:{'components.simpleMode.more.settings'}».",
         "recheck": "Torna a comprovar",
-        "checkFailed": "Error en cercar actualitzacions: {message}",
-        "upgradeFailed": "No s'ha pogut iniciar l'actualització: {message}"
+        "checkFailed": "Ara mateix no es poden cercar actualitzacions. Pots fer servir l'equip igualment i tornar-ho a comprovar més tard.",
+        "upgradeFailed": "No s'ha pogut iniciar l'actualització. Pots fer servir l'equip igualment i tornar-ho a provar més tard."
       },
       "mount": {
         "title": "Configura la muntura",
@@ -533,6 +637,13 @@
         "altitude": "Altitud",
         "useCurrentLocation": "Fes servir la ubicació actual",
         "locating": "Obtenint la teva ubicació…",
+        "gpsErrors": {
+          "insecure": "El navegador només comparteix la teva ubicació a través d'una connexió segura (https). Introdueix les coordenades a mà o fes servir l'aplicació Touch'N'Stars.",
+          "denied": "S'ha denegat l'accés a la teva ubicació. Permet-lo a la configuració del dispositiu o del navegador, o introdueix les coordenades a mà.",
+          "disabled": "La ubicació està desactivada en aquest dispositiu. Activa-la o introdueix les coordenades a mà.",
+          "timeout": "El dispositiu no ha trobat la ubicació a temps. Torna-ho a provar, millor a l'aire lliure, o introdueix les coordenades a mà.",
+          "failed": "No s'ha pogut determinar la teva ubicació. Introdueix les coordenades a mà."
+        },
         "syncDirection": "Quan es connecta la muntura",
         "save": "Desa la ubicació",
         "saving": "Desant…",
@@ -734,11 +845,6 @@
     "settings": {
       "title": "Configuració",
       "general": "General",
-      "tabs": {
-        "connection": "Connexió i ubicació",
-        "interface": "Interfície",
-        "system": "Sistema"
-      },
       "add": "afegeix",
       "coordinates": "Coordenades GPS",
       "save": "Desa",
@@ -756,7 +862,6 @@
         "syncError": "Error en la sincronització horària. Comprova la connexió al dispositiu PINS.",
         "loadError": "No s'ha pogut carregar la informació horària."
       },
-      "connection": "Configuració de connexió",
       "language": "Idioma",
       "imageSavePath": {
         "title": "Ruta per desar imatges",
@@ -846,9 +951,15 @@
         "sequence": "Seqüència",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "Llum vermella",
+        "description": "Ho mostra tot en vermell perquè els teus ulls continuïn acostumats a la foscor. La lluna de la barra d'estat també l'activa.",
+        "limits": "El teclat en pantalla, les barres del sistema i les llistes obertes conserven els seus colors. Abaixa també la brillantor de la pantalla."
+      },
       "keepAwake": {
         "title": "Mantén la pantalla activa",
-        "description": "Evita que el dispositiu s'enfosqueixi o es bloquegi mentre l'aplicació és oberta."
+        "description": "Evita que el dispositiu s'enfosqueixi o es bloquegi mentre l'aplicació és oberta.",
+        "auto": "Sempre es manté encesa durant l'alineació polar i l'enfocament, i durant 5 minuts després de moure la muntura a mà."
       },
       "backupRestore": {
         "title": "Còpia de seguretat i restauració",
@@ -889,11 +1000,26 @@
         "title": "Canal d'actualització dev",
         "description": "Rep compilacions de prova des del repositori personal del desenvolupador en lloc de l'oficial."
       },
+      "connectionMode": {
+        "title": "Mode de connexió",
+        "legacy": {
+          "title": "Antic: Advanced API",
+          "description": "L'estat i les ordres passen per l'Advanced API, que ha d'estar instal·lada."
+        },
+        "compare": {
+          "title": "Comparació",
+          "description": "Com el mode antic, i les diferències amb el connector Touch'N'Stars s'escriuen al registre. Necessita l'Advanced API i l'aplicació oberta en primer pla."
+        },
+        "v3": {
+          "title": "Nou: connector Touch'N'Stars",
+          "description": "L'estat i les ordres passen pel connector Touch'N'Stars, en la mesura que ho admet."
+        }
+      },
       "showTutorial": "Mostra el tutorial",
       "plugins": {
-        "title": "Gestió de connectors",
-        "description": "Gestiona els connectors instal·lats",
-        "author": "Autor"
+        "author": "Autor",
+        "active": "Actius: {count}",
+        "none": "No hi ha connectors disponibles"
       },
       "system": {
         "title": "Controls del sistema",
@@ -1007,12 +1133,12 @@
         "astapDatabaseRecommendedDefault": "Recomanat: {id}. Introdueix distància focal, mida del píxel i mida del sensor per obtenir una recomanació adequada al teu telescopi."
       },
       "equipment": {
-        "title": "Equip",
-        "description": "Gestiona la configuració de l'equip"
+        "title": "Equip"
       },
       "navbarCustomization": {
         "title": "Personalització de la barra de navegació",
-        "hint": "Arrossega per reordenar. Cal que almenys una pàgina a més de Configuració sigui visible."
+        "hint": "Arrossega per reordenar. Cal que almenys una pàgina a més de Configuració sigui visible.",
+        "barHint": "Les primeres entrades són a la barra: quatre al telèfon, més en una pantalla més gran. La resta és a «Més»."
       },
       "itemCustomization": {
         "alwaysVisible": "Sempre visible",
@@ -1089,7 +1215,43 @@
         "active": "Actiu",
         "setActive": "Fes servir aquest equip",
         "delete": "Elimina l’equip"
-      }
+      },
+      "startPage": {
+        "title": "Pàgina d'inici",
+        "equipment": "Equip"
+      },
+      "areaNavigation": {
+        "title": "Navegació amb quatre àrees",
+        "description": "Avui, Cel, Pla i Equip en lloc d'una entrada per pàgina. Tots els dispositius, eines i connectors són llavors a Equip."
+      },
+      "overview": {
+        "search": "Cerca paràmetres",
+        "empty": "No s'ha trobat cap paràmetre.",
+        "all": "Tots els paràmetres"
+      },
+      "blocks": {
+        "app": "Aplicació",
+        "rig": "Telescopi i captura",
+        "pins": "Dispositiu PINS"
+      },
+      "areas": {
+        "interface": "Pantalla i controls",
+        "navigation": "Navegació i barra d'estat",
+        "plugins": "Connectors",
+        "updates": "Actualitzacions",
+        "appUpdate": "Actualització de l'aplicació",
+        "help": "Còpia de seguretat i ajuda",
+        "guides": "Guies",
+        "connection": "Connexió",
+        "location": "Ubicació",
+        "image": "Imatges i fitxers",
+        "device": "Hora, regió, emmagatzematge",
+        "indi": "Controladors INDI",
+        "software": "Repositori i connectors",
+        "upgrade": "Actualitzacions de PINS",
+        "power": "Reinicia o atura"
+      },
+      "updatesCount": "Noves: {count}"
     },
     "alpacaDirect": {
       "title": "Configuració Alpaca Direct",
@@ -1157,7 +1319,6 @@
         "onstepPort": "Port USB ocupat per la muntura"
       },
       "titleWithDevice": "{device}: {problem}",
-      "summary": "Sense connexió:",
       "steps": {
         "lost": "Si ningú no l’ha desconnectat a propòsit: comprova que té corrent i que el cable està endollat, i torna’l a connectar.",
         "lostNetwork": "Si ningú no l’ha desconnectat a propòsit: comprova que està encès i a la mateixa xarxa, i torna’l a connectar.",
@@ -1267,6 +1428,7 @@
       "disconnectAll": "Desconnecta-ho tot",
       "connectAllError": "Error en connectar tots els dispositius",
       "disconnectAllError": "Error en desconnectar tots els dispositius",
+      "disconnectAllConfirmation": "Vols desconnectar tots els dispositius? Això interromp la seqüència en curs, el guiatge i les exposicions. Una càmera refrigerada no s'escalfa abans.",
       "filter": {
         "name": "Roda de filtres"
       },
@@ -1388,7 +1550,18 @@
       "pauseSequence": "Pausa",
       "resetSequence": "Reinicia la seqüència",
       "skipToEnd": "Salta al final",
+      "skipToEndConfirmation": "Vols ometre tots els passos restants i anar directament al final? Les imatges restants no es faran.",
       "skipCurrentItem": "Salta l'element actual",
+      "skipShort": "Salta",
+      "filesShort": "Carrega / desa",
+      "jumpToRunning": "Ves al pas en curs",
+      "itemStatus": {
+        "running": "En curs",
+        "finished": "Fet",
+        "failed": "Ha fallat",
+        "skipped": "Omès",
+        "disabled": "Desactivat"
+      },
       "lockControls": "Bloqueja",
       "unlockControls": "Desbloqueja",
       "controlsLockedMessage": "Els controls de seqüència estan bloquejats mentre la seqüència s'executa.",
@@ -1479,13 +1652,18 @@
         "noResults": "Sense resultats",
         "recent": "Usats recentment",
         "recommended": "Recomanats",
-        "addItem": "Afegeix element",
-        "addTrigger": "Afegeix activador",
-        "addCondition": "Afegeix condició",
-        "add": "Afegeix",
-        "item": "Element",
-        "trigger": "Activador",
-        "condition": "Condició"
+        "groups": {
+          "camera": "Càmera i captura",
+          "mount": "Objectiu i muntura",
+          "focus": "Enfocament i filtres",
+          "guiding": "Guiatge",
+          "wait": "Espera",
+          "flats": "Flats",
+          "devices": "Dispositius",
+          "flow": "Estructura i eines",
+          "plugins": "Connectors",
+          "all": "Tots"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1498,14 +1676,10 @@
       "monitor": {
         "settings": {
           "title": "Configuració de visualització",
-          "showImage": "Mostra l'última imatge",
-          "showImageStats": "Mostra les estadístiques de l'última imatge",
           "showImgStatsGraph": "Mostra el gràfic HFR",
           "showTimeline": "Mostra cronologia i estadístiques",
           "showGuiderAfGraph": "Mostra el gràfic d'enfocament automàtic",
-          "imageRotation": "Rotació d'imatge",
-          "display_status_under_image": "Mostra l'estat sota la imatge",
-          "sequenceCurrentState": "Mostra l'estat de la seqüència"
+          "imageRotation": "Rotació d'imatge"
         }
       },
       "graphControls": {
@@ -1518,7 +1692,6 @@
         "timeDisplay": "Interval de temps"
       },
       "running": "EN EXECUCIÓ",
-      "imageHistory": "Historial d'imatges",
       "imageHistoryDelete": {
         "button": "Elimina la imatge",
         "confirmTitle": "Vols eliminar la imatge del disc?",
@@ -1790,6 +1963,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut (°)"
         },
+        "startLivestacking": {
+          "viewOff": "La pàgina Livestack de l'aplicació està desactivada. Sense ella no veuràs l'apilament aquí."
+        },
         "stackFlats": {
           "waitForStack": "Espera l'apilament"
         },
@@ -1913,6 +2089,7 @@
         "estimateHint": "Estimat a partir de quantitat × temps d'exposició, més uns 5 s per imatge per a la descàrrega i el desament. No inclou apuntat, centrat ni enfocament.",
         "finishAt": "Acaba a les",
         "globalTriggers": "Global",
+        "runSettings": "Configuració general i inici",
         "start": "Inici",
         "end": "Final",
         "nothing": "Res",
@@ -2019,7 +2196,6 @@
     },
     "mount": {
       "title": "Muntura",
-      "slew": "Desplaça",
       "skyChart": {
         "title": "Posició actual de la muntura",
         "parked": "La muntura està aparcada, així que no hi ha cap posició per mostrar."
@@ -2045,13 +2221,13 @@
         "home": "Posició inicial",
         "set_as_park": "Estableix com a posició d'aparcament",
         "trackingMode": "Mode de seguiment",
-        "manuellControl": "Control manual",
         "slewRate": "Velocitat de desplaçament",
         "slewRateDriverControlled": "La velocitat de desplaçament la controla el controlador",
         "slewRateUnavailable": "Connecta una muntura per ajustar la velocitat de desplaçament",
-        "parkedNotice": "La muntura està aparcada — desaparca-la per canviar el mode de seguiment",
+        "slewRateNotReported": "No s'han pogut llegir les velocitats de desplaçament de la muntura",
         "parkedShort": "Muntura aparcada",
         "parkedHint": "Desaparca la muntura per moure-la manualment",
+        "stopSlewAndSequence": "Atura el desplaçament i la seqüència",
         "siderial": "Sideral",
         "sync_coordinates_to_mount": "Sincronitza coordenades amb la muntura",
         "errors": {
@@ -2062,7 +2238,11 @@
         "slewRateINDI": "Velocitat de desplaçament",
         "reverse_axis": "Direcció dels eixos",
         "confirmParkTitle": "Aparca la muntura",
-        "confirmParkMessage": "Aparques la muntura? Això atura el seguiment i mou la muntura a la posició d'aparcament."
+        "confirmParkMessage": "Aparques la muntura? Això atura el seguiment i mou la muntura a la posició d'aparcament.",
+        "confirmHomeTitle": "Ves a la posició inicial",
+        "confirmHomeMessage": "Vols moure la muntura a la posició inicial? Deixarà l'objectiu actual.",
+        "confirmSetParkTitle": "Estableix la posició d'aparcament",
+        "confirmSetParkMessage": "Vols fer servir la posició actual com a posició d'aparcament? Se sobreescriurà l'anterior."
       },
       "info": {
         "notConnected": "Connecta la muntura",
@@ -2362,13 +2542,9 @@
     },
     "guider": {
       "notConnected": "Connecta la guia",
-      "start": "Inicia",
-      "startWithCal": "Inicia amb calibratge",
       "stop": "Atura",
       "rms_error": "Error RMS",
       "title": "Guia",
-      "running": "EN EXECUCIÓ",
-      "statusLabel": "Estat",
       "settings": "Configuració de la guia",
       "clearGraph": "Neteja el gràfic",
       "clearGraphConfirm": "Vols netejar l'historial de passos de guiatge? El gràfic començarà buit i el guiatge continuarà.",
@@ -2395,11 +2571,6 @@
       "guidingStartTimeout": "Temps d'espera d'inici de guia (s)",
       "roiPercentage": "Percentatge de ROI per trobar l'estrella guia (%)",
       "status": {
-        "looping": "Capturant",
-        "lostLock": "Estrella perduda",
-        "guiding": "Guiant",
-        "stopped": "Aturat",
-        "calibrating": "Calibrant",
         "unknown": "Desconegut"
       },
       "calibrationAssistant": {
@@ -2580,8 +2751,8 @@
           }
         },
         "starComponents": {
-          "show": "Mostra components de l'estrella",
-          "hide": "Amaga components de l'estrella"
+          "show": "Mostra l'estrella",
+          "hide": "Amaga l'estrella"
         },
         "autoSelectStar": "Selecció automàtica de l'estrella guia",
         "resetZoom": "Restableix el zoom",
@@ -2678,7 +2849,8 @@
           "settings": "Ajustos",
           "dashboard": "Guiatge",
           "coach": "Coach",
-          "incidents": "Incidències"
+          "incidents": "Incidències",
+          "analysis": "Anàlisi"
         },
         "strip": {
           "dismissError": "Amaga aquest error",
@@ -2763,17 +2935,16 @@
             "South": "engranatge S",
             "Floating": "engranatge flotant",
             "Unknown": "engranatge ?"
-          }
+          },
+          "details": "Tots els valors",
+          "weakStar": "L'estrella guia és feble (SNR {snr}). Ajuda una exposició més llarga o més guany; els núvols poden ser la causa."
         },
         "controls": {
-          "loop": "Bucle",
           "stop": "Atura",
-          "guide": "Guia",
           "calibrate": "Calibra",
           "pause": "Pausa",
           "resume": "Reprèn",
           "dither": "Dither",
-          "clearCalibration": "Esborra cal.",
           "ditherTitle": "Dither",
           "ditherPixels": "Quantitat (píxels de guiatge)",
           "ditherRaOnly": "Només RA",
@@ -2823,7 +2994,7 @@
           "stretch_high": "Alt",
           "overlay": "Mostra/amaga la superposició d'estrelles",
           "resetZoom": "Restableix el zoom",
-          "noFrame": "Encara no hi ha cap fotograma de guiatge. Premeu Bucle per iniciar les exposicions.",
+          "noFrame": "Encara no hi ha cap fotograma de guiatge. «Només fes imatges» inicia les exposicions.",
           "imageFailed": "No s'ha pogut carregar el fotograma de guiatge",
           "starCount": "{count} estrelles",
           "age": "fa {seconds} s",
@@ -2858,18 +3029,18 @@
             "useStar": "Guia amb aquesta estrella",
             "useStarHere": "Guia amb l'estrella d'aquí",
             "waiting": "Es tria al fotograma següent…",
-            "done": "Estrella de guiatge triada, amb {count} estrelles secundàries al voltant. Premeu Guia per començar el guiatge.",
+            "done": "Estrella de guiatge triada, amb {count} estrelles secundàries al voltant. Ja podeu iniciar el guiatge.",
             "close": "Tanca",
             "unavailable": {
-              "guiding": "Atureu el guiatge i premeu Bucle per triar una altra estrella de guiatge.",
-              "notLooping": "Premeu Bucle per triar una estrella de guiatge.",
+              "guiding": "Per triar una altra estrella de guiatge, atureu el guiatge i toqueu «Només fes imatges».",
+              "notLooping": "Per triar una estrella de guiatge, toqueu «Només fes imatges».",
               "coach": "No mentre el Guiding Coach s'està executant."
             },
             "errors": {
               "NoStar": "No hi ha cap estrella utilitzable aquí. Toqueu just a sobre d'una estrella; les estrelles molt febles no serveixen.",
               "NearEdge": "Aquesta estrella és massa a prop de la vora del fotograma per seguir-la.",
               "Busy": "El guiador està ocupat (guiant, calibrant o amb el Guiding Coach). Atureu primer el guiatge.",
-              "NotLooping": "Premeu primer Bucle: l'estrella de guiatge es tria en un fotograma del bucle.",
+              "NotLooping": "Toqueu primer «Només fes imatges»: l'estrella de guiatge es tria mentre la càmera fa imatges.",
               "Cancelled": "No triada: el bucle s'ha aturat o mentrestant s'ha triat una altra estrella.",
               "TimedOut": "No ha arribat cap fotograma de guiatge nou. La càmera de guiatge encara exposa?"
             }
@@ -3311,7 +3482,7 @@
             "Guiding": "Guiatge",
             "Algorithms": "Algorismes",
             "Calibration": "Calibratge",
-            "Dither": "Dither",
+            "Dither": "Dither i estabilització",
             "Safety": "Seguretat",
             "Incidents": "Incidències"
           },
@@ -3364,19 +3535,19 @@
             "PulseOutput": "Sortida de guiatge",
             "MultiStar": "Guiatge multiestrella",
             "MaxStars": "Màx. estrelles de guiatge",
-            "MinSnr": "SNR mín. de l'estrella",
-            "SearchRegion": "Regió de cerca",
-            "MinHfd": "HFD mín. de l'estrella",
-            "MaxHfd": "HFD màx. de l'estrella",
-            "MassChangeEnabled": "Detecció de canvi de massa",
-            "MassChangeThreshold": "Llindar de canvi de massa",
-            "PrimaryDropoutFallback": "Continua guiant amb les secundàries",
+            "MinSnr": "Senyal mínim de l'estrella (SNR)",
+            "SearchRegion": "Zona de cerca al voltant de l'estrella",
+            "MinHfd": "Mida mínima de l'estrella (HFD)",
+            "MaxHfd": "Mida màxima de l'estrella (HFD)",
+            "MassChangeEnabled": "Detecta canvis bruscos de brillantor",
+            "MassChangeThreshold": "Canvi de brillantor permès",
+            "PrimaryDropoutFallback": "Continua guiant amb altres estrelles",
             "SaturationAdu": "ADU de saturació",
             "RaAlgorithm": "Algorisme RA",
             "RaAggression": "Agressivitat RA",
             "RaHysteresis": "Histèresi RA",
             "RaLowpass2Aggressiveness": "Agressivitat Lowpass2 RA",
-            "RaMinMove": "Moviment mín. RA",
+            "RaMinMove": "Correcció RA més petita",
             "RaCorrectionPace": "Ritme de correcció RA",
             "PeriodicErrorPrediction": "Predicció de l'error periòdic",
             "WormPeriodUnit": "Vis RA indicat en",
@@ -3388,28 +3559,28 @@
             "DecHysteresis": "Histèresi Dec",
             "DecLowpass2Aggressiveness": "Agressivitat Lowpass2 Dec",
             "DecFastSwitch": "Canvi ràpid Dec",
-            "DecMinMove": "Moviment mín. Dec",
+            "DecMinMove": "Correcció Dec més petita",
             "DecCorrectionPace": "Ritme de correcció Dec",
-            "DecGuideMode": "Mode de guiatge Dec",
+            "DecGuideMode": "Direccions Dec",
             "MaxRaDurationMs": "Pols RA màx.",
             "MaxDecDurationMs": "Pols Dec màx.",
             "MinPulseMs": "Pols mín.",
             "SimultaneousPulses": "Polsos RA i Dec simultanis",
             "BacklashCompensation": "Compensació del joc en Dec",
             "BacklashPulseMs": "Pols de joc en Dec",
-            "PulseModel": "Model de polsos",
+            "PulseModel": "Aprèn l'efecte dels polsos amb els dithers",
             "CalibrationStepMs": "Pas de calibratge",
             "ReuseCalibration": "Reutilitza el calibratge",
-            "AssumeOrthogonal": "Suposa Dec ortogonal",
-            "DecCompensation": "Compensació de declinació",
+            "AssumeOrthogonal": "Suposa RA i Dec en angle recte",
+            "DecCompensation": "Adapta a la declinació",
             "DecFlipRequired": "Inverteix Dec després del gir de meridià",
-            "VerifyDecAfterFlip": "Autocomprovació de Dec després del gir",
+            "VerifyDecAfterFlip": "Comprova Dec després del gir de meridià",
             "RotatorTurnsGuideCamera": "El rotador gira la càmera de guiatge",
             "DitherMode": "Mode de dither",
             "DitherScale": "Escala de dither",
             "FastRecenter": "Recentrat ràpid després del dither",
-            "ReacquireTimeoutSec": "Temps màx. sense estrella",
-            "MaxPulseDutyPercent": "Cicle màx. de correcció",
+            "ReacquireTimeoutSec": "Cerca una estrella perduda durant",
+            "MaxPulseDutyPercent": "Proporció màxima de temps de correcció",
             "PauseWhenSlewing": "Pausa durant els desplaçaments",
             "PauseWhenTrackingOff": "Pausa sense seguiment",
             "SaveGuideLog": "Escriu el registre de guiatge",
@@ -3492,6 +3663,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "El model de joc només funciona amb l'algorisme Dec Predictive; ara s'utilitza el pols fix. Per utilitzar-lo, poseu «Algorisme Dec» a Predictive en aquesta configuració.",
             "wormPeriodOutOfRange": "Fora de 180 a 1200 s: el guiador no fa servir aquest període i el detecta a partir de les imatges de guiatge."
+          },
+          "automatic": "Automàtic",
+          "changedCount": "{count} modificats",
+          "changed": "Diferent del valor per defecte",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "Tots dos eixos"
+          },
+          "settle": "Estabilització",
+          "axisLabels": {
+            "algorithm": "Algorisme",
+            "aggression": "Agressivitat",
+            "hysteresis": "Histèresi",
+            "lowpass2": "Agressivitat Lowpass2",
+            "minMove": "Correcció més petita",
+            "correctionPace": "Ritme de correcció",
+            "maxPulse": "Pols més llarg",
+            "guideMode": "Direccions",
+            "fastSwitch": "Canvia ràpid de direcció",
+            "backlashCompensation": "Compensa el joc",
+            "backlashPulse": "Pols de joc",
+            "backlashModel": "Model del joc"
           }
         },
         "darks": {
@@ -4381,8 +4575,23 @@
             "learnedTakeUps": "En quants recorreguts del joc es basen els valors apresos. Els més antics compten menys, de manera que el model segueix un joc que canvia durant la nit. Com més alt és el nombre, més fiable és el joc après.",
             "lastCompensation": "Quant ha allargat el model l'última correcció de Dec per recórrer el joc que encara quedava en aquest costat. 0 ms vol dir que l'engranatge ja era contra el costat correcte."
           }
+        },
+        "progress": {
+          "settling": "Estabilitzant: {distance} px, {time}/{settleTime} s",
+          "settled": "Estabilitzat",
+          "calibrating": "Calibratge: {step}",
+          "starting": "Comença el calibratge",
+          "complete": "Calibratge completat",
+          "step": "{direction}, pas {step}",
+          "stepDistance": "{direction}, pas {step} ({distance} px)",
+          "clearing": "Eliminant el joc, pas {step}",
+          "play": "Mesurant el joc en Dec, {direction} {ms} ms",
+          "playMeasured": "Joc en Dec mesurat",
+          "playNotMeasured": "Joc en Dec no mesurat: {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "Calibra i inicia",
+      "onlyPictures": "Només fes imatges"
     },
     "guideCamera": {
       "title": "Càmera de guiatge",
@@ -4432,24 +4641,31 @@
       "move": "Mou",
       "start_autofocus": "Inicia l'enfocament automàtic",
       "cancel_autofocus": "Cancel·la l'enfocament automàtic",
-      "autofocus_graph": "Gràfic d'enfocament automàtic",
-      "autofocus_error": "Error d'enfocament automàtic",
       "please_connect_focuser": "Connecta l'enfocador",
       "current_position": "Posició actual:",
-      "temperature": "Temperatura:",
       "moving": "En moviment",
-      "stopped": "Aturat",
       "autofocus_active": "Enfocament automàtic actiu",
       "autofocus": "Enfocament automàtic",
       "last_autofocus": "Últim enfocament automàtic",
-      "graph": {
-        "measurePoints": "Punts de mesura",
-        "quadraticTrendline": "Tendència quadràtica",
-        "hyperbolicTrendline": "Tendència hiperbòlica",
-        "quadraticMin": "Mín. quadràtic",
-        "hyperbolicMin": "Mín. hiperbòlic",
-        "value": "Valor",
-        "invalidDate": "Data no vàlida"
+      "run": {
+        "firstPoint": "El primer punt apareix després de les primeres exposicions",
+        "noPoints": "No s’ha mesurat cap punt",
+        "start": "S’està mesurant el valor inicial",
+        "point": "Punt {current} d’uns {total}",
+        "check": "S’està comprovant el resultat",
+        "moving": "L’enfocador es mou",
+        "position": "Posició",
+        "lastHfr": "Últim HFR",
+        "bestHfr": "Millor HFR",
+        "found": "Enfocament trobat",
+        "before": "Abans",
+        "change": "Canvi",
+        "duration": "Durada",
+        "notFound": "Enfocament no trobat",
+        "goesBack": "L’enfocador torna a la posició anterior.",
+        "goesBackTo": "L’enfocador torna a {position}.",
+        "log": "Missatges",
+        "bySequence": "La seqüència executa aquest enfocament automàtic. Posa la seqüència en pausa per acabar-lo."
       },
       "IsStalled": "Blocat",
       "HeatingPower": "Potència de calefacció:",
@@ -4542,7 +4758,8 @@
         "cropCardTitle": "Àrea d'imatge i nombre d'estels",
         "cropCardHf": "Hocus Focus fa servir aquest retall en cada mesura d'estels, inclòs el seu autoenfocament, mentre 'Utilitza el retall d'AF' estigui activat. El límit d'estels més brillants també s'aplica al seu autoenfocament.",
         "starDetectionTitle": "Detecció d'estels (Hocus Focus)",
-        "starDetectionHf": "Com Hocus Focus troba i mesura els estels de cada imatge."
+        "starDetectionHf": "Com Hocus Focus troba i mesura els estels de cada imatge.",
+        "filterOffsetsOff": "Mentre estigui desactivat, N.I.N.A. no fa servir els desplaçaments d'enfoc dels filtres."
       },
       "indi": {
         "settings": "Configuració de l'enfocador"
@@ -5322,49 +5539,88 @@
             "unsteady": "La mida dels estels ha saltat entre imatges. Espera unes condicions més estables i torna a mesurar."
           }
         }
+      },
+      "ready": "A punt",
+      "stop": "Atura",
+      "goTo": "Ves a…",
+      "moveLocked": "L'enfocador no es pot moure a mà durant l'enfocament automàtic.",
+      "last": {
+        "none": "Encara no s'ha fet cap enfocament automàtic",
+        "since": "Des de llavors",
+        "details": "Detalls"
       }
     },
     "dome": {
       "title": "Cúpula",
       "azimuth": "Azimut",
-      "slewing": "Desplaçant-se",
-      "slewing_stopped": "Desplaçament aturat",
-      "following": "Seguint",
-      "following_stopped": "Seguiment aturat",
-      "at_home": "A la posició inicial",
-      "not_at_home": "Fora de la posició inicial",
-      "park": "Aparca",
-      "unpark": "Desaparca",
       "shutter_close": "Obturador tancat",
       "shutter_open": "Obturador obert",
       "control": {
         "open": "Obre l'obturador",
         "close": "Tanca l'obturador",
-        "stop": "Atura el moviment de l'obturador",
         "errors": {
           "open": "Error en obrir l'obturador",
           "close": "Error en tancar l'obturador",
           "stop": "Error en aturar l'obturador",
           "park": "Error en aparcar",
           "sync": "Error en sincronitzar",
-          "stop_slew": "Error en aturar el desplaçament",
           "slew": "Error en girar la cúpula",
           "home": "Error en anar a la posició inicial",
-          "follow": "Error en seguir el telescopi"
+          "follow": "Error en seguir el telescopi",
+          "set_park": "Error en establir la posició d'aparcament"
         },
-        "slew": "Desplaça",
-        "slew_label": "Desplaça a graus",
+        "slew": "Gira",
+        "slew_label": "Gira a l'azimut (°)",
         "follow": "La cúpula segueix el telescopi",
         "sync": "Sincronitza amb el telescopi",
         "park": "Aparca",
-        "home": "Posició inicial"
+        "home": "Posició inicial",
+        "stop_all": "Atura",
+        "set_park": "Estableix la posició d'aparcament"
       },
       "please_connect_dome": "Connecta la cúpula",
-      "is_sync": "Sincronitzada",
-      "not_sync": "No sincronitzada",
       "indi": {
         "settings": "Configuració de la cúpula"
-      }
+      },
+      "shutter_opening": "L'obturador s'obre …",
+      "shutter_closing": "L'obturador es tanca …",
+      "shutter_error": "L'obturador indica un error",
+      "shutter_unknown": "Posició de l'obturador desconeguda",
+      "turning": "Girant",
+      "standing": "No gira",
+      "in_home": "A la posició inicial",
+      "parked": "Aparcada",
+      "shutter_unanswered": "L'obturador no es mou. Potser N.I.N.A. ho ha rebutjat: temps insegur, monitor de seguretat no connectat, muntura no aparcada o no connectada. El motiu és a N.I.N.A.",
+      "unanswered": "La cúpula no indica cap moviment. Consulta el motiu a N.I.N.A.",
+      "follow_needs_shutter": "N.I.N.A. només permet que la cúpula segueixi amb l'obturador obert.",
+      "follow_needs_mount": "La cúpula només pot seguir quan la muntura està connectada.",
+      "follow_needs_radius": "N.I.N.A. només pot fer que la cúpula segueixi si en coneix el radi. Introdueix-lo a «Dimensions».",
+      "geometry": {
+        "title": "Dimensions",
+        "hint": "N.I.N.A. calcula a partir d'aquests valors on ha d'estar l'obertura. Longituds en mm.",
+        "radius": "Radi de la cúpula (mm)",
+        "radius_help": "Del centre a la vora de la cúpula, mesurat a la base.",
+        "gem_axis": "Longitud de l'eix de declinació (mm)",
+        "gem_axis_help": "Distància de l'eix d'ascensió recta al centre de l'obertura del telescopi en una muntura equatorial. 0 per a una muntura altazimutal.",
+        "lateral_axis": "Desplaçament lateral (mm)",
+        "lateral_axis_help": "Amb telescopis de costat: distància de la sella al centre del telescopi. Positiu és cap a la dreta, mirant en la direcció del telescopi.",
+        "east_west": "Muntura est/oest (mm)",
+        "east_west_help": "Distància entre el centre de la muntura i el centre de la cúpula. Positiu és cap a l'est.",
+        "north_south": "Muntura nord/sud (mm)",
+        "north_south_help": "Distància entre el centre de la muntura i el centre de la cúpula. Positiu és cap al nord.",
+        "up_down": "Alçada de la muntura (mm)",
+        "up_down_help": "Alçada del centre de la muntura sobre la base de la cúpula. Negatiu és per sota.",
+        "tolerance": "Tolerància d'azimut (°)",
+        "tolerance_help": "La cúpula només gira quan l'obertura es desvia més d'aquest valor."
+      },
+      "follow_ends_with_stop": "Si no es pot desactivar aquí, «Atura» finalitza el seguiment.",
+      "follow_aligned": "L'obertura és davant del telescopi.",
+      "follow_not_aligned": "L'obertura encara no és davant del telescopi.",
+      "slew_ends_follow": "Girar manualment finalitza el seguiment.",
+      "stop_hint": "«Atura» para tota la cúpula i finalitza el seguiment.",
+      "confirm_open": "Vols obrir ara l'obturador de la cúpula?",
+      "confirm_close": "La muntura no està aparcada o no està connectada. El sostre podria colpejar el telescopi. Vols tancar-lo igualment?",
+      "confirm_set_park": "Vols fer servir la posició actual com a posició d'aparcament de la cúpula? Se sobreescriurà l'anterior."
     },
     "safetyMonitor": {
       "indi": {
@@ -5372,6 +5628,11 @@
       }
     },
     "camera": {
+      "defaults": {
+        "title": "Captura",
+        "hint": "El guany i l'offset també s'apliquen a les exposicions de la seqüència, tret de les que tenen valors propis. El binning es defineix a la seqüència per a cada exposició.",
+        "locked": "El binning i el mode de lectura es poden canviar quan acabi l'exposició."
+      },
       "connect": "Connecta la càmera",
       "settings": "Configuració",
       "capture_running": "Captura en curs",
@@ -5443,23 +5704,33 @@
       "tab_filter": "Filtre",
       "tab_snapshot": "Desa i resol",
       "imageTimeoutTitle": "No s'ha rebut cap imatge",
-      "imageTimeout": "La imatge no ha arribat a temps."
+      "imageTimeout": "La imatge no ha arribat a temps.",
+      "capture": {
+        "series": "Sèrie",
+        "start": "Fes una imatge",
+        "startSeries": "Inicia la sèrie",
+        "stop": "Atura",
+        "time": "Temps",
+        "typeValue": "Introdueix un valor",
+        "gainFixed": "Aquesta càmera no ofereix cap altre guany.",
+        "locked": "Es podrà canviar quan acabi la imatge.",
+        "moveHint": "Es mou mentre ho mantens premut"
+      },
+      "tools": {
+        "title": "Més eines",
+        "center": "Centra aquí",
+        "centerHint": "Primer resol la placa de la imatge.",
+        "crosshair": "Punt de mira",
+        "stats": "Estadístiques de la imatge",
+        "rotate": "Gira la imatge",
+        "download": "Baixa la imatge"
+      }
     },
     "tppa": {
-      "title": "Alineació polar de tres punts",
       "camera_mount_required": "La càmera ha d'estar connectada",
       "start_alignment": "Inicia l'alineació",
-      "stop_alignment": "Atura l'alineació",
-      "altitude_error": "Error d'altitud:",
-      "azimuth_error": "Error d'azimut:",
-      "total_error": "Error total:",
-      "error_values_missing": "Valors d'error que falten",
-      "waiting_for_values": "Esperant la primera mesura…",
-      "unknown_response_format": "Format de resposta desconegut",
       "east": "Est",
       "west": "Oest",
-      "down": "Avall",
-      "up": "Amunt",
       "not_available": "No disponible",
       "warn_huge_title": "L'error calculat és molt gran",
       "warn_huge_body": "O bé la muntura no està gens alineada o bé el càlcul no ha pogut determinar el resultat. Comprova la ubicació, confirma que la muntura apunta aproximadament al pol, i que només s'ha mogut l'eix AR entre els tres punts de mesura.",
@@ -5469,19 +5740,10 @@
       "warn_dec_spread_body": "La declinació reportada per la muntura ha canviat {arcsec}\" entre mesures. Això pot afectar la precisió de l'alineació polar — assegura't que només es mogui l'eix AR durant la mesura.",
       "warn_east_west_title": "Camp de correcció dins de {deg}° d'Est/Oest",
       "warn_east_west_body": "El camp actual és dins de 5° d'exactament Est o Oest. Si la solució en directe és inestable, desplaça't a un camp més allunyat d'Est/Oest i torna a executar.",
-      "running": "EN EXECUCIÓ",
-      "movingToStart": "Movent-se a l'inici…",
-      "plate_solve_start": "Inicia la resolució de placa",
-      "plate_solve_ok": "Resolució de placa correcta",
-      "plate_solve_error": "Error de resolució de placa",
-      "slewing_first_position": "Desplaçant a la primera posició",
-      "slewing_next_position": "Desplaçant a la següent posició",
       "capture_running": "Exposició en curs",
       "last_messages": "Últims missatges",
       "settings": {
-        "title": "Configuració de TPPA",
-        "StartFromCurrentPosition": "Comença des de la posició actual?",
-        "DirectionEast": "Direcció est",
+        "title": "Configuració",
         "camera_settings": "Configuració de la càmera",
         "camera_settings_hint": "Deixa buit per als valors per defecte de @:{'general.backendName'}",
         "exposure_time": "Temps d'exposició (s)",
@@ -5489,22 +5751,27 @@
         "filter": "Filtre",
         "filter_default": "Per defecte",
         "binning": "Binning",
-        "nina_default": "Per defecte de @:{'general.backendName'}",
-        "ManualMode": "Mode manual"
+        "start": "Inici",
+        "byHand": "Gira la muntura a mà",
+        "byHandHint": "Per a muntures sense motor o sense connexió",
+        "fromHere": "Comença on apunta el telescopi",
+        "fromHereHint": "Si no, es mou a prop del pol celeste",
+        "DirectionEast": "Direcció est",
+        "finish": "Final",
+        "autoFinish": "Acaba automàticament",
+        "autoFinishHint": "S'atura a la primera mesura per sota del límit. Torna a mesurar després d'estrènyer els cargols.",
+        "finishBelow": "Error total inferior a (′)",
+        "measurement": "Mesura",
+        "advanced": "Avançat"
       },
       "pins_settings": {
-        "title": "Configuració de PINS TPPA",
-        "movement": "Moviment",
-        "offsets": "Desplaçaments",
-        "behavior": "Comportament",
         "default_move_rate": "Velocitat màxima de moviment (°/s)",
-        "default_east_direction": "Direcció est per defecte",
+        "default_east_direction": "Gira cap a l'est",
         "move_timeout_factor": "Factor de temps d'espera de moviment",
-        "default_target_distance": "Distància objectiu per defecte (°)",
-        "default_search_radius": "Radi de cerca per defecte (°)",
+        "default_target_distance": "Distància entre els punts (°)",
+        "default_search_radius": "Radi de cerca (°)",
         "default_azimuth_offset": "Desplaçament d'azimut (°)",
         "default_altitude_offset": "Desplaçament d'altitud (°)",
-        "alignment_tolerance": "Tolerància d'alineació",
         "refraction_adjustment": "Correcció de refracció",
         "stop_tracking_when_done": "Atura el seguiment en acabar",
         "settle_time": "Temps d'estabilització (s)",
@@ -5518,31 +5785,26 @@
         "help_default_search_radius": "El radi de cerca en graus per al solucionador de placa durant TPPA.",
         "help_default_azimuth_offset": "El desplaçament d'azimut en graus des de la posició del pol per al primer punt de mesura.",
         "help_default_altitude_offset": "El desplaçament d'altitud en graus des de la posició del pol per al primer punt de mesura.",
-        "help_alignment_tolerance": "Quan s'estableix a un valor diferent de zero, la rutina d'alineació polar es completa automàticament quan l'error és inferior a aquesta tolerància (en minuts d'arc).",
         "help_refraction_adjustment": "Quan s'activa, l'aplicació tindrà en compte la refracció atmosfèrica basant-se en la ubicació, l'elevació i les condicions meteorològiques actuals.",
         "help_stop_tracking_when_done": "Quan s'activa, la muntura aturarà el seguiment després de finalitzar l'alineació polar.",
         "help_settle_time": "Quan s'usen els ajustos automatitzats, especifica el temps en segons d'espera després de cada moviment.",
         "help_auto_pause": "Configuració de pausa automàtica per al procediment d'alineació polar.",
         "help_log_error": "Quan s'activa, es crearà un fitxer de registre amb els ajustos de l'error d'alineació polar."
       },
-      "error_modal": {},
-      "tppa": "TPPA",
       "problem": {
         "cannotStart": "L'alineació polar no pot començar",
         "refused": "L'equip ha rebutjat iniciar l'alineació polar",
         "noLocation": "L'equip no coneix la seva ubicació. Defineix primer la latitud i la longitud, el càlcul en depèn.",
         "noDatabase": "No hi ha cap mapa estel·lar instal·lat, així que no es pot fer plate solving de cap imatge. Instal·la'n un i comença de nou.",
         "notSent": "L'inici no ha arribat a l'equip. Revisa la connexió i toca Inicia de nou.",
+        "notStoppedTitle": "Potser l'alineació encara està en marxa",
+        "notStopped": "L'aturada no ha arribat a l'equip. Comprova la connexió i torna a tocar el botó d'aturar.",
+        "failed": "L'alineació polar ha fallat",
+        "commandFailed": "L'alineació polar no ha executat l'ordre",
         "startSlewFailed": "El telescopi no ha pogut moure's a la posició d'inici. Revisa la muntura i toca Inicia de nou."
       },
       "trackingOffAfterStop": "L'alineació polar ha desactivat el seguiment en aturar-se.",
       "resumeTracking": "Torna a activar el seguiment",
-      "goodEnoughHint": "Un error total inferior a 1′ (un minut d'arc) és bo. Quan s'assoleixi, atura l'alineació.",
-      "tabSimple": "Alineació polar",
-      "simpleIntroMove": "Primer la muntura va sola a una posició inicial a prop del pol celeste i després gira dues vegades una mica sobre el seu eix mentre fa imatges. Comprova que els cables siguin prou llargs i que res no faci nosa.",
-      "simpleIntroAdjust": "Després aquesta pàgina mostra cap a on cal girar els cargols d’altura i d’azimut. Els valors s’actualitzen després de cada imatge. Continua ajustant fins que l’error total sigui inferior a 1′ (un minut d’arc) i llavors atura tu l’alineació.",
-      "adjustHint": "Gira els cargols d’altura i d’azimut a poc a poc en el sentit de les fletxes. Els valors s’actualitzen després de cada imatge.",
-      "lastMeasurement": "Darrera mesura",
       "markedDone": "L’alineació polar està marcada com a feta per a aquesta nit.",
       "confirmStartTitle": "Vols iniciar l’alineació polar?",
       "confirmStartMessage": "La muntura va ara a la posició inicial a prop del pol celeste i gira durant la mesura. Comprova que els cables siguin prou llargs i que res no faci nosa.",
@@ -5552,45 +5814,122 @@
         "captureRetry": "La imatge ha fallat, nou intent…",
         "solveRetry": "El plate solving ha fallat, nou intent…",
         "nextPoint": "Anant al punt següent",
-        "firstPoint": "Mesurant el primer punt",
-        "secondPoint": "Mesurant el segon punt",
-        "finalPoint": "Mesurant el tercer punt",
         "waitMount": "Esperant que la muntura s’aturi",
         "waitDome": "Esperant la cúpula",
         "settling": "La muntura s’estabilitza",
         "slewInitial": "Anant a la posició inicial",
         "movingAxis": "Girant l’eix",
-        "solveAttempt": "Resolent la imatge (plate solving)…"
+        "solveAttempt": "Resolent la imatge (plate solving)…",
+        "turnAxis": "Gira l'eix AR",
+        "turnedEnough": "Gir suficient",
+        "calculating": "Calculant l'error…"
+      },
+      "goodEnough": "Ja n'hi ha prou, pots aturar",
+      "pause": "Pausa",
+      "resume": "Reprèn",
+      "altitude": "Altitud",
+      "azimuth": "Azimut",
+      "lastResult": "Últim resultat",
+      "intro": {
+        "measure": "Mesurar",
+        "measureAuto": "La muntura es mou sola a tres punts.",
+        "measureManual": "Gires l'eix AR dues vegades. Aquesta pàgina et diu quant.",
+        "adjust": "Ajustar",
+        "adjustText": "Gires els cargols d'altitud i azimut fins que el punt quedi al centre verd.",
+        "startsNearPole": "Comença a prop del pol celeste",
+        "startsHere": "Comença on apunta el telescopi",
+        "byHand": "Gires la muntura a mà"
+      },
+      "measuring": "Mesurant",
+      "point": "Punt {number} de 3",
+      "paused": "En pausa",
+      "dontAdjust": "No toquis encara els cargols. La muntura continua movent-se sola.",
+      "manual": {
+        "turn": "Gira l'eix AR",
+        "stop": "Deixa de girar",
+        "turnHint": "Gira a poc a poc i sempre en el mateix sentit. No toquis encara els cargols d'altitud i azimut.",
+        "turnBlind": "Gira sempre en el mateix sentit, una mica cada vegada. El valor canvia amb la imatge següent.",
+        "holdStill": "No moguis la muntura ara.",
+        "moveMount": "Mou la muntura"
+      },
+      "age": "fa {seconds} s",
+      "notSolved": "Imatge no resolta, nou intent",
+      "totalSince": "Error total · {value} a l'inici",
+      "turn": {
+        "up": "cap amunt",
+        "down": "cap avall",
+        "west": "cap a l'oest",
+        "east": "cap a l'est",
+        "fits": "bé"
+      },
+      "finish": "Fet",
+      "end": "Atura",
+      "result": {
+        "good": "L'alineació polar és bona",
+        "notGood": "Encara no és prou bona",
+        "notGoodHint": "Per sota d'1′ és bo. Torna a mesurar i continua ajustant.",
+        "before": "Abans",
+        "finishedBelow": "Acabat automàticament: error total inferior a {limit}′",
+        "again": "Mesura de nou"
       }
     },
     "slewAndCenter": {
-      "title": "Desplaça i centra",
-      "LastSelectedImageSource_wrong": "Selecciona el mapa del cel sense connexió com a font d'imatge a @:{'general.backendName'} / Enquadrament",
-      "ra": "AR:",
-      "dec": "Dec:",
-      "ra_placeholder": "AR 03:47:28.2",
-      "dec_placeholder": "Dec +24:06:19",
-      "slew": "Desplaça",
-      "slew_and_center": "Desplaça i centra",
-      "errors": {
-        "invalidRAInput": "Entrada d'AR no vàlida.",
-        "invalidDECInput": "Entrada de DEC no vàlida.",
-        "apiResponseError": "Error en la resposta de l'API:",
-        "mountInfoError": "Error en obtenir informació de la muntura:",
-        "invalidAltInput": "Entrada d'altitud no vàlida.",
-        "invalidAzInput": "Entrada d'azimut no vàlida.",
-        "invalidInputTitle": "Entrada no vàlida"
+      "goToTarget": "Ves a l'objectiu",
+      "stop": "Atura",
+      "modeTitle": "Com anar a l'objectiu?",
+      "noRotator": "Cap rotador connectat",
+      "modes": {
+        "slew": {
+          "title": "Només desplaça",
+          "short": "només desplaça",
+          "hint": "Ràpid. L'objectiu pot quedar una mica descentrat."
+        },
+        "center": {
+          "title": "Desplaça i centra (recomanat)",
+          "short": "amb centrat",
+          "hint": "Fa imatges de prova i corregeix fins que l'objectiu és al mig."
+        },
+        "rotate": {
+          "title": "Centra i gira la càmera",
+          "short": "amb centrat i gir",
+          "hint": "També gira el rotador fins a l'angle triat."
+        }
       },
-      "visibleStars": "Cerca d'estrelles visibles",
-      "alt": "Alt:",
-      "az": "Az:",
+      "steps": {
+        "slewing": "Desplaçant …",
+        "centering": "Centrant …",
+        "rotating": "Girant …"
+      },
+      "slew": "Desplaça",
       "slew_modal": {
         "deviation_target": "Desviació respecte a l'objectiu:"
       },
       "failed": "Gir o centrat fallit",
       "centeredTitle": "Objectiu centrat",
       "centered": "L'objectiu és al mig de la imatge.",
-      "centeredNamed": "{name} és al mig de la imatge."
+      "centeredNamed": "{name} és al mig de la imatge.",
+      "run": {
+        "steps": {
+          "slew": "La muntura es desplaça cap a l'objectiu",
+          "check": "Comprovant la imatge de prova {number}",
+          "correct": "La muntura corregeix la posició",
+          "rotate": "Girant la càmera"
+        },
+        "distance": "Desviació",
+        "allowed": "Permesa",
+        "angle": "Angle càmera",
+        "firstAttempt": "La desviació apareix després de la primera imatge de prova",
+        "noAttempts": "No s'ha comprovat cap imatge de prova",
+        "notSolved": "Posició no reconeguda",
+        "positionKnown": "Posició reconeguda",
+        "solved": "Posició reconeguda",
+        "cancelled": "Cancel·lat abans de centrar l'objectiu.",
+        "failed": "Objectiu no centrat",
+        "notSolvedHint": "No s'ha pogut reconèixer la posició a la imatge. Les causes habituals són núvols, un arbre, un mal enfocament o una distància focal incorrecta.",
+        "endedEarly": "El desplaçament o el centratge ha acabat abans que l'objectiu fos al mig.",
+        "cancel": "Cancel·la el centratge",
+        "bySequence": "La seqüència centra aquest objectiu. Posa la seqüència en pausa per acabar-ho."
+      }
     },
     "filterwheel": {
       "title": "Roda de filtres",
@@ -5601,6 +5940,18 @@
       "currentFilter": "Filtre actual",
       "position": "Posició",
       "availableFilters": "Filtres disponibles",
+      "offsets": {
+        "title": "Desplaçaments d'enfocament",
+        "measure": "Mesura els desplaçaments",
+        "hint": "Enfoca diverses vegades amb cada filtre i en calcula els desplaçaments.",
+        "running": "Mesurant: {filter}, filtre {current} de {total}, iteració {loop} de {loops}",
+        "show": "Mostra la mesura",
+        "pending": "La mesura ha acabat. Els seus desplaçaments encara no són al perfil.",
+        "review": "Revisa el resultat",
+        "failed": "L'última mesura ha fallat: {reason}",
+        "locked": "Els filtres es podran tornar a canviar quan la mesura hagi acabat i se n'hagi acceptat o descartat el resultat.",
+        "unavailable": "Aquesta versió del connector no pot mesurar els desplaçaments dels filtres."
+      },
       "settings": {
         "title": "Configuració dels filtres",
         "FilterWheelFilters": {
@@ -5617,7 +5968,15 @@
         "Calibrate": "Calibra",
         "commandFailed": "Comanda no compatible amb aquest dispositiu",
         "SlotNum": "Nombre de ranures",
-        "slotNumDefault": "Per defecte"
+        "slotNumDefault": "Per defecte",
+        "useDefault": "Usa el valor per defecte",
+        "offsetValue": "Desplaçament {value}",
+        "exposureOwn": "AF {seconds} s",
+        "exposureDefault": "AF {seconds} s (per defecte)",
+        "swap": "Intercanvia les posicions",
+        "swapQuestion": "{filter} passa a la posició {position} i {other} a la posició {otherPosition}. Els filtres han d'estar així a la roda. Després, torna a carregar la seqüència oberta.",
+        "swapBinning": "Els seus binnings són diferents i es queden a la posició; canvia'ls a N.I.N.A.",
+        "swapLocked": "La posició no es pot canviar mentre s'executa una seqüència o gira la roda."
       },
       "indi": {
         "settings": "Configuració de la roda de filtres"
@@ -5633,19 +5992,15 @@
     },
     "rotator": {
       "title": "Rotador",
-      "label": "Rotador",
       "move": "Mou",
-      "control": "Control",
       "please_connect_rotator": "Connecta el rotador",
       "connected": "Connectat",
       "disconnected": "Desconnectat",
       "currentPosition": "Posició actual",
       "moving": "En moviment",
       "stationary": "Estacionari",
-      "stepSize": "Mida del pas",
       "settings": {
         "title": "Configuració",
-        "basic": "Configuració bàsica",
         "QUARTER": "90°",
         "HALF": "180°",
         "FULL": "360°",
@@ -5655,23 +6010,34 @@
         "OvershootDirection": "Direcció del sobreimpuls",
         "OvershootAngle": "Angle de sobreimpuls",
         "Backlash": "Joc",
-        "ResetPosition": "Restableix la posició zero"
+        "ResetPosition": "Restableix la posició zero",
+        "confirmReset": "Vols fer servir la posició actual del rotador com a posició zero? Aquesta acció no es pot desfer."
       },
       "indi": {
         "settings": "Configuració del rotador"
       },
-      "solvedPositionAngle": "Angle del cel resolt"
+      "solvedPositionAngle": "Angle del cel resolt",
+      "target": "Gira a (°)",
+      "reverse": "Inverteix el sentit",
+      "adjusted": "Fora del rang permès, N.I.N.A. gira a {angle}. L'enquadrament de la imatge hi és el mateix.",
+      "range": "Rang permès: de {from} a {to}",
+      "stop": "Atura"
     },
     "flat": {
       "please_connect_flatDevice": "Connecta el dispositiu de flats",
-      "device_name": "Nom:",
-      "cover_state": "Estat de la tapa:",
-      "light_state": "Estat de la llum:",
-      "brightness": "Brillantor:",
-      "toggle_light": "Llum:",
       "cover": {
         "close": "Tanca la tapa",
-        "open": "Obre la tapa"
+        "open": "Obre la tapa",
+        "opening": "La tapa s'obre …",
+        "closing": "La tapa es tanca …",
+        "state": {
+          "open": "Tapa oberta",
+          "closed": "Tapa tancada",
+          "between": "Tapa ni oberta ni tancada",
+          "error": "La tapa indica un error",
+          "unknown": "Posició de la tapa desconeguda"
+        },
+        "unanswered": "La tapa no ha arribat a la posició en un minut. El motiu és a N.I.N.A."
       },
       "title": "Panell de flats",
       "settings": {
@@ -5690,17 +6056,19 @@
           "brightness": "Brillantor",
           "time": "Temps (s)",
           "confirmTitle": "Elimina la configuració",
-          "confirmMessage": "Estàs segur que vols eliminar aquesta configuració d'exposició de flats entrenada?"
+          "confirmMessage": "Estàs segur que vols eliminar aquesta configuració d'exposició de flats entrenada?",
+          "add": "Afegeix una exposició",
+          "empty": "Encara no hi ha exposicions. N.I.N.A. les afegeix quan fa flats amb aquest panell."
         }
       },
       "indi": {
         "settings": "Configuració del dispositiu de flats"
-      }
+      },
+      "light": "Llum"
     },
     "flatassistant": {
       "title": "Assistent de flats",
       "count": "Flats a capturar",
-      "darks_to_take": "Flats foscos a capturar",
       "exposure_time": "Temps d'exposició",
       "min_exposure_time": "Temps d'exposició mín.",
       "max_exposure_time": "Temps d'exposició màx.",
@@ -5709,11 +6077,7 @@
       "max_brightness": "Brillantor màx.",
       "histogram_mean_target": "Objectiu de la mitjana de l'histograma",
       "mean_tolerance": "Tolerància de la mitjana",
-      "completed_recordings": "Enregistraments completats:",
-      "status_running_flats": "En execució: {completed} / {total} flats",
-      "status_running_darks": "En execució: {completed} / {total} foscos",
       "status_running_unknown": "Determinant…",
-      "filter_label": "Filtre",
       "status_success_flats": "Fet - {count} flats capturats",
       "status_success_darks": "Fet - {count} foscos capturats",
       "status_completed_flats": "Completat",
@@ -5729,36 +6093,51 @@
       "status_darks_incomplete": "Foscos: {completed} de {total} capturats.",
       "status_darks_skipped": "Foscos omesos.",
       "status_waiting_cover": "Esperant que es tapi el telescopi abans dels foscos",
-      "status_adu_live": "Últim ADU mesurat: {adu}",
       "status_exposure_live": "Exposició: {time} s",
-      "target": "Objectiu",
       "cover_scope_title": "Tapa el telescopi ara",
       "cover_scope_message": "Tapa el telescopi ara i prem D'ACORD per començar a capturar els foscos.",
       "cover_scope_confirm": "D'acord",
       "operation_failed": "L'operació ha fallat",
-      "start_auto_exposure": "Inicia l'exposició automàtica",
-      "start_auto_brightness": "Inicia la brillantor automàtica",
-      "start_sky_flat": "Inicia el flat de cel",
       "stop": "Atura",
-      "auto_exposure": "Exposició automàtica",
-      "auto_brightness": "Brillantor automàtica",
-      "skyflat": "Flat de cel",
       "button_slew_to_zenith": "Desplaça al zenit",
       "keep_closed": "Mantén el panell de flats tancat",
-      "mode": "Mode",
-      "single_mode": "Mode individual",
-      "multi_mode": "Mode múltiple",
-      "start_multi_mode": "Inicia el mode múltiple",
-      "multi_mode_no_filters": "Cap roda de filtres connectada",
-      "multi_mode_pick_filter": "Activa almenys un filtre.",
-      "status_filter_progress": "Filtre: {completed} / {total}",
-      "status_failed": "ha fallat",
-      "status_running": "En execució",
-      "status_stopped": "Aturat",
-      "status_success": "Correcte",
       "set_target_name": "Estableix el nom de l'objectiu",
       "target_name": "Nom de l'objectiu",
-      "target_name_from_favorites": "Pren el nom dels preferits"
+      "target_name_from_favorites": "Pren el nom dels preferits",
+      "darkFlats": "Dark flats per filtre",
+      "countsDiffer": "Alguns filtres tenen un nombre propi. Un canvi aquí s'aplica a tots els filtres triats.",
+      "oneFilterOnly": "Per fer diversos filtres seguits cal un connector Touch'N'Stars més recent.",
+      "extras": "Telescopi i nom de l'objectiu",
+      "start": "Fes {count} flat | Fes {count} flats",
+      "newRun": "Flats nous",
+      "repeat": "Repeteix els filtres pendents",
+      "lastFlat": "L'últim flat",
+      "levelTarget": "Objectiu {low} a {high} ADU",
+      "light": {
+        "title": "Llum",
+        "panelHint": "L'equip controla el panell tot sol.",
+        "sky": "Cel",
+        "skyHint": "Per al crepuscle: el temps d'exposició segueix la brillantor canviant del cel.",
+        "adjust": "Què ajusta l'equip",
+        "panel": "Panell de flats",
+        "tablet": "Tauleta o làmina de llum",
+        "tabletHint": "Posa-la ben il·luminada de manera uniforme davant del telescopi; l'equip troba el temps d'exposició."
+      },
+      "values": {
+        "title": "Valors",
+        "exposureRange": "{min} a {max} s",
+        "brightnessRange": "{time} s, brillantor {min} a {max}",
+        "target": "Objectiu {mean} %",
+        "toleranceHint": "Amb aquests valors, N.I.N.A. accepta flats entre el {low} i el {high} % de l'escala completa.",
+        "copy": "Usa per a tots els filtres triats",
+        "copied": "Usat per a tots els filtres triats",
+        "notSaved": "No s'ha pogut desar el valor"
+      },
+      "blocked": {
+        "sequence": "La seqüència s'està executant. Els flats es poden fer quan acabi o s'aturi.",
+        "panel": "El panell de flats no està connectat."
+      },
+      "filters": "Filtres"
     },
     "weatherModal": {
       "weatherInformation": "Informació meteorològica",
@@ -5784,6 +6163,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "Connecta l'interruptor",
       "gauges": "Indicadors",
       "switch": "Commutador",
       "indi": {
@@ -5791,7 +6171,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "Retard de preconnexió (ms)"
-      }
+      },
+      "empty": "El dispositiu no indica cap port.",
+      "value": "Valor"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5993,22 +6375,33 @@
         "mount_center": "Centra en la muntura",
         "mount_follow": "Segueix la muntura",
         "layers": "Capes",
-        "mount_center_short": "Mostra muntura",
-        "mount_follow_short": "Segueix muntura",
+        "mount_center_short": "Muntura",
+        "mount_follow_short": "Segueix",
         "framing": "Framing"
       },
       "target": {
         "title": "Framing",
-        "source_object": "Objecte seleccionat",
         "source_view": "Centre de la vista",
         "clear_selection": "Torna al centre de la vista",
         "camera_field": "Camp de la càmera",
         "actions": "Accions",
-        "more": "Més"
+        "more": "Més",
+        "altitudeNow": "Alçada actual",
+        "field": "Camp de la càmera",
+        "details": "Tots els detalls",
+        "fits": "L'objecte cap al camp de la teva càmera.",
+        "larger": "L'objecte és més gran que el camp de la teva càmera. Un mosaic, més avall, l'abasta tot."
       },
       "tonight": {
         "title": "Visible aquesta nit",
-        "intro": "Els millors objectius d'aquesta nit a la teva ubicació, els millors primer. Toca'n un per seleccionar-lo al SkyAtlas.",
+        "targets": "Objectius",
+        "stars": "Estrelles brillants",
+        "targetsIntro": "Els millors objectius d'aquesta nit a la teva ubicació, els millors primer. Toca'n un per seleccionar-lo al SkyAtlas.",
+        "starsIntro": "Ara mateix sobre l'horitzó, les més altes primer.",
+        "starNow": "{alt}° d'alçada, direcció {direction} · {magnitude} mag",
+        "starsFailed": "No s'ha pogut carregar la llista d'estrelles.",
+        "fits": "cap al camp de la teva càmera",
+        "larger": "més gran que el camp de la teva càmera",
         "noSite": "Defineix primer la teva ubicació al perfil i aquí apareixeran els millors objectius d'aquesta nit.",
         "noDarkNight": "Aquesta nit no es fa prou fosc a la teva ubicació.",
         "nothing": "Cap objectiu arriba prou amunt al cel aquesta nit.",
@@ -6023,7 +6416,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Obre el SkyAtlas",
       "openInAtlas": "Obre al SkyAtlas",
       "invalidTarget": "Aquest objectiu no té coordenades vàlides.",
       "sequenceEdit": {
@@ -6048,6 +6440,7 @@
       "namePlaceholder": "Nom del perfil",
       "nameExists": "El nom ja existeix",
       "cannotSwitchConnected": "No es pot canviar de perfil mentre hi ha dispositius connectats",
+      "cannotRenameConnected": "Desconnecta tots els dispositius per reanomenar un perfil que no és actiu",
       "cannotRemoveActive": "No es pot eliminar el perfil actiu",
       "cannotRemoveLast": "No es pot eliminar l'últim perfil",
       "noProfiles": "Cap perfil disponible",
@@ -6162,10 +6555,15 @@
         "switch": "Interruptor",
         "weather": "Meteorologia",
         "safety": "Seguretat",
-        "progress": "Progrés",
+        "progress": "Acció actual",
         "log": "Registre",
         "power": "Energia",
         "instance": "Instància"
+      },
+      "activity": {
+        "label": "Ara",
+        "idle": "Inactiu",
+        "nothing": "No hi ha res en curs."
       },
       "camera": {
         "idle": "Inactiva"
@@ -6214,11 +6612,63 @@
       "install": "Instal·la ara",
       "windowsHint": "Instal·la {name} al gestor de connectors de NINA i reinicia NINA."
     },
+    "rigErrors": {
+      "alreadyConnected": "{device}: ja està connectat. Desconnecta'l primer.",
+      "busy": "{device}: s'està utilitzant ara mateix.",
+      "cannotMove": "Aquest eix de la muntura no es pot moure manualment.",
+      "holdTimeout": "La connexió era massa lenta i la muntura s'ha aturat. Torna a prémer.",
+      "mountNotConnected": "El perfil requereix una muntura aparcada, però no n'hi ha cap de connectada.",
+      "mountNotParked": "La muntura no està aparcada, així que la comporta de la cúpula no s'ha mogut.",
+      "moveFailed": "El controlador no ha executat el moviment.",
+      "noDeviceChosen": "No hi ha cap dispositiu seleccionat.",
+      "noSuchDevice": "No s'ha trobat el dispositiu seleccionat. Torna a cercar dispositius.",
+      "noSuchFilter": "Aquest filtre no existeix al perfil.",
+      "noSuchSwitch": "Aquest interruptor no existeix.",
+      "notAvailable": "Aquest sistema no té cap dispositiu d'aquest tipus.",
+      "notConnected": "{device}: no connectat.",
+      "notReached": "{device}: no ha arribat al seu objectiu.",
+      "folderNotFound": "Aquesta carpeta no existeix a l'ordinador on s'executa N.I.N.A.",
+      "notResponding": "El controlador no respon. És possible que l'ordre encara s'executi.",
+      "notSupported": "El dispositiu o el seu controlador no ho admet.",
+      "notSynced": "Encara no es coneix la posició al cel. Primer cal sincronitzar el rotador amb un plate solving.",
+      "parked": "La muntura està aparcada.",
+      "safetyMonitorNotConnected": "El perfil requereix un monitor de seguretat, però no n'hi ha cap de connectat.",
+      "shutterClosing": "La comporta de la cúpula s'està tancant. Torna-ho a provar quan estigui tancada.",
+      "shutterNotOpen": "La comporta de la cúpula no està oberta.",
+      "slewing": "La muntura ja s'està movent per un altre motiu. Espera o atura-la primer.",
+      "stopFailed": "No s'ha pogut enviar l'aturada perquè el controlador no respon. Comprova la muntura.",
+      "stopNotConfirmed": "No és segur que la muntura s'hagi aturat. Comprova la muntura i prem aturar.",
+      "stopNotSent": "L'aturada no ha arribat a l'equip perquè s'ha perdut la connexió. Comprova la muntura i torna a prémer aturar si cal.",
+      "timeout": "{device}: no ha acabat a temps.",
+      "unsafe": "El monitor de seguretat indica condicions no segures.",
+      "storage": {
+        "busy": "Ja s'està copiant alguna cosa. Espera que acabi.",
+        "inUse": "Un altre programa encara fa servir la memòria USB. Tanca'l i torna a expulsar la memòria.",
+        "noImageFolder": "La carpeta d'imatges del perfil no existeix.",
+        "notEjectable": "Aquesta unitat no es pot expulsar des d'aquí. Fes servir «Treure el maquinari amb seguretat» al Windows.",
+        "notEnoughSpace": "No hi ha prou espai a la memòria USB.",
+        "notFound": "S'ha desconnectat la memòria USB. El que s'havia copiat del tot hi és.",
+        "notReady": "La memòria USB no està a punt.",
+        "readOnly": "No es pot escriure a la memòria USB. Fes-ne servir una amb exFAT o FAT32.",
+        "timeout": "La memòria USB no ha respost a temps."
+      },
+      "files": {
+        "busy": "Ja s'està copiant alguna cosa. Espera que acabi.",
+        "intoItself": "Una carpeta no es pot posar dins d'ella mateixa.",
+        "notEnoughSpace": "No hi ha prou espai a la carpeta de destinació.",
+        "notFound": "La carpeta de destinació ja no existeix.",
+        "readOnly": "No es pot escriure en aquesta carpeta.",
+        "timeout": "La còpia ha trigat massa i s'ha aturat."
+      }
+    },
     "backendErrors": {
       "noReason": "El backend no ha indicat cap motiu.",
       "mountPark": "Error en aparcar",
       "mountUnpark": "Error en desaparcar",
       "mountHome": "Error en anar a la posició home",
+      "mountSetPark": "No s'ha pogut establir la posició d'aparcament",
+      "slewStop": "No s'ha pogut aturar la muntura",
+      "sequenceSkip": "Error en saltar al final",
       "mountTracking": "No s'ha pogut canviar el seguiment",
       "mountFlip": "Error en el Meridian Flip",
       "mountSlew": "Error en apuntar",
@@ -6228,6 +6678,8 @@
       "focuserStop": "No s'ha pogut aturar l'enfocador",
       "phd2AlgoParam": "PHD2 ha rebutjat el paràmetre de guiatge",
       "rotatorMove": "Error en moure el rotador",
+      "filterAdd": "No s'ha pogut afegir el filtre",
+      "filterRemove": "No s'ha pogut eliminar el filtre",
       "flatLight": "No s'ha pogut commutar la llum del panell de flats",
       "flatCover": "No s'ha pogut moure la tapa del panell de flats",
       "flatBrightness": "No s'ha pogut ajustar la brillantor del panell de flats",
@@ -6237,13 +6689,27 @@
       "capture": "Error en la captura",
       "captureAbort": "No s’ha pogut aturar l’exposició",
       "captureStart": "No s'ha pogut iniciar la captura",
+      "captureSave": "No s'ha pogut desar la imatge",
+      "cooling": "Error en refredar",
+      "warming": "Error en escalfar",
       "sequenceStart": "No s'ha pogut iniciar la seqüència",
       "guidingStart": "No s'ha pogut iniciar el guiatge",
       "autofocusStart": "No s'ha pogut iniciar l'autoenfocament",
       "autofocusStop": "No s'ha pogut cancel·lar l'autoenfocament",
+      "autofocusRun": "Error en l'enfocament automàtic",
       "binning": "No s'ha pogut canviar el binning",
+      "binningNotTaken": "La càmera no ha acceptat {mode} i ara està a {actual}.",
       "readout": "No s'ha pogut canviar el mode de lectura",
-      "switchSet": "No s'ha pogut ajustar l'interruptor"
+      "switchSet": "No s'ha pogut ajustar l'interruptor",
+      "guidingStop": "No s'ha pogut aturar el guiatge",
+      "guidingPictures": "No s'ha pogut iniciar la càmera de guiatge",
+      "guidingStar": "No s'ha pogut triar cap estrella de guiatge",
+      "rotatorStop": "No s'ha pogut aturar el rotador",
+      "deviceSetting": "No s'ha pogut desar la configuració",
+      "filterList": "No s'ha pogut canviar la llista de filtres",
+      "plateSolveFilter": "Torna a triar el filtre de plate solving, no s'ha pogut traslladar",
+      "trainedFlats": "Revisa els filtres dels flats entrenats, no s'han pogut traslladar tots",
+      "usbCopy": "No s'ha pogut copiar a la memòria USB"
     },
     "about": {
       "devChannelUnlocked": "Canal d'actualització dev desbloquejat.",
@@ -6396,7 +6862,7 @@
           "calibrate": "Calibra una vegada (uns 3 min)",
           "calibrateHint": "El telescopi es mou a un punt proper a l'equador celeste, on el calibratge és més precís, i hi aprèn com el mou el guiador. Només cal fer-ho una vegada: el calibratge es conserva per a totes les nits següents.",
           "confirmCalibrateTitle": "Calibrar el guiador?",
-          "confirmCalibrateMessage": "El telescopi es mou al punt de calibratge i el guiador hi calibra durant uns minuts. Després el guiatge s'atura de nou: el teu pla l'inicia a l'objectiu.",
+          "confirmCalibrateMessage": "El telescopi es mou al punt de calibratge i el guiador hi calibra durant uns minuts. Després el guiatge continua allà fins que el teu pla va a l'objectiu.",
           "calibrating": "Calibrant: això triga uns minuts.",
           "slewingToCalibration": "El telescopi es mou al punt de calibratge…",
           "calibratedHint": "Calibrat. El calibratge es conserva també per a les nits següents; el teu pla inicia el guiatge a cada objectiu per si sol.",
@@ -6650,6 +7116,7 @@
         "check": "Comprova",
         "hfr": "HFR",
         "noFrame": "encara cap imatge",
+        "noStars": "sense estrelles",
         "hfrChange": "{change} % respecte a abans",
         "guidingLevel": {
           "good": "excel·lent",
@@ -6663,7 +7130,8 @@
           "notGuiding": "El pla s'executa sense guiatge.",
           "guidingPoor": "El guiatge ({rms}″) és més gran que un píxel d'imatge ({scale}″): els estels es tornen borrosos. El vent, el balanç o un cable fluix en són causes habituals.",
           "hfrRising": "Els estels són un {change} % més grans que a les imatges anteriors. Potser l'enfocament s'ha desviat, o arriben rosada o núvols.",
-          "cooling": "El sensor és a {temp} °C en lloc de {target} °C."
+          "cooling": "El sensor és a {temp} °C en lloc de {target} °C.",
+          "starless": "Les últimes {count} imatges no mostren estrelles. Les causes habituals són núvols, rosada o un enfocament perdut."
         },
         "hfrNoBaseline": "primeres imatges",
         "lastPicture": "última imatge",
@@ -6698,6 +7166,7 @@
             "now": "Ara: mida de l'estel (HFR) {hfr}, {change} % comparat amb abans ({baseline}).",
             "nowFirst": "Es valora tan bon punt hi ha {count} imatges d'un filtre.",
             "nowNone": "Encara cap imatge.",
+            "nowStarless": "No s'han trobat estrelles a la imatge més recent. Les causes habituals són núvols, rosada o un enfocament perdut.",
             "limits": "Verd fins a un {good} % més grans, groc fins a un {ok} %, vermell per sobre.",
             "fix": "Si es posa vermell: torna a enfocar (autofocus). Si no ajuda, revisa si hi ha rosada a la part davantera del telescopi."
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "Primer acaba la nit",
       "shutdownAnyway": "Apaga igualment",
       "restartAnyway": "Reinicia igualment",
+      "noExposures": "La seqüència no fa cap imatge: no conté cap exposició.",
       "unsafe": "El monitor de seguretat indica que no és segur.",
       "mountNotConnected": "La muntura no està connectada.",
       "mountParked": "La muntura està aparcada i la seqüència no la desaparca.",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "El controlador està configurat i ha trobat diversos dispositius. Tria el teu a la llista de dispositius i toca \"Connecta\".",
       "appliedNoDevice": "El controlador està configurat, però encara no s'ha trobat cap dispositiu. Endolla'l, engega'l, actualitza la llista de dispositius, tria'l i toca \"Connecta\".",
       "openButton": "Troba el controlador: {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "Aquest dispositiu no està connectat.",
+      "allFunctions": "Totes les funcions"
+    },
+    "rigPage": {
+      "devices": "Dispositius",
+      "tools": "Eines",
+      "system": "Sistema i connectors",
+      "notConnected": "sense connectar",
+      "equipment": "Connecta i tria dispositius"
+    },
+    "equipmentPage": {
+      "inProfile": "En aquest perfil",
+      "notSetUp": "Sense configurar",
+      "device": "Dispositiu",
+      "openPage": "Obre la pàgina: {device}",
+      "settings": "Configuració de la connexió",
+      "locked": "Desconnecta el dispositiu per canviar aquests valors.",
+      "failed": "No ha funcionat. Torna-ho a provar."
     }
   },
   "plugins": {
@@ -7097,11 +7587,7 @@
       "tabs": {
         "network": "Xarxa",
         "services": "Serveis",
-        "pictures": "Imatges",
-        "system": "Sistema",
-        "indi": "INDI",
-        "software": "Programari",
-        "upgrade": "Actualitza"
+        "pictures": "Imatges"
       },
       "wifiTitle": "Configuració Wi-Fi",
       "wifiAdaptersTitle": "Assignació d'adaptadors Wi-Fi",
@@ -7293,13 +7779,7 @@
       "disconnectConfirmMessage": "Això desconnectarà la connexió Wi-Fi actual i tornarà a activar el punt d'accés. Vols continuar?",
       "updatesAvailable": "Actualitzacions disponibles ({count})",
       "updatesModalTitle": "Actualitzacions disponibles",
-      "updatesCheckedAt": "Comprovat a",
       "checkUpdates": "Comprova de nou",
-      "checkingUpdates": "Comprovant...",
-      "noUpdatesAvailable": "Cap actualització disponible",
-      "updatesPackage": "Paquet",
-      "updatesInstalled": "Instal·lat",
-      "updatesLatest": "Últim",
       "indi3rdpartyTitle": "Controladors INDI de tercers",
       "indi3rdpartyDescription": "Instal·la controladors INDI addicionals que no estan instal·lats actualment.",
       "indi3rdpartySearch": "Cerca",
@@ -7890,13 +8370,10 @@
     },
     "filebrowser": {
       "title": "Navegador de fitxers",
-      "subtitle": "Navega per les carpetes d'imatges i gestiona els fitxers capturats.",
-      "jumpToImagePath": "Ruta de desament d'imatges",
+      "jumpToImagePath": "Carpeta d'imatges",
       "goUp": "Puja",
       "refresh": "Actualitza",
       "imagesOnly": "Només imatges/FITS",
-      "directoriesCount": "Directoris: {count}",
-      "filesCount": "Fitxers: {count}",
       "newFolderPlaceholder": "Nom de la carpeta nova",
       "createFolder": "Crea la carpeta",
       "loading": "Carregant fitxers...",
@@ -7954,6 +8431,57 @@
         "header": "Capçalera (claus principals)",
         "unsupportedFile": "Aquest tipus de fitxer no es pot previsualitzar; es desarà al dispositiu.",
         "previewFailed": "No s'ha pogut generar la previsualització. Utilitza el botó de descàrrega per desar el fitxer."
+      },
+      "contents": "Carpetes: {directories}, fitxers: {files}",
+      "options": "Vista i carpeta nova",
+      "rename": "Canvia el nom",
+      "toUsb": "A USB",
+      "copyTo": "Copia",
+      "moveTo": "Mou",
+      "usb": {
+        "title": "Memòria USB {name}",
+        "free": "{free} de {total} lliures",
+        "preparing": "S'està preparant la memòria…",
+        "readOnly": "No es pot copiar res en aquesta memòria: està protegida contra escriptura o aquí no es pot escriure en el seu format, com el d'una memòria de Mac o Linux. Fes-ne servir una amb exFAT o FAT32.",
+        "unreadable": "No es pot llegir aquesta memòria. Potser cal formatar-la en un ordinador (exFAT o FAT32), cosa que n'esborra tot el contingut.",
+        "ejected": "Ja pots desconnectar la memòria.",
+        "counting": "S'estan cercant imatges noves…",
+        "newImages": "Imatges noves: {count} ({size})",
+        "allPresent": "Totes les imatges ja són a la memòria.",
+        "noImages": "Encara no hi ha imatges per copiar.",
+        "tooLarge": "Massa grans per a aquesta memòria, FAT32 permet 4 GB per fitxer: {count}",
+        "notAll": "No hi ha prou espai per a totes les imatges noves: {count} ({size}).",
+        "newestFit": "Les més recents hi caben: {count} ({size}).",
+        "full": "La memòria és plena.",
+        "copy": "Copia a la memòria USB",
+        "copyNewest": "Copia les més recents",
+        "eject": "Expulsa",
+        "ejecting": "S'està acabant…",
+        "checking": "S'està comprovant què hi ha de nou…",
+        "progress": "{files} de {totalFiles} fitxers, {done} de {total}",
+        "doNotUnplug": "No desconnectis encara la memòria. La còpia continua encara que tanquis l'aplicació.",
+        "done": "Copiades: {count} ({size})",
+        "failed": "No s'han pogut llegir: {count}",
+        "noRoom": "No hi han cabut: {count}",
+        "stillInUse": "Encara no s'ha pogut expulsar la memòria. Toca «Expulsa» abans de desconnectar-la.",
+        "canceled": "S'ha cancel·lat la còpia. El que s'ha copiat del tot es queda a la memòria.",
+        "lastDone": "L'última còpia ha acabat i s'ha expulsat la memòria. La pots desconnectar.",
+        "chooseDrive": "Quina memòria USB?",
+        "hintTitle": "S'ha detectat la memòria USB {name}",
+        "hintText": "Vols copiar-hi les teves imatges?",
+        "hintAction": "Mostra",
+        "finishedTitle": "Imatges copiades"
+      },
+      "transfer": {
+        "copyTitle": "Copia a una carpeta",
+        "moveTitle": "Mou a una carpeta",
+        "copyHere": "Copia aquí",
+        "moveHere": "Mou aquí",
+        "noFolders": "Aquí no hi ha carpetes.",
+        "copying": "S'està copiant…",
+        "moving": "S'està movent…",
+        "failedTitle": "No tot ha funcionat",
+        "someFailed": "No s'han pogut copiar o moure: {count}. Els originals encara hi són."
       }
     },
     "sequenceCreator": {
@@ -8376,32 +8904,21 @@
       }
     },
     "livestack": {
-      "beta_note": "Aquest connector encara està en desenvolupament i pot contenir alguns errors!",
       "target": "Objectiu",
       "available_filters": "Filtres disponibles",
-      "no_image_available": "No hi ha cap imatge disponible",
-      "start_and_select_filter": "Inicia el livestack i selecciona un filtre per veure les imatges",
-      "no_filter": "Sense filtre",
-      "no_filters_available": "No hi ha filtres disponibles per a aquest objectiu",
       "no_target": "Sense objectiu",
       "configuration_title": "Configuració del Livestack",
-      "drag_hint": "Arrossega",
       "show_rgb_only": "Mostra només la composició RGB",
       "track_stack_updates": "Mostra sempre l'última acumulació",
-      "empty_option": "Buit",
       "image_alt": "Imatge de livestack - {filter}",
-      "loading_image": "Carregant la imatge del livestack...",
       "reset": "Restableix l'acumulació",
       "errors": {
         "start_failed": "No s'ha pogut iniciar el livestack",
-        "start_exception": "Error en iniciar el livestack: {message}",
         "stop_failed": "No s'ha pogut aturar el livestack",
-        "stop_exception": "Error en aturar el livestack: {message}",
         "reset_failed": "No s'ha pogut restablir el livestack",
-        "reset_exception": "Error en restablir el livestack: {message}",
-        "loading_image": "Error en carregar la imatge: {message}",
-        "failed_to_load": "No s'ha pogut carregar la imatge del livestack",
-        "api_version_required": "Es requereix la versió {version} o superior de l'API"
+        "failed_to_load": "No s'ha pogut carregar la imatge de {filter}",
+        "api_version_required": "Es requereix la versió {version} o superior de l'API",
+        "reset_unsupported": "L'Advanced API instal·lada no pot suprimir l'acumulació"
       },
       "rgb": {
         "blue": "Canal blau",
@@ -8416,7 +8933,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "Visualització",
           "defaults": "Valors per defecte"
         },
         "loading": "Carregant la configuració del Livestack...",
@@ -8518,6 +9034,32 @@
           "path_not_responding": "La carpeta no respon (unitat de xarxa inaccessible?)",
           "profile_changed": "Mentrestant s'ha canviat el perfil. Torna a afegir el màster."
         }
+      },
+      "status": {
+        "running": "En execució",
+        "stopped": "Aturat",
+        "waiting": "Un moment…"
+      },
+      "frames": "{count} imatge | {count} imatges",
+      "start": "Inicia",
+      "stop": "Atura",
+      "latest": "Últim",
+      "menu": {
+        "title": "Més"
+      },
+      "empty": {
+        "stopped": "Encara no hi ha cap acumulació",
+        "stopped_hint": "Livestack suma les imatges mentre es capturen. Inicia'l aquí i després inicia la seqüència.",
+        "waiting": "S'espera la primera imatge",
+        "waiting_hint": "L'acumulació apareix quan la seqüència ha desat el primer light.",
+        "to_sequence": "A la seqüència",
+        "no_rgb": "Encara no hi ha cap acumulació RGB",
+        "no_rgb_hint": "Ara només es mostra la composició RGB. Els filtres individuals ja tenen acumulacions.",
+        "show_all": "Mostra tots els filtres"
+      },
+      "reset_confirm": {
+        "title": "Vols suprimir l'acumulació?",
+        "message": "Es descarten totes les acumulacions recollides fins ara, de cada objectiu i filtre. Les imatges desades es conserven."
       }
     },
     "narrowband": {
@@ -10484,12 +11026,6 @@
   },
   "loading": "carregant",
   "dialogs": {
-    "plateSolving": {
-      "time": "Temps",
-      "status": "Estat",
-      "error": "Distància d'error",
-      "rotation": "Rotació"
-    },
     "manualRotator": {
       "currentPosition": "Posició actual",
       "targetPosition": "Posició objectiu"
@@ -10507,16 +11043,20 @@
     "rotator": "Rotador",
     "guider": "Guiador",
     "sequence": "Seq.",
-    "monitoring": "Monitor",
     "flatWizard": "Flats",
-    "framing": "Enquadrament",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Configuració",
     "about": "Quant a",
     "home": "Inici",
     "plan": "Pla",
-    "target": "Objectiu"
+    "target": "Objectiu",
+    "more": "Més",
+    "overview": "Resum",
+    "today": "Avui",
+    "sky": "Cel",
+    "rig": "Equip",
+    "polar": "Polar (TPPA)"
   },
   "indi": {
     "config": {

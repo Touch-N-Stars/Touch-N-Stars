@@ -1,0 +1,17 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "images.solve",
+    "state": "succeeded",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "endedAt": "2026-12-25T21:30:30Z",
+    "result": {
+      "rightAscension": 311.25,
+      "declination": 44.5,
+      "positionAngle": 90.25,
+      "pixelScale": 3.25,
+      "radius": 1.5,
+      "flipped": false
+    }
+  }
+]

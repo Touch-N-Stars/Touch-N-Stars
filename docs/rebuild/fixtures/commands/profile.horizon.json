@@ -1,0 +1,9 @@
+{
+  "method": "GET",
+  "path": "/api/v3/profile/horizon",
+  "status": 200,
+  "answer": {
+    "Azimuths": [0, 90, 359, 360],
+    "Altitudes": [20, 15.5, 20, 20]
+  }
+}

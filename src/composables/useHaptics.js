@@ -44,6 +44,19 @@ function notifyError() {
   return run(() => Haptics.notification({ type: NotificationType.Error }));
 }
 
+// Ticks while a value runs past under the finger; start and end frame the gesture.
+function selectionStart() {
+  return run(() => Haptics.selectionStart());
+}
+
+function selectionTick() {
+  return run(() => Haptics.selectionChanged());
+}
+
+function selectionEnd() {
+  return run(() => Haptics.selectionEnd());
+}
+
 export function useHaptics() {
   return {
     tapLight,
@@ -51,5 +64,8 @@ export function useHaptics() {
     notifySuccess,
     notifyWarning,
     notifyError,
+    selectionStart,
+    selectionTick,
+    selectionEnd,
   };
 }

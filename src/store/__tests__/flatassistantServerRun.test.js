@@ -11,6 +11,7 @@ const { useSettingsStore } = await import('@/store/settingsStore');
 
 const original = {
   flatMultiStatus: apiService.flatMultiStatus,
+  flatMultiMode: apiService.flatMultiMode,
   flatRunConfirmCover: apiService.flatRunConfirmCover,
   getSetting: apiService.getSetting,
 };
@@ -87,6 +88,8 @@ test('a finished run is reported exactly once, also after the app was closed', a
   let status = runStatus();
   const flatsStore = setup(async () => ({ Response: status }));
   await flatsStore.fetchServerRunStatus({ force: true });
+  const open = useSettingsStore().openFlatRunIds;
+  assert.deepEqual(open, ['run-1']);
 
   status = runStatus({
     State: 'Finished',
@@ -114,41 +117,46 @@ test('a finished run is reported exactly once, also after the app was closed', a
   assert.equal(flatsStore.lastRun?.success, true);
   assert.equal(flatsStore.lastRun?.total, 40);
   assert.deepEqual(flatsStore.filterResults, { 0: 'success', 1: 'success' });
-  assert.deepEqual(useSettingsStore().seenFlatRunIds, ['run-1']);
+  assert.deepEqual(useSettingsStore().openFlatRunIds, []);
 
-  // Fresh app start: the same finished run must not be reported again.
-  const reported = useSettingsStore().seenFlatRunIds;
+  // The app was closed while the run ended: reported at the next start.
+  const reopened = setup(async () => ({ Response: status }));
+  useSettingsStore().openFlatRunIds = open;
+  await reopened.fetchServerRunStatus({ force: true });
+  assert.equal(reopened.lastRun?.total, 40);
+
+  // Fresh app start after that: the same finished run must not be reported again.
   const restarted = setup(async () => ({ Response: status }));
-  useSettingsStore().seenFlatRunIds = reported;
   await restarted.fetchServerRunStatus({ force: true });
   assert.equal(restarted.lastRun, null);
 });
 
-test('the backend copy of the flat settings does not bring a reported run back', async () => {
-  const status = runStatus({
-    RunId: 'run-new',
-    State: 'Finished',
-    Filters: [
-      {
-        FilterId: 0,
-        FilterName: 'L',
-        State: 'success',
-        Completed: 20,
-        Count: 20,
-        DarkState: 'none',
-      },
-    ],
-  });
-  const flatsStore = setup(async () => ({ Response: status }));
-  const settingsStore = useSettingsStore();
-  settingsStore.seenFlatRunIds = ['run-new'];
-  // Older apps mirrored the seen marker inside `flats` to the backend.
-  apiService.getSetting = async () => ({
-    Response: { Value: JSON.stringify({ lastSeenRunId: 'run-old' }) },
-  });
-  await settingsStore.loadFlatsSettings();
+test('an old run of the rig is not reported on a device that never saw it running', async () => {
+  const flatsStore = setup(async () => ({
+    Response: runStatus({ State: 'Finished', Phase: 'done', StopRequested: true }),
+  }));
   await flatsStore.fetchServerRunStatus({ force: true });
   assert.equal(flatsStore.lastRun, null);
+  assert.deepEqual(useSettingsStore().openFlatRunIds, []);
+});
+
+test('a run started here is reported even when it is over before its first status', async () => {
+  let status = runStatus({ RunId: 'run-old', State: 'Finished', Phase: 'done' });
+  const flatsStore = setup(async () => ({ Response: status }));
+  await flatsStore.fetchServerRunStatus({ force: true });
+  assert.equal(flatsStore.lastRun, null);
+
+  apiService.flatMultiMode = async () => {
+    status = runStatus({ RunId: 'run-new', State: 'Finished', Phase: 'done' });
+    return { Success: true };
+  };
+  await flatsStore.startServerRun({
+    mode: 'AutoExposure',
+    keepClosed: false,
+    darkCount: 0,
+    filters: [{ filterId: 0, count: 20 }],
+  });
+  assert.equal(flatsStore.lastRun?.completed, 5);
 });
 
 test('the cover question is asked once per run and the answer goes to the plugin', async () => {

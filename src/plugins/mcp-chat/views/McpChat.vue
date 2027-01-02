@@ -639,17 +639,15 @@ onUnmounted(disconnect);
 <style scoped>
 .chat-connected {
   height: calc(
-    100dvh - 82px - var(--subnav-offset, 0px) - var(--statusbar-height, 48px) -
+    100dvh - var(--nav-top) - var(--subnav-offset, 0px) - var(--statusbar-height, 48px) -
       env(safe-area-inset-bottom, 0px) - var(--stage-inset, 8px) - 32px
   );
 }
-@media (orientation: landscape) {
-  .chat-connected {
-    height: calc(
-      100dvh - var(--subnav-offset, 0px) - var(--statusbar-height, 48px) -
-        env(safe-area-inset-bottom, 0px) - 2 * var(--stage-inset, 8px) - 32px
-    );
-  }
+:root[data-orientation='landscape'] .chat-connected {
+  height: calc(
+    100dvh - var(--subnav-offset, 0px) - var(--statusbar-height, 48px) -
+      env(safe-area-inset-bottom, 0px) - 2 * var(--stage-inset, 8px) - 32px
+  );
 }
 @media (max-height: 600px) {
   .chat-connected {

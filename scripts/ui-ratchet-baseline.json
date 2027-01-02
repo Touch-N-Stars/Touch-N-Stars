@@ -1,11 +1,16 @@
 {
-  "legacyColors": 3852,
-  "rawNumberInputs": 134,
-  "pollingTimers": 26,
-  "adHocSpinners": 98,
+  "legacyColors": 3702,
+  "rawNumberInputs": 132,
+  "pollingTimers": 25,
+  "adHocSpinners": 84,
   "adHocOverlays": 30,
-  "rawOverlayZIndex": 63,
-  "webkitSelectionBlocks": 19,
+  "rawOverlayZIndex": 48,
+  "webkitSelectionBlocks": 16,
   "draggableWithoutFallbackOnBody": 2,
-  "forceFallback": 4
+  "forceFallback": 4,
+  "deviceHintsWithoutDevice": 1,
+  "backButtonListeners": 0,
+  "orientationMediaQueries": 4,
+  "advancedApiCalls": 120,
+  "directConnections": 6
 }

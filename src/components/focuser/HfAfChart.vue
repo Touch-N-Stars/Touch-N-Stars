@@ -1,5 +1,5 @@
 <template>
-  <div class="h-72 md:h-96">
+  <div class="h-[var(--af-chart-height,18rem)] md:h-[var(--af-chart-height,24rem)]">
     <canvas ref="canvas"></canvas>
   </div>
 </template>
@@ -8,6 +8,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Chart from 'chart.js/auto';
+import { positionMarker } from '@/utils/chartPositionMarker';
 
 // The HocusFocus AutoFocus chart, drawn the way its own AF panel draws it: points with HFR error bars,
 // outliers the fit rejected as red crosses, points outside the symmetric focus window as hollow rings,
@@ -15,6 +16,11 @@ import Chart from 'chart.js/auto';
 const props = defineProps({
   // Response of GET /hocusfocus/autofocus/last-run
   run: { type: Object, required: true },
+  // Where the focuser stands during the run, drawn as a line
+  position: { type: Number, default: null },
+  // Without the texts around it, for where the chart shares the screen with controls. The legend
+  // stays while points are marked as left out.
+  compact: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -175,12 +181,13 @@ function xRange() {
   const run = props.run;
   const values = (run.Points || []).map((p) => p.Position);
   if (isFiniteNumber(run.FinalFocusPoint?.Position)) values.push(run.FinalFocusPoint.Position);
+  if (props.position !== null) values.push(props.position);
   const finite = values.filter(isFiniteNumber);
   if (!finite.length) return {};
   const min = Math.min(...finite);
   const max = Math.max(...finite);
   const pad = (max - min || Math.abs(max) || 1) * 0.1;
-  return { min: min - pad, max: max + pad };
+  return { min: Math.floor(min - pad), max: Math.ceil(max + pad) };
 }
 
 // Vertical HFR ± σ whiskers on the measured points, horizontal ±σ(focus) on the final point.
@@ -229,9 +236,9 @@ const errorBars = {
   },
 };
 
-function axis(title) {
+function axis(title, display = true) {
   return {
-    title: { display: true, text: title, color: '#9ca3af' },
+    title: { display, text: title, color: '#9ca3af' },
     ticks: { color: '#9ca3af' },
     grid: { color: 'rgba(107, 114, 128, 0.15)' },
   };
@@ -256,9 +263,14 @@ function yTitle() {
   return props.run.Method === 'CONTRASTDETECTION' ? L('chart.contrast') : L('chart.hfr');
 }
 
+function showLegend() {
+  return !props.compact || (props.run.Points || []).some((p) => p.Rejected || p.Excluded);
+}
+
 function render() {
   if (!canvas.value) return;
   if (chart) {
+    chart.$position = props.position;
     chart.data.datasets = datasets();
     const x = xRange();
     const y = yRange();
@@ -267,19 +279,21 @@ function render() {
     chart.options.scales.y.min = y.min;
     chart.options.scales.y.max = y.max;
     chart.options.scales.y.title.text = yTitle();
+    chart.options.plugins.legend.display = showLegend();
     chart.update('none');
     return;
   }
   chart = new Chart(canvas.value, {
     type: 'scatter',
     data: { datasets: datasets() },
-    plugins: [errorBars],
+    plugins: [errorBars, positionMarker],
     options: {
       responsive: true,
       maintainAspectRatio: false,
       animation: { duration: 0 },
       plugins: {
         legend: {
+          display: showLegend(),
           labels: {
             color: '#e5e7eb',
             usePointStyle: true,
@@ -293,7 +307,7 @@ function render() {
         },
       },
       scales: {
-        x: { type: 'linear', ...axis(L('chart.focuserPosition')), ...xRange() },
+        x: { type: 'linear', ...axis(L('chart.focuserPosition'), !props.compact), ...xRange() },
         y: { ...axis(yTitle()), ...yRange() },
       },
     },
@@ -301,7 +315,7 @@ function render() {
 }
 
 onMounted(render);
-watch(() => props.run, render, { deep: true });
+watch(() => [props.run, props.position], render, { deep: true });
 onBeforeUnmount(() => {
   chart?.destroy();
   chart = null;

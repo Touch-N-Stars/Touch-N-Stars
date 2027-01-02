@@ -10,6 +10,7 @@
       ]"
       type="button"
       :aria-pressed="statusValue?.toString() || 'false'"
+      :aria-busy="pending"
     >
       <!-- What a screen reader announces: the caller's label, otherwise a generic "On/Off" -->
       <span class="sr-only">{{ label || t('common.onOff') }}</span>
@@ -20,6 +21,7 @@
           statusValue
             ? 'translate-x-6 bg-gradient-to-br from-accent to-accent-action'
             : 'translate-x-1 bg-gradient-to-br from-content to-content-faint',
+          pending ? 'animate-pulse' : '',
           'inline-block h-4 w-4 transform rounded-full shadow-sm transition-all duration-300 ease-out',
         ]"
       />
@@ -44,6 +46,11 @@ const props = defineProps({
     required: true,
   },
   disabled: {
+    type: Boolean,
+    default: false,
+  },
+  // The shown state is requested, but the device has not confirmed it yet
+  pending: {
     type: Boolean,
     default: false,
   },

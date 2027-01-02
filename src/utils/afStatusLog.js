@@ -21,8 +21,27 @@ export function classifyAfLogMessage(message) {
   return null;
 }
 
+/** Whether the run that ended with this line was cancelled, by whomever: said right before it. */
+export function wasAfCancelled(logs, finish) {
+  if (finish?.kind !== 'failed' || !Array.isArray(logs)) return false;
+  const end = new Date(finish.timestamp).getTime();
+  return logs.some((log) => {
+    if (!log?.message?.includes('AutoFocus cancelled')) return false;
+    const before = end - new Date(log.timestamp).getTime();
+    return before >= 0 && before < 5000;
+  });
+}
+
 function isFinish(kind) {
   return kind === 'complete' || kind === 'failed';
+}
+
+/** Time of the last line that ends a run, also when the next run has begun since. */
+export function lastAfFinishTime(logs) {
+  if (!Array.isArray(logs)) return null;
+  const ends = logs.filter((log) => isFinish(classifyAfLogMessage(log?.message)));
+  const timeOf = (log) => new Date(log.timestamp).getTime();
+  return ends.sort((a, b) => timeOf(a) - timeOf(b)).slice(-1)[0]?.timestamp ?? null;
 }
 
 /**

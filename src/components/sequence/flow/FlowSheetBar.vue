@@ -33,13 +33,13 @@
 </template>
 
 <script setup>
+import { onBeforeUnmount, onMounted } from 'vue';
 import { ChevronUpIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { useOrientation } from '@/composables/useOrientation';
 import FlowKindBadge from './FlowKindBadge.vue';
 
 // Above the sequence controls (controlSequence.vue): they sit at the same anchor and publish
-// their real height, which grows when the strip wraps to two rows on a narrow phone. The
-// fallback is one row: 64px buttons in a 6px padded strip. The bar keeps a small gap on top.
+// their real height. The fallback is one row of buttons. The bar keeps a small gap on top.
 const BAR_BOTTOM =
   'calc(var(--above-statusbar) + var(--status-panel-height) + var(--seq-controls-height, 4.75rem) + 0.5rem)';
 
@@ -51,4 +51,9 @@ defineProps({
 const emit = defineEmits(['expand', 'close']);
 
 const { isLandscape } = useOrientation();
+
+// What docks above the strip (JumpToRunningButton.vue) moves up by the bar and its gap.
+const root = document.documentElement;
+onMounted(() => root.style.setProperty('--seq-sheet-bar-height', '3.625rem'));
+onBeforeUnmount(() => root.style.removeProperty('--seq-sheet-bar-height'));
 </script>

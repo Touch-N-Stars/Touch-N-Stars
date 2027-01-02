@@ -22,7 +22,7 @@
         :max="600"
       />
       <SetPlateSolverBinning />
-      <div class="flex flex-row items-center justify-between w-full">
+      <div class="flex flex-row items-center justify-between w-full gap-3">
         <span class="flex items-center gap-1">
           <label for="astapLocation" class="text-xs sm:text-sm text-content">
             {{ $t('components.settings.plate_solver.ASTAPLocation') }}
@@ -38,7 +38,7 @@
           v-model="astapLocation"
           @change="setAstapLocation"
           type="text"
-          class="tns-input text-xs sm:text-sm w-48"
+          class="tns-input w-48! min-w-0 text-xs sm:text-sm"
           :class="statusClassAstapLocation"
           placeholder="C:\\Program Files\\astap\\astap.exe"
         />
@@ -61,14 +61,15 @@
         :modelValue="store.profileInfo.PlateSolveSettings.SearchRadius"
         :max="360"
       />
+      <!-- N.I.N.A. refuses to center with a tolerance of 0 -->
       <SettingInput
         labelKey="components.settings.plate_solver.Threshold"
         helpKey="components.settings.plate_solver.help.Threshold"
         settingKey="PlateSolveSettings-Threshold"
         :modelValue="store.profileInfo.PlateSolveSettings.Threshold"
-        :min="0"
+        :min="0.01"
         :max="999"
-        step="0.01"
+        :step="0.01"
       />
       <SettingInput
         labelKey="components.settings.plate_solver.RotationTolerance"
@@ -77,7 +78,7 @@
         :modelValue="store.profileInfo.PlateSolveSettings.RotationTolerance"
         :min="0"
         :max="360"
-        step="0.1"
+        :step="0.1"
       />
       <SettingInput
         labelKey="components.settings.plate_solver.MaxObjects"

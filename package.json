@@ -1,6 +1,6 @@
 {
   "name": "touch-n-stars",
-  "version": "6.8.0-beta9",
+  "version": "7.0.0-beta1",
   "private": true,
   "type": "module",
   "engines": {
@@ -85,7 +85,6 @@
     "vue-i18n": "11.4.6",
     "vue-router": "5.1.0",
     "vue-scroll-picker": "^2.0.1",
-    "vue3-moveable": "^0.28.0",
     "vuedraggable": "^4.1.0"
   },
   "devDependencies": {

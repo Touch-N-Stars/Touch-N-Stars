@@ -24,7 +24,8 @@ module.exports = {
         top: '1000', // topmost layer
         numberPad: '9998', // number pad overlay
         toast: '9999', // toast notifications
-        lock: '10000', // screen lock overlay - above literally everything else
+        lock: '10000', // screen lock overlay - above every other control
+        // 10001 and 10002: the two color layers of the red light mode (tailwind.css)
       },
     },
   },

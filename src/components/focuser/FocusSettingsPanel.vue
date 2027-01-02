@@ -43,12 +43,14 @@
           labelKey="components.focuser.settings.AutoFocusTotalNumberOfAttempts"
           settingKey="FocuserSettings-AutoFocusTotalNumberOfAttempts"
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusTotalNumberOfAttempts"
-          :max="50"
+          :min="1"
+          :max="5"
         />
         <SettingInput
           labelKey="components.focuser.settings.AutoFocusNumberOfFramesPerPoint"
           settingKey="FocuserSettings-AutoFocusNumberOfFramesPerPoint"
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusNumberOfFramesPerPoint"
+          :min="1"
           :max="50"
         />
       </div>
@@ -83,7 +85,7 @@
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusInnerCropRatio"
           :min="0.2"
           :max="1"
-          step="0.1"
+          :step="0.1"
         />
         <SettingInput
           labelKey="components.focuser.settings.AutoFocusOuterCropRatio"
@@ -91,7 +93,7 @@
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusOuterCropRatio"
           :min="0.2"
           :max="1"
-          step="0.1"
+          :step="0.1"
         />
         <SettingInput
           labelKey="components.focuser.settings.AutoFocusUseBrightestStars"
@@ -144,7 +146,8 @@
           labelKey="components.focuser.settings.AutoFocusBinning"
           settingKey="FocuserSettings-AutoFocusBinning"
           :modelValue="store.profileInfo.FocuserSettings.AutoFocusBinning"
-          max="9"
+          :min="1"
+          :max="4"
         />
         <!-- Hocus Focus brings its own timeout, fit and rejection thresholds (below) -->
         <template v-if="!hfActive">
@@ -160,7 +163,7 @@
             :modelValue="store.profileInfo.FocuserSettings.RSquaredThreshold"
             :min="0"
             :max="1"
-            step="0.1"
+            :step="0.1"
           />
           <SettingSelect
             labelKey="components.focuser.settings.AutoFocusFitFunction"

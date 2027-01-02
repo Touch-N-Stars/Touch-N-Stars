@@ -1,7 +1,55 @@
 <template>
-  <div class="flex flex-col gap-1.5 py-3" :class="compact ? 'py-2' : ''">
+  <div
+    class="flex flex-col gap-1.5"
+    :class="isRow ? '' : compact ? 'py-2' : 'py-3'"
+    :data-testid="`native-guider-row-${setting.name}`"
+  >
+    <!-- One line on the settings page: a switch works at once, anything else opens below -->
+    <div v-if="isRow" class="flex min-h-touch items-center gap-2">
+      <button
+        type="button"
+        class="flex min-h-touch min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
+        :aria-expanded="open"
+        @click="emit('toggle')"
+      >
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span v-if="caption" class="text-xs text-content-faint">{{ caption }}</span>
+          <span class="text-sm font-medium text-content break-words">
+            {{ axisLabel ? settingAxisLabel({ t, te }, setting) : label }}
+            <span
+              v-if="changed"
+              class="ml-1 inline-block h-2 w-2 rounded-full bg-accent align-middle"
+              role="img"
+              :aria-label="t('components.guider.native.settings.changed')"
+              :title="t('components.guider.native.settings.changed')"
+            ></span>
+          </span>
+        </span>
+        <span
+          v-if="type !== 'bool'"
+          class="max-w-[50%] shrink-0 text-right text-sm tabular-nums text-content-muted break-words"
+        >
+          {{ valueText }}
+        </span>
+        <ChevronDownIcon
+          class="h-4 w-4 shrink-0 text-content-faint transition-transform"
+          :class="{ 'rotate-180': open }"
+        />
+      </button>
+      <Spinner v-if="saving" size="sm" class="shrink-0 text-content-muted" />
+      <CheckIcon v-else-if="saved" class="h-5 w-5 shrink-0 text-status-ok" />
+      <toggleButton
+        v-if="type === 'bool'"
+        class="shrink-0"
+        :label="label"
+        :statusValue="Boolean(draft)"
+        :disabled="saving"
+        @update:statusValue="onToggle"
+      />
+    </div>
+
     <!-- Label row -->
-    <div class="flex items-start justify-between gap-2">
+    <div v-else class="flex items-start justify-between gap-2">
       <!-- action with options: one button per option (the option is the value that runs it),
            after a second tap to confirm -->
       <div v-if="type === 'action' && optionList.length" class="flex min-w-0 flex-col gap-1.5">
@@ -107,7 +155,7 @@
     </div>
 
     <!-- action: the button is in the label row -->
-    <template v-if="type === 'action'"></template>
+    <template v-if="type === 'action' || (isRow && (!open || type === 'bool'))"></template>
 
     <!-- bool -->
     <div v-else-if="type === 'bool'" class="flex min-h-touch items-center">
@@ -199,7 +247,13 @@
       @keydown.enter.prevent="onEnter"
     />
 
-    <!-- Hints / errors -->
+    <!-- Hints / errors: a problem shows also while the line is closed -->
+    <template v-if="isRow && open">
+      <p v-if="description" class="text-xs text-content-muted">{{ description }}</p>
+      <p v-if="setting.requiresReconnect" class="text-xs text-status-warn">
+        {{ t('components.guider.native.settings.requiresReconnect') }}
+      </p>
+    </template>
     <p v-if="error" class="text-xs text-status-danger break-words">{{ error }}</p>
     <p
       v-if="warning"
@@ -217,12 +271,12 @@
       }}
     </p>
     <div
-      v-if="!compact && (rangeHint || showReset)"
+      v-if="isRow ? open : !compact && (rangeHint || changed)"
       class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
     >
       <span v-if="rangeHint" class="text-xs text-content-faint tabular-nums">{{ rangeHint }}</span>
       <button
-        v-if="showReset"
+        v-if="changed"
         type="button"
         class="ml-auto flex min-h-touch items-center gap-1 text-xs text-accent"
         :disabled="saving"
@@ -242,8 +296,10 @@ import {
   ArrowPathIcon,
   ArrowUturnLeftIcon,
   CheckIcon,
+  ChevronDownIcon,
   ExclamationTriangleIcon,
 } from '@heroicons/vue/24/outline';
+import Spinner from '@/components/helpers/Spinner.vue';
 import toggleButton from '@/components/helpers/toggleButton.vue';
 import InfoModal from '@/components/helpers/infoModal.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
@@ -262,17 +318,36 @@ import {
   settingWarning,
   validateSettingValue,
 } from '@/utils/nativeGuider';
+import { settingAxisLabel, settingChanged, settingValueText } from '@/utils/nativeGuiderSettings';
 
 const props = defineProps({
   setting: { type: Object, required: true },
   compact: { type: Boolean, default: false },
+  /** One line with the value on the right; the control shows below it while xdg-open - opens a file or URL in the user's preferred application
+
+Synopsis
+
+xdg-open { file | URL }
+
+xdg-open { --help | --manual | --version }
+
+Use 'man xdg-open' or 'xdg-open --manual' for additional info.. */
+  row: { type: Boolean, default: false },
+  open: { type: Boolean, default: false },
+  /** Below the heading of its axis: the label without "RA" or "Dec". */
+  axisLabel: { type: Boolean, default: false },
+  /** Small line above the label (the group, in search results). */
+  caption: { type: String, default: '' },
 });
+const emit = defineEmits(['toggle']);
 
 const { t, te } = useI18n();
 const store = useNativeGuiderStore();
 
 const inputId = computed(() => `native-guider-setting-${props.setting.name}`);
 const type = computed(() => String(props.setting.type || 'string').toLowerCase());
+// An action is a button already
+const isRow = computed(() => props.row && type.value !== 'action');
 const isNumeric = computed(() => type.value === 'int' || type.value === 'double');
 const segmented = computed(() => isSegmentedSetting(props.setting));
 
@@ -363,19 +438,10 @@ const defaultLabel = computed(() => {
   return props.setting.unit ? `${value} ${props.setting.unit}` : String(value);
 });
 
-const showReset = computed(() => {
-  const def = props.setting.defaultValue;
-  if (def === null || def === undefined || def === '') return false;
-  if (type.value === 'bool') {
-    return String(def).toLowerCase() !== String(props.setting.value).toLowerCase();
-  }
-  if (isNumeric.value) {
-    const a = Number(String(def).replace(',', '.'));
-    const b = Number(String(props.setting.value).replace(',', '.'));
-    if (Number.isFinite(a) && Number.isFinite(b)) return Math.abs(a - b) > 1e-9;
-  }
-  return String(def) !== String(props.setting.value ?? '');
-});
+const changed = computed(() => settingChanged(props.setting));
+const valueText = computed(() =>
+  settingValueText({ t, te }, props.setting, effectiveDefault.value)
+);
 
 function isUnchanged(value) {
   if (type.value === 'bool') return Boolean(value) === Boolean(currentValue.value);

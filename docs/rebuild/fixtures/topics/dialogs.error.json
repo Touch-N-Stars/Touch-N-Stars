@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "dialogs.readFailed",
+    "message": "driver gone"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "Connected": false,
+  "Position": 0,
+  "StepSize": 0,
+  "Temperature": "NaN",
+  "IsMoving": false,
+  "IsSettling": false,
+  "TempComp": false,
+  "TempCompAvailable": false,
+  "CanReverse": false,
+  "Reverse": false,
+  "CanSetMaxStep": false,
+  "MaxStep": 0
+}

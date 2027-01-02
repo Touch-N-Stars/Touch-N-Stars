@@ -41,6 +41,7 @@ import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import { useToastStore } from '@/store/toastStore';
+import { isBackendRefusal } from '@/utils/backendErrors';
 import { AdjustmentsHorizontalIcon } from '@heroicons/vue/24/outline';
 import ProfilManagementModal from '@/components/profil/ProfilManagementModal.vue';
 import LoadingOverlay from '@/components/helpers/LoadingOverlay.vue';
@@ -99,7 +100,7 @@ async function updateProfile() {
       console.log('Profile successfully updated');
       await fetchProfiles();
       equipmentStore.triggerReload();
-    } else {
+    } else if (!response || isBackendRefusal(response)) {
       showSwitchError(response?.Error || '');
     }
   } catch (error) {

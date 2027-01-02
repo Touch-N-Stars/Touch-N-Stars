@@ -78,7 +78,7 @@
         />
         <RemoveFilter v-if="filters.length > 1" :filterId="index" zIndex="z-overlay-modal" />
       </div>
-      <button class="tns-btn-secondary" :disabled="addingFilter" @click="addFilter">
+      <button class="tns-btn-secondary" :disabled="addingFilter" @click="addFilter()">
         <PlusIcon class="w-5 h-5" />
         {{ t('components.setupWizard.filterWheel.addFilter') }}
       </button>
@@ -126,7 +126,7 @@
       />
     </div>
 
-    <!-- Filter wheel settings modal (same split as connectEquipment.vue).
+    <!-- Filter wheel settings modal (same split as DeviceConnectionSettings.vue).
          zIndex must clear the wizard overlay (z-overlay) but stay under the PINS
          upgrade overlay (z-dialog) - all of these teleport to body. -->
     <Modal :show="showFilterSettings" zIndex="z-overlay-modal" @close="showFilterSettings = false">
@@ -154,7 +154,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronDownIcon, PlusIcon } from '@heroicons/vue/24/outline';
-import apiService from '@/services/apiService';
+import { useFilterList } from '@/composables/useFilterList';
 import { apiStore } from '@/store/store';
 import { useEquipmentStore } from '@/store/equipmentStore';
 import Modal from '@/components/helpers/Modal.vue';
@@ -209,19 +209,7 @@ onMounted(async () => {
   equipmentStore.triggerReload();
 });
 
-const addingFilter = ref(false);
-
-async function addFilter() {
-  addingFilter.value = true;
-  try {
-    await apiService.filterAction('add-filter');
-    await store.fetchProfilInfos();
-  } catch (error) {
-    console.error('[SetupWizard] Error adding a filter:', error);
-  } finally {
-    addingFilter.value = false;
-  }
-}
+const { busy: addingFilter, add: addFilter } = useFilterList();
 
 function toggleNotFound() {
   showNotFound.value = !showNotFound.value;

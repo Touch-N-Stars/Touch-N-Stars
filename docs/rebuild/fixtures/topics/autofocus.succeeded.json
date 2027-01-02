@@ -1,0 +1,60 @@
+{
+  "running": false,
+  "lastRun": {
+    "result": "succeeded",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "startedBy": "app",
+    "endedAt": "2026-12-25T21:33:00Z",
+    "position": 12003,
+    "value": 2.1013,
+    "initialPosition": 12050,
+    "temperature": 4.75,
+    "filter": "L",
+    "method": "STARHFR",
+    "fit": "HYPERBOLIC",
+    "points": [
+      {
+        "position": 11900,
+        "value": 4.0125,
+        "error": 0.3512
+      },
+      {
+        "position": 12000,
+        "value": 2.105,
+        "error": 0.2001
+      },
+      {
+        "position": 12100,
+        "value": 3.9512,
+        "error": 0.3377
+      }
+    ],
+    "fits": {
+      "hyperbolic": {
+        "position": 12003,
+        "value": 2.1013,
+        "rSquared": 0.9987,
+        "formula": "y = 2.1013 * cosh(asinh((12003.25 - x) / 61.5))"
+      },
+      "quadratic": {
+        "position": 12001,
+        "value": 2.105,
+        "rSquared": 0.9654,
+        "formula": "y = 0.0001877 * x^2 + -4.5052 * x + 27033.3"
+      },
+      "gaussian": {
+        "position": 11998,
+        "value": 3.9001,
+        "formula": "y = 0.1 * exp(-1 * (x - 11998) * (x - 11998) / (2 * -9.1 * -9.1)) + 3.8"
+      },
+      "trendLines": {
+        "position": 12002,
+        "value": 1.9875,
+        "leftRSquared": 0.9912,
+        "rightRSquared": 0.9804,
+        "leftFormula": "y = -0.0190 * x + 230.1",
+        "rightFormula": "y = 0.0184 * x + -218.8"
+      }
+    }
+  }
+}

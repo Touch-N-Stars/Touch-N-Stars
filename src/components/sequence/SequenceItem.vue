@@ -1,5 +1,6 @@
 <template>
   <div
+    :data-sequence-item="item.Id"
     class="@container rounded-lg border transition-all duration-200"
     :class="[borderClass, hasChildren && depth > 0 ? depthLeftBorder : '', activeSectionRing]"
   >

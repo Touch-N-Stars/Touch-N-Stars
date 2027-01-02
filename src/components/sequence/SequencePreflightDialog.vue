@@ -14,11 +14,20 @@
           </li>
         </ul>
         <div class="flex justify-end gap-3">
-          <button class="tns-btn-secondary w-auto!" @click="$emit('answer', false)">
+          <button
+            v-if="offersEdit"
+            class="tns-btn-primary w-auto!"
+            data-testid="preflight-edit"
+            @click="editSequence"
+          >
+            {{ $t('components.overview.openSequence') }}
+          </button>
+          <button v-else class="tns-btn-secondary w-auto!" @click="$emit('answer', false)">
             {{ $t('general.cancel') }}
           </button>
           <button
-            class="tns-btn-primary w-auto!"
+            class="w-auto!"
+            :class="offersEdit ? 'tns-btn-secondary' : 'tns-btn-primary'"
             data-testid="preflight-start-anyway"
             @click="$emit('answer', true)"
           >
@@ -31,11 +40,31 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import Modal from '@/components/helpers/Modal.vue';
+import { useSimpleMode } from '@/composables/useSimpleMode';
 
-defineProps({
+const props = defineProps({
   // From useSequencePreflight(): { key, params }
   warnings: { type: Array, required: true },
 });
-defineEmits(['answer']);
+const emit = defineEmits(['answer']);
+
+const route = useRoute();
+const router = useRouter();
+const { active: simpleModeActive } = useSimpleMode();
+
+// Without a picture in it the sequence itself is what needs work
+const offersEdit = computed(
+  () =>
+    props.warnings.some(({ key }) => key === 'noExposures') &&
+    !simpleModeActive.value &&
+    route.path !== '/sequence'
+);
+
+function editSequence() {
+  emit('answer', false);
+  router.push('/sequence');
+}
 </script>

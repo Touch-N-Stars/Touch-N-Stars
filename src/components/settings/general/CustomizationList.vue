@@ -1,6 +1,7 @@
 <template>
-  <div class="bg-surface-1 rounded-card border border-line">
+  <div :class="{ 'bg-surface-1 rounded-card border border-line': !alwaysExpanded }">
     <button
+      v-if="!alwaysExpanded"
       @click="expanded = !expanded"
       class="w-full flex items-center justify-between p-4 text-left gap-3"
     >
@@ -57,7 +58,11 @@
       </svg>
     </button>
 
-    <div v-if="expanded" class="px-4 pb-4 flex flex-col gap-3">
+    <div
+      v-if="expanded || alwaysExpanded"
+      class="flex flex-col gap-3"
+      :class="{ 'px-4 pb-4': !alwaysExpanded }"
+    >
       <p class="text-xs text-content-muted">{{ hint }}</p>
 
       <draggable
@@ -74,7 +79,12 @@
             :class="{ 'opacity-50': isHidden(element.id) }"
           >
             <!-- Drag handle -->
-            <div class="drag-handle cursor-grab active:cursor-grabbing text-content-muted shrink-0">
+            <div
+              class="text-content-muted shrink-0"
+              :class="
+                element.pinned ? 'invisible' : 'drag-handle cursor-grab active:cursor-grabbing'
+              "
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="w-4 h-4"
@@ -94,6 +104,13 @@
             <!-- Label -->
             <span class="flex-1 text-sm text-white">
               {{ element.labelKey ? $t(element.labelKey) : element.label }}
+            </span>
+
+            <span
+              v-if="element.badgeKey"
+              class="shrink-0 rounded-chip bg-accent/15 px-2 py-0.5 text-xs text-accent"
+            >
+              {{ $t(element.badgeKey) }}
             </span>
 
             <!-- Always visible badge -->
@@ -130,9 +147,12 @@ import toggleButton from '@/components/helpers/toggleButton.vue';
 const props = defineProps({
   title: { type: String, required: true },
   hint: { type: String, required: true },
-  // Already in display order: [{ id, labelKey?, label?, alwaysVisible? }]
+  // Already in display order: [{ id, labelKey?, label?, alwaysVisible?, badgeKey?, pinned? }]
+  // A pinned entry has a fixed place, the parent puts it there. It can still be hidden.
   items: { type: Array, required: true },
   hiddenIds: { type: Array, default: () => [] },
+  // Only the list, without the card and its header to fold it
+  alwaysExpanded: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['reorder', 'toggle']);

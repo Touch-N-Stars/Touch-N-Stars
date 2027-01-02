@@ -1,24 +1,11 @@
 <template>
   <div>
-    <!-- Tab-Leiste: nur anzeigen wenn mehr als ein Tab verfügbar -->
-    <div
+    <SegmentTabs
       v-if="visibleTabs.length > 1"
-      class="sticky top-0 z-10 flex border-b border-line mb-2 bg-surface-1"
-    >
-      <button
-        v-for="tab in visibleTabs"
-        :key="tab.value"
-        class="px-4 py-2 text-sm font-semibold transition"
-        :class="
-          activeTab === tab.value
-            ? 'text-white border-b-2 border-accent'
-            : 'text-content-muted hover:text-white'
-        "
-        @click="activeTab = tab.value"
-      >
-        {{ tab.label }}
-      </button>
-    </div>
+      v-model="activeTab"
+      :tabs="visibleTabs"
+      class="mb-2"
+    />
 
     <settingsCamera
       v-show="activeTab === 'camera'"
@@ -46,6 +33,7 @@
 import { ref, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { apiStore } from '@/store/store';
+import SegmentTabs from '@/components/helpers/SegmentTabs.vue';
 import settingsCameraCooler from './settingsCameraCooler.vue';
 import changeFilter from '../filterwheel/changeFilter.vue';
 import settingsCamera from './settingsCamera.vue';

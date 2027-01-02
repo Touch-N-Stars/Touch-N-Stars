@@ -1,0 +1,8 @@
+{
+  "method": "GET",
+  "path": "/api/v3/images",
+  "status": 200,
+  "answer": {
+    "images": []
+  }
+}

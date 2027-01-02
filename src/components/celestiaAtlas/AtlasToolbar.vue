@@ -112,9 +112,9 @@ defineEmits(['focus-mount', 'toggle-follow', 'toggle-sheet']);
   position: absolute;
   z-index: 20;
   left: calc(0.5rem + env(safe-area-inset-left, 0px));
-  /* --atlas-side-inset keeps the bar clear of the landscape sheet column. */
-  right: calc(0.5rem + env(safe-area-inset-right, 0px) + var(--atlas-side-inset, 0px));
-  bottom: var(--above-statusbar);
+  /* --atlas-sheet-inset keeps the bar clear of the landscape sheet column. */
+  right: calc(0.5rem + env(safe-area-inset-right, 0px) + var(--atlas-sheet-inset, 0px));
+  bottom: var(--atlas-bar-bottom);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -152,8 +152,8 @@ defineEmits(['focus-mount', 'toggle-follow', 'toggle-sheet']);
     background-color 0.15s ease,
     color 0.15s ease;
 }
-/* Two lines at most: "Montierung zeigen" and friends do not fit one 50-60 px line on a
-   phone, and an ellipsis would leave both mount buttons reading "Montierun…". A single
+/* Two lines at most: some languages do not fit one 50-60 px line on a phone, and
+   an ellipsis would cut the word that matters. A single
    word longer than the button still breaks rather than clips (overflow-wrap). */
 .celestia-atlas-toolbar-label {
   max-width: 100%;
@@ -196,11 +196,53 @@ defineEmits(['focus-mount', 'toggle-follow', 'toggle-sheet']);
   .celestia-atlas-toolbar-group {
     gap: 0.125rem;
   }
+  .celestia-atlas-toolbar-button {
+    padding: 0;
+  }
+  .celestia-atlas-toolbar-label {
+    letter-spacing: -0.02em;
+  }
   .celestia-atlas-toolbar-clock-long {
     display: none;
   }
   .celestia-atlas-toolbar-clock-short {
     display: inline;
+  }
+}
+/* A phone held sideways: a rail at the right edge instead of a bar across the sky */
+@media (min-width: 560px) and (max-height: 480px) {
+  .celestia-atlas-toolbar {
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    left: auto;
+    flex-direction: column;
+    align-items: stretch;
+    width: var(--atlas-rail-width);
+    height: auto;
+  }
+  .celestia-atlas-toolbar-group {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .celestia-atlas-toolbar-button {
+    min-height: 0;
+    padding: 0;
+  }
+  .celestia-atlas-toolbar-label {
+    font-size: 0.5625rem;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .celestia-atlas-toolbar-clock-long {
+    display: none;
+  }
+  .celestia-atlas-toolbar-clock-short {
+    display: inline;
+  }
+}
+/* No room for words below the icons; every button keeps its name for screen readers */
+@media (min-width: 560px) and (max-height: 350px) {
+  .celestia-atlas-toolbar-label {
+    display: none;
   }
 }
 .celestia-atlas-toolbar-badge {

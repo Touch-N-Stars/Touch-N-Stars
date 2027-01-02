@@ -11,7 +11,10 @@
       :aria-label="title"
     >
       <header class="atlas-sheet-header">
-        <h3 class="min-w-0 flex-1 truncate text-sm font-semibold text-content">{{ title }}</h3>
+        <div class="min-w-0 flex-1">
+          <h3 class="truncate text-sm font-semibold text-content">{{ title }}</h3>
+          <slot name="subtitle" />
+        </div>
         <slot name="header-actions" />
         <button
           class="atlas-sheet-close"
@@ -72,7 +75,7 @@ const { isLandscape } = useOrientation();
 .atlas-sheet-landscape {
   top: calc(0.75rem + env(safe-area-inset-top, 0px));
   right: calc(0.75rem + env(safe-area-inset-right, 0px));
-  bottom: var(--above-statusbar);
+  bottom: var(--atlas-bar-bottom);
   width: var(--atlas-sheet-width, min(22rem, 50%));
 }
 .atlas-sheet-peek {

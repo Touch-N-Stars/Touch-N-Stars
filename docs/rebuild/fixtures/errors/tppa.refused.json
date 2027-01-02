@@ -1,0 +1,4 @@
+{
+  "code": "tppa.refused",
+  "message": "Telescope cannot move primary axis. This is required for the automated slews around the right ascension axis!"
+}

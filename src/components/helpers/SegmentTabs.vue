@@ -97,6 +97,9 @@ function onWheel(event) {
 let resizeObserver = null;
 
 onMounted(() => {
+  // A tab chosen from outside may start out of view
+  const selected = scrollRef.value?.querySelector('[aria-selected="true"]');
+  selected?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   nextTick(updateScrollIndicators);
   if (typeof ResizeObserver !== 'undefined' && scrollRef.value) {
     resizeObserver = new ResizeObserver(updateScrollIndicators);

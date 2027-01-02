@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/v3/focuser/settings",
+  "status": 200,
+  "answer": {
+    "StepSize": 1.25,
+    "IsStalled": false,
+    "MotorSpeeds": ["Fast", "Slow"],
+    "BeepOnMove": true,
+    "HeatingTemperature": 20.5
+  }
+}

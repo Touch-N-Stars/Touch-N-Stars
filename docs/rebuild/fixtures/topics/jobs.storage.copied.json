@@ -1,0 +1,19 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "storage.copy",
+    "state": "succeeded",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "endedAt": "2026-12-25T21:41:00Z",
+    "result": {
+      "drive": "b1f0c2d4e6a8-1",
+      "files": 140,
+      "bytes": 7000000000,
+      "present": 310,
+      "tooLarge": 0,
+      "noRoom": 0,
+      "failed": 0,
+      "ejected": true
+    }
+  }
+]

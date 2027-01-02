@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/api/v3/images/b1f0c2d4e6a8-1/prefix",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000414",
+    "prefix": "BAD_"
+  },
+  "status": 200,
+  "answer": {}
+}

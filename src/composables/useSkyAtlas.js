@@ -62,7 +62,7 @@ export function useSkyAtlas() {
     return true;
   }
 
-  /** Opens the atlas on what the framing store holds (framing assistant, target search). */
+  /** Opens the atlas on what the framing store holds (mount page). */
   function openFramingTarget() {
     const { RAangle: raDeg, DECangle: decDeg, selectedItem } = framingStore;
     // Nothing chosen or completely typed in yet: the atlas opens where it was.

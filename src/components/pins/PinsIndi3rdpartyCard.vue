@@ -1,17 +1,6 @@
 <template>
-  <div class="tns-card relative overflow-hidden">
-    <div class="absolute top-0 right-20 p-4 opacity-10 pointer-events-none">
-      <svg class="w-16 h-16 text-content" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M4 7h16M4 12h16M4 17h16"
-        />
-      </svg>
-    </div>
-
-    <div class="relative z-10 flex flex-col gap-4">
+  <div class="tns-card">
+    <div class="flex flex-col gap-4">
       <div class="flex flex-row items-start justify-between gap-2">
         <div class="min-w-0">
           <h3 class="tns-section-title mb-1">

@@ -11,6 +11,7 @@ window.localStorage = globalThis.localStorage;
 
 const { usePinsStore } = await import('@/store/pinsStore');
 const { usePluginStore } = await import('@/store/pluginStore');
+const { useStorageStore } = await import('@/store/storageStore');
 const { useShortcutsStore } = await import('@/plugins/sequence-shortcuts/store/shortcutsStore');
 const { useObservationPlanerStore } =
   await import('@/plugins/observationplaner/store/observationPlanerStore');
@@ -38,7 +39,18 @@ const CASES = [
     key: 'pins',
     kept: ['timeSyncEnabled', 'timeSyncChosen', 'suppressTimeWarning'],
   },
-  { name: 'plugin store', useStore: usePluginStore, key: 'pluginStore', kept: ['plugins'] },
+  {
+    name: 'plugin store',
+    useStore: usePluginStore,
+    key: 'pluginStore',
+    kept: ['plugins', 'switchedOnOnce'],
+  },
+  {
+    name: 'USB drives',
+    useStore: useStorageStore,
+    key: 'storageStore',
+    kept: ['dismissedId'],
+  },
   {
     name: 'sequence shortcuts',
     useStore: useShortcutsStore,

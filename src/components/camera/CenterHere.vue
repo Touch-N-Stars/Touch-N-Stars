@@ -1,338 +1,151 @@
 <template>
-  <div class="wrapper">
-    <!-- Hauptbild: wird responsiv skaliert -->
-    <img
-      ref="imageRef"
-      :src="imageStore.imageData"
-      alt="Captured Image"
-      class="main-image"
-      @load="onImageLoad"
-    />
-
-    <!-- Verschiebbare Box (Target) -->
+  <div :style="{ width: pictureWidth }">
+    <!-- A tap puts the target there; a drag moves it from where it is, so the finger does not
+         cover the star. -->
     <div
-      ref="targetRef"
-      class="target-box"
-      :style="{
-        left: position.x + 'px',
-        top: position.y + 'px',
-        width: boxSize + 'px',
-        height: boxSize + 'px',
-      }"
-    ></div>
-
-    <!-- Moveable-Komponente -->
-    <Moveable
-      ref="moveableRef"
-      :target="targetRef"
-      :draggable="true"
-      :rotatable="false"
-      :snappable="false"
-      @drag="onDrag"
-    />
-
-    <!-- Anzeige der berechneten RA/Dec -->
-    <div v-if="marker.ra !== null && marker.dec !== null" class="info-box">
-      <div>RA: {{ marker.ra }}</div>
-      <div>Dec: {{ marker.dec }}</div>
-    </div>
-  </div>
-  <div class="flex flex-col md:flex-row py-1 gap-1">
-    <div class="flex-1">
-      <ButtonSlewCenterRotate
-        class="w-full"
-        :raAngle="newRa"
-        :decAngle="newDec"
-        @finished="slewAndCenterFinished"
+      ref="pictureRef"
+      data-testid="center-picture"
+      class="relative overflow-hidden touch-none select-none cursor-crosshair"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="drag = null"
+    >
+      <img
+        :src="picture"
+        alt=""
+        draggable="false"
+        class="block w-full h-auto pointer-events-none"
+        @load="onImageLoad"
+      />
+      <div
+        data-testid="center-target"
+        class="target absolute w-12 h-12 -ml-6 -mt-6 pointer-events-none"
+        :style="{ left: `${(target.x + 0.5) * 100}%`, top: `${(target.y + 0.5) * 100}%` }"
+        aria-hidden="true"
       />
     </div>
+    <p
+      class="py-2 text-center text-sm tabular-nums text-content-muted"
+      data-testid="center-position"
+    >
+      <template v-if="position">
+        RA {{ degreesToHMS(position.ra) }} · Dec {{ degreesToDMS(position.dec) }}
+      </template>
+      <template v-else>–</template>
+    </p>
+    <ButtonSlewCenterRotate
+      :raAngle="position?.ra"
+      :decAngle="position?.dec"
+      :disabled="!position"
+      @finished="slewAndCenterFinished"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import Moveable from 'vue3-moveable';
+import { computed, ref } from 'vue';
+import { useElementSize } from '@vueuse/core';
 import { useCameraStore } from '@/store/cameraStore';
 import { useImagetStore } from '@/store/imageStore';
 import { apiStore } from '@/store/store';
 import { useFramingStore } from '@/store/framingStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { wait, degreesToHMS, degreesToDMS } from '@/utils/utils.js';
+import { degreesToHMS, degreesToDMS } from '@/utils/utils.js';
+import { solvedImagePoint } from '@/utils/solvedImage';
 import apiService from '@/services/apiService';
 import ButtonSlewCenterRotate from '../mount/ButtonSlewCenterRotate.vue';
+
+const props = defineProps({
+  // From useCaptureSettings(): what the pictures of the page are taken with
+  readForCapture: { type: Function, required: true },
+});
 
 const cameraStore = useCameraStore();
 const framingStore = useFramingStore();
 const store = apiStore();
-const settingsStore = useSettingsStore();
-const imageStore = useImagetStore();
 
-const baseRA = ref(100.0); // RA in Grad für Bildzentrum
-const baseDec = ref(20.0); // Dec in Grad für Bildzentrum
-const cameraRotationDeg = ref(15.0); // Kamera-Rotation in Grad
-const scaleDegPerPixel = ref(0.004); // Grad pro Pixel
+// The picture and its solution as they were on opening: centering takes pictures of its own.
+const picture = useImagetStore().imageData;
+const solve = cameraStore.plateSolveResult;
 
-// Refs für DOM-Elemente
-const imageRef = ref(null);
-const targetRef = ref(null);
-const moveableRef = ref(null);
+const pictureRef = ref(null);
+const { width, height } = useElementSize(pictureRef);
+const aspect = ref(1.5);
+// As wide as the screen allows while the button below stays on it, also on a phone held sideways
+const pictureWidth = computed(() => `min(88vw, calc((95dvh - 8rem) * ${aspect.value}))`);
 
-// Position & Größe der Target-Box
-const position = ref({ x: 0, y: 0 });
-const boxSize = 50; // px
-let resizeObserver = null;
-
-// Letzte berechnete RA/Dec
-const marker = ref({
-  ra: null,
-  dec: null,
-});
-const newRa = ref(0);
-const newDec = ref(0);
-
-onMounted(async () => {
-  await fetchFramingInfo();
-
-  window.addEventListener('resize', onWindowResize);
-
-  // Beobachtet die Bildgröße
-  resizeObserver = new ResizeObserver(() => {
-    console.log('Image size changed!');
-    onWindowResize();
-  });
-
-  if (imageRef.value) {
-    resizeObserver.observe(imageRef.value);
+function onImageLoad({ target: image }) {
+  if (image.naturalWidth && image.naturalHeight) {
+    aspect.value = image.naturalWidth / image.naturalHeight;
   }
+}
 
-  baseRA.value = cameraStore.plateSolveResult.Coordinates.RADegrees;
-  baseDec.value = cameraStore.plateSolveResult.Coordinates.Dec;
-  cameraRotationDeg.value = cameraStore.plateSolveResult.PositionAngle;
-  scaleDegPerPixel.value = cameraStore.plateSolveResult.Pixscale / 3600;
+// From the middle of the picture, as a share of its size: -0.5 to 0.5
+const target = ref({ x: 0, y: 0 });
+const position = computed(() =>
+  solvedImagePoint(
+    solve,
+    { x: target.value.x * width.value, y: target.value.y * height.value },
+    { width: width.value, height: height.value },
+    store.cameraInfo
+  )
+);
 
-  console.log(
-    baseRA.value,
-    baseDec.value,
-    'Winkel:',
-    cameraRotationDeg.value,
-    scaleDegPerPixel.value
-  );
+const TAP_SLOP_PX = 6;
+const drag = ref(null);
+const clamp = (share) => Math.min(0.5, Math.max(-0.5, share));
 
-  nextTick(() => {
-    centerTargetBox();
-  });
-});
+function onPointerDown(event) {
+  if (!event.isPrimary || framingStore.isSlewingAndCentering) return;
+  event.currentTarget.setPointerCapture?.(event.pointerId);
+  drag.value = { x: event.clientX, y: event.clientY, from: { ...target.value }, moved: false };
+}
 
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', onWindowResize);
-});
-async function fetchFramingInfo() {
-  try {
-    const data = await apiService.framingAction('info');
-    framingStore.framingInfo = data.Response;
-  } catch (error) {
-    console.error('Error fetching FramingInfo:', error);
+function onPointerMove(event) {
+  if (!drag.value || !event.isPrimary) return;
+  const dx = event.clientX - drag.value.x;
+  const dy = event.clientY - drag.value.y;
+  if (!drag.value.moved && Math.hypot(dx, dy) < TAP_SLOP_PX) return;
+  drag.value.moved = true;
+  target.value = {
+    x: clamp(drag.value.from.x + dx / width.value),
+    y: clamp(drag.value.from.y + dy / height.value),
+  };
+}
+
+function onPointerUp(event) {
+  if (!drag.value || !event.isPrimary) return;
+  if (!drag.value.moved) {
+    const rect = pictureRef.value.getBoundingClientRect();
+    target.value = {
+      x: clamp((event.clientX - rect.left) / rect.width - 0.5),
+      y: clamp((event.clientY - rect.top) / rect.height - 0.5),
+    };
   }
+  drag.value = null;
 }
 
 async function slewAndCenterFinished() {
-  console.log('slewAndCenter finished!');
-  await wait(500);
-  cameraStore.capturePhoto(
-    apiService,
-    settingsStore.camera.exposureTime,
-    settingsStore.camera.gain,
-    settingsStore.camera.useSolve
-  );
+  // A picture with another binning than chosen would be a surprise, the toast says why there is none
+  if (await cameraStore.binningRestored()) {
+    const { exposureTime, gain, solve } = props.readForCapture();
+    cameraStore.capturePhoto(apiService, exposureTime, gain, solve);
+  }
   cameraStore.slewModal = false;
   framingStore.showCenterModal = false;
-}
-
-function onImageLoad() {
-  centerTargetBox();
-}
-
-async function onWindowResize() {
-  centerTargetBox();
-  // RA/Dec Koordinaten neu berechnen
-  calculateRaDec();
-  await nextTick();
-  // 4. Moveable neu rendern
-  if (moveableRef.value) {
-    moveableRef.value.updateRect();
-  }
-}
-
-function centerTargetBox() {
-  const rect = imageRef.value?.getBoundingClientRect();
-  if (!rect) return;
-
-  position.value.x = rect.width / 2 - boxSize / 2;
-  position.value.y = rect.height / 2 - boxSize / 2;
-  calculateRaDec();
-}
-
-function onDrag(e) {
-  // e.delta → Verschiebung seit dem letzten Drag in px
-  position.value.x += e.delta[0];
-  position.value.y += e.delta[1];
-
-  // Box in Bildgrenzen halten (optional)
-  keepTargetInBounds();
-
-  // RA/Dec neu berechnen
-  calculateRaDec();
-}
-
-/**
- * Box an die Bildgrenzen anpassen
- */
-function keepTargetInBounds() {
-  const rect = imageRef.value?.getBoundingClientRect();
-  if (!rect) return;
-
-  const w = rect.width;
-  const h = rect.height;
-
-  // Klemmen
-  if (position.value.x < 0) position.value.x = 0;
-  if (position.value.y < 0) position.value.y = 0;
-  if (position.value.x > w - boxSize) position.value.x = w - boxSize;
-  if (position.value.y > h - boxSize) position.value.y = h - boxSize;
-}
-
-/**
- * calculateRaDec():
- * Ermittelt RA/Dec basierend auf Box-Position + Rotation.
- */
-async function calculateRaDec() {
-  const rect = imageRef.value?.getBoundingClientRect();
-  if (!rect) return;
-
-  let sensorWidth = store.cameraInfo.XSize;
-  let sensorHeight = store.cameraInfo.YSize;
-
-  if (!sensorWidth || !sensorHeight || sensorWidth <= 0 || sensorHeight <= 0) {
-    await fetchFramingInfo();
-    // framingInfo may be null/[] if the fetch failed or returned an empty
-    // envelope - guard the access so a failed framing call can't crash here.
-    sensorWidth = framingStore.framingInfo?.CameraWidth;
-    sensorHeight = framingStore.framingInfo?.CameraHeight;
-  }
-
-  // Without valid sensor dimensions the ratios below would be NaN and produce
-  // bogus RA/Dec - bail out instead of computing garbage coordinates.
-  if (!sensorWidth || !sensorHeight) {
-    console.warn('calculateRaDec: no valid sensor dimensions available, aborting');
-    return;
-  }
-
-  const displayedWidth = rect.width;
-  const ratioX = sensorWidth / displayedWidth;
-  const displayedHeight = rect.height;
-  const ratioY = sensorHeight / displayedHeight;
-
-  // Bildmitte
-  const centerX = rect.width / 2;
-  const centerY = rect.height / 2;
-
-  // Mittelpunkt der Box
-  const boxCenterX = position.value.x + boxSize / 2;
-  const boxCenterY = position.value.y + boxSize / 2;
-
-  // dx, dy relativ zur Bildmitte (dx nach rechts positiv, dy nach oben positiv)
-  let dx = boxCenterX - centerX;
-  let dy = centerY - boxCenterY; // invertiert
-
-  // Kamera-Rotationswinkel (in Radiant umrechnen)
-  const theta = (cameraRotationDeg.value * Math.PI) / 180;
-
-  // Drehung der Verschiebung (dx, dy) um den Winkel theta
-  const rotatedDx = dx * Math.cos(theta) - dy * Math.sin(theta);
-  const rotatedDy = dx * Math.sin(theta) + dy * Math.cos(theta);
-
-  const scaleDegPerPixelX = scaleDegPerPixel.value * ratioX;
-  const scaleDegPerPixelY = scaleDegPerPixel.value * ratioY;
-
-  // Offset DEC
-  const offsetDec = rotatedDy * scaleDegPerPixelX;
-
-  // RA-Korrektur (cos(dec))
-  let cosDec = Math.cos((baseDec.value * Math.PI) / 180);
-  if (Math.abs(cosDec) < 1e-8) cosDec = 1e-8;
-  const offsetRA = (rotatedDx * scaleDegPerPixelY) / cosDec;
-
-  // Final: RA, Dec
-  const ra = baseRA.value - offsetRA;
-  const dec = baseDec.value + offsetDec;
-
-  newRa.value = ra;
-  newDec.value = dec;
-
-  marker.value.ra = degreesToHMS(ra);
-  marker.value.dec = degreesToDMS(dec);
-  //console.log('RA', ra);
-  //console.log('Dec', dec);
 }
 </script>
 
 <style scoped>
-.wrapper {
-  /* Begrenze die Breite auf 80% der Viewport-Breite,
-     max. 800px, zentriere optional via margin */
-
-  width: 90vw;
-  margin: 0 auto;
-  position: relative;
-  z-index: 1;
-}
-
-.main-image {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.target-box {
-  position: absolute;
-  cursor: move;
-  user-select: none;
-  z-index: 2;
-}
-
-.box-text {
-  margin: auto;
-  color: red;
-  font-size: 10px;
-  text-align: center;
-}
-
-.info-box {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  background: rgba(0, 0, 0, 0.5);
-  padding: 6px 8px;
-  color: #fff;
-  border-radius: 4px;
-  font-size: 0.9rem;
-}
-
-.loader {
-  border: 2px solid #f3f3f3;
-  border-top: 2px solid #3498db;
-  border-radius: 50%;
-  width: 16px;
-  height: 16px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+/* Four strokes around a free middle: the star to be centered stays visible. */
+.target {
+  --stroke: var(--color-accent);
+  background:
+    linear-gradient(var(--stroke), var(--stroke)) center top / 2px 35% no-repeat,
+    linear-gradient(var(--stroke), var(--stroke)) center bottom / 2px 35% no-repeat,
+    linear-gradient(var(--stroke), var(--stroke)) left center / 35% 2px no-repeat,
+    linear-gradient(var(--stroke), var(--stroke)) right center / 35% 2px no-repeat;
+  border: 1px solid var(--stroke);
+  border-radius: 9999px;
 }
 </style>

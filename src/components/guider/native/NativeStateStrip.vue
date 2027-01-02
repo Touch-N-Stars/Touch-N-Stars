@@ -18,7 +18,36 @@
         >
       </div>
 
+      <!-- The one number that counts, large enough to read from the mount -->
+      <div
+        v-if="collapsible && guidingNow"
+        class="order-last flex w-full flex-wrap items-baseline gap-x-4 gap-y-1 short:order-none short:w-auto"
+      >
+        <span class="text-3xl font-bold tabular-nums" :class="rmsTone" data-testid="guider-rms"
+          >{{ fmt(rms.total, 2) }}″</span
+        >
+        <span class="text-sm tabular-nums text-content-muted">
+          RA <span class="font-semibold text-ra">{{ fmt(rms.ra, 2) }}″</span> · Dec
+          <span class="font-semibold text-dec">{{ fmt(rms.dec, 2) }}″</span>
+        </span>
+      </div>
+      <button
+        v-if="collapsible"
+        type="button"
+        class="ml-auto flex min-h-touch items-center gap-2 text-sm font-semibold text-content"
+        :aria-expanded="showDetails"
+        :aria-controls="detailsId"
+        data-testid="guider-details"
+        @click="detailsOpen = !detailsOpen"
+      >
+        {{ t('components.guider.native.strip.details') }}
+        <ChevronDownIcon
+          class="h-5 w-5 shrink-0 text-content-muted transition-transform"
+          :class="{ 'rotate-180': showDetails }"
+        />
+      </button>
       <span
+        v-if="showDetails"
         class="flex items-center gap-1 text-[11px] uppercase tracking-wider text-content-faint"
         :title="
           store.wsConnected
@@ -39,7 +68,7 @@
 
       <!-- Predictive algorithm still learning the sky and the mount -->
       <span
-        v-if="learning"
+        v-if="showDetails && learning"
         class="flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-semibold border border-accent/40 bg-accent/10 text-accent"
         :title="t('components.guider.native.strip.learningChipHint')"
         data-testid="native-guider-learning"
@@ -58,7 +87,7 @@
 
       <!-- Predictive RA learning the worm's periodic error (after the sky and the mount) -->
       <span
-        v-else-if="periodicLearning"
+        v-else-if="showDetails && periodicLearning"
         class="flex items-center gap-1.5 rounded-chip px-2.5 py-1 text-xs font-semibold border border-accent/40 bg-accent/10 text-accent"
         :title="t('components.guider.native.strip.periodicErrorChipHint')"
         data-testid="native-guider-learning-periodic-error"
@@ -79,7 +108,7 @@
 
       <!-- Dec backlash play model: learned play and gear side; a tap opens the details -->
       <NativeHelpTip
-        v-if="backlash"
+        v-if="showDetails && backlash"
         :title="t('components.guider.native.backlash.title')"
         :text="t('components.guider.native.backlash.help')"
         class="flex min-h-touch items-center gap-1.5 rounded-chip border border-line-strong bg-surface-2 py-1 pl-2.5 pr-5 text-xs font-semibold text-content"
@@ -126,6 +155,21 @@
       </div>
     </div>
 
+    <p v-if="weakStar" class="text-sm text-status-warn" data-testid="guider-weak-star">
+      {{ t('components.guider.native.strip.weakStar', { snr: fmt(primary?.snr, 1) }) }}
+    </p>
+
+    <!-- The mount is on its way to the calibration position; Stop cancels the slew -->
+    <p
+      v-if="store.summary.calibrationSlew"
+      class="flex items-center gap-2 text-sm text-accent"
+      role="status"
+      data-testid="native-guider-calibration-slew"
+    >
+      <Spinner size="sm" />
+      {{ t('components.guider.native.controls.calibrationSlewRunning') }}
+    </p>
+
     <!-- Live coaching hint (one at a time) -->
     <NativeHintChip />
 
@@ -150,7 +194,7 @@
 
     <!-- Live numbers. Each tile is a button that explains its value (no hover on touch);
          labels wrap to two lines instead of being cut off in longer languages. -->
-    <div class="grid grid-cols-4 gap-1.5">
+    <div v-if="showDetails" :id="detailsId" class="grid grid-cols-4 gap-1.5">
       <NativeHelpTip v-bind="help('rms')" class="tns-stat-tile min-h-12! px-2! pr-4! min-w-0">
         <span class="tns-stat-label whitespace-normal! line-clamp-2">{{
           t('components.guider.native.strip.rmsTotal')
@@ -271,15 +315,17 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   AcademicCapIcon,
+  ChevronDownIcon,
   CogIcon,
   ExclamationTriangleIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline';
 import Modal from '@/components/helpers/Modal.vue';
+import Spinner from '@/components/helpers/Spinner.vue';
 import NativeAlertDetail from './NativeAlertDetail.vue';
 import NativeDecBacklash from './NativeDecBacklash.vue';
 import NativeHelpTip from './NativeHelpTip.vue';
@@ -287,6 +333,7 @@ import NativeHintChip from './coach/NativeHintChip.vue';
 import NativeTimingBreakdown from './NativeTimingBreakdown.vue';
 import { apiStore } from '@/store/store';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
+import { guiderStatusText } from '@/utils/guiderStatusText';
 import { readStored, writeStored } from '@/utils/safeStorage';
 import {
   textOr,
@@ -306,12 +353,18 @@ import {
   severityTone,
   snrTone,
   stateTone,
-  windowRms,
+  nativeGuideRms,
 } from '@/utils/nativeGuider';
 
 const { t, te } = useI18n();
 const store = useNativeGuiderStore();
 const showError = ref(false);
+
+// On a phone only the error of the guiding shows, the other values open on demand
+const props = defineProps({ collapsible: { type: Boolean, default: false } });
+const detailsOpen = ref(false);
+const detailsId = useId();
+const showDetails = computed(() => !props.collapsible || detailsOpen.value);
 
 const status = computed(() => store.status);
 
@@ -348,32 +401,7 @@ const badgeClasses = computed(
     })[tone.value]
 );
 
-// Backend window statistics first; the client-side window of the last 100 steps covers
-// guiders/moments without stats (e.g. right after a reconnect).
-const rms = computed(() => {
-  const w = store.windowStats;
-  if (w && Number.isFinite(w.rmsTotalArcsec) && w.frames > 0) {
-    return {
-      total: w.rmsTotalArcsec,
-      ra: w.rmsRaArcsec,
-      dec: w.rmsDecArcsec,
-      totalPx: w.rmsTotalPx,
-      raPx: w.rmsRaPx,
-      decPx: w.rmsDecPx,
-    };
-  }
-  const recent = store.steps.slice(-100);
-  const arcsec = windowRms(recent, 'arcsec');
-  const px = windowRms(recent, 'px');
-  return {
-    total: arcsec.total,
-    ra: arcsec.ra,
-    dec: arcsec.dec,
-    totalPx: px.total,
-    raPx: px.ra,
-    decPx: px.dec,
-  };
-});
+const rms = computed(() => nativeGuideRms(store.windowStats, store.steps));
 
 // Imaging camera scale (″/px) from the profile: main camera pixel size and telescope focal length.
 const imageScale = computed(() => {
@@ -405,6 +433,10 @@ const rmsTone = computed(() => {
 });
 
 const snrToneValue = computed(() => snrTone(primary.value?.snr));
+// After a stop the guider keeps the values of the last star
+const weakStar = computed(
+  () => LOOP_STATES.includes(store.state) && snrToneValue.value === 'danger'
+);
 const snrTileClass = computed(() =>
   snrToneValue.value === 'danger'
     ? 'tns-stat-tile-danger'
@@ -434,7 +466,7 @@ const processingTileClass = computed(() => {
 });
 
 const calibrationStep = computed(() =>
-  store.state === 'Calibrating' ? store.status?.calibrationStep || '' : ''
+  store.state === 'Calibrating' ? guiderStatusText(t, store.status?.calibrationStep) : ''
 );
 const calibrationPercent = computed(() => {
   const p = store.status?.calibrationProgress;
@@ -442,7 +474,9 @@ const calibrationPercent = computed(() => {
   return Math.round(Math.min(100, Math.max(0, p <= 1 ? p * 100 : p)));
 });
 
-const settleText = computed(() => (store.isSettling ? store.status?.settleStatus || '' : ''));
+const settleText = computed(() =>
+  store.isSettling ? guiderStatusText(t, store.status?.settleStatus) : ''
+);
 
 // Only while guiding: what was learned is kept across stops, but the chip is about the running session.
 const guidingNow = computed(() =>

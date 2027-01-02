@@ -28,8 +28,14 @@ export const useLivestackStore = defineStore('livestackStore', {
     currentImageTarget: null,
     currentImageFilter: null,
     currentImageUrl: null,
+    currentImageRevision: null,
     lastImageUpdate: null,
+    // 'running', 'stopped', or 'waiting' while a start or stop is on its way
     status: 'stopped',
+    // The list of stacks was read at least once: what comes later is new
+    stacksRead: false,
+    // A stack was chosen by hand. Kept apart from the setting, which all devices of the rig share.
+    followPaused: false,
     resetSupported: true,
     // RGB combination (PINS only - on Windows the plugin has its own WPF wizard)
     rgbCandidates: [],
@@ -55,14 +61,20 @@ export const useLivestackStore = defineStore('livestackStore', {
     calibrationError: null,
   }),
   getters: {
-    currentCounter: (state) => {
-      console.log('Getting currentCounter for filter:', state.selectedFilter);
-      return state.selectedFilter?.count ?? '--';
-    },
+    // The stack on show: { target, filter, count, revision, updatedAt }
+    selectedStack: (state) =>
+      state.availableImages.find(
+        (img) =>
+          img.target === state.selectedTarget?.label && img.filter === state.selectedFilter?.label
+      ) ?? null,
 
     isTrackingStacks: () => {
       const settingsStore = useSettingsStore();
       return settingsStore.livestack?.isTrackingStacks ?? true;
+    },
+
+    isFollowing() {
+      return this.isTrackingStacks && !this.followPaused;
     },
 
     showFilters: () => {
@@ -117,6 +129,28 @@ export const useLivestackStore = defineStore('livestackStore', {
         settingsStore.livestack = { showFilters: true, isTrackingStacks: true };
       }
       settingsStore.livestack.isTrackingStacks = track;
+      this.followPaused = false;
+      this.followLatest();
+    },
+
+    // Shows the stack that got the last frame, if the user wants that
+    followLatest() {
+      if (!this.isFollowing) return;
+      const latest = this.activeImages.reduce(
+        (best, img) => (img.updatedAt && img.updatedAt >= (best?.updatedAt ?? 0) ? img : best),
+        null
+      );
+      // Several got one since the last look: no reason to leave the one on show
+      if (!latest || latest.updatedAt === this.selectedStack?.updatedAt) return;
+      this.selectTarget(latest.target);
+      this.selectFilter(latest.filter);
+    },
+
+    // Stays with this stack instead of going to the one with the last frame
+    choose({ target, filter }) {
+      this.followPaused = true;
+      if (target) this.selectTarget(target);
+      if (filter) this.selectFilter(filter);
     },
 
     selectTarget(targetLabel) {
@@ -139,29 +173,30 @@ export const useLivestackStore = defineStore('livestackStore', {
 
     // Update count for a specific target/filter from WebSocket event
     updateCountForTargetFilter(targetLabel, filterLabel, count) {
-      // Find or create target
-      let image = this.availableImages.find(
+      const image = this.availableImages.find(
         (img) => img.target === targetLabel && img.filter === filterLabel
       );
+      const updatedAt = Date.now();
       if (!image) {
-        this.availableImages.push({ target: targetLabel, filter: filterLabel, count });
+        this.availableImages.push({
+          target: targetLabel,
+          filter: filterLabel,
+          count,
+          revision: 0,
+          updatedAt,
+        });
       } else {
         image.count = count;
+        image.revision += 1;
+        image.updatedAt = updatedAt;
       }
 
       this.makeAvailableTargets();
       this.makeAvailableFilters();
-
-      if (this.isTrackingStacks) {
-        const filterAllowed = this.showFilters || filterLabel === 'RGB';
-        if (filterAllowed) {
-          this.selectTarget(targetLabel);
-          this.selectFilter(filterLabel);
-        }
-      }
+      this.followLatest();
     },
 
-    setCurrentImageUrl(imageUrl, target = null, filter = null) {
+    setCurrentImageUrl(imageUrl, target = null, filter = null, revision = null) {
       // Clean up previous image URL if it exists
       if (this.currentImageUrl) {
         URL.revokeObjectURL(this.currentImageUrl);
@@ -169,6 +204,7 @@ export const useLivestackStore = defineStore('livestackStore', {
       this.currentImageUrl = imageUrl;
       this.currentImageTarget = target;
       this.currentImageFilter = filter;
+      this.currentImageRevision = revision;
       this.lastImageUpdate = new Date().toISOString();
     },
 
@@ -179,46 +215,27 @@ export const useLivestackStore = defineStore('livestackStore', {
       this.currentImageUrl = null;
       this.currentImageTarget = null;
       this.currentImageFilter = null;
+      this.currentImageRevision = null;
       this.lastImageUpdate = null;
     },
-    shouldReloadImage(target, filter) {
-      // Reload if no image cached or target/filter changed
-      return (
-        !this.currentImageUrl ||
-        this.currentImageTarget !== target ||
-        this.currentImageFilter !== filter
-      );
-    },
-    forceReloadImage() {
-      // Force reload even if cached - used for websocket updates
-      return true;
-    },
-    toogleShowFilters() {
-      this.setShowFilters(!this.showFilters);
-    },
-
-    // Check image availability and initialize store state
+    // Reads which stacks there are. A failed request keeps the known ones.
     async checkImageAvailability() {
       try {
         const counts = await this.loadAllTargetFilterCounts();
+        if (!counts) return false;
         this.makeAvailableImages(counts);
-        if (this.selectedTarget && this.selectedFilter) {
-          return true;
-        }
+        this.followLatest();
+        return Boolean(this.selectedTarget && this.selectedFilter);
       } catch (error) {
         console.error('Error checking image availability:', error);
-        this.makeAvailableImages([]);
         return false;
       }
     },
 
-    // Fetch all target/filter/count tuples up front
+    // Fetch all target/filter/count tuples up front, null when they cannot be read
     async loadAllTargetFilterCounts() {
       const result = await apiService.livestackImageAvailable();
-      if (!result.Success || !Array.isArray(result.Response)) {
-        console.log('✗ API response not successful or Response not array');
-        return [];
-      }
+      if (!result?.Success || !Array.isArray(result.Response)) return null;
 
       const pairs = Array.from(
         new Map(
@@ -228,7 +245,6 @@ export const useLivestackStore = defineStore('livestackStore', {
         ).values()
       );
 
-      console.log(`Fetching counts for ${pairs.length} target/filter pairs`);
       const counts = await Promise.all(
         pairs.map(async ({ target, filter }) => {
           try {
@@ -255,7 +271,20 @@ export const useLivestackStore = defineStore('livestackStore', {
       const normalized = Array.isArray(counts)
         ? counts.filter((c) => c && c.target && c.filter)
         : [];
-      this.availableImages = normalized;
+      const now = Date.now();
+      // Another count means another picture; the revision makes the page load it
+      this.availableImages = normalized.map(({ target, filter, count }) => {
+        const known = this.availableImages.find(
+          (img) => img.target === target && img.filter === filter
+        );
+        if (!known) {
+          const updatedAt = this.stacksRead ? now : null;
+          return { target, filter, count, revision: 0, updatedAt };
+        }
+        if (count === '--' || count === known.count) return known;
+        return { ...known, count, revision: known.revision + 1, updatedAt: now };
+      });
+      this.stacksRead = true;
       this.makeAvailableTargets();
       this.makeAvailableFilters();
     },
@@ -270,9 +299,10 @@ export const useLivestackStore = defineStore('livestackStore', {
       this.availableTargets = Array.from(targetsMap.values()).toSorted((a, b) =>
         a.label.localeCompare(b.label)
       );
-      if (this.selectedTarget == null) {
-        this.selectedTarget = this.availableTargets[0] || null;
-      }
+      this.selectedTarget =
+        this.availableTargets.find(({ label }) => label === this.selectedTarget?.label) ??
+        this.availableTargets[0] ??
+        null;
     },
 
     makeAvailableFilters() {
@@ -287,19 +317,17 @@ export const useLivestackStore = defineStore('livestackStore', {
       const targetLabel = target?.label ?? target;
       const filterLabel = filter?.label ?? filter;
       if (!targetLabel || !filterLabel) return;
-      try {
-        const info = await apiService.livestackImageInfo(targetLabel, filterLabel);
-        if (info && info.Success && info.Response) {
-          const count = info.Response.IsMonochrome
-            ? (info.Response.StackCount ?? '--')
-            : `${info.Response.RedStackCount} | ${info.Response.GreenStackCount} | ${info.Response.BlueStackCount}`;
-          this.updateCountForTargetFilter(targetLabel, filterLabel, count);
-        } else {
-          console.log('livestackImageInfo returned no info for', targetLabel, filterLabel);
-        }
-      } catch (err) {
-        console.error('Error fetching livestack image info:', err);
+      const info = await apiService.livestackImageInfo(targetLabel, filterLabel);
+      let count = this.availableImages.find(
+        (img) => img.target === targetLabel && img.filter === filterLabel
+      )?.count;
+      if (info?.Success && info.Response) {
+        count = info.Response.IsMonochrome
+          ? info.Response.StackCount
+          : `${info.Response.RedStackCount} | ${info.Response.GreenStackCount} | ${info.Response.BlueStackCount}`;
       }
+      // Without a count the picture is new all the same
+      this.updateCountForTargetFilter(targetLabel, filterLabel, count ?? '--');
     },
 
     // Collect filters for a given target from the current tuples

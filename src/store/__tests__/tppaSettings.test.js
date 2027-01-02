@@ -177,6 +177,8 @@ test('setRunning() no longer triggers a settings save', async (t) => {
     return { StatusCode: 200 };
   };
 
+  // Ends the watch over the run, which would keep the test process alive
+  t.after(() => tppaStore.clearRun());
   tppaStore.setRunning(true);
 
   assert.equal(tppaStore.isRunning, true);

@@ -1,0 +1,4 @@
+{
+  "code": "dome.mountNotConnected",
+  "message": "The profile wants a parked mount, and none is connected"
+}

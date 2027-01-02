@@ -1,6 +1,12 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <!-- Header: Basic/Advanced toggle + refresh (full sheet only) -->
+  <div ref="root" class="flex flex-col gap-3">
+    <!-- Header: search, reload, Basic/Advanced (full sheet only) -->
+    <SearchField
+      v-if="!namesMode && (twoPanes || !current)"
+      v-model="query"
+      :label="t('components.settings.overview.search')"
+      data-testid="native-guider-settings-search"
+    />
     <div v-if="!namesMode" class="flex items-center gap-2">
       <div
         class="flex flex-1 rounded-control border border-line-strong bg-surface-2 p-1"
@@ -111,74 +117,145 @@
       </div>
     </div>
 
-    <!-- Grouped sheet -->
-    <template v-else>
-      <section
-        v-for="group in groups"
-        :key="group.group"
-        class="rounded-card border border-line bg-surface-1"
+    <!-- Search results over all groups, advanced settings included -->
+    <div v-else-if="query.trim()" class="flex flex-col gap-3">
+      <button
+        v-for="entry in foundGroups"
+        :key="entry.id"
+        type="button"
+        class="tns-btn-secondary justify-between!"
+        @click="openGroup(entry.id)"
       >
-        <button
-          type="button"
-          class="flex min-h-touch w-full items-center justify-between gap-2 px-4 text-left"
-          :aria-expanded="!collapsed[group.group]"
-          @click="toggleGroup(group.group)"
-        >
-          <span class="text-sm font-semibold uppercase tracking-wide text-content">
-            {{ groupLabel(group.group) }}
-            <span class="ml-1 text-xs font-normal normal-case text-content-faint">
-              {{ group.settings.length + (group.group === 'Dither' ? SETTLE_FIELD_COUNT : 0) }}
-            </span>
-          </span>
-          <ChevronDownIcon
-            class="h-5 w-5 shrink-0 text-content-muted transition-transform"
-            :class="{ '-rotate-90': collapsed[group.group] }"
-          />
-        </button>
-        <div v-show="!collapsed[group.group]" class="flex flex-col divide-y divide-line px-4 pb-1">
+        {{ entry.title }}
+        <ChevronRightIcon class="h-5 w-5 shrink-0" />
+      </button>
+      <div
+        v-if="found.length"
+        class="flex flex-col divide-y divide-line rounded-card border border-line bg-surface-1 px-4"
+      >
+        <template v-for="group in found" :key="group.group">
           <NativeSettingField
             v-for="setting in group.settings"
             :key="setting.name"
             :setting="setting"
-            :compact="compact"
+            :caption="groupLabel(group.group)"
+            :open="openSetting === setting.name"
+            row
+            @toggle="toggleSetting(setting.name)"
           />
-          <!-- Settle criteria: NINA profile settings, not the guider's own, so they are
-               shown in Basic too. They used to be reachable only from the equipment page. -->
-          <div v-if="group.group === 'Dither'" class="flex flex-col gap-2 py-3">
+        </template>
+      </div>
+      <p v-else-if="!foundGroups.length" class="p-4 text-center text-sm text-content-muted">
+        {{ t('components.settings.overview.empty') }}
+      </p>
+    </div>
+
+    <!-- Overview of the groups; the open one takes its place, or stands next to it -->
+    <div v-else :class="twoPanes ? 'grid grid-cols-[20rem_minmax(0,1fr)] items-start gap-4' : ''">
+      <div v-if="twoPanes || !current" data-testid="native-guider-settings-overview">
+        <OverviewNav
+          v-if="overview.length"
+          :blocks="[{ id: 'guider', entries: overview }]"
+          :activeId="twoPanes ? current?.id : null"
+          testPrefix="native-guider-group"
+          @open="openGroup"
+        />
+        <p v-else-if="!store.settingsLoading" class="p-4 text-center text-sm text-content-muted">
+          {{ t('components.guider.native.settings.empty') }}
+        </p>
+      </div>
+
+      <section v-if="current" class="flex min-w-0 flex-col gap-3">
+        <OverviewBack
+          v-if="!twoPanes"
+          :title="current.title"
+          data-testid="native-guider-settings-back"
+          @click="close"
+        />
+        <h3 v-else class="text-base font-semibold text-content">{{ current.title }}</h3>
+
+        <NativeDarkLibrary v-if="current.id === DARKS" />
+        <div
+          v-for="section in current.sections"
+          :key="section.axis ?? 'all'"
+          class="flex flex-col gap-1"
+        >
+          <h4 v-if="section.axis" class="tns-section-title">
+            {{ t(`components.guider.native.settings.axes.${section.axis}`) }}
+          </h4>
+          <div
+            class="flex flex-col divide-y divide-line rounded-card border border-line bg-surface-1 px-4"
+          >
+            <NativeSettingField
+              v-for="setting in section.settings"
+              :key="setting.name"
+              :setting="setting"
+              :open="openSetting === setting.name"
+              :axisLabel="section.axis === 'ra' || section.axis === 'dec'"
+              row
+              @toggle="toggleSetting(setting.name)"
+            />
+          </div>
+        </div>
+        <!-- Settle criteria: settings of the N.I.N.A. profile, not the guider's own, so they are
+             shown in Basic too -->
+        <div v-if="current.id === 'Dither'" class="flex flex-col gap-1">
+          <h4 class="tns-section-title">{{ t('components.guider.native.settings.settle') }}</h4>
+          <div class="flex flex-col gap-3 rounded-card border border-line bg-surface-1 p-4">
             <p class="text-xs text-content-muted">
               {{ t('components.guider.native.settings.settleHint') }}
             </p>
             <SettingsSettle embedded />
           </div>
-          <!-- The guide camera's device options belong to the camera group. Gain, offset and
-               binning are left out: the guider has them as settings of its own above. -->
-          <GuideCameraSettings
-            v-if="group.group === 'Camera' && hasGuideCameraSlot"
-            :showExposure="false"
-            class="py-3"
-          />
         </div>
+        <!-- The device options of the guide camera. Gain, offset and binning are left out: the
+             guider has them as settings of its own above. -->
+        <GuideCameraSettings
+          v-if="current.id === 'Camera' && hasGuideCameraSlot"
+          :showExposure="false"
+          class="rounded-card border border-line bg-surface-1 p-4 empty:hidden"
+        />
       </section>
-
-      <div
-        v-if="!store.settingsLoading && !store.settingsError && !groups.length"
-        class="p-4 text-center text-sm text-content-muted"
-      >
-        {{ t('components.guider.native.settings.empty') }}
-      </div>
-
-      <NativeDarkLibrary v-if="!store.settingsError" />
-    </template>
+    </div>
   </div>
 </template>
 
+<script>
+// Outside of setup, so it outlives the page: turning a tablet builds the page anew, and the open
+// group stays open.
+let lastGroup = null;
+</script>
+
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ArrowPathIcon, ChevronDownIcon, ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
+import {
+  ArrowPathIcon,
+  ChevronRightIcon,
+  ExclamationTriangleIcon,
+} from '@heroicons/vue/24/outline';
+import { useOverview } from '@/composables/useOverview';
+import OverviewBack from '@/components/helpers/OverviewBack.vue';
+import OverviewNav from '@/components/helpers/OverviewNav.vue';
+import SearchField from '@/components/helpers/SearchField.vue';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
 import { useToastStore } from '@/store/toastStore';
-import { textOr, groupSettings, settingApplies, withGroup } from '@/utils/nativeGuider';
+import {
+  textOr,
+  groupSettings,
+  sentinelEffectiveValue,
+  settingApplies,
+  settingLabel,
+  withGroup,
+} from '@/utils/nativeGuider';
+import {
+  searchSettings,
+  settingChanged,
+  settingSections,
+  settingValueText,
+  summarySettings,
+} from '@/utils/nativeGuiderSettings';
+import { matchesQuery } from '@/utils/textSearch';
 import { readStored, writeStored } from '@/utils/safeStorage';
 import NativeSettingField from '@/components/guider/native/NativeSettingField.vue';
 import NativeDarkLibrary from '@/components/guider/native/NativeDarkLibrary.vue';
@@ -190,6 +267,8 @@ const props = defineProps({
   /** Render only these settings, in this order, as a flat list (wizard / connect dialog). */
   names: { type: Array, default: null },
   compact: { type: Boolean, default: false },
+  /** Room for the overview and the open group side by side. */
+  twoPanes: { type: Boolean, default: false },
 });
 
 const { t, te } = useI18n();
@@ -212,7 +291,15 @@ const mainStore = apiStore();
 const hasGuideCameraSlot = computed(() => Boolean(mainStore.profileInfo?.GuideCameraSettings));
 
 const advanced = ref(readStored(ADVANCED_KEY, 'false') === 'true');
-const collapsed = reactive({});
+const query = ref('');
+const root = ref(null);
+const { opened, open, close } = useOverview(root, {
+  twoPanes: () => props.twoPanes,
+  covered: () => Boolean(query.value.trim()),
+  initial: lastGroup,
+});
+// Name of the one setting whose control is open
+const openSetting = ref(null);
 
 const namesMode = computed(() => Array.isArray(props.names) && props.names.length > 0);
 
@@ -222,9 +309,6 @@ const namedSettings = computed(() => {
     .map((name) => store.settings.find((s) => s.name === name))
     .filter((s) => s && settingApplies(s, store.settings));
 });
-
-// Settle pixels, minimum settle time and timeout (settingsSettle.vue).
-const SETTLE_FIELD_COUNT = 3;
 
 // No Dither group while the settings failed to load: the error box explains the empty sheet.
 const groups = computed(() => {
@@ -243,14 +327,84 @@ function setAdvanced(value) {
   writeStored(ADVANCED_KEY, value);
 }
 
-function toggleGroup(group) {
-  collapsed[group] = !collapsed[group];
-}
-
 function groupLabel(group) {
   const key = `components.guider.native.settings.groups.${group}`;
   return textOr({ t, te }, key, group);
 }
+
+// Entry of the overview that is no group of the backend
+const DARKS = 'DarkLibrary';
+
+// "RA Predictive · Dec Predictive", "Exposure 2 s · Gain Default (120)"
+function summaryOf(group) {
+  return summarySettings(group)
+    .map((setting) => {
+      const effective = sentinelEffectiveValue(
+        setting.name,
+        mainStore.profileInfo?.GuideCameraSettings,
+        mainStore.guideCameraInfo
+      );
+      const axis = { RaAlgorithm: 'ra', DecAlgorithm: 'dec' }[setting.name];
+      const name = axis
+        ? t(`components.guider.native.settings.axes.${axis}`)
+        : settingLabel({ t, te }, setting);
+      return `${name} ${settingValueText({ t, te }, setting, effective)}`;
+    })
+    .join(' · ');
+}
+
+const changedText = (count) =>
+  count ? t('components.guider.native.settings.changedCount', { count }) : '';
+
+const overview = computed(() => {
+  if (store.settingsError && !groups.value.length) return [];
+  const list = groups.value.map((group) => ({
+    id: group.group,
+    title: groupLabel(group.group),
+    summary: summaryOf(group),
+    badge: changedText(group.settings.filter(settingChanged).length),
+    sections: group.settings.length ? settingSections(group.settings) : [],
+  }));
+  if (!store.settingsError && store.settings.length) {
+    const title = t('components.guider.native.darks.title');
+    const summary = store.darksRunning
+      ? t('components.guider.native.darks.statusCapturing')
+      : store.status?.darkLibrary || '';
+    list.push({ id: DARKS, title, summary, sections: [] });
+  }
+  return list;
+});
+
+// Side by side there is always one open
+const current = computed(
+  () =>
+    overview.value.find(({ id }) => id === opened.value) ??
+    (props.twoPanes ? overview.value[0] : undefined)
+);
+
+const found = computed(() => searchSettings({ t, te }, store.settings, query.value));
+// Settling, the dark library and the camera options are no settings of the guider: their group is
+const foundGroups = computed(() =>
+  overview.value.filter(({ id, title }) => {
+    const settle = id === 'Dither' ? t('components.guider.native.settings.settle') : '';
+    return matchesQuery(query.value, [title, settle]);
+  })
+);
+
+function toggleSetting(name) {
+  openSetting.value = openSetting.value === name ? null : name;
+}
+watch(query, () => (openSetting.value = null));
+
+function openGroup(id) {
+  query.value = '';
+  openSetting.value = null;
+  open(id);
+}
+watch(opened, (id) => {
+  lastGroup = id;
+  openSetting.value = null;
+});
 
 onMounted(() => {
   store.loadSettings();

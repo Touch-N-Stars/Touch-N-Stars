@@ -13,6 +13,11 @@ export function isBackendRefusal(response) {
   return response?.Success === false && response.StatusCode !== CANCELED_STATUS;
 }
 
+/** True when nobody answered, so the backend may have carried the request out all the same. */
+export function hasNoAnswer(response) {
+  return response?.Success === false && /^Connection failed:/.test(response.Error ?? '');
+}
+
 /** Shows the backend's reason for a failed action in an error toast. */
 export function toastBackendError(response, titleKey, { autoClose = true } = {}) {
   const t = i18n.global.t;

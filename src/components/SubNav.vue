@@ -77,7 +77,7 @@ const { isLandscape } = useOrientation();
 // Responsive positioning classes - basierend auf tatsächlicher Navbar-Breite
 const subnavClasses = computed(() => ({
   // Portrait mode - below main navigation (left: 0, top: after nav)
-  'left-0 top-20 w-full': !isLandscape.value,
+  'left-0 top-(--nav-top) w-full': !isLandscape.value,
   // Landscape mode - top of screen, starting after the navbar sidebar
   'left-(--nav-width) top-0 w-[calc(100vw-var(--nav-width))]': isLandscape.value,
 }));
@@ -178,20 +178,16 @@ watch(
   box-shadow: 0 0 8px rgba(6, 182, 212, 0.6);
 }
 /* Landscape mode specific styles */
-@media screen and (orientation: landscape) {
-  .subnav {
-    left: var(--nav-width) !important; /* matches the navbar sidebar width */
-    right: 0 !important; /* Bis zum rechten Rand */
-    width: calc(100% - var(--nav-width)) !important; /* Volle Breite minus Navbar */
-    top: 0 !important;
-  }
+:root[data-orientation='landscape'] .subnav {
+  left: var(--nav-width) !important; /* matches the navbar sidebar width */
+  right: 0 !important; /* Bis zum rechten Rand */
+  width: calc(100% - var(--nav-width)) !important; /* Volle Breite minus Navbar */
+  top: 0 !important;
 }
 /* Safe Area Support for portrait only */
-@media screen and (orientation: portrait) {
-  @supports (padding-top: env(safe-area-inset-top)) {
-    .subnav {
-      top: calc(5rem + env(safe-area-inset-top)) !important;
-    }
+@supports (padding-top: env(safe-area-inset-top)) {
+  :root[data-orientation='portrait'] .subnav {
+    top: calc(var(--nav-bar-top) + env(safe-area-inset-top)) !important;
   }
 }
 

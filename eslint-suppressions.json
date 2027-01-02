@@ -24,16 +24,6 @@
       "count": 1
     }
   },
-  "src/components/guider/ControlGuider.vue": {
-    "tns/no-dead-axios-catch": {
-      "count": 2
-    }
-  },
-  "src/components/guider/PHD2/Phd2GuiderLayout.vue": {
-    "tns/no-dead-axios-catch": {
-      "count": 3
-    }
-  },
   "src/components/mount/settings/ProxiskySettings.vue": {
     "tns/no-dead-axios-catch": {
       "count": 1
@@ -52,11 +42,6 @@
   "src/plugins/horizon-creator/views/HorizonCreatorView.vue": {
     "tns/no-dead-axios-catch": {
       "count": 3
-    }
-  },
-  "src/plugins/livestack/components/LivestackControlBar.vue": {
-    "tns/no-dead-axios-catch": {
-      "count": 1
     }
   },
   "src/plugins/phd2-logviewer/components/Phd2LogPathSetting.vue": {

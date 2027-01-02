@@ -1,6 +1,7 @@
 {
   "id": "target-scheduler",
   "name": "Target scheduler",
+  "navGroup": "plan",
   "description": "Scheduler - Test version",
   "version": "1.1.0",
   "author": "Christian Wöhrle",

@@ -1,5 +1,5 @@
 <template>
-  <div :class="showBadgeLabel ? 'relative pb-3' : ''">
+  <div>
     <!-- Modal Trigger: floating circle by default, or a labelled row button (variant="button") -->
     <button v-if="variant === 'button'" type="button" class="tns-btn-secondary" @click="openModal">
       <HeartIcon class="w-5 h-5 shrink-0" />
@@ -12,12 +12,6 @@
     >
       <HeartIcon class="w-6 h-6 text-white" />
     </button>
-    <span
-      v-if="showBadgeLabel"
-      class="absolute left-1/2 -translate-x-1/2 top-[calc(100%-20px)] text-[8.5px] font-semibold text-white/80 text-center leading-tight bg-surface-1/60 border border-line-strong/30 rounded px-1 py-0.5 whitespace-nowrap"
-    >
-      Favs
-    </span>
     <Modal :show="isModalOpen" zIndex="z-top" @close="isModalOpen = false">
       <template #header>
         <h2 class="text-xl font-bold">{{ $t('components.fav_target.titel') }}</h2>
@@ -151,10 +145,6 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
-  showBadgeLabel: {
-    type: Boolean,
-    default: false,
-  },
   showFramning: {
     type: Boolean,
     default: true,
@@ -197,7 +187,7 @@ function loadTarget(target) {
     framingStore.isMosaicMode = false;
   }
   selectedTargetId.value = target.Id;
-  // Framing-Bild neu laden falls die Framing-Seite gerade aktiv ist.
+  // Tells an open atlas to go to the target
   framingStore.framingReloadKey++;
 }
 

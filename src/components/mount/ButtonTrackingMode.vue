@@ -12,6 +12,7 @@
     {{ $t('components.mount.control.siderial') }}
   </button>
   <button
+    v-if="canTrack('Lunar')"
     @click="setTrackingMode(1)"
     :disabled="store.mountIsParked"
     class="tns-btn-secondary px-2! text-xs!"
@@ -20,6 +21,7 @@
     Lunar
   </button>
   <button
+    v-if="canTrack('Solar')"
     @click="setTrackingMode(2)"
     :disabled="store.mountIsParked"
     class="tns-btn-secondary px-2! text-xs!"
@@ -28,6 +30,7 @@
     Solar
   </button>
   <button
+    v-if="canTrack('King')"
     @click="setTrackingMode(3)"
     :disabled="store.mountIsParked"
     class="tns-btn-secondary px-2! text-xs!"
@@ -44,6 +47,12 @@ import { apiStore } from '@/store/store';
 
 const store = apiStore();
 const { t } = useI18n();
+
+// Many mounts know only some of them. A backend that does not say which offers all, as before.
+function canTrack(mode) {
+  const modes = store.mountInfo.TrackingModes;
+  return !modes?.length || modes.includes(mode);
+}
 
 async function setTrackingMode(mode) {
   //0=Sidereal, 1=Lunar, 2=Solar, 3=King, 5=Stopped

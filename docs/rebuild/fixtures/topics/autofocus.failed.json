@@ -1,0 +1,19 @@
+{
+  "running": false,
+  "lastRun": {
+    "result": "failed",
+    "message": "Determined focus point position is outside of the overall measurement points of the curve.",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "endedAt": "2026-12-25T21:33:00Z",
+    "points": [
+      {
+        "position": 12100,
+        "value": 3.9512
+      },
+      {
+        "position": 12150,
+        "value": 5.2047
+      }
+    ]
+  }
+}

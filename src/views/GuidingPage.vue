@@ -22,21 +22,12 @@
         <DeviceNotConnected
           v-if="!store.guiderInfo.Connected"
           messageKey="components.guider.notConnected"
-          offerEquipment
+          device="guider"
         />
-        <div v-else>
-          <!-- Original control buttons layout -->
-          <div
-            class="flex flex-col md:flex-row gap-1 md:space-x-4 mt-4 border border-line rounded-card bg-surface-1 shadow-lg p-5"
-          >
-            <ControlGuider />
-          </div>
-
-          <!-- Status Component -->
-          <div class="mt-4">
-            <GuiderStatus />
-          </div>
-        </div>
+        <template v-else>
+          <GuiderState class="tns-card" />
+          <ControlGuider class="mt-4" />
+        </template>
       </div>
     </template>
   </div>
@@ -49,7 +40,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useStatusBarStore } from '@/store/statusBarStore';
 import Phd2GuiderLayout from '@/components/guider/PHD2/Phd2GuiderLayout.vue';
 import ControlGuider from '@/components/guider/ControlGuider.vue';
-import GuiderStatus from '@/components/guider/GuiderStatus.vue';
+import GuiderState from '@/components/guider/GuiderState.vue';
 import GuideCameraCard from '@/components/guider/GuideCameraCard.vue';
 import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import AsyncLoadState from '@/components/helpers/AsyncLoadState.vue';

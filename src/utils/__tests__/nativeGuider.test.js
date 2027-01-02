@@ -42,6 +42,7 @@ import {
   starViewImage,
   stateTone,
   validateSettingValue,
+  nativeGuideRms,
   windowRms,
   equipmentInUse,
   isNativeGuiderInUse,
@@ -159,6 +160,17 @@ test('appendSteps merges by frame, trims, and restarts on a new session', () => 
   );
   // Steps without frame are ignored.
   assert.equal(appendSteps([], { foo: 1 }).length, 0);
+});
+
+test('appendSteps starts anew after a long pause, not after a short one', () => {
+  const step = (frame, time) => ({ frame, timestamp: `2026-12-25T${time}Z` });
+  const frames = (steps) => steps.map((s) => s.frame);
+  const afternoon = [step(1, '13:30:00'), step(2, '13:30:02')];
+  assert.deepEqual(frames(appendSteps(afternoon, step(3, '13:38:00'))), [1, 2, 3]);
+  assert.deepEqual(frames(appendSteps(afternoon, step(3, '21:34:00'))), [3]);
+  // The history of the guider comes in one piece
+  const history = [...afternoon, step(3, '21:34:00'), step(4, '21:34:02')];
+  assert.deepEqual(frames(appendSteps([], history)), [3, 4]);
 });
 
 test('windowRms uses the standard deviation and skips settling steps', () => {
@@ -950,4 +962,15 @@ test('the learned Dec backlash pulse is shown when it differs from the setting',
     settingValueInUse({ name: 'MinHfd', value: '1.5' }, { decBacklashPulseMs: 260 }),
     null
   );
+});
+
+test('nativeGuideRms: the statistics of the backend first, then the received steps', () => {
+  const stats = { frames: 40, rmsTotalArcsec: 1.8, rmsRaArcsec: 1.2, rmsDecArcsec: 1.3 };
+  assert.equal(nativeGuideRms(stats, []).total, 1.8);
+  assert.equal(nativeGuideRms(stats, []).count, 40);
+
+  const steps = [1, -1, 1, -1].map((e) => ({ raErrorArcsec: e, decErrorArcsec: 0 }));
+  const own = nativeGuideRms({ ...stats, frames: 0 }, steps);
+  assert.equal(own.count, 4);
+  assert.equal(nativeGuideRms(null, []).total, null);
 });

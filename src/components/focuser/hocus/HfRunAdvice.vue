@@ -1,6 +1,6 @@
 <template>
-  <div v-if="result" class="tns-card flex flex-col gap-3">
-    <h3 class="text-sm font-semibold text-content">{{ L('title') }}</h3>
+  <div v-if="result" class="flex flex-col" :class="bare ? 'gap-2' : 'tns-card gap-3'">
+    <h3 v-if="!bare" class="text-sm font-semibold text-content">{{ L('title') }}</h3>
 
     <p v-if="result.findings.length === 0" class="flex items-start gap-2 text-sm text-content">
       <span class="tns-dot bg-status-ok mt-1.5 shrink-0"></span>
@@ -40,6 +40,8 @@ import { evaluateRun, advisorSettings, fixLabelKey } from '@/utils/hocusFocusAdv
 // The diagnosis after a Hocus Focus run: the most important findings, each with a one-tap fix.
 const props = defineProps({
   maxShown: { type: Number, default: 2 },
+  // Without card and title, inside one that has them
+  bare: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();

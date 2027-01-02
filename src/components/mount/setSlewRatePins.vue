@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col w-full gap-1">
     <div class="flex items-baseline justify-between">
-      <p class="text-xs sm:text-sm min-w-24 sm:min-w-32 font-medium text-content-faint">
+      <p class="text-xs sm:text-sm min-w-0 font-medium text-content-faint">
         {{ $t('components.mount.control.slewRate') }}
       </p>
       <p v-if="currentLabel" class="text-xs sm:text-sm text-accent font-medium">
@@ -70,7 +70,9 @@
       {{
         kind === 'none'
           ? $t('components.mount.control.slewRateDriverControlled')
-          : $t('components.mount.control.slewRateUnavailable')
+          : store.mountInfo?.Connected
+            ? $t('components.mount.control.slewRateNotReported')
+            : $t('components.mount.control.slewRateUnavailable')
       }}
     </p>
   </div>
@@ -89,7 +91,8 @@ const { active: simpleModeActive } = useSimpleMode();
 const mountStore = useMountStore();
 const store = apiStore();
 
-// 'unavailable' until the capability is fetched and after a failed fetch (no mount connected);
+// 'unavailable' until the capability is fetched and after a failed fetch (no mount connected, or a
+// connected one whose rates cannot be read);
 // 'none' only when the driver itself offers no rate control.
 const kind = ref('unavailable');
 const capability = ref({ Kind: 'None', Options: [], Min: 0, Max: 0, Step: 0, Unit: '°/s' });
@@ -176,7 +179,7 @@ async function loadCapability() {
     }
   } catch {
     if (activeLoad !== loadId) return;
-    // 404 / network: mount not connected — show the unavailable hint.
+    // Mount not connected or its rates not readable; the hint tells which.
     kind.value = 'unavailable';
     capability.value = { Kind: 'None', Options: [], Min: 0, Max: 0, Step: 0, Unit: '°/s' };
   }

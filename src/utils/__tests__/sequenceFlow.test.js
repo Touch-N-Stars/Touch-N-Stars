@@ -257,3 +257,31 @@ test('canReceiveItems: containers except Target Scheduler, never steps', async (
   assert.equal(canReceiveItems(step('s')), false);
   assert.equal(canReceiveItems({ FullTypeName: SMART, Items: [] }), false);
 });
+
+test('runningTarget: the target the running step sits in, however deep', async () => {
+  const { runningTarget } = await import('@/utils/sequenceFlow');
+  const { DSO_CONTAINER_TYPE: FullTypeName } = await import('@/utils/sequenceTargets');
+  const plan = (status) => [
+    { Id: 'root', GlobalTriggers: [] },
+    container('start', [step('cool', status === 'CREATED' ? 'RUNNING' : 'FINISHED')]),
+    container('targets', [
+      container('m31', [step('a', 'FINISHED')], { FullTypeName, Status: 'FINISHED' }),
+      container('m42', [container('loop', [step('b', status)])], { FullTypeName }),
+    ]),
+  ];
+  assert.equal(runningTarget(plan('RUNNING')).Id, 'm42');
+  assert.equal(runningTarget(plan('CREATED')), null);
+  assert.equal(runningTarget(undefined), null);
+});
+
+test('outOfSight: tells where an element lies outside the free area', async () => {
+  const { outOfSight } = await import('@/utils/sequenceFlow');
+  const area = { top: 100, bottom: 600 };
+  const rect = (top, height) => ({ top, bottom: top + height, height });
+  assert.equal(outOfSight(rect(200, 60), area), null);
+  assert.equal(outOfSight(rect(20, 60), area), 'up');
+  assert.equal(outOfSight(rect(700, 60), area), 'down');
+  assert.equal(outOfSight(rect(590, 60), area), 'down', 'a sliver does not count');
+  assert.equal(outOfSight(rect(-500, 2000), area), null, 'taller than the area');
+  assert.equal(outOfSight(rect(100, 30), area), null, 'smaller than a touch row');
+});

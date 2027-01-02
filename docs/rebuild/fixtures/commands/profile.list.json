@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "path": "/api/v3/profile/list",
+  "status": 200,
+  "answer": {
+    "profiles": [
+      {
+        "Id": "00000001-0000-0000-0000-000000000000",
+        "Name": "Default",
+        "Description": "",
+        "IsActive": true,
+        "LastUsed": "2026-12-25T21:30:00Z"
+      },
+      {
+        "Id": "00000002-0000-0000-0000-000000000000",
+        "Name": "Travel",
+        "Description": "",
+        "IsActive": false,
+        "LastUsed": "2026-12-25T21:30:00Z"
+      }
+    ]
+  }
+}

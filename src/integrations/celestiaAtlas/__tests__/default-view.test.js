@@ -58,7 +58,7 @@ test('connects the existing display settings through the host-managed Atlas adap
   );
 });
 
-test('shows selected-target images through the shared Framing Assistant cache', async () => {
+test('shows selected-target images through the shared preview loader', async () => {
   const [view, targetPanel] = await Promise.all([
     readFile(new URL('../../../views/CelestiaAtlasView.vue', import.meta.url), 'utf8'),
     readFile(
@@ -67,13 +67,9 @@ test('shows selected-target images through the shared Framing Assistant cache', 
     ),
   ]);
 
-  assert.match(targetPanel, /apiService\.searchTargetPic\(/);
-  assert.match(targetPanel, /Number\(framingStore\.width\) \|\| 200/);
-  assert.match(targetPanel, /Number\(framingStore\.height\) \|\| 200/);
-  assert.match(targetPanel, /Number\(framingStore\.fov\) \|\| 5/);
-  assert.match(targetPanel, /props\.selection\.decDeg,\s*true/);
-  assert.match(targetPanel, /URL\.revokeObjectURL/);
-  assert.match(targetPanel, /await imageHasContent\(url\)/);
+  assert.match(targetPanel, /await loadTargetPreviewImage\(/);
+  // The images belong to the loader, which keeps them for the session.
+  assert.doesNotMatch(targetPanel, /URL\.revokeObjectURL/);
   assert.match(targetPanel, /v-if="targetPreviewUrl"/);
   // The preview is redundant once the Atlas draws its own photographic survey.
   assert.match(targetPanel, /if \(!props\.showPreview \|\| !selectionValid\.value\) return;/);
@@ -136,7 +132,7 @@ test('uses app-owned photographic survey data without any public online tile sou
   assert.match(about, /Photographic sky survey/);
   assert.match(about, /STScI\/NASA/);
   assert.match(about, /does not fetch public survey tiles/);
-  assert.match(view, /\.celestia-atlas-portrait\s*{[\s\S]*top: 5rem/);
+  assert.match(view, /\.celestia-atlas-portrait\s*{[\s\S]*top: var\(--nav-bar-top\)/);
 
   const localeDirectory = new URL('../../../locales/', import.meta.url);
   const localeFiles = (await readdir(localeDirectory)).filter((name) => name.endsWith('.json'));
@@ -176,8 +172,12 @@ test('keeps mobile Atlas controls touch-sized and above the shared status bar', 
   );
   // One toolbar anchors every floating control; sheet and message slot clear it via one
   // variable instead of per-element bottom offsets and viewport-width special cases.
-  assert.match(toolbar, /\.celestia-atlas-toolbar\s*{[\s\S]*bottom: var\(--above-statusbar\)/);
-  assert.match(view, /--atlas-toolbar-clearance: calc\(var\(--above-statusbar\)/);
+  assert.match(toolbar, /\.celestia-atlas-toolbar\s*{[\s\S]*bottom: var\(--atlas-bar-bottom\)/);
+  assert.match(
+    view,
+    /--atlas-bar-bottom: calc\(var\(--above-statusbar\) \+ var\(--status-panel-height\)\)/
+  );
+  assert.match(view, /--atlas-toolbar-clearance: calc\(\s*var\(--atlas-bar-bottom\)/);
   assert.match(sheet, /bottom: var\(--atlas-toolbar-clearance\)/);
   assert.match(view, /\.celestia-atlas-toast\s*{[\s\S]*bottom: var\(--atlas-toolbar-clearance\)/);
   assert.doesNotMatch(view, /@media \(max-width: 390px\)/);
@@ -418,9 +418,7 @@ test('reuses the complete selected-target workflow at the Atlas J2000 command bo
   assert.match(selectedObject, /<ButtomSyncCoordinatesToMount/);
   assert.match(selectedObject, /<FavTargets variant="button"/);
   assert.match(selectedObject, /<FitsPlateSolve[\s\S]*variant="button"/);
-  // The atlas is where framing happens; it does not send anyone to the framing assistant.
-  assert.doesNotMatch(selectedObject, /\/framing'/);
-  assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub', 'edit'\]\)/);
+  assert.match(selectedObject, /defineEmits\(\['clear-selection', 'scrub', 'edit', 'altitude'\]\)/);
   assert.match(sheet, /atlas-sheet-landscape/);
   assert.match(sheet, /overflow-y: auto/);
   // The save dialog has to escape the scrolling sheet, which Modal does by teleporting.

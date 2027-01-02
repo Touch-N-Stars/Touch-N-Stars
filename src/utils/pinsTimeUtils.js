@@ -63,3 +63,14 @@ export function formatPinsTimeForDisplay(deviceTime, locale = undefined, options
 
   return parsed.toLocaleString(locale, formatOptions);
 }
+
+/**
+ * The clock of the mount from its `UTCDate`, null if it has none. The ninaAPI delivers the year 1
+ * then, and may leave out that the time is UTC.
+ */
+export function parseMountClock(utcDate) {
+  if (typeof utcDate !== 'string') return null;
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/i.test(utcDate);
+  const parsed = new Date(hasZone ? utcDate : `${utcDate}Z`);
+  return parsed.getUTCFullYear() > 1 ? parsed : null;
+}

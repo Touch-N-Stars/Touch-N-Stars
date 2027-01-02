@@ -11,6 +11,7 @@ export function useSequencePreflight() {
   // The dialog is open while the list is not empty.
   const preflightWarnings = ref([]);
   let resolver = null;
+  let left = false;
 
   function answerPreflight(start) {
     preflightWarnings.value = [];
@@ -18,9 +19,10 @@ export function useSequencePreflight() {
     resolver = null;
   }
 
-  /** Whether to start: true without warnings, otherwise the user's answer. */
+  /** Whether to start: true without warnings, otherwise the user's answer. Never after leaving. */
   async function confirmPreflight(sequenceItems) {
     const imageDisk = await apiService.fetchImageDisk().catch(() => null);
+    if (left) return false;
     const warnings = sequencePreflight(
       {
         mountInfo: store.mountInfo,
@@ -40,7 +42,10 @@ export function useSequencePreflight() {
   }
 
   // Leaving the page is a "no": the caller must not wait forever.
-  onBeforeUnmount(() => answerPreflight(false));
+  onBeforeUnmount(() => {
+    left = true;
+    answerPreflight(false);
+  });
 
   return { preflightWarnings, answerPreflight, confirmPreflight };
 }

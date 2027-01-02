@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "focuser.readFailed",
+    "message": "driver gone"
+  }
+}

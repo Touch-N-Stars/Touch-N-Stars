@@ -9,22 +9,21 @@ import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useImagetStore } from '@/store/imageStore';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
-import { lastSteps } from '@/components/guider/native/graphData';
-import { isNativeGuiderInUse, windowRms } from '@/utils/nativeGuider';
+import { useGuiderRms } from '@/composables/useGuiderRms';
+import { isNativeGuiderInUse } from '@/utils/nativeGuider';
 import { arcsecPerPixel } from '@/utils/imageScale';
 import { historyEntryKey, isHistoryEntryDeleted } from '@/utils/imageHistoryUtils';
 import {
   hfrHealth,
   imagingActivity,
+  nightKey,
   QUALITY_SCALES,
   rateCooling,
   rateGuiding,
   scalePercent,
+  starlessFrames,
 } from '@/utils/simpleMode';
 import { localDecimal } from '@/utils/localeNumber';
-
-// Enough steps for a calm RMS, few enough to follow a change within a minute or two.
-const RMS_STEPS = 50;
 
 function num(value) {
   const n = typeof value === 'string' ? Number(value) : value;
@@ -95,27 +94,16 @@ export function useImagingQuality() {
     )
   );
 
-  const recentSteps = computed(() =>
-    liveSteps.value ? lastSteps(nativeGuiderStore.steps, RMS_STEPS) : []
-  );
-
-  // RMS of the last streamed steps; otherwise NINA's guider info, which the 2 s poll keeps
-  // current for any guider (PHD2 too). Only while guiding: NINA keeps the last RMS after a stop.
+  // Only while guiding: NINA keeps the last RMS after a stop.
+  const guiderRms = useGuiderRms();
   const guideRms = computed(() => {
-    if (!guiding.value) return null;
-    if (recentSteps.value.length >= 5) {
-      const rms = windowRms(recentSteps.value);
-      if (rms.total !== null) return rms;
-    }
-    const e = store.guiderInfo?.RMSError;
-    if (num(e?.Total?.Arcseconds) !== null) {
-      return {
-        ra: num(e.RA?.Arcseconds),
-        dec: num(e.Dec?.Arcseconds),
-        total: num(e.Total.Arcseconds),
-      };
-    }
-    return null;
+    const e = guiderRms.value;
+    if (!guiding.value || num(e?.Total?.Arcseconds) === null) return null;
+    return {
+      ra: num(e.RA?.Arcseconds),
+      dec: num(e.Dec?.Arcseconds),
+      total: num(e.Total.Arcseconds),
+    };
   });
 
   const guidingRating = computed(() => rateGuiding(guideRms.value?.total, imageScale.value));
@@ -123,13 +111,17 @@ export function useImagingQuality() {
   // --- Focus ----------------------------------------------------------------------------------
   const isDeleted = (entry, index) =>
     isHistoryEntryDeleted(entry, historyEntryKey(index, entry), imageStore.deletedHistoryKeys);
-  const hfr = computed(() => hfrHealth(store.imageHistoryInfo, isDeleted));
+  const starless = computed(() => starlessFrames(store.imageHistoryInfo, nightKey(), isDeleted));
+  // Without stars in the newest picture the value of an earlier one must not pass for it
+  const hfr = computed(() =>
+    starless.value ? null : hfrHealth(store.imageHistoryInfo, isDeleted)
+  );
 
   // --- Cooling --------------------------------------------------------------------------------
   // Only while the cooler is meant to hold a temperature: a camera that cannot cool, or one
   // that is warming up at the end of the night, has no target to be off from.
   const coolingTarget = computed(() => {
-    const target = num(store.cameraInfo.TargetTemp ?? cameraStore.targetTemp);
+    const target = num(cameraStore.targetTemp);
     return store.cameraInfo.Connected &&
       store.cameraInfo.CanSetTemperature &&
       ['cooling', 'holding'].includes(cameraStore.coolingState) &&
@@ -180,7 +172,8 @@ export function useImagingQuality() {
     const h = hfr.value;
     const F = QUALITY_SCALES.sharpness;
     let now;
-    if (!h) now = t(`${E}.focus.nowNone`);
+    if (starless.value) now = t(`${E}.focus.nowStarless`);
+    else if (!h) now = t(`${E}.focus.nowNone`);
     else if (h.change === null) now = t(`${E}.focus.nowFirst`, { count: F.minPictures });
     else {
       now = t(`${E}.focus.now`, {
@@ -193,7 +186,7 @@ export function useImagingQuality() {
       key: 'focus',
       level: h?.level ?? null,
       word: !h
-        ? t('components.simpleMode.cockpit.noFrame')
+        ? t(`components.simpleMode.cockpit.${starless.value ? 'noStars' : 'noFrame'}`)
         : h.level
           ? t(`components.simpleMode.cockpit.focusLevel.${h.level}`)
           : t('components.simpleMode.cockpit.hfrNoBaseline'),
@@ -239,6 +232,7 @@ export function useImagingQuality() {
     imageScale,
     liveSteps,
     sensorTemp,
+    starless,
     usesNativeGuider,
   };
 }

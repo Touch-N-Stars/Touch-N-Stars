@@ -6,17 +6,13 @@ import { usePinsStore } from '@/store/pinsStore';
 import { useToastStore } from '@/store/toastStore';
 import { useImagetStore } from './imageStore';
 import { useAutofocusStore } from '@/store/autofocusStore';
-import websocketChannelService from '@/services/websocketChannelSocket';
-import signalRNotificationService from '@/services/signalRNotificationService';
-import signalRProgressService from '@/services/signalRprogressService';
-import signalRDialogService from '@/services/signalRDialogService';
-import signalRMessageboxesService from '@/services/signalRMessageboxesService';
 import { useProgressStore } from '@/store/progressStore';
 import { useSessionTimelineStore } from '@/store/sessionTimelineStore';
 import { useSecureObservatoryStore } from '@/store/secureObservatoryStore';
 import { useLivestackStore } from '@/plugins/livestack/store/livestackStore';
 import { useNightSummaryStore } from '@/plugins/nightsummary/store/nightsummaryStore';
 import { useGuiderStore } from '@/store/guiderStore';
+import { useTppaStore } from '@/store/tppaStore';
 import { useCameraStore } from '@/store/cameraStore';
 import { useFramingStore } from '@/store/framingStore';
 import { useSequenceStore } from '@/store/sequenceStore';
@@ -24,10 +20,12 @@ import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useDialogStore } from '@/store/dialogStore';
 import { useLogStore } from '@/store/logStore';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
-import websocketMountControlService from '@/services/websocketMountControl';
-import websocketTppaService from '@/services/websocketTppa';
+import * as rigConnections from '@/services/rig/rigConnections';
+import liveState from '@/services/rig/liveState';
+import { rigInfo } from '@/services/rig/rigInfo';
 import { getDeviceDateTimePayload, parsePinsTimeToSeconds } from '@/utils/pinsTimeUtils';
 import { createPoller } from '@/utils/poller';
+import { withoutHtmlPage } from '@/utils/embeddedHtml';
 import { isMountLocationSyncError, mountSiteDiffers } from '@/utils/profileLocation';
 import { abortInFlightRequests } from '@/utils/httpLifecycle';
 import { takeProfileStale } from '@/services/api/profileStaleness';
@@ -66,6 +64,19 @@ let timeSyncGeneration = 0;
 // this interval only bounds how long a change made elsewhere (NINA UI, another
 // client) takes to show up.
 const PROFILE_REFRESH_INTERVAL_MS = 10000;
+let loadedProfileVersion = null;
+// The running request of refreshConnections()
+let connectionsRequest = null;
+// Whether v3 said last whether the camera is connected, or only the event history
+let isCameraKnownByV3 = false;
+// Devices v3 has reported as gone before the event history had it
+const dropsWithoutEvent = new Set();
+
+/** Which state of the profile v3 announces, null while it does not. */
+function profileVersion() {
+  const topic = liveState.delivered('profile');
+  return topic ? `${liveState.session} ${topic.id} ${topic.revision}` : null;
+}
 
 // Initial profileInfo shape. Also used by switchBackend() to drop the previous
 // instance's profile (readers like capturePhoto's SnapShotControlSettings.Save
@@ -150,6 +161,7 @@ const defaultProfileInfo = () => ({
 
 // Device info polled on every tick while the device is connected:
 // [connection flag, response key for handleApiResponses, request].
+// The store field of a response is named after its key: cameraResponse -> cameraInfo.
 const DEVICE_INFO_REQUESTS = [
   ['isCameraConnected', 'cameraResponse', () => apiService.cameraAction('info')],
   ['isGuideCameraConnected', 'guideCameraResponse', () => apiService.guideCameraAction('info')],
@@ -165,10 +177,13 @@ const DEVICE_INFO_REQUESTS = [
   ['isWeatherConnected', 'weatherResponse', () => apiService.weatherAction('info')],
   ['isSwitchConnected', 'switchResponse', () => apiService.switchAction('info')],
 ];
+const infoKeyOf = (responseKey) => responseKey.replace(/Response$/, 'Info');
 
 export const apiStore = defineStore('store', {
   state: () => ({
     apiPort: null,
+    // See setWorksWithoutNinaApi()
+    worksWithoutNinaApi: false,
     // Bumped by switchBackend(), i.e. whenever the endpoint changes in place
     // (onboarding; post-onboarding switches reload the page instead).
     // fetchAllInfos() cycles capture it at entry and bail after each await once
@@ -231,7 +246,6 @@ export const apiStore = defineStore('store', {
     isTnsPluginVersionNewerOrEqual: false,
     filterName: 'unbekannt',
     filterNr: null,
-    showAfGraph: true,
     imageData: null,
     imageSavePath: null,
     isLoadingImage: false,
@@ -316,12 +330,36 @@ export const apiStore = defineStore('store', {
      * Each response is keyed by what was requested, not by the connection flags afterwards:
      * a CONNECTED/DISCONNECTED event can flip a flag while the requests are in flight (e.g. the
      * native guider connecting its guide camera) and would shift every later response onto the
-     * wrong device.
+     * wrong device. A device whose state v3 delivers is not asked.
      */
     async fetchDeviceInfos() {
-      const pending = DEVICE_INFO_REQUESTS.filter(([flag]) => this[flag]);
+      // While v3 delivers, the ninaAPI is asked only for a device v3 cannot read; there may be none. The
+      // autofocus has an address of our own plugin.
+      const isAskable = (key) =>
+        !this.worksWithoutNinaApi ||
+        key === 'focuserAfResponse' ||
+        liveState.hasFailed(infoKeyOf(key));
+      const pending = DEVICE_INFO_REQUESTS.filter(
+        ([flag, key]) => this[flag] && isAskable(key) && !liveState.owns(infoKeyOf(key))
+      );
       const responses = await Promise.all(pending.map(([, , request]) => request()));
       return Object.fromEntries(pending.map(([, key], index) => [key, responses[index]]));
+    },
+
+    /**
+     * Asks one connected device for its info ahead of the 2 s poll, e.g. to confirm a command.
+     * @param {string} device prefix of its key in DEVICE_INFO_REQUESTS, e.g. 'flatdevice'
+     */
+    async refreshDeviceInfo(device) {
+      const startEpoch = this.connectionEpoch;
+      const [flag, key, request] = DEVICE_INFO_REQUESTS.find(
+        ([, responseKey]) => responseKey === `${device}Response`
+      );
+      // v3 sends a change by itself, at most a second after NINA knows it.
+      if (!this[flag] || this.worksWithoutNinaApi || liveState.owns(infoKeyOf(key))) return;
+      const response = await request();
+      if (this.connectionEpoch !== startEpoch || !this[flag]) return;
+      this.handleApiResponses({ [key]: response });
     },
 
     // Called on every failed attempt; the same issue again must not re-trigger watchers.
@@ -411,7 +449,23 @@ export const apiStore = defineStore('store', {
           }
         }
 
-        if (!this.apiPort) {
+        // Decides which way everything below takes to the ninaAPI.
+        const hasAnswered = await rigConnections.askRig(probeTimeout);
+        if (isStale()) return;
+        if (!hasAnswered) {
+          this.setConnectionIssue('unreachable');
+          return;
+        }
+
+        const source = await rigConnections.whoDelivers();
+        if (isStale()) return;
+        // Known within seconds: either the state arrives or the attempt to read it fails.
+        if (source === 'pending') return;
+        this.setWorksWithoutNinaApi(source === 'v3');
+        // Else in checkForPINS(), once the ninaAPI has answered as well
+        if (source === 'v3') this.takeHost(rigInfo.host);
+
+        if (!this.apiPort && !this.worksWithoutNinaApi) {
           //fetch API Port
           //const response = await apiService.fetchApiPort();
           const response = await tryWithRetry(
@@ -442,7 +496,7 @@ export const apiStore = defineStore('store', {
         }
 
         // Prüfe API-Version bei jedem Durchlauf (validiert auch dass API erreichbar ist)
-        if (this.apiPort) {
+        if (!this.worksWithoutNinaApi) {
           //const responseApoVersion = await apiService.fetchApiVersion();
           const responseApiVersion = await tryWithRetry(
             () => apiService.fetchApiVersion(probeTimeout),
@@ -497,102 +551,26 @@ export const apiStore = defineStore('store', {
           if (isStale()) return;
         }
 
-        // Automatisch Channel WebSocket verbinden wenn Backend erreichbar ist
-        if (!websocketChannelService.isWebSocketConnected()) {
-          // Setup message callback for IMAGE-PREPARED handling
-          websocketChannelService.setMessageCallback((message) => {
-            this.handleWebSocketMessage(message);
-          });
-
-          // Register the subscription before connecting: subscribe() always
-          // adds to the replay registry regardless of connection state. If
-          // registered only after a successful connect() below, a timed-out
-          // first attempt would skip it - and once the internal reconnect loop
-          // opens the socket on its own later, it replays an empty registry,
-          // silently dropping IMAGE-SAVE events until a full clearAllStates().
-          websocketChannelService.subscribe('IMAGE-SAVE');
-
-          // The connect timeout is owned by the service (channel socket core);
-          // no need to pass one here.
-          try {
-            await websocketChannelService.connect();
-            if (isStale()) return;
+        try {
+          const isNewSocket = await rigConnections.openEvents((message) =>
+            this.handleWebSocketMessage(message)
+          );
+          if (isStale()) return;
+          if (isNewSocket) {
             this.isWebSocketConnected = true;
             // Initial image history load after WS connect
-            try {
-              const historyResponse = await apiService.imageHistoryAll();
-              if (isStale()) return;
-              if (historyResponse?.Success) {
-                this.imageHistoryInfo = historyResponse.Response;
-              }
-            } catch (e) {
-              console.warn('[API Store] Could not load initial image history:', e.message);
-            }
-          } catch (error) {
-            // Connect failed or timed out; the service will keep retrying via its
-            // own reconnect loop.
-            console.warn('[API Store] WebSocket connection failed or timeout:', error.message);
-            this.isWebSocketConnected = false;
+            await rigConnections.openImages();
+            if (isStale()) return;
           }
-        } else {
-          this.isWebSocketConnected = true;
-          // Socket looks connected: verify it isn't a silent zombie.
-          websocketChannelService.checkStaleness();
+        } catch (error) {
+          // Connect failed or timed out; the service will keep retrying via its
+          // own reconnect loop.
+          console.warn('[API Store] WebSocket connection failed or timeout:', error.message);
+          // Can still be true: the close of a replaced socket is reported late or never.
+          this.isWebSocketConnected = false;
         }
 
-        // Connect SignalR Notification Service
-        if (this.isPINS && !signalRNotificationService.isSignalRConnected()) {
-          // Setup callbacks for SignalR Notifications
-          signalRNotificationService.setStatusCallback((status) => {
-            console.log('[API Store] SignalR Status:', status);
-          });
-
-          signalRNotificationService.setNotificationCallback(async (notification) => {
-            //console.log('[API Store] SignalR Notification:', notification);
-
-            if (notification.message === 'Not a 10u mount. 10u utilities disabled.') {
-              return;
-            }
-
-            // NINA checks the location it sent to the mount to 0.001°, which a mount that
-            // stores its site rounded fails on every connect although the location arrived.
-            if (notification.type === 3 && (await this.isRoundedMountLocation(notification))) {
-              console.info('[API Store] Mount stores the location rounded:', notification.message);
-              return;
-            }
-
-            // Show toast notification
-            const toastStore = useToastStore();
-
-            // Determine toast type and autoClose based on notification.type
-            // 0 = info, 1 = success, 2 = warning, 3 = error
-            let toastType = 'info';
-            let autoClose = true;
-            let autoCloseDelay = notification.lifetimeMs ? notification.lifetimeMs : 5000;
-
-            if (notification.type === 1) {
-              toastType = 'success';
-            } else if (notification.type === 2) {
-              toastType = 'warning';
-              autoCloseDelay = 5000;
-            } else if (notification.type === 3) {
-              toastType = 'error';
-              autoClose = false; // Error toasts stay open
-            }
-
-            toastStore.showToast({
-              type: toastType,
-              title: notification.title || '',
-              message: notification.message,
-              autoClose: autoClose,
-              autoCloseDelay: autoCloseDelay,
-            });
-          });
-
-          // Fire-and-forget: SignalR has its own retry loop; awaiting would block fetchAllInfos()
-          // indefinitely because connect() never rejects while shouldReconnect is true.
-          signalRNotificationService.connect().catch(() => {});
-        }
+        rigConnections.openNotifications((notification) => this.showNotification(notification));
 
         // If all conditions are met, mark backend as reachable
         if (
@@ -643,6 +621,7 @@ export const apiStore = defineStore('store', {
           if (this.processEventHistory(eventHistoryResponse)) this.lastEventHistoryFetch = now;
         }
 
+        liveState.publish();
         const deviceResponses = await this.fetchDeviceInfos();
         if (isStale()) return;
 
@@ -666,11 +645,13 @@ export const apiStore = defineStore('store', {
 
         this.handleApiResponses(responseData);
         this.noteConnectedDevices();
+        // Last: nothing the user sees may depend on it.
+        liveState.compare(deviceResponses);
       } catch (error) {
         console.error('Error fetching information:', error);
       }
       if (isStale()) return;
-      if (takeProfileStale() || Date.now() - this.lastProfileFetch >= PROFILE_REFRESH_INTERVAL_MS) {
+      if (this.isProfileOutdated()) {
         await this.fetchProfilInfos();
         if (isStale()) return;
       }
@@ -682,9 +663,31 @@ export const apiStore = defineStore('store', {
       }
     },
 
+    async loadImageHistory() {
+      const startEpoch = this.connectionEpoch;
+      try {
+        const historyResponse = await apiService.imageHistoryAll();
+        if (this.connectionEpoch !== startEpoch) return;
+        // v3 has taken over while this was under way.
+        if (liveState.sourceOf('images') === 'v3') return;
+        if (historyResponse?.Success) {
+          this.imageHistoryInfo = historyResponse.Response;
+        }
+      } catch (e) {
+        console.warn('[API Store] Could not load initial image history:', e.message);
+      }
+    },
+
+    // For everything that was asked from the ninaAPI. A device v3 delivers has one writer,
+    // liveState.js: an answer that was still under way must not win over it.
+    setInfoIfChanged(key, payload) {
+      if (liveState.owns(key)) return false;
+      return this.writeInfo(key, payload);
+    },
+
     // Writes only when the payload differs from the last written one; returns
     // whether a write happened so callers can skip derived updates too.
-    setInfoIfChanged(key, payload) {
+    writeInfo(key, payload) {
       const json = JSON.stringify(payload);
       if (lastWrittenInfoJson[key] === json) return false;
       lastWrittenInfoJson[key] = json;
@@ -707,6 +710,7 @@ export const apiStore = defineStore('store', {
       this.isApiVersionNewerOrEqual = false;
       this.isTnsPluginVersionNewerOrEqual = false;
       this.apiPort = null;
+      this.worksWithoutNinaApi = false;
       this.attemptsToConnect = 0;
       this.lastEventHistoryFetch = 0;
       this.eventHistoryBaselineKnown = false;
@@ -767,17 +771,7 @@ export const apiStore = defineStore('store', {
       this.currentTnsPluginVersion = null;
       this.currentPinsVersion = null;
 
-      // Disconnect all transports unconditionally: a "connected" check would
-      // skip a service that is mid-reconnect, leaving its retry loop armed and
-      // pointed at the old instance. disconnect() is idempotent on all of them
-      // and also cancels pending reconnect/restart timers.
-      websocketChannelService.disconnect();
-      websocketMountControlService.disconnect();
-      websocketTppaService.disconnect();
-      signalRNotificationService.disconnect();
-      signalRProgressService.disconnect();
-      signalRDialogService.disconnect();
-      signalRMessageboxesService.disconnect();
+      rigConnections.closeAll();
 
       // Clear progress data from the previous instance
       const progressStore = useProgressStore();
@@ -864,7 +858,6 @@ export const apiStore = defineStore('store', {
         dialogs: [],
         dialogCount: 0,
         meridianFlipData: null,
-        slewAndCenterData: null,
       });
 
       // Clear log data from the previous instance
@@ -886,8 +879,11 @@ export const apiStore = defineStore('store', {
         currentImageTarget: null,
         currentImageFilter: null,
         currentImageUrl: null,
+        currentImageRevision: null,
         lastImageUpdate: null,
         status: 'stopped',
+        stacksRead: false,
+        followPaused: false,
       });
 
       // Clear night summary state from the previous instance
@@ -975,7 +971,8 @@ export const apiStore = defineStore('store', {
 
       if (focuserAfResponse?.Success) {
         // Only a new run: a poll sent before the cancel may still report the old one running
-        if (focuserAfResponse.autofocus_running && !this.focuserAfInfo?.autofocus_running) {
+        const isNew = focuserAfResponse.autofocus_running && !this.focuserAfInfo?.autofocus_running;
+        if (isNew && !liveState.owns('focuserAfInfo')) {
           this.afCancelled = false;
         }
         this.setInfoIfChanged('focuserAfInfo', focuserAfResponse);
@@ -1031,9 +1028,7 @@ export const apiStore = defineStore('store', {
       // Invalidate every in-flight fetchAllInfos cycle before the first await.
       const myEpoch = ++this.connectionEpoch;
       const wasPolling = !!this._infoPoller?.isRunning();
-      // Capture BEFORE clearAllStates() latches shouldReconnect to false.
-      const mountWasArmed = websocketMountControlService.shouldReconnect;
-      const tppaWasArmed = websocketTppaService.shouldReconnect;
+      const pageSockets = rigConnections.pageSockets();
 
       this.stopFetchingInfo();
       abortInFlightRequests('instance-switch');
@@ -1055,11 +1050,7 @@ export const apiStore = defineStore('store', {
       // Another instance may run another plugin version and its own flat run.
       useFlatassistantStore().resetServerRun();
 
-      // Re-arm the sockets that were live before the switch. connect() with a
-      // null URL (apiPort is null right after teardown) arms the idle-recheck
-      // loop, which dials as soon as the new handshake sets apiPort.
-      if (mountWasArmed) websocketMountControlService.connect().catch(() => {});
-      if (tppaWasArmed) websocketTppaService.connect().catch(() => {});
+      rigConnections.reopen(pageSockets);
 
       // Startup (App.vue onMounted) and pause/resume own polling otherwise.
       if (!wasPolling) return;
@@ -1081,11 +1072,11 @@ export const apiStore = defineStore('store', {
     },
 
     stopFetchingInfo() {
-      if (this._infoPoller?.isRunning()) {
+      const wasPolling = !!this._infoPoller?.isRunning();
+      rigConnections.pause({ wasPolling });
+      if (wasPolling) {
         this.attemptsToConnect = 0;
         this._infoPoller.stop();
-        websocketChannelService.disconnect();
-        signalRNotificationService.disconnect();
         console.log('Stopped fetching info interval');
       }
     },
@@ -1099,6 +1090,49 @@ export const apiStore = defineStore('store', {
       } catch (error) {
         console.error('Error fetching guider info:', error);
       }
+    },
+
+    /** A notification of NINA on PINS as a toast. */
+    async showNotification(notification) {
+      if (notification.message === 'Not a 10u mount. 10u utilities disabled.') {
+        return;
+      }
+
+      if (useTppaStore().isShownOnPage(notification.message)) return;
+
+      // NINA checks the location it sent to the mount to 0.001°, which a mount that
+      // stores its site rounded fails on every connect although the location arrived.
+      if (notification.type === 3 && (await this.isRoundedMountLocation(notification))) {
+        console.info('[API Store] Mount stores the location rounded:', notification.message);
+        return;
+      }
+
+      // Show toast notification
+      const toastStore = useToastStore();
+
+      // Determine toast type and autoClose based on notification.type
+      // 0 = info, 1 = success, 2 = warning, 3 = error
+      let toastType = 'info';
+      let autoClose = true;
+      let autoCloseDelay = notification.lifetimeMs ? notification.lifetimeMs : 5000;
+
+      if (notification.type === 1) {
+        toastType = 'success';
+      } else if (notification.type === 2) {
+        toastType = 'warning';
+        autoCloseDelay = 5000;
+      } else if (notification.type === 3) {
+        toastType = 'error';
+        autoClose = false; // Error toasts stay open
+      }
+
+      toastStore.showToast({
+        type: toastType,
+        title: notification.title || '',
+        message: withoutHtmlPage(notification.message),
+        autoClose: autoClose,
+        autoCloseDelay: autoCloseDelay,
+      });
     },
 
     /**
@@ -1134,8 +1168,19 @@ export const apiStore = defineStore('store', {
       return false;
     },
 
+    /** Whether the profile has to be read again. v3 says when it has changed, whoever did it. */
+    isProfileOutdated() {
+      const isStale = takeProfileStale();
+      if (isStale || this.lastProfileFetch === 0) return true;
+      const version = profileVersion();
+      if (version) return version !== loadedProfileVersion;
+      return Date.now() - this.lastProfileFetch >= PROFILE_REFRESH_INTERVAL_MS;
+    },
+
     async fetchProfilInfos() {
       const epoch = this.connectionEpoch;
+      // Before it is read: a change meanwhile only means that it is read once more.
+      const version = profileVersion();
       try {
         const profileInfoResponse = await apiService.profileAction('show?active=true');
         // The answer of the instance before a switch must not count as the new one's profile.
@@ -1143,6 +1188,7 @@ export const apiStore = defineStore('store', {
 
         if (profileInfoResponse && profileInfoResponse.Response) {
           this.lastProfileFetch = Date.now();
+          loadedProfileVersion = version;
           // imageSavePath and existingEquipmentList are derived purely from the
           // profile, so they only need recomputing when the profile changed.
           if (this.setInfoIfChanged('profileInfo', profileInfoResponse.Response)) {
@@ -1287,12 +1333,39 @@ export const apiStore = defineStore('store', {
       this.isVersionNewerOrEqual = true;
       return true;
     },
+    /**
+     * Whether v3 delivers everything. The ninaAPI is not asked for anything then, not even whether it
+     * is there. If v3 is given up later, it has to be looked for from the beginning.
+     */
+    setWorksWithoutNinaApi(value) {
+      if (value) {
+        this.isApiConnected = true;
+        this.isApiVersionNewerOrEqual = true;
+      } else if (this.worksWithoutNinaApi) {
+        this.isApiConnected = false;
+        this.isApiVersionNewerOrEqual = false;
+        this.isWebSocketConnected = false;
+      }
+      this.worksWithoutNinaApi = value;
+    },
+
+    /** The plugin says itself whether it runs in NINA or PINS, so nobody has to try. */
+    takeHost(host) {
+      if (!host) return;
+      this.isPINS = host.name === 'PINS';
+      this.currentPinsVersion = this.isPINS ? host.version : null;
+      this.isPinsCheckDone = true;
+      this.pinsCheckResolvedOnce = true;
+    },
+
     async checkForPINS() {
+      this.takeHost(rigInfo.host);
       if (this.isPinsCheckDone) {
         if (this.isPINS) {
           await this.syncSystemTime();
           return;
         }
+        if (rigInfo.host) return;
         // A negative result isn't permanent: re-probe periodically instead of
         // staying silenced for the rest of the session (PINS may come up after
         // NINA, or the earlier negative may have been a transient hiccup).
@@ -1456,7 +1529,8 @@ export const apiStore = defineStore('store', {
       //console.log('Handling WebSocket message:', message);
       const imageStore = useImagetStore();
       // Check if message has the expected structure with Response.Event
-      if (message.Response && message.Response.Event === 'IMAGE-PREPARED') {
+      const isImageFromV3 = liveState.sourceOf('images') === 'v3';
+      if (message.Response?.Event === 'IMAGE-PREPARED' && !isImageFromV3) {
         console.log('[WS] IMAGE-PREPARED received, isImageFetching =', imageStore.isImageFetching);
         // Verhindere mehrfache gleichzeitige Anfragen
         if (imageStore.isImageFetching) {
@@ -1475,7 +1549,7 @@ export const apiStore = defineStore('store', {
 
       if (message.Response && message.Response.Event === 'IMAGE-SAVE') {
         const stats = message.Response.ImageStatistics;
-        if (stats && Array.isArray(this.imageHistoryInfo)) {
+        if (!isImageFromV3 && stats && Array.isArray(this.imageHistoryInfo)) {
           this.imageHistoryInfo = [...this.imageHistoryInfo, stats];
         }
       }
@@ -1529,7 +1603,7 @@ export const apiStore = defineStore('store', {
           'AUTOFOCUS-FINISHED',
         ];
 
-        if (autofocusEvents.includes(event)) {
+        if (autofocusEvents.includes(event) && liveState.sourceOf('autofocus') !== 'v3') {
           // Fetch event history immediately for autofocus
           try {
             const eventHistoryResponse = await apiService.getEventHistory();
@@ -1540,6 +1614,24 @@ export const apiStore = defineStore('store', {
           }
         }
       }
+    },
+
+    /**
+     * v3 says that a device was connected or disconnected: takes that over at once, with the events
+     * that tell when. Before the first look at the events that is up to fetchAllInfos().
+     */
+    refreshConnections() {
+      if (!this.eventHistoryBaselineKnown || connectionsRequest) return;
+      const epoch = this.connectionEpoch;
+      connectionsRequest = apiService
+        .getEventHistory()
+        .then((answer) => {
+          if (epoch !== this.connectionEpoch || !this.processEventHistory(answer)) return;
+          this.lastEventHistoryFetch = Date.now();
+          liveState.publish();
+        })
+        .catch((error) => console.error('Error fetching the event history:', error))
+        .finally(() => (connectionsRequest = null));
     },
 
     processEventHistory(eventHistoryResponse) {
@@ -1564,6 +1656,7 @@ export const apiStore = defineStore('store', {
         SAFETY: 'isSafetyConnected',
       };
 
+      if (!this.eventHistoryBaselineKnown) dropsWithoutEvent.clear();
       const cameraWasConnected = this.isCameraConnected;
       const wasConnected = Object.keys(deviceMap).filter((name) => this[deviceMap[name]]);
 
@@ -1601,50 +1694,65 @@ export const apiStore = defineStore('store', {
         this[stateKey] = isConnected;
         //console.log(`Device ${deviceName}: ${event.Event} -> ${isConnected}`);
       });
+      // v3 knows it. Its events begin with the start of the plugin, a device can be connected longer.
+      for (const { path, connectedKey } of DEVICE_SLOTS) {
+        this[connectedKey] = liveState.isDeviceConnected(path) ?? this[connectedKey];
+      }
 
-      if (this.eventHistoryBaselineKnown && !cameraWasConnected && this.isCameraConnected) {
+      // The event history can lack a camera that was connected before it began. When v3 then says so,
+      // nobody has just connected it.
+      const wasKnownByV3 = isCameraKnownByV3;
+      isCameraKnownByV3 = liveState.isDeviceConnected('camera') !== undefined;
+      const isSameSource = wasKnownByV3 === isCameraKnownByV3;
+      const isNewConnection = isSameSource || latestEvents.CAMERA?.Event === 'CAMERA-CONNECTED';
+      if (
+        this.eventHistoryBaselineKnown &&
+        !cameraWasConnected &&
+        this.isCameraConnected &&
+        isNewConnection
+      ) {
         useCameraStore().armAutoStart();
       }
       this.eventHistoryBaselineKnown = true;
       this.noteDroppedDevices(wasConnected, sortedEvents, latestEvents);
 
-      // Clear data for disconnected devices. Must go through setInfoIfChanged:
+      // Clear data for disconnected devices. Must go through writeInfo:
       // a direct write would leave the cache holding the pre-disconnect payload,
       // and a reconnect returning identical data would then be skipped, leaving
       // the state stuck at the cleared defaults.
       if (!this.isCameraConnected)
-        this.setInfoIfChanged('cameraInfo', { Connected: false, IsExposing: false });
+        this.writeInfo('cameraInfo', { Connected: false, IsExposing: false });
       if (!this.isGuideCameraConnected)
-        this.setInfoIfChanged('guideCameraInfo', {
+        this.writeInfo('guideCameraInfo', {
           Connected: false,
           IsExposing: false,
           BinningModes: [],
         });
       if (!this.isMountConnected)
-        this.setInfoIfChanged('mountInfo', { Connected: false, TrackingMode: null });
-      if (!this.isFilterConnected) this.setInfoIfChanged('filterInfo', { Connected: false });
-      if (!this.isRotatorConnected) this.setInfoIfChanged('rotatorInfo', { Connected: false });
+        this.writeInfo('mountInfo', { Connected: false, TrackingMode: null });
+      if (!this.isFilterConnected) this.writeInfo('filterInfo', { Connected: false });
+      if (!this.isRotatorConnected) this.writeInfo('rotatorInfo', { Connected: false });
       if (!this.isFocuserConnected) {
-        this.setInfoIfChanged('focuserInfo', { Connected: false });
-        this.setInfoIfChanged('focuserAfInfo', { Connected: false });
+        this.writeInfo('focuserInfo', { Connected: false });
+        this.writeInfo('focuserAfInfo', { Connected: false });
       }
       if (!this.isGuiderConnected) {
-        if (this.setInfoIfChanged('guiderInfo', { Connected: false })) {
+        if (this.writeInfo('guiderInfo', { Connected: false })) {
           this.afCurveData = [];
           this.afTimestampLastStart = null;
         }
       }
-      if (!this.isFlatdeviceConnected)
-        this.setInfoIfChanged('flatdeviceInfo', { Connected: false });
-      if (!this.isDomeConnected) this.setInfoIfChanged('domeInfo', { Connected: false });
+      if (!this.isFlatdeviceConnected) this.writeInfo('flatdeviceInfo', { Connected: false });
+      if (!this.isDomeConnected) this.writeInfo('domeInfo', { Connected: false });
       if (!this.isSafetyConnected)
-        this.setInfoIfChanged('safetyInfo', { Connected: false, IsSafe: false });
-      if (!this.isWeatherConnected) this.setInfoIfChanged('weatherInfo', { Connected: false });
-      if (!this.isSwitchConnected) this.setInfoIfChanged('switchInfo', { Connected: false });
+        this.writeInfo('safetyInfo', { Connected: false, IsSafe: false });
+      if (!this.isWeatherConnected) this.writeInfo('weatherInfo', { Connected: false });
+      if (!this.isSwitchConnected) this.writeInfo('switchInfo', { Connected: false });
 
       // Process autofocus events
-      const autofocusStore = useAutofocusStore();
-      autofocusStore.processAutofocusEvents(sortedEvents);
+      if (liveState.sourceOf('autofocus') !== 'v3') {
+        useAutofocusStore().processAutofocusEvents(sortedEvents);
+      }
       return true;
     },
 
@@ -1654,13 +1762,18 @@ export const apiStore = defineStore('store', {
      * a restarted backend has an empty history, which says nothing about the devices.
      */
     noteDroppedDevices(wasConnected, sortedEvents, latestEvents) {
-      const drops = wasConnected
-        .filter((name) => latestEvents[name]?.Event === `${name}-DISCONNECTED`)
-        .map((name) => ({
-          apiAction: DEVICE_SLOTS.find((slot) => slot.event === name).apiAction,
-          at: latestEvents[name].Time,
-          connectedAt: sortedEvents.find((event) => event.Event === `${name}-CONNECTED`)?.Time,
-        }));
+      const slotOf = (name) => DEVICE_SLOTS.find((slot) => slot.event === name);
+      const gone = [...new Set([...wasConnected, ...dropsWithoutEvent])].filter(
+        (name) => !this[slotOf(name).connectedKey]
+      );
+      const hasEvent = (name) => latestEvents[name]?.Event === `${name}-DISCONNECTED`;
+      dropsWithoutEvent.clear();
+      gone.filter((name) => !hasEvent(name)).forEach((name) => dropsWithoutEvent.add(name));
+      const drops = gone.filter(hasEvent).map((name) => ({
+        apiAction: slotOf(name).apiAction,
+        at: latestEvents[name].Time,
+        connectedAt: sortedEvents.find((event) => event.Event === `${name}-CONNECTED`)?.Time,
+      }));
       if (drops.length === 0) return;
       useDeviceProblemStore()
         .noteDrops(drops)

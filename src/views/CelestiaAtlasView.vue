@@ -83,18 +83,35 @@
     </button>
 
     <!-- Header: search and settings. Everything else lives in the toolbar below. -->
-    <div v-if="!original && ready" class="celestia-atlas-header">
+    <div
+      v-if="!original && ready"
+      class="celestia-atlas-header"
+      :class="{ 'celestia-atlas-header-open': headerListOpen }"
+    >
       <div class="celestia-atlas-search-column">
-        <div class="celestia-atlas-search">
-          <div class="relative min-w-0 flex-1">
+        <div class="celestia-atlas-search" :class="{ 'flex-1': searchOpen }">
+          <button
+            v-if="isShort && !searchOpen"
+            type="button"
+            class="celestia-atlas-header-button grid min-h-touch w-12 shrink-0 place-items-center"
+            :aria-label="t('components.framing.search.title')"
+            :title="t('components.framing.search.title')"
+            data-testid="atlas-search-open"
+            @click="openSearch"
+          >
+            <MagnifyingGlassIcon class="h-5 w-5" />
+          </button>
+          <div v-show="!isShort || searchOpen" class="relative min-w-0 flex-1">
             <MagnifyingGlassIcon class="celestia-atlas-search-icon" aria-hidden="true" />
             <input
               id="atlas-search"
+              ref="searchInput"
               v-model="searchQuery"
               class="tns-input celestia-atlas-search-input"
               type="search"
               :placeholder="t('components.framing.search.placeholder')"
               @focus="showCoordinates = false"
+              @blur="closeEmptySearch"
               @input="runSearch"
             />
           </div>
@@ -125,10 +142,17 @@
           id="atlas-coordinates"
           v-show="showCoordinates"
           class="mt-1"
+          :get-utc-ms="getAtlasUtcMs"
           @keydown.esc.stop.prevent="toggleCoordinates"
           @select="selectSearchResult"
         />
-        <AtlasTonightPicks v-show="!showCoordinates" @select="selectTonightPick" />
+        <AtlasTonightPicks
+          v-show="!showCoordinates && !(isShort && searchOpen)"
+          :compact="isShort"
+          :fit-of="tonightFit"
+          @toggle="tonightOpen = $event"
+          @select="selectTonightPick"
+        />
       </div>
       <CelestiaAtlasSettings
         :catalog-object-types="catalogFacets.objectTypes"
@@ -221,6 +245,17 @@
       :peek="rulerScrubbing"
       @close="closeSheet"
     >
+      <template v-if="activeSheet === 'target' && targetAltitude !== null" #subtitle>
+        <p
+          class="truncate text-xs text-content-muted tabular-nums"
+          data-testid="atlas-target-altitude"
+        >
+          {{ t('components.celestiaAtlas.target.altitudeNow') }}
+          <strong :class="targetAltitude < 0 ? 'text-status-warn' : 'text-content'"
+            >{{ Math.round(targetAltitude) }}°</strong
+          >
+        </p>
+      </template>
       <AtlasTargetPanel
         v-if="activeSheet === 'target'"
         :selection="selectedObjectCommand"
@@ -235,6 +270,7 @@
         @edit="beginDraft()"
         @clear-selection="hideSelectedTargetDetails"
         @scrub="rulerScrubbing = $event"
+        @altitude="targetAltitude = $event"
       />
       <div v-else-if="activeSheet === 'clock'" class="grid gap-3">
         <div class="grid grid-cols-2 gap-2">
@@ -345,7 +381,8 @@
 import AtlasFramingEditor from '@/components/celestiaAtlas/AtlasFramingEditor.vue';
 import { createFramingGesture, pointOnSky } from '@/integrations/celestiaAtlas/framingGesture';
 import { useHaptics } from '@/composables/useHaptics';
-import { dismissTopModal, isOnTop } from '@/composables/useModalEscape';
+import { useBackButton } from '@/composables/useBackButton';
+import { isOnTop } from '@/composables/useModalEscape';
 import { shallowRef, toRaw, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   calculateCameraFieldOfView,
@@ -353,9 +390,10 @@ import {
   equatorialToHorizontal,
 } from '@acocalypso/celestia-atlas';
 import { Capacitor } from '@capacitor/core';
-import { App as CapacitorApp } from '@capacitor/app';
 import { useI18n } from 'vue-i18n';
+import { useMediaQuery } from '@vueuse/core';
 import { useOrientation } from '@/composables/useOrientation';
+import { fieldFit } from '@/utils/fieldFit';
 import { createOrientationSensorService } from '@/services/orientationSensorService';
 import { createSkyOrientationController } from '@/integrations/celestiaAtlas/skyOrientationController';
 import { createSkyObserverResolver } from '@/integrations/celestiaAtlas/skyOrientationLocation';
@@ -657,38 +695,27 @@ function cancelDraft() {
 // Escape and the Android back button leave the framing like Cancel does, also while the atlas is
 // still loading. A dialog, the number pad or the screen lock above the atlas keeps it as it is.
 const atlasContainer = ref(null);
-let backButton = null;
 
 function cancelFromTop() {
-  if (isOnTop(atlasContainer.value)) cancelDraft();
+  if (!isOnTop(atlasContainer.value)) return false;
+  cancelDraft();
+  return true;
 }
 function onFramingKeydown(event) {
   // Holding the key down that closed a dialog must not leave the edit below it as well.
   if (event.key !== 'Escape' || event.repeat || event.defaultPrevented) return;
   cancelFromTop();
 }
-// Every listener hears the back button, so it has to find out itself what the user wants to leave.
-function onBackButton() {
-  if (!dismissTopModal()) cancelFromTop();
-}
 function listenForLeaving(active) {
   if (active) {
     window.addEventListener('keydown', onFramingKeydown);
-    // A registered listener replaces Capacitor's default, which leaves the page below.
-    if (Capacitor.getPlatform() === 'android') {
-      backButton ??= CapacitorApp.addListener('backButton', onBackButton);
-    }
   } else {
     window.removeEventListener('keydown', onFramingKeydown);
-    backButton?.then((handle) => handle.remove());
-    backButton = null;
   }
 }
-watch(
-  () => store.showSkyAtlas && Boolean(original.value || store.skyAtlasPlan?.edit),
-  listenForLeaving,
-  { immediate: true }
-);
+const framingOpen = () => store.showSkyAtlas && Boolean(original.value || store.skyAtlasPlan?.edit);
+watch(framingOpen, listenForLeaving, { immediate: true });
+useBackButton(framingOpen, cancelFromTop);
 
 function applyDraft() {
   if (original.value?.edit) return applySequenceEdit();
@@ -766,7 +793,7 @@ function finishDraft(apply) {
     queueViewPersistence(viewer.getView());
     // What was framed is the target now, not the object it started from.
     const framed = createAtlasTarget({
-      name: atlasSelectionToCommandModel(before.selection)?.names[0],
+      name: atlasSelectionToCommandModel(before.selection)?.targetName,
       ...getAtlasViewCenter(),
     });
     chooseTarget(framed && { Name: framed.name, ...ninaPosition(framed.coordinates) });
@@ -789,9 +816,6 @@ function ninaPosition({ raDeg, decDeg }) {
 function chooseTarget(item) {
   if (keepsTarget) return;
   framingStore.chooseTarget(item);
-  // The framing assistant may be the page below. The atlas itself is there already.
-  framingStore.framingReloadKey++;
-  appliedFramingReloadKey = framingStore.framingReloadKey;
 }
 
 function keepingTarget(select) {
@@ -841,6 +865,8 @@ let disposed = false;
 const VIEW_STATE_KEY = 'tns.celestia-atlas.view';
 const SEARCH_DEBOUNCE_MS = 120;
 
+// The sheet changes the width of the sky, and with it where the frame and the panel buttons belong
+watch(activeSheet, () => drawSecondaryFieldOfView(), { flush: 'post' });
 const containerClasses = computed(() => ({
   'celestia-atlas-panels': Boolean(store.skyAtlasPlan?.panels),
   'celestia-atlas-portrait': !isLandscape.value,
@@ -849,14 +875,15 @@ const containerClasses = computed(() => ({
   'celestia-atlas-has-compass': settingsStore.celestiaAtlas.compassVisible !== false,
 }));
 const showFovControls = computed(
-  () =>
-    ready.value &&
-    Boolean(store.cameraInfo.Connected) &&
-    Boolean(store.profileInfo?.TelescopeSettings?.FocalLength)
+  () => ready.value && Boolean(store.cameraInfo.Connected) && Boolean(cameraFov.value)
 );
 const selectedObjectCommand = computed(() => atlasSelectionToCommandModel(selectedTarget.value));
+// Of what the target sheet shows, null while it is unknown
+const targetAltitude = ref(null);
 const sheetTitle = computed(() => {
-  if (activeSheet.value === 'target') return t('components.celestiaAtlas.target.title');
+  if (activeSheet.value === 'target') {
+    return selectedObjectCommand.value?.names[0] ?? t('components.celestiaAtlas.target.title');
+  }
   if (activeSheet.value === 'clock') return t('components.celestiaAtlas.datetime.title');
   if (activeSheet.value === 'layers') return t('components.celestiaAtlas.toolbar.layers');
   return '';
@@ -876,6 +903,10 @@ function toggleSheet(name) {
 function closeSheet() {
   if (activeSheet.value === 'target') selectedTarget.value = null;
   activeSheet.value = null;
+}
+
+function getAtlasUtcMs() {
+  return viewer?.getState().utcMs ?? timeSync.getServerTime();
 }
 
 function getAtlasViewCenter() {
@@ -921,12 +952,9 @@ const cameraFov = computed(() => {
   }
 });
 
-// Same check as FramingPage.vue: without these two values no FOV can be drawn.
-const hasMissingEquipmentSettings = computed(() => {
-  const focalLength = store.profileInfo?.TelescopeSettings?.FocalLength;
-  const pixelSize = store.profileInfo?.CameraSettings?.PixelSize;
-  return !focalLength || focalLength <= 0 || !pixelSize || pixelSize <= 0;
-});
+// Asks the calculation itself: N.I.N.A. sends an unset focal length as the text "NaN", which a
+// check of its own let through, so the frame was missing without a word.
+const hasMissingEquipmentSettings = computed(() => !cameraFov.value);
 
 function updateFieldOfView() {
   if (!viewer) return;
@@ -1083,6 +1111,9 @@ watch(
     searchQuery.value = '';
     searchResults.value = [];
     showCoordinates.value = false;
+    // The zoom depends on the width of the sky, which the closed sheet gives back
+    await nextTick();
+    if (disposed || !store.showSkyAtlas || plan !== store.skyAtlasPlan) return;
     if (!plan.panels) {
       keepingTarget(() => selectPlanTarget(plan, planFovDeg(plan)));
       return;
@@ -1467,7 +1498,31 @@ function runSearch() {
   }, SEARCH_DEBOUNCE_MS);
 }
 
+// A phone held sideways has the search behind an icon, so the sky stays free
+const isShort = useMediaQuery('(min-width: 560px) and (max-height: 480px)');
+const searchOpen = ref(false);
+const searchInput = ref(null);
+const tonightOpen = ref(false);
+// What opens below the search has to lie over an open sheet
+const headerListOpen = computed(
+  () => showCoordinates.value || searchResults.value.length > 0 || tonightOpen.value
+);
+async function openSearch() {
+  searchOpen.value = true;
+  await nextTick();
+  searchInput.value?.focus();
+}
+function closeEmptySearch() {
+  if (!searchQuery.value.trim()) searchOpen.value = false;
+}
+
+const tonightFit = (pick) => {
+  const hit = pick.catalog ? viewer?.search(pick.catalog)?.[0] : null;
+  return fieldFit(atlasSelectionToCommandModel(hit)?.info.sizeArcmin, cameraFov.value);
+};
+
 function selectSearchResult(result) {
+  searchOpen.value = false;
   showCoordinates.value = false;
   void skyOrientation.disable();
   if (searchTimer !== null) clearTimeout(searchTimer);
@@ -1732,7 +1787,7 @@ onMounted(async () => {
         activeSheet.value = 'target';
         const command = atlasSelectionToCommandModel(target);
         chooseTarget(
-          command?.commandTarget && { ...command.commandTarget, Name: command.names[0] }
+          command?.commandTarget && { ...command.commandTarget, Name: command.targetName }
         );
       },
       onViewChange: (viewState) => {
@@ -1802,7 +1857,8 @@ onBeforeUnmount(() => {
   z-index: 1;
   /* Shared geometry for header, sheet and toolbar; see AtlasSheet.vue / AtlasToolbar.vue. */
   --atlas-toolbar-height: 4rem;
-  --atlas-toolbar-clearance: calc(var(--above-statusbar) + var(--atlas-toolbar-height) + 0.5rem);
+  --atlas-bar-bottom: calc(var(--above-statusbar) + var(--status-panel-height));
+  --atlas-toolbar-clearance: calc(var(--atlas-bar-bottom) + var(--atlas-toolbar-height) + 0.5rem);
   --atlas-header-clearance: calc(
     0.75rem + env(safe-area-inset-top, 0px) + var(--spacing-touch) + 0.5rem
   );
@@ -1810,25 +1866,59 @@ onBeforeUnmount(() => {
      toast stop at its left edge. Squeezed between header and toolbar instead, the
      sheet body would be ~70 px tall on a 360 px phone. */
   --atlas-sheet-width: min(22rem, 50%);
-  --atlas-side-inset: 0px;
+  --atlas-sheet-inset: 0px;
+  /* The toolbar as a rail beside the sheet, only on a phone held sideways */
+  --atlas-rail-width: 0px;
+  --atlas-side-inset: var(--atlas-sheet-inset);
+  /* Right of the sky: with a sheet open the sky ends beside it, so what it is centred on stays in view */
+  --atlas-sky-side-inset: 0px;
   background: #03060d;
 }
 .celestia-atlas-landscape.celestia-atlas-has-sheet {
-  --atlas-side-inset: calc(var(--atlas-sheet-width) + 0.5rem);
+  --atlas-sheet-inset: calc(var(--atlas-sheet-width) + 0.5rem);
+  --atlas-sky-side-inset: calc(var(--atlas-side-inset) + 0.5rem + env(safe-area-inset-right, 0px));
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  .celestia-atlas-landscape {
+    --atlas-sheet-width: min(20rem, 46%);
+    --atlas-rail-width: 3.75rem;
+    --atlas-side-inset: calc(var(--atlas-sheet-inset) + var(--atlas-rail-width) + 0.25rem);
+    /* The canvas already ends 2rem above the safe area. */
+    --atlas-bar-bottom: calc(2rem + var(--status-panel-height));
+    --atlas-toolbar-clearance: var(--atlas-bar-bottom);
+  }
+  .celestia-atlas-landscape .celestia-atlas-search-column {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .celestia-atlas-landscape :deep(.atlas-tonight) {
+    margin-top: 0;
+  }
+  .celestia-atlas-landscape :deep(.atlas-tonight-panel) {
+    max-height: calc(100dvh - 12rem);
+  }
+  .celestia-atlas-landscape .celestia-atlas-compass {
+    bottom: calc(var(--atlas-toolbar-clearance) + 0.25rem);
+    padding: 0.25rem;
+  }
+  .celestia-atlas-landscape .celestia-atlas-compass-heading {
+    display: none;
+  }
 }
 .celestia-atlas-viewer,
 .celestia-atlas-secondary-fov,
 .celestia-atlas-crosshair {
+  width: calc(100% - var(--atlas-sky-side-inset));
   height: calc(100% - var(--atlas-sky-inset));
 }
 .celestia-atlas-viewer {
-  width: 100%;
   background: #03060d;
 }
 .celestia-atlas-secondary-fov {
   position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
+  top: 0;
+  left: 0;
   pointer-events: none;
 }
 .celestia-atlas-compass {
@@ -1955,10 +2045,10 @@ onBeforeUnmount(() => {
   height: calc(100dvh - 2rem - env(safe-area-inset-bottom, 0px));
 }
 .celestia-atlas-portrait {
-  top: 5rem;
+  top: var(--nav-bar-top);
   left: 0;
   width: 100vw;
-  height: calc(100dvh - 6.5rem - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - var(--nav-bar-top) - 1.5rem - env(safe-area-inset-bottom, 0px));
 }
 .celestia-atlas-loading,
 .celestia-atlas-error {
@@ -1986,6 +2076,10 @@ onBeforeUnmount(() => {
   gap: 0.5rem;
   pointer-events: none;
 }
+/* Over the sheet (30, AtlasSheet.vue) */
+.celestia-atlas-header-open {
+  z-index: 31;
+}
 .celestia-atlas-header > * {
   pointer-events: auto;
 }
@@ -2003,11 +2097,6 @@ onBeforeUnmount(() => {
   }
 }
 @media (max-height: 480px) {
-  .celestia-atlas-panels {
-    --atlas-toolbar-height: 3.75rem;
-    /* The landscape canvas already ends 2rem above the safe area. */
-    --above-statusbar: 2rem;
-  }
   .celestia-atlas-panels .celestia-atlas-search-column {
     pointer-events: none;
   }

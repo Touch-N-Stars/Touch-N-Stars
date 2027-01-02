@@ -1,12 +1,35 @@
 <template>
   <div class="tns-card flex flex-col gap-2 min-w-0">
-    <!-- Header: title + clear / unit / window / y-scale controls (wrap on narrow phones) -->
+    <!-- Header: the settings stand in it where there is room, on a phone behind the gear -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h3 class="text-sm font-semibold text-content">
         {{ t('components.guider.native.graph.title') }}
       </h3>
-      <div class="flex flex-wrap items-center gap-1.5">
+      <button
+        v-if="!compact"
+        type="button"
+        class="-my-2 flex min-h-touch min-w-touch items-center justify-center hover:text-content"
+        :class="showSettings ? 'text-accent' : 'text-content-muted'"
+        :title="t('components.guider.graphSettings')"
+        :aria-label="t('components.guider.graphSettings')"
+        :aria-expanded="showSettings"
+        :aria-controls="settingsId"
+        data-testid="native-guider-graph-settings"
+        @click="showSettings = !showSettings"
+      >
+        <Cog6ToothIcon class="h-5 w-5" />
+      </button>
+      <div
+        v-if="compact || showSettings"
+        :id="settingsId"
+        :class="
+          compact
+            ? 'flex flex-wrap items-center gap-1.5'
+            : 'flex w-full flex-col gap-2 rounded-control bg-surface-2 p-2'
+        "
+      >
         <button
+          v-if="compact"
           type="button"
           :disabled="isClearing"
           :title="t('components.guider.clearGraph')"
@@ -16,49 +39,74 @@
         >
           <TrashIcon class="w-5 h-5" />
         </button>
-        <div class="seg" role="group" :aria-label="t('components.guider.native.graph.unit')">
-          <button
-            v-for="u in UNITS"
-            :key="u"
-            type="button"
-            class="seg-btn"
-            :class="{ 'seg-btn-active': unitValue === u }"
-            :aria-pressed="unitValue === u"
-            @click="setUnit(u)"
-          >
-            {{
-              u === 'px'
-                ? t('components.guider.native.graph.px')
-                : t('components.guider.native.graph.arcsec')
-            }}
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span v-if="!compact" class="text-xs text-content-muted">
+            {{ t('components.guider.native.graph.unit') }}
+          </span>
+          <div class="seg" role="group" :aria-label="t('components.guider.native.graph.unit')">
+            <button
+              v-for="u in UNITS"
+              :key="u"
+              type="button"
+              class="seg-btn"
+              :class="{ 'seg-btn-active': unitValue === u }"
+              :aria-pressed="unitValue === u"
+              @click="setUnit(u)"
+            >
+              {{
+                u === 'px'
+                  ? t('components.guider.native.graph.px')
+                  : t('components.guider.native.graph.arcsec')
+              }}
+            </button>
+          </div>
         </div>
-        <div class="seg" role="group" :aria-label="t('components.guider.native.graph.window')">
-          <button
-            v-for="w in GRAPH_WINDOWS"
-            :key="w"
-            type="button"
-            class="seg-btn"
-            :class="{ 'seg-btn-active': windowValue === w }"
-            :aria-pressed="windowValue === w"
-            @click="setWindow(w)"
-          >
-            {{ w }}
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span v-if="!compact" class="text-xs text-content-muted">
+            {{ t('components.guider.native.graph.window') }}
+          </span>
+          <div class="seg" role="group" :aria-label="t('components.guider.native.graph.window')">
+            <button
+              v-for="w in GRAPH_WINDOWS"
+              :key="w"
+              type="button"
+              class="seg-btn"
+              :class="{ 'seg-btn-active': windowValue === w }"
+              :aria-pressed="windowValue === w"
+              @click="setWindow(w)"
+            >
+              {{ w }}
+            </button>
+          </div>
         </div>
-        <div class="seg" role="group" :aria-label="t('components.guider.native.graph.yScale')">
-          <button
-            v-for="s in scaleOptions"
-            :key="s"
-            type="button"
-            class="seg-btn"
-            :class="{ 'seg-btn-active': yScale === s }"
-            :aria-pressed="yScale === s"
-            @click="setYScale(s)"
-          >
-            {{ s === 'auto' ? t('components.guider.native.graph.auto') : `±${s}` }}
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span v-if="!compact" class="text-xs text-content-muted">
+            {{ t('components.guider.native.graph.yScale') }}
+          </span>
+          <div class="seg" role="group" :aria-label="t('components.guider.native.graph.yScale')">
+            <button
+              v-for="s in scaleOptions"
+              :key="s"
+              type="button"
+              class="seg-btn"
+              :class="{ 'seg-btn-active': yScale === s }"
+              :aria-pressed="yScale === s"
+              @click="setYScale(s)"
+            >
+              {{ s === 'auto' ? t('components.guider.native.graph.auto') : `±${s}` }}
+            </button>
+          </div>
         </div>
+        <button
+          v-if="!compact"
+          type="button"
+          class="tns-btn-secondary"
+          :disabled="isClearing"
+          @click="clearGraph"
+        >
+          <TrashIcon class="h-5 w-5" />
+          {{ t('components.guider.clearGraph') }}
+        </button>
       </div>
     </div>
 
@@ -165,9 +213,9 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, useId, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { TrashIcon } from '@heroicons/vue/24/outline';
+import { Cog6ToothIcon, TrashIcon } from '@heroicons/vue/24/outline';
 import uPlot from 'uplot';
 import 'uplot/dist/uPlot.min.css';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
@@ -219,6 +267,9 @@ const { t } = useI18n();
 const store = useNativeGuiderStore();
 const toastStore = useToastStore();
 const isClearing = ref(false);
+
+const showSettings = ref(false);
+const settingsId = useId();
 
 async function clearGraph() {
   isClearing.value = true;

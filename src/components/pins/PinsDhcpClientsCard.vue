@@ -1,17 +1,6 @@
 <template>
-  <div class="tns-card relative overflow-hidden flex flex-col gap-4">
-    <div class="absolute top-0 right-20 p-4 opacity-10 pointer-events-none">
-      <svg class="w-16 h-16 text-content" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"
-        />
-      </svg>
-    </div>
-
-    <div class="flex flex-row items-center justify-between gap-3 w-full relative z-10">
+  <div class="tns-card flex flex-col gap-4">
+    <div class="flex flex-row items-center justify-between gap-3 w-full">
       <div class="min-w-0">
         <h3 class="tns-section-title mb-1">{{ $t('plugins.pins.dhcpClientsTitle') }}</h3>
         <p class="text-content-muted text-sm">{{ $t('plugins.pins.dhcpClientsDescription') }}</p>
@@ -39,7 +28,7 @@
       </button>
     </div>
 
-    <div class="relative z-10">
+    <div>
       <div v-if="loading" class="flex items-center gap-2 text-accent py-4 justify-center">
         <Spinner size="sm" />
         <span>{{ $t('plugins.pins.dhcpClientsLoading') }}</span>

@@ -1,6 +1,7 @@
 {
   "id": "livestack",
   "name": "livestack",
+  "navGroup": "capture",
   "description": "shows the image provided by the Livestack plugin in NINA",
   "version": "0.6.2",
   "author": "Johannes Maier, Rafa Barberá",

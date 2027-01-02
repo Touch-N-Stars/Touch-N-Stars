@@ -16,8 +16,8 @@ const { useSettingsStore } = await import('@/store/settingsStore');
 const { useCameraStore } = await import('@/store/cameraStore');
 const { useImagetStore } = await import('@/store/imageStore');
 const { useSequenceV2Store } = await import('@/store/sequenceV2Store');
-const { default: tppaService } = await import('@/services/websocketTppa');
-const { default: mountService } = await import('@/services/websocketMountControl');
+const { default: tppaService } = await import('@/services/rig/legacy/websocketTppa');
+const { default: mountService } = await import('@/services/rig/legacy/websocketMountControl');
 
 function setup(t) {
   resetSockets();
@@ -72,6 +72,7 @@ test('switchBackend() drops all instance-scoped state and re-arms armed sockets'
   sequenceV2Store.loaded = true;
   sequenceV2Store.availableItems = [{ FullTypeName: 'OnlyOnInstanceA' }];
   cameraStore.isLooping = true;
+  cameraStore.seriesMode = true;
   cameraStore.binningMode = '2x2';
   cameraStore.readoutMode = 1;
   const epochBefore = store.connectionEpoch;
@@ -92,6 +93,7 @@ test('switchBackend() drops all instance-scoped state and re-arms armed sockets'
 
   // Session resets (audit #1/#2).
   assert.equal(cameraStore.isLooping, false, 'capture loop stopped');
+  assert.equal(cameraStore.seriesMode, false, 'the next picture is a single one');
   assert.equal(cameraStore.binningMode, '1x1');
   assert.equal(cameraStore.readoutMode, 0);
   assert.deepEqual(sequenceV2Store.data, []);

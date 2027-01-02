@@ -21,7 +21,8 @@
     "collapse": "Inklappen",
     "drag": "Sleep",
     "showImage": "Toon beeld",
-    "onOff": "Aan/Uit"
+    "onOff": "Aan/Uit",
+    "technicalDetails": "Technische details"
   },
   "general": {
     "cancel": "Annuleer",
@@ -144,7 +145,19 @@
     "installAnyway": "Toch installeren",
     "upToDateNewer": "Je geïnstalleerde versie ({current}) is nieuwer dan de laatste release van het gekozen kanaal ({version}). Je kunt {version} toch installeren, bijvoorbeeld om terug te gaan naar stabiel.",
     "installVersion": "{version} installeren",
-    "checkFailedTitle": "Controle op updates mislukt"
+    "checkFailedTitle": "Controle op updates mislukt",
+    "installedVersion": "Geïnstalleerde versie",
+    "browserHint": "In de browser komt de app van de Touch'N'Stars-plugin en wordt deze samen met de plugin bijgewerkt.",
+    "appHint": "De app op dit apparaat.",
+    "pinsHint": "De software op de telescoopcomputer. Die wordt apart van de app bijgewerkt en heeft daar een internetverbinding nodig.",
+    "upToDate": "Bijgewerkt",
+    "versionAvailable": "Versie {version} is beschikbaar",
+    "notChecked": "Nog niet gecontroleerd",
+    "pinsCheckFailed": "Zoeken naar updates is mislukt. De telescoopcomputer heeft daarvoor internet nodig.",
+    "pinsNoticeTitle": "Updates voor PINS",
+    "pinsNotice": "PINS op de telescoopcomputer wordt apart van de app bijgewerkt. Beschikbare updates: {count}",
+    "show": "Tonen",
+    "log": "Logboek"
   },
   "setup": {
     "welcome": "Welkom bij Touch'N'Stars",
@@ -168,6 +181,69 @@
     "mountNotConnected": "Mount niet aangesloten"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "Nu",
+        "history": "Verloop",
+        "images": "Opnamen"
+      },
+      "ready": "Klaar om te starten",
+      "rigReady": "De apparatuur is klaar",
+      "notReady": "Controleren voor de start",
+      "allConnected": "Alle apparaten zijn verbonden.",
+      "devicesMissing": "Niet verbonden: {names}",
+      "darkFrom": "donker vanaf {time}",
+      "dark": "het is donker",
+      "noSteps": "De sequentie is nog leeg.",
+      "takesAbout": "Duurt ongeveer {time}",
+      "takesAtMost": "Duurt hoogstens {time}",
+      "openEnd": "De sequentie bepaalt zelf wanneer ze eindigt.",
+      "openSequence": "Sequentie openen",
+      "doneAbout": "klaar rond {time}",
+      "doneBy": "klaar uiterlijk {time}",
+      "pass": "ronde {pass} van {passes}",
+      "until": "tot {time}",
+      "notGuiding": "De sequentie loopt zonder guiding.",
+      "flip": "Meridian flip over",
+      "flipAt": "rond {time}",
+      "flipMissing": "niet in de sequentie",
+      "coolingTarget": "Doel {temp} °C",
+      "noPicture": "Hier verschijnt je eerste opname.",
+      "pictureFailed": "De nieuwste opname kon niet worden geladen.",
+      "noStars": "geen sterren in de laatste opname",
+      "hfrOthers": "grijs: andere filters",
+      "tonight": "Vannacht",
+      "pictures": "{count} opname | {count} opnamen",
+      "finished": "De sequentie is klaar",
+      "finishedHint": "Dit is het beste moment voor flats: laat de camera en de focus zoals ze zijn.",
+      "darkIn": "donker over {time}",
+      "dusk": "schemering {time}",
+      "dawn": "ochtend {time}",
+      "steps": {
+        "devices": "Apparaten",
+        "mount": "Montering",
+        "safety": "Veiligheidsmonitor",
+        "guider": "Guiding",
+        "noGuiding": "De sequentie start geen guiding.",
+        "unparksItself": "Geparkeerd. De sequentie haalt de montering uit de parkeerstand.",
+        "coolsItself": "De sequentie koelt de camera.",
+        "focusLater": "Zodra er sterren te zien zijn",
+        "polar": "Eén keer na elke opbouw"
+      },
+      "startsAtDusk": "Als ze start zodra het donker wordt",
+      "startsNow": "Als ze nu start"
+    },
+    "navMore": {
+      "prepare": "Voorbereiden",
+      "plan": "Doel kiezen",
+      "capture": "Fotograferen",
+      "after": "Flats en terugblik",
+      "system": "Systeem en tools",
+      "edit": "Aanpassen",
+      "editDone": "Klaar",
+      "editTitle": "Balk aanpassen",
+      "inBar": "In de balk"
+    },
     "instanceDetection": {
       "autoDetectionTitle": "Auto-Detectie",
       "scanButton": "Zoek",
@@ -202,11 +278,7 @@
       "discoveryPermissionHintWrapper": "{message} Zorg er voor dat de App toegang heeft tot lokale netwerk & Apparaten (Systeem Instellingen)."
     },
     "framing": {
-      "pageTitle": "Framing-assistent",
       "missingEquipmentSettings": "Ontbrekende apparatuurinstellingen: stel de brandpuntsafstand en pixelgrootte in onder Instellingen → Apparatuur, zodat het FOV van de camera correct wordt berekend.",
-      "confirmSetTargetTitle": "Bevestig Doel Selectie",
-      "confirmSetTargetMessage": "Weet u zeker dat u dit Doel wilt instellen als het sequentie Doel?",
-      "useNinaCache": "Gebruik @:{'general.backendName'} cache voor het Doel beeld",
       "setSequnceTarget": "Als sequentiedoel instellen",
       "sequenceTargetPicker": {
         "title": "Sequentiedoel",
@@ -219,30 +291,21 @@
         "addFailed": "Het nieuwe doel kon niet aan de sequentie worden toegevoegd",
         "template": "Nieuw target gebaseerd op",
         "copyOf": "Kopie van {name} (zelfde opnames)",
-        "emptyTarget": "Leeg target (geen opnames)"
+        "emptyTarget": "Leeg target (geen opnames)",
+        "addPanels": "{count} panelen toevoegen",
+        "mosaicHint": "Elk van de {count} panelen wordt een eigen doel, allemaal met dezelfde opnames. Ze worden na elkaar gemaakt, dus er is {count} keer zoveel tijd nodig als voor één paneel.",
+        "panelsAdded": "{count} panelen zijn toegevoegd.",
+        "panelsIncomplete": "Slechts {added} van {count} panelen zijn toegevoegd."
       },
       "search": {
         "title": "Zoeken",
-        "placeholder": "Voer een zoek term in...",
-        "objectTypes": {
-          "Planet": "Planeet",
-          "Comet": "Komeet",
-          "StellariumObject": "Voorwerp",
-          "Star": "Ster",
-          "Moon": "Maan"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Camera rotatie",
-        "fov": "Gezichtsveld"
+        "placeholder": "Voer een zoek term in..."
       },
       "getImageRotation": {
         "startCapture": "Bepaal rotatie van camera",
         "SolveRun": "Plaatoplossen",
         "SolveError": "Fout tijdens image solving"
       },
-      "moveRotator": "Rotateer camera",
-      "infoTargetImage": "Indien het beeld wordt weergegeven in zwart, dan moet de “Offline Sky Map Cache“ ingesteld worden in @:{'general.backendName'} of moet de optie “gebruik @:{'general.backendName'} cache” ge-deactiveerd worden",
       "useCenter": "Centreer",
       "useRotate": "Roteer",
       "skyChart": {
@@ -264,25 +327,66 @@
         "preserveAlignmentHelp": "Uitlijning behouden",
         "preserveAlignmentHelpText": "Corrigeert de rotatiehoek voor elk paneel afzonderlijk. Omdat de hemelbol gebogen is, hebben panelen aan de rand van een groot mozaïek een iets andere hemeloriëntatie dan het middenpaneel. Als deze optie is ingeschakeld, past de rotator zich vóór elk paneel aan, zodat alle panelen identiek zijn uitgelijnd (bijvoorbeeld met het noorden boven). Schakel deze optie uit zonder een rotator; de kleine verkeerde uitlijning bij paneelnaden wordt meestal automatisch gecorrigeerd door stapelsoftware.",
         "panels": "panelen",
-        "setMosaicTargets": "Stel mozaïekdoelen in",
-        "panelsSet": "panelen op volgorde geplaatst",
         "willBeSaved": "panelen worden afzonderlijk opgeslagen"
-      },
-      "customTarget": "Aangepast doel",
-      "solvedRotation": {
-        "short": "opgelost",
-        "tooltip": "Camerarotatie van de laatste geslaagde plate solve"
       },
       "rotationRuler": {
         "label": "Rotatiehoek",
         "reset": "Herstellen"
-      },
-      "deprecated": "De framing-assistent verdwijnt in een van de volgende versies. Alle belangrijke functies zijn al beschikbaar in de SkyAtlas. Gebruik voortaan de SkyAtlas om je opnamen te plannen."
+      }
     },
     "tutorial": {
       "previous": "Vorige",
       "next": "Volgende",
-      "skip": "Sla Tutorial over"
+      "skip": "Sla Tutorial over",
+      "done": "Klaar",
+      "steps": {
+        "overview": {
+          "title": "Je nacht in één oogopslag",
+          "text": "Het overzicht laat zien wat er voor de start nog ontbreekt, of de sequentie goed loopt en wanneer die klaar is. \"@:{'components.overview.tabs.history'}\" en \"@:{'components.overview.tabs.images'}\" laten zien hoe de nacht verliep."
+        },
+        "navigation": {
+          "title": "Zo vind je de weg",
+          "text": "In de balk staan de pagina's die je het meest nodig hebt, al het andere staat onder \"@:{'nav.more'}\". In de instellingen kies je de items en hun volgorde."
+        },
+        "rig": {
+          "title": "Zo vind je de weg",
+          "text": "\"@:{'nav.today'}\" is het overzicht, \"@:{'nav.sky'}\" de SkyAtlas, \"@:{'nav.plan'}\" de sequentie. Onder \"@:{'nav.rig'}\" vind je je apparaten, de hulpmiddelen en de instellingen."
+        },
+        "equipment": {
+          "title": "Verbind je apparaten",
+          "text": "De apparatuurpagina toont alle apparaten van je profiel. Verbind ze allemaal tegelijk of één voor één; een tik op een apparaat opent de keuze en instellingen ervan."
+        },
+        "home": {
+          "title": "Stap voor stap",
+          "text": "De startpagina leidt je door de avond, van het verbinden tot de laatste opname. Ze toont altijd de volgende stap."
+        },
+        "atlas": {
+          "title": "Kies een doel",
+          "text": "Zoek een object in de SkyAtlas en kijk of het in je beeld past. Van daaruit kun je de montering erop richten of het aan je plan toevoegen."
+        },
+        "sequence": {
+          "title": "Plannen en starten",
+          "text": "De sequentie maakt de opnamen voor je: doelen, filters, belichtingen en alles daartussen. Voor de meeste nachten is de eenvoudige weergave genoeg, de volledige editor toont elke stap."
+        },
+        "plan": {
+          "title": "Je plan",
+          "text": "Het plan bevat je doelen en de opnamen die ervan gemaakt worden. Zodra het loopt, werkt de app het zelf af."
+        },
+        "statusBar": {
+          "title": "Altijd in beeld",
+          "text": "De balk onderaan toont de toestand van je verbonden apparaten. Tik op een apparaat om het te bedienen zonder de pagina te verlaten. De maan zet het rode licht aan voor in het donker."
+        },
+        "settings": {
+          "title": "Maak het van jou",
+          "text": "De instellingen hebben een zoekfunctie die elke optie vindt. Daar kun je deze rondleiding opnieuw openen, onder \"@:{'components.settings.areas.help'}\"."
+        },
+        "equipmentRig": {
+          "text": "Onder \"@:{'nav.rig'}\" toont de apparatuurpagina alle apparaten van je profiel. Verbind ze allemaal tegelijk of één voor één; een tik op een apparaat opent de keuze en instellingen ervan."
+        },
+        "settingsRig": {
+          "text": "De instellingen staan onder \"@:{'nav.rig'}\" en hebben een zoekfunctie die elke optie vindt. Daar kun je deze rondleiding opnieuw openen, onder \"@:{'components.settings.areas.help'}\"."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Welke mount heb je?",
@@ -380,8 +484,8 @@
       "driver": {
         "loading": "Stuurprogramma's laden…",
         "applying": "Stuurprogramma toepassen…",
-        "listFailed": "Stuurprogramma's konden niet worden geladen: {message}",
-        "changeFailed": "Het stuurprogramma kon niet worden toegepast: {message}",
+        "listFailed": "De lijst met stuurprogramma's kon niet worden geladen. Probeer het zo meteen opnieuw.",
+        "changeFailed": "Het stuurprogramma kon niet worden toegepast. Probeer het zo meteen opnieuw.",
         "none": "Geen driver",
         "installMissing": "Staat de driver niet in de lijst?"
       },
@@ -440,10 +544,10 @@
         "startUpgrade": "Nu bijwerken",
         "listHint": "De lijst toont de programma's van de opstelling: PINS zelf, ASTAP voor plate solving en de plugins. ‘Nu bijwerken’ installeert ze allemaal tegelijk.",
         "upgradeDuration": "Dit duurt een paar minuten, afhankelijk van de internetverbinding. De opstelling herstart tussendoor haar diensten, dus laat de app open tot het klaar is.",
-        "skipHint": "Nu geen internet op de opstelling of geen tijd? Tik op ‘@:{'components.setupWizard.next'}’ en werk later bij via ‘@:{'components.simpleMode.more.system'}’.",
+        "skipHint": "Nu geen internet op de opstelling of geen tijd? Tik op ‘@:{'components.setupWizard.next'}’ en werk later bij via ‘@:{'components.simpleMode.more.settings'}’.",
         "recheck": "Opnieuw controleren",
-        "checkFailed": "Controle op updates mislukt: {message}",
-        "upgradeFailed": "De update kon niet worden gestart: {message}"
+        "checkFailed": "Controleren op updates is nu niet mogelijk. Je kunt je apparatuur gewoon gebruiken en het later opnieuw controleren.",
+        "upgradeFailed": "De update kon niet worden gestart. Je kunt je apparatuur gewoon gebruiken en het later opnieuw proberen."
       },
       "mount": {
         "title": "Montering instellen",
@@ -492,6 +596,13 @@
         "altitude": "Hoogte",
         "useCurrentLocation": "Huidige locatie gebruiken",
         "locating": "Je locatie bepalen…",
+        "gpsErrors": {
+          "insecure": "De browser deelt je locatie alleen via een beveiligde verbinding (https). Voer de coördinaten handmatig in of gebruik de Touch'N'Stars-app.",
+          "denied": "De toegang tot je locatie is geweigerd. Sta die toe in de instellingen van je apparaat of browser, of voer de coördinaten handmatig in.",
+          "disabled": "Locatie is uitgeschakeld op dit apparaat. Schakel die in of voer de coördinaten handmatig in.",
+          "timeout": "Je apparaat heeft de locatie niet op tijd gevonden. Probeer het opnieuw, het liefst buiten, of voer de coördinaten handmatig in.",
+          "failed": "Je locatie kon niet worden bepaald. Voer de coördinaten handmatig in."
+        },
         "syncDirection": "Wanneer de mount verbindt",
         "save": "Locatie opslaan",
         "saving": "Opslaan…",
@@ -693,16 +804,10 @@
     "settings": {
       "title": "Instellingen",
       "general": "Algemeen",
-      "tabs": {
-        "connection": "Verbinding & locatie",
-        "interface": "Interface",
-        "system": "Systeem"
-      },
       "add": "toevoegen",
       "coordinates": "GPS Coordinaten",
       "save": "Opslaan",
       "infoSetLocationSync": "Stel eerst locatiesynchronisatie naar montering in",
-      "connection": "Connectie instellingen",
       "language": "Taal",
       "image": {
         "title": "Beeld",
@@ -763,9 +868,15 @@
         "sequence": "Sequentie",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "Rood licht",
+        "description": "Toont alles in rood, zodat je ogen aan het donker gewend blijven. De maan in de statusbalk schakelt het ook om.",
+        "limits": "Het schermtoetsenbord, de systeembalken en geopende keuzelijsten houden hun kleuren. Zet ook de schermhelderheid lager."
+      },
       "keepAwake": {
         "title": "Scherm actief",
-        "description": "Voorkom dat het scherm dimt of vergrendeld terwijl de App actief is."
+        "description": "Voorkom dat het scherm dimt of vergrendeld terwijl de App actief is.",
+        "auto": "Het blijft altijd aan tijdens de pooluitlijning en het scherpstellen, en nog 5 minuten nadat je de montering met de hand hebt bewogen."
       },
       "backupRestore": {
         "title": "Back-up & herstellen",
@@ -806,11 +917,26 @@
         "title": "Dev Update Kanaal",
         "description": "Ontvangt testversies uit de eigen repository van de ontwikkelaar in plaats van de officiële."
       },
+      "connectionMode": {
+        "title": "Verbindingsmodus",
+        "legacy": {
+          "title": "Oud: Advanced API",
+          "description": "Status en opdrachten lopen via de Advanced API, die geïnstalleerd moet zijn."
+        },
+        "compare": {
+          "title": "Vergelijken",
+          "description": "Zoals de oude manier, en verschillen met de Touch'N'Stars-plugin komen in het logboek. Vereist de Advanced API en de app geopend op de voorgrond."
+        },
+        "v3": {
+          "title": "Nieuw: Touch'N'Stars-plugin",
+          "description": "Status en opdrachten lopen via de Touch'N'Stars-plugin, voor zover die dat ondersteunt."
+        }
+      },
       "showTutorial": "Toon korte instructie",
       "plugins": {
-        "title": "Plugin Beheer",
-        "description": "Zet geinstalleerde plugins AAN of UIT",
-        "author": "Auteur"
+        "author": "Auteur",
+        "active": "{count} actief",
+        "none": "Geen plug-ins beschikbaar"
       },
       "system": {
         "title": "Systeem Beheer",
@@ -924,8 +1050,7 @@
         "astapDatabaseUnknownError": "Onbekende fout"
       },
       "equipment": {
-        "title": "Apparatuur",
-        "description": "Beheer uw apparatuurinstellingen"
+        "title": "Apparatuur"
       },
       "update": "Update",
       "errors": {
@@ -959,7 +1084,8 @@
       },
       "navbarCustomization": {
         "hint": "Sleep om de volgorde te wijzigen. Er moet minimaal één pagina naast Instellingen zichtbaar blijven.",
-        "title": "Aanpassing van de navigatiebalk"
+        "title": "Aanpassing van de navigatiebalk",
+        "barHint": "De eerste items staan in de balk: vier op een telefoon, meer op een groter scherm. De rest staat onder ‘Meer’."
       },
       "itemCustomization": {
         "alwaysVisible": "Altijd zichtbaar",
@@ -1048,7 +1174,43 @@
         "active": "Actief",
         "setActive": "Deze rig gebruiken",
         "delete": "Rig verwijderen"
-      }
+      },
+      "startPage": {
+        "title": "Startpagina",
+        "equipment": "Apparatuur"
+      },
+      "areaNavigation": {
+        "title": "Navigatie met vier onderdelen",
+        "description": "Vandaag, Hemel, Plan en Setup in plaats van één knop per pagina. Alle apparaten, hulpmiddelen en plug-ins staan dan onder Setup."
+      },
+      "overview": {
+        "search": "Instellingen zoeken",
+        "empty": "Geen instelling gevonden.",
+        "all": "Alle instellingen"
+      },
+      "blocks": {
+        "app": "App",
+        "rig": "Telescoop en opname",
+        "pins": "PINS-apparaat"
+      },
+      "areas": {
+        "interface": "Weergave en bediening",
+        "navigation": "Navigatie en statusbalk",
+        "plugins": "Plug-ins",
+        "updates": "Updates",
+        "appUpdate": "App-update",
+        "help": "Back-up en hulp",
+        "guides": "Handleidingen",
+        "connection": "Verbinding",
+        "location": "Locatie",
+        "image": "Beelden en bestanden",
+        "device": "Tijd, regio, opslag",
+        "indi": "INDI-stuurprogramma's",
+        "software": "Pakketbron en plug-ins",
+        "upgrade": "PINS-updates",
+        "power": "Herstarten of afsluiten"
+      },
+      "updatesCount": "{count} nieuw"
     },
     "alpacaDirect": {
       "title": "Alpaca Direct-instellingen",
@@ -1116,7 +1278,6 @@
         "onstepPort": "USB-poort in gebruik door de montering"
       },
       "titleWithDevice": "{device}: {problem}",
-      "summary": "Niet verbonden:",
       "steps": {
         "lost": "Als niemand het met opzet heeft losgekoppeld: controleer of het stroom heeft en de kabel erin zit, en verbind het dan opnieuw.",
         "lostNetwork": "Als niemand het met opzet heeft losgekoppeld: controleer of het aan staat en in hetzelfde netwerk zit, en verbind het dan opnieuw.",
@@ -1226,6 +1387,7 @@
       "disconnectAll": "Verbreek alle connecties",
       "connectAllError": "Fout tijdens alle apparaten connecteren",
       "disconnectAllError": "Fout bij verbreken alle connecties",
+      "disconnectAllConfirmation": "Alle apparaten loskoppelen? Dit onderbreekt een lopende sequentie, guiding en opnamen. Een gekoelde camera wordt niet eerst opgewarmd.",
       "filter": {
         "name": "Filterwiel"
       },
@@ -1347,7 +1509,18 @@
       "pauseSequence": "Pauze",
       "resetSequence": "Reset sequentie",
       "skipToEnd": "Doorgaan naar einde",
+      "skipToEndConfirmation": "Alle resterende stappen overslaan en direct naar het einde gaan? De resterende opnamen worden niet gemaakt.",
       "skipCurrentItem": "Huidig item overslaan",
+      "skipShort": "Overslaan",
+      "filesShort": "Laden / opslaan",
+      "jumpToRunning": "Naar actieve stap",
+      "itemStatus": {
+        "running": "Actief",
+        "finished": "Klaar",
+        "failed": "Mislukt",
+        "skipped": "Overgeslagen",
+        "disabled": "Uit"
+      },
       "manageSequences": "Sequenties laden / opslaan",
       "saveSequenceAs": "Huidige sequentie opslaan als",
       "sequenceFolder": "Sequentiemap",
@@ -1435,13 +1608,18 @@
         "noResults": "Geen resultaten",
         "recent": "Recent gebruikt",
         "recommended": "Aanbevolen",
-        "addItem": "Item toevoegen",
-        "addTrigger": "Trigger toevoegen",
-        "addCondition": "Voorwaarde toevoegen",
-        "add": "Toevoegen",
-        "item": "Item",
-        "trigger": "Trigger",
-        "condition": "Voorwaarde"
+        "groups": {
+          "camera": "Camera & opname",
+          "mount": "Doel & montering",
+          "focus": "Focus & filters",
+          "guiding": "Guiding",
+          "wait": "Wachten",
+          "flats": "Flats",
+          "devices": "Apparaten",
+          "flow": "Structuur & hulpmiddelen",
+          "plugins": "Plug-ins",
+          "all": "Alles"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1452,13 +1630,9 @@
       "monitor": {
         "settings": {
           "title": "Toon instellingen",
-          "showImage": "Toon laatste beeld",
-          "showImageStats": "Toon laatste beeld eigenschappen",
           "showImgStatsGraph": "Toon HFR-grafiek",
           "showTimeline": "Tijdlijn en statistieken tonen",
           "showGuiderAfGraph": "Toon autofocus-grafiek",
-          "display_status_under_image": "Toon status onder beeld",
-          "sequenceCurrentState": "Toon Sequentie status",
           "imageRotation": "Beeldrotatie"
         }
       },
@@ -1472,7 +1646,6 @@
         "timeDisplay": "Tijd reeks"
       },
       "running": "IN WERKING",
-      "imageHistory": "Beeld geschiedenis",
       "imageHistoryDelete": {
         "button": "Afbeelding verwijderen",
         "confirmTitle": "Afbeelding van de schijf verwijderen?",
@@ -1737,6 +1910,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimuth"
         },
+        "startLivestacking": {
+          "viewOff": "De Livestack-pagina van de app staat uit. Zonder die pagina zie je de stack hier niet."
+        },
         "stackFlats": {
           "waitForStack": "Wacht op Stack"
         },
@@ -1872,6 +2048,7 @@
         "estimateHint": "Geschat uit aantal × belichtingstijd, plus ongeveer 5 s per opname voor downloaden en opslaan. Slewen, centreren en focussen zijn niet inbegrepen.",
         "finishAt": "Klaar om",
         "globalTriggers": "Globaal",
+        "runSettings": "Algemene instellingen en start",
         "start": "Start",
         "end": "Einde",
         "nothing": "Niets",
@@ -1978,7 +2155,6 @@
     },
     "mount": {
       "title": "Montering",
-      "slew": "Zwenken",
       "skyChart": {
         "title": "Huidige positie van de montering",
         "parked": "De montering is geparkeerd, dus er is geen positie om weer te geven."
@@ -2004,7 +2180,6 @@
         "home": "Home",
         "set_as_park": "Stel in als park",
         "trackingMode": "Volgmodus",
-        "manuellControl": "Manuele controle",
         "slewRate": "Slew snelheid",
         "siderial": "Siderisch",
         "sync_coordinates_to_mount": "Sync coordinaten met montering",
@@ -2017,10 +2192,15 @@
         "reverse_axis": "Asrichting",
         "slewRateDriverControlled": "De slew-snelheid wordt geregeld door het stuurprogramma",
         "slewRateUnavailable": "Sluit een montering aan om de slew-snelheid aan te passen",
-        "parkedNotice": "Montering is geparkeerd — uitparkeren om de volgmodus te wijzigen",
+        "slewRateNotReported": "De slew-snelheden van de montering konden niet worden gelezen",
         "parkedShort": "Montering is geparkeerd",
         "parkedHint": "Parkeer de montering uit om handmatig te bewegen",
+        "stopSlewAndSequence": "Slew en sequentie stoppen",
         "confirmParkMessage": "Montering parkeren? Dit stopt het volgen en beweegt de montering naar de parkeerpositie.",
+        "confirmHomeTitle": "Naar home-positie",
+        "confirmHomeMessage": "Montering naar de home-positie bewegen? Ze verlaat dan het huidige doel.",
+        "confirmSetParkTitle": "Parkeerpositie instellen",
+        "confirmSetParkMessage": "Huidige positie als parkeerpositie gebruiken? De vorige wordt overschreven.",
         "confirmParkTitle": "Montering parkeren"
       },
       "info": {
@@ -2321,13 +2501,9 @@
     },
     "guider": {
       "notConnected": "Verbind guider",
-      "start": "Begin",
-      "startWithCal": "Start met calibratie",
       "stop": "Stop",
       "rms_error": "RMS Fout",
       "title": "Guider",
-      "running": "IN WERKING",
-      "statusLabel": "Status",
       "settings": "Guider Instellingen",
       "clearGraph": "Grafiek wissen",
       "clearGraphConfirm": "Geschiedenis van de guide steps wissen? De grafiek start leeg en het guiden loopt gewoon door.",
@@ -2354,11 +2530,6 @@
       "guidingStartTimeout": "Guiding start timeout (s)",
       "roiPercentage": "ROI percentage voor zoeken Guide Ster (%)",
       "status": {
-        "looping": "Looping",
-        "lostLock": "Lock verloren",
-        "guiding": "Guiding",
-        "stopped": "Gestopt",
-        "calibrating": "Calibreren",
         "unknown": "Onbekend"
       },
       "calibrationAssistant": {
@@ -2527,8 +2698,8 @@
         "imageGammaHint": "Laag = sterk gestretcht, Hoog = lineair",
         "reviewCalibration": "Controleer kalibratie",
         "starComponents": {
-          "hide": "Stercomponenten verbergen",
-          "show": "Toon stercomponenten"
+          "show": "Ster tonen",
+          "hide": "Ster verbergen"
         },
         "applyStep": "Toepassen",
         "calculatedStep": "Berekende stap",
@@ -2637,7 +2808,8 @@
           "settings": "Instell.",
           "dashboard": "Guiding",
           "coach": "Coach",
-          "incidents": "Incidenten"
+          "incidents": "Incidenten",
+          "analysis": "Analyse"
         },
         "strip": {
           "dismissError": "Deze fout verbergen",
@@ -2722,17 +2894,16 @@
             "South": "tandwiel Z",
             "Floating": "tandwiel zwevend",
             "Unknown": "tandwiel ?"
-          }
+          },
+          "details": "Alle waarden",
+          "weakStar": "De guidester is zwak (SNR {snr}). Langer belichten of meer gain helpt; wolken kunnen de oorzaak zijn."
         },
         "controls": {
-          "loop": "Loop",
           "stop": "Stop",
-          "guide": "Guide",
           "calibrate": "Kalibreer",
           "pause": "Pauze",
           "resume": "Hervat",
           "dither": "Dither",
-          "clearCalibration": "Wis kal.",
           "ditherTitle": "Dither",
           "ditherPixels": "Hoeveelheid (guide-pixels)",
           "ditherRaOnly": "Alleen RA",
@@ -2782,7 +2953,7 @@
           "stretch_high": "Hoog",
           "overlay": "Ster-overlay tonen/verbergen",
           "resetZoom": "Zoom resetten",
-          "noFrame": "Nog geen guide-beeld. Druk op Loop om te belichten.",
+          "noFrame": "Nog geen guide-beeld. ‘Alleen beelden maken’ start de belichtingen.",
           "imageFailed": "Laden van het guide-beeld mislukt",
           "starCount": "{count} sterren",
           "age": "{seconds} s geleden",
@@ -2817,18 +2988,18 @@
             "useStar": "Op deze ster guiden",
             "useStarHere": "Op de ster hier guiden",
             "waiting": "Wordt bij het volgende beeld gekozen…",
-            "done": "Guide-ster gekozen, met {count} secundaire sterren eromheen. Druk op Guide om te starten met guiden.",
+            "done": "Guidester gekozen, met {count} secundaire sterren eromheen. Je kunt nu met guiden starten.",
             "close": "Sluiten",
             "unavailable": {
-              "guiding": "Stop het guiden en druk op Loop om een andere guide-ster te kiezen.",
-              "notLooping": "Druk op Loop om een guide-ster te kiezen.",
+              "guiding": "Stop het guiden en tik op ‘Alleen beelden maken’ om een andere guidester te kiezen.",
+              "notLooping": "Tik op ‘Alleen beelden maken’ om een guidester te kiezen.",
               "coach": "Niet terwijl de Guiding Coach loopt."
             },
             "errors": {
               "NoStar": "Daar is geen bruikbare ster. Tik precies op een ster; zeer zwakke sterren werken niet.",
               "NearEdge": "Deze ster ligt te dicht bij de rand van het beeld om te volgen.",
               "Busy": "De guider is bezig (guiden, kalibreren of de Guiding Coach). Stop eerst het guiden.",
-              "NotLooping": "Druk eerst op Loop: de guide-ster wordt op een loop-beeld gekozen.",
+              "NotLooping": "Tik eerst op ‘Alleen beelden maken’: de guidester wordt gekozen terwijl de camera beelden maakt.",
               "Cancelled": "Niet gekozen: het loopen is gestopt of intussen is een andere ster gekozen.",
               "TimedOut": "Er kwam geen nieuw guide-beeld binnen. Belicht de guidecamera nog?"
             }
@@ -3270,7 +3441,7 @@
             "Guiding": "Guiding",
             "Algorithms": "Algoritmen",
             "Calibration": "Kalibratie",
-            "Dither": "Dither",
+            "Dither": "Dither en stabiliseren",
             "Safety": "Veiligheid",
             "Incidents": "Incidenten"
           },
@@ -3323,19 +3494,19 @@
             "PulseOutput": "Guide-uitvoer",
             "MultiStar": "Guiden met meerdere sterren",
             "MaxStars": "Max. guide-sterren",
-            "MinSnr": "Min. SNR ster",
-            "SearchRegion": "Zoekgebied",
-            "MinHfd": "Min. HFD ster",
-            "MaxHfd": "Max. HFD ster",
-            "MassChangeEnabled": "Stermassa-verandering detecteren",
-            "MassChangeThreshold": "Drempel massaverandering",
-            "PrimaryDropoutFallback": "Doorguiden op secundaire sterren",
+            "MinSnr": "Kleinste stersignaal (SNR)",
+            "SearchRegion": "Zoekveld rond de ster",
+            "MinHfd": "Kleinste stergrootte (HFD)",
+            "MaxHfd": "Grootste stergrootte (HFD)",
+            "MassChangeEnabled": "Plotselinge helderheidswisselingen detecteren",
+            "MassChangeThreshold": "Toegestane helderheidsverandering",
+            "PrimaryDropoutFallback": "Doorguiden op andere sterren",
             "SaturationAdu": "Verzadigingsniveau (ADU)",
             "RaAlgorithm": "RA-algoritme",
             "RaAggression": "RA-agressie",
             "RaHysteresis": "RA-hysterese",
             "RaLowpass2Aggressiveness": "RA Lowpass2-agressiviteit",
-            "RaMinMove": "Min-move RA",
+            "RaMinMove": "Kleinste RA-correctie",
             "RaCorrectionPace": "RA-correctietempo",
             "PeriodicErrorPrediction": "Periodieke fout voorspellen",
             "WormPeriodUnit": "RA-worm opgeven in",
@@ -3347,28 +3518,28 @@
             "DecHysteresis": "Dec-hysterese",
             "DecLowpass2Aggressiveness": "Dec Lowpass2-agressiviteit",
             "DecFastSwitch": "Snelle Dec-omschakeling",
-            "DecMinMove": "Min-move Dec",
+            "DecMinMove": "Kleinste Dec-correctie",
             "DecCorrectionPace": "Dec-correctietempo",
-            "DecGuideMode": "Dec-guidemodus",
+            "DecGuideMode": "Dec-richtingen",
             "MaxRaDurationMs": "Max. RA-puls",
             "MaxDecDurationMs": "Max. Dec-puls",
             "MinPulseMs": "Min. puls",
             "SimultaneousPulses": "RA- en Dec-pulsen tegelijk",
             "BacklashCompensation": "Dec-spelingscompensatie",
             "BacklashPulseMs": "Dec-spelingspuls",
-            "PulseModel": "Pulsmodel",
+            "PulseModel": "Pulseffect leren van dithers",
             "CalibrationStepMs": "Kalibratiestap",
             "ReuseCalibration": "Kalibratie hergebruiken",
-            "AssumeOrthogonal": "Dec als loodrecht aannemen",
-            "DecCompensation": "Declinatiecompensatie",
+            "AssumeOrthogonal": "RA en Dec loodrecht aannemen",
+            "DecCompensation": "Aanpassen aan de declinatie",
             "DecFlipRequired": "Dec omkeren na meridiaanflip",
-            "VerifyDecAfterFlip": "Dec-zelfcontrole na flip",
+            "VerifyDecAfterFlip": "Dec controleren na meridian flip",
             "RotatorTurnsGuideCamera": "Rotator draait de guide-camera mee",
             "DitherMode": "Dithermodus",
             "DitherScale": "Ditherschaal",
             "FastRecenter": "Snel hercentreren na dither",
-            "ReacquireTimeoutSec": "Time-out verloren ster",
-            "MaxPulseDutyPercent": "Max. correctieaandeel",
+            "ReacquireTimeoutSec": "Verloren ster zoeken gedurende",
+            "MaxPulseDutyPercent": "Grootste aandeel correctietijd",
             "PauseWhenSlewing": "Pauzeren als montering zwenkt",
             "PauseWhenTrackingOff": "Pauzeren als volgen uit staat",
             "SaveGuideLog": "Guidelog schrijven",
@@ -3451,6 +3622,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "Het spelingsmodel werkt alleen met het Dec-algoritme Predictive; nu wordt de vaste puls gebruikt. Zet hiervoor in deze instellingen ‘Dec-algoritme’ op Predictive.",
             "wormPeriodOutOfRange": "Buiten 180 tot 1200 s: de guider gebruikt deze periode niet en bepaalt ze uit de guideframes."
+          },
+          "automatic": "Automatisch",
+          "changedCount": "{count} gewijzigd",
+          "changed": "Wijkt af van de standaard",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "Beide assen"
+          },
+          "settle": "Stabiliseren",
+          "axisLabels": {
+            "algorithm": "Algoritme",
+            "aggression": "Agressie",
+            "hysteresis": "Hysterese",
+            "lowpass2": "Lowpass2-agressiviteit",
+            "minMove": "Kleinste correctie",
+            "correctionPace": "Correctietempo",
+            "maxPulse": "Langste puls",
+            "guideMode": "Richtingen",
+            "fastSwitch": "Snel van richting wisselen",
+            "backlashCompensation": "Speling compenseren",
+            "backlashPulse": "Spelingspuls",
+            "backlashModel": "Spelingsmodel"
           }
         },
         "darks": {
@@ -4340,8 +4534,23 @@
             "learnedTakeUps": "Op hoeveel doorgangen door de speling de geleerde waarden berusten. Oudere tellen minder, zo volgt het model een speling die in de loop van de nacht verandert. Hoe hoger het getal, hoe betrouwbaarder de geleerde speling.",
             "lastCompensation": "Hoeveel het model de laatste Dec-correctie heeft verlengd om de speling te doorlopen die aan die kant nog over was. 0 ms betekent dat het tandwiel al tegen de juiste kant lag."
           }
+        },
+        "progress": {
+          "settling": "Stabiliseert: {distance} px, {time}/{settleTime} s",
+          "settled": "Gestabiliseerd",
+          "calibrating": "Kalibratie: {step}",
+          "starting": "Kalibratie begint",
+          "complete": "Kalibratie voltooid",
+          "step": "{direction}, stap {step}",
+          "stepDistance": "{direction}, stap {step} ({distance} px)",
+          "clearing": "Speling opheffen, stap {step}",
+          "play": "Dec-speling meten, {direction} {ms} ms",
+          "playMeasured": "Dec-speling gemeten",
+          "playNotMeasured": "Dec-speling niet gemeten: {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "Kalibreren en starten",
+      "onlyPictures": "Alleen beelden maken"
     },
     "guideCamera": {
       "title": "Guidecamera",
@@ -4391,24 +4600,31 @@
       "move": "Beweeg",
       "start_autofocus": "Autofocus starten",
       "cancel_autofocus": "Annuleer autofocus",
-      "autofocus_graph": "Autofocus grafiek",
-      "autofocus_error": "Autofocus fout",
       "please_connect_focuser": "Maak verbinding met focuser",
       "current_position": "Huidige positie:",
-      "temperature": "Temperatuur:",
       "moving": "Beweeg",
-      "stopped": "Gestopt",
       "autofocus_active": "Autofocus actief",
       "autofocus": "Autofocus",
       "last_autofocus": "Laatste autofocus",
-      "graph": {
-        "measurePoints": "Meetpunten",
-        "quadraticTrendline": "Kwadratische trendlijn",
-        "hyperbolicTrendline": "Hyperbolische trendlijn",
-        "quadraticMin": "Kwadratisch minimum",
-        "hyperbolicMin": "Hyperbolisch minimum",
-        "value": "Waarde",
-        "invalidDate": "Ongeldige datum"
+      "run": {
+        "firstPoint": "Het eerste punt verschijnt na de eerste opnamen",
+        "noPoints": "Er zijn geen punten gemeten",
+        "start": "Beginwaarde wordt gemeten",
+        "point": "Punt {current} van ongeveer {total}",
+        "check": "Resultaat wordt gecontroleerd",
+        "moving": "Focusser beweegt",
+        "position": "Positie",
+        "lastHfr": "Laatste HFR",
+        "bestHfr": "Beste HFR",
+        "found": "Focus gevonden",
+        "before": "Vooraf",
+        "change": "Verschil",
+        "duration": "Duur",
+        "notFound": "Geen focus gevonden",
+        "goesBack": "De focusser gaat terug naar de vorige positie.",
+        "goesBackTo": "De focusser gaat terug naar {position}.",
+        "log": "Meldingen",
+        "bySequence": "De sequentie voert deze autofocus uit. Pauzeer de sequentie om hem te beëindigen."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Initiële offset stappen",
@@ -4461,7 +4677,8 @@
         "cropCardTitle": "Beelduitsnede en aantal sterren",
         "cropCardHf": "Hocus Focus gebruikt deze uitsnede voor elke stermeting, ook in zijn eigen autofocus, zolang 'Autofocus-uitsnede gebruiken' aan staat. De limiet voor de helderste sterren geldt ook voor zijn autofocus.",
         "starDetectionTitle": "Sterdetectie (Hocus Focus)",
-        "starDetectionHf": "Hoe Hocus Focus de sterren in elk beeld vindt en meet."
+        "starDetectionHf": "Hoe Hocus Focus de sterren in elk beeld vindt en meet.",
+        "filterOffsetsOff": "Zolang dit uit staat, gebruikt N.I.N.A. de focusafwijkingen van de filters niet."
       },
       "indi": {
         "settings": "Focuser-instellingen"
@@ -5281,51 +5498,95 @@
             "unsteady": "De stergrootte sprong tussen de beelden. Wacht op rustigere omstandigheden en meet opnieuw."
           }
         }
+      },
+      "ready": "Gereed",
+      "stop": "Stop",
+      "goTo": "Ga naar…",
+      "moveLocked": "Tijdens de autofocus kan de focuser niet met de hand worden bewogen.",
+      "last": {
+        "none": "Nog geen autofocus uitgevoerd",
+        "since": "Sindsdien",
+        "details": "Details"
       }
     },
     "dome": {
       "title": "Koepel",
       "azimuth": "Azimut",
-      "slewing": "Zwenken",
-      "slewing_stopped": "Slewing gestopt",
-      "following": "Volgen",
-      "following_stopped": "Volgen gestopt",
-      "at_home": "Home",
-      "not_at_home": "Niet op home",
-      "park": "Park",
-      "unpark": "Uitparkeren",
       "shutter_close": "Shutter gesloten",
       "shutter_open": "Sluiter open",
       "control": {
         "open": "Sluiter openen",
         "close": "Sluit shutter",
-        "stop": "Stop shutter beweging",
         "errors": {
           "open": "Fout bij openen shutter",
           "close": "Fout bij sluiten shutter",
           "stop": "Fout stop shutter",
           "park": "Fout Park",
           "sync": "Fout sync",
-          "stop_slew": "Fout stop slew",
           "slew": "Fout bij draaien van de koepel",
           "home": "Fout home",
-          "follow": "Fout bij volgen Telescoop"
+          "follow": "Fout bij volgen Telescoop",
+          "set_park": "Fout bij instellen van de parkeerpositie"
         },
-        "slew": "Zwenken",
-        "slew_label": "Slew naar graden",
+        "slew": "Draaien",
+        "slew_label": "Draaien naar azimut (°)",
         "follow": "Dome volgt telescoop",
         "sync": "Sync met telescoop",
         "park": "Park",
-        "home": "Home"
+        "home": "Home",
+        "stop_all": "Stop",
+        "set_park": "Parkeerpositie instellen"
       },
       "please_connect_dome": "Maak verbinding met dome",
-      "is_sync": "Synchroniseren",
-      "not_sync": "Geen sync",
       "indi": {
         "settings": "Dome-instellingen"
-      }
+      },
+      "shutter_opening": "Sluiter gaat open …",
+      "shutter_closing": "Sluiter gaat dicht …",
+      "shutter_error": "Sluiter meldt een fout",
+      "shutter_unknown": "Positie van de sluiter onbekend",
+      "turning": "Draait",
+      "standing": "Draait niet",
+      "in_home": "In homepositie",
+      "parked": "Geparkeerd",
+      "shutter_unanswered": "De sluiter beweegt niet. Misschien heeft N.I.N.A. het geweigerd: onveilig weer, veiligheidsmonitor niet verbonden, montering niet geparkeerd of niet verbonden. De reden staat in N.I.N.A.",
+      "unanswered": "De dome meldt geen beweging. Kijk in N.I.N.A. voor de reden.",
+      "follow_needs_shutter": "N.I.N.A. laat de dome alleen volgen als de sluiter open is.",
+      "follow_needs_mount": "De dome kan alleen volgen als de montering verbonden is.",
+      "follow_needs_radius": "N.I.N.A. kan de dome alleen laten volgen als de straal van de dome bekend is. Vul die in onder \"Afmetingen\".",
+      "geometry": {
+        "title": "Afmetingen",
+        "hint": "N.I.N.A. berekent hiermee waar de opening moet staan. Lengtes in mm.",
+        "radius": "Straal van de dome (mm)",
+        "radius_help": "Van het midden tot de rand van de dome, gemeten aan de basis.",
+        "gem_axis": "Lengte declinatieas (mm)",
+        "gem_axis_help": "Afstand van de rechteklimmingsas tot het midden van de telescoopopening bij een equatoriale montering. 0 bij een azimutale montering.",
+        "lateral_axis": "Zijwaartse afwijking (mm)",
+        "lateral_axis_help": "Bij telescopen naast elkaar: afstand van het zadel tot het midden van de telescoop. Positief is naar rechts, in de kijkrichting van de telescoop.",
+        "east_west": "Montering oost/west (mm)",
+        "east_west_help": "Hoe ver het midden van de montering van het midden van de dome ligt. Positief is naar het oosten.",
+        "north_south": "Montering noord/zuid (mm)",
+        "north_south_help": "Hoe ver het midden van de montering van het midden van de dome ligt. Positief is naar het noorden.",
+        "up_down": "Hoogte montering (mm)",
+        "up_down_help": "Hoe ver het midden van de montering boven de basis van de dome ligt. Negatief is eronder.",
+        "tolerance": "Azimuttolerantie (°)",
+        "tolerance_help": "De dome draait pas als de opening meer dan deze waarde afwijkt."
+      },
+      "follow_ends_with_stop": "Als het hier niet uitgezet kan worden, beëindigt ‘Stop’ het volgen.",
+      "follow_aligned": "De opening staat voor de telescoop.",
+      "follow_not_aligned": "De opening staat nog niet voor de telescoop.",
+      "slew_ends_follow": "Handmatig draaien beëindigt het volgen.",
+      "stop_hint": "Stop zet de hele dome stil en beëindigt het volgen.",
+      "confirm_open": "De sluiter van de dome nu openen?",
+      "confirm_close": "De montering is niet geparkeerd of niet verbonden. Het dak kan de telescoop raken. Toch sluiten?",
+      "confirm_set_park": "Huidige positie als parkeerpositie van de dome gebruiken? De vorige wordt overschreven."
     },
     "camera": {
+      "defaults": {
+        "title": "Opname",
+        "hint": "Gain en offset gelden ook voor belichtingen in de sequentie, behalve die met eigen waarden. De binning wordt in de sequentie per belichting ingesteld.",
+        "locked": "Binning en uitleesmodus kunnen worden gewijzigd zodra de belichting klaar is."
+      },
       "connect": "Maak verbinding met camera",
       "settings": "Instellingen",
       "capture_running": "Camera actief",
@@ -5397,37 +5658,46 @@
       "tab_filter": "Filter",
       "tab_snapshot": "Opslaan en oplossen",
       "imageTimeoutTitle": "Geen afbeelding ontvangen",
-      "imageTimeout": "De afbeelding kwam niet op tijd aan."
+      "imageTimeout": "De afbeelding kwam niet op tijd aan.",
+      "capture": {
+        "series": "Serie",
+        "start": "Opname maken",
+        "startSeries": "Serie starten",
+        "stop": "Stop",
+        "time": "Tijd",
+        "typeValue": "Waarde invoeren",
+        "gainFixed": "Deze camera biedt geen andere gain.",
+        "locked": "Te wijzigen zodra de opname klaar is.",
+        "moveHint": "Beweegt zolang je ingedrukt houdt"
+      },
+      "tools": {
+        "title": "Meer gereedschap",
+        "center": "Hier centreren",
+        "centerHint": "Los eerst de plaat van de opname op.",
+        "crosshair": "Richtkruis",
+        "stats": "Beeldstatistieken",
+        "rotate": "Beeld draaien",
+        "download": "Beeld downloaden"
+      }
     },
     "tppa": {
-      "title": "Driepuntspolaire uitlijning",
       "camera_mount_required": "Camera moet verbonden zijn",
       "start_alignment": "Uitlijning starten",
-      "stop_alignment": "Uitlijning stoppen",
-      "altitude_error": "Altitude afwijking:",
-      "azimuth_error": "Azimuth afwijking:",
-      "total_error": "Totale afwijking:",
-      "error_values_missing": "Geen waardes gevonden",
-      "waiting_for_values": "Wachten op de eerste meting…",
-      "unknown_response_format": "Respons formaat niet correct",
       "east": "Oost",
       "west": "Westen",
-      "down": "Omlaag",
-      "up": "Omhoog",
       "not_available": "Niet beschikbaar",
-      "running": "IN WERKING",
-      "movingToStart": "Naar de start bewegen…",
-      "plate_solve_start": "Platesolve Start",
-      "plate_solve_ok": "Platesolve succes",
-      "plate_solve_error": "Platesolve fout",
-      "slewing_first_position": "Slewing naar eerste positie",
-      "slewing_next_position": "Slewing naar volgende positie",
+      "warn_huge_title": "De berekende fout is enorm",
+      "warn_huge_body": "Ofwel de steun is ver verwijderd van de uitlijning, ofwel de berekening kon het resultaat niet bepalen. Controleer de locatie van de locatie, bevestig dat de houder ruwweg naar de paal wijst en dat alleen de RA-as tussen de drie meetpunten is verplaatst.",
+      "warn_large_title": "De initiële polaire uitlijningsfout is groot",
+      "warn_large_body": "De correctiefase zal minder betrouwbaar zijn. Breng de houder dichter bij de polaire uitlijning en voer TPPA opnieuw uit om dit te verifiëren.",
+      "warn_dec_spread_title": "Declinatiespreiding gedetecteerd",
+      "warn_dec_spread_body": "De gerapporteerde declinatie van de montering is tussen metingen met {arcsec}\" veranderd. Dit kan de nauwkeurigheid van de polaire uitlijning beïnvloeden - zorg ervoor dat alleen de RA-as beweegt tijdens de meting.",
+      "warn_east_west_title": "Correctieveld binnen {deg}° van Oost/West",
+      "warn_east_west_body": "Het huidige veld bevindt zich binnen 5° van het exacte oosten of westen. Als de live-oplossing onstabiel is, zwenk dan naar een veld verder van Oost/West en voer het spel opnieuw uit.",
       "capture_running": "Camera actief",
       "last_messages": "Laatste meldingen",
       "settings": {
-        "title": "TPPA Instellingen",
-        "StartFromCurrentPosition": "Start vanaf huidige positie",
-        "DirectionEast": "Richting Oost",
+        "title": "Instellingen",
         "camera_settings": "Camera Instellingen",
         "camera_settings_hint": "Laat leeg voor @:{'general.backendName'} standaard waardes",
         "exposure_time": "Belichtingstijd (s)",
@@ -5435,22 +5705,27 @@
         "filter": "Filter",
         "filter_default": "Standaard",
         "binning": "Binning",
-        "nina_default": "@:{'general.backendName'} standaard",
-        "ManualMode": "Manuele mode"
+        "start": "Start",
+        "byHand": "Montering met de hand draaien",
+        "byHandHint": "Voor monteringen zonder motor of verbinding",
+        "fromHere": "Starten waar de telescoop naar wijst",
+        "fromHereHint": "Anders beweegt hij naar de hemelpool",
+        "DirectionEast": "Richting Oost",
+        "finish": "Afronden",
+        "autoFinish": "Automatisch stoppen",
+        "autoFinishHint": "Stopt bij de eerste meting onder de grens. Meet opnieuw nadat je de schroeven hebt vastgezet.",
+        "finishBelow": "Totale fout onder (′)",
+        "measurement": "Meting",
+        "advanced": "Geavanceerd"
       },
       "pins_settings": {
-        "title": "PINS TPPA-instellingen",
-        "movement": "Beweging",
-        "offsets": "Compensaties",
-        "behavior": "Gedrag",
         "default_move_rate": "Maximale bewegingssnelheid (°/s)",
-        "default_east_direction": "Standaard oostelijke richting",
+        "default_east_direction": "Naar het oosten draaien",
         "move_timeout_factor": "Bewegingstijdlimietfactor",
-        "default_target_distance": "Standaard doelafstand (°)",
-        "default_search_radius": "Standaard zoekradius (°)",
+        "default_target_distance": "Afstand tussen de punten (°)",
+        "default_search_radius": "Zoekradius (°)",
         "default_azimuth_offset": "Azimutoffset (°)",
         "default_altitude_offset": "Hoogte-offset (°)",
-        "alignment_tolerance": "Uitlijntolerantie",
         "refraction_adjustment": "Atmosferische refractiecorrectie",
         "stop_tracking_when_done": "Tracking stoppen na voltooiing",
         "settle_time": "Stabilisatietijd (s)",
@@ -5464,31 +5739,26 @@
         "help_default_search_radius": "De zoekradius in graden voor uw plateauoplosser tijdens TPPA. Moet groter zijn dan uw initiële polaire uitlijnfout, maar niet te groot om snelle oplossingen te garanderen.",
         "help_default_azimuth_offset": "De azimutoffset in graden ten opzichte van de poolpositie voor het eerste meetpunt.",
         "help_default_altitude_offset": "De hoogte-offset in graden ten opzichte van de poolpositie voor het eerste meetpunt.",
-        "help_alignment_tolerance": "Wanneer ingesteld op een waarde die niet nul is, wordt de polaire uitlijnprocedure automatisch voltooid wanneer de fout onder deze tolerantie (in boogminuten) valt.",
         "help_refraction_adjustment": "Wanneer ingeschakeld houdt de applicatie rekening met atmosferische refractie op basis van uw locatie, hoogte en huidige weersomstandigheden. Gebruikt standaard atmosferische parameters als er geen weerbron is verbonden.",
         "help_stop_tracking_when_done": "Wanneer ingeschakeld stopt de montuur met volgen na voltooiing van de polaire uitlijning. Schakel uit als u wilt dat uw montuur blijft volgen.",
         "help_settle_time": "Bij gebruik van geautomatiseerde aanpassingen geeft dit aan hoeveel seconden er na elke beweging moet worden gewacht.",
         "help_auto_pause": "Automatische pauze-instelling voor de polaire uitlijnprocedure.",
         "help_log_error": "Wanneer ingeschakeld wordt er een logbestand aangemaakt met de correcties van de polaire uitlijnfout en de doorlopende fouten na elke aanpassing."
       },
-      "error_modal": {},
-      "tppa": "TPPA",
       "problem": {
         "cannotStart": "Pooluitlijning kan niet starten",
         "refused": "De setup weigerde de pooluitlijning te starten",
         "noLocation": "De setup kent zijn locatie niet. Stel eerst breedte- en lengtegraad in, de berekening hangt ervan af.",
         "noDatabase": "Er is geen sterrenkaart geïnstalleerd, dus er kan geen opname worden geplate-solved. Installeer er een en start opnieuw.",
         "notSent": "De start bereikte de setup niet. Controleer de verbinding en tik opnieuw op Start.",
+        "notStoppedTitle": "De uitlijning loopt misschien nog",
+        "notStopped": "De stop is niet aangekomen. Controleer de verbinding en tik nogmaals op de stopknop.",
+        "failed": "De pooluitlijning is mislukt",
+        "commandFailed": "De pooluitlijning heeft de opdracht niet uitgevoerd",
         "startSlewFailed": "De telescoop kon niet naar de startpositie bewegen. Controleer de mount en tik opnieuw op Start."
       },
       "trackingOffAfterStop": "Pooluitlijning heeft tracking uitgezet toen hij stopte.",
       "resumeTracking": "Tracking weer aanzetten",
-      "goodEnoughHint": "Een totale fout onder 1′ (één boogminuut) is goed. Stop de uitlijning zodra die is bereikt.",
-      "tabSimple": "Pooluitlijning",
-      "simpleIntroMove": "Eerst rijdt de montering zelf naar een startpositie bij de hemelpool, daarna draait hij twee keer een stukje om zijn as en maakt daarbij opnamen. Controleer of de kabels lang genoeg zijn en niets in de weg zit.",
-      "simpleIntroAdjust": "Daarna toont deze pagina in welke richting je de hoogte- en azimutschroeven draait. De waarden worden na elke opname bijgewerkt. Stel bij tot de totale fout onder 1′ (één boogminuut) ligt en stop de uitlijning dan zelf.",
-      "adjustHint": "Draai de hoogte- en azimutschroeven in kleine stappen in de richting van de pijlen. De waarden worden na elke opname bijgewerkt.",
-      "lastMeasurement": "Laatste meting",
       "markedDone": "De pooluitlijning is voor vannacht als klaar gemarkeerd.",
       "confirmStartTitle": "Pooluitlijning starten?",
       "confirmStartMessage": "De montering rijdt nu naar de startpositie bij de hemelpool en draait tijdens de meting. Controleer of de kabels lang genoeg zijn en niets in de weg zit.",
@@ -5498,53 +5768,122 @@
         "captureRetry": "Opname mislukt, nieuwe poging…",
         "solveRetry": "Plate solving mislukt, nieuwe poging…",
         "nextPoint": "Rijdt naar het volgende punt",
-        "firstPoint": "Meet het eerste punt",
-        "secondPoint": "Meet het tweede punt",
-        "finalPoint": "Meet het derde punt",
         "waitMount": "Wacht tot de montering stilstaat",
         "waitDome": "Wacht op de koepel",
         "settling": "Montering komt tot rust",
         "slewInitial": "Rijdt naar de startpositie",
         "movingAxis": "Draait de as",
-        "solveAttempt": "Plate solving van de opname…"
+        "solveAttempt": "Plate solving van de opname…",
+        "turnAxis": "Draai de RA-as",
+        "turnedEnough": "Ver genoeg gedraaid",
+        "calculating": "Fout berekenen…"
       },
-      "warn_dec_spread_body": "De gerapporteerde declinatie van de montering is tussen metingen met {arcsec}\" veranderd. Dit kan de nauwkeurigheid van de polaire uitlijning beïnvloeden - zorg ervoor dat alleen de RA-as beweegt tijdens de meting.",
-      "warn_dec_spread_title": "Declinatiespreiding gedetecteerd",
-      "warn_east_west_body": "Het huidige veld bevindt zich binnen 5° van het exacte oosten of westen. Als de live-oplossing onstabiel is, zwenk dan naar een veld verder van Oost/West en voer het spel opnieuw uit.",
-      "warn_east_west_title": "Correctieveld binnen {deg}° van Oost/West",
-      "warn_huge_body": "Ofwel de steun is ver verwijderd van de uitlijning, ofwel de berekening kon het resultaat niet bepalen. Controleer de locatie van de locatie, bevestig dat de houder ruwweg naar de paal wijst en dat alleen de RA-as tussen de drie meetpunten is verplaatst.",
-      "warn_huge_title": "De berekende fout is enorm",
-      "warn_large_body": "De correctiefase zal minder betrouwbaar zijn. Breng de houder dichter bij de polaire uitlijning en voer TPPA opnieuw uit om dit te verifiëren.",
-      "warn_large_title": "De initiële polaire uitlijningsfout is groot"
+      "goodEnough": "Goed genoeg, je kunt stoppen",
+      "pause": "Pauze",
+      "resume": "Hervatten",
+      "altitude": "Hoogte",
+      "azimuth": "Azimut",
+      "lastResult": "Laatste resultaat",
+      "intro": {
+        "measure": "Meten",
+        "measureAuto": "De montering beweegt zelf naar drie punten.",
+        "measureManual": "Je draait de RA-as twee keer. Deze pagina zegt hoe ver.",
+        "adjust": "Afstellen",
+        "adjustText": "Je draait aan hoogte en azimut tot de stip in het groene midden staat.",
+        "startsNearPole": "Start dicht bij de hemelpool",
+        "startsHere": "Start waar de telescoop naar wijst",
+        "byHand": "Je draait de montering met de hand"
+      },
+      "measuring": "Bezig met meten",
+      "point": "Punt {number} van 3",
+      "paused": "Gepauzeerd",
+      "dontAdjust": "Verstel nog niets. De montering beweegt zelf verder.",
+      "manual": {
+        "turn": "Draai de RA-as",
+        "stop": "Niet verder draaien",
+        "turnHint": "Draai langzaam en steeds in dezelfde richting. Verstel hoogte en azimut nog niet.",
+        "turnBlind": "Draai steeds in dezelfde richting, telkens een klein stukje. De waarde verandert met de volgende opname.",
+        "holdStill": "Beweeg de montering nu niet.",
+        "moveMount": "Montering bewegen"
+      },
+      "age": "{seconds} s geleden",
+      "notSolved": "Opname niet opgelost, nieuwe poging",
+      "totalSince": "Totale fout · {value} bij de start",
+      "turn": {
+        "up": "omhoog",
+        "down": "omlaag",
+        "west": "naar het westen",
+        "east": "naar het oosten",
+        "fits": "goed"
+      },
+      "finish": "Klaar",
+      "end": "Stoppen",
+      "result": {
+        "good": "De pooluitlijning is goed",
+        "notGood": "Nog niet goed genoeg",
+        "notGoodHint": "Onder 1′ is goed. Meet opnieuw en stel verder af.",
+        "before": "Vooraf",
+        "finishedBelow": "Automatisch gestopt: totale fout onder {limit}′",
+        "again": "Opnieuw meten"
+      }
     },
     "slewAndCenter": {
-      "title": "Slew en Centreer",
-      "LastSelectedImageSource_wrong": "Selecteer offline sky map als beeldbron in @:{'general.backendName'} / Framing",
-      "ra": "RA:",
-      "dec": "Dec:",
-      "ra_placeholder": "RA 03:47:28.2",
-      "dec_placeholder": "Dec +24:06:19",
-      "slew": "Zwenken",
-      "slew_and_center": "Slew en Centreer",
-      "errors": {
-        "invalidRAInput": "Ongeldige RA input.",
-        "invalidDECInput": "Ongeldige DEC input.",
-        "apiResponseError": "Fout in API antwoord:",
-        "mountInfoError": "Fout bij ophalen monteringsinformatie:",
-        "invalidAltInput": "Ongeldige alt input.",
-        "invalidAzInput": "Ongeldige az input.",
-        "invalidInputTitle": "Ongeldige invoer"
+      "goToTarget": "Ga naar doel",
+      "stop": "Stop",
+      "modeTitle": "Hoe naar het doel gaan?",
+      "noRotator": "Geen rotator verbonden",
+      "modes": {
+        "slew": {
+          "title": "Alleen zwenken",
+          "short": "alleen zwenken",
+          "hint": "Snel. Het doel kan iets naast het midden liggen."
+        },
+        "center": {
+          "title": "Zwenken en centreren (aanbevolen)",
+          "short": "met centreren",
+          "hint": "Maakt testopnamen en corrigeert tot het doel in het midden staat."
+        },
+        "rotate": {
+          "title": "Centreren en camera draaien",
+          "short": "met centreren en roteren",
+          "hint": "Draait ook de rotator naar de gekozen hoek."
+        }
       },
-      "visibleStars": "Zichtbare Ster zoeken",
-      "alt": "Alt:",
-      "az": "Az:",
+      "steps": {
+        "slewing": "Zwenkt …",
+        "centering": "Centreert …",
+        "rotating": "Roteert …"
+      },
+      "slew": "Zwenken",
       "slew_modal": {
         "deviation_target": "Afwijking tot doel:"
       },
       "failed": "Slew of centreren mislukt",
       "centeredTitle": "Doel gecentreerd",
       "centered": "Het doel staat in het midden van de opname.",
-      "centeredNamed": "{name} staat in het midden van de opname."
+      "centeredNamed": "{name} staat in het midden van de opname.",
+      "run": {
+        "steps": {
+          "slew": "De montering zwenkt naar het doel",
+          "check": "Testopname {number} wordt gecontroleerd",
+          "correct": "De montering corrigeert de positie",
+          "rotate": "De camera wordt gedraaid"
+        },
+        "distance": "Afwijking",
+        "allowed": "Toegestaan",
+        "angle": "Camerahoek",
+        "firstAttempt": "De afwijking verschijnt na de eerste testopname",
+        "noAttempts": "Er is geen testopname gecontroleerd",
+        "notSolved": "Positie niet herkend",
+        "positionKnown": "Positie herkend",
+        "solved": "Positie herkend",
+        "cancelled": "Geannuleerd voordat het doel gecentreerd was.",
+        "failed": "Doel niet gecentreerd",
+        "notSolvedHint": "De positie kon in de opname niet worden herkend. Meestal komt dat door wolken, een boom, slechte focus of een verkeerde brandpuntsafstand.",
+        "endedEarly": "Het zwenken of centreren stopte voordat het doel in het midden stond.",
+        "cancel": "Centreren annuleren",
+        "bySequence": "De sequentie centreert dit doel. Pauzeer de sequentie om dit te beëindigen."
+      }
     },
     "filterwheel": {
       "title": "Filter Wiel",
@@ -5555,6 +5894,18 @@
       "currentFilter": "Huidige Filter",
       "position": "Positie",
       "availableFilters": "Beschikbare Filters",
+      "offsets": {
+        "title": "Focusafwijkingen",
+        "measure": "Afwijkingen meten",
+        "hint": "Stelt met elk filter meerdere keren scherp en berekent daaruit de afwijkingen.",
+        "running": "Meten: {filter}, filter {current} van {total}, iteratie {loop} van {loops}",
+        "show": "Meting tonen",
+        "pending": "De meting is klaar. De afwijkingen staan nog niet in het profiel.",
+        "review": "Resultaat bekijken",
+        "failed": "De laatste meting is mislukt: {reason}",
+        "locked": "De filters kunnen weer worden gewijzigd zodra de meting klaar is en het resultaat is geaccepteerd of verworpen.",
+        "unavailable": "Deze versie van de plugin kan geen filterafwijkingen meten."
+      },
       "settings": {
         "title": "Filterinstellingen",
         "FilterWheelFilters": {
@@ -5571,7 +5922,15 @@
         "commandFailed": "Commando wordt niet ondersteund door dit apparaat",
         "deviceSpecific": "Apparaatinstellingen",
         "SlotNum": "Aantal slots",
-        "slotNumDefault": "Standaard"
+        "slotNumDefault": "Standaard",
+        "useDefault": "Standaard gebruiken",
+        "offsetValue": "Offset {value}",
+        "exposureOwn": "AF {seconds} s",
+        "exposureDefault": "AF {seconds} s (standaard)",
+        "swap": "Plaatsen wisselen",
+        "swapQuestion": "{filter} gaat naar positie {position}, {other} naar positie {otherPosition}. De filters moeten ook zo in het filterwiel zitten. Laad een geopende sequentie daarna opnieuw.",
+        "swapBinning": "Hun binning verschilt en blijft bij de positie; wijzig die in N.I.N.A.",
+        "swapLocked": "De positie kan niet worden gewijzigd terwijl een sequentie loopt of het filterwiel draait."
       },
       "indi": {
         "settings": "Filterwielinstellingen"
@@ -5587,19 +5946,15 @@
     },
     "rotator": {
       "title": "Rotator",
-      "label": "Rotator",
       "move": "Draai",
-      "control": "Controle",
       "please_connect_rotator": "Verbind met rotator",
       "connected": "Verbonden",
       "disconnected": "Verbroken",
       "currentPosition": "Huidige Positie",
       "moving": "Bewegen",
       "stationary": "Stationair",
-      "stepSize": "Stap grootte",
       "settings": {
         "title": "Rotator Instellingen",
-        "basic": "Basis instellingen",
         "QUARTER": "Kwart (90°)",
         "HALF": "Half (180°)",
         "FULL": "Volledig (360°)",
@@ -5609,23 +5964,34 @@
         "OvershootDirection": "Overschrijdingsrichting",
         "OvershootAngle": "Overschrijdingshoek",
         "Backlash": "Hysterese",
-        "ResetPosition": "Nulpositie opnieuw instellen"
+        "ResetPosition": "Nulpositie opnieuw instellen",
+        "confirmReset": "De huidige positie van de rotator als nulpositie gebruiken? Dit kan niet ongedaan worden gemaakt."
       },
       "indi": {
         "settings": "Rotator-instellingen"
       },
-      "solvedPositionAngle": "Opgeloste hemelhoek"
+      "solvedPositionAngle": "Opgeloste hemelhoek",
+      "target": "Draaien naar (°)",
+      "reverse": "Draairichting omkeren",
+      "adjusted": "Buiten het toegestane bereik draait N.I.N.A. in plaats daarvan naar {angle}. De beelduitsnede is daar dezelfde.",
+      "range": "Toegestaan bereik: {from} tot {to}",
+      "stop": "Stop"
     },
     "flat": {
       "please_connect_flatDevice": "Verbind met flat apparaat",
-      "device_name": "Naam:",
-      "cover_state": "Cover Status:",
-      "light_state": "Licht Status",
-      "brightness": "Herlderheid:",
-      "toggle_light": "Licht:",
       "cover": {
-        "close": "sluit cover",
-        "open": "open deksel"
+        "close": "Deksel sluiten",
+        "open": "Deksel openen",
+        "opening": "Deksel gaat open …",
+        "closing": "Deksel gaat dicht …",
+        "state": {
+          "open": "Deksel open",
+          "closed": "Deksel gesloten",
+          "between": "Deksel niet open en niet gesloten",
+          "error": "Deksel meldt een fout",
+          "unknown": "Positie van het deksel onbekend"
+        },
+        "unanswered": "Het deksel was na een minuut niet op zijn plaats. De reden staat in N.I.N.A."
       },
       "title": "Flatpanel",
       "settings": {
@@ -5644,12 +6010,15 @@
           "brightness": "Helderheid",
           "time": "Tijd (s)",
           "confirmTitle": "Instelling verwijderen",
-          "confirmMessage": "Weet u zeker dat u deze instelling voor getrainde flat-belichting wilt verwijderen?"
+          "confirmMessage": "Weet u zeker dat u deze instelling voor getrainde flat-belichting wilt verwijderen?",
+          "add": "Belichting toevoegen",
+          "empty": "Nog geen belichtingen. N.I.N.A. voegt ze toe bij het maken van flats met dit paneel."
         }
       },
       "indi": {
         "settings": "Flatdevice-instellingen"
-      }
+      },
+      "light": "Licht"
     },
     "flatassistant": {
       "title": "Flat assistent",
@@ -5665,33 +6034,13 @@
       "max_brightness": "Max helderheid",
       "histogram_mean_target": "Histogram gemiddeld doel",
       "mean_tolerance": "Gemiddelde tolerantie",
-      "completed_recordings": "Voltooide opnames:",
-      "start_auto_exposure": "Start auto belichting",
-      "start_auto_brightness": "Start auto helderheid",
-      "start_sky_flat": "Start hemel flat",
       "stop": "Stop",
-      "auto_exposure": "Auto belichting",
-      "auto_brightness": "Auto helderheid",
-      "skyflat": "Skyflat",
       "button_slew_to_zenith": "Slew naar zenith",
       "keep_closed": "Houd het flatpanel gesloten",
-      "status_adu_live": "Laatst gemeten ADU: {adu}",
       "status_exposure_live": "Belichting: {time} s",
-      "status_failed": "mislukt",
-      "status_running": "Actief",
-      "status_stopped": "Gestopt",
-      "status_success": "Voltooid",
-      "mode": "Modus",
-      "multi_mode": "Multi-modus",
-      "multi_mode_no_filters": "Geen filterwiel aangesloten",
-      "multi_mode_pick_filter": "Schakel minstens één filter in.",
-      "single_mode": "Enkele modus",
-      "start_multi_mode": "Start Multi-modus",
-      "status_filter_progress": "Filter: {completed} / {total}",
       "cover_scope_confirm": "OK",
       "cover_scope_message": "Dek nu uw telescoop af en druk op OK om te beginnen met het maken van de darks.",
       "cover_scope_title": "Dek nu uw telescoop af",
-      "darks_to_take": "Darkflats om te maken",
       "operation_failed": "Operatie mislukt",
       "status_failed_darks": "Geen donkere beelden vastgelegd - kon geen geldige belichting bepalen",
       "status_darks_taken": "{count} darks vastgelegd.",
@@ -5699,20 +6048,50 @@
       "status_darks_skipped": "Darks overgeslagen.",
       "status_waiting_cover": "Wachten tot de telescoop is afgedekt voor de darks",
       "status_failed_flats": "Kon geen geldige belichting bepalen",
-      "status_running_darks": "Bezig: {completed} / {total} darks",
-      "status_running_flats": "Bezig: {completed} / {total} flats",
       "status_stopped_darks": "Vroeg gestopt - {completed} van {total} darks vastgelegd",
       "status_stopped_flats": "Vroeg gestopt - {completed} van {total} flats vastgelegd",
       "status_success_darks": "Klaar - {count} darks vastgelegd",
       "status_success_flats": "Klaar - {count} flats vastgelegd",
-      "filter_label": "Filter",
       "result_bright": "te helder",
       "result_dim": "te zwak",
       "status_completed_flats": "Voltooid",
       "status_failed_flats_multi": "Alle filters konden geen geldige blootstelling vaststellen",
       "status_partial_flats_multi": "Mislukte filters: {filters}",
       "status_running_unknown": "Bepalen…",
-      "target": "Doel"
+      "darkFlats": "Dark flats per filter",
+      "countsDiffer": "Sommige filters hebben een eigen aantal. Een wijziging hier geldt voor alle gekozen filters.",
+      "oneFilterOnly": "Meerdere filters in één keer vereisen een nieuwere Touch'N'Stars-plugin.",
+      "extras": "Telescoop en doelnaam",
+      "start": "{count} flat maken | {count} flats maken",
+      "newRun": "Nieuwe flats",
+      "repeat": "Onvoltooide filters herhalen",
+      "lastFlat": "De laatste flat",
+      "levelTarget": "Doel {low} tot {high} ADU",
+      "light": {
+        "title": "Licht",
+        "panelHint": "De setup schakelt het panel zelf.",
+        "sky": "Hemel",
+        "skyHint": "Voor de schemering: de belichtingstijd volgt de veranderende helderheid van de hemel.",
+        "adjust": "Wat de setup aanpast",
+        "panel": "Flatpanel",
+        "tablet": "Tablet of lichtfolie",
+        "tabletHint": "Plaats het gelijkmatig verlicht voor de telescoop; de setup vindt de belichtingstijd."
+      },
+      "values": {
+        "title": "Waarden",
+        "exposureRange": "{min} tot {max} s",
+        "brightnessRange": "{time} s, helderheid {min} tot {max}",
+        "target": "Doel {mean} %",
+        "toleranceHint": "Met deze waarden accepteert N.I.N.A. flats tussen {low} en {high} % van het volledige bereik.",
+        "copy": "Voor alle gekozen filters gebruiken",
+        "copied": "Voor alle gekozen filters gebruikt",
+        "notSaved": "De waarde kon niet worden opgeslagen"
+      },
+      "blocked": {
+        "sequence": "De sequentie loopt. Flats kunnen worden gemaakt zodra deze klaar of gestopt is.",
+        "panel": "Het flatpanel is niet verbonden."
+      },
+      "filters": "Filters"
     },
     "weatherModal": {
       "weatherInformation": "Weer Informatie",
@@ -5738,6 +6117,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "Verbind met schakelaar",
       "gauges": "Meters",
       "switch": "Schakelaar",
       "indi": {
@@ -5745,7 +6125,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "Vertraging vóór verbinding (ms)"
-      }
+      },
+      "empty": "Het apparaat meldt geen poorten.",
+      "value": "Waarde"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5947,22 +6329,33 @@
         "mount_center": "Centreren op montering",
         "mount_follow": "Montering volgen",
         "layers": "Lagen",
-        "mount_center_short": "Toon montering",
-        "mount_follow_short": "Volg montering",
+        "mount_center_short": "Montering",
+        "mount_follow_short": "Volgen",
         "framing": "Framing"
       },
       "target": {
         "title": "Framing",
-        "source_object": "Geselecteerd object",
         "source_view": "Midden van beeld",
         "clear_selection": "Terug naar midden van beeld",
         "camera_field": "Cameraveld",
         "actions": "Acties",
-        "more": "Meer"
+        "more": "Meer",
+        "altitudeNow": "Hoogte nu",
+        "field": "Beeldveld",
+        "details": "Alle details",
+        "fits": "Het object past in je beeldveld.",
+        "larger": "Het object is groter dan je beeldveld. Met een mozaïek, verderop, leg je het helemaal vast."
       },
       "tonight": {
         "title": "Vannacht zichtbaar",
-        "intro": "De beste doelen voor vannacht op jouw locatie, de beste eerst. Tik op een doel om het in de SkyAtlas te selecteren.",
+        "targets": "Doelen",
+        "stars": "Heldere sterren",
+        "targetsIntro": "De beste doelen voor vannacht op jouw locatie, de beste eerst. Tik er een aan om het in de SkyAtlas te selecteren.",
+        "starsIntro": "Nu boven de horizon, de hoogste eerst.",
+        "starNow": "{alt}° hoog, richting {direction} · {magnitude} mag",
+        "starsFailed": "De lijst met sterren kon niet worden geladen.",
+        "fits": "past in je beeldveld",
+        "larger": "groter dan je beeldveld",
         "noSite": "Stel eerst je locatie in het profiel in, dan verschijnen hier de beste doelen voor vannacht.",
         "noDarkNight": "Vannacht wordt het op jouw locatie niet donker genoeg.",
         "nothing": "Vannacht komt geen enkel doel hoog genoeg aan de hemel.",
@@ -5977,7 +6370,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas openen",
       "openInAtlas": "Openen in de SkyAtlas",
       "invalidTarget": "Dit doel heeft geen geldige coördinaten.",
       "sequenceEdit": {
@@ -6002,6 +6394,7 @@
       "namePlaceholder": "Profielnaam",
       "nameExists": "Naam bestaat al",
       "cannotSwitchConnected": "Kan profiel niet wisselen terwijl apparaten verbonden zijn",
+      "cannotRenameConnected": "Verbreek de verbinding met alle apparaten om een niet-actief profiel te hernoemen",
       "cannotRemoveActive": "Kan het actieve profiel niet verwijderen",
       "cannotRemoveLast": "Kan het laatste profiel niet verwijderen",
       "noProfiles": "Geen profielen beschikbaar",
@@ -6172,10 +6565,15 @@
         "switch": "Schakelaar",
         "weather": "Weer",
         "safety": "Veiligheid",
-        "progress": "Voortgang",
+        "progress": "Huidige actie",
         "log": "Logboek",
         "power": "Voeding",
         "instance": "Instantie"
+      },
+      "activity": {
+        "label": "Nu",
+        "idle": "Inactief",
+        "nothing": "Er is nu niets bezig."
       },
       "mount": {
         "parked": "Geparkeerd",
@@ -6214,11 +6612,63 @@
       "install": "Nu installeren",
       "windowsHint": "Installeer {name} in de pluginbeheerder van NINA en herstart NINA."
     },
+    "rigErrors": {
+      "alreadyConnected": "{device}: al verbonden. Verbreek eerst de verbinding.",
+      "busy": "{device}: momenteel in gebruik.",
+      "cannotMove": "Deze as van de montering kan niet met de hand worden bewogen.",
+      "holdTimeout": "De verbinding was te traag, daarom is de montering gestopt. Druk opnieuw.",
+      "mountNotConnected": "Het profiel vereist een geparkeerde montering, maar er is geen montering verbonden.",
+      "mountNotParked": "De montering is niet geparkeerd, daarom is het koepelluik niet bewogen.",
+      "moveFailed": "Het stuurprogramma heeft de beweging niet uitgevoerd.",
+      "noDeviceChosen": "Er is geen apparaat geselecteerd.",
+      "noSuchDevice": "Het geselecteerde apparaat is niet gevonden. Zoek opnieuw naar apparaten.",
+      "noSuchFilter": "Dit filter bestaat niet in het profiel.",
+      "noSuchSwitch": "Deze schakelaar bestaat niet.",
+      "notAvailable": "Dit systeem heeft zo'n apparaat niet.",
+      "notConnected": "{device}: niet verbonden.",
+      "notReached": "{device}: doel niet bereikt.",
+      "folderNotFound": "Deze map bestaat niet op de computer waarop N.I.N.A. draait.",
+      "notResponding": "Het stuurprogramma reageert niet. De opdracht wordt mogelijk nog uitgevoerd.",
+      "notSupported": "Het apparaat of het stuurprogramma ondersteunt dit niet.",
+      "notSynced": "De positie aan de hemel is nog niet bekend. De rotator moet eerst met plate solving worden gesynchroniseerd.",
+      "parked": "De montering is geparkeerd.",
+      "safetyMonitorNotConnected": "Het profiel vereist een veiligheidsmonitor, maar er is er geen verbonden.",
+      "shutterClosing": "Het koepelluik gaat dicht. Probeer het opnieuw als het gesloten is.",
+      "shutterNotOpen": "Het koepelluik is niet open.",
+      "slewing": "De montering beweegt al om een andere reden. Wacht of stop deze eerst.",
+      "stopFailed": "De stop kon niet worden verzonden omdat het stuurprogramma niet reageert. Controleer de montering.",
+      "stopNotConfirmed": "Het is niet zeker dat de montering is gestopt. Controleer de montering en druk op stop.",
+      "stopNotSent": "De stop bereikte de setup niet omdat de verbinding is verbroken. Controleer de montering en druk zo nodig opnieuw op stop.",
+      "timeout": "{device}: niet op tijd klaar.",
+      "unsafe": "De veiligheidsmonitor meldt onveilige omstandigheden.",
+      "storage": {
+        "busy": "Er wordt al iets gekopieerd. Wacht tot het klaar is.",
+        "inUse": "Een ander programma gebruikt de USB-stick nog. Sluit het en werp de stick opnieuw uit.",
+        "noImageFolder": "De afbeeldingenmap van het profiel bestaat niet.",
+        "notEjectable": "Dit station kan hier niet worden uitgeworpen. Gebruik ‘Hardware veilig verwijderen’ in Windows.",
+        "notEnoughSpace": "Er is niet genoeg ruimte op de USB-stick.",
+        "notFound": "De USB-stick is losgekoppeld. Wat volledig was gekopieerd, staat erop.",
+        "notReady": "De USB-stick is niet gereed.",
+        "readOnly": "Er kan niet naar de USB-stick worden geschreven. Gebruik een stick met exFAT of FAT32.",
+        "timeout": "De USB-stick reageerde niet op tijd."
+      },
+      "files": {
+        "busy": "Er wordt al iets gekopieerd. Wacht tot het klaar is.",
+        "intoItself": "Een map kan niet in zichzelf worden geplaatst.",
+        "notEnoughSpace": "Er is niet genoeg ruimte in de doelmap.",
+        "notFound": "De doelmap bestaat niet meer.",
+        "readOnly": "Er kan niet naar deze map worden geschreven.",
+        "timeout": "Het kopiëren duurde te lang en is gestopt."
+      }
+    },
     "backendErrors": {
       "noReason": "De backend gaf geen reden op.",
       "mountPark": "Parkeren mislukt",
       "mountUnpark": "Ontparkeren mislukt",
       "mountHome": "Naar home-positie gaan mislukt",
+      "mountSetPark": "Parkeerpositie kon niet worden ingesteld",
+      "slewStop": "Montering kon niet worden gestopt",
+      "sequenceSkip": "Naar het einde gaan mislukt",
       "mountTracking": "Volgen kon niet worden gewijzigd",
       "mountFlip": "Meridian Flip mislukt",
       "mountSlew": "Zwenken mislukt",
@@ -6228,6 +6678,8 @@
       "focuserStop": "Focuser kon niet worden gestopt",
       "phd2AlgoParam": "PHD2 heeft de guidingparameter geweigerd",
       "rotatorMove": "Rotatorbeweging mislukt",
+      "filterAdd": "Filter kon niet worden toegevoegd",
+      "filterRemove": "Filter kon niet worden verwijderd",
       "flatLight": "Licht van het flatpanel kon niet worden geschakeld",
       "flatCover": "Klep van het flatpanel kon niet worden bewogen",
       "flatBrightness": "Helderheid van het flatpanel kon niet worden ingesteld",
@@ -6237,13 +6689,27 @@
       "capture": "Opname mislukt",
       "captureAbort": "Belichting stoppen mislukt",
       "captureStart": "Opname kon niet worden gestart",
+      "captureSave": "De opname kon niet worden opgeslagen",
+      "cooling": "Koelen mislukt",
+      "warming": "Opwarmen mislukt",
       "sequenceStart": "Sequentie kon niet worden gestart",
       "guidingStart": "Guiding kon niet worden gestart",
       "autofocusStart": "Autofocus kon niet worden gestart",
       "autofocusStop": "Autofocus kon niet worden geannuleerd",
+      "autofocusRun": "Autofocus mislukt",
       "binning": "Binning kon niet worden gewijzigd",
+      "binningNotTaken": "De camera heeft {mode} niet overgenomen en staat nu op {actual}.",
       "readout": "Uitleesmodus kon niet worden gewijzigd",
-      "switchSet": "Schakelaar kon niet worden ingesteld"
+      "switchSet": "Schakelaar kon niet worden ingesteld",
+      "guidingStop": "Guiding kon niet worden gestopt",
+      "guidingPictures": "De guidecamera kon niet worden gestart",
+      "guidingStar": "Er kon geen guidester worden gekozen",
+      "rotatorStop": "Rotator kon niet worden gestopt",
+      "deviceSetting": "De instelling kon niet worden opgeslagen",
+      "filterList": "De filterlijst kon niet worden gewijzigd",
+      "plateSolveFilter": "Kies het filter voor plate solving opnieuw, het kon niet worden meeverplaatst",
+      "trainedFlats": "Controleer de filters van de getrainde flats, niet alle konden worden meeverplaatst",
+      "usbCopy": "Kopiëren naar de USB-stick mislukt"
     },
     "about": {
       "devChannelUnlocked": "Dev Update Kanaal ontgrendeld.",
@@ -6396,7 +6862,7 @@
           "calibrate": "Eenmalig kalibreren (ongeveer 3 min)",
           "calibrateHint": "De telescoop beweegt naar een plek dicht bij de hemelequator, waar de kalibratie het nauwkeurigst is, en leert daar hoe de guider hem beweegt. Dit is maar één keer nodig: de kalibratie blijft bewaard voor alle latere nachten.",
           "confirmCalibrateTitle": "De guider kalibreren?",
-          "confirmCalibrateMessage": "De telescoop beweegt naar de kalibratieplek en de guider kalibreert daar een paar minuten. Daarna stopt guiding weer – je plan start het bij het doel.",
+          "confirmCalibrateMessage": "De telescoop beweegt naar de kalibratieplek en de guider kalibreert daar een paar minuten. Daarna gaat guiding daar door tot je plan naar het doel beweegt.",
           "calibrating": "Kalibreren – dit duurt een paar minuten.",
           "slewingToCalibration": "De telescoop beweegt naar de kalibratieplek…",
           "calibratedHint": "Gekalibreerd. De kalibratie blijft ook voor latere nachten bewaard; je plan start bij elk doel zelf met guiden.",
@@ -6650,6 +7116,7 @@
         "check": "Controle",
         "hfr": "HFR",
         "noFrame": "nog geen foto",
+        "noStars": "geen sterren",
         "hfrChange": "{change} % t.o.v. eerder",
         "guidingLevel": {
           "good": "uitstekend",
@@ -6663,7 +7130,8 @@
           "notGuiding": "Het plan loopt zonder guiding.",
           "guidingPoor": "Guiding ({rms}″) is groter dan één beeldpixel ({scale}″) – sterren worden zacht. Wind, balans of een losse kabel zijn veelvoorkomende oorzaken.",
           "hfrRising": "Sterren zijn {change} % groter dan in de eerdere foto's. De focus kan zijn gedreven, of er komen dauw of wolken aan.",
-          "cooling": "Sensor staat op {temp} °C in plaats van {target} °C."
+          "cooling": "Sensor staat op {temp} °C in plaats van {target} °C.",
+          "starless": "De laatste {count} opnamen tonen geen sterren. Gebruikelijke oorzaken zijn wolken, dauw of een verloren focus."
         },
         "hfrNoBaseline": "eerste foto's",
         "lastPicture": "laatste foto",
@@ -6698,6 +7166,7 @@
             "now": "Nu: sterrengrootte (HFR) {hfr}, {change} % vergeleken met eerder ({baseline}).",
             "nowFirst": "Wordt beoordeeld zodra er {count} foto's van één filter zijn.",
             "nowNone": "Nog geen foto.",
+            "nowStarless": "Er zijn geen sterren gevonden in de nieuwste opname. Gebruikelijke oorzaken zijn wolken, dauw of een verloren focus.",
             "limits": "Groen tot {good} % groter, geel tot {ok} %, rood erboven.",
             "fix": "Wordt het rood: focus opnieuw (autofocus). Helpt dat niet, controleer dan de voorkant van de telescoop op dauw."
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "Eerst de nacht afsluiten",
       "shutdownAnyway": "Toch uitschakelen",
       "restartAnyway": "Toch herstarten",
+      "noExposures": "De sequentie maakt geen opnamen: ze bevat geen belichtingen.",
       "unsafe": "De veiligheidsmonitor meldt onveilig.",
       "mountNotConnected": "De montering is niet verbonden.",
       "mountParked": "De montering is geparkeerd en de sequentie parkeert haar niet uit.",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "De driver is ingesteld en vond meerdere apparaten. Kies het jouwe in de apparatenlijst en tik op “Verbinden”.",
       "appliedNoDevice": "De driver is ingesteld, maar er is nog geen apparaat gevonden. Sluit het aan, zet het aan, vernieuw de apparatenlijst, kies het en tik op “Verbinden”.",
       "openButton": "Driver zoeken: {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "Dit apparaat is niet verbonden.",
+      "allFunctions": "Alle functies"
+    },
+    "rigPage": {
+      "devices": "Apparaten",
+      "tools": "Hulpmiddelen",
+      "system": "Systeem en plug-ins",
+      "notConnected": "niet verbonden",
+      "equipment": "Apparaten verbinden en kiezen"
+    },
+    "equipmentPage": {
+      "inProfile": "In dit profiel",
+      "notSetUp": "Niet ingesteld",
+      "device": "Apparaat",
+      "openPage": "Pagina openen: {device}",
+      "settings": "Verbindingsinstellingen",
+      "locked": "Verbreek de verbinding met het apparaat om dit te wijzigen.",
+      "failed": "Dat is niet gelukt. Probeer het opnieuw."
     }
   },
   "plugins": {
@@ -7231,16 +7721,10 @@
       "disconnectConfirmMessage": "Hierdoor wordt de huidige WiFi-verbinding verbroken en de hotspot opnieuw ingeschakeld. Wil je doorgaan?",
       "updatesAvailable": "Updates beschikbaar ({count})",
       "updatesModalTitle": "Beschikbare updates",
-      "updatesCheckedAt": "Gecontroleerd bij",
       "checkUpdates": "Controleer opnieuw",
-      "checkingUpdates": "Controleren...",
-      "noUpdatesAvailable": "Geen updates beschikbaar",
-      "updatesPackage": "Pakket",
-      "updatesInstalled": "Geïnstalleerd",
-      "updatesLatest": "Nieuwste",
       "indi3rdpartyTitle": "INDI stuurprogramma's van derden",
       "indi3rdpartyDescription": "Installeer extra INDI-stuurprogramma's die momenteel niet zijn geïnstalleerd.",
-      "indi3rdpartySearch": "Zoekopdracht",
+      "indi3rdpartySearch": "Zoeken",
       "indi3rdpartySearchPlaceholder": "Stuurprogramma's zoeken (bijvoorbeeld asi)",
       "indi3rdpartyRefresh": "Lijst vernieuwen",
       "indi3rdpartySelect": "Selecteer driverpakket",
@@ -7259,11 +7743,7 @@
       "tabs": {
         "network": "Netwerk",
         "services": "Diensten",
-        "pictures": "Foto's",
-        "system": "Systeem",
-        "indi": "INDI",
-        "software": "Software",
-        "upgrade": "Upgraden"
+        "pictures": "Foto's"
       },
       "wifiAdapterRefresh": "Adapterlijst vernieuwen",
       "wifiAdapterSave": "Adapterselectie opslaan",
@@ -8174,31 +8654,20 @@
       }
     },
     "livestack": {
-      "beta_note": "Deze plugin is nog in ontwikkeling en kan fouten geven!",
       "target": "Doelobject",
       "available_filters": "Beschikbare Filters",
-      "no_image_available": "Geen beeld aanwezig",
-      "start_and_select_filter": "Start livestack en selecteer filter om beeld te zien",
-      "no_filter": "Geen filter",
-      "no_filters_available": "Geen filters aanwezig voor dit doel",
       "no_target": "Geen doelobject",
       "configuration_title": "Livestack Instellingen",
-      "drag_hint": "Sleep",
       "show_rgb_only": "Toon alleen RGB compositie",
       "track_stack_updates": "Altijd de laatste stack tonen",
-      "empty_option": "Leeg",
       "image_alt": "Livestack beeld - {filter}",
-      "loading_image": "Laden livestack beeld...",
       "errors": {
         "start_failed": "livestack start niet",
-        "start_exception": "Fout bij starten starting livestack: {message}",
         "stop_failed": "Fout bij stoppen livestack",
-        "stop_exception": "Fout bij stoppen livestack: {message}",
-        "loading_image": "Fout bij laden beeld: {message}",
-        "failed_to_load": "Livestack fout bij beeld laden",
+        "failed_to_load": "Het beeld van {filter} kon niet worden geladen",
         "api_version_required": "API versie {version} of hoger vereist",
-        "reset_exception": "Fout bij het opnieuw instellen van livestack: {message}",
-        "reset_failed": "Kan de livestack niet resetten"
+        "reset_failed": "Kan de livestack niet resetten",
+        "reset_unsupported": "De geïnstalleerde Advanced API kan de stapel niet verwijderen"
       },
       "reset": "Stapel opnieuw instellen",
       "rgb": {
@@ -8214,7 +8683,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "Weergave",
           "defaults": "Standaardwaarden"
         },
         "loading": "Livestack-instellingen laden...",
@@ -8316,6 +8784,32 @@
           "path_not_responding": "De map reageert niet (netwerkschijf onbereikbaar?)",
           "profile_changed": "Het profiel is intussen gewisseld. Voeg de master opnieuw toe."
         }
+      },
+      "status": {
+        "running": "Actief",
+        "stopped": "Gestopt",
+        "waiting": "Een ogenblik…"
+      },
+      "frames": "{count} beeld | {count} beelden",
+      "start": "Start",
+      "stop": "Stop",
+      "latest": "Nieuwste",
+      "menu": {
+        "title": "Meer"
+      },
+      "empty": {
+        "stopped": "Nog geen stapel",
+        "stopped_hint": "Livestack telt de beelden op tijdens het opnemen. Start het hier en start daarna je sequentie.",
+        "waiting": "Wachten op het eerste beeld",
+        "waiting_hint": "De stapel verschijnt zodra de sequentie de eerste light heeft opgeslagen.",
+        "to_sequence": "Naar de sequentie",
+        "no_rgb": "Nog geen RGB-stapel",
+        "no_rgb_hint": "Nu wordt alleen de RGB-compositie getoond. De afzonderlijke filters hebben al stapels.",
+        "show_all": "Alle filters tonen"
+      },
+      "reset_confirm": {
+        "title": "Stapel verwijderen?",
+        "message": "Alle tot nu toe verzamelde stapels worden verwijderd, voor elk doel en filter. Je opgeslagen beelden blijven behouden."
       }
     },
     "narrowband": {
@@ -9400,34 +9894,31 @@
       "loopShort": "#{n}"
     },
     "filebrowser": {
-      "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
-      "jumpToImagePath": "Image Save Path",
-      "goUp": "Up",
-      "refresh": "Refresh",
-      "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
-      "newFolderPlaceholder": "New folder name",
-      "createFolder": "Create Folder",
-      "loading": "Loading files...",
-      "empty": "This folder is empty.",
-      "openFolder": "Open",
-      "details": "Selection Details",
+      "title": "Bestandsbeheer",
+      "jumpToImagePath": "Afbeeldingenmap",
+      "goUp": "Omhoog",
+      "refresh": "Vernieuwen",
+      "imagesOnly": "Alleen afbeeldingen/FITS",
+      "newFolderPlaceholder": "Naam nieuwe map",
+      "createFolder": "Map maken",
+      "loading": "Bestanden laden…",
+      "empty": "Deze map is leeg.",
+      "openFolder": "Openen",
+      "details": "Details van selectie",
       "type": "Type",
-      "directory": "Directory",
-      "file": "File",
-      "size": "Size",
-      "modified": "Modified",
-      "isImage": "Image/FITS",
-      "selectEntryHint": "Select a file or directory to see details.",
-      "loadError": "Failed to load directory contents.",
-      "createError": "Failed to create directory.",
-      "deleteError": "Failed to delete entry.",
-      "deleteDirectoryTitle": "Delete Directory",
-      "deleteDirectoryMessage": "Delete directory \"{name}\" recursively?",
-      "deleteFileTitle": "Delete File",
-      "deleteFileMessage": "Delete file \"{name}\"?",
+      "directory": "Map",
+      "file": "Bestand",
+      "size": "Grootte",
+      "modified": "Gewijzigd",
+      "isImage": "Afbeelding/FITS",
+      "selectEntryHint": "Selecteer een bestand of map om details te zien.",
+      "loadError": "Kan de inhoud van de map niet laden.",
+      "createError": "Kan de map niet maken.",
+      "deleteError": "Kan het item niet verwijderen.",
+      "deleteDirectoryTitle": "Map verwijderen",
+      "deleteDirectoryMessage": "Map \"{name}\" met de hele inhoud verwijderen?",
+      "deleteFileTitle": "Bestand verwijderen",
+      "deleteFileMessage": "Bestand \"{name}\" verwijderen?",
       "searchPlaceholder": "Zoeken in deze map…",
       "noMatches": "Geen items komen overeen met het filter.",
       "sortBy": "Sorteren op",
@@ -9465,6 +9956,57 @@
         "header": "Header (belangrijkste sleutels)",
         "unsupportedFile": "Dit bestandstype kan niet worden voorvertoond en wordt in plaats daarvan op het apparaat opgeslagen.",
         "previewFailed": "De voorvertoning kon niet worden gemaakt. Gebruik de downloadknop om het bestand op te slaan."
+      },
+      "contents": "Mappen: {directories}, bestanden: {files}",
+      "options": "Weergave en nieuwe map",
+      "rename": "Hernoemen",
+      "toUsb": "Naar USB",
+      "copyTo": "Kopiëren",
+      "moveTo": "Verplaatsen",
+      "usb": {
+        "title": "USB-stick {name}",
+        "free": "{free} van {total} vrij",
+        "preparing": "De stick wordt voorbereid…",
+        "readOnly": "Er kan niets naar deze stick worden gekopieerd: hij is tegen schrijven beveiligd, of het formaat kan hier niet worden beschreven, zoals dat van een Mac- of Linux-stick. Gebruik een stick met exFAT of FAT32.",
+        "unreadable": "Deze stick kan niet worden gelezen. Mogelijk moet hij op een computer worden geformatteerd (exFAT of FAT32), waarbij alles erop wordt gewist.",
+        "ejected": "Je kunt de stick nu loskoppelen.",
+        "counting": "Nieuwe afbeeldingen zoeken…",
+        "newImages": "Nieuwe afbeeldingen: {count} ({size})",
+        "allPresent": "Alle afbeeldingen staan al op de stick.",
+        "noImages": "Er zijn nog geen afbeeldingen om te kopiëren.",
+        "tooLarge": "Te groot voor deze stick, FAT32 staat 4 GB per bestand toe: {count}",
+        "notAll": "Er is niet genoeg ruimte voor alle nieuwe afbeeldingen: {count} ({size}).",
+        "newestFit": "De nieuwste passen erop: {count} ({size}).",
+        "full": "De stick is vol.",
+        "copy": "Naar USB-stick kopiëren",
+        "copyNewest": "Nieuwste kopiëren",
+        "eject": "Uitwerpen",
+        "ejecting": "Afronden…",
+        "checking": "Controleren wat nieuw is…",
+        "progress": "{files} van {totalFiles} bestanden, {done} van {total}",
+        "doNotUnplug": "Koppel de stick nog niet los. Het kopiëren gaat door als je de app sluit.",
+        "done": "Gekopieerd: {count} ({size})",
+        "failed": "Niet leesbaar: {count}",
+        "noRoom": "Paste niet: {count}",
+        "stillInUse": "De stick kon nog niet worden uitgeworpen. Tik op ‘Uitwerpen’ voordat je hem loskoppelt.",
+        "canceled": "Het kopiëren is geannuleerd. Wat volledig is gekopieerd, blijft op de stick.",
+        "lastDone": "De laatste kopie is klaar en de stick is uitgeworpen. Je kunt hem loskoppelen.",
+        "chooseDrive": "Welke USB-stick?",
+        "hintTitle": "USB-stick {name} gedetecteerd",
+        "hintText": "Wil je je afbeeldingen erop kopiëren?",
+        "hintAction": "Tonen",
+        "finishedTitle": "Afbeeldingen gekopieerd"
+      },
+      "transfer": {
+        "copyTitle": "Naar map kopiëren",
+        "moveTitle": "Naar map verplaatsen",
+        "copyHere": "Hierheen kopiëren",
+        "moveHere": "Hierheen verplaatsen",
+        "noFolders": "Geen mappen hier.",
+        "copying": "Kopiëren…",
+        "moving": "Verplaatsen…",
+        "failedTitle": "Niet alles is gelukt",
+        "someFailed": "Kon niet worden gekopieerd of verplaatst: {count}. De originelen zijn er nog."
       }
     },
     "phd2logviewer": {
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "Tijd",
-      "status": "Status",
-      "error": "Foutafstand",
-      "rotation": "Rotatie"
-    },
     "manualRotator": {
       "currentPosition": "Huidige positie",
       "targetPosition": "Doelpositie"
@@ -10723,16 +11259,20 @@
     "rotator": "Rotat.",
     "guider": "Guider",
     "sequence": "Seq.",
-    "monitoring": "Monitor",
     "flatWizard": "Flats",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Instell.",
     "about": "Info",
     "home": "Start",
     "plan": "Plan",
-    "target": "Doel"
+    "target": "Doel",
+    "more": "Meer",
+    "overview": "Overzicht",
+    "today": "Vandaag",
+    "sky": "Hemel",
+    "rig": "Setup",
+    "polar": "Pool (TPPA)"
   },
   "nightsummary": {
     "tnsPluginToOld": "De Touch N Stars plugin is te oud voor deze functie. Werk bij naar versie 1.2.8.0 of nieuwer.",

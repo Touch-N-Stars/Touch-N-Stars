@@ -7,6 +7,7 @@
 // (Start, Targets, End). Each area is a container like any other: Items, Triggers, Conditions.
 
 import { isCompositeItem } from '@/utils/sequenceStatus';
+import { collectDsoContainers } from '@/utils/sequenceTargets';
 
 // Containers the flow draws as blocks. Composite items (Smart Exposure, Take Many Exposures,
 // the flat items) are NINA containers too, but every view treats them as one step.
@@ -87,6 +88,23 @@ export function runningStep(data) {
     if (step) return step;
   }
   return null;
+}
+
+// The target being worked on: the DSO container the running step sits in.
+export function runningTarget(data) {
+  return collectDsoContainers(data).find((target) => hasRunningDescendant(target)) ?? null;
+}
+
+const MIN_VISIBLE_PX = 48;
+
+/**
+ * Where an element lies when it is not in sight: 'up', 'down', or null when it can be seen.
+ * `area` is what fixed bars leave free. Something tall counts as seen once a row of it shows.
+ */
+export function outOfSight(rect, area) {
+  const visible = Math.min(rect.bottom, area.bottom) - Math.max(rect.top, area.top);
+  if (visible >= Math.min(rect.height, MIN_VISIBLE_PX)) return null;
+  return rect.top < area.top ? 'up' : 'down';
 }
 
 // Every step of the sequence - what a global trigger reaches.

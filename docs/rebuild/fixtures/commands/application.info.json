@@ -1,0 +1,10 @@
+{
+  "method": "GET",
+  "path": "/api/v3/application",
+  "status": 200,
+  "answer": {
+    "version": "3.3.0.1075",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "time": "2026-12-25T21:30:00Z"
+  }
+}

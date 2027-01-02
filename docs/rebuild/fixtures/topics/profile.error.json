@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "profile.readFailed",
+    "message": "driver gone"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "messages.readFailed",
+    "message": "driver gone"
+  }
+}

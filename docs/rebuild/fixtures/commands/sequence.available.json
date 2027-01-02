@@ -1,0 +1,8 @@
+{
+  "method": "GET",
+  "path": "/api/v3/sequence/available",
+  "status": 200,
+  "answer": {
+    "sequences": ["M42", "Winter/Rosette"]
+  }
+}

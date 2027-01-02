@@ -7,6 +7,7 @@
 //  - rewrites `import.meta.env` (Vite-only) to `globalThis.__viteEnv`
 //  - redirects `@microsoft/signalr` to the controllable fake in
 //    `src/test-helpers/fakeSignalR.js`
+//  - reports English as the device language, whatever the computer speaks
 // Registered via `node --import ./scripts/test-loader.mjs --test ...`.
 import { registerHooks } from 'node:module';
 import fs from 'node:fs';
@@ -33,6 +34,8 @@ function tryFile(basePath) {
   }
   return null;
 }
+
+Object.defineProperty(globalThis.navigator, 'languages', { value: ['en'], configurable: true });
 
 registerHooks({
   resolve(specifier, context, nextResolve) {

@@ -1,11 +1,5 @@
 <template>
   <section class="flex flex-col gap-3 rounded-card border border-line bg-surface-1 p-4">
-    <div class="flex items-center justify-between gap-2">
-      <h3 class="text-sm font-semibold uppercase tracking-wide text-content">
-        {{ t('components.guider.native.darks.title') }}
-      </h3>
-    </div>
-
     <p class="text-sm break-words" :class="libraryText ? 'text-content' : 'text-content-muted'">
       {{ libraryText || t('components.guider.native.darks.none') }}
     </p>

@@ -1,0 +1,21 @@
+{
+  "count": 0,
+  "last": {
+    "Date": "2026-12-25T21:30:15.5Z",
+    "Filename": "2026-12-25_22-25-14_Ha_300.00s_0002.fits",
+    "ImageType": "LIGHT",
+    "TargetName": "NGC 7000",
+    "Filter": "Ha",
+    "ExposureTime": 300,
+    "FocuserPosition": 12003,
+    "RmsText": "Tot: 0.25 (0.50\")",
+    "Stars": 812,
+    "HFR": 2.25,
+    "Mean": 1250.5,
+    "Median": 1240,
+    "StDev": 310.25,
+    "Min": 12,
+    "Max": 65535,
+    "IsBayered": false
+  }
+}

@@ -1,6 +1,6 @@
 <template>
-  <!-- What to do about a device that did not connect or dropped out. The same card in the device
-       rows of the equipment page and in the simple mode; it changes nothing by itself. -->
+  <!-- What to do about a device that did not connect or dropped out. The same card at the device
+       on the equipment page and in the simple mode; it changes nothing by itself. -->
   <section
     class="flex flex-col gap-2 rounded-control border border-status-warn/50 bg-status-warn/10 p-3"
     :data-testid="`device-problem-${slot.apiName}`"

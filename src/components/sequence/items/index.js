@@ -41,6 +41,7 @@ import TimeConditionItem from './TimeConditionItem.vue';
 import DitherAfterExposuresItem from './DitherAfterExposuresItem.vue';
 import SmartExposureItem from './SmartExposureItem.vue';
 import RunAutofocusItem from './RunAutofocusItem.vue';
+import StartLivestackingItem from './StartLivestackingItem.vue';
 import SequentialContainerItem from './SequentialContainerItem.vue';
 import TargetSchedulerContainerItem from './TargetSchedulerContainerItem.vue';
 import CenterItem from './CenterItem.vue';
@@ -106,6 +107,8 @@ export const ITEM_COMPONENTS = {
   'NINA.Sequencer.Trigger.Guider.RestoreGuiding': RunAutofocusItem,
   'NINA.Sequencer.Trigger.Platesolving.CenterAfterDriftTrigger': CenterAfterDriftTriggerItem,
   'NINA.Sequencer.Trigger.MeridianFlip.MeridianFlipTrigger': MeridianFlipTriggerItem,
+  // Takes its times from the profile as well
+  'NINA.Sequencer.Trigger.MeridianFlip.ProgrammableMeridianFlipTrigger': MeridianFlipTriggerItem,
   'NINA.Sequencer.SequenceItem.Imaging.TakeManyExposures': TakeManyExposuresItem,
   'NINA.Sequencer.SequenceItem.Imaging.SmartExposure': SmartExposureItem,
   'NINA.Sequencer.SequenceItem.Autofocus.RunAutofocus': RunAutofocusItem,
@@ -125,7 +128,7 @@ export const ITEM_COMPONENTS = {
   'NINA.Sequencer.SequenceItem.Connect.DisconnectAllEquipment': RunAutofocusItem,
   'NINA.Sequencer.SequenceItem.Connect.ConnectEquipment': ReconnectTriggerItem,
   'NINA.Sequencer.SequenceItem.Connect.DisconnectEquipment': ReconnectTriggerItem,
-  'NINA.Sequencer.Trigger.Connect.ReconnectOnDownloadFailure': ReconnectTriggerItem,
+  'NINA.Sequencer.Trigger.Connect.ReconnectOnDownloadFailure': RunAutofocusItem,
   'NINA.Sequencer.Trigger.Connect.ReconnectTrigger': ReconnectTriggerItem,
   'NINA.Sequencer.Trigger.Dome.SynchronizeDomeTrigger': SynchronizeDomeTriggerItem,
   'NINA.Sequencer.Container.SequentialContainer': SequentialContainerItem,
@@ -185,7 +188,7 @@ export const ITEM_COMPONENTS = {
   'NINA.Sequencer.SequenceItem.Dome.SynchronizeDome': RunAutofocusItem,
   'NINA.Sequencer.SequenceItem.Dome.SlewDomeAzimuth': SlewDomeAzimuthItem,
   'NINA.Plugin.Livestack.Instructions.StackFlats': StackFlatsItem,
-  'NINA.Plugin.Livestack.Instructions.StartLivestacking': RunAutofocusItem,
+  'NINA.Plugin.Livestack.Instructions.StartLivestacking': StartLivestackingItem,
   'NINA.Plugin.Livestack.Instructions.StopLivestacking': RunAutofocusItem,
   'nina.plugin.phd2tools.Phd2ToolsSequenceItems.Phd2SettleInstruction': RunAutofocusItem,
   'nina.plugin.phd2tools.Phd2ToolsSequenceItems.ChangePHD2Parameters': ChangePHD2ParametersItem,

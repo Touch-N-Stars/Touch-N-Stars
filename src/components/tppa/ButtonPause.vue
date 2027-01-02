@@ -1,35 +1,21 @@
 <template>
-  <button class="tns-btn-primary p-1" @click="pausResume">
-    <PauseIcon class="w-full h-full" v-show="!tppaStore.isPause" />
-    <PlayIcon class="w-full h-full" v-show="tppaStore.isPause" />
+  <button type="button" class="tns-btn-secondary" @click="pauseResume">
+    <component :is="tppaStore.isPause ? PlayIcon : PauseIcon" class="size-5 shrink-0" />
+    <span>{{ $t(tppaStore.isPause ? 'components.tppa.resume' : 'components.tppa.pause') }}</span>
   </button>
 </template>
+
 <script setup>
-import websocketService from '@/services/websocketTppa';
+import { tppa as websocketService } from '@/services/rig/rigConnections';
 import { useTppaStore } from '@/store/tppaStore';
 import { PauseIcon, PlayIcon } from '@heroicons/vue/24/outline';
 
 const tppaStore = useTppaStore();
 
-async function pausResume() {
-  if (tppaStore.isPause) {
-    //websocketService.sendMessage('resume-alignment');
-    websocketService.sendMessage(
-      JSON.stringify({
-        Action: 'resume-alignment',
-      })
-    );
-    console.log('Press resume');
-    tppaStore.isPause = false;
-  } else {
-    //websocketService.sendMessage('pause-alignment');
-    websocketService.sendMessage(
-      JSON.stringify({
-        Action: 'pause-alignment',
-      })
-    );
-    tppaStore.isPause = true;
-    console.log('Press Pause');
+function pauseResume() {
+  const Action = tppaStore.isPause ? 'resume-alignment' : 'pause-alignment';
+  if (websocketService.sendMessage(JSON.stringify({ Action }))) {
+    tppaStore.isPause = !tppaStore.isPause;
   }
 }
 </script>

@@ -5,7 +5,7 @@ import { tppaStatusKey } from '../tppaStatus.js';
 test('tppaStatusKey maps the fixed TPPA status lines', () => {
   assert.equal(tppaStatusKey('Capturing new image to solve...'), 'capturing');
   assert.equal(tppaStatusKey('Solving image...'), 'solving');
-  assert.equal(tppaStatusKey(' Settling '), 'settling');
+  assert.equal(tppaStatusKey(' Settling 0 s / 5 s'), 'settling');
 });
 
 test('tppaStatusKey maps lines with a number after a fixed start', () => {

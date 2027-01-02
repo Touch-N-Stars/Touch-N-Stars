@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "tppa.readFailed",
+    "message": "driver gone"
+  }
+}

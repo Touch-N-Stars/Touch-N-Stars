@@ -1,0 +1,21 @@
+{
+  "method": "GET",
+  "path": "/api/v3/guider/history?after=0",
+  "status": 200,
+  "answer": {
+    "session": "b1f0c2d4e6a8",
+    "PixelScale": 2,
+    "Count": 1,
+    "MaxSize": 50000,
+    "Steps": [
+      {
+        "id": 1,
+        "Time": "2026-12-25T21:30:00Z",
+        "RADistanceRaw": 0.5,
+        "DECDistanceRaw": -0.25,
+        "RADuration": 100,
+        "DECDuration": 50
+      }
+    ]
+  }
+}

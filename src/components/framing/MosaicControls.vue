@@ -1,13 +1,6 @@
 <template>
   <div class="tns-card space-y-3">
     <!-- Header with toggle -->
-    <!-- NINA Cache -->
-    <div v-if="showNinaCache" class="flex items-center justify-between">
-      <span class="text-sm font-normal text-content">{{
-        $t('components.framing.useNinaCache')
-      }}</span>
-      <controlUseNinaCache />
-    </div>
     <div class="flex items-center justify-between">
       <span class="text-sm font-normal text-content">{{
         $t('components.framing.mosaic.title')
@@ -75,13 +68,6 @@
 import { useFramingStore } from '@/store/framingStore';
 import toggleButton from '@/components/helpers/toggleButton.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
-import controlUseNinaCache from '@/components/framing/controlUseNinaCache.vue';
-
-// The atlas reuses these controls but draws its own DSS background, so the
-// NINA cache toggle is opt-out there.
-defineProps({
-  showNinaCache: { type: Boolean, default: true },
-});
 
 const framingStore = useFramingStore();
 </script>

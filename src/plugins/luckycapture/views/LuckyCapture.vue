@@ -1234,7 +1234,7 @@ summary:focus-visible {
   background: #34d399;
 }
 :global(.app-portrait .capture-toolbar) {
-  top: calc(82px + var(--subnav-offset, 0px) + var(--stage-inset, 6px));
+  top: calc(var(--nav-top) + var(--subnav-offset, 0px) + var(--stage-inset, 6px));
 }
 :global(.app-landscape .capture-toolbar) {
   top: calc(var(--subnav-offset, 0px) + var(--stage-inset, 6px));

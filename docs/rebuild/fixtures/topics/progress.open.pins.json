@@ -1,0 +1,30 @@
+[
+  {
+    "source": "Imaging",
+    "time": "2026-12-25T21:33:00Z",
+    "lines": [
+      {
+        "slot": 1,
+        "text": "Exposing",
+        "value": 12,
+        "max": 300
+      },
+      {
+        "slot": 3,
+        "text": "Light",
+        "value": 3,
+        "max": 20
+      }
+    ]
+  },
+  {
+    "source": "Meridian Flip",
+    "time": "2026-12-25T21:33:01Z",
+    "lines": [
+      {
+        "slot": 1,
+        "text": "Stopping autoguider"
+      }
+    ]
+  }
+]

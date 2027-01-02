@@ -12,7 +12,7 @@
         <span class="text-content-muted">{{ $t('components.guideCamera.temperature') }}</span>
         <span class="text-right">
           {{ info.Temperature.toFixed(1) }} °C
-          <template v-if="info.CoolerOn"> · {{ Math.round(info.CoolerPower) }} %</template>
+          <template v-if="info.CoolerOn && coolerPower !== null"> · {{ coolerPower }} %</template>
         </span>
       </template>
     </div>
@@ -51,9 +51,10 @@
       :decimalPlaces="3"
       inputId="guide-camera-exposure"
     />
+    <!-- Next to a connected guider the start of the guiding is the main action -->
     <button
       type="button"
-      class="tns-btn-primary"
+      :class="store.guiderInfo.Connected ? 'tns-btn-secondary' : 'tns-btn-primary'"
       :disabled="isCapturing || info.IsExposing"
       data-testid="guide-camera-capture"
       @click="capture"
@@ -80,6 +81,7 @@ import { apiStore } from '@/store/store';
 import apiService from '@/services/apiService';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 import GuideCameraSettings from '@/components/guider/GuideCameraSettings.vue';
+import { coolerPowerPercent } from '@/utils/coolerPower';
 
 const store = apiStore();
 const { t } = useI18n();
@@ -87,6 +89,7 @@ const { t } = useI18n();
 const info = computed(() => store.guideCameraInfo);
 const settings = computed(() => store.profileInfo?.GuideCameraSettings ?? {});
 
+const coolerPower = computed(() => coolerPowerPercent(info.value.CoolerPower));
 const hasTemperature = computed(() => Number.isFinite(info.value.Temperature));
 // The profile's gain, or the camera's current one while the profile keeps the default (-1).
 const gain = computed(() => (settings.value.Gain >= 0 ? settings.value.Gain : info.value.Gain));

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "dome.readFailed",
+    "message": "driver gone"
+  }
+}

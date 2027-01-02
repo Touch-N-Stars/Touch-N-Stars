@@ -58,13 +58,25 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useImageFilter } from '@/composables/useImageFilter';
 
 const settingsStore = useSettingsStore();
-const { filter, availableTargets, availableFilters, availableNights, availableImageTypes } =
-  useImageFilter();
+const {
+  filter,
+  availableTargets,
+  availableFilters,
+  availableNights,
+  availableImageTypes,
+  dropStaleSelections,
+} = useImageFilter();
+
+watch(
+  [availableTargets, availableFilters, availableNights, availableImageTypes],
+  dropStaleSelections,
+  { immediate: true }
+);
 
 const isAnyFilterActive = computed(
   () =>

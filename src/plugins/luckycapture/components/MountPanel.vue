@@ -1,4 +1,5 @@
 <script setup>
+import ConnectDevice from '@/components/equipment/ConnectDevice.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { apiStore } from '@/store/store';
@@ -22,7 +23,10 @@ const connected = computed(() => Boolean(store.mountInfo?.Connected));
   >
     <summary>{{ t('luckycapture.mountControls') }}</summary>
     <template v-if="open && visible">
-      <p v-if="!connected" role="status">{{ t('luckycapture.mountDisconnected') }}</p>
+      <template v-if="!connected">
+        <p role="status">{{ t('luckycapture.mountDisconnected') }}</p>
+        <ConnectDevice device="mount" compact />
+      </template>
       <template v-else>
         <p class="mount-name">{{ store.mountInfo.Name }}</p>
         <MoveAxis compact />

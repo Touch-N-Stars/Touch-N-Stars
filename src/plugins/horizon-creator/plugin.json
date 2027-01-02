@@ -1,6 +1,7 @@
 {
   "id": "horizon-creator",
   "name": "Horizon Creator",
+  "navGroup": "prepare",
   "description": "Build a custom horizon by slewing your mount to horizon points. Saves NINA .hrz files and overlays the horizon in the SkyAtlas.",
   "version": "1.0.0",
   "author": "Florin Dumitrescu",

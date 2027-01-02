@@ -1,4 +1,5 @@
 <script setup>
+import ConnectDevice from '@/components/equipment/ConnectDevice.vue';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { isAppBackgrounded } from '@/utils/appLifecycle';
@@ -305,7 +306,10 @@ onUnmounted(() => {
         {{ text('simulation') }} · {{ text('syntheticNotice') }}
       </p>
       <p v-if="error" role="alert" class="focus-error">{{ error }}</p>
-      <p v-if="!status?.device?.connected" class="help" role="status">{{ text('connectHelp') }}</p>
+      <template v-if="!status?.device?.connected">
+        <p class="help" role="status">{{ text('connectHelp') }}</p>
+        <ConnectDevice device="focuser" compact />
+      </template>
       <div class="focus-modes" role="group" :aria-label="text('focusMode')">
         <button :aria-pressed="mode === 'auto'" @click="mode = 'auto'">
           {{ text('autoMode') }}

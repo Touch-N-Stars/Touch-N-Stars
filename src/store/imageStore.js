@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
+import liveState from '@/services/rig/liveState';
 import { apiStore } from '@/store/store';
 import { useSettingsStore } from './settingsStore';
 import { useHistogramStore } from './histogramStore';
@@ -17,6 +18,9 @@ const THUMBNAIL_CACHE_LIMIT = 300;
 // unchanged fingerprint means re-downloading would return the very same picture.
 // Returns null when the backend cannot tell, which makes callers load as before.
 async function fetchPreparedImageFingerprint(quality, scale) {
+  // v3 names every picture.
+  const id = liveState.delivered('images')?.prepared?.id;
+  if (id) return [id, quality, scale].join('|');
   try {
     const response = await apiService.getPreparedImageStatistics();
     const stats = response?.Success ? response.Response : null;
@@ -42,6 +46,8 @@ export const useImagetStore = defineStore('imageStore', {
     // The 2 s poll keeps delivering them until the backend flags them, so the list
     // view needs this to hide them immediately and permanently.
     deletedHistoryKeys: new Set(),
+    // Counts up whenever the places in the history mean other images, see forgetHistoryPictures().
+    historyPlaces: 0,
     lastImage: {
       index: 0,
       quality: 0,
@@ -127,8 +133,9 @@ export const useImagetStore = defineStore('imageStore', {
             const histogramStore = useHistogramStore();
             histogramStore.clearImageCache(this.imageData);
           }
-          this.imageData = newImageUrl;
+          // First: whoever watches imageData asks which picture it is
           this.preparedImageFingerprint = fingerprint;
+          this.imageData = newImageUrl;
           const store = apiStore();
           if (store.isPINS) {
             store.fetchLastImageStats();
@@ -216,6 +223,7 @@ export const useImagetStore = defineStore('imageStore', {
       }
 
       this.isSequenceImageFetching = true;
+      const places = this.historyPlaces;
       try {
         // Wait if another fetch is in progress
         if (this.isImageFetching) {
@@ -270,6 +278,12 @@ export const useImagetStore = defineStore('imageStore', {
             console.error('[ImageStore] Max retries reached, image validation failed');
             return null;
           }
+        }
+
+        // By now this is the place of another image.
+        if (places !== this.historyPlaces) {
+          URL.revokeObjectURL(imageUrl);
+          return null;
         }
 
         // Gebe alte cached URL frei bevor neue gespeichert wird
@@ -327,7 +341,13 @@ export const useImagetStore = defineStore('imageStore', {
         return cached;
       }
 
+      const places = this.historyPlaces;
       const imageUrl = await this.getThumbnailByIndex(typeIdx, imageType);
+      // By now this is the place of another image.
+      if (imageUrl && places !== this.historyPlaces) {
+        URL.revokeObjectURL(imageUrl);
+        return null;
+      }
       // A miss is not cached: a just-saved image may not be ready on the backend yet
       // and has to stay retryable.
       if (!imageUrl) return null;
@@ -345,6 +365,14 @@ export const useImagetStore = defineStore('imageStore', {
     clearThumbnailCache() {
       thumbnailCache.forEach((url) => URL.revokeObjectURL(url));
       thumbnailCache.clear();
+    },
+
+    /** What is cached by the place in the image history: they mean other images from now on. */
+    forgetHistoryPictures() {
+      this.historyPlaces++;
+      this.clearThumbnailCache();
+      if (this.lastImage.image) URL.revokeObjectURL(this.lastImage.image);
+      this.lastImage.image = null;
     },
 
     /**

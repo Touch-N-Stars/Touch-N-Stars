@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/api/v3/rotator/move",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000017",
+    "position": 90.5
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

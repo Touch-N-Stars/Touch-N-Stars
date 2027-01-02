@@ -1,10 +1,12 @@
 import { onBeforeUnmount, watch } from 'vue';
+import { addBackHandler } from '@/composables/useBackButton';
 
 const TEXT_ENTRY =
   'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable]';
 
 // Overlay element -> dismiss callback of every Modal currently on screen.
 const openModals = new Map();
+let removeBackHandler = null;
 
 // Ask the browser what is on top instead of keeping a stack: the number picker, the setup
 // wizard and the screen lock are overlays too, and teleported Modals of equal z-index paint
@@ -43,16 +45,20 @@ function onKeydown(event) {
 
 function release(overlay) {
   openModals.delete(overlay);
-  if (openModals.size === 0) document.removeEventListener('keydown', onKeydown);
+  if (openModals.size > 0) return;
+  document.removeEventListener('keydown', onKeydown);
+  removeBackHandler?.();
+  removeBackHandler = null;
 }
 
-// Calls dismiss on Escape while the overlay ref holds an element and that overlay is on top.
+// Calls dismiss on Escape and on the Android back button while the overlay ref holds an element and that overlay is on top.
 export function useModalEscape(overlay, dismiss) {
   watch(overlay, (element, previous) => {
     if (previous) release(previous);
     if (element) {
       openModals.set(element, dismiss);
       document.addEventListener('keydown', onKeydown);
+      removeBackHandler ??= addBackHandler(dismissTopModal);
     }
   });
 

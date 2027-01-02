@@ -121,24 +121,16 @@
           class="flex min-w-0 flex-1 items-center gap-3 py-3 pr-3 min-h-touch text-left"
           @click="$emit('toggle-selection', file, 'file')"
         >
-          <svg
-            class="h-5 w-5 text-content-faint shrink-0"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-          </svg>
+          <FileThumbnail :file="file" />
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm text-content">{{ file.name }}</span>
+            <!-- The names of a night differ only at their end. -->
+            <span class="line-clamp-2 text-sm break-all text-content">{{ file.name }}</span>
             <span class="block text-xs text-content-faint">
               {{ formatSize(file.size) }} · {{ formatDateTime(file.lastModified) }}
             </span>
           </span>
           <span
-            class="shrink-0 text-[10px] px-2 py-0.5 rounded-chip bg-surface-3 text-content-muted uppercase"
+            class="hidden shrink-0 text-[10px] sm:block px-2 py-0.5 rounded-chip bg-surface-3 text-content-muted uppercase"
           >
             {{ getFileExtension(file.name) || 'file' }}
           </span>
@@ -149,6 +141,8 @@
 </template>
 
 <script setup>
+import FileThumbnail from './FileThumbnail.vue';
+
 defineProps({
   isLoading: { type: Boolean, default: false },
   errorMessage: { type: String, default: '' },

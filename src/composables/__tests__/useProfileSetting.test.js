@@ -79,6 +79,15 @@ test('an unset NINA double ("NaN") falls back instead of reaching the field', as
   assert.equal(env.use('TelescopeSettings-FocalRatio', { fallback: 5 }).value.value, 5);
 });
 
+test('an unset value can stay empty: the fallback NaN, until the profile has one', async (t) => {
+  const env = setup(t, { TelescopeSettings: { FocalLength: 'NaN' } });
+  const { value } = env.use('TelescopeSettings-FocalLength', { fallback: NaN });
+  assert.ok(Number.isNaN(value.value));
+  env.store.profileInfo = { TelescopeSettings: { FocalLength: 500 } };
+  await nextTick();
+  assert.equal(value.value, 500);
+});
+
 test('value follows profile changes from elsewhere', async (t) => {
   const env = setup(t, {});
   const { value } = env.use('CameraSettings-Gain', { fallback: 0 });

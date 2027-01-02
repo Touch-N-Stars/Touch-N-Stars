@@ -124,11 +124,11 @@
       @close="clearSelection"
     />
 
-    <FlowTypePicker
+    <TypePicker
       :show="!!picker && onSequenceTab"
       :mode="picker?.mode ?? 'item'"
       :ownerName="picker?.ownerName ?? ''"
-      :sheet="!wide"
+      :place="picker ? insertPlace(store.data, picker.targetId, picker.insertAfter) : undefined"
       @close="picker = null"
       @pick="add"
     />
@@ -137,11 +137,13 @@
 
 <script setup>
 import { computed, nextTick, provide, ref, onMounted, onBeforeUnmount } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { ChevronDownIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
+import { useToastStore } from '@/store/toastStore';
 import {
   allSteps,
   buildFlowModel,
@@ -152,6 +154,8 @@ import {
   runningStep,
 } from '@/utils/sequenceFlow';
 import { DSO_CONTAINER_TYPE } from '@/utils/sequenceTargets';
+import { usePlanTarget } from '@/composables/usePlanTarget';
+import { insertPlace } from '@/utils/sequenceTypes';
 import Modal from '@/components/helpers/Modal.vue';
 import FlowArrow from './FlowArrow.vue';
 import FlowBlock from './FlowBlock.vue';
@@ -160,7 +164,7 @@ import FlowInsertSlot from './FlowInsertSlot.vue';
 import FlowKindBadge from './FlowKindBadge.vue';
 import FlowSheetBar from './FlowSheetBar.vue';
 import FlowTriggerChip from './FlowTriggerChip.vue';
-import FlowTypePicker from './FlowTypePicker.vue';
+import TypePicker from '../TypePicker.vue';
 import { FLOW_CONTEXT } from './flowContext';
 
 const store = useSequenceV2Store();
@@ -304,6 +308,10 @@ function openPicker(request) {
   picker.value = request;
 }
 
+const { applyPlanTarget } = usePlanTarget();
+const toastStore = useToastStore();
+const { t } = useI18n();
+
 const ADD_ACTIONS = {
   item: 'addItem',
   target: 'addItem',
@@ -325,6 +333,17 @@ async function add(type, request = picker.value) {
     if (!ok) return;
     const created = findCreated(store.data, known);
     if (!created) return;
+    if (request.withPlanTarget) {
+      const result = await applyPlanTarget(created.entity.Id);
+      if (!result.ok) {
+        toastStore.showToast({
+          type: 'error',
+          title: t('components.sequence.editFailed'),
+          message: result.error || t('components.framing.sequenceTargetPicker.addFailed'),
+          autoClose: true,
+        });
+      }
+    }
     select(created.entity.Id, created.kind, created.ownerId);
     reveal(created.entity.Id);
   } finally {
@@ -358,7 +377,7 @@ provide('sequenceReadOnly', true);
 /* Where reveal() lands an element: below the fixed navbar and SubNav, and above the control
    strip plus the folded sheet bar (48px and its gap). */
 :deep([data-flow-id]) {
-  scroll-margin-top: calc(82px + var(--subnav-offset) + 0.5rem);
+  scroll-margin-top: calc(var(--nav-top) + var(--subnav-offset) + 0.5rem);
   scroll-margin-bottom: calc(
     var(--above-statusbar) + var(--status-panel-height) + var(--seq-controls-height, 4.75rem) + 4rem
   );

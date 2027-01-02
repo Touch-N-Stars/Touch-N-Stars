@@ -1,0 +1,4 @@
+{
+  "code": "profile.notLoaded",
+  "message": "NINA could not load the profile. It may be open in another NINA, or its file is damaged"
+}

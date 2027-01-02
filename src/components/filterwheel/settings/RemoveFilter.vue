@@ -37,8 +37,7 @@
 </template>
 <script setup>
 import { ref } from 'vue';
-import apiServeice from '@/services/apiService';
-import { apiStore } from '@/store/store';
+import { useFilterList } from '@/composables/useFilterList';
 import Modal from '@/components/helpers/Modal.vue';
 
 const props = defineProps({
@@ -53,16 +52,10 @@ const props = defineProps({
   },
 });
 
-const store = apiStore();
+const { remove } = useFilterList();
 const showModal = ref(false);
 
 async function confirmRemoveFilter() {
-  try {
-    await apiServeice.removeFilter(props.filterId);
-    await store.fetchProfilInfos();
-    showModal.value = false;
-  } catch (error) {
-    console.error('[Filtersettings] Error removing filter:', error);
-  }
+  if (await remove(props.filterId)) showModal.value = false;
 }
 </script>

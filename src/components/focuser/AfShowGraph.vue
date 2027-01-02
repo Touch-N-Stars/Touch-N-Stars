@@ -1,6 +1,9 @@
 <template>
-  <HfAfChart v-if="hfRun" :run="hfRun" />
-  <AfLiveGraph v-else-if="store.checkVersionNewerOrEqual(store.currentApiVersion, '2.2.11.0')" />
+  <HfAfChart v-if="hfRun" :run="hfRun" :position="position" :compact="compact" />
+  <AfLiveGraph
+    :position="position"
+    v-else-if="store.checkVersionNewerOrEqual(store.currentApiVersion, '2.2.11.0')"
+  />
   <AfGraphNinaFocus v-else-if="!isHocusFocus" />
   <AfGraphHocusFocus v-else />
 </template>
@@ -16,6 +19,14 @@ import { usePolling } from '@/composables/usePolling';
 import { useLogStore } from '@/store/logStore';
 import { apiStore } from '@/store/store';
 
+defineProps({
+  // Where the focuser stands, drawn as a line
+  position: { type: Number, default: null },
+  compact: { type: Boolean, default: false },
+});
+// Hocus Focus' run with every new state of it
+const emit = defineEmits(['run']);
+
 const logStore = useLogStore();
 const store = apiStore();
 const isHocusFocus = ref(false);
@@ -30,7 +41,13 @@ usePolling(async () => {
   const data = await apiService.hocusfocus.getLastAutoFocusRun();
   if (data?.Success && data.IsActiveAutoFocuser && (data.InProgress || hfRun.value)) {
     hfRun.value = data;
+  } else if (data?.StatusCode === 404 && hfRun.value) {
+    // Hocus Focus knows no completed run: the one shown here failed or was cancelled
+    hfRun.value = { ...hfRun.value, InProgress: false };
+  } else {
+    return;
   }
+  emit('run', hfRun.value);
 }, 2000);
 
 watch(

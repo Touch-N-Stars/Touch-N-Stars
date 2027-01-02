@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia';
-import tutorialContent from '@/assets/tutorial.json';
 import { apiStore } from '@/store/store';
 import { useSequenceStore } from './sequenceStore';
 import { useTppaStore } from './tppaStore';
@@ -11,6 +10,8 @@ import {
   migrateCelestiaAtlasSettingsStorage,
 } from '@/store/utils/celestiaAtlasSettingsMigration';
 import { serializeRigSharedSettings } from '@/services/rigSharedSettingsService';
+import { deviceLanguage } from '@/utils/deviceLanguage';
+import { getAvailableLanguages } from '@/i18n';
 import { migrateNavbarIds } from '@/utils/navbarIdMigration';
 
 // Upgrade the persisted state before Pinia's persistence plugin hydrates it.
@@ -21,6 +22,7 @@ migrateCelestiaAtlasSettingsStorage();
 // Status bar chips in their factory order. Also the source of truth for which
 // chips exist, so stored orders from older versions can be topped up on load.
 const DEFAULT_STATUSBAR_ORDER = [
+  'redlight',
   'screenlock',
   'camera',
   'guider',
@@ -37,14 +39,23 @@ const DEFAULT_STATUSBAR_ORDER = [
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
-    language: 'en',
+    // Of the device until the user picks one; the stored choice replaces it
+    language: deviceLanguage(
+      globalThis.navigator?.languages,
+      getAvailableLanguages().map(({ code }) => code)
+    ),
     setupCompleted: localStorage.getItem('setupCompleted') === 'true',
     showDebugConsole: false,
     showSpecial: false,
     useBetaFeatures: false,
-    // Hidden dev update channel, revealed via the tap sequence in the About modal
+    // Hidden developer settings, revealed via the tap sequence in the About modal
     devChannelUnlocked: false,
     useDevUpdateChannel: false,
+    // Developer switch, revealed together with the dev channel (SetConnectionMode.vue): how device state reaches the app.
+    // 'legacy' = polling the ninaAPI, 'compare' = polling, with differences to the plugin's v3
+    // contract written to the log, 'v3' = the plugin's events, polling only for the rest.
+    // null = the version of the app decides, see src/services/rig/connectionMode.js.
+    rigConnectionMode: null,
     touchOptimized: true,
     hapticsEnabled: true,
     livestack: {
@@ -58,13 +69,9 @@ export const useSettingsStore = defineStore('settings', {
     selectedInstanceId: null,
     lastCreatedInstanceId: null,
     monitorViewSetting: {
-      showImage: true,
-      showImageStats: true,
       showImgStatsGraph: true,
       showGuiderGraph: true,
       showGuiderAfGraph: true,
-      showSequenceCurrentState: true,
-      displayStatusUnderImage: false,
       showHistoryImageStats: true,
       historyTimeRange: {
         startIndex: 0, // Index des ersten anzuzeigenden Datenpunkts
@@ -84,7 +91,6 @@ export const useSettingsStore = defineStore('settings', {
     useImperialUnits: localStorage.getItem('useImperialUnits') === 'true',
     tutorial: {
       completed: localStorage.getItem('tutorialCompleted') === 'true',
-      steps: tutorialContent.steps,
       histogramVisited: false,
       selectTargetVisited: false,
       statusBarButtonsVisited: false,
@@ -104,9 +110,6 @@ export const useSettingsStore = defineStore('settings', {
       // Set by App.vue while the overlay is up. An instance change must not
       // hard-reload the page underneath a running wizard.
       isOpen: false,
-    },
-    framing: {
-      useNinaCache: true,
     },
     // Sequence editor V2 layout: 'full' (default) or 'simple'. Per device, so it survives a
     // restart and an instance switch.
@@ -134,7 +137,6 @@ export const useSettingsStore = defineStore('settings', {
       reverseSecondaryAxis: false,
       useCenter: false,
       useRotate: false,
-      settingsVisited: false,
     },
     camera: {
       exposureTime: 2,
@@ -148,25 +150,15 @@ export const useSettingsStore = defineStore('settings', {
       snapshotTargetName: 'Snapshot',
     },
     flats: {
-      activeMode: 'single',
-      selectedOption: 'AutoExposure',
+      // What was chosen on the flat assistant page (utils/flatAssistant.js), null until the first
+      // choice. The keys of older versions (activeMode, selectedOption, multiMode, ...) stay in
+      // the stored settings: they are the start for it and keep older apps on the same rig working.
+      setup: null,
       altitudeSite: 'EAST',
-      minBrightness: 0,
-      maxBrightness: 100,
-      brightness: 50,
-      exposureTime: 2,
-      keepClosed: false,
       // Stamps ImageMetaData.Target.Name on flat frames so $$TARGETNAME$$ resolves.
       // Opt-in: the plugin-side hook stays a no-op while this is false.
       targetNameEnabled: false,
       targetName: 'Flat Wizard',
-      multiMode: {
-        selectedMode: 'AutoExposure',
-        keepClosed: false,
-        activeFilterIds: [],
-        expandedFilterIds: [],
-        filterConfigs: {},
-      },
     },
     celestiaAtlas: createDefaultCelestiaAtlasSettings(),
     // Guider graph above the status bar, per device
@@ -203,6 +195,11 @@ export const useSettingsStore = defineStore('settings', {
       'bg-rose-900',
     ],
     // Device/screen behavior
+    // Red light mode. Per device: only the screen next to the telescope has to be dark.
+    redLight: false,
+    // Navigation with four areas instead of one entry per page. Per device, off by default: who
+    // knows the app keeps the usual ways.
+    areaNavigation: false,
     keepAwakeEnabled: false,
     // Android: bind app process to Wi-Fi when the instance IP is in its subnet
     wifiBindingEnabled: true,
@@ -211,6 +208,8 @@ export const useSettingsStore = defineStore('settings', {
     _sharedRigSettingsSnapshot: '',
     // Modal Positionen
     modalPositions: {},
+    // The page the app opens with: 'overview' or 'equipment'. The simple mode has its own.
+    startPage: 'overview',
     // Navbar customization
     navbar: {
       itemOrder: [
@@ -243,12 +242,12 @@ export const useSettingsStore = defineStore('settings', {
     // up to now; null = the whole session). Per device on purpose: monitorViewSetting is shared with every
     // client of the rig, and zooming on one device must not move the view on the others.
     sessionTimelineZoom: null,
-    // RunIds of plugin-side flat runs whose outcome was shown, so a run that finished while the
-    // app was closed is reported exactly once. Per device and outside `flats` on purpose: `flats`
-    // is mirrored to the backend and restored on load, which brought back a stale id and showed
-    // the same outcome on every start. A list, not one id, so switching between rigs does not
-    // re-report each rig's last run.
-    seenFlatRunIds: [],
+    // RunIds of plugin-side flat runs this device started or saw running and whose outcome it has
+    // not shown yet, so a run that finishes while the app is closed is reported exactly once. The
+    // rig keeps its last run for good; one this device knows nothing about is old news. Per device
+    // and outside `flats` on purpose: `flats` is mirrored to the backend and restored on load.
+    // A list, not one id, because every rig can have a run.
+    openFlatRunIds: [],
     // Screen lock (screen-lock plugin): guards against accidental touches.
     // Lives here, not in apiStore, because this store is persisted as a whole -
     // the lock has to survive a restart and an instance switch (which reloads
@@ -303,8 +302,18 @@ export const useSettingsStore = defineStore('settings', {
       const mode = this._ensureSimpleMode();
       mode.enabled = Boolean(enabled);
       mode.chosen = true;
-      // The simple mode's "Plan" is the simple sequence view.
-      if (mode.enabled) this.setSequenceViewMode('simple');
+      if (mode.enabled) this._showSimplePlan(mode);
+      else if (mode.viewModeBefore) {
+        // Only what the simple mode changed itself; a view chosen since then stays.
+        if (this.sequence?.viewMode === 'simple') this.setSequenceViewMode(mode.viewModeBefore);
+        mode.viewModeBefore = null;
+      }
+    },
+    // The simple mode's "Plan" is the simple sequence view. Remembers the view it replaces.
+    _showSimplePlan(mode) {
+      const before = this.sequence?.viewMode ?? 'full';
+      if (before !== 'simple') mode.viewModeBefore = before;
+      this.setSequenceViewMode('simple');
     },
     // The setup assistant recommends the simple mode on a first PINS run. A preselection, not a
     // choice: an explicit pick (here or in Settings > Interface) is never overridden.
@@ -312,7 +321,7 @@ export const useSettingsStore = defineStore('settings', {
       const mode = this._ensureSimpleMode();
       if (mode.chosen) return;
       mode.enabled = true;
-      this.setSequenceViewMode('simple');
+      this._showSimplePlan(mode);
     },
     // Profiles whose autofocus was set up with the Hocus Focus assistant. Autofocus needs that
     // once per telescope; until then the simple mode offers the assistant before a run.
@@ -367,7 +376,6 @@ export const useSettingsStore = defineStore('settings', {
       const tppaStore = useTppaStore();
       await Promise.all([
         this.loadMountSettings(),
-        this.loadUseNinaCache(),
         this.loadCameraSettings(),
         this.loadFlatsSettings(),
         this.loadGuiderSettings(),
@@ -500,7 +508,10 @@ export const useSettingsStore = defineStore('settings', {
           (id) => !this.statusbar.itemOrder.includes(id)
         );
         if (missing.length) {
-          this.statusbar.itemOrder = [...this.statusbar.itemOrder, ...missing];
+          // The red light is needed in the dark: in front, not behind a scroll to the end
+          const front = missing.filter((id) => id === 'redlight');
+          const back = missing.filter((id) => id !== 'redlight');
+          this.statusbar.itemOrder = [...front, ...this.statusbar.itemOrder, ...back];
         }
       } else if (response?.StatusCode === 404) {
         this.saveStatusBarSettings();
@@ -552,26 +563,6 @@ export const useSettingsStore = defineStore('settings', {
       });
       if (res?.StatusCode === 409) {
         await apiService.updateSetting('camera_settings', JSON.stringify(this.camera));
-      }
-    },
-
-    async loadUseNinaCache() {
-      const response = await apiService.getSetting('framing_useNinaCache');
-      if (response?.Response?.Value !== undefined) {
-        this.framing.useNinaCache = response.Response.Value === 'true';
-      } else if (response?.StatusCode === 404) {
-        this.saveUseNinaCache(this.framing.useNinaCache);
-      }
-    },
-
-    async saveUseNinaCache(value) {
-      this.framing.useNinaCache = value;
-      const res = await apiService.createSetting({
-        Key: 'framing_useNinaCache',
-        Value: String(value),
-      });
-      if (res?.StatusCode === 409) {
-        await apiService.updateSetting('framing_useNinaCache', String(value));
       }
     },
 
@@ -810,11 +801,6 @@ export const useSettingsStore = defineStore('settings', {
     completeTutorial() {
       this.tutorial.completed = true;
       localStorage.setItem('tutorialCompleted', 'true');
-    },
-
-    resetTutorial() {
-      this.tutorial.completed = false;
-      localStorage.removeItem('tutorialCompleted');
     },
 
     setSetupWizardStep(stepId) {

@@ -22,9 +22,11 @@
           {{ L('clearAnalyses') }}
         </button>
       </div>
-      <p v-if="!cameraConnected || !focuserConnected" class="text-xs text-content-muted">
-        {{ L('needsCameraAndFocuser') }}
-      </p>
+      <div v-if="!cameraConnected || !focuserConnected" class="flex flex-col gap-2">
+        <p class="text-xs text-content-muted">{{ L('needsCameraAndFocuser') }}</p>
+        <ConnectDevice v-if="!cameraConnected" device="camera" showName compact />
+        <ConnectDevice v-if="!focuserConnected" device="focuser" showName compact />
+      </div>
       <!-- A live run would move the focuser mid-sequence; replaying a saved run is fine -->
       <p v-else-if="sequenceRunning && !analysisRunning" class="text-xs text-status-warn">
         {{ L('sequenceRunningHint') }}
@@ -153,6 +155,7 @@
 </template>
 
 <script setup>
+import ConnectDevice from '@/components/equipment/ConnectDevice.vue';
 import { ref, reactive, computed, watch, onBeforeUnmount, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Chart from 'chart.js/auto';

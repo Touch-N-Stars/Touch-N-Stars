@@ -571,8 +571,8 @@ import { onMounted, onBeforeUnmount, ref, watch, computed } from 'vue';
 import { apiStore } from '@/store/store';
 import { useTppaStore } from '@/store/tppaStore';
 import apiService from '@/services/apiService';
-import websocket from '@/services/websocketTppa';
-import { buildTppaStartMessage, slewToTppaStart } from '@/utils/tppaStart';
+import { tppa as websocket } from '@/services/rig/rigConnections';
+import { buildTppaStartMessage, loadTppaOptions, slewToTppaStart } from '@/utils/tppaStart';
 import { rpaRequest } from '../api';
 import { startAutomaticAlignment } from '../workflow';
 import { connectionForDisplay } from '../connection';
@@ -930,9 +930,9 @@ const start = () =>
         if (!rig.cameraInfo?.Connected || !rig.mountInfo?.Connected)
           throw new Error('Connect the imaging camera and mount first.');
         if (rig.mountInfo.AtPark) throw new Error('Unpark the mount before starting alignment.');
-        const options = await apiService.getTppaOptions();
+        const options = await loadTppaOptions();
         current();
-        if (!(options?.Options?.AlignmentTolerance?.Value > 0))
+        if (!(options?.AlignmentTolerance > 0))
           throw new Error('Save a positive alignment tolerance first.');
         if (!websocket.isOpen()) await websocket.connect();
         current();
@@ -944,9 +944,11 @@ const start = () =>
             'Could not load current TPPA camera settings. Open TPPA settings and retry.'
           );
         current();
-        const startSettings = await slewToTppaStart({ ...tppa.settings, ManualMode: false }, rig);
+        const startSettings = await slewToTppaStart({ ...tppa.settings, ManualMode: false }, rig, {
+          isCancelled: () => generation !== startGeneration,
+        });
         current();
-        return buildTppaStartMessage(startSettings, rig);
+        return buildTppaStartMessage(startSettings, rig, options);
       },
       select: () => rpaRequest('select-controller', {}),
       enable: () => rpaRequest('automation', { enabled: true }),

@@ -44,8 +44,8 @@ export function useImageHistoryDelete() {
     pending.value = [];
   }
 
-  async function deleteOne(item) {
-    await imageStore.deleteHistoryImage({ absIdx: item.index, entry: item.stats });
+  async function deleteOne({ index, stats }) {
+    await imageStore.deleteHistoryImage({ absIdx: index, entry: stats });
   }
 
   /**

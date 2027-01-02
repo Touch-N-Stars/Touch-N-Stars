@@ -1,112 +1,124 @@
 <template>
-  <div>
-    <!-- Titel -->
-    <div class="text-left mb-2">
-      <h1 class="text-xl text-center font-bold">{{ $t('components.flatassistant.title') }}</h1>
-    </div>
+  <div
+    class="@container mx-auto flex max-w-md flex-col gap-3 p-2 md:max-w-5xl"
+    data-testid="flat-assistant"
+  >
+    <h1 class="text-center text-xl font-bold short:hidden">
+      {{ $t('components.flatassistant.title') }}
+    </h1>
 
-    <SubNav
-      v-if="multiModeAvailable"
-      :items="[
-        { name: t('components.flatassistant.single_mode'), value: 'single' },
-        { name: t('components.flatassistant.multi_mode'), value: 'multi' },
-      ]"
-      v-model:activeItem="settingsStore.flats.activeMode"
+    <DeviceNotConnected
+      v-if="!store.cameraInfo.Connected && !flatsStore.isRunning"
+      messageKey="components.camera.connect"
+      device="camera"
     />
 
-    <div class="flex flex-col items-center justify-center max-w-md p-2 mx-auto">
-      <SlewToZenith />
-
-      <setTargetName
-        v-if="
-          store.isPINS || store.checkVersionNewerOrEqual(store.currentTnsPluginVersion, '1.3.1.0')
-        "
-      />
-
-      <!-- Single Mode: sub-type selector -->
-      <select
-        v-if="settingsStore.flats.activeMode === 'single'"
-        v-model="settingsStore.flats.selectedOption"
-        class="p-2 w-full border border-line-strong rounded-lg bg-surface-2 text-white"
-      >
-        <option value="AutoExposure">{{ $t('components.flatassistant.auto_exposure') }}</option>
-        <option value="AutoBrightness">{{ $t('components.flatassistant.auto_brightness') }}</option>
-        <option value="SkyFlat">{{ $t('components.flatassistant.skyflat') }}</option>
-      </select>
-
-      <!-- Single Mode content -->
-      <component
-        v-if="settingsStore.flats.activeMode === 'single'"
-        :is="selectedComponent"
-        class="mt-4"
-      />
-
-      <!-- Multi Mode content -->
-      <MultiMode v-else />
-
-      <div
-        v-show="
-          flatsStore.status.State === 'Running' ||
-          flatsStore.status.State === 'Finished' ||
-          flatsStore.lastRun !== null
-        "
-        class="flex flex-col w-full max-w-md space-y-2 mt-4 tns-card"
-      >
-        <getStatus />
-        <LastImage />
+    <FlatRun v-if="showRun" :setup="setup" :rows="rows" />
+    <div v-else class="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @2xl:items-start">
+      <div class="flex min-w-0 flex-col gap-3">
+        <FlatLight :setup="setup" />
+        <FlatFilters :setup="setup" />
       </div>
-
-      <!-- Start and stop of the chosen mode (teleported from its component). Last in the column, so
-           they stay in reach above the status bar from the first setting to the last picture. -->
-      <div id="flats-action" class="tns-action-bar w-full bg-ground!"></div>
+      <div class="flex min-w-0 flex-col gap-3">
+        <FlatValues :setup="setup" />
+        <FlatExtras :setup="setup" />
+      </div>
     </div>
 
-    <div class="p-10"></div>
+    <!-- Last in the column, so it stays in reach above the status bar -->
+    <div
+      v-if="flatsStore.isRunning || showRun || store.cameraInfo.Connected"
+      class="tns-action-bar w-full bg-ground!"
+    >
+      <button v-if="flatsStore.isRunning" type="button" class="tns-btn-danger" @click="stop">
+        {{ $t('components.flatassistant.stop') }}
+      </button>
+      <template v-else>
+        <p
+          v-if="setup.blocker && (!showRun || unfinished.length)"
+          class="pb-2 text-xs text-status-warn"
+        >
+          {{ setup.blocker }}
+        </p>
+        <div v-if="showRun" class="flex gap-2">
+          <button
+            type="button"
+            :class="unfinished.length ? 'tns-btn-secondary' : 'tns-btn-primary'"
+            @click="flatsStore.lastRunOutcome = null"
+          >
+            {{ $t('components.flatassistant.newRun') }}
+          </button>
+          <button
+            v-if="unfinished.length"
+            type="button"
+            class="tns-btn-primary"
+            :disabled="startDisabled"
+            @click="setup.start(unfinished)"
+          >
+            {{ $t('components.flatassistant.repeat') }}
+          </button>
+        </div>
+        <button
+          v-else
+          type="button"
+          class="tns-btn-primary"
+          :disabled="startDisabled"
+          @click="setup.start()"
+        >
+          {{ $t('components.flatassistant.start', { count: setup.total }, setup.total) }}
+        </button>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, watch } from 'vue';
-import AutoExposure from '@/components/flatassistant/AutoExposure.vue';
-import AutoBrightness from '@/components/flatassistant/AutoBrightness.vue';
-import SkyFlat from '@/components/flatassistant/SkyFlat.vue';
-import MultiMode from '@/components/flatassistant/MultiMode.vue';
-import getStatus from '@/components/flatassistant/getStatus.vue';
-import LastImage from '@/components/flatassistant/LastImage.vue';
-import SlewToZenith from '@/components/flatassistant/SlewToZenith.vue';
-import setTargetName from '@/components/flatassistant/setTargetName.vue';
-import SubNav from '@/components/SubNav.vue';
+import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
+import FlatExtras from '@/components/flatassistant/FlatExtras.vue';
+import FlatFilters from '@/components/flatassistant/FlatFilters.vue';
+import FlatLight from '@/components/flatassistant/FlatLight.vue';
+import FlatRun from '@/components/flatassistant/FlatRun.vue';
+import FlatValues from '@/components/flatassistant/FlatValues.vue';
+import { useFlatSetup } from '@/composables/useFlatSetup';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { apiStore } from '@/store/store';
-import { useI18n } from 'vue-i18n';
+import { flatRunRows, unfinishedFilterIds } from '@/utils/flatAssistant';
 
 const flatsStore = useFlatassistantStore();
 const settingsStore = useSettingsStore();
 const store = apiStore();
-const { t } = useI18n();
+const setup = useFlatSetup();
 
-const selectedComponent = computed(() => {
-  switch (settingsStore.flats.selectedOption) {
-    case 'AutoBrightness':
-      return AutoBrightness;
-    case 'SkyFlat':
-      return SkyFlat;
-    default:
-      return AutoExposure;
-  }
-});
+// The result stays until "New flats"
+const showRun = computed(() => flatsStore.isRunning || flatsStore.lastRunOutcome !== null);
+const rows = computed(() =>
+  flatRunRows(
+    flatsStore.status,
+    flatsStore.appRun && {
+      ...flatsStore.appRun,
+      results: flatsStore.filterResults,
+      currentId: flatsStore.currentFilterId,
+    }
+  )
+);
+// Only what this rig can still take: the wheel may have changed since the run
+const unfinished = computed(() =>
+  unfinishedFilterIds(rows.value).filter((id) =>
+    setup.filters.length ? setup.filters.some((filter) => filter.Id === id) : id === null
+  )
+);
+const startDisabled = computed(
+  () => Boolean(setup.blocker) || setup.starting || !store.cameraInfo.Connected
+);
 
-// Multi mode runs in the plugin (NINA and PINS); with an older plugin only PINS has it,
-// driven by the app's own per-filter loop.
-const multiModeAvailable = computed(() => store.isPINS || flatsStore.serverWorkflow === true);
+// Never disabled: a second tap is better than a stop that did not get through
+async function stop() {
+  await flatsStore.stopWorkflow();
+}
 
-onMounted(async () => {
-  await flatsStore.detectServerWorkflow();
-  if (!multiModeAvailable.value) {
-    settingsStore.flats.activeMode = 'single';
-  }
-});
+onMounted(() => flatsStore.detectServerWorkflow());
 
 let saveDebounce;
 watch(
@@ -116,16 +128,5 @@ watch(
     saveDebounce = setTimeout(() => settingsStore.saveFlatsSettings(), 600);
   },
   { deep: true }
-);
-
-watch(
-  () => store.profileInfo?.FlatWizardSettings,
-  (flatSettings) => {
-    if (!flatSettings) return;
-    flatsStore.count = flatSettings.FlatCount ?? flatsStore.count;
-    // Same condition as multi mode: dark flats need the plugin-side run or PINS.
-    flatsStore.darkCount = multiModeAvailable.value ? (flatSettings.DarkFlatCount ?? 0) : 0;
-  },
-  { immediate: true }
 );
 </script>

@@ -132,7 +132,7 @@
 
     <template v-if="detailsOpen" #actions>
       <div class="grid grid-cols-2 gap-2">
-        <router-link to="/seq-mon" class="tns-btn-secondary">
+        <router-link to="/overview?tab=history" class="tns-btn-secondary">
           {{ $t('components.simpleMode.steps.capture.watch') }}
         </router-link>
         <router-link
@@ -181,12 +181,12 @@ import { useSettingsStore } from '@/store/settingsStore';
 import Spinner from '@/components/helpers/Spinner.vue';
 import SimpleLivePanel from '@/components/simpleMode/SimpleLivePanel.vue';
 import AfShowGraph from '@/components/focuser/AfShowGraph.vue';
+import { VERDICT_DOT, useImagingAlerts } from '@/composables/useImagingAlerts';
 import { fmt, useImagingQuality } from '@/composables/useImagingQuality';
 import { dsoContainerName } from '@/utils/sequenceTargets';
 import {
   addGuidingTime,
   guidingExpected,
-  imagingVerdict,
   nightKey,
   runningPlanPosition,
   targetStepActivity,
@@ -221,28 +221,8 @@ const { t } = useI18n();
 const store = apiStore();
 const cameraStore = useCameraStore();
 const { available: logCollectorAvailable, openLogCollector } = useLogCollector();
-const {
-  activity,
-  coolingQuality,
-  coolingTarget,
-  focusQuality,
-  guideRms,
-  guiderState,
-  guiding,
-  guidingPaused,
-  guidingQuality,
-  guidingRating,
-  hfr,
-  imageScale,
-  sensorTemp,
-} = useImagingQuality();
-
-const VERDICT_DOT = {
-  good: 'bg-status-ok',
-  warn: 'bg-status-warn',
-  danger: 'bg-status-danger',
-  waiting: 'bg-content-faint',
-};
+const quality = useImagingQuality();
+const { activity, guideRms, guiding, guidingPaused, guidingRating, hfr, starless } = quality;
 
 const detailsOpen = ref(false);
 
@@ -342,7 +322,7 @@ const tiles = computed(() => {
       value: h ? fmt(h.hfr) : '–',
       level: h?.level ?? null,
       note: !h
-        ? t('components.simpleMode.cockpit.noFrame')
+        ? t(`components.simpleMode.cockpit.${starless.value ? 'noStars' : 'noFrame'}`)
         : h.change === null
           ? t('components.simpleMode.cockpit.hfrNoBaseline')
           : t('components.simpleMode.cockpit.hfrChange', {
@@ -360,78 +340,17 @@ const tiles = computed(() => {
 });
 
 // --- Problems -----------------------------------------------------------------------------
-const alerts = computed(() => {
-  const list = [];
-  if (props.missingDevices > 0) {
-    list.push({
-      key: 'devices',
-      level: 'danger',
-      text: t('components.simpleMode.cockpit.alerts.devices', { count: props.missingDevices }),
-      to: '/equipment',
-    });
-  }
-  if (guiderState.value === 'LostLock' || guiderState.value === 'Reacquiring') {
-    list.push({
-      key: 'lost',
-      level: 'danger',
-      text: t('components.simpleMode.cockpit.alerts.starLost'),
-      to: '/guider',
-    });
-  } else if (
+const { alerts, verdict } = useImagingAlerts(quality, {
+  lostDevices: () => props.missingDevices,
+  notGuidingText: () =>
     store.guiderInfo.Connected &&
     !guiding.value &&
     guidingExpected(position.value?.container) &&
     !guidingPaused.value &&
     !flipping.value
-  ) {
-    list.push({
-      key: 'guiding',
-      level: 'warn',
-      text: t('components.simpleMode.cockpit.alerts.notGuiding'),
-      to: '/guider',
-    });
-  }
-  if (guidingRating.value.level === 'poor') {
-    list.push({
-      key: 'rms',
-      level: 'warn',
-      text: t('components.simpleMode.cockpit.alerts.guidingPoor', {
-        rms: fmt(guideRms.value?.total),
-        scale: fmt(imageScale.value),
-      }),
-      to: '/guider',
-    });
-  }
-  if (hfr.value?.level === 'poor') {
-    list.push({
-      key: 'hfr',
-      level: 'warn',
-      text: t('components.simpleMode.cockpit.alerts.hfrRising', {
-        change: Math.round(hfr.value.change * 100),
-      }),
-      to: '/autofocus',
-    });
-  }
-  if (coolingQuality.value.level === 'poor') {
-    list.push({
-      key: 'cooling',
-      level: 'warn',
-      text: t('components.simpleMode.cockpit.alerts.cooling', {
-        temp: fmt(sensorTemp.value, 1),
-        target: coolingTarget.value,
-      }),
-      to: '/camera',
-    });
-  }
-  return list;
+      ? t('components.simpleMode.cockpit.alerts.notGuiding')
+      : '',
 });
-
-const verdict = computed(() =>
-  imagingVerdict({
-    alerts: alerts.value,
-    levels: [guidingQuality.value.level, focusQuality.value.level, coolingQuality.value.level],
-  })
-);
 </script>
 
 <style scoped>

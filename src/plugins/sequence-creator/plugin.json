@@ -1,6 +1,7 @@
 {
   "id": "sequence-creator",
   "name": "Sequence Creator",
+  "navGroup": "capture",
   "description": "Modern sequence editor for astrophotography automation, inspired by N.I.N.A sequences",
   "version": "1.5.0",
   "author": "Christian Wöhrle, Johannes Maier",

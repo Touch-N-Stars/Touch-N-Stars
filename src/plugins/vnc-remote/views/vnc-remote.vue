@@ -1,6 +1,7 @@
 <template>
+  <!-- isolate: the layers in here stay below dialogs and the "More" menu -->
   <div
-    class="flex h-[85vh] w-full flex-col overflow-hidden bg-gray-900 border border-gray-700 rounded-lg relative shadow-xl"
+    class="isolate flex h-[85vh] w-full flex-col overflow-hidden bg-gray-900 border border-gray-700 rounded-lg relative shadow-xl"
   >
     <!-- Viewer Container (Always rendered, overlays others when connected) -->
     <div ref="viewerRef" class="relative h-full w-full bg-black cursor-crosshair">

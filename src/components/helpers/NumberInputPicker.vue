@@ -147,6 +147,13 @@ const props = defineProps({
     required: false,
     default: null,
   },
+  // For the degrees of an angle in degrees, minutes and seconds: -0 is a value of its own there
+  // (-0° 30'), so the field shows it, takes it and steps to it from below.
+  signedZero: {
+    type: Boolean,
+    required: false,
+    default: false,
+  },
   labelPosition: {
     type: String,
     required: false,
@@ -157,7 +164,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'focus', 'blur']);
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const { openPicker: openNumberPicker } = useNumberPicker();
 const settingsStore = useSettingsStore();
 const statusClass = ref('');
@@ -208,10 +215,13 @@ const defaultPlaceholder = computed(() => {
   return t('components.helpers.numberInput.defaultWithValue', { value });
 });
 
+const isNegativeZero = computed(() => props.signedZero && Object.is(props.modelValue, -0));
+
 const formattedValue = computed(() => {
   if (isDefaultValue.value || !hasNumber.value) {
     return '';
   }
+  if (isNegativeZero.value) return '-0';
   if (props.decimalPlaces !== null) {
     return Number(props.modelValue).toFixed(props.decimalPlaces);
   }
@@ -235,11 +245,14 @@ function openPicker() {
   } else if (!hasNumber.value) {
     valueToPass = knownDefault.value;
   } else {
-    valueToPass = props.modelValue;
+    valueToPass = isNegativeZero.value ? '-0' : props.modelValue;
   }
 
+  // Not every caller has a key of its own: then the picker is titled like the field.
+  const title = te(props.labelKey) ? props.labelKey : props.label || props.labelKey;
+
   openNumberPicker(
-    props.labelKey,
+    title,
     props.min,
     props.max,
     props.step,
@@ -259,14 +272,19 @@ function currentValue() {
   return isNaN(val) ? 0 : val;
 }
 
+// step="0.1" without the colon arrives as text; "+" would then append it: 2 + "0.1" = "20.1".
+const stepSize = computed(() => Number(props.step));
+
 function stepDown() {
-  const newValue = Math.max(currentValue() - props.step, props.min);
+  const newValue = Math.max(currentValue() - stepSize.value, props.min);
   emitWithGlow(parseFloat(newValue.toFixed(10)));
 }
 
 function stepUp() {
-  const newValue = Math.min(currentValue() + props.step, props.max);
-  emitWithGlow(parseFloat(newValue.toFixed(10)));
+  const newValue = Math.min(currentValue() + stepSize.value, props.max);
+  const stepped = parseFloat(newValue.toFixed(10));
+  // From -1° 30' one degree up is -0° 30'
+  emitWithGlow(props.signedZero && stepped === 0 && currentValue() < 0 ? -0 : stepped);
 }
 
 function onDirectInput(event) {

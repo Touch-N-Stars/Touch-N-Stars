@@ -1,6 +1,7 @@
 {
   "id": "luckycapture",
   "name": "LuckyCapture",
+  "navGroup": "capture",
   "description": "Native planetary SER and lossless AVI capture using the connected PINS camera",
   "version": "0.2.0",
   "author": "Christian Wöhrle",

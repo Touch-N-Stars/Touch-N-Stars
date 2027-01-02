@@ -182,6 +182,15 @@
             :position="0"
           />
           <FlowInsertSlot
+            v-if="addTarget && offeredTarget"
+            mode="target"
+            :list="block.item.Items"
+            :ownerId="block.id"
+            :ownerName="block.name"
+            :position="block.item.Items.length"
+            :target="offeredTarget"
+          />
+          <FlowInsertSlot
             v-if="addTarget"
             mode="target"
             :list="block.item.Items"
@@ -252,7 +261,12 @@ import {
 } from '@heroicons/vue/24/outline';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 import { canReceiveItems, entityName, hasRunningDescendant, leafSteps } from '@/utils/sequenceFlow';
-import { TARGET_AREA_CONTAINER_TYPE } from '@/utils/sequenceTargets';
+import {
+  collectDsoContainers,
+  dsoContainerName,
+  TARGET_AREA_CONTAINER_TYPE,
+} from '@/utils/sequenceTargets';
+import { usePlanTarget } from '@/composables/usePlanTarget';
 import FlowArrow from './FlowArrow.vue';
 import FlowInsertSlot from './FlowInsertSlot.vue';
 import FlowRow from './FlowRow.vue';
@@ -339,6 +353,16 @@ function indexOf(node) {
 
 const addTarget = computed(
   () => canAdd.value && props.block.item.FullTypeName === TARGET_AREA_CONTAINER_TYPE
+);
+
+// Gone once the sequence has it, by the name it was added with
+const { planTarget } = usePlanTarget();
+const offeredTarget = computed(() =>
+  collectDsoContainers(props.block.item.Items).some(
+    (container) => dsoContainerName(container) === planTarget.value?.name
+  )
+    ? null
+    : planTarget.value
 );
 
 function selectContainer() {

@@ -26,6 +26,14 @@
         <div v-if="$slots.summary" class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
           <slot name="summary" />
         </div>
+        <!-- Narrow rows: the status below the name, which otherwise shrinks to a few letters -->
+        <span
+          v-if="statusLabel"
+          class="hidden w-fit mt-1 rounded-full px-2 py-0.5 text-xs font-medium @max-[22rem]:block"
+          :class="statusColor(status)"
+        >
+          {{ statusLabel }}
+        </span>
       </div>
 
       <!-- Right: badges + edit, centered relative to full height -->
@@ -61,11 +69,11 @@
 
         <!-- Status badge -->
         <span
-          v-if="status && status !== 'CREATED'"
-          class="rounded-full px-2 py-0.5 text-xs font-medium"
+          v-if="statusLabel"
+          class="rounded-full px-2 py-0.5 text-xs font-medium @max-[22rem]:hidden"
           :class="statusColor(status)"
         >
-          {{ status }}
+          {{ statusLabel }}
         </span>
 
         <!-- Edit toggle -->
@@ -119,40 +127,11 @@
 
 <script setup>
 import { ref, computed, watch, useSlots, inject, unref, onMounted, onUnmounted } from 'vue';
-import {
-  ExclamationTriangleIcon,
-  PencilSquareIcon,
-  CameraIcon,
-  AdjustmentsHorizontalIcon,
-  FunnelIcon,
-  ViewfinderCircleIcon,
-  GlobeAltIcon,
-  ArrowsPointingInIcon,
-  SunIcon,
-  ShieldCheckIcon,
-  BoltIcon,
-  ArrowPathIcon,
-  HomeIcon,
-  LinkIcon,
-  ClockIcon,
-  ChatBubbleLeftIcon,
-  CodeBracketIcon,
-  ArrowPathRoundedSquareIcon,
-  ChartBarIcon,
-  MoonIcon,
-  RectangleGroupIcon,
-  StarIcon,
-  SparklesIcon,
-  PhotoIcon,
-  ArrowsPointingOutIcon,
-  AdjustmentsVerticalIcon,
-  QueueListIcon,
-  ViewColumnsIcon,
-  BellAlertIcon,
-  CommandLineIcon,
-} from '@heroicons/vue/24/outline';
+import { ExclamationTriangleIcon, PencilSquareIcon } from '@heroicons/vue/24/outline';
+import { typeIcon } from './typeIcons';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
-import { displayIssues, displayStatus } from '@/utils/sequenceStatus';
+import { STATUS_LABEL_KEYS, displayIssues, displayStatus } from '@/utils/sequenceStatus';
+import { useI18n } from 'vue-i18n';
 import Spinner from '@/components/helpers/Spinner.vue';
 
 const props = defineProps({
@@ -160,6 +139,7 @@ const props = defineProps({
   label: { type: String, default: '' },
 });
 
+const { t } = useI18n();
 const slots = useSlots();
 const store = useSequenceV2Store();
 const editing = ref(false);
@@ -209,95 +189,16 @@ watch(isRunning, (running) => {
 // A composite item hides its children, so their failure and their issues show on it.
 const status = computed(() => displayStatus(props.item));
 const issues = computed(() => displayIssues(props.item));
-
-// The icon color tells the item categories apart at a glance, so it stays outside the
-// design tokens. Neutral entries use the muted text token.
-const ICON_MAP = [
-  // Containers
-  ['NINA.Sequencer.Container.DeepSkyObjectContainer', StarIcon, 'text-violet-400'],
-  ['NINA.Sequencer.Container.SequentialContainer', QueueListIcon, 'text-blue-400'],
-  ['NINA.Sequencer.Container.ParallelContainer', ViewColumnsIcon, 'text-indigo-400'],
-  ['NINA.Sequencer.Container', RectangleGroupIcon, 'text-blue-400'],
-  // Imaging
-  ['SequenceItem.Imaging', CameraIcon, 'text-cyan-400'],
-  // Autofocus
-  ['SequenceItem.Autofocus', AdjustmentsHorizontalIcon, 'text-green-400'],
-  ['Trigger.Autofocus', AdjustmentsHorizontalIcon, 'text-green-400'],
-  // FilterWheel
-  ['FilterWheel', FunnelIcon, 'text-purple-400'],
-  // Platesolving
-  ['Platesolving', ViewfinderCircleIcon, 'text-cyan-300'],
-  // Telescope
-  ['SequenceItem.Telescope', GlobeAltIcon, 'text-blue-300'],
-  // Guider
-  ['SequenceItem.Guider', ArrowsPointingInIcon, 'text-teal-400'],
-  ['Trigger.Guider', ArrowsPointingInIcon, 'text-teal-400'],
-  // FlatDevice
-  ['FlatDevice', SunIcon, 'text-yellow-400'],
-  // Camera equipment
-  ['SequenceItem.Camera', BoltIcon, 'text-sky-400'],
-  // Safety Monitor
-  ['SafetyMonitor', ShieldCheckIcon, 'text-emerald-400'],
-  ['Conditions.SafetyMonitor', ShieldCheckIcon, 'text-emerald-400'],
-  // Switch
-  ['SequenceItem.Switch', AdjustmentsVerticalIcon, 'text-orange-400'],
-  // Rotator
-  ['Rotator', ArrowPathIcon, 'text-indigo-400'],
-  // Dome
-  ['Dome', HomeIcon, 'text-content-muted'],
-  // Connect / Profile
-  ['Connect', LinkIcon, 'text-content-muted'],
-  ['SwitchProfile', LinkIcon, 'text-content-muted'],
-  // Utility – Wait items
-  ['Utility.Wait', ClockIcon, 'text-amber-400'],
-  ['Utility.WaitFor', ClockIcon, 'text-amber-400'],
-  // Utility – Annotation / MessageBox
-  ['Utility.Annotation', ChatBubbleLeftIcon, 'text-content-muted'],
-  ['Utility.MessageBox', ChatBubbleLeftIcon, 'text-content-muted'],
-  ['Utility.ExternalScript', CommandLineIcon, 'text-content-muted'],
-  // Expressions / Variables
-  ['Expressions', CodeBracketIcon, 'text-pink-400'],
-  // Conditions
-  ['Conditions.Moon', MoonIcon, 'text-content-muted'],
-  ['Conditions.Sun', SunIcon, 'text-yellow-300'],
-  ['Conditions.Altitude', ChartBarIcon, 'text-amber-300'],
-  ['Conditions.AboveHorizon', ChartBarIcon, 'text-amber-300'],
-  ['Conditions.Time', ClockIcon, 'text-amber-400'],
-  ['Conditions.Loop', ArrowPathRoundedSquareIcon, 'text-amber-400'],
-  ['Conditions', ArrowPathRoundedSquareIcon, 'text-amber-400'],
-  // Triggers
-  ['Trigger.Platesolving', ViewfinderCircleIcon, 'text-cyan-300'],
-  ['Trigger.MeridianFlip', ArrowPathIcon, 'text-orange-300'],
-  ['Trigger.Connect', LinkIcon, 'text-content-muted'],
-  ['Trigger.Dome', HomeIcon, 'text-content-muted'],
-  ['ninaAPI', BoltIcon, 'text-red-400'],
-  // Polar Alignment
-  ['PolarAlignment', ArrowsPointingOutIcon, 'text-blue-300'],
-  // PHD2
-  ['phd2', SparklesIcon, 'text-cyan-400'],
-  ['Phd2', SparklesIcon, 'text-cyan-400'],
-  ['RMS', SparklesIcon, 'text-cyan-400'],
-  // Livestack
-  ['Livestack', PhotoIcon, 'text-violet-300'],
-  // Ground Station
-  ['DaleGhent.NINA.GroundStation', BellAlertIcon, 'text-rose-400'],
-];
-
-const itemIcon = computed(() => {
-  const t = props.item.FullTypeName ?? '';
-  for (const [pattern, icon] of ICON_MAP) {
-    if (t.includes(pattern)) return icon;
-  }
-  return null;
+const statusLabel = computed(() => {
+  if (!status.value || status.value === 'CREATED') return '';
+  const key = STATUS_LABEL_KEYS[status.value];
+  return key ? t(key) : status.value;
 });
 
-const itemIconColor = computed(() => {
-  const t = props.item.FullTypeName ?? '';
-  for (const [pattern, , color] of ICON_MAP) {
-    if (t.includes(pattern)) return color;
-  }
-  return 'text-content-muted';
-});
+const itemIcon = computed(() => typeIcon(props.item.FullTypeName)?.icon ?? null);
+const itemIconColor = computed(
+  () => typeIcon(props.item.FullTypeName)?.color ?? 'text-content-muted'
+);
 
 const displayName = computed(() => {
   if (props.item.Name) return props.item.Name;
@@ -305,11 +206,13 @@ const displayName = computed(() => {
   return short.replace(/([A-Z])/g, ' $1').trim();
 });
 
+/** Resolves to false when the value was not taken. */
 async function save(key, value) {
-  if (isRunning.value) return;
+  if (isRunning.value) return false;
   saving.value = true;
-  await store.setProperty(props.item.Id, key, value);
+  const isTaken = await store.setProperty(props.item.Id, key, value);
   saving.value = false;
+  return isTaken;
 }
 
 function statusColor(status) {

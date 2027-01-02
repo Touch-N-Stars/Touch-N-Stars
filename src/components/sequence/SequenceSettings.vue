@@ -8,28 +8,7 @@
       <p class="text-content-muted text-sm">
         {{ $t('components.sequence.simple.viewModeHint') }}
       </p>
-      <div
-        class="flex p-1 gap-1 rounded-control border border-line bg-surface-2"
-        role="radiogroup"
-        :aria-label="$t('components.sequence.simple.viewMode')"
-      >
-        <button
-          v-for="mode in VIEW_MODES"
-          :key="mode"
-          type="button"
-          role="radio"
-          :aria-checked="viewMode === mode"
-          class="flex-1 min-h-touch rounded-chip text-sm font-semibold transition-colors"
-          :class="
-            viewMode === mode
-              ? 'bg-accent-action text-white'
-              : 'text-content-muted hover:bg-surface-3'
-          "
-          @click="settingsStore.setSequenceViewMode(mode)"
-        >
-          {{ $t(`components.sequence.simple.mode.${mode}`) }}
-        </button>
-      </div>
+      <SequenceViewSwitch />
     </div>
 
     <!-- Auto-lock the sequence controls on start -->
@@ -51,18 +30,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
 import { useSequenceStore } from '@/store/sequenceStore';
-import { useSettingsStore } from '@/store/settingsStore';
 import ToggleButton from '@/components/helpers/toggleButton.vue';
-
-const VIEW_MODES = ['simple', 'flow', 'full'];
+import SequenceViewSwitch from './SequenceViewSwitch.vue';
 
 const sequenceStore = useSequenceStore();
-const settingsStore = useSettingsStore();
-// Older persisted settings have no `sequence` block yet; they get the full view.
-const viewMode = computed(() => {
-  const mode = settingsStore.sequence?.viewMode;
-  return VIEW_MODES.includes(mode) ? mode : 'full';
-});
 </script>

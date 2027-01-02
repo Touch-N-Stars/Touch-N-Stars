@@ -5,7 +5,21 @@ import PluginView from './views/LiveStack.vue';
 import { usePluginStore } from '@/store/pluginStore';
 import { useLivestackStore } from './store/livestackStore';
 import metadata from './plugin.json';
+import { listenToLivestack } from './utils/livestackEvents';
 import { withNinaPluginGate } from '@/components/ninaPlugins/withNinaPluginGate';
+
+let stopListening = null;
+
+// The navigation icon shows whether live stacking runs, so its state is followed on every page
+function followStatus(livestackStore) {
+  stopListening?.();
+  stopListening = listenToLivestack(['STACK-STATUS', 'STACK-RESET'], (message) => {
+    if (message?.Type !== 'Socket' || !message.Success) return;
+    const { Event, Status } = message.Response ?? {};
+    if (Event === 'STACK-STATUS' && Status) livestackStore.status = Status.toLowerCase();
+    else if (Event === 'STACK-RESET') livestackStore.resetStack();
+  });
+}
 
 export default {
   metadata,
@@ -13,6 +27,7 @@ export default {
     const pluginStore = usePluginStore();
     const livestackStore = useLivestackStore();
     const router = options.router;
+    followStatus(livestackStore);
 
     // Get current plugin state from store
     const currentPlugin = pluginStore.plugins.find((p) => p.id === metadata.id);

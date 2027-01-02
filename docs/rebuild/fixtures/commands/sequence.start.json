@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/api/v3/sequence/start",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-00000000020a",
+    "skipValidation": true
+  },
+  "status": 200,
+  "answer": {}
+}

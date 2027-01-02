@@ -18,6 +18,15 @@ export const COMPOSITE_ITEM_TYPES = new Set([
   'NINA.Sequencer.SequenceItem.FlatDevice.TrainedFlatExposure',
 ]);
 
+// N.I.N.A.'s SequenceEntityStatus. CREATED is the normal state before a run and is not shown.
+export const STATUS_LABEL_KEYS = {
+  RUNNING: 'components.sequence.itemStatus.running',
+  FINISHED: 'components.sequence.itemStatus.finished',
+  FAILED: 'components.sequence.itemStatus.failed',
+  SKIPPED: 'components.sequence.itemStatus.skipped',
+  DISABLED: 'components.sequence.itemStatus.disabled',
+};
+
 export function isCompositeItem(item) {
   return COMPOSITE_ITEM_TYPES.has(item?.FullTypeName);
 }

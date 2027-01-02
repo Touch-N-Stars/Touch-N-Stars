@@ -1,6 +1,7 @@
 {
   "id": "sequence-shortcuts",
   "name": "sequence-shortcuts",
+  "navGroup": "capture",
   "description": "Create shortcuts to quickly load and start N.I.N.A sequences",
   "version": "1.0.0",
   "author": "Rafa Barberá",

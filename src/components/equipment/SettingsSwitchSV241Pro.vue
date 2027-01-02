@@ -21,6 +21,7 @@
 import { computed, onMounted } from 'vue';
 import { apiStore } from '@/store/store';
 import { useProfileSetting } from '@/composables/useProfileSetting';
+import { isSvbonyPowerbox } from '@/utils/deviceConnectionPanels';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
 
 const props = defineProps({
@@ -30,17 +31,14 @@ const props = defineProps({
 
 const store = apiStore();
 
-const isSV241Pro = computed(() => {
-  const candidates = [
+const isSV241Pro = computed(() =>
+  isSvbonyPowerbox(
     props.selectedDevice,
     props.selectedDeviceObj?.DisplayName,
     props.selectedDeviceObj?.Name,
-    props.selectedDeviceObj?.Id,
-  ]
-    .filter(Boolean)
-    .map((s) => s.toLowerCase());
-  return candidates.some((s) => s.includes('svbony') && s.includes('powerbox'));
-});
+    props.selectedDeviceObj?.Id
+  )
+);
 
 const {
   value: preConnectDelay,

@@ -21,7 +21,8 @@
     "collapse": "접기",
     "drag": "드래그",
     "showImage": "이미지 표시",
-    "onOff": "켜기/끄기"
+    "onOff": "켜기/끄기",
+    "technicalDetails": "기술 세부 정보"
   },
   "general": {
     "cancel": "취소",
@@ -144,7 +145,19 @@
     "installAnyway": "그래도 설치",
     "upToDateNewer": "설치된 버전({current})이 선택한 채널의 최신 릴리스({version})보다 최신입니다. 안정 버전으로 돌아가려는 경우 등에는 {version}을(를) 설치할 수 있습니다.",
     "installVersion": "{version} 설치",
-    "checkFailedTitle": "업데이트 확인 실패"
+    "checkFailedTitle": "업데이트 확인 실패",
+    "installedVersion": "설치된 버전",
+    "browserHint": "브라우저에서는 앱이 Touch'N'Stars 플러그인에서 제공되며 플러그인과 함께 업데이트됩니다.",
+    "appHint": "이 기기의 앱입니다.",
+    "pinsHint": "망원경 컴퓨터의 소프트웨어입니다. 앱과 별도로 업데이트되며 망원경 컴퓨터에 인터넷 연결이 필요합니다.",
+    "upToDate": "최신 상태",
+    "versionAvailable": "버전 {version} 사용 가능",
+    "notChecked": "아직 확인하지 않음",
+    "pinsCheckFailed": "업데이트를 확인할 수 없습니다. 망원경 컴퓨터에 인터넷 연결이 필요합니다.",
+    "pinsNoticeTitle": "PINS 업데이트",
+    "pinsNotice": "망원경 컴퓨터의 PINS는 앱과 별도로 업데이트됩니다. 대기 중인 업데이트: {count}",
+    "show": "보기",
+    "log": "로그"
   },
   "setup": {
     "welcome": "Touch'N'Stars에 오신 것을 환영합니다",
@@ -168,6 +181,69 @@
     "instanceConfiguration": "@:{'general.backendName'} 연결 정보"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "현재",
+        "history": "기록",
+        "images": "이미지"
+      },
+      "ready": "시작 준비 완료",
+      "rigReady": "장비가 준비되었습니다",
+      "notReady": "시작 전 확인",
+      "allConnected": "모든 장치가 연결되었습니다.",
+      "devicesMissing": "연결되지 않음: {names}",
+      "darkFrom": "{time}부터 어두움",
+      "dark": "지금 어둡습니다",
+      "noSteps": "시퀀스가 아직 비어 있습니다.",
+      "takesAbout": "약 {time} 소요",
+      "takesAtMost": "최대 {time} 소요",
+      "openEnd": "종료 시점은 시퀀스 조건에 따라 정해집니다.",
+      "openSequence": "시퀀스 열기",
+      "doneAbout": "{time}경 완료",
+      "doneBy": "늦어도 {time} 완료",
+      "pass": "{passes}회 중 {pass}회차",
+      "until": "{time}까지",
+      "notGuiding": "가이드 없이 시퀀스가 실행 중입니다.",
+      "flip": "자오선 반전까지",
+      "flipAt": "{time}경",
+      "flipMissing": "시퀀스에 없음",
+      "coolingTarget": "목표 {temp} °C",
+      "noPicture": "첫 번째 이미지가 여기에 표시됩니다.",
+      "pictureFailed": "최신 이미지를 불러오지 못했습니다.",
+      "noStars": "마지막 이미지에 별이 없습니다",
+      "hfrOthers": "회색: 다른 필터",
+      "tonight": "오늘 밤",
+      "pictures": "{count}장 | {count}장",
+      "finished": "시퀀스가 완료되었습니다",
+      "finishedHint": "지금이 플랫을 찍기 가장 좋은 때입니다. 카메라와 초점을 그대로 두세요.",
+      "darkIn": "{time} 후 어두워짐",
+      "dusk": "해 질 녘 {time}",
+      "dawn": "새벽 {time}",
+      "steps": {
+        "devices": "장치",
+        "mount": "마운트",
+        "safety": "안전 모니터",
+        "guider": "가이딩",
+        "noGuiding": "이 시퀀스는 가이딩을 시작하지 않습니다.",
+        "unparksItself": "파킹됨. 시퀀스가 파킹을 해제합니다.",
+        "coolsItself": "시퀀스가 카메라를 냉각합니다.",
+        "focusLater": "별이 보이면 바로",
+        "polar": "설치할 때마다 한 번"
+      },
+      "startsAtDusk": "어두워질 때 시작하는 경우",
+      "startsNow": "지금 시작하는 경우"
+    },
+    "navMore": {
+      "prepare": "준비",
+      "plan": "대상 선택",
+      "capture": "촬영",
+      "after": "플랫 및 검토",
+      "system": "시스템 및 도구",
+      "edit": "사용자 지정",
+      "editDone": "완료",
+      "editTitle": "바 사용자 지정",
+      "inBar": "바에 표시"
+    },
     "fitsPlatesolve": {
       "buttonTitle": "FITS 플레이트 솔브",
       "browserTitle": "플레이트 솔브할 FITS 파일 선택",
@@ -243,11 +319,7 @@
       "discoveryPermissionHintWrapper": "{message} 시스템 설정에서 앱에 로컬 네트워크/주변 기기 접근 권한이 있는지 확인하세요."
     },
     "framing": {
-      "pageTitle": "프레이밍 어시스턴트",
       "missingEquipmentSettings": "장비 설정 누락: 카메라 시야각(FOV)이 정확히 계산되도록 설정 → 장비에서 초점 거리와 픽셀 크기를 설정하세요.",
-      "confirmSetTargetTitle": "대상 선택 확인",
-      "confirmSetTargetMessage": "이 대상을 시퀀스 대상으로 설정하시겠습니까?",
-      "useNinaCache": "대상 이미지에 @:{'general.backendName'} 캐시 사용",
       "setSequnceTarget": "시퀀스 대상으로 설정",
       "sequenceTargetPicker": {
         "title": "시퀀스 대상",
@@ -260,7 +332,11 @@
         "addFailed": "시퀀스에 새 대상을 추가할 수 없습니다",
         "template": "새 대상의 기준",
         "copyOf": "{name} 복사본 (동일한 노출)",
-        "emptyTarget": "빈 대상 (노출 없음)"
+        "emptyTarget": "빈 대상 (노출 없음)",
+        "addPanels": "패널 {count}개 추가",
+        "mosaicHint": "패널 {count}개가 각각 별도의 대상이 되며 노출은 모두 같습니다. 차례로 촬영하므로 패널 하나보다 {count}배의 시간이 필요합니다.",
+        "panelsAdded": "패널 {count}개를 추가했습니다.",
+        "panelsIncomplete": "패널 {count}개 중 {added}개만 추가했습니다."
       },
       "skyChart": {
         "altitude": "고도 (°)",
@@ -281,49 +357,77 @@
         "preserveAlignmentHelp": "정렬 유지",
         "preserveAlignmentHelpText": "각 패널의 회전 각도를 개별적으로 보정합니다. 천구는 곡면이므로 큰 모자이크 가장자리의 패널은 중앙 패널과 약간 다른 하늘 방향을 가집니다. 이 옵션을 켜면 로테이터가 각 패널 전에 조정하여 모든 패널이 동일하게 정렬됩니다(예: 북쪽이 위). 로테이터가 없으면 이 옵션을 끄세요 — 패널 이음새의 작은 어긋남은 보통 스택 소프트웨어가 자동으로 보정합니다.",
         "panels": "패널",
-        "setMosaicTargets": "모자이크 대상 설정",
-        "panelsSet": "시퀀스에 설정된 패널",
         "willBeSaved": "패널은 개별적으로 저장됩니다"
       },
       "search": {
         "title": "검색",
-        "placeholder": "검색어를 입력하세요...",
-        "objectTypes": {
-          "Planet": "행성",
-          "Comet": "혜성",
-          "StellariumObject": "천체",
-          "Star": "별",
-          "Moon": "달"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "카메라 회전",
-        "fov": "시야각"
+        "placeholder": "검색어를 입력하세요..."
       },
       "getImageRotation": {
         "startCapture": "카메라에서 회전 각도 측정",
         "SolveRun": "플레이트 솔브",
         "SolveError": "이미지 솔빙 오류"
       },
-      "moveRotator": "카메라 회전",
-      "infoTargetImage": "이미지가 검게만 표시되면 @:{'general.backendName'}에서 \"오프라인 스카이맵 캐시\"를 설정하거나 \"@:{'general.backendName'} 캐시 사용\" 옵션을 꺼야 합니다",
       "useCenter": "센터링",
       "useRotate": "회전",
-      "customTarget": "사용자 지정 대상",
-      "solvedRotation": {
-        "short": "해석됨",
-        "tooltip": "마지막으로 성공한 플레이트 솔브의 카메라 회전각"
-      },
       "rotationRuler": {
         "label": "회전 각도",
         "reset": "초기화"
-      },
-      "deprecated": "프레이밍 어시스턴트는 다음 버전 중 하나에서 제거됩니다. 중요한 기능은 모두 이미 SkyAtlas에서 사용할 수 있습니다. 앞으로 촬영 계획에는 SkyAtlas를 사용하세요."
+      }
     },
     "tutorial": {
       "previous": "이전",
       "next": "다음",
-      "skip": "튜토리얼 건너뛰기"
+      "skip": "튜토리얼 건너뛰기",
+      "done": "완료",
+      "steps": {
+        "overview": {
+          "title": "한눈에 보는 오늘 밤",
+          "text": "개요에서는 시작 전에 부족한 것, 시퀀스가 잘 진행되는지, 언제 끝나는지를 보여 줍니다. \"@:{'components.overview.tabs.history'}\"과 \"@:{'components.overview.tabs.images'}\"에서는 밤사이의 경과를 볼 수 있습니다."
+        },
+        "navigation": {
+          "title": "화면 둘러보기",
+          "text": "막대에는 가장 자주 쓰는 페이지가 있고, 나머지는 모두 \"@:{'nav.more'}\"에 있습니다. 표시할 항목과 순서는 설정에서 선택할 수 있습니다."
+        },
+        "rig": {
+          "title": "화면 둘러보기",
+          "text": "\"@:{'nav.today'}\"은 개요, \"@:{'nav.sky'}\"은 SkyAtlas, \"@:{'nav.plan'}\"은 시퀀스입니다. \"@:{'nav.rig'}\"에는 장치, 도구, 설정이 있습니다."
+        },
+        "equipment": {
+          "title": "장치 연결",
+          "text": "장비 페이지에는 프로필의 모든 장치가 표시됩니다. 한꺼번에 또는 하나씩 연결할 수 있으며, 장치를 탭하면 선택 항목과 설정이 열립니다."
+        },
+        "home": {
+          "title": "한 단계씩",
+          "text": "시작 페이지가 연결부터 마지막 사진까지 밤의 과정을 안내합니다. 항상 다음 단계를 보여 줍니다."
+        },
+        "atlas": {
+          "title": "대상 선택",
+          "text": "SkyAtlas에서 천체를 검색하고 화면에 맞는지 확인하세요. 거기서 마운트를 대상으로 향하게 하거나 플랜에 추가할 수 있습니다."
+        },
+        "sequence": {
+          "title": "계획하고 시작",
+          "text": "시퀀스가 대상, 필터, 노출과 그 사이의 모든 작업을 대신 처리하며 촬영합니다. 대부분의 밤에는 간단한 보기로 충분하고, 전체 편집기에서는 모든 단계를 볼 수 있습니다."
+        },
+        "plan": {
+          "title": "나의 플랜",
+          "text": "플랜에는 대상과 촬영할 사진이 담겨 있습니다. 시작하면 앱이 알아서 진행합니다."
+        },
+        "statusBar": {
+          "title": "항상 보이는 상태",
+          "text": "아래쪽 막대는 연결된 장치의 상태를 보여 줍니다. 장치를 탭하면 페이지를 떠나지 않고 조작할 수 있습니다. 달 아이콘은 어두운 곳을 위한 적색 모드를 켭니다."
+        },
+        "settings": {
+          "title": "내게 맞게 설정",
+          "text": "설정에는 모든 옵션을 찾을 수 있는 검색 기능이 있습니다. 설정의 \"@:{'components.settings.areas.help'}\"에서 이 둘러보기를 다시 열 수 있습니다."
+        },
+        "equipmentRig": {
+          "text": "\"@:{'nav.rig'}\"의 장비 페이지에는 프로필의 모든 장치가 표시됩니다. 한꺼번에 또는 하나씩 연결할 수 있으며, 장치를 탭하면 선택 항목과 설정이 열립니다."
+        },
+        "settingsRig": {
+          "text": "설정은 \"@:{'nav.rig'}\"에 있으며, 모든 옵션을 찾을 수 있는 검색 기능이 있습니다. 설정의 \"@:{'components.settings.areas.help'}\"에서 이 둘러보기를 다시 열 수 있습니다."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "어떤 마운트를 사용하시나요?",
@@ -421,8 +525,8 @@
       "driver": {
         "loading": "드라이버 불러오는 중 …",
         "applying": "드라이버 적용 중 …",
-        "listFailed": "드라이버를 불러오지 못했습니다: {message}",
-        "changeFailed": "드라이버를 적용하지 못했습니다: {message}",
+        "listFailed": "드라이버 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+        "changeFailed": "드라이버를 적용하지 못했습니다. 잠시 후 다시 시도하세요.",
         "none": "드라이버 없음",
         "installMissing": "드라이버가 목록에 없나요?"
       },
@@ -481,10 +585,10 @@
         "startUpgrade": "지금 업데이트",
         "listHint": "목록에는 장비의 프로그램이 표시됩니다: PINS 자체, plate solving용 ASTAP, 플러그인. ‘지금 업데이트’는 모두 한 번에 설치합니다.",
         "upgradeDuration": "인터넷 연결에 따라 몇 분 걸립니다. 그동안 장비가 서비스를 다시 시작하므로 끝날 때까지 앱을 열어 두세요.",
-        "skipHint": "지금 장비에 인터넷이 없거나 시간이 없나요? ‘@:{'components.setupWizard.next'}’을 누르고 나중에 ‘@:{'components.simpleMode.more.system'}’에서 업데이트하세요.",
+        "skipHint": "지금 장비에 인터넷이 없거나 시간이 없나요? ‘@:{'components.setupWizard.next'}’을 누르고 나중에 ‘@:{'components.simpleMode.more.settings'}’에서 업데이트하세요.",
         "recheck": "다시 확인",
-        "checkFailed": "업데이트 확인 실패: {message}",
-        "upgradeFailed": "업데이트를 시작하지 못했습니다: {message}"
+        "checkFailed": "지금은 업데이트를 확인할 수 없습니다. 장비는 그대로 사용할 수 있으며 나중에 다시 확인하세요.",
+        "upgradeFailed": "업데이트를 시작하지 못했습니다. 장비는 그대로 사용할 수 있으며 나중에 다시 시도하세요."
       },
       "mount": {
         "title": "마운트 설정",
@@ -533,6 +637,13 @@
         "altitude": "고도",
         "useCurrentLocation": "현재 위치 사용",
         "locating": "위치 확인 중…",
+        "gpsErrors": {
+          "insecure": "브라우저는 보안 연결(https)에서만 위치를 공유합니다. 좌표를 직접 입력하거나 Touch'N'Stars 앱을 사용하세요.",
+          "denied": "위치 접근이 거부되었습니다. 기기나 브라우저 설정에서 허용하거나 좌표를 직접 입력하세요.",
+          "disabled": "이 기기의 위치 기능이 꺼져 있습니다. 켜거나 좌표를 직접 입력하세요.",
+          "timeout": "기기가 제시간에 위치를 찾지 못했습니다. 가능하면 야외에서 다시 시도하거나 좌표를 직접 입력하세요.",
+          "failed": "위치를 확인할 수 없습니다. 좌표를 직접 입력하세요."
+        },
         "syncDirection": "마운트 연결 시",
         "save": "위치 저장",
         "saving": "저장 중…",
@@ -734,11 +845,6 @@
     "settings": {
       "title": "설정",
       "general": "일반",
-      "tabs": {
-        "connection": "연결 및 위치",
-        "interface": "인터페이스",
-        "system": "시스템"
-      },
       "add": "추가",
       "coordinates": "GPS 좌표",
       "save": "저장",
@@ -756,7 +862,6 @@
         "syncError": "시간 동기화에 실패했습니다. PINS 기기 연결을 확인하세요.",
         "loadError": "시간 정보를 불러올 수 없습니다."
       },
-      "connection": "연결 설정",
       "language": "언어",
       "imageSavePath": {
         "title": "이미지 저장 경로",
@@ -846,9 +951,15 @@
         "sequence": "시퀀스",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "적색 모드",
+        "description": "눈이 어둠에 적응된 상태를 유지하도록 모든 것을 빨간색으로 표시합니다. 상태 표시줄의 달 아이콘으로도 전환할 수 있습니다.",
+        "limits": "화면 키보드, 시스템 표시줄, 열린 선택 목록은 원래 색을 유지합니다. 화면 밝기도 낮추세요."
+      },
       "keepAwake": {
         "title": "화면 켜짐 유지",
-        "description": "앱이 열려 있는 동안 기기가 어두워지거나 잠기지 않게 합니다."
+        "description": "앱이 열려 있는 동안 기기가 어두워지거나 잠기지 않게 합니다.",
+        "auto": "극축 정렬과 초점 조정 중에는 항상 켜져 있으며, 마운트를 수동으로 움직인 후에도 5분 동안 켜져 있습니다."
       },
       "backupRestore": {
         "title": "백업 및 복원",
@@ -889,11 +1000,26 @@
         "title": "개발 업데이트 채널",
         "description": "공식 저장소 대신 개발자의 개인 저장소에서 테스트 빌드를 받습니다."
       },
+      "connectionMode": {
+        "title": "연결 모드",
+        "legacy": {
+          "title": "기존: Advanced API",
+          "description": "상태와 명령이 Advanced API를 통해 전달됩니다. 설치되어 있어야 합니다."
+        },
+        "compare": {
+          "title": "비교",
+          "description": "기존 방식과 같으며, Touch'N'Stars 플러그인과의 차이를 로그에 기록합니다. Advanced API가 필요하고 앱이 화면에 열려 있어야 합니다."
+        },
+        "v3": {
+          "title": "신규: Touch'N'Stars 플러그인",
+          "description": "지원되는 범위에서 상태와 명령이 Touch'N'Stars 플러그인을 통해 전달됩니다."
+        }
+      },
       "showTutorial": "튜토리얼 보기",
       "plugins": {
-        "title": "플러그인 관리",
-        "description": "설치된 플러그인 관리",
-        "author": "제작자"
+        "author": "제작자",
+        "active": "{count}개 활성",
+        "none": "사용 가능한 플러그인이 없습니다"
       },
       "system": {
         "title": "시스템 제어",
@@ -1007,12 +1133,12 @@
         "astapDatabaseUnknownError": "알 수 없는 오류"
       },
       "equipment": {
-        "title": "장비",
-        "description": "장비 설정 관리"
+        "title": "장비"
       },
       "navbarCustomization": {
         "title": "내비게이션 바 사용자 지정",
-        "hint": "드래그하여 순서를 바꾸세요. 설정 외에 최소 한 개의 페이지는 표시되어야 합니다."
+        "hint": "드래그하여 순서를 바꾸세요. 설정 외에 최소 한 개의 페이지는 표시되어야 합니다.",
+        "barHint": "앞쪽 항목이 바에 표시됩니다. 휴대폰에서는 4개, 더 큰 화면에서는 더 많이 표시됩니다. 나머지는 ‘더보기’에 있습니다."
       },
       "itemCustomization": {
         "alwaysVisible": "항상 표시",
@@ -1089,7 +1215,43 @@
         "active": "사용 중",
         "setActive": "이 리그 사용",
         "delete": "리그 제거"
-      }
+      },
+      "startPage": {
+        "title": "시작 페이지",
+        "equipment": "장비"
+      },
+      "areaNavigation": {
+        "title": "네 영역 내비게이션",
+        "description": "페이지마다 항목을 두는 대신 오늘 밤, 하늘, 플랜, 장비로 나눕니다. 모든 장치, 도구, 플러그인은 장비에 있습니다."
+      },
+      "overview": {
+        "search": "설정 검색",
+        "empty": "설정을 찾을 수 없습니다.",
+        "all": "모든 설정"
+      },
+      "blocks": {
+        "app": "앱",
+        "rig": "망원경 및 촬영",
+        "pins": "PINS 기기"
+      },
+      "areas": {
+        "interface": "화면 및 조작",
+        "navigation": "내비게이션 및 상태 표시줄",
+        "plugins": "플러그인",
+        "updates": "업데이트",
+        "appUpdate": "앱 업데이트",
+        "help": "백업 및 도움말",
+        "guides": "사용 안내",
+        "connection": "연결",
+        "location": "위치",
+        "image": "이미지 및 파일",
+        "device": "시간, 지역, 저장 공간",
+        "indi": "INDI 드라이버",
+        "software": "저장소 및 플러그인",
+        "upgrade": "PINS 업데이트",
+        "power": "재시작 또는 종료"
+      },
+      "updatesCount": "새 업데이트 {count}개"
     },
     "alpacaDirect": {
       "title": "Alpaca 직접 설정",
@@ -1157,7 +1319,6 @@
         "onstepPort": "마운트가 USB 포트를 사용 중"
       },
       "titleWithDevice": "{device}: {problem}",
-      "summary": "연결되지 않음:",
       "steps": {
         "lost": "아무도 일부러 연결을 끊지 않았다면 전원과 케이블을 확인한 뒤 다시 연결하세요.",
         "lostNetwork": "아무도 일부러 연결을 끊지 않았다면 장치가 켜져 있고 같은 네트워크에 있는지 확인한 뒤 다시 연결하세요.",
@@ -1267,6 +1428,7 @@
       "disconnectAll": "모두 연결 해제",
       "connectAllError": "모든 장치 연결 오류",
       "disconnectAllError": "모든 장치 연결 해제 오류",
+      "disconnectAllConfirmation": "모든 장치의 연결을 해제할까요? 실행 중인 시퀀스, 가이딩, 노출이 중단됩니다. 냉각된 카메라는 미리 온도를 올리지 않습니다.",
       "filter": {
         "name": "필터휠"
       },
@@ -1388,7 +1550,18 @@
       "pauseSequence": "일시정지",
       "resetSequence": "시퀀스 초기화",
       "skipToEnd": "끝으로 건너뛰기",
+      "skipToEndConfirmation": "남은 단계를 모두 건너뛰고 바로 끝으로 이동할까요? 남은 이미지는 촬영되지 않습니다.",
       "skipCurrentItem": "현재 항목 건너뛰기",
+      "skipShort": "건너뛰기",
+      "filesShort": "불러오기 / 저장",
+      "jumpToRunning": "실행 중인 단계로 이동",
+      "itemStatus": {
+        "running": "실행 중",
+        "finished": "완료",
+        "failed": "실패",
+        "skipped": "건너뜀",
+        "disabled": "사용 안 함"
+      },
       "lockControls": "잠금",
       "unlockControls": "잠금 해제",
       "controlsLockedMessage": "시퀀스 실행 중에는 시퀀스 컨트롤이 잠깁니다.",
@@ -1479,13 +1652,18 @@
         "noResults": "결과 없음",
         "recent": "최근 사용",
         "recommended": "추천",
-        "addItem": "항목 추가",
-        "addTrigger": "트리거 추가",
-        "addCondition": "조건 추가",
-        "add": "추가",
-        "item": "항목",
-        "trigger": "트리거",
-        "condition": "조건"
+        "groups": {
+          "camera": "카메라 및 촬영",
+          "mount": "대상 및 마운트",
+          "focus": "초점 및 필터",
+          "guiding": "가이딩",
+          "wait": "대기",
+          "flats": "플랫",
+          "devices": "장치",
+          "flow": "구성 및 도구",
+          "plugins": "플러그인",
+          "all": "전체"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1498,14 +1676,10 @@
       "monitor": {
         "settings": {
           "title": "보기 설정",
-          "showImage": "마지막 이미지 표시",
-          "showImageStats": "마지막 이미지 통계 표시",
           "showImgStatsGraph": "HFR 차트 표시",
           "showTimeline": "타임라인 및 통계 표시",
           "showGuiderAfGraph": "오토포커스 차트 표시",
-          "imageRotation": "이미지 회전",
-          "display_status_under_image": "이미지 아래에 상태 표시",
-          "sequenceCurrentState": "시퀀스 상태 표시"
+          "imageRotation": "이미지 회전"
         }
       },
       "graphControls": {
@@ -1518,7 +1692,6 @@
         "timeDisplay": "시간 범위"
       },
       "running": "실행 중",
-      "imageHistory": "이미지 기록",
       "imageHistoryDelete": {
         "button": "이미지 삭제",
         "confirmTitle": "디스크에서 이미지를 삭제할까요?",
@@ -1790,6 +1963,9 @@
         "slewDomeAzimuth": {
           "azimuth": "방위각 (°)"
         },
+        "startLivestacking": {
+          "viewOff": "앱의 Livestack 페이지가 꺼져 있습니다. 켜지 않으면 여기에서 스택을 볼 수 없습니다."
+        },
         "stackFlats": {
           "waitForStack": "스택 대기"
         },
@@ -1913,6 +2089,7 @@
         "estimateHint": "수량 × 노출 시간에 다운로드와 저장을 위해 프레임당 약 5초를 더해 추정합니다. 슬루, 센터링, 포커싱은 포함되지 않습니다.",
         "finishAt": "완료 예정",
         "globalTriggers": "전역",
+        "runSettings": "일반 설정 및 시작",
         "start": "시작",
         "end": "종료",
         "nothing": "없음",
@@ -2019,7 +2196,6 @@
     },
     "mount": {
       "title": "마운트",
-      "slew": "슬루",
       "skyChart": {
         "title": "현재 마운트 위치",
         "parked": "마운트가 파킹되어 있어 표시할 위치가 없습니다."
@@ -2045,7 +2221,6 @@
         "home": "홈",
         "set_as_park": "파킹 위치로 설정",
         "trackingMode": "추적 모드",
-        "manuellControl": "수동 제어",
         "slewRate": "슬루 속도",
         "siderial": "항성시(Sidereal)",
         "sync_coordinates_to_mount": "마운트와 좌표 동기화",
@@ -2058,10 +2233,15 @@
         "reverse_axis": "축 방향",
         "slewRateDriverControlled": "슬루율은 드라이버에 의해 제어됩니다.",
         "slewRateUnavailable": "슬루율을 조정하려면 마운트를 연결하세요.",
-        "parkedNotice": "마운트가 파킹되어 있습니다 — 추적 모드를 변경하려면 파킹을 해제하세요",
+        "slewRateNotReported": "마운트의 슬루 속도를 읽을 수 없습니다.",
         "parkedShort": "마운트 파킹됨",
         "parkedHint": "수동으로 움직이려면 파킹을 해제하세요",
+        "stopSlewAndSequence": "슬루 및 시퀀스 정지",
         "confirmParkMessage": "마운트를 파킹하시겠습니까? 추적이 중지되고 마운트가 파킹 위치로 이동합니다.",
+        "confirmHomeTitle": "홈 위치로 이동",
+        "confirmHomeMessage": "마운트를 홈 위치로 이동할까요? 현재 대상에서 벗어납니다.",
+        "confirmSetParkTitle": "파킹 위치 설정",
+        "confirmSetParkMessage": "현재 위치를 파킹 위치로 사용할까요? 이전 위치는 덮어씁니다.",
         "confirmParkTitle": "마운트 파킹"
       },
       "info": {
@@ -2362,13 +2542,9 @@
     },
     "guider": {
       "notConnected": "가이더를 연결하세요",
-      "start": "시작",
-      "startWithCal": "캘리브레이션부터 시작",
       "stop": "정지",
       "rms_error": "RMS 오차",
       "title": "가이더",
-      "running": "실행 중",
-      "statusLabel": "상태",
       "settings": "가이더 설정",
       "clearGraph": "그래프 지우기",
       "clearGraphConfirm": "가이드 스텝 기록을 지울까요? 그래프는 비어 있는 상태로 시작하며 가이딩은 계속됩니다.",
@@ -2395,11 +2571,6 @@
       "guidingStartTimeout": "가이딩 시작 타임아웃 (s)",
       "roiPercentage": "가이드 별 탐색 ROI 비율 (%)",
       "status": {
-        "looping": "루핑",
-        "lostLock": "락 손실",
-        "guiding": "가이딩 중",
-        "stopped": "정지됨",
-        "calibrating": "캘리브레이션 중",
         "unknown": "알 수 없음"
       },
       "calibrationAssistant": {
@@ -2523,8 +2694,8 @@
           }
         },
         "starComponents": {
-          "show": "별 구성요소 표시",
-          "hide": "별 구성요소 숨기기"
+          "show": "별 표시",
+          "hide": "별 숨기기"
         },
         "autoSelectStar": "가이드 별 자동 선택",
         "resetZoom": "확대/축소 재설정",
@@ -2678,7 +2849,8 @@
           "settings": "설정",
           "dashboard": "가이딩",
           "coach": "코치",
-          "incidents": "인시던트"
+          "incidents": "인시던트",
+          "analysis": "분석"
         },
         "strip": {
           "dismissError": "이 오류 숨기기",
@@ -2763,17 +2935,16 @@
             "South": "기어 남",
             "Floating": "기어 떠 있음",
             "Unknown": "기어 ?"
-          }
+          },
+          "details": "모든 값",
+          "weakStar": "가이드 별이 약합니다(SNR {snr}). 노출을 늘리거나 게인을 높이면 도움이 되며, 구름이 원인일 수 있습니다."
         },
         "controls": {
-          "loop": "루프",
           "stop": "정지",
-          "guide": "가이드",
           "calibrate": "보정",
           "pause": "일시정지",
           "resume": "재개",
           "dither": "디더링",
-          "clearCalibration": "보정 지우기",
           "ditherTitle": "디더링",
           "ditherPixels": "이동량 (가이드 픽셀)",
           "ditherRaOnly": "RA만",
@@ -2823,7 +2994,7 @@
           "stretch_high": "높음",
           "overlay": "별 오버레이 표시/숨기기",
           "resetZoom": "확대/축소 초기화",
-          "noFrame": "아직 가이드 프레임이 없습니다. 노출을 시작하려면 루프를 누르세요.",
+          "noFrame": "아직 가이드 프레임이 없습니다. \"촬영만 하기\"를 누르면 노출이 시작됩니다.",
           "imageFailed": "가이드 프레임을 불러오지 못했습니다",
           "starCount": "별 {count}개",
           "age": "{seconds}초 전",
@@ -2858,18 +3029,18 @@
             "useStar": "이 별로 가이드",
             "useStarHere": "여기 있는 별로 가이드",
             "waiting": "다음 프레임에서 선택합니다…",
-            "done": "가이드 별을 선택했습니다(주변 보조 별 {count}개). 가이드를 눌러 가이드를 시작하세요.",
+            "done": "가이드 별을 선택했습니다(주변 보조 별 {count}개). 이제 가이딩을 시작할 수 있습니다.",
             "close": "닫기",
             "unavailable": {
-              "guiding": "다른 가이드 별을 고르려면 가이드를 멈추고 루프를 누르세요.",
-              "notLooping": "가이드 별을 고르려면 루프를 누르세요.",
+              "guiding": "다른 가이드 별을 고르려면 가이딩을 중지하고 \"촬영만 하기\"를 누르세요.",
+              "notLooping": "가이드 별을 고르려면 \"촬영만 하기\"를 누르세요.",
               "coach": "Guiding Coach 실행 중에는 사용할 수 없습니다."
             },
             "errors": {
               "NoStar": "그곳에 쓸 수 있는 별이 없습니다. 별 위를 정확히 탭하세요. 너무 어두운 별은 쓸 수 없습니다.",
               "NearEdge": "이 별은 프레임 가장자리에 너무 가까워 추적할 수 없습니다.",
               "Busy": "가이더가 사용 중입니다(가이드, 보정 또는 Guiding Coach). 먼저 가이드를 멈추세요.",
-              "NotLooping": "먼저 루프를 누르세요. 가이드 별은 루프 프레임에서 선택합니다.",
+              "NotLooping": "먼저 \"촬영만 하기\"를 누르세요. 가이드 별은 카메라가 촬영하는 동안 선택합니다.",
               "Cancelled": "선택되지 않았습니다. 루프가 멈췄거나 그사이 다른 별이 선택되었습니다.",
               "TimedOut": "새 가이드 프레임이 도착하지 않았습니다. 가이드 카메라가 아직 노출 중인가요?"
             }
@@ -3311,7 +3482,7 @@
             "Guiding": "가이딩",
             "Algorithms": "알고리즘",
             "Calibration": "보정",
-            "Dither": "디더링",
+            "Dither": "디더링 및 안정화",
             "Safety": "안전",
             "Incidents": "인시던트"
           },
@@ -3364,19 +3535,19 @@
             "PulseOutput": "가이드 출력",
             "MultiStar": "다중 별 가이딩",
             "MaxStars": "최대 가이드 별 수",
-            "MinSnr": "최소 별 SNR",
-            "SearchRegion": "탐색 영역",
-            "MinHfd": "최소 별 HFD",
-            "MaxHfd": "최대 별 HFD",
-            "MassChangeEnabled": "별 질량 변화 감지",
-            "MassChangeThreshold": "질량 변화 임계값",
-            "PrimaryDropoutFallback": "보조 별로 가이딩 유지",
+            "MinSnr": "최소 별 신호 (SNR)",
+            "SearchRegion": "별 주변 탐색 범위",
+            "MinHfd": "최소 별 크기 (HFD)",
+            "MaxHfd": "최대 별 크기 (HFD)",
+            "MassChangeEnabled": "갑작스러운 밝기 변화 감지",
+            "MassChangeThreshold": "허용 밝기 변화",
+            "PrimaryDropoutFallback": "다른 별로 가이딩 유지",
             "SaturationAdu": "포화 ADU",
             "RaAlgorithm": "RA 알고리즘",
             "RaAggression": "RA 적극성",
             "RaHysteresis": "RA 히스테리시스",
             "RaLowpass2Aggressiveness": "RA Lowpass2 적극성",
-            "RaMinMove": "RA 최소 이동",
+            "RaMinMove": "RA 최소 보정량",
             "RaCorrectionPace": "RA 보정 속도",
             "PeriodicErrorPrediction": "주기 오차 예측",
             "WormPeriodUnit": "RA 웜 지정 방식",
@@ -3388,28 +3559,28 @@
             "DecHysteresis": "Dec 히스테리시스",
             "DecLowpass2Aggressiveness": "Dec Lowpass2 적극성",
             "DecFastSwitch": "Dec 빠른 전환",
-            "DecMinMove": "Dec 최소 이동",
+            "DecMinMove": "Dec 최소 보정량",
             "DecCorrectionPace": "Dec 보정 속도",
-            "DecGuideMode": "Dec 가이드 모드",
+            "DecGuideMode": "Dec 방향",
             "MaxRaDurationMs": "최대 RA 펄스",
             "MaxDecDurationMs": "최대 Dec 펄스",
             "MinPulseMs": "최소 펄스",
             "SimultaneousPulses": "RA와 Dec 펄스 동시 전송",
             "BacklashCompensation": "Dec 백래시 보상",
             "BacklashPulseMs": "Dec 백래시 펄스",
-            "PulseModel": "펄스 모델",
+            "PulseModel": "디더링에서 펄스 효과 학습",
             "CalibrationStepMs": "보정 스텝",
             "ReuseCalibration": "보정 재사용",
-            "AssumeOrthogonal": "Dec 직교 가정",
-            "DecCompensation": "적위 보상",
+            "AssumeOrthogonal": "RA와 Dec를 직각으로 가정",
+            "DecCompensation": "적위에 맞게 조정",
             "DecFlipRequired": "자오선 반전 후 Dec 반대로",
-            "VerifyDecAfterFlip": "반전 후 Dec 자가 점검",
+            "VerifyDecAfterFlip": "자오선 반전 후 Dec 점검",
             "RotatorTurnsGuideCamera": "로테이터가 가이드 카메라도 회전",
             "DitherMode": "디더링 모드",
             "DitherScale": "디더링 배율",
             "FastRecenter": "디더링 후 빠른 재중심",
-            "ReacquireTimeoutSec": "별 놓침 제한 시간",
-            "MaxPulseDutyPercent": "최대 교정 듀티",
+            "ReacquireTimeoutSec": "놓친 별 탐색 시간",
+            "MaxPulseDutyPercent": "최대 보정 시간 비율",
             "PauseWhenSlewing": "마운트 슬루 중 일시정지",
             "PauseWhenTrackingOff": "추적 꺼짐 시 일시정지",
             "SaveGuideLog": "가이드 로그 기록",
@@ -3492,6 +3663,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "유격 모델은 Dec 알고리즘 Predictive에서만 동작합니다. 현재는 고정 펄스를 사용합니다. 사용하려면 이 설정에서 \"Dec 알고리즘\"을 Predictive로 바꾸세요.",
             "wormPeriodOutOfRange": "180~1200초 범위 밖: 가이더가 이 주기를 사용하지 않고 가이드 프레임에서 감지합니다."
+          },
+          "automatic": "자동",
+          "changedCount": "{count}개 변경됨",
+          "changed": "기본값과 다름",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "두 축 모두"
+          },
+          "settle": "안정화",
+          "axisLabels": {
+            "algorithm": "알고리즘",
+            "aggression": "적극성",
+            "hysteresis": "히스테리시스",
+            "lowpass2": "Lowpass2 적극성",
+            "minMove": "최소 보정량",
+            "correctionPace": "보정 속도",
+            "maxPulse": "가장 긴 펄스",
+            "guideMode": "방향",
+            "fastSwitch": "방향 빠르게 전환",
+            "backlashCompensation": "백래시 보상",
+            "backlashPulse": "백래시 펄스",
+            "backlashModel": "백래시 모델"
           }
         },
         "darks": {
@@ -4381,8 +4575,23 @@
             "learnedTakeUps": "학습한 값이 몇 번의 유격 통과에 근거하는지입니다. 오래된 것일수록 덜 반영되므로, 모델은 밤사이 바뀌는 유격을 따라갑니다. 숫자가 클수록 학습한 유격을 더 믿을 수 있습니다.",
             "lastCompensation": "그쪽에 남아 있던 유격을 지나기 위해 모델이 마지막 Dec 보정을 얼마나 늘렸는지입니다. 0 ms는 기어가 이미 올바른 쪽에 닿아 있었다는 뜻입니다."
           }
+        },
+        "progress": {
+          "settling": "안정화 중: {distance} px, {time}/{settleTime} s",
+          "settled": "안정화 완료",
+          "calibrating": "보정: {step}",
+          "starting": "보정을 시작합니다",
+          "complete": "보정 완료",
+          "step": "{direction}, 스텝 {step}",
+          "stepDistance": "{direction}, 스텝 {step} ({distance} px)",
+          "clearing": "백래시 해소 중, 스텝 {step}",
+          "play": "Dec 유격 측정 중, {direction} {ms} ms",
+          "playMeasured": "Dec 유격 측정 완료",
+          "playNotMeasured": "Dec 유격을 측정하지 못함: {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "보정 후 시작",
+      "onlyPictures": "촬영만 하기"
     },
     "guideCamera": {
       "title": "가이드 카메라",
@@ -4432,24 +4641,31 @@
       "move": "이동",
       "start_autofocus": "오토포커스 시작",
       "cancel_autofocus": "오토포커스 취소",
-      "autofocus_graph": "오토포커스 그래프",
-      "autofocus_error": "오토포커스 오류",
       "please_connect_focuser": "포커서를 연결해 주세요",
       "current_position": "현재 위치:",
-      "temperature": "온도:",
       "moving": "이동 중",
-      "stopped": "정지됨",
       "autofocus_active": "오토포커스 진행 중",
       "autofocus": "오토포커스",
       "last_autofocus": "마지막 오토포커스",
-      "graph": {
-        "measurePoints": "측정 점",
-        "quadraticTrendline": "2차 추세선",
-        "hyperbolicTrendline": "쌍곡선 추세선",
-        "quadraticMin": "2차 최소",
-        "hyperbolicMin": "쌍곡선 최소",
-        "value": "값",
-        "invalidDate": "잘못된 날짜"
+      "run": {
+        "firstPoint": "첫 측정점은 첫 노출 후에 표시됩니다",
+        "noPoints": "측정된 점이 없습니다",
+        "start": "시작값 측정 중",
+        "point": "측정점 {current} / 약 {total}",
+        "check": "결과 확인 중",
+        "moving": "포커서 이동 중",
+        "position": "위치",
+        "lastHfr": "최근 HFR",
+        "bestHfr": "최고 HFR",
+        "found": "초점을 찾았습니다",
+        "before": "이전",
+        "change": "변화",
+        "duration": "소요 시간",
+        "notFound": "초점을 찾지 못했습니다",
+        "goesBack": "포커서가 이전 위치로 돌아갑니다.",
+        "goesBackTo": "포커서가 {position}(으)로 돌아갑니다.",
+        "log": "메시지",
+        "bySequence": "시퀀스가 이 오토포커스를 실행 중입니다. 끝내려면 시퀀스를 일시정지하세요."
       },
       "IsStalled": "멈춤",
       "HeatingPower": "가열 출력:",
@@ -4542,7 +4758,8 @@
         "cropCardTitle": "이미지 영역과 별 개수",
         "cropCardHf": "'오토포커스 크롭 사용'이(가) 켜져 있는 동안 Hocus Focus는 자체 오토포커스를 포함한 모든 별 측정에 이 크롭을 사용합니다. 가장 밝은 별 개수 제한도 오토포커스에 적용됩니다.",
         "starDetectionTitle": "별 검출 (Hocus Focus)",
-        "starDetectionHf": "Hocus Focus가 각 이미지에서 별을 찾고 측정하는 방식입니다."
+        "starDetectionHf": "Hocus Focus가 각 이미지에서 별을 찾고 측정하는 방식입니다.",
+        "filterOffsetsOff": "꺼져 있는 동안 N.I.N.A.는 필터의 포커스 오프셋을 사용하지 않습니다."
       },
       "indi": {
         "settings": "포커서 설정"
@@ -5322,49 +5539,88 @@
             "unsteady": "이미지마다 별 크기가 크게 달라졌습니다. 조건이 안정될 때까지 기다린 뒤 다시 측정하세요."
           }
         }
+      },
+      "ready": "준비됨",
+      "stop": "중지",
+      "goTo": "이동…",
+      "moveLocked": "오토포커스 중에는 포커서를 수동으로 움직일 수 없습니다.",
+      "last": {
+        "none": "아직 오토포커스를 실행하지 않았습니다",
+        "since": "그 이후",
+        "details": "세부 정보"
       }
     },
     "dome": {
       "title": "돔",
       "azimuth": "방위각",
-      "slewing": "슬루 중",
-      "slewing_stopped": "슬루 정지됨",
-      "following": "추적 중",
-      "following_stopped": "추적 정지됨",
-      "at_home": "홈",
-      "not_at_home": "홈 아님",
-      "park": "파킹",
-      "unpark": "파킹 해제",
       "shutter_close": "셔터 닫힘",
       "shutter_open": "셔터 열림",
       "control": {
         "open": "셔터 열기",
         "close": "셔터 닫기",
-        "stop": "셔터 움직임 정지",
         "errors": {
           "open": "셔터 열기 오류",
           "close": "셔터 닫기 오류",
           "stop": "셔터 정지 오류",
           "park": "파킹 오류",
           "sync": "동기화 오류",
-          "stop_slew": "슬루 정지 오류",
           "slew": "돔 회전 오류",
           "home": "홈 오류",
-          "follow": "망원경 추적 오류"
+          "follow": "망원경 추적 오류",
+          "set_park": "파킹 위치 설정 오류"
         },
-        "slew": "슬루",
-        "slew_label": "각도로 슬루",
+        "slew": "회전",
+        "slew_label": "방위각으로 회전 (°)",
         "follow": "돔 망원경 추적",
         "sync": "망원경과 동기화",
         "park": "파킹",
-        "home": "홈"
+        "home": "홈",
+        "stop_all": "중지",
+        "set_park": "파킹 위치 설정"
       },
       "please_connect_dome": "돔을 연결하세요",
-      "is_sync": "동기화",
-      "not_sync": "동기화 안 됨",
       "indi": {
         "settings": "돔 설정"
-      }
+      },
+      "shutter_opening": "셔터 여는 중…",
+      "shutter_closing": "셔터 닫는 중…",
+      "shutter_error": "셔터가 오류를 보고함",
+      "shutter_unknown": "셔터 위치 알 수 없음",
+      "turning": "회전 중",
+      "standing": "회전하지 않음",
+      "in_home": "홈 위치",
+      "parked": "파킹됨",
+      "shutter_unanswered": "셔터가 움직이지 않습니다. N.I.N.A.가 거부했을 수 있습니다: 안전하지 않은 날씨, 안전 모니터 연결 안 됨, 마운트가 파킹되지 않았거나 연결되지 않음. 이유는 N.I.N.A.에서 확인하세요.",
+      "unanswered": "돔이 움직임을 보고하지 않습니다. 이유는 N.I.N.A.에서 확인하세요.",
+      "follow_needs_shutter": "N.I.N.A.는 셔터가 열려 있을 때만 돔 추적을 허용합니다.",
+      "follow_needs_mount": "돔은 마운트가 연결되어 있을 때만 추적할 수 있습니다.",
+      "follow_needs_radius": "N.I.N.A.는 돔 반경을 알아야 돔이 추적하게 할 수 있습니다. \"치수\"에서 입력하세요.",
+      "geometry": {
+        "title": "치수",
+        "hint": "N.I.N.A.가 이 값으로 개구부의 위치를 계산합니다. 길이 단위는 mm입니다.",
+        "radius": "돔 반경 (mm)",
+        "radius_help": "돔 중심에서 가장자리까지의 거리로, 바닥면에서 측정합니다.",
+        "gem_axis": "적위축 길이 (mm)",
+        "gem_axis_help": "적도의에서 적경축부터 망원경 구경 중심까지의 거리입니다. 경위대는 0입니다.",
+        "lateral_axis": "좌우 오프셋 (mm)",
+        "lateral_axis_help": "망원경을 나란히 설치한 경우: 새들에서 망원경 중심까지의 거리입니다. 망원경이 향하는 방향으로 보아 오른쪽이 양수입니다.",
+        "east_west": "마운트 동/서 (mm)",
+        "east_west_help": "돔 중심에서 마운트 중심까지의 거리입니다. 동쪽이 양수입니다.",
+        "north_south": "마운트 북/남 (mm)",
+        "north_south_help": "돔 중심에서 마운트 중심까지의 거리입니다. 북쪽이 양수입니다.",
+        "up_down": "마운트 높이 (mm)",
+        "up_down_help": "돔 바닥면에서 마운트 중심까지의 높이입니다. 바닥면보다 아래는 음수입니다.",
+        "tolerance": "방위각 허용 오차 (°)",
+        "tolerance_help": "개구부가 이 값보다 크게 벗어날 때만 돔이 회전합니다."
+      },
+      "follow_ends_with_stop": "여기서 끌 수 없으면 \"중지\"로 추적을 끝낼 수 있습니다.",
+      "follow_aligned": "개구부가 망원경 앞에 있습니다.",
+      "follow_not_aligned": "개구부가 아직 망원경 앞에 있지 않습니다.",
+      "slew_ends_follow": "수동으로 회전하면 추적이 끝납니다.",
+      "stop_hint": "\"중지\"는 돔 전체를 멈추고 추적을 끝냅니다.",
+      "confirm_open": "지금 돔 셔터를 열까요?",
+      "confirm_close": "마운트가 파킹되지 않았거나 연결되지 않았습니다. 지붕이 망원경에 부딪힐 수 있습니다. 그래도 닫을까요?",
+      "confirm_set_park": "현재 위치를 돔의 파킹 위치로 사용할까요? 이전 위치는 덮어씁니다."
     },
     "safetyMonitor": {
       "indi": {
@@ -5372,6 +5628,11 @@
       }
     },
     "camera": {
+      "defaults": {
+        "title": "촬영",
+        "hint": "게인과 오프셋은 자체 값이 있는 노출을 제외하고 시퀀스의 노출에도 적용됩니다. 비닝은 시퀀스에서 노출마다 설정합니다.",
+        "locked": "비닝과 리드아웃 모드는 노출이 끝나면 변경할 수 있습니다."
+      },
       "connect": "카메라를 연결하세요",
       "settings": "설정",
       "capture_running": "촬영 진행 중",
@@ -5443,37 +5704,46 @@
       "tab_filter": "필터",
       "tab_snapshot": "저장 및 솔브",
       "imageTimeoutTitle": "이미지를 받지 못했습니다",
-      "imageTimeout": "이미지가 제시간에 도착하지 않았습니다."
+      "imageTimeout": "이미지가 제시간에 도착하지 않았습니다.",
+      "capture": {
+        "series": "연속",
+        "start": "사진 촬영",
+        "startSeries": "연속 촬영 시작",
+        "stop": "중지",
+        "time": "시간",
+        "typeValue": "값 입력",
+        "gainFixed": "이 카메라에는 다른 게인이 없습니다.",
+        "locked": "촬영이 끝나면 변경할 수 있습니다.",
+        "moveHint": "누르고 있는 동안 움직입니다"
+      },
+      "tools": {
+        "title": "추가 도구",
+        "center": "여기로 센터링",
+        "centerHint": "먼저 이미지를 플레이트 솔브하세요.",
+        "crosshair": "십자선",
+        "stats": "이미지 통계",
+        "rotate": "이미지 회전",
+        "download": "이미지 다운로드"
+      }
     },
     "tppa": {
-      "title": "삼점 극축 정렬",
       "camera_mount_required": "카메라가 연결되어 있어야 합니다",
       "start_alignment": "정렬 시작",
-      "stop_alignment": "정렬 중지",
-      "altitude_error": "고도 오차:",
-      "azimuth_error": "방위 오차:",
-      "total_error": "전체 오차:",
-      "error_values_missing": "오차 값 누락",
-      "waiting_for_values": "첫 측정값을 기다리는 중…",
-      "unknown_response_format": "알 수 없는 응답 형식",
       "east": "동",
       "west": "서",
-      "down": "아래",
-      "up": "위",
       "not_available": "사용 불가",
-      "running": "실행 중",
-      "movingToStart": "시작 위치로 이동 중…",
-      "plate_solve_start": "플레이트 솔빙 시작",
-      "plate_solve_ok": "플레이트 솔빙 성공",
-      "plate_solve_error": "플레이트 솔빙 오류",
-      "slewing_first_position": "첫 번째 위치로 이동 중",
-      "slewing_next_position": "다음 위치로 이동 중",
+      "warn_huge_title": "계산된 오류가 엄청납니다",
+      "warn_huge_body": "마운트가 정렬에서 멀리 떨어져 있거나 계산으로 결과를 확인할 수 없습니다. 현장 위치를 ​​확인하고, 마운트가 대략 극을 가리키고 있는지, 적경 축만 세 측정 지점 사이에서 이동되었는지 확인합니다.",
+      "warn_large_title": "초기 극축 정렬 오류가 큼",
+      "warn_large_body": "수정 단계의 신뢰성이 떨어집니다. 마운트를 극 정렬에 더 가깝게 가져오고 TPPA를 다시 실행하여 확인하십시오.",
+      "warn_dec_spread_title": "적위 확산 감지됨",
+      "warn_dec_spread_body": "보고된 마운트의 편각은 측정 사이에 {arcsec}\"만큼 변경되었습니다. 이는 극 정렬 정확도에 영향을 미칠 수 있습니다. 측정 중에 적경 축만 이동하는지 확인하세요.",
+      "warn_east_west_title": "동쪽/서쪽 {deg}° 이내의 수정 필드",
+      "warn_east_west_body": "현재 필드는 정확한 동쪽 또는 서쪽에서 5° 이내에 있습니다. 라이브 솔루션이 불안정한 경우 동쪽/서쪽에서 더 멀리 떨어진 필드로 이동한 후 다시 실행하세요.",
       "capture_running": "노출 진행 중",
       "last_messages": "최근 메시지",
       "settings": {
-        "title": "TPPA 설정",
-        "StartFromCurrentPosition": "현재 위치에서 시작할까요?",
-        "DirectionEast": "동쪽 방향",
+        "title": "설정",
         "camera_settings": "카메라 설정",
         "camera_settings_hint": "@:{'general.backendName'} 기본값을 사용하려면 비워 두세요",
         "exposure_time": "노출 시간 (초)",
@@ -5481,22 +5751,27 @@
         "filter": "필터",
         "filter_default": "기본값",
         "binning": "비닝",
-        "nina_default": "@:{'general.backendName'} 기본값",
-        "ManualMode": "수동 모드"
+        "start": "시작",
+        "byHand": "마운트를 손으로 돌리기",
+        "byHandHint": "모터나 연결이 없는 마운트용",
+        "fromHere": "망원경이 향한 곳에서 시작",
+        "fromHereHint": "끄면 천구의 극 근처로 이동합니다",
+        "DirectionEast": "동쪽 방향",
+        "finish": "종료",
+        "autoFinish": "자동으로 종료",
+        "autoFinishHint": "한계값 아래의 첫 측정에서 멈춥니다. 나사를 조인 후 다시 측정하세요.",
+        "finishBelow": "전체 오차 한계 (′)",
+        "measurement": "측정",
+        "advanced": "고급"
       },
       "pins_settings": {
-        "title": "PINS TPPA 설정",
-        "movement": "이동",
-        "offsets": "오프셋",
-        "behavior": "동작",
         "default_move_rate": "최대 이동 속도 (°/s)",
-        "default_east_direction": "기본 동쪽 방향",
+        "default_east_direction": "동쪽으로 돌리기",
         "move_timeout_factor": "이동 타임아웃 계수",
-        "default_target_distance": "기본 목표 거리 (°)",
-        "default_search_radius": "기본 검색 반경 (°)",
+        "default_target_distance": "지점 간 거리 (°)",
+        "default_search_radius": "검색 반경 (°)",
         "default_azimuth_offset": "방위 오프셋 (°)",
         "default_altitude_offset": "고도 오프셋 (°)",
-        "alignment_tolerance": "정렬 허용 오차",
         "refraction_adjustment": "대기굴절 보정",
         "stop_tracking_when_done": "완료 시 추적 중지",
         "settle_time": "안정화 시간 (초)",
@@ -5510,31 +5785,26 @@
         "help_default_search_radius": "TPPA 중 플레이트 솔버의 검색 반경(도)입니다. 초기 극축 정렬 오차보다 커야 하지만, 빠른 솔빙을 위해 너무 크지 않아야 합니다.",
         "help_default_azimuth_offset": "첫 번째 측정 지점을 시작할 극점 위치로부터의 방위 오프셋(도)입니다.",
         "help_default_altitude_offset": "첫 번째 측정 지점을 시작할 극점 위치로부터의 고도 오프셋(도)입니다.",
-        "help_alignment_tolerance": "0이 아닌 값으로 설정하면, 오차가 이 허용 오차(분각) 미만이 될 때 극축 정렬 루틴이 자동으로 완료됩니다.",
         "help_refraction_adjustment": "활성화하면 위치, 고도, 현재 기상 조건을 바탕으로 대기굴절을 반영합니다. 기상 소스가 연결되어 있지 않으면 표준 대기 매개변수를 사용합니다.",
         "help_stop_tracking_when_done": "활성화하면 극축 정렬이 끝난 후 마운트가 추적을 중지합니다. 마운트가 계속 추적하길 원하면 비활성화하세요.",
         "help_settle_time": "자동 조정을 사용할 때, 각 이동 후 대기할 시간(초)을 지정합니다.",
         "help_auto_pause": "극축 정렬 과정의 자동 일시정지 설정입니다.",
         "help_log_error": "활성화하면 극축 정렬 오차 조정 내역과 각 조정 후의 연속 오차가 기록된 로그 파일이 생성됩니다."
       },
-      "error_modal": {},
-      "tppa": "TPPA",
       "problem": {
         "cannotStart": "극축 정렬을 시작할 수 없습니다",
         "refused": "장비가 극축 정렬 시작을 거부했습니다",
         "noLocation": "장비가 위치를 알지 못합니다. 계산에 필요하므로 먼저 위도와 경도를 설정하세요.",
         "noDatabase": "설치된 별 지도가 없어 이미지를 플레이트 솔빙할 수 없습니다. 설치한 후 다시 시작하세요.",
         "notSent": "시작 명령이 장비에 전달되지 않았습니다. 연결을 확인하고 시작을 다시 누르세요.",
+        "notStoppedTitle": "정렬이 아직 진행 중일 수 있습니다",
+        "notStopped": "중지 명령이 장비에 전달되지 않았습니다. 연결을 확인하고 중지 버튼을 다시 누르세요.",
+        "failed": "극축 정렬에 실패했습니다",
+        "commandFailed": "극축 정렬이 명령을 실행하지 않았습니다",
         "startSlewFailed": "망원경이 시작 위치로 이동하지 못했습니다. 마운트를 확인하고 시작을 다시 누르세요."
       },
       "trackingOffAfterStop": "극축 정렬이 중지되면서 추적을 껐습니다.",
       "resumeTracking": "추적 다시 켜기",
-      "goodEnoughHint": "총 오차가 1′(1 아크분) 미만이면 양호합니다. 도달하면 정렬을 중지하세요.",
-      "tabSimple": "극축 정렬",
-      "simpleIntroMove": "먼저 마운트가 스스로 천구 극 근처의 시작 위치로 이동한 뒤, 사진을 찍으며 축을 중심으로 두 번 조금씩 회전합니다. 케이블이 충분히 길고 아무것도 방해하지 않는지 확인하세요.",
-      "simpleIntroAdjust": "그다음 이 페이지가 고도와 방위 나사를 돌릴 방향을 보여 줍니다. 값은 사진마다 갱신됩니다. 전체 오차가 1′(1 아크분) 미만이 될 때까지 조정한 뒤 직접 정렬을 중지하세요.",
-      "adjustHint": "고도와 방위 나사를 화살표 방향으로 조금씩 돌리세요. 사진마다 값이 갱신됩니다.",
-      "lastMeasurement": "마지막 측정",
       "markedDone": "오늘 밤 극축 정렬이 완료로 표시되었습니다.",
       "confirmStartTitle": "극축 정렬을 시작할까요?",
       "confirmStartMessage": "마운트가 이제 천구 극 근처의 시작 위치로 이동하고 측정 중에 회전합니다. 케이블이 충분히 길고 아무것도 방해하지 않는지 확인하세요.",
@@ -5544,53 +5814,122 @@
         "captureRetry": "사진 실패, 다시 시도 중…",
         "solveRetry": "플레이트 솔빙 실패, 다시 시도 중…",
         "nextPoint": "다음 지점으로 이동 중",
-        "firstPoint": "첫 번째 지점 측정 중",
-        "secondPoint": "두 번째 지점 측정 중",
-        "finalPoint": "세 번째 지점 측정 중",
         "waitMount": "마운트 정지 대기 중",
         "waitDome": "돔 대기 중",
         "settling": "마운트 안정화 중",
         "slewInitial": "시작 위치로 이동 중",
         "movingAxis": "축 회전 중",
-        "solveAttempt": "사진 플레이트 솔빙 중…"
+        "solveAttempt": "사진 플레이트 솔빙 중…",
+        "turnAxis": "RA 축을 돌리세요",
+        "turnedEnough": "충분히 돌렸습니다",
+        "calculating": "오차 계산 중…"
       },
-      "warn_dec_spread_body": "보고된 마운트의 편각은 측정 사이에 {arcsec}\"만큼 변경되었습니다. 이는 극 정렬 정확도에 영향을 미칠 수 있습니다. 측정 중에 적경 축만 이동하는지 확인하세요.",
-      "warn_dec_spread_title": "적위 확산 감지됨",
-      "warn_east_west_body": "현재 필드는 정확한 동쪽 또는 서쪽에서 5° 이내에 있습니다. 라이브 솔루션이 불안정한 경우 동쪽/서쪽에서 더 멀리 떨어진 필드로 이동한 후 다시 실행하세요.",
-      "warn_east_west_title": "동쪽/서쪽 {deg}° 이내의 수정 필드",
-      "warn_huge_body": "마운트가 정렬에서 멀리 떨어져 있거나 계산으로 결과를 확인할 수 없습니다. 현장 위치를 ​​확인하고, 마운트가 대략 극을 가리키고 있는지, 적경 축만 세 측정 지점 사이에서 이동되었는지 확인합니다.",
-      "warn_huge_title": "계산된 오류가 엄청납니다",
-      "warn_large_body": "수정 단계의 신뢰성이 떨어집니다. 마운트를 극 정렬에 더 가깝게 가져오고 TPPA를 다시 실행하여 확인하십시오.",
-      "warn_large_title": "초기 극축 정렬 오류가 큼"
+      "goodEnough": "충분합니다. 중지해도 됩니다",
+      "pause": "일시정지",
+      "resume": "계속",
+      "altitude": "고도",
+      "azimuth": "방위",
+      "lastResult": "최근 결과",
+      "intro": {
+        "measure": "측정",
+        "measureAuto": "마운트가 스스로 세 지점으로 이동합니다.",
+        "measureManual": "RA 축을 두 번 돌립니다. 얼마나 돌릴지 이 페이지가 알려줍니다.",
+        "adjust": "조정",
+        "adjustText": "점이 녹색 중앙에 올 때까지 고도와 방위 나사를 돌립니다.",
+        "startsNearPole": "천구의 극 근처에서 시작",
+        "startsHere": "망원경이 향한 곳에서 시작",
+        "byHand": "마운트를 손으로 돌립니다"
+      },
+      "measuring": "측정 중",
+      "point": "지점 {number} / 3",
+      "paused": "일시 중지됨",
+      "dontAdjust": "아직 나사를 건드리지 마세요. 마운트가 스스로 계속 움직입니다.",
+      "manual": {
+        "turn": "RA 축을 돌리세요",
+        "stop": "그만 돌리세요",
+        "turnHint": "천천히 항상 같은 방향으로 돌리세요. 고도와 방위 나사는 아직 건드리지 마세요.",
+        "turnBlind": "항상 같은 방향으로 조금씩 돌리세요. 값은 다음 이미지에서 바뀝니다.",
+        "holdStill": "지금은 마운트를 움직이지 마세요.",
+        "moveMount": "마운트 이동"
+      },
+      "age": "{seconds}초 전",
+      "notSolved": "이미지 해석 실패, 다시 시도 중",
+      "totalSince": "전체 오차 · 시작 시 {value}",
+      "turn": {
+        "up": "위로",
+        "down": "아래로",
+        "west": "서쪽으로",
+        "east": "동쪽으로",
+        "fits": "적합"
+      },
+      "finish": "완료",
+      "end": "중지",
+      "result": {
+        "good": "극축 정렬이 양호합니다",
+        "notGood": "아직 충분하지 않습니다",
+        "notGoodHint": "1′ 미만이면 양호합니다. 다시 측정하고 계속 조정하세요.",
+        "before": "이전",
+        "finishedBelow": "자동으로 종료됨: 전체 오차 {limit}′ 이하",
+        "again": "다시 측정"
+      }
     },
     "slewAndCenter": {
-      "title": "슬루 및 센터링",
-      "LastSelectedImageSource_wrong": "@:{'general.backendName'} / 프레이밍에서 이미지 소스로 오프라인 천체 지도를 선택하세요",
-      "ra": "RA:",
-      "dec": "Dec:",
-      "ra_placeholder": "RA 03:47:28.2",
-      "dec_placeholder": "Dec +24:06:19",
-      "slew": "슬루",
-      "slew_and_center": "슬루 및 센터링",
-      "errors": {
-        "invalidRAInput": "잘못된 RA 입력입니다.",
-        "invalidDECInput": "잘못된 DEC 입력입니다.",
-        "apiResponseError": "API 응답 오류:",
-        "mountInfoError": "마운트 정보를 가져오는 중 오류:",
-        "invalidAltInput": "잘못된 alt 입력입니다.",
-        "invalidAzInput": "잘못된 az 입력입니다.",
-        "invalidInputTitle": "잘못된 입력"
+      "goToTarget": "대상으로 이동",
+      "stop": "정지",
+      "modeTitle": "대상으로 이동하는 방법",
+      "noRotator": "연결된 로테이터 없음",
+      "modes": {
+        "slew": {
+          "title": "이동만",
+          "short": "이동만",
+          "hint": "빠릅니다. 대상이 중앙에서 조금 벗어날 수 있습니다."
+        },
+        "center": {
+          "title": "이동 후 센터링(권장)",
+          "short": "센터링 포함",
+          "hint": "테스트 이미지를 촬영하며 대상이 중앙에 올 때까지 보정합니다."
+        },
+        "rotate": {
+          "title": "센터링 후 카메라 회전",
+          "short": "센터링 및 회전 포함",
+          "hint": "로테이터도 선택한 각도로 회전합니다."
+        }
       },
-      "visibleStars": "보이는 별 검색",
-      "alt": "Alt:",
-      "az": "Az:",
+      "steps": {
+        "slewing": "이동 중 …",
+        "centering": "센터링 중 …",
+        "rotating": "회전 중 …"
+      },
+      "slew": "슬루",
       "slew_modal": {
         "deviation_target": "목표와의 편차:"
       },
       "failed": "이동 또는 센터링 실패",
       "centeredTitle": "대상 센터링 완료",
       "centered": "대상이 이미지 중앙에 있습니다.",
-      "centeredNamed": "{name}이(가) 이미지 중앙에 있습니다."
+      "centeredNamed": "{name}이(가) 이미지 중앙에 있습니다.",
+      "run": {
+        "steps": {
+          "slew": "마운트가 대상으로 이동 중",
+          "check": "테스트 이미지 {number} 확인 중",
+          "correct": "마운트가 위치를 보정 중",
+          "rotate": "카메라 회전 중"
+        },
+        "distance": "편차",
+        "allowed": "허용",
+        "angle": "카메라 각도",
+        "firstAttempt": "편차는 첫 테스트 이미지 후에 표시됩니다",
+        "noAttempts": "확인한 테스트 이미지가 없습니다",
+        "notSolved": "위치 인식 실패",
+        "positionKnown": "위치 인식됨",
+        "solved": "위치 인식됨",
+        "cancelled": "대상이 중앙에 오기 전에 취소되었습니다.",
+        "failed": "대상이 센터링되지 않음",
+        "notSolvedHint": "이미지에서 위치를 인식하지 못했습니다. 주로 구름, 나무, 맞지 않는 초점 또는 잘못된 초점 거리가 원인입니다.",
+        "endedEarly": "대상이 중앙에 오기 전에 이동 또는 센터링이 끝났습니다.",
+        "cancel": "센터링 취소",
+        "bySequence": "시퀀스가 이 대상을 센터링하고 있습니다. 끝내려면 시퀀스를 일시정지하세요."
+      }
     },
     "filterwheel": {
       "title": "필터휠",
@@ -5601,6 +5940,18 @@
       "currentFilter": "현재 필터",
       "position": "위치",
       "availableFilters": "사용 가능한 필터",
+      "offsets": {
+        "title": "포커스 오프셋",
+        "measure": "오프셋 측정",
+        "hint": "각 필터로 여러 번 초점을 맞추고 그 결과로 오프셋을 계산합니다.",
+        "running": "측정 중: {filter}, 필터 {current}/{total}, 반복 {loop}/{loops}",
+        "show": "측정 보기",
+        "pending": "측정이 끝났습니다. 오프셋은 아직 프로필에 저장되지 않았습니다.",
+        "review": "결과 확인",
+        "failed": "마지막 측정에 실패했습니다: {reason}",
+        "locked": "측정이 끝나고 결과를 적용하거나 버리면 필터를 다시 변경할 수 있습니다.",
+        "unavailable": "이 버전의 플러그인은 필터 오프셋을 측정할 수 없습니다."
+      },
       "settings": {
         "title": "필터 설정",
         "FilterWheelFilters": {
@@ -5617,7 +5968,15 @@
         "Calibrate": "보정",
         "commandFailed": "이 장치에서 지원하지 않는 명령",
         "SlotNum": "슬롯 수",
-        "slotNumDefault": "기본값"
+        "slotNumDefault": "기본값",
+        "useDefault": "기본값 사용",
+        "offsetValue": "오프셋 {value}",
+        "exposureOwn": "AF {seconds}초",
+        "exposureDefault": "AF {seconds}초 (기본값)",
+        "swap": "위치 바꾸기",
+        "swapQuestion": "{filter}: 위치 {position}, {other}: 위치 {otherPosition}(으)로 이동합니다. 필터휠에도 필터가 이렇게 꽂혀 있어야 합니다. 이후 열려 있는 시퀀스를 다시 불러오세요.",
+        "swapBinning": "두 필터의 비닝이 다르며 위치에 그대로 남습니다. N.I.N.A.에서 변경하세요.",
+        "swapLocked": "시퀀스 실행 중이거나 필터휠이 회전하는 동안에는 위치를 변경할 수 없습니다."
       },
       "indi": {
         "settings": "필터휠 설정"
@@ -5633,19 +5992,15 @@
     },
     "rotator": {
       "title": "로테이터",
-      "label": "로테이터",
       "move": "이동",
-      "control": "제어",
       "please_connect_rotator": "로테이터를 연결하세요",
       "connected": "연결됨",
       "disconnected": "연결 끊김",
       "currentPosition": "현재 위치",
       "moving": "이동 중",
       "stationary": "정지",
-      "stepSize": "스텝 크기",
       "settings": {
         "title": "설정",
-        "basic": "기본 설정",
         "QUARTER": "90°",
         "HALF": "180°",
         "FULL": "360°",
@@ -5655,23 +6010,34 @@
         "OvershootDirection": "오버슛 방향",
         "OvershootAngle": "오버슛 각도",
         "Backlash": "백래시",
-        "ResetPosition": "영점 위치 초기화"
+        "ResetPosition": "영점 위치 초기화",
+        "confirmReset": "로테이터의 현재 위치를 영점 위치로 사용할까요? 이 작업은 되돌릴 수 없습니다."
       },
       "indi": {
         "settings": "로테이터 설정"
       },
-      "solvedPositionAngle": "해석된 하늘 각도"
+      "solvedPositionAngle": "해석된 하늘 각도",
+      "target": "회전할 각도 (°)",
+      "reverse": "회전 방향 반전",
+      "adjusted": "허용 범위를 벗어나면 N.I.N.A.가 대신 {angle}(으)로 회전합니다. 이미지 구도는 같습니다.",
+      "range": "허용 범위: {from} ~ {to}",
+      "stop": "중지"
     },
     "flat": {
       "please_connect_flatDevice": "플랫 장치를 연결하세요",
-      "device_name": "이름:",
-      "cover_state": "커버 상태:",
-      "light_state": "조명 상태:",
-      "brightness": "밝기:",
-      "toggle_light": "조명:",
       "cover": {
         "close": "커버 닫기",
-        "open": "커버 열기"
+        "open": "커버 열기",
+        "opening": "커버 여는 중…",
+        "closing": "커버 닫는 중…",
+        "state": {
+          "open": "커버 열림",
+          "closed": "커버 닫힘",
+          "between": "커버가 열리지도 닫히지도 않음",
+          "error": "커버가 오류를 보고함",
+          "unknown": "커버 위치 알 수 없음"
+        },
+        "unanswered": "커버가 1분 안에 제자리에 도달하지 못했습니다. 이유는 N.I.N.A.에서 확인하세요."
       },
       "title": "플랫 패널",
       "settings": {
@@ -5690,12 +6056,15 @@
           "brightness": "밝기",
           "time": "시간 (s)",
           "confirmTitle": "설정 제거",
-          "confirmMessage": "이 학습된 플랫 노출 설정을 제거하시겠습니까?"
+          "confirmMessage": "이 학습된 플랫 노출 설정을 제거하시겠습니까?",
+          "add": "노출 추가",
+          "empty": "아직 노출이 없습니다. 이 패널로 플랫을 촬영하면 N.I.N.A.가 추가합니다."
         }
       },
       "indi": {
         "settings": "플랫 장치 설정"
-      }
+      },
+      "light": "조명"
     },
     "flatassistant": {
       "title": "플랫 어시스턴트",
@@ -5703,7 +6072,6 @@
       "target_name": "대상 이름",
       "target_name_from_favorites": "즐겨찾기에서 이름 가져오기",
       "count": "촬영할 플랫 수",
-      "darks_to_take": "촬영할 다크플랫 수",
       "exposure_time": "노출 시간",
       "min_exposure_time": "최소 노출 시간",
       "max_exposure_time": "최대 노출 시간",
@@ -5712,11 +6080,7 @@
       "max_brightness": "최대 밝기",
       "histogram_mean_target": "히스토그램 평균 목표",
       "mean_tolerance": "평균 허용 오차",
-      "completed_recordings": "완료된 촬영:",
-      "status_running_flats": "진행 중: {completed} / {total} 플랫",
-      "status_running_darks": "진행 중: {completed} / {total} 다크",
       "status_running_unknown": "결정 중…",
-      "filter_label": "필터",
       "status_success_flats": "완료 - 플랫 {count}장 촬영됨",
       "status_success_darks": "완료 - 다크 {count}장 촬영됨",
       "status_completed_flats": "완료됨",
@@ -5732,33 +6096,48 @@
       "status_darks_incomplete": "다크: {total}장 중 {completed}장 촬영됨.",
       "status_darks_skipped": "다크를 건너뜀.",
       "status_waiting_cover": "다크 촬영 전 망원경 덮개를 기다리는 중",
-      "status_adu_live": "마지막 측정 ADU: {adu}",
       "status_exposure_live": "노출: {time}초",
-      "target": "목표",
       "cover_scope_title": "지금 망원경을 덮으세요",
       "cover_scope_message": "지금 망원경을 덮고 OK를 눌러 다크 촬영을 시작하세요.",
       "cover_scope_confirm": "OK",
       "operation_failed": "작업 실패",
-      "start_auto_exposure": "자동 노출 시작",
-      "start_auto_brightness": "자동 밝기 시작",
-      "start_sky_flat": "스카이 플랫 시작",
       "stop": "중지",
-      "auto_exposure": "자동 노출",
-      "auto_brightness": "자동 밝기",
-      "skyflat": "스카이 플랫",
       "button_slew_to_zenith": "천정으로 슬루",
       "keep_closed": "플랫 패널 닫힌 상태 유지",
-      "mode": "모드",
-      "single_mode": "싱글 모드",
-      "multi_mode": "멀티 모드",
-      "start_multi_mode": "멀티 모드 시작",
-      "multi_mode_no_filters": "필터휠이 연결되지 않음",
-      "multi_mode_pick_filter": "필터를 하나 이상 켜세요.",
-      "status_filter_progress": "필터: {completed} / {total}",
-      "status_failed": "실패",
-      "status_running": "실행 중",
-      "status_stopped": "정지됨",
-      "status_success": "성공"
+      "darkFlats": "필터당 Dark Flat 수",
+      "countsDiffer": "일부 필터에는 개별 수량이 있습니다. 여기서 바꾸면 선택한 모든 필터에 적용됩니다.",
+      "oneFilterOnly": "한 번에 여러 필터를 촬영하려면 최신 Touch'N'Stars 플러그인이 필요합니다.",
+      "extras": "망원경과 대상 이름",
+      "start": "Flat {count}장 촬영",
+      "newRun": "새 Flat",
+      "repeat": "미완료 필터 다시 촬영",
+      "lastFlat": "마지막 Flat",
+      "levelTarget": "목표 {low}~{high} ADU",
+      "light": {
+        "title": "광원",
+        "panelHint": "장비가 패널을 직접 제어합니다.",
+        "sky": "하늘",
+        "skyHint": "박명용: 하늘 밝기의 변화에 따라 노출 시간이 바뀝니다.",
+        "adjust": "장비가 조정하는 항목",
+        "panel": "Flat 패널",
+        "tablet": "태블릿 또는 라이트 포일",
+        "tabletHint": "망원경 앞에 고르게 빛나게 놓으세요. 장비가 노출 시간을 찾습니다."
+      },
+      "values": {
+        "title": "설정값",
+        "exposureRange": "{min}~{max}초",
+        "brightnessRange": "{time}초, 밝기 {min}~{max}",
+        "target": "목표 {mean} %",
+        "toleranceHint": "이 값에서 N.I.N.A.는 전체 범위의 {low}~{high} %인 Flat을 허용합니다.",
+        "copy": "선택한 모든 필터에 사용",
+        "copied": "선택한 모든 필터에 적용됨",
+        "notSaved": "값을 저장할 수 없습니다"
+      },
+      "blocked": {
+        "sequence": "시퀀스가 실행 중입니다. 시퀀스가 끝나거나 중지된 후에 Flat을 촬영할 수 있습니다.",
+        "panel": "Flat 패널이 연결되지 않았습니다."
+      },
+      "filters": "필터"
     },
     "weatherModal": {
       "weatherInformation": "날씨 정보",
@@ -5784,6 +6163,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "스위치를 연결하세요",
       "gauges": "게이지",
       "switch": "스위치",
       "indi": {
@@ -5791,7 +6171,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "연결 전 대기 시간 (ms)"
-      }
+      },
+      "empty": "장치가 보고한 포트가 없습니다.",
+      "value": "값"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5993,22 +6375,33 @@
         "mount_center": "마운트 위치로 중심 이동",
         "mount_follow": "마운트 따라가기",
         "layers": "레이어",
-        "mount_center_short": "마운트 표시",
-        "mount_follow_short": "마운트 추적",
+        "mount_center_short": "마운트",
+        "mount_follow_short": "추적",
         "framing": "프레이밍"
       },
       "target": {
         "title": "프레이밍",
-        "source_object": "선택한 천체",
         "source_view": "화면 중심",
         "clear_selection": "화면 중심으로 돌아가기",
         "camera_field": "카메라 시야",
         "actions": "작업",
-        "more": "더 보기"
+        "more": "더 보기",
+        "altitudeNow": "현재 고도",
+        "field": "카메라 화각",
+        "details": "모든 세부 정보",
+        "fits": "대상이 카메라 화각 안에 들어옵니다.",
+        "larger": "대상이 카메라 화각보다 큽니다. 아래의 모자이크로 전체를 담을 수 있습니다."
       },
       "tonight": {
         "title": "오늘 밤 관측 가능",
-        "intro": "현재 위치에서 오늘 밤 가장 좋은 대상을 좋은 순서대로 보여 줍니다. 대상을 누르면 SkyAtlas에서 선택됩니다.",
+        "targets": "대상",
+        "stars": "밝은 별",
+        "targetsIntro": "현재 위치에서 오늘 밤 가장 좋은 대상을 좋은 순서대로 보여줍니다. 탭하면 SkyAtlas에서 선택됩니다.",
+        "starsIntro": "지금 지평선 위에 있는 별, 고도가 높은 순서입니다.",
+        "starNow": "고도 {alt}°, 방향 {direction} · {magnitude} 등급",
+        "starsFailed": "별 목록을 불러올 수 없습니다.",
+        "fits": "카메라 화각 안에 들어옴",
+        "larger": "카메라 화각보다 큼",
         "noSite": "먼저 프로필에서 위치를 설정하면 오늘 밤 가장 좋은 대상이 여기에 표시됩니다.",
         "noDarkNight": "오늘 밤 현재 위치에서는 충분히 어두워지지 않습니다.",
         "nothing": "오늘 밤 충분히 높이 올라오는 대상이 없습니다.",
@@ -6023,7 +6416,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "SkyAtlas 열기",
       "openInAtlas": "SkyAtlas에서 열기",
       "invalidTarget": "이 대상에는 유효한 좌표가 없습니다.",
       "sequenceEdit": {
@@ -6048,6 +6440,7 @@
       "namePlaceholder": "프로필 이름",
       "nameExists": "이미 존재하는 이름입니다",
       "cannotSwitchConnected": "장치가 연결된 상태에서는 프로필을 전환할 수 없습니다",
+      "cannotRenameConnected": "활성 상태가 아닌 프로필의 이름을 변경하려면 모든 장치의 연결을 해제하세요",
       "cannotRemoveActive": "활성 프로필은 삭제할 수 없습니다",
       "cannotRemoveLast": "마지막 프로필은 삭제할 수 없습니다",
       "noProfiles": "사용 가능한 프로필이 없습니다",
@@ -6172,10 +6565,15 @@
         "switch": "스위치",
         "weather": "날씨",
         "safety": "안전",
-        "progress": "진행률",
+        "progress": "현재 작업",
         "log": "로그",
         "power": "전원",
         "instance": "인스턴스"
+      },
+      "activity": {
+        "label": "현재",
+        "idle": "대기 중",
+        "nothing": "현재 실행 중인 작업이 없습니다."
       },
       "mount": {
         "parked": "파킹됨",
@@ -6214,11 +6612,63 @@
       "install": "지금 설치",
       "windowsHint": "NINA 플러그인 관리자에서 {name}을(를) 설치하고 NINA를 다시 시작하세요."
     },
+    "rigErrors": {
+      "alreadyConnected": "{device}: 이미 연결되어 있습니다. 먼저 연결을 해제하세요.",
+      "busy": "{device}: 현재 사용 중입니다.",
+      "cannotMove": "마운트의 이 축은 수동으로 움직일 수 없습니다.",
+      "holdTimeout": "연결이 너무 느려 마운트를 정지했습니다. 다시 누르세요.",
+      "mountNotConnected": "프로필에는 파킹된 마운트가 필요하지만 연결된 마운트가 없습니다.",
+      "mountNotParked": "마운트가 파킹되지 않아 돔 셔터를 움직이지 않았습니다.",
+      "moveFailed": "드라이버가 이동을 실행하지 않았습니다.",
+      "noDeviceChosen": "선택된 장치가 없습니다.",
+      "noSuchDevice": "선택한 장치를 찾을 수 없습니다. 장치를 다시 검색하세요.",
+      "noSuchFilter": "이 필터는 프로필에 없습니다.",
+      "noSuchSwitch": "이 스위치는 존재하지 않습니다.",
+      "notAvailable": "이 시스템에는 해당 장치가 없습니다.",
+      "notConnected": "{device}: 연결되지 않았습니다.",
+      "notReached": "{device}: 목표에 도달하지 못했습니다.",
+      "folderNotFound": "N.I.N.A.가 실행 중인 컴퓨터에 이 폴더가 없습니다.",
+      "notResponding": "드라이버가 응답하지 않습니다. 명령이 나중에 실행될 수 있습니다.",
+      "notSupported": "장치 또는 드라이버가 이 기능을 지원하지 않습니다.",
+      "notSynced": "하늘에서의 위치를 아직 알 수 없습니다. 먼저 플레이트 솔빙으로 로테이터를 동기화해야 합니다.",
+      "parked": "마운트가 파킹되어 있습니다.",
+      "safetyMonitorNotConnected": "프로필에는 안전 모니터가 필요하지만 연결된 것이 없습니다.",
+      "shutterClosing": "돔 셔터가 닫히는 중입니다. 닫힌 후 다시 시도하세요.",
+      "shutterNotOpen": "돔 셔터가 열려 있지 않습니다.",
+      "slewing": "마운트가 이미 다른 이유로 움직이고 있습니다. 기다리거나 먼저 정지하세요.",
+      "stopFailed": "드라이버가 응답하지 않아 정지 명령을 보낼 수 없습니다. 마운트를 확인하세요.",
+      "stopNotConfirmed": "마운트가 정지했는지 확실하지 않습니다. 마운트를 확인하고 정지를 누르세요.",
+      "stopNotSent": "연결이 끊어져 정지 명령이 장비에 전달되지 않았습니다. 마운트를 확인하고 필요하면 정지를 다시 누르세요.",
+      "timeout": "{device}: 제시간에 완료되지 않았습니다.",
+      "unsafe": "안전 모니터가 안전하지 않은 상태를 보고합니다.",
+      "storage": {
+        "busy": "이미 복사 중입니다. 끝날 때까지 기다려 주세요.",
+        "inUse": "다른 프로그램이 아직 USB 드라이브를 사용 중입니다. 종료한 후 다시 꺼내 주세요.",
+        "noImageFolder": "프로필의 이미지 폴더가 없습니다.",
+        "notEjectable": "이 드라이브는 여기서 꺼낼 수 없습니다. Windows의 ‘하드웨어 안전하게 제거’를 사용하세요.",
+        "notEnoughSpace": "USB 드라이브에 공간이 부족합니다.",
+        "notFound": "USB 드라이브가 분리되었습니다. 완전히 복사된 파일은 드라이브에 있습니다.",
+        "notReady": "USB 드라이브가 준비되지 않았습니다.",
+        "readOnly": "USB 드라이브에 쓸 수 없습니다. exFAT 또는 FAT32 드라이브를 사용하세요.",
+        "timeout": "USB 드라이브가 제시간에 응답하지 않았습니다."
+      },
+      "files": {
+        "busy": "이미 복사 중입니다. 끝날 때까지 기다려 주세요.",
+        "intoItself": "폴더를 자기 자신 안에 넣을 수 없습니다.",
+        "notEnoughSpace": "대상 폴더에 공간이 부족합니다.",
+        "notFound": "대상 폴더가 더 이상 없습니다.",
+        "readOnly": "이 폴더에는 쓸 수 없습니다.",
+        "timeout": "복사가 너무 오래 걸려 중지되었습니다."
+      }
+    },
     "backendErrors": {
       "noReason": "백엔드가 이유를 알려주지 않았습니다.",
       "mountPark": "파킹 실패",
       "mountUnpark": "언파킹 실패",
       "mountHome": "홈 위치 이동 실패",
+      "mountSetPark": "파킹 위치를 설정할 수 없습니다",
+      "slewStop": "마운트를 정지할 수 없습니다",
+      "sequenceSkip": "끝으로 건너뛰기 실패",
       "mountTracking": "추적을 변경할 수 없습니다",
       "mountFlip": "자오선 반전 실패",
       "mountSlew": "슬루 실패",
@@ -6228,6 +6678,8 @@
       "focuserStop": "포커서를 정지할 수 없습니다",
       "phd2AlgoParam": "PHD2가 가이딩 파라미터를 거부했습니다",
       "rotatorMove": "로테이터 이동 실패",
+      "filterAdd": "필터를 추가할 수 없습니다",
+      "filterRemove": "필터를 제거할 수 없습니다",
       "flatLight": "플랫 패널 조명을 전환할 수 없습니다",
       "flatCover": "플랫 패널 커버를 움직일 수 없습니다",
       "flatBrightness": "플랫 패널 밝기를 설정할 수 없습니다",
@@ -6237,13 +6689,27 @@
       "capture": "촬영 실패",
       "captureAbort": "노출을 중지할 수 없습니다",
       "captureStart": "촬영을 시작할 수 없습니다",
+      "captureSave": "이미지를 저장할 수 없습니다",
+      "cooling": "냉각 실패",
+      "warming": "승온 실패",
       "sequenceStart": "시퀀스를 시작할 수 없습니다",
       "guidingStart": "가이딩을 시작할 수 없습니다",
       "autofocusStart": "오토포커스를 시작할 수 없습니다",
       "autofocusStop": "오토포커스를 취소할 수 없습니다",
+      "autofocusRun": "오토포커스 실패",
       "binning": "비닝을 변경할 수 없습니다",
+      "binningNotTaken": "카메라가 {mode}(으)로 바뀌지 않았으며 현재 {actual}입니다.",
       "readout": "읽기 모드를 변경할 수 없습니다",
-      "switchSet": "스위치를 설정할 수 없습니다"
+      "switchSet": "스위치를 설정할 수 없습니다",
+      "guidingStop": "가이딩을 중지할 수 없습니다",
+      "guidingPictures": "가이드 카메라를 시작할 수 없습니다",
+      "guidingStar": "가이드 별을 선택할 수 없습니다",
+      "rotatorStop": "로테이터를 정지할 수 없습니다",
+      "deviceSetting": "설정을 저장할 수 없습니다",
+      "filterList": "필터 목록을 변경할 수 없습니다",
+      "plateSolveFilter": "플레이트 솔빙 필터를 다시 선택하세요. 함께 옮기지 못했습니다",
+      "trainedFlats": "학습된 플랫의 필터를 확인하세요. 일부를 함께 옮기지 못했습니다",
+      "usbCopy": "USB 드라이브로 복사하지 못했습니다"
     },
     "about": {
       "devChannelUnlocked": "개발 업데이트 채널이 잠금 해제되었습니다.",
@@ -6396,7 +6862,7 @@
           "calibrate": "1회 캘리브레이션(약 3분)",
           "calibrateHint": "망원경이 캘리브레이션이 가장 정확한 천구 적도 근처로 이동해 가이더가 망원경을 움직이는 방식을 학습합니다. 한 번만 필요하며 캘리브레이션은 이후 모든 밤에 유지됩니다.",
           "confirmCalibrateTitle": "가이더를 캘리브레이션할까요?",
-          "confirmCalibrateMessage": "망원경이 캘리브레이션 위치로 이동하고 가이더가 그곳에서 몇 분간 캘리브레이션합니다. 이후 가이딩은 다시 중지되며, 플랜이 대상에서 시작합니다.",
+          "confirmCalibrateMessage": "망원경이 캘리브레이션 위치로 이동하고 가이더가 그곳에서 몇 분간 캘리브레이션합니다. 이후 플랜이 대상으로 이동할 때까지 그곳에서 가이딩이 계속됩니다.",
           "calibrating": "캘리브레이션 중 - 몇 분 걸립니다.",
           "slewingToCalibration": "망원경이 캘리브레이션 위치로 이동 중…",
           "calibratedHint": "캘리브레이션 완료. 캘리브레이션은 이후 밤에도 유지되며, 플랜이 모든 대상에서 자동으로 가이딩을 시작합니다.",
@@ -6650,6 +7116,7 @@
         "check": "확인",
         "hfr": "HFR",
         "noFrame": "아직 이미지 없음",
+        "noStars": "별 없음",
         "hfrChange": "이전 대비 {change} %",
         "guidingLevel": {
           "good": "매우 좋음",
@@ -6663,7 +7130,8 @@
           "notGuiding": "플랜이 가이딩 없이 실행 중입니다.",
           "guidingPoor": "가이딩({rms}″)이 이미지 한 픽셀({scale}″)보다 큽니다. 별이 흐려집니다. 바람, 밸런스, 헐거운 케이블이 흔한 원인입니다.",
           "hfrRising": "별이 이전 이미지보다 {change} % 큽니다. 포커스가 흐트러졌거나 이슬이나 구름이 끼고 있을 수 있습니다.",
-          "cooling": "센서가 {target} °C 대신 {temp} °C입니다."
+          "cooling": "센서가 {target} °C 대신 {temp} °C입니다.",
+          "starless": "최근 이미지 {count}장에 별이 없습니다. 흔한 원인은 구름, 이슬 또는 초점 이탈입니다."
         },
         "hfrNoBaseline": "첫 이미지들",
         "lastPicture": "마지막 이미지",
@@ -6698,6 +7166,7 @@
             "now": "현재: 별 크기(HFR) {hfr}, 이전({baseline}) 대비 {change} %.",
             "nowFirst": "한 필터로 {count}장이 모이면 평가됩니다.",
             "nowNone": "아직 이미지가 없습니다.",
+            "nowStarless": "최신 이미지에서 별을 찾지 못했습니다. 흔한 원인은 구름, 이슬 또는 초점 이탈입니다.",
             "limits": "{good} % 커질 때까지 녹색, {ok} %까지 노란색, 그 이상은 빨간색입니다.",
             "fix": "빨간색이 되면 다시 포커스를 맞추세요(오토포커스). 그래도 안 되면 망원경 앞쪽에 이슬이 맺혔는지 확인하세요."
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "먼저 관측 종료",
       "shutdownAnyway": "그래도 시스템 종료",
       "restartAnyway": "그래도 재시작",
+      "noExposures": "이 시퀀스는 촬영하지 않습니다. 노출이 없습니다.",
       "unsafe": "안전 모니터가 위험을 보고합니다.",
       "mountNotConnected": "마운트가 연결되지 않았습니다.",
       "mountParked": "마운트가 파킹되어 있고 시퀀스가 파킹을 해제하지 않습니다.",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "드라이버가 설정되었고 여러 장치를 찾았습니다. 장치 목록에서 사용할 장치를 선택하고 \"연결\"을 누르세요.",
       "appliedNoDevice": "드라이버가 설정되었지만 아직 장치를 찾지 못했습니다. 케이블을 꽂고 전원을 켠 뒤 장치 목록을 새로고침하고 선택한 다음 \"연결\"을 누르세요.",
       "openButton": "드라이버 찾기: {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "이 장치는 연결되지 않았습니다.",
+      "allFunctions": "모든 기능"
+    },
+    "rigPage": {
+      "devices": "장치",
+      "tools": "도구",
+      "system": "시스템 및 플러그인",
+      "notConnected": "연결되지 않음",
+      "equipment": "장치 연결 및 선택"
+    },
+    "equipmentPage": {
+      "inProfile": "이 프로필",
+      "notSetUp": "설정되지 않음",
+      "device": "장치",
+      "openPage": "페이지 열기: {device}",
+      "settings": "연결 설정",
+      "locked": "변경하려면 장치 연결을 해제하세요.",
+      "failed": "실패했습니다. 다시 시도하세요."
     }
   },
   "plugins": {
@@ -7080,11 +7570,7 @@
       "tabs": {
         "network": "네트워크",
         "services": "서비스",
-        "pictures": "사진",
-        "system": "시스템",
-        "indi": "INDI",
-        "software": "소프트웨어",
-        "upgrade": "업그레이드"
+        "pictures": "사진"
       },
       "wifiTitle": "WiFi 설정",
       "wifiAdaptersTitle": "WiFi 어댑터 할당",
@@ -7264,13 +7750,7 @@
       "disconnectConfirmMessage": "현재 WiFi 연결을 끊고 핫스팟을 다시 활성화합니다. 계속할까요?",
       "updatesAvailable": "사용 가능한 업데이트 ({count})",
       "updatesModalTitle": "사용 가능한 업데이트",
-      "updatesCheckedAt": "확인 시각",
       "checkUpdates": "다시 확인",
-      "checkingUpdates": "확인 중...",
-      "noUpdatesAvailable": "사용 가능한 업데이트 없음",
-      "updatesPackage": "패키지",
-      "updatesInstalled": "설치됨",
-      "updatesLatest": "최신",
       "indi3rdpartyTitle": "INDI 서드파티 드라이버",
       "indi3rdpartyDescription": "현재 설치되지 않은 INDI 드라이버를 추가로 설치합니다.",
       "indi3rdpartySearch": "검색",
@@ -7799,13 +8279,10 @@
     },
     "filebrowser": {
       "title": "파일 브라우저",
-      "subtitle": "이미지 폴더를 탐색하고 촬영한 파일을 관리합니다.",
-      "jumpToImagePath": "이미지 저장 경로",
+      "jumpToImagePath": "이미지 폴더",
       "goUp": "위로",
       "refresh": "새로고침",
       "imagesOnly": "이미지/FITS만",
-      "directoriesCount": "디렉터리: {count}",
-      "filesCount": "파일: {count}",
       "newFolderPlaceholder": "새 폴더 이름",
       "createFolder": "폴더 만들기",
       "loading": "파일 불러오는 중...",
@@ -7863,6 +8340,57 @@
         "header": "헤더(주요 키)",
         "unsupportedFile": "이 파일 형식은 미리 볼 수 없어 대신 기기에 저장합니다.",
         "previewFailed": "미리보기를 생성하지 못했습니다. 다운로드 버튼을 사용해 파일을 저장하세요."
+      },
+      "contents": "폴더: {directories}, 파일: {files}",
+      "options": "보기 및 새 폴더",
+      "rename": "이름 바꾸기",
+      "toUsb": "USB로",
+      "copyTo": "복사",
+      "moveTo": "이동",
+      "usb": {
+        "title": "USB 드라이브 {name}",
+        "free": "{total} 중 {free} 사용 가능",
+        "preparing": "드라이브를 준비하는 중…",
+        "readOnly": "이 드라이브에는 복사할 수 없습니다. 쓰기 금지 상태이거나 Mac 또는 Linux 드라이브처럼 여기서 쓸 수 없는 형식입니다. exFAT 또는 FAT32 드라이브를 사용하세요.",
+        "unreadable": "이 드라이브를 읽을 수 없습니다. 컴퓨터에서 포맷(exFAT 또는 FAT32)해야 할 수 있으며, 포맷하면 모든 내용이 삭제됩니다.",
+        "ejected": "이제 드라이브를 분리해도 됩니다.",
+        "counting": "새 이미지를 찾는 중…",
+        "newImages": "새 이미지: {count} ({size})",
+        "allPresent": "모든 이미지가 이미 드라이브에 있습니다.",
+        "noImages": "아직 복사할 이미지가 없습니다.",
+        "tooLarge": "이 드라이브에는 너무 큼, FAT32는 파일당 4 GB까지 허용: {count}",
+        "notAll": "새 이미지를 모두 담을 공간이 부족합니다: {count} ({size}).",
+        "newestFit": "최신 이미지는 들어갑니다: {count} ({size}).",
+        "full": "드라이브가 가득 찼습니다.",
+        "copy": "USB 드라이브로 복사",
+        "copyNewest": "최신 이미지 복사",
+        "eject": "꺼내기",
+        "ejecting": "마무리 중…",
+        "checking": "새로운 항목 확인 중…",
+        "progress": "파일 {files}/{totalFiles}, {done}/{total}",
+        "doNotUnplug": "아직 드라이브를 분리하지 마세요. 앱을 닫아도 복사는 계속됩니다.",
+        "done": "복사됨: {count} ({size})",
+        "failed": "읽을 수 없음: {count}",
+        "noRoom": "공간 부족: {count}",
+        "stillInUse": "아직 드라이브를 꺼내지 못했습니다. 분리하기 전에 ‘꺼내기’를 누르세요.",
+        "canceled": "복사가 취소되었습니다. 완전히 복사된 파일은 드라이브에 남아 있습니다.",
+        "lastDone": "마지막 복사가 끝났고 드라이브를 꺼냈습니다. 분리해도 됩니다.",
+        "chooseDrive": "어떤 USB 드라이브인가요?",
+        "hintTitle": "USB 드라이브 {name} 감지됨",
+        "hintText": "이미지를 복사할까요?",
+        "hintAction": "보기",
+        "finishedTitle": "이미지 복사 완료"
+      },
+      "transfer": {
+        "copyTitle": "폴더로 복사",
+        "moveTitle": "폴더로 이동",
+        "copyHere": "여기에 복사",
+        "moveHere": "여기로 이동",
+        "noFolders": "폴더가 없습니다.",
+        "copying": "복사 중…",
+        "moving": "이동 중…",
+        "failedTitle": "일부 작업에 실패했습니다",
+        "someFailed": "복사하거나 이동하지 못함: {count}. 원본은 그대로 있습니다."
       }
     },
     "sequenceCreator": {
@@ -8285,32 +8813,21 @@
       }
     },
     "livestack": {
-      "beta_note": "이 플러그인은 아직 개발 중이며 일부 오류가 있을 수 있습니다!",
       "target": "대상",
       "available_filters": "사용 가능한 필터",
-      "no_image_available": "사용 가능한 이미지 없음",
-      "start_and_select_filter": "라이브스택을 시작하고 필터를 선택하면 이미지가 표시됩니다",
-      "no_filter": "필터 없음",
-      "no_filters_available": "이 대상에 사용 가능한 필터가 없습니다",
       "no_target": "대상 없음",
       "configuration_title": "라이브스택 설정",
-      "drag_hint": "드래그",
       "show_rgb_only": "RGB 합성만 표시",
       "track_stack_updates": "항상 최신 스택 표시",
-      "empty_option": "비어 있음",
       "image_alt": "라이브스택 이미지 - {filter}",
-      "loading_image": "라이브스택 이미지 불러오는 중...",
       "reset": "스택 리셋",
       "errors": {
         "start_failed": "라이브스택 시작 실패",
-        "start_exception": "라이브스택 시작 오류: {message}",
         "stop_failed": "라이브스택 중지 실패",
-        "stop_exception": "라이브스택 중지 중 오류: {message}",
         "reset_failed": "라이브스택 초기화 실패",
-        "reset_exception": "라이브스택 초기화 중 오류: {message}",
-        "loading_image": "이미지 로드 중 오류: {message}",
-        "failed_to_load": "라이브스택 이미지 로드 실패",
-        "api_version_required": "API 버전 {version} 이상이 필요합니다"
+        "failed_to_load": "{filter} 이미지를 불러올 수 없습니다",
+        "api_version_required": "API 버전 {version} 이상이 필요합니다",
+        "reset_unsupported": "설치된 Advanced API로는 스택을 삭제할 수 없습니다"
       },
       "rgb": {
         "title": "RGB 합성",
@@ -8325,7 +8842,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "표시",
           "defaults": "기본값"
         },
         "loading": "라이브스택 설정을 불러오는 중...",
@@ -8427,6 +8943,32 @@
           "path_not_responding": "폴더가 응답하지 않습니다(네트워크 드라이브에 연결할 수 없나요?)",
           "profile_changed": "그사이 프로필이 바뀌었습니다. 마스터를 다시 추가하세요."
         }
+      },
+      "status": {
+        "running": "실행 중",
+        "stopped": "중지됨",
+        "waiting": "잠시만요…"
+      },
+      "frames": "{count}장",
+      "start": "시작",
+      "stop": "중지",
+      "latest": "최신",
+      "menu": {
+        "title": "더 보기"
+      },
+      "empty": {
+        "stopped": "아직 스택이 없습니다",
+        "stopped_hint": "Livestack은 촬영하는 동안 프레임을 합성합니다. 여기서 시작한 다음 시퀀스를 시작하세요.",
+        "waiting": "첫 프레임을 기다리는 중",
+        "waiting_hint": "시퀀스가 첫 Light 프레임을 저장하면 스택이 나타납니다.",
+        "to_sequence": "시퀀스로 이동",
+        "no_rgb": "아직 RGB 스택이 없습니다",
+        "no_rgb_hint": "지금은 RGB 합성만 표시됩니다. 개별 필터에는 이미 스택이 있습니다.",
+        "show_all": "모든 필터 표시"
+      },
+      "reset_confirm": {
+        "title": "스택을 삭제할까요?",
+        "message": "지금까지 모은 모든 대상과 필터의 스택이 삭제됩니다. 저장된 이미지는 유지됩니다."
       }
     },
     "narrowband": {
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "시간",
-      "status": "상태",
-      "error": "오차 거리",
-      "rotation": "회전"
-    },
     "manualRotator": {
       "currentPosition": "현재 위치",
       "targetPosition": "목표 위치"
@@ -10825,16 +11361,20 @@
     "rotator": "로테이터",
     "guider": "가이더",
     "sequence": "시퀀스",
-    "monitoring": "모니터",
     "flatWizard": "플랫",
-    "framing": "프레이밍",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "설정",
     "about": "정보",
     "home": "시작",
     "plan": "플랜",
-    "target": "대상"
+    "target": "대상",
+    "more": "더보기",
+    "overview": "개요",
+    "today": "오늘 밤",
+    "sky": "하늘",
+    "rig": "장비",
+    "polar": "극축 (TPPA)"
   },
   "perihelion": {
     "title": "Perihelion",

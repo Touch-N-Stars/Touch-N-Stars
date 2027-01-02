@@ -1,0 +1,22 @@
+{
+  "running": true,
+  "run": {
+    "startedAt": "2026-12-25T21:30:00Z",
+    "startedBy": "sequence",
+    "attempt": 1,
+    "points": [
+      {
+        "position": 12100,
+        "value": 3.9512
+      },
+      {
+        "position": 12150,
+        "value": 5.2047
+      },
+      {
+        "position": 12200,
+        "value": 0
+      }
+    ]
+  }
+}

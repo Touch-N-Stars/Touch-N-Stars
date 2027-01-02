@@ -5,21 +5,20 @@
       <h3 class="tns-section-title">
         {{ $t('components.settings.image.title') }}
       </h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="flex flex-col gap-3">
         <setImgQuality />
         <setImgMaxDimension />
         <setImgStrechFactor />
         <setImgBlackClipping />
       </div>
-      <div class="flex flex-col mt-4 gap-2">
+      <div class="flex flex-col gap-2">
         <ProfileToggle
           v-for="toggle in imageToggles"
           :key="toggle.settingKey"
-          class="w-full"
+          class="w-full min-h-touch"
           :labelKey="toggle.labelKey"
           :settingKey="toggle.settingKey"
-          labelClass="text-content"
-          toggleClass="pr-5 pl-5 justify-center"
+          labelClass="text-xs text-content md:text-sm"
         />
       </div>
     </div>

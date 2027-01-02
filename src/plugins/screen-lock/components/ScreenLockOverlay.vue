@@ -64,8 +64,7 @@
 <script setup>
 import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { Capacitor } from '@capacitor/core';
-import { App as CapacitorApp } from '@capacitor/app';
+import { useBackButton } from '@/composables/useBackButton';
 import { LockClosedIcon } from '@heroicons/vue/24/outline';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useOrientation } from '@/composables/useOrientation';
@@ -84,7 +83,6 @@ const progress = ref(0);
 const showHint = ref(false);
 const unlockButtonRef = ref(null);
 let hintTimeoutId = null;
-let backButtonListenerHandle = null;
 let heldPointerId = null;
 // Reactive: the template grows the button while a hold is running so the
 // progress ring is readable under the finger.
@@ -188,25 +186,22 @@ onMounted(async () => {
   // Give the unlock button the focus so the keyboard path above has a target.
   await nextTick();
   unlockButtonRef.value?.focus?.({ preventScroll: true });
-
-  // Registering any backButton listener suppresses Capacitor's default (history
-  // back, or exiting the app on the first route). This one does nothing on
-  // purpose: while locked, the hardware back button must neither navigate nor
-  // release the lock.
-  if (Capacitor.getPlatform() === 'android') {
-    backButtonListenerHandle = await CapacitorApp.addListener('backButton', () => {});
-  }
 });
 
-onBeforeUnmount(async () => {
+// While locked, the hardware back button must neither navigate nor release the lock: taking the
+// press and doing nothing is the point.
+useBackButton(
+  () => true,
+  () => true
+);
+
+onBeforeUnmount(() => {
   endHold();
   holdTimer.dispose();
   hideHint();
   window.removeEventListener('keydown', handleKeyEvent, true);
   window.removeEventListener('keyup', handleKeyEvent, true);
   window.removeEventListener('keypress', handleKeyEvent, true);
-  await backButtonListenerHandle?.remove();
-  backButtonListenerHandle = null;
 });
 </script>
 

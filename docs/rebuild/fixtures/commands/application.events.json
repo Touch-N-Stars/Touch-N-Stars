@@ -1,0 +1,32 @@
+{
+  "method": "GET",
+  "path": "/api/v3/application/events?after=0",
+  "status": 200,
+  "answer": {
+    "session": "b1f0c2d4e6a8",
+    "events": [
+      {
+        "id": 1,
+        "Event": "MOUNT-SLEW-START",
+        "Time": "2026-12-25T21:30:00Z"
+      },
+      {
+        "id": 2,
+        "Event": "MOUNT-TRACKING-START",
+        "Time": "2026-12-25T21:30:00Z"
+      },
+      {
+        "id": 3,
+        "Event": "GUIDER-STATE",
+        "Time": "2026-12-25T21:30:00Z",
+        "State": "Guiding"
+      },
+      {
+        "id": 4,
+        "Event": "GUIDER-STATE",
+        "Time": "2026-12-25T21:30:00Z",
+        "State": "Stopped"
+      }
+    ]
+  }
+}

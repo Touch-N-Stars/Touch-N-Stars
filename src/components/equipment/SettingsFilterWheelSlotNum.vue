@@ -22,6 +22,7 @@
 import { computed, onMounted } from 'vue';
 import { apiStore } from '@/store/store';
 import { useProfileSetting } from '@/composables/useProfileSetting';
+import { SLOTLESS_WHEEL_IDS } from '@/utils/deviceConnectionPanels';
 
 const props = defineProps({
   selectedDevice: { type: String, default: '' },
@@ -34,10 +35,6 @@ const {
   save: setSlotNum,
   glowClass: statusClass,
 } = useProfileSetting('FilterWheelSettings-SlotNum', { fallback: -1 });
-
-// NINA's manual and networked wheels have no slots of their own: their filters are the
-// profile's filter list, so a slot count changes nothing for them.
-const SLOTLESS_WHEEL_IDS = ['Manual Filter Wheel', 'Networked Filter Wheel'];
 
 const isVisible = computed(() => {
   if (props.selectedDeviceObj?.Category === 'ASCOM Alpaca') return false;

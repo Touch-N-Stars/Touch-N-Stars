@@ -19,7 +19,6 @@
     "fetchFilesystemImageInfo",
     "fetchSequenceStatus",
     "getLivestackCalibration",
-    "getLivestackImage",
     "getLivestackSettings",
     "getNativeGuiderAlerts",
     "getNativeGuiderCalibration",

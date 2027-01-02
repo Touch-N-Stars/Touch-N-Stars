@@ -35,6 +35,20 @@ export const useProgressStore = defineStore('progressStore', {
     clearAll() {
       this.progresses = {};
     },
+
+    /** The progress hub is gone, so nobody reports the end of what it has reported. */
+    dropOld() {
+      this.progresses = Object.fromEntries(
+        Object.entries(this.progresses).filter(([, entry]) => entry.fromV3)
+      );
+    },
+
+    /** The progress hub takes over: it reports what is still going on by itself. */
+    dropV3() {
+      this.progresses = Object.fromEntries(
+        Object.entries(this.progresses).filter(([, entry]) => !entry.fromV3)
+      );
+    },
   },
   getters: {
     getProgressBySource: (state) => (source) => state.progresses[source] || null,

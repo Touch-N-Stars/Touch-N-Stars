@@ -29,6 +29,13 @@ export function applyImageFilter(images, filter) {
   return images.filter((img) => passesImageFilter(img, filter));
 }
 
+const VALUE_OF = {
+  selectedTarget: (img) => img.TargetName,
+  selectedImageType: (img) => img.ImageType,
+  selectedFilter: (img) => img.Filter,
+  selectedNight: (img) => getNightKey(img.Date),
+};
+
 export function useImageFilter() {
   const store = apiStore();
   const settingsStore = useSettingsStore();
@@ -74,7 +81,24 @@ export function useImageFilter() {
     applyImageFilter(store.imageHistoryInfo || [], filter.value)
   );
 
+  /**
+   * The choice is kept across sessions. One that no picture has any more goes back to "all": its list
+   * would be empty and its field blank, without a hint that anything is filtered.
+   */
+  function dropStaleSelections() {
+    if (allImages.value.length === 0) return;
+    const chosen = filter.value;
+    for (const [key, valueOf] of Object.entries(VALUE_OF)) {
+      if (chosen[key] === null) continue;
+      if (!allImages.value.some((img) => valueOf(img) === chosen[key])) chosen[key] = null;
+    }
+    // These two offer only what fits the other choices.
+    if (!availableFilters.value.includes(chosen.selectedFilter)) chosen.selectedFilter = null;
+    if (!availableNights.value.includes(chosen.selectedNight)) chosen.selectedNight = null;
+  }
+
   return {
+    dropStaleSelections,
     filter,
     availableTargets,
     availableFilters,

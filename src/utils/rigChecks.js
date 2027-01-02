@@ -5,6 +5,7 @@
 // components.rigChecks, `params` its placeholders. An empty list means nothing to warn about.
 
 import { COOL_CAMERA_TYPE, START_GUIDING_TYPE, UNPARK_SCOPE_TYPE } from './sequenceSimple';
+import { sequenceTakesNoPictures } from './sequenceProgress';
 
 /** Below this the frames of one night may not fit any more. */
 export const LOW_DISK_BYTES = 5 * 1024 ** 3;
@@ -47,6 +48,10 @@ const round1 = (value) => Math.round(Number(value) * 10) / 10;
 export function sequencePreflight(rig, sequenceItems, imageDisk) {
   const warnings = [];
   const { mountInfo = {}, cameraInfo = {}, guiderInfo = {}, safetyInfo = {} } = rig ?? {};
+
+  if (sequenceTakesNoPictures(sequenceItems)) {
+    warnings.push({ key: 'noExposures', params: {} });
+  }
 
   if (safetyInfo.Connected && safetyInfo.IsSafe === false) {
     warnings.push({ key: 'unsafe', params: {} });

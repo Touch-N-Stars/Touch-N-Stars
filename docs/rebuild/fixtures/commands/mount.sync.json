@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v3/mount/sync",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000209",
+    "rightAscension": 83.8221,
+    "declination": -5.3911
+  },
+  "status": 200,
+  "answer": {}
+}

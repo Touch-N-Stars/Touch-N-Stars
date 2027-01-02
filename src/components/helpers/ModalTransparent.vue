@@ -41,6 +41,7 @@
 import { ref, watch, nextTick } from 'vue';
 import { XMarkIcon } from '@heroicons/vue/24/outline';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useOrientation } from '@/composables/useOrientation';
 
 const props = defineProps({
   show: Boolean,
@@ -61,6 +62,7 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 
 const settingsStore = useSettingsStore();
+const { isLandscape } = useOrientation();
 const modalElement = ref(null);
 const position = ref({ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' });
 const isDragging = ref(false);
@@ -69,7 +71,7 @@ let offset = { x: 0, y: 0 };
 
 // Erkenne die aktuelle Ausrichtung (landscape oder portrait)
 function getOrientation() {
-  return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+  return isLandscape.value ? 'landscape' : 'portrait';
 }
 
 // Validiere, ob die Position noch auf dem Bildschirm passt

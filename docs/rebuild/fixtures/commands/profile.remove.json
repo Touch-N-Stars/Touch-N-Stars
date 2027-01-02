@@ -1,0 +1,6 @@
+{
+  "method": "DELETE",
+  "path": "/api/v3/profile/00000002-0000-0000-0000-000000000000",
+  "status": 200,
+  "answer": {}
+}

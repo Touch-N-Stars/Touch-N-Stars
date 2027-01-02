@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import i18n from '@/i18n';
 import apiService from '@/services/apiService';
-import websocketNativeGuiderService from '@/services/websocketNativeGuider';
+import { nativeGuider as websocketNativeGuiderService } from '@/services/rig/rigConnections';
 import { useToastStore } from '@/store/toastStore';
 import {
   textOr,
@@ -19,6 +19,8 @@ import {
   unseenIncidentCount,
   writeLastSeen,
 } from '@/utils/nativeGuiderIncidents';
+
+const START_CANCELLED = /^Start of guiding was cancell?ed/i;
 
 // Client-side history: enough for the 400-step graph window plus the target plot.
 const MAX_STEPS = 2000;
@@ -202,10 +204,6 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
       websocketNativeGuiderService.disconnect();
       // The guider disconnected: live state of that session must not show on the next connect.
       this.resetLive();
-    },
-
-    resumeAfterBackground() {
-      if (this.feedActive) websocketNativeGuiderService.resumeAfterBackground();
     },
 
     // --- REST loads -------------------------------------------------------------
@@ -875,6 +873,8 @@ export const useNativeGuiderStore = defineStore('nativeGuiderStore', {
           }
           break;
         case 'action':
+          // Whoever stops a start does not need to hear that it did not succeed
+          if (START_CANCELLED.test(payload?.error)) break;
           if (payload && payload.success === false && payload.error) {
             useToastStore().showToast({
               type: 'error',

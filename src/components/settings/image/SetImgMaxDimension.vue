@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <label class="block text-sm font-medium text-content mb-2">{{
+  <div class="flex items-center justify-between gap-3">
+    <label class="text-xs text-content md:text-sm">{{
       $t('components.settings.image.maxDimension')
     }}</label>
     <select
@@ -12,7 +12,7 @@
         }
       "
       :class="[statusClass]"
-      class="tns-select"
+      class="tns-select w-36! shrink-0 md:w-40!"
     >
       <option v-for="option in resolutionOptions" :key="option.value" :value="String(option.value)">
         {{ option.label }}{{ option.value < 99999 ? ` (${option.value}px)` : '' }}

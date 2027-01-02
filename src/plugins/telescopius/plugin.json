@@ -1,6 +1,7 @@
 {
   "id": "telescopius",
   "name": "telescopius",
+  "navGroup": "plan",
   "description": "enables data retrieval from telescopius.com",
   "version": "1.0.0",
   "author": "Johannes Maier",

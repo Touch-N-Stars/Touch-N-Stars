@@ -3,6 +3,7 @@
 // the profile holds, which are connected, the loaded plan, the pictures taken and the hand marks.
 // Nothing here is proof of real PINS or hardware behavior.
 
+import { guiderSettings } from './guiderSettingsFixture.mjs';
 import { Refusal } from './fakeBackend.mjs';
 
 const SEQ = 'NINA.Sequencer';
@@ -25,7 +26,14 @@ const DEVICES = {
 export const EIGHT_DEVICES = Object.keys(DEVICES).slice(0, 8);
 export const ALL_DEVICES = Object.keys(DEVICES);
 
-const FILTERS = ['L', 'Ha', 'OIII'].map((Name, Id) => ({ Name, Id }));
+const FILTERS = ['L', 'Ha', 'OIII'].map((Name, Id) => ({
+  Name,
+  Id,
+  Position: Id,
+  FocusOffset: [0, 12, -35][Id],
+  AutoFocusExposureTime: Id === 1 ? 12 : -1,
+  AutoFocusFilter: Id === 0,
+}));
 
 // A flat panel on the numbered name of a port that also has a by-id link, which the serial port
 // overview flags, and a mount left to the driver's auto search. /dev/ttyACM0 is free.
@@ -57,7 +65,7 @@ export const SERIAL_PORTS = {
 
 export const RIG_PROFILE_ID = 'rig-profile';
 const EMPTY_PROFILE_SECTION = { Id: 'No_Device' };
-function profileFor({ profileId, devices, coolingPreset, guideCamera, optics }) {
+function profileFor({ guiderInfo, profileId, devices, coolingPreset, guideCamera, optics }) {
   const profile = {
     Id: profileId,
     Name: 'Main rig',
@@ -69,6 +77,7 @@ function profileFor({ profileId, devices, coolingPreset, guideCamera, optics }) 
       MinutesAfterMeridian: 5,
       MaxMinutesAfterMeridian: 15,
     },
+    PlateSolveSettings: { PlateSolverType: 'ASTAP', ExposureTime: 2, Gain: -1, Binning: 1 },
   };
   for (const [name, { section }] of Object.entries(DEVICES)) {
     profile[section] = devices.includes(name)
@@ -76,7 +85,9 @@ function profileFor({ profileId, devices, coolingPreset, guideCamera, optics }) 
       : { ...EMPTY_PROFILE_SECTION };
   }
   profile.GuiderSettings = {
-    GuiderName: devices.includes('guider') ? 'InternalGuider' : 'No_Guider',
+    GuiderName: devices.includes('guider')
+      ? (guiderInfo?.DeviceId ?? 'InternalGuider')
+      : 'No_Guider',
   };
   Object.assign(profile.CameraSettings, {
     Gain: 100,
@@ -87,6 +98,10 @@ function profileFor({ profileId, devices, coolingPreset, guideCamera, optics }) 
   });
   if (!guideCamera) profile.GuideCameraSettings = { ...EMPTY_PROFILE_SECTION };
   profile.FilterWheelSettings.FilterWheelFilters = FILTERS;
+  Object.assign(profile.FocuserSettings, {
+    AutoFocusExposureTime: 4,
+    UseFilterWheelOffsets: true,
+  });
   if (optics) {
     profile.CameraSettings.PixelSize = 3.76;
     profile.TelescopeSettings.FocalLength = 600;
@@ -139,10 +154,29 @@ const MOUNT_TRACKING = {
   TrackingMode: 'Siderial',
 };
 
+const DOME_CLOSED = {
+  Connected: true,
+  Name: 'Dome',
+  ShutterStatus: 'ShutterClosed',
+  CanSetShutter: true,
+  CanSetAzimuth: true,
+  CanSyncAzimuth: true,
+  CanFindHome: true,
+  CanPark: true,
+  CanSetPark: true,
+  AtHome: false,
+  AtPark: false,
+  Slewing: false,
+  Azimuth: 182.4,
+  IsFollowing: false,
+  IsSynchronized: false,
+};
+
 const infoOf = {
   camera: (rig) => ({
     ...(rig.cold ? CAMERA_COLD : CAMERA_WARM),
     IsExposing: rig.running,
+    ...rig.camera,
   }),
   guidecamera: () => ({ Connected: true, Name: 'ZWO ASI120MM Mini', BinningModes: [] }),
   mount: (rig) => (rig.parked ? MOUNT_PARKED : MOUNT_TRACKING),
@@ -158,16 +192,30 @@ const infoOf = {
     Name: 'Internal Guider',
     DeviceId: 'InternalGuider',
     State: rig.running ? 'Guiding' : 'Stopped',
+    ...rig.guiderInfo,
   }),
-  rotator: () => ({ Connected: true, Name: 'Falcon Rotator', Position: 12 }),
-  flatdevice: () => ({ Connected: true, Name: 'Flat panel', MaxBrightness: 255, Brightness: 0 }),
-  dome: () => ({ Connected: true, Name: 'Dome' }),
+  rotator: (rig) => ({
+    Connected: true,
+    Name: 'Falcon Rotator',
+    Position: 12,
+    MechanicalPosition: 12.3,
+    CanReverse: true,
+    ...rig.rotator,
+  }),
+  flatdevice: (rig) => ({
+    Connected: true,
+    Name: 'Flat panel',
+    MaxBrightness: 255,
+    Brightness: 0,
+    ...rig.flatPanel,
+  }),
+  dome: (rig) => ({ ...DOME_CLOSED, ...rig.dome }),
   weather: () => ({ Connected: true, Name: 'Weather' }),
-  switch: () => ({
+  switch: (rig) => ({
     Connected: true,
     Name: 'Power box',
-    WritableSwitches: [],
-    ReadonlySwitches: [],
+    WritableSwitches: rig.switches ?? [],
+    ReadonlySwitches: rig.gauges ?? [],
   }),
   safety: () => ({ Connected: true, Name: 'Safety', IsSafe: true }),
 };
@@ -196,7 +244,8 @@ export function targetText(raDeg, decDeg, rotation) {
 }
 
 /**
- * One target with one exposure row; `exposures: false` is a target without any, `flip: false` a
+ * One target with one exposure row; `exposures: false` is a target without any,
+ * `guiding: false` one that is not guided, `flip: false` a
  * plan without the meridian flip trigger.
  */
 export function planTree({
@@ -204,6 +253,7 @@ export function planTree({
   iterations = 20,
   running = false,
   exposures = true,
+  guiding = true,
   flip = true,
 }) {
   const done = completed >= iterations;
@@ -244,7 +294,7 @@ export function planTree({
         Inherited: true,
         Coordinates: coordinates,
       }),
-      item('m31-guiding', 'SequenceItem.Guider.StartGuiding', reached),
+      ...(guiding ? [item('m31-guiding', 'SequenceItem.Guider.StartGuiding', reached)] : []),
       ...(exposures ? [exposure] : []),
     ],
     Triggers: [item('m31-af', 'Trigger.Autofocus.AutofocusAfterFilterChange', 'CREATED')],
@@ -263,16 +313,19 @@ export function planTree({
         : [],
     },
     item('start', 'Container.StartAreaContainer', reached, {
+      Name: 'Start',
       Items: [item('unpark', 'SequenceItem.Telescope.UnparkScope', reached)],
       Triggers: [],
       Conditions: [],
     }),
     item('targets', 'Container.TargetAreaContainer', status, {
+      Name: 'Targets',
       Items: [target],
       Triggers: [],
       Conditions: [],
     }),
     item('end', 'Container.EndAreaContainer', 'CREATED', {
+      Name: 'End',
       Items: [
         item('park', 'SequenceItem.Telescope.ParkScope', done ? 'FINISHED' : 'CREATED'),
         item('warm', 'SequenceItem.Camera.WarmCamera', 'CREATED', { Duration: 10 }),
@@ -323,6 +376,50 @@ const pictures = (count) =>
   }));
 
 // --- Scenarios ------------------------------------------------------------------------------------
+/** The built-in guider while it guides on a star of the given signal. */
+export const guiding = (snr = 34.5, extra = {}) => ({
+  guider: {
+    state: 'Guiding',
+    exposureSeconds: 2,
+    primaryStar: { x: 640, y: 480, snr, hfd: 2.4, mass: 41000 },
+    starsUsed: 7,
+    starCount: 9,
+    lastProcessingMs: 38,
+    windowStats: {
+      frames: 100,
+      rmsTotalArcsec: 0.62,
+      rmsRaArcsec: 0.41,
+      rmsDecArcsec: 0.46,
+      rmsTotalPx: 0.21,
+      rmsRaPx: 0.14,
+      rmsDecPx: 0.16,
+    },
+    ...extra,
+  },
+});
+
+/** Another guider of N.I.N.A. in place of the built-in one, PHD2 by default. */
+export const otherGuider = (State, DeviceId = 'PHD2_Single') => ({
+  guiderInfo: {
+    DeviceId,
+    Name: DeviceId,
+    State,
+    RMSError: {
+      Total: { Pixel: 0.21, Arcseconds: 0.62 },
+      RA: { Pixel: 0.14, Arcseconds: 0.41 },
+      Dec: { Pixel: 0.16, Arcseconds: 0.46 },
+    },
+  },
+});
+
+/** Changes that add a connected device to the eight of a scenario. */
+export const withDevice = (device) => ({
+  devices: [...EIGHT_DEVICES, device],
+  connected: [...EIGHT_DEVICES, device],
+});
+
+/** Changes that add a dome to a scenario, in the state given. */
+export const withDome = (dome = {}) => ({ ...withDevice('dome'), dome });
 const PREPARED = { connected: EIGHT_DEVICES, cold: true, parked: false, calibrated: true };
 const FOCUS_AND_POLAR = { focus: 'done', polar: 'done' };
 
@@ -432,6 +529,46 @@ export const SCENARIOS = {
   },
 };
 
+const FLAT_FILTERS = [
+  ['L', 'success', 20],
+  ['Ha', 'running', 12],
+  ['OIII', 'pending', 0],
+];
+const flatRun = (State, filters, extra) => ({
+  Workflow: 2,
+  RunId: `flats-${State}`,
+  State,
+  Type: 'flats',
+  TotalIterations: 20,
+  TotalFilters: 3,
+  BitDepth: 16,
+  Filters: filters.map(([FilterName, state, Completed], FilterId) => ({
+    FilterId,
+    FilterName,
+    State: state,
+    Completed,
+    Count: 20,
+    DarkState: 'none',
+  })),
+  ...extra,
+});
+export const FLAT_RUN_RUNNING = flatRun('Running', FLAT_FILTERS, {
+  CompletedIterations: 12,
+  CompletedFilters: 1,
+  CurrentFilterId: 1,
+  CurrentFilterName: 'Ha',
+  CurrentADU: 22900,
+});
+export const FLAT_RUN_FAILED = flatRun(
+  'Finished',
+  FLAT_FILTERS.map(([name], index) => [
+    name,
+    index === 1 ? 'dim' : 'success',
+    index === 1 ? 0 : 20,
+  ]),
+  { CompletedIterations: 40, TotalIterations: 60, CompletedFilters: -1 }
+);
+
 const DEFAULTS = {
   profileId: RIG_PROFILE_ID,
   devices: EIGHT_DEVICES,
@@ -457,6 +594,16 @@ const DEFAULTS = {
   guideCamera: true,
   hocusFocus: false,
   autofocusRunning: false,
+  // The status of a flat run, null = none
+  flatRun: null,
+  // Overrides of the status of the built-in guider
+  guider: {},
+  // Settings of the built-in guider that are not at their default
+  guiderSettings: {},
+  // Another guider than the built-in one
+  guiderInfo: null,
+  // Overrides of the closed dome
+  dome: {},
   // Pixel size, focal length and sensor size in the profile, so that a camera frame can be drawn
   optics: false,
   // An error text here refuses the change of a sequence target
@@ -534,7 +681,7 @@ export function createRig(readPicture) {
     '/api/hocusfocus/status': when(() => (rig.hocusFocus ? { Success: true } : undefined)),
     '/api/flats/status': when(() => ({
       Success: true,
-      Response: { Workflow: 2, State: 'Idle', Filters: [] },
+      Response: rig.flatRun ?? { Workflow: 2, State: 'Idle', Filters: [] },
     })),
     '/api/internal-guider/status': when(() => ({
       response: {
@@ -547,10 +694,45 @@ export function createRig(readPicture) {
         status: {
           state: rig.running ? 'Guiding' : 'Stopped',
           isCalibrated: rig.calibrated,
+          ...rig.guider,
         },
       },
     })),
+    '/api/internal-guider/settings': when(() => ({
+      response: guiderSettings(rig.guiderSettings, rig.connected.includes('guider')),
+    })),
   };
+  pluginRoutes['/api/phd2/all-info'] = when(() =>
+    rig.guiderInfo?.DeviceId === 'PHD2_Single'
+      ? {
+          Success: true,
+          Response: {
+            Connection: { IsConnected: true },
+            Status: { AppState: rig.guiderInfo.State },
+            StarLostInfo: null,
+            EquipmentProfiles: ['Main rig'],
+            StarImage: { Available: false },
+            StarInfo: null,
+          },
+        }
+      : undefined
+  );
+  routes['/v2/api/equipment/guider/start'] = when((query) => {
+    rig.guiderCommands.push(`start ${query.get('calibrate')}`);
+    return 'Guiding started';
+  });
+  // Refuses, so that a test sees whether the page says so
+  routes['/v2/api/equipment/guider/stop'] = when(() => {
+    rig.guiderCommands.push('stop');
+    return new Refusal('The guider does not answer', 409);
+  });
+  // Like N.I.N.A.: says yes at once, whether or not the dome then moves
+  for (const command of ['open', 'close', 'stop', 'home', 'park', 'slew', 'set-park-position']) {
+    routes[`/v2/api/equipment/dome/${command}`] = when((query) => {
+      rig.domeCommands.push([command, query.get('azimuth')].filter(Boolean).join(' '));
+      return 'Accepted';
+    });
+  }
   for (const [name, { path }] of Object.entries(DEVICES)) {
     routes[`/v2/api/equipment/${path}/info`] = when(() =>
       rig.connected.includes(name)
@@ -597,6 +779,8 @@ export function createRig(readPicture) {
             events: [],
             connectRequests: [],
             targetWrites: [],
+            domeCommands: [],
+            guiderCommands: [],
           }
         : null;
       if (rig) {

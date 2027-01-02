@@ -1,6 +1,7 @@
 {
   "id": "pinsDevices",
   "name": "PINS-Devices",
+  "navGroup": "prepare",
   "description": "PI'N'Stars device control",
   "version": "1.0.0",
   "author": "Nico",

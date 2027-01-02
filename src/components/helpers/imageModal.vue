@@ -127,32 +127,29 @@
         <ChevronRightIcon class="w-7 h-7" />
       </button>
 
-      <div
-        ref="imageContainer"
-        class="w-full h-full overflow-hidden relative flex items-center justify-center shadow-md shadow-accent-action"
-        @pointerdown.capture="onSwipeStart"
-      >
-        <div v-if="!imageData" class="text-white text-center">
-          <p class="text-2xl mb-4">{{ $t('components.helpers.imageModal.no_image') }}</p>
-        </div>
-        <div
-          v-if="imageData"
-          ref="panzoomContainer"
-          class="w-full h-full"
-          :style="{
-            transform: 'rotate(' + settingsStore.currentImageRotation + 'deg)',
-            transformOrigin: 'center',
-          }"
+      <div class="w-full h-full" @pointerdown.capture="onSwipeStart">
+        <!-- The loupe buttons take the row below this view's own buttons -->
+        <ZoomableImage
+          :imageData="imageData ? displayUrl : null"
+          height="100%"
+          controlsClass="top-16 right-4"
+          :showDownload="false"
+          :showFullscreen="false"
+          :showCrosshair="false"
+          :minZoom="0.5"
+          :altText="$t('components.simpleMode.live.lastPicture')"
+          :loupeStats="regionStatsPanel"
+          class="transition-opacity"
+          :class="{ 'opacity-60': isSwitching }"
+          @zoom-change="zoomLevel = $event"
+          @loupe-change="loupeState = $event"
         >
-          <img
-            :src="displayUrl"
-            ref="image"
-            @load="onImageLoad"
-            class="w-full h-full object-contain cursor-move transition-opacity"
-            :class="{ 'opacity-60': isSwitching }"
-            alt="Vergrößertes Bild"
-          />
-        </div>
+          <template #placeholder>
+            <p class="text-2xl text-white text-center">
+              {{ $t('components.helpers.imageModal.no_image') }}
+            </p>
+          </template>
+        </ZoomableImage>
       </div>
 
       <!-- Histogram Overlay -->
@@ -164,6 +161,7 @@
           :imageUrl="imageData"
           height="100px"
           :extraStats="statistics"
+          :regionStats="regionStatsPanel"
           collapsibleStats
           toolbarInChart
         />
@@ -173,10 +171,8 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick, onBeforeUnmount } from 'vue';
-import Panzoom from '@panzoom/panzoom';
-import { Capacitor } from '@capacitor/core';
-import { App as CapacitorApp } from '@capacitor/app';
+import { ref, watch, onBeforeUnmount } from 'vue';
+import { useBackButton } from '@/composables/useBackButton';
 import {
   ArrowDownTrayIcon,
   TrashIcon,
@@ -186,9 +182,11 @@ import {
 import { downloadImage as downloadImageHelper } from '@/utils/imageDownloader';
 import BadButton from './BadButton.vue';
 import HistogramChart from '@/components/helpers/HistogramChart.vue';
+import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useHistogramStore } from '@/store/histogramStore';
 import { useRawStretch } from '@/composables/useRawStretch';
+import { useRegionStats } from '@/composables/useRegionStats';
 import { swipeStep } from '@/utils/swipeGesture';
 
 const settingsStore = useSettingsStore();
@@ -247,63 +245,13 @@ const props = defineProps({
 });
 
 const emits = defineEmits(['close', 'delete', 'previous', 'next']);
-const image = ref(null);
-const imageContainer = ref(null);
-let panzoomInstance = null;
-let wheelContainer = null; // where the wheel listener of panzoomInstance is bound
 const zoomLevel = ref(1);
 const showHistogram = ref(false);
+const loupeState = ref({ active: false, region: null });
 
 function closeModal() {
   emits('close');
 }
-
-const initializePanzoom = () => {
-  // Destroy old instance if exists
-  destroyPanzoom();
-
-  if (!image.value || !imageContainer.value) return;
-
-  try {
-    // Create new Panzoom instance on the image element directly
-    panzoomInstance = Panzoom(image.value, {
-      maxScale: 40,
-      minScale: 0.5,
-      contain: 'outside',
-      step: 1.5, // Zoom increment per mousewheel/pinch event
-      friction: 0.15, // Drag deceleration (lower = slower/more resistance)
-    });
-
-    zoomLevel.value = 1;
-
-    // Listen to zoom changes
-    image.value.addEventListener('panzoomchange', () => {
-      if (panzoomInstance) {
-        zoomLevel.value = panzoomInstance.getScale();
-      }
-    });
-
-    // Add mousewheel support. Removed again in destroyPanzoom: every image load
-    // creates a new instance, and a stale listener would zoom a second time.
-    wheelContainer = imageContainer.value;
-    wheelContainer.addEventListener('wheel', panzoomInstance.zoomWithWheel);
-  } catch (error) {
-    console.error('Error initializing Panzoom:', error);
-  }
-};
-
-const destroyPanzoom = () => {
-  if (panzoomInstance) {
-    wheelContainer?.removeEventListener('wheel', panzoomInstance.zoomWithWheel);
-    wheelContainer = null;
-    try {
-      panzoomInstance.destroy();
-    } catch (error) {
-      console.warn('Error destroying Panzoom:', error);
-    }
-    panzoomInstance = null;
-  }
-};
 
 async function downloadImage() {
   if (!props.imageData) return;
@@ -313,13 +261,6 @@ async function downloadImage() {
     filePrefix: 'TNS',
   });
 }
-
-const onImageLoad = () => {
-  nextTick(() => {
-    destroyPanzoom();
-    initializePanzoom();
-  });
-};
 
 function browse(step) {
   if (step < 0 && props.hasPrevious) emits('previous');
@@ -333,9 +274,9 @@ function onKeydown(event) {
   browse(event.key === 'ArrowLeft' ? -1 : 1);
 }
 
-// Swipe to browse, only unzoomed: zoomed in, a drag pans the image. Panzoom stops
-// pointerdown from bubbling, hence the capture listener on the container; up and
-// cancel are watched on the window so a release outside the image is not lost.
+// Swipe to browse, only unzoomed: zoomed in, a drag pans the image, and with the loupe on it
+// moves the loupe. Panzoom stops pointerdown from bubbling, hence the capture listener on the
+// container; up and cancel are watched on the window so a release outside the image is not lost.
 const activePointers = new Set();
 let swipeStart = null;
 
@@ -344,7 +285,7 @@ function onSwipeStart(event) {
   activePointers.add(event.pointerId);
   // A second finger makes it a pinch, which never browses.
   swipeStart =
-    activePointers.size === 1 && zoomLevel.value <= 1.05
+    activePointers.size === 1 && zoomLevel.value <= 1.05 && !loupeState.value.active
       ? { x: event.clientX, y: event.clientY }
       : null;
 }
@@ -382,11 +323,18 @@ const { displayUrl } = useRawStretch(
   { releaseOnChange: true, releaseOnUnmount: true }
 );
 
+// Statistics of the loupe's region, shown next to the loupe and marked on the histogram
+const { panel: regionStatsPanel } = useRegionStats(
+  () => (props.showModal ? props.imageData : null),
+  () => props.rawSource,
+  loupeState
+);
+
 watch(
   () => props.showModal,
   (newVal) => {
     if (!newVal) {
-      destroyPanzoom();
+      zoomLevel.value = 1;
       // Closing drops the stretch and the raw data; reopening starts from the original.
       histogramStore.clearImageCache(props.imageData);
       showHistogram.value = false;
@@ -395,69 +343,15 @@ watch(
 );
 
 // Android: the back button/gesture closes the open image instead of navigating the router
-// back to the previous page. A registered listener replaces Capacitor's default.
-let backButtonHandle = null;
-let backButtonWanted = false;
-async function bindBackButton(bind) {
-  backButtonWanted = bind;
-  if (!bind) {
-    backButtonHandle?.remove();
-    backButtonHandle = null;
-    return;
-  }
-  if (backButtonHandle || Capacitor.getPlatform() !== 'android') return;
-  const handle = await CapacitorApp.addListener('backButton', closeModal);
-  // The modal may have closed while the listener was being registered.
-  if (!backButtonWanted || backButtonHandle) handle.remove();
-  else backButtonHandle = handle;
-}
-
-watch(
-  () => props.showModal,
-  (open) => bindBackButton(open),
-  { immediate: true }
-);
+// back to the previous page.
+useBackButton(() => props.showModal, closeModal);
 
 onBeforeUnmount(() => {
   bindBrowseListeners(false);
-  bindBackButton(false);
-  destroyPanzoom();
 });
 </script>
 
 <style scoped>
-.modal-container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-
-.image-container {
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.image-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  cursor: move;
-}
-
-img {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
 button[aria-label='Schließen'] {
   z-index: 70;
 }

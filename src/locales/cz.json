@@ -21,7 +21,8 @@
     "collapse": "Sbalit",
     "drag": "Přetáhnout",
     "showImage": "Zobrazit snímek",
-    "onOff": "Zap/Vyp"
+    "onOff": "Zap/Vyp",
+    "technicalDetails": "Technické podrobnosti"
   },
   "general": {
     "cancel": "Zrušit",
@@ -144,7 +145,19 @@
     "installAnyway": "Přesto nainstalovat",
     "upToDateNewer": "Vaše nainstalovaná verze ({current}) je novější než poslední vydání zvoleného kanálu ({version}). Přesto můžete nainstalovat {version}, například pro návrat na stabilní verzi.",
     "installVersion": "Nainstalovat {version}",
-    "checkFailedTitle": "Kontrola aktualizací selhala"
+    "checkFailedTitle": "Kontrola aktualizací selhala",
+    "installedVersion": "Nainstalovaná verze",
+    "browserHint": "V prohlížeči aplikaci poskytuje plugin Touch'N'Stars a aktualizuje se společně s ním.",
+    "appHint": "Aplikace v tomto zařízení.",
+    "pinsHint": "Software v počítači u dalekohledu. Aktualizuje se odděleně od aplikace a potřebuje tam připojení k internetu.",
+    "upToDate": "Aktuální",
+    "versionAvailable": "K dispozici je verze {version}",
+    "notChecked": "Zatím nezkontrolováno",
+    "pinsCheckFailed": "Aktualizace se nepodařilo zkontrolovat. Počítač u dalekohledu k tomu potřebuje internet.",
+    "pinsNoticeTitle": "Aktualizace pro PINS",
+    "pinsNotice": "PINS v počítači u dalekohledu se aktualizuje odděleně od aplikace. Čekající aktualizace: {count}",
+    "show": "Zobrazit",
+    "log": "Protokol"
   },
   "setup": {
     "welcome": "Vítá Vás Touch'N'Stars",
@@ -168,6 +181,69 @@
     "mountNotConnected": "Montáž není připojena"
   },
   "components": {
+    "overview": {
+      "tabs": {
+        "now": "Nyní",
+        "history": "Průběh",
+        "images": "Snímky"
+      },
+      "ready": "Připraveno ke startu",
+      "rigReady": "Vybavení je připraveno",
+      "notReady": "Zkontrolovat před startem",
+      "allConnected": "Všechna zařízení jsou připojena.",
+      "devicesMissing": "Nepřipojeno: {names}",
+      "darkFrom": "tma od {time}",
+      "dark": "je tma",
+      "noSteps": "Sekvence je zatím prázdná.",
+      "takesAbout": "Potrvá asi {time}",
+      "takesAtMost": "Potrvá nejvýše {time}",
+      "openEnd": "Sekvence sama rozhodne, kdy skončí.",
+      "openSequence": "Otevřít sekvenci",
+      "doneAbout": "hotovo asi v {time}",
+      "doneBy": "hotovo nejpozději v {time}",
+      "pass": "průchod {pass} z {passes}",
+      "until": "do {time}",
+      "notGuiding": "Sekvence běží bez guidingu.",
+      "flip": "Meridian flip za",
+      "flipAt": "kolem {time}",
+      "flipMissing": "není v sekvenci",
+      "coolingTarget": "Cíl {temp} °C",
+      "noPicture": "Zde se objeví první snímek.",
+      "pictureFailed": "Nejnovější snímek se nepodařilo načíst.",
+      "noStars": "na posledním snímku nejsou hvězdy",
+      "hfrOthers": "šedě: ostatní filtry",
+      "tonight": "Dnes v noci",
+      "pictures": "Snímky: {count} | Snímky: {count}",
+      "finished": "Sekvence je hotová",
+      "finishedHint": "Teď je nejlepší chvíle na flaty: kameru a zaostření nech, jak jsou.",
+      "darkIn": "tma za {time}",
+      "dusk": "soumrak {time}",
+      "dawn": "svítání {time}",
+      "steps": {
+        "devices": "Zařízení",
+        "mount": "Montáž",
+        "safety": "Bezpečnostní monitor",
+        "guider": "Navádění",
+        "noGuiding": "Sekvence nespouští pointaci.",
+        "unparksItself": "Zaparkovaná. Sekvence ji odparkuje.",
+        "coolsItself": "Sekvence kameru zchladí.",
+        "focusLater": "Jakmile budou vidět hvězdy",
+        "polar": "Jednou po každém postavení"
+      },
+      "startsAtDusk": "Pokud začne za tmy",
+      "startsNow": "Pokud začne teď"
+    },
+    "navMore": {
+      "prepare": "Příprava",
+      "plan": "Výběr cíle",
+      "capture": "Focení",
+      "after": "Flaty a kontrola",
+      "system": "Systém a nástroje",
+      "edit": "Přizpůsobit",
+      "editDone": "Hotovo",
+      "editTitle": "Přizpůsobit lištu",
+      "inBar": "V liště"
+    },
     "instanceDetection": {
       "autoDetectionTitle": "Automatické vyhledání",
       "scanButton": "Prohledat",
@@ -202,11 +278,7 @@
       "discoveryPermissionHintWrapper": "{message} Zkontrolujte, zda má aplikace v nastavení systému přístup k místní síti / k zařízením v blízkosti."
     },
     "framing": {
-      "pageTitle": "Framing Asistent",
       "missingEquipmentSettings": "Chybí nastavení vybavení: prosím nastavte ohniskovou vzdálenost a velikost pixelu v Nastavení → Vybavení, aby byl FOV kamery správně vypočítán.",
-      "confirmSetTargetTitle": "Potvrzení Výběru Cíle",
-      "confirmSetTargetMessage": "Jste si jisti, že chcete tento cíl nastavit jako součást sekvence?",
-      "useNinaCache": "Využití mezipaměti @:{'general.backendName'} pro cílový obraz",
       "setSequnceTarget": "Nastavit jako cíl sekvence",
       "sequenceTargetPicker": {
         "title": "Cíl sekvence",
@@ -219,30 +291,21 @@
         "addFailed": "Nový cíl nebyl přidán do sekvence",
         "template": "Nový cíl podle",
         "copyOf": "Kopie {name} (stejné expozice)",
-        "emptyTarget": "Prázdný cíl (bez expozic)"
+        "emptyTarget": "Prázdný cíl (bez expozic)",
+        "addPanels": "Přidat panely ({count})",
+        "mosaicHint": "Každý panel se stane samostatným cílem, všechny se stejnými expozicemi (počet panelů: {count}). Snímají se jeden po druhém, takže potřebný čas je {count}× delší než u jednoho panelu.",
+        "panelsAdded": "Přidané panely: {count}.",
+        "panelsIncomplete": "Přidané panely: pouze {added} z {count}."
       },
       "search": {
         "title": "Hledat",
-        "placeholder": "Zadejte hledaný výraz...",
-        "objectTypes": {
-          "Planet": "Planeta",
-          "Comet": "Kometa",
-          "StellariumObject": "Objekt",
-          "Star": "Hvězda",
-          "Moon": "Měsíc"
-        }
-      },
-      "fovSettings": {
-        "rotationAngle": "Natočení kamery",
-        "fov": "Zorné Pole"
+        "placeholder": "Zadejte hledaný výraz..."
       },
       "getImageRotation": {
         "startCapture": "Určení rotace z kamerya",
         "SolveRun": "Astrometrie",
         "SolveError": "Chyba při řešení snímku"
       },
-      "moveRotator": "Otáčení kamery",
-      "infoTargetImage": "Pokud se snímek zobrazuje pouze černě, je nutné v @:{'general.backendName'} nastavit „Offline Mapa Oblohy“ nebo deaktivovat možnost „Použít @:{'general.backendName'} Mezipamět",
       "useCenter": "Střed",
       "useRotate": "Rotace",
       "skyChart": {
@@ -264,25 +327,66 @@
         "preserveAlignmentHelp": "Zachovat zarovnání",
         "preserveAlignmentHelpText": "Opravuje úhel natočení pro každý panel samostatně. Protože je nebeská sféra zakřivená, panely na okraji velké mozaiky mají mírně odlišnou orientaci oblohy než středový panel. Pokud je tato možnost povolena, rotátor se před každým panelem nastaví tak, aby byly všechny panely identicky zarovnány (např. na sever nahoru). Bez rotátoru tuto možnost deaktivujte – malá nesouosost ve švech panelu je obvykle automaticky opravena pomocí stohovacího softwaru.",
         "panels": "panely",
-        "setMosaicTargets": "Stanovte si mozaikové cíle",
-        "panelsSet": "panely nastavené v pořadí",
         "willBeSaved": "panely budou uloženy jednotlivě"
-      },
-      "customTarget": "Vlastní cíl",
-      "solvedRotation": {
-        "short": "vyřešeno",
-        "tooltip": "Rotace kamery z posledního úspěšného plate solve"
       },
       "rotationRuler": {
         "label": "Úhel rotace",
         "reset": "Obnovit"
-      },
-      "deprecated": "Framing Asistent bude v některé z příštích verzí odstraněn. Všechny důležité funkce už najdete ve SkyAtlasu. K plánování snímků proto od teď používejte SkyAtlas."
+      }
     },
     "tutorial": {
       "previous": "Předchozí",
       "next": "Další",
-      "skip": "Přeskočit Tutoriál"
+      "skip": "Přeskočit Tutoriál",
+      "done": "Hotovo",
+      "steps": {
+        "overview": {
+          "title": "Vaše noc na první pohled",
+          "text": "Přehled ukazuje, co před startem ještě chybí, zda sekvence běží dobře a kdy skončí. „@:{'components.overview.tabs.history'}“ a „@:{'components.overview.tabs.images'}“ ukazují, jaká noc byla."
+        },
+        "navigation": {
+          "title": "Jak se vyznat",
+          "text": "Na liště jsou stránky, které potřebujete nejčastěji, vše ostatní je pod „@:{'nav.more'}“. V nastavení si můžete zvolit položky a jejich pořadí."
+        },
+        "rig": {
+          "title": "Jak se vyznat",
+          "text": "„@:{'nav.today'}“ je přehled, „@:{'nav.sky'}“ je SkyAtlas a „@:{'nav.plan'}“ je sekvence. Pod „@:{'nav.rig'}“ najdete svá zařízení, nástroje a nastavení."
+        },
+        "equipment": {
+          "title": "Připojte svá zařízení",
+          "text": "Stránka vybavení ukazuje všechna zařízení vašeho profilu. Připojte je všechna najednou nebo po jednom; klepnutím na zařízení otevřete jeho výběr a nastavení."
+        },
+        "home": {
+          "title": "Krok za krokem",
+          "text": "Úvodní stránka vás provede večerem, od připojení až po poslední snímek. Vždy ukazuje další krok."
+        },
+        "atlas": {
+          "title": "Vyberte cíl",
+          "text": "Vyhledejte objekt ve SkyAtlasu a podívejte se, zda se vejde do vašeho snímku. Odtud na něj můžete namířit montáž nebo ho přidat do plánu."
+        },
+        "sequence": {
+          "title": "Naplánujte a spusťte",
+          "text": "Sekvence pořizuje snímky za vás: cíle, filtry, expozice a vše mezi tím. Na většinu nocí stačí jednoduché zobrazení, plný editor ukazuje každý krok."
+        },
+        "plan": {
+          "title": "Váš plán",
+          "text": "Plán obsahuje vaše cíle a snímky, které se mají pořídit. Jakmile běží, aplikace ho provede sama."
+        },
+        "statusBar": {
+          "title": "Stále na očích",
+          "text": "Lišta dole ukazuje stav připojených zařízení. Klepnutím na zařízení ho ovládáte, aniž byste opustili stránku. Měsíc zapíná červené světlo do tmy."
+        },
+        "settings": {
+          "title": "Podle vás",
+          "text": "Nastavení má vyhledávání, které najde každou volbu. Tuto prohlídku tam můžete znovu otevřít pod „@:{'components.settings.areas.help'}“."
+        },
+        "equipmentRig": {
+          "text": "Pod „@:{'nav.rig'}“ ukazuje stránka vybavení všechna zařízení vašeho profilu. Připojte je všechna najednou nebo po jednom; klepnutím na zařízení otevřete jeho výběr a nastavení."
+        },
+        "settingsRig": {
+          "text": "Nastavení je pod „@:{'nav.rig'}“ a má vyhledávání, které najde každou volbu. Tuto prohlídku tam můžete znovu otevřít pod „@:{'components.settings.areas.help'}“."
+        }
+      }
     },
     "mountDriverFinder": {
       "searchLabel": "Jakou máte montáž?",
@@ -380,8 +484,8 @@
       "driver": {
         "loading": "Načítání ovladačů…",
         "applying": "Používání ovladače…",
-        "listFailed": "Ovladače se nepodařilo načíst: {message}",
-        "changeFailed": "Ovladač se nepodařilo použít: {message}",
+        "listFailed": "Seznam ovladačů se nepodařilo načíst. Zkus to za chvíli znovu.",
+        "changeFailed": "Ovladač se nepodařilo použít. Zkus to za chvíli znovu.",
         "none": "Žádný ovladač",
         "installMissing": "Ovladač není v seznamu?"
       },
@@ -440,10 +544,10 @@
         "startUpgrade": "Aktualizovat nyní",
         "listHint": "Seznam ukazuje programy sestavy: samotný PINS, ASTAP pro plate solving a pluginy. „Aktualizovat nyní“ je nainstaluje všechny najednou.",
         "upgradeDuration": "Trvá to pár minut, podle připojení k internetu. Sestava mezitím restartuje své služby, nech proto aplikaci otevřenou, dokud nebude hotovo.",
-        "skipHint": "Teď nemá sestava internet nebo nemáš čas? Klepni na „@:{'components.setupWizard.next'}“ a aktualizuj později v „@:{'components.simpleMode.more.system'}“.",
+        "skipHint": "Teď nemá sestava internet nebo nemáš čas? Klepni na „@:{'components.setupWizard.next'}“ a aktualizuj později v „@:{'components.simpleMode.more.settings'}“.",
         "recheck": "Zkontrolovat znovu",
-        "checkFailed": "Hledání aktualizací selhalo: {message}",
-        "upgradeFailed": "Aktualizaci se nepodařilo spustit: {message}"
+        "checkFailed": "Hledání aktualizací teď není dostupné. Vybavení můžeš používat i tak a zkusit to znovu později.",
+        "upgradeFailed": "Aktualizaci se nepodařilo spustit. Vybavení můžeš používat i tak a zkusit to znovu později."
       },
       "mount": {
         "title": "Nastavit montáž",
@@ -492,6 +596,13 @@
         "altitude": "Nadmořská výška",
         "useCurrentLocation": "Použít aktuální polohu",
         "locating": "Zjišťuji vaši polohu…",
+        "gpsErrors": {
+          "insecure": "Prohlížeč sdílí polohu jen přes zabezpečené připojení (https). Zadej souřadnice ručně nebo použij aplikaci Touch'N'Stars.",
+          "denied": "Přístup k poloze byl odepřen. Povol ho v nastavení zařízení nebo prohlížeče, nebo zadej souřadnice ručně.",
+          "disabled": "Určování polohy je na tomto zařízení vypnuté. Zapni ho nebo zadej souřadnice ručně.",
+          "timeout": "Zařízení nenašlo polohu včas. Zkus to znovu, nejlépe venku, nebo zadej souřadnice ručně.",
+          "failed": "Polohu se nepodařilo určit. Zadej souřadnice ručně."
+        },
         "syncDirection": "Když se montáž připojí",
         "save": "Uložit polohu",
         "saving": "Ukládání…",
@@ -693,16 +804,10 @@
     "settings": {
       "title": "Nastavení",
       "general": "Obecné",
-      "tabs": {
-        "connection": "Připojení a poloha",
-        "interface": "Rozhraní",
-        "system": "Systém"
-      },
       "add": "přidat",
       "coordinates": "GPS souřadnice",
       "save": "Uložit",
       "infoSetLocationSync": "Nejprve nastavte synchronizaci polohy na montáž",
-      "connection": "Nastavení připojení",
       "language": "Jazyk",
       "image": {
         "title": "Obrázek",
@@ -763,9 +868,15 @@
         "sequence": "sekvence",
         "phd2": "PHD2"
       },
+      "redLight": {
+        "title": "Červené světlo",
+        "description": "Zobrazí vše červeně, aby vaše oči zůstaly přivyklé tmě. Přepíná ho i měsíc ve stavovém řádku.",
+        "limits": "Klávesnice na obrazovce, systémové lišty a otevřené seznamy si ponechají své barvy. Snižte také jas obrazovky."
+      },
       "keepAwake": {
         "title": "Udržet Obrazovku Aktivní",
-        "description": "Zabraňte usnutí nebo uzamčení zařízení, když je aplikace otevřená."
+        "description": "Zabraňte usnutí nebo uzamčení zařízení, když je aplikace otevřená.",
+        "auto": "Vždy zůstává zapnutá během polárního ustavení a ostření a ještě 5 minut po ručním pohybu montáže."
       },
       "backupRestore": {
         "title": "Zálohování a obnovení",
@@ -806,11 +917,26 @@
         "title": "Vývojářský aktualizační kanál",
         "description": "Přijímá testovací sestavení z vlastního repozitáře vývojáře místo oficiálního."
       },
+      "connectionMode": {
+        "title": "Režim připojení",
+        "legacy": {
+          "title": "Starý: Advanced API",
+          "description": "Stav a příkazy jdou přes Advanced API, které musí být nainstalované."
+        },
+        "compare": {
+          "title": "Porovnání",
+          "description": "Jako starý režim, a rozdíly oproti pluginu Touch'N'Stars se zapisují do logu. Vyžaduje Advanced API a aplikaci otevřenou v popředí."
+        },
+        "v3": {
+          "title": "Nový: plugin Touch'N'Stars",
+          "description": "Stav a příkazy jdou přes plugin Touch'N'Stars, pokud to podporuje."
+        }
+      },
       "showTutorial": "Zobrazit tutoriál",
       "plugins": {
-        "title": "Správa pluginů",
-        "description": "Spravovat nainstalované pluginy",
-        "author": "Autor"
+        "author": "Autor",
+        "active": "Aktivní: {count}",
+        "none": "Žádné pluginy nejsou k dispozici"
       },
       "system": {
         "title": "Systémové ovládání",
@@ -924,8 +1050,7 @@
         "astapDatabaseUnknownError": "Neznámá chyba"
       },
       "equipment": {
-        "title": "Vybavení",
-        "description": "Spravovat nastavení vybavení"
+        "title": "Vybavení"
       },
       "update": "Aktualizace",
       "errors": {
@@ -959,7 +1084,8 @@
       },
       "navbarCustomization": {
         "hint": "Přetažením změníte pořadí. Alespoň jedna stránka kromě Nastavení musí zůstat viditelná.",
-        "title": "Přizpůsobení navigační lišty"
+        "title": "Přizpůsobení navigační lišty",
+        "barHint": "První položky jsou v liště: čtyři na telefonu, na větší obrazovce více. Zbytek je pod „Více“."
       },
       "itemCustomization": {
         "alwaysVisible": "Vždy viditelné",
@@ -1048,7 +1174,43 @@
         "active": "Aktivní",
         "setActive": "Použít tuto sestavu",
         "delete": "Odebrat sestavu"
-      }
+      },
+      "startPage": {
+        "title": "Úvodní stránka",
+        "equipment": "Vybavení"
+      },
+      "areaNavigation": {
+        "title": "Navigace se čtyřmi oblastmi",
+        "description": "Dnes, Obloha, Plán a Technika místo jedné položky na stránku. Všechna zařízení, nástroje a pluginy jsou pak v oblasti Technika."
+      },
+      "overview": {
+        "search": "Hledat nastavení",
+        "empty": "Žádné nastavení nenalezeno.",
+        "all": "Všechna nastavení"
+      },
+      "blocks": {
+        "app": "Aplikace",
+        "rig": "Dalekohled a snímání",
+        "pins": "Zařízení PINS"
+      },
+      "areas": {
+        "interface": "Zobrazení a ovládání",
+        "navigation": "Navigace a stavový řádek",
+        "plugins": "Pluginy",
+        "updates": "Aktualizace",
+        "appUpdate": "Aktualizace aplikace",
+        "help": "Zálohování a nápověda",
+        "guides": "Průvodci",
+        "connection": "Připojení",
+        "location": "Poloha",
+        "image": "Snímky a soubory",
+        "device": "Čas, region, úložiště",
+        "indi": "Ovladače INDI",
+        "software": "Repozitář a pluginy",
+        "upgrade": "Aktualizace PINS",
+        "power": "Restartovat nebo vypnout"
+      },
+      "updatesCount": "Nové: {count}"
     },
     "alpacaDirect": {
       "title": "Nastavení Alpaca Direct",
@@ -1116,7 +1278,6 @@
         "onstepPort": "USB port obsazen montáží"
       },
       "titleWithDevice": "{device}: {problem}",
-      "summary": "Nepřipojeno:",
       "steps": {
         "lost": "Pokud ho nikdo neodpojil úmyslně: zkontroluj, že má napájení a zapojený kabel, a pak ho připoj znovu.",
         "lostNetwork": "Pokud ho nikdo neodpojil úmyslně: zkontroluj, že je zapnuté a ve stejné síti, a pak ho připoj znovu.",
@@ -1226,6 +1387,7 @@
       "disconnectAll": "Odpojit Vše",
       "connectAllError": "Chyba při připojování všech zařízení",
       "disconnectAllError": "Chyba při odpojování všech zařízení",
+      "disconnectAllConfirmation": "Odpojit všechna zařízení? Přeruší se tím běžící sekvence, guiding i expozice. Chlazená kamera se předtím neohřeje.",
       "filter": {
         "name": "FiltračníKolo"
       },
@@ -1347,7 +1509,18 @@
       "pauseSequence": "Pauza",
       "resetSequence": "Resetovat sekvenci",
       "skipToEnd": "Skok na konec",
+      "skipToEndConfirmation": "Přeskočit všechny zbývající kroky a přejít rovnou na konec? Zbývající snímky se nepořídí.",
       "skipCurrentItem": "Přeskočit aktuální položku",
+      "skipShort": "Přeskočit",
+      "filesShort": "Načíst / uložit",
+      "jumpToRunning": "Na běžící krok",
+      "itemStatus": {
+        "running": "Běží",
+        "finished": "Hotovo",
+        "failed": "Selhalo",
+        "skipped": "Přeskočeno",
+        "disabled": "Vypnuto"
+      },
       "manageSequences": "Načíst / uložit sekvence",
       "saveSequenceAs": "Uložit aktuální sekvenci jako",
       "sequenceFolder": "Složka sekvencí",
@@ -1435,13 +1608,18 @@
         "noResults": "Žádné výsledky",
         "recent": "Naposledy použité",
         "recommended": "Doporučené",
-        "addItem": "Přidat položku",
-        "addTrigger": "Přidat spouštěč",
-        "addCondition": "Přidat podmínku",
-        "add": "Přidat",
-        "item": "Položka",
-        "trigger": "Spouštěč",
-        "condition": "Podmínka"
+        "groups": {
+          "camera": "Kamera a snímání",
+          "mount": "Cíl a montáž",
+          "focus": "Ostření a filtry",
+          "guiding": "Pointace",
+          "wait": "Čekání",
+          "flats": "Flaty",
+          "devices": "Zařízení",
+          "flow": "Struktura a nástroje",
+          "plugins": "Pluginy",
+          "all": "Vše"
+        }
       },
       "details": {},
       "hfr": "HFR",
@@ -1452,13 +1630,9 @@
       "monitor": {
         "settings": {
           "title": "Zobrazit nastavení",
-          "showImage": "Zobrazit poslední snímek",
-          "showImageStats": "Zobrazit statistiku posledního snímku",
           "showImgStatsGraph": "Zobrazit HFR-Graf",
           "showTimeline": "Zobrazit časovou osu a statistiky",
           "showGuiderAfGraph": "Zobrazit graf-ostření",
-          "display_status_under_image": "Zobrazit stav pod obrázkem",
-          "sequenceCurrentState": "Zobrazit stav sekvence",
           "imageRotation": "Otočení obrazu"
         }
       },
@@ -1472,7 +1646,6 @@
         "timeDisplay": "Časový Rozsah"
       },
       "running": "BĚŽÍCÍ",
-      "imageHistory": "Historie Snímků",
       "imageHistoryDelete": {
         "button": "Smazat snímek",
         "confirmTitle": "Smazat snímek z disku?",
@@ -1737,6 +1910,9 @@
         "slewDomeAzimuth": {
           "azimuth": "Azimut"
         },
+        "startLivestacking": {
+          "viewOff": "Stránka Livestack v aplikaci je vypnutá. Bez ní tu stack neuvidíte."
+        },
         "stackFlats": {
           "waitForStack": "Počkat na stackování"
         },
@@ -1872,6 +2048,7 @@
         "estimateHint": "Odhad z počtu × doby expozice plus asi 5 s na snímek pro stažení a uložení. Najetí, centrování a ostření nejsou zahrnuty.",
         "finishAt": "Hotovo v",
         "globalTriggers": "Globální",
+        "runSettings": "Obecná nastavení a start",
         "start": "Start",
         "end": "Konec",
         "nothing": "Nic",
@@ -1978,7 +2155,6 @@
     },
     "mount": {
       "title": "Montáž",
-      "slew": "Přejezd",
       "skyChart": {
         "title": "Aktuální pozice montáže",
         "parked": "Montáž je zaparkovaná, takže není co zobrazit."
@@ -2004,7 +2180,6 @@
         "home": "Domov",
         "set_as_park": "Nastavit jako park",
         "trackingMode": "Režim Sledování",
-        "manuellControl": "Ruční Ovládání",
         "slewRate": "Rychlost pohybu",
         "siderial": "Hvězdný",
         "sync_coordinates_to_mount": "Synchronizace souřadnic s montáží",
@@ -2017,10 +2192,15 @@
         "reverse_axis": "Směr os",
         "slewRateDriverControlled": "Rychlost přejezdu řídí ovladač",
         "slewRateUnavailable": "Pro nastavení rychlosti přejezdu připoj montáž",
-        "parkedNotice": "Montáž je zaparkovaná — pro změnu režimu sledování ji odparkujte",
+        "slewRateNotReported": "Rychlosti přejezdu montáže se nepodařilo načíst",
         "parkedShort": "Montáž je zaparkovaná",
         "parkedHint": "Pro ruční pohyb montáž odparkujte",
+        "stopSlewAndSequence": "Zastavit přejezd i sekvenci",
         "confirmParkMessage": "Zaparkovat montáž? Tím se zastaví sledování a montáž se přesune do parkovací polohy.",
+        "confirmHomeTitle": "Přejít do výchozí polohy",
+        "confirmHomeMessage": "Přesunout montáž do výchozí polohy? Opustí tím aktuální cíl.",
+        "confirmSetParkTitle": "Nastavit parkovací polohu",
+        "confirmSetParkMessage": "Použít aktuální polohu jako parkovací? Předchozí bude přepsána.",
         "confirmParkTitle": "Zaparkovat montáž"
       },
       "info": {
@@ -2321,13 +2501,9 @@
     },
     "guider": {
       "notConnected": "Připojte pointaci",
-      "start": "Spustit",
-      "startWithCal": "Spustit s kalibarcí",
       "stop": "Zastavit",
       "rms_error": "RMS Chyba",
       "title": "Navádění",
-      "running": "PROBÍHÁ",
-      "statusLabel": "Stav",
       "settings": "Nastavení guideru",
       "clearGraph": "Vymazat graf",
       "clearGraphConfirm": "Vymazat historii kroků pointace? Graf začne prázdný a pointace poběží dál.",
@@ -2354,11 +2530,6 @@
       "guidingStartTimeout": "Časový limit spuštění guidingu (s)",
       "roiPercentage": "Procento ROI pro nalezení vodicí hvězdy (%)",
       "status": {
-        "looping": "Smyčka",
-        "lostLock": "Ztracená hvězda",
-        "guiding": "Vedení",
-        "stopped": "Zastaveno",
-        "calibrating": "Kalibrace",
         "unknown": "Neznámé"
       },
       "calibrationAssistant": {
@@ -2527,8 +2698,8 @@
         "imageGammaHint": "Nízké = silněji roztaženo, Vysoké = lineární",
         "reviewCalibration": "Zkontrolujte kalibraci",
         "starComponents": {
-          "hide": "Skrýt hvězdné komponenty",
-          "show": "Zobrazit hvězdné komponenty"
+          "show": "Zobrazit hvězdu",
+          "hide": "Skrýt hvězdu"
         },
         "applyStep": "Použít",
         "calculatedStep": "Vypočtený krok",
@@ -2637,7 +2808,8 @@
           "settings": "Nastavení",
           "dashboard": "Navádění",
           "coach": "Coach",
-          "incidents": "Incidenty"
+          "incidents": "Incidenty",
+          "analysis": "Analýza"
         },
         "strip": {
           "dismissError": "Skrýt tuto chybu",
@@ -2722,17 +2894,16 @@
             "South": "kolo J",
             "Floating": "kolo volně",
             "Unknown": "kolo ?"
-          }
+          },
+          "details": "Všechny hodnoty",
+          "weakStar": "Naváděcí hvězda je slabá (SNR {snr}). Pomůže delší expozice nebo vyšší zisk, příčinou mohou být mraky."
         },
         "controls": {
-          "loop": "Smyčka",
           "stop": "Stop",
-          "guide": "Navádět",
           "calibrate": "Kalibrovat",
           "pause": "Pozastavit",
           "resume": "Pokračovat",
           "dither": "Dither",
-          "clearCalibration": "Vymazat kalibr.",
           "ditherTitle": "Dither",
           "ditherPixels": "Hodnota (pixely navádění)",
           "ditherRaOnly": "Jen RA",
@@ -2782,7 +2953,7 @@
           "stretch_high": "Vysoké",
           "overlay": "Zobrazit/skrýt překryv hvězd",
           "resetZoom": "Obnovit přiblížení",
-          "noFrame": "Zatím žádný snímek navádění. Stiskněte Smyčka pro spuštění expozic.",
+          "noFrame": "Zatím žádný snímek navádění. „Jen snímat“ spustí expozice.",
           "imageFailed": "Načtení snímku navádění selhalo",
           "starCount": "{count} hvězd",
           "age": "před {seconds} s",
@@ -2817,18 +2988,18 @@
             "useStar": "Navádět na této hvězdě",
             "useStarHere": "Navádět na hvězdě zde",
             "waiting": "Vybírá se na dalším snímku…",
-            "done": "Naváděcí hvězda vybrána (vedlejší hvězdy kolem ní: {count}). Stiskněte Navádět pro spuštění navádění.",
+            "done": "Naváděcí hvězda vybrána (vedlejší hvězdy kolem ní: {count}). Nyní můžete spustit navádění.",
             "close": "Zavřít",
             "unavailable": {
-              "guiding": "Zastavte navádění a stiskněte Smyčka, abyste vybrali jinou naváděcí hvězdu.",
-              "notLooping": "Stiskněte Smyčka pro výběr naváděcí hvězdy.",
+              "guiding": "Chcete-li vybrat jinou naváděcí hvězdu, zastavte navádění a klepněte na „Jen snímat“.",
+              "notLooping": "Chcete-li vybrat naváděcí hvězdu, klepněte na „Jen snímat“.",
               "coach": "Není možné, dokud běží Guiding Coach."
             },
             "errors": {
               "NoStar": "Tam není použitelná hvězda. Klepněte přesně na hvězdu; velmi slabé hvězdy použít nelze.",
               "NearEdge": "Tato hvězda je příliš blízko okraje snímku, aby ji šlo sledovat.",
               "Busy": "Navádění je zaneprázdněno (navádění, kalibrace nebo Guiding Coach). Nejprve zastavte navádění.",
-              "NotLooping": "Nejprve stiskněte Smyčka: naváděcí hvězda se vybírá na snímku ze smyčky.",
+              "NotLooping": "Nejprve klepněte na „Jen snímat“: naváděcí hvězda se vybírá, když kamera snímá.",
               "Cancelled": "Nevybráno: smyčka se zastavila nebo byla mezitím vybrána jiná hvězda.",
               "TimedOut": "Nepřišel žádný nový snímek navádění. Exponuje naváděcí kamera ještě?"
             }
@@ -3270,7 +3441,7 @@
             "Guiding": "Navádění",
             "Algorithms": "Algoritmy",
             "Calibration": "Kalibrace",
-            "Dither": "Dither",
+            "Dither": "Dither a ustálení",
             "Safety": "Bezpečnost",
             "Incidents": "Incidenty"
           },
@@ -3323,19 +3494,19 @@
             "PulseOutput": "Výstup navádění",
             "MultiStar": "Navádění na více hvězd",
             "MaxStars": "Max. naváděcích hvězd",
-            "MinSnr": "Min. SNR hvězdy",
-            "SearchRegion": "Oblast hledání",
-            "MinHfd": "Min. HFD hvězdy",
-            "MaxHfd": "Max. HFD hvězdy",
-            "MassChangeEnabled": "Detekce změny hmotnosti hvězdy",
-            "MassChangeThreshold": "Práh změny hmotnosti",
-            "PrimaryDropoutFallback": "Navádět dál podle vedlejších hvězd",
+            "MinSnr": "Nejmenší signál hvězdy (SNR)",
+            "SearchRegion": "Oblast hledání kolem hvězdy",
+            "MinHfd": "Nejmenší velikost hvězdy (HFD)",
+            "MaxHfd": "Největší velikost hvězdy (HFD)",
+            "MassChangeEnabled": "Zjišťovat náhlé změny jasnosti",
+            "MassChangeThreshold": "Povolená změna jasnosti",
+            "PrimaryDropoutFallback": "Navádět dál podle jiných hvězd",
             "SaturationAdu": "Úroveň přesycení (ADU)",
             "RaAlgorithm": "Algoritmus RA",
             "RaAggression": "Agresivita RA",
             "RaHysteresis": "Hystereze RA",
             "RaLowpass2Aggressiveness": "Agresivita Lowpass2 RA",
-            "RaMinMove": "Min. pohyb RA",
+            "RaMinMove": "Nejmenší korekce RA",
             "RaCorrectionPace": "Tempo korekce RA",
             "PeriodicErrorPrediction": "Předpověď periodické chyby",
             "WormPeriodUnit": "Šnek RA zadat v",
@@ -3347,28 +3518,28 @@
             "DecHysteresis": "Hystereze Dec",
             "DecLowpass2Aggressiveness": "Agresivita Lowpass2 Dec",
             "DecFastSwitch": "Rychlé přepnutí Dec",
-            "DecMinMove": "Min. pohyb Dec",
+            "DecMinMove": "Nejmenší korekce Dec",
             "DecCorrectionPace": "Tempo korekce Dec",
-            "DecGuideMode": "Režim navádění Dec",
+            "DecGuideMode": "Směry Dec",
             "MaxRaDurationMs": "Max. pulz RA",
             "MaxDecDurationMs": "Max. pulz Dec",
             "MinPulseMs": "Min. pulz",
             "SimultaneousPulses": "Současné pulzy RA a Dec",
             "BacklashCompensation": "Kompenzace vůle v Dec",
             "BacklashPulseMs": "Pulz kompenzace vůle v Dec",
-            "PulseModel": "Model pulzů",
+            "PulseModel": "Učit se účinek pulzů z ditherů",
             "CalibrationStepMs": "Krok kalibrace",
             "ReuseCalibration": "Znovu použít kalibraci",
-            "AssumeOrthogonal": "Předpokládat kolmost Dec",
-            "DecCompensation": "Kompenzace deklinace",
+            "AssumeOrthogonal": "Předpokládat pravý úhel mezi RA a Dec",
+            "DecCompensation": "Přizpůsobit deklinaci",
             "DecFlipRequired": "Otočit Dec po flipu přes poledník",
-            "VerifyDecAfterFlip": "Samokontrola Dec po flipu",
+            "VerifyDecAfterFlip": "Zkontrolovat Dec po meridian flipu",
             "RotatorTurnsGuideCamera": "Rotátor otáčí naváděcí kamerou",
             "DitherMode": "Režim ditheru",
             "DitherScale": "Měřítko ditheru",
             "FastRecenter": "Rychlé vystředění po ditheru",
-            "ReacquireTimeoutSec": "Časový limit ztracené hvězdy",
-            "MaxPulseDutyPercent": "Max. zátěž korekcí",
+            "ReacquireTimeoutSec": "Hledat ztracenou hvězdu po dobu",
+            "MaxPulseDutyPercent": "Nejvyšší podíl času korekcí",
             "PauseWhenSlewing": "Pozastavit při přesunu montáže",
             "PauseWhenTrackingOff": "Pozastavit při vypnutém sledování",
             "SaveGuideLog": "Zapisovat log navádění",
@@ -3451,6 +3622,29 @@
           "warnings": {
             "backlashModelNeedsPredictive": "Model vůle funguje jen s algoritmem Dec Predictive; nyní se používá pevný pulz. Chcete-li ho použít, nastavte v tomto nastavení „Algoritmus Dec“ na Predictive.",
             "wormPeriodOutOfRange": "Mimo rozsah 180 až 1200 s: naváděč tuto periodu nepoužije a zjistí ji z naváděcích snímků."
+          },
+          "automatic": "Automaticky",
+          "changedCount": "Změněno: {count}",
+          "changed": "Liší se od výchozí hodnoty",
+          "axes": {
+            "ra": "RA",
+            "dec": "Dec",
+            "both": "Obě osy"
+          },
+          "settle": "Ustálení",
+          "axisLabels": {
+            "algorithm": "Algoritmus",
+            "aggression": "Agresivita",
+            "hysteresis": "Hystereze",
+            "lowpass2": "Agresivita Lowpass2",
+            "minMove": "Nejmenší korekce",
+            "correctionPace": "Tempo korekce",
+            "maxPulse": "Nejdelší pulz",
+            "guideMode": "Směry",
+            "fastSwitch": "Rychle měnit směr",
+            "backlashCompensation": "Kompenzovat vůli",
+            "backlashPulse": "Pulz kompenzace vůle",
+            "backlashModel": "Model vůle"
           }
         },
         "darks": {
@@ -4340,8 +4534,23 @@
             "learnedTakeUps": "Na kolika průjezdech vůlí se naučené hodnoty zakládají. Starší se počítají méně, takže model sleduje vůli, která se během noci mění. Čím vyšší číslo, tím spolehlivější naučená vůle.",
             "lastCompensation": "O kolik model prodloužil poslední korekci Dec, aby projel vůli, která na té straně ještě zbývala. 0 ms znamená, že kolo už se opíralo o správnou stranu."
           }
+        },
+        "progress": {
+          "settling": "Ustálení: {distance} px, {time}/{settleTime} s",
+          "settled": "Ustáleno",
+          "calibrating": "Kalibrace: {step}",
+          "starting": "Kalibrace začíná",
+          "complete": "Kalibrace dokončena",
+          "step": "{direction}, krok {step}",
+          "stepDistance": "{direction}, krok {step} ({distance} px)",
+          "clearing": "Vymezování vůle, krok {step}",
+          "play": "Měření vůle v Dec, {direction} {ms} ms",
+          "playMeasured": "Vůle v Dec změřena",
+          "playNotMeasured": "Vůle v Dec nezměřena: {reason}"
         }
-      }
+      },
+      "calibrateAndStart": "Kalibrovat a spustit",
+      "onlyPictures": "Jen snímat"
     },
     "guideCamera": {
       "title": "Pointační kamera",
@@ -4391,24 +4600,31 @@
       "move": "Pohyb",
       "start_autofocus": "Spustit AutoOstření",
       "cancel_autofocus": "Zrušit AutoOstření",
-      "autofocus_graph": "AutoOstření graf",
-      "autofocus_error": "AutoOstření chyba",
       "please_connect_focuser": "Připojte ostření",
       "current_position": "Současná pozice:",
-      "temperature": "Teploty:",
       "moving": "V pohybu",
-      "stopped": "Zastaveno",
       "autofocus_active": "AutoOstření aktivní",
       "autofocus": "AutoOstření",
       "last_autofocus": "Poslední AutoOstření",
-      "graph": {
-        "measurePoints": "Měřicí body",
-        "quadraticTrendline": "Kvadratická spojnice trendu",
-        "hyperbolicTrendline": "Hyperbolická spojnice trendu",
-        "quadraticMin": "Kvadratické minimum",
-        "hyperbolicMin": "Hyperbolické minimum",
-        "value": "Hodnota",
-        "invalidDate": "Neplatné datum"
+      "run": {
+        "firstPoint": "První bod se objeví po prvních expozicích",
+        "noPoints": "Nebyly změřeny žádné body",
+        "start": "Měří se výchozí hodnota",
+        "point": "Bod {current} z přibližně {total}",
+        "check": "Kontroluje se výsledek",
+        "moving": "Fokusér se pohybuje",
+        "position": "Poloha",
+        "lastHfr": "Poslední HFR",
+        "bestHfr": "Nejlepší HFR",
+        "found": "Zaostření nalezeno",
+        "before": "Předtím",
+        "change": "Změna",
+        "duration": "Doba trvání",
+        "notFound": "Zaostření nenalezeno",
+        "goesBack": "Fokusér se vrací do původní polohy.",
+        "goesBackTo": "Fokusér se vrací na {position}.",
+        "log": "Zprávy",
+        "bySequence": "Toto AutoOstření provádí sekvence. Ukončíte ho pozastavením sekvence."
       },
       "settings": {
         "AutoFocusInitialOffsetSteps": "Kroky počátečního posunu",
@@ -4461,7 +4677,8 @@
         "cropCardTitle": "Oblast snímku a počet hvězd",
         "cropCardHf": "Hocus Focus používá tento ořez při každém měření hvězd, včetně vlastního automatického zaostřování, dokud je zapnuto 'Použít oříznutí automatického zaostření'. Limit nejjasnějších hvězd platí i pro jeho automatické zaostřování.",
         "starDetectionTitle": "Detekce hvězd (Hocus Focus)",
-        "starDetectionHf": "Jak Hocus Focus hledá a měří hvězdy v každém snímku."
+        "starDetectionHf": "Jak Hocus Focus hledá a měří hvězdy v každém snímku.",
+        "filterOffsetsOff": "Dokud je to vypnuté, N.I.N.A. nepoužívá posuny zaostření filtrů."
       },
       "indi": {
         "settings": "Nastavení zaostřovače"
@@ -5281,51 +5498,95 @@
             "unsteady": "Velikost hvězd mezi snímky skákala. Počkej na klidnější podmínky a změř znovu."
           }
         }
+      },
+      "ready": "Připraveno",
+      "stop": "Zastavit",
+      "goTo": "Přejít na…",
+      "moveLocked": "Během AutoOstření nelze ostřením pohybovat ručně.",
+      "last": {
+        "none": "AutoOstření zatím neproběhlo",
+        "since": "Od té doby",
+        "details": "Podrobnosti"
       }
     },
     "dome": {
       "title": "Kopule",
       "azimuth": "azimut",
-      "slewing": "otáčení",
-      "slewing_stopped": "otáčení se zastavilo",
-      "following": "sledování",
-      "following_stopped": "sledování zastaveno",
-      "at_home": "Domů",
-      "not_at_home": "Není v domovské poloze",
-      "park": "parkovat",
-      "unpark": "odparkovat",
       "shutter_close": "štěrbina zavřená",
       "shutter_open": "štěrbina otevřená",
       "control": {
         "open": "Otevřít štěrbinu",
         "close": "Zavřít štěrbinu",
-        "stop": "Zastavit pohyb štěrbiny",
         "errors": {
           "open": "Chyba při otevření štěrbiny",
           "close": "Chyba při zavření štěrbiny",
           "stop": "Chyba v zastavení štěrbiny",
           "park": "Chyba Park",
           "sync": "Chyba synch.",
-          "stop_slew": "Chyba zastavení přejezdu",
           "slew": "Chyba při otáčení kopule",
           "home": "Chyba home",
-          "follow": "Chyba sledování dalekohledu"
+          "follow": "Chyba sledování dalekohledu",
+          "set_park": "Chyba při nastavení parkovací polohy"
         },
-        "slew": "Přejezd",
-        "slew_label": "Přejet na stupně",
+        "slew": "Otočit",
+        "slew_label": "Otočit na azimut (°)",
         "follow": "Kopule sleduje dalekohled",
         "sync": "Synchronizace s dalekohledem",
         "park": "Park",
-        "home": "Domov"
+        "home": "Domov",
+        "stop_all": "Zastavit",
+        "set_park": "Nastavit parkovací polohu"
       },
       "please_connect_dome": "Připojte kopuli",
-      "is_sync": "Synch",
-      "not_sync": "Není synch.",
       "indi": {
         "settings": "Nastavení kopule"
-      }
+      },
+      "shutter_opening": "Štěrbina se otevírá …",
+      "shutter_closing": "Štěrbina se zavírá …",
+      "shutter_error": "Štěrbina hlásí chybu",
+      "shutter_unknown": "Poloha štěrbiny není známa",
+      "turning": "Otáčí se",
+      "standing": "Neotáčí se",
+      "in_home": "V domovské poloze",
+      "parked": "Zaparkovaná",
+      "shutter_unanswered": "Štěrbina se nepohybuje. N.I.N.A. to možná odmítla: nebezpečné počasí, bezpečnostní monitor není připojen, montáž není zaparkovaná nebo připojená. Důvod najdete v N.I.N.A.",
+      "unanswered": "Kopule nehlásí žádný pohyb. Důvod najdete v N.I.N.A.",
+      "follow_needs_shutter": "N.I.N.A. dovolí kopuli sledovat jen při otevřené štěrbině.",
+      "follow_needs_mount": "Kopule může sledovat, jen když je připojená montáž.",
+      "follow_needs_radius": "N.I.N.A. dovolí kopuli sledovat, jen když zná její poloměr. Zadej ho v části „Rozměry“.",
+      "geometry": {
+        "title": "Rozměry",
+        "hint": "N.I.N.A. z nich počítá, kde má být otvor. Délky v mm.",
+        "radius": "Poloměr kopule (mm)",
+        "radius_help": "Od středu k okraji kopule, měřeno u základny.",
+        "gem_axis": "Délka deklinační osy (mm)",
+        "gem_axis_help": "Vzdálenost od osy rektascenze ke středu apertury dalekohledu na paralaktické montáži. U azimutální montáže 0.",
+        "lateral_axis": "Boční posun (mm)",
+        "lateral_axis_help": "U dalekohledů vedle sebe: vzdálenost od sedla ke středu dalekohledu. Kladná hodnota je vpravo při pohledu ve směru dalekohledu.",
+        "east_west": "Montáž východ/západ (mm)",
+        "east_west_help": "Jak daleko je střed montáže od středu kopule. Kladná hodnota je na východ.",
+        "north_south": "Montáž sever/jih (mm)",
+        "north_south_help": "Jak daleko je střed montáže od středu kopule. Kladná hodnota je na sever.",
+        "up_down": "Výška montáže (mm)",
+        "up_down_help": "Jak vysoko je střed montáže nad základnou kopule. Záporná hodnota je pod ní.",
+        "tolerance": "Tolerance azimutu (°)",
+        "tolerance_help": "Kopule se otočí, až když je odchylka otvoru větší než tato hodnota."
+      },
+      "follow_ends_with_stop": "Pokud to zde nelze vypnout, sledování ukončí „Zastavit“.",
+      "follow_aligned": "Otvor je před dalekohledem.",
+      "follow_not_aligned": "Otvor ještě není před dalekohledem.",
+      "slew_ends_follow": "Ruční otočení ukončí sledování.",
+      "stop_hint": "„Zastavit“ zastaví celou kopuli a ukončí sledování.",
+      "confirm_open": "Otevřít nyní štěrbinu kopule?",
+      "confirm_close": "Montáž není zaparkovaná nebo připojená. Střecha by mohla narazit do dalekohledu. Přesto zavřít?",
+      "confirm_set_park": "Použít aktuální polohu jako parkovací polohu kopule? Předchozí bude přepsána."
     },
     "camera": {
+      "defaults": {
+        "title": "Snímání",
+        "hint": "Zesílení a offset platí i pro expozice v sekvenci, kromě těch s vlastními hodnotami. Binning se nastavuje v sekvenci pro každou expozici.",
+        "locked": "Binning a režim čtení lze změnit po dokončení expozice."
+      },
       "connect": "Připojte kameru",
       "settings": "Nastavení",
       "capture_running": "Snímání probíhá",
@@ -5397,37 +5658,46 @@
       "tab_filter": "Filtr",
       "tab_snapshot": "Uložit a vyřešit",
       "imageTimeoutTitle": "Nebyl přijat žádný snímek",
-      "imageTimeout": "Snímek nedorazil včas."
+      "imageTimeout": "Snímek nedorazil včas.",
+      "capture": {
+        "series": "Série",
+        "start": "Pořídit snímek",
+        "startSeries": "Spustit sérii",
+        "stop": "Stop",
+        "time": "Čas",
+        "typeValue": "Zadat hodnotu",
+        "gainFixed": "Tato kamera nenabízí jiné zesílení.",
+        "locked": "Lze změnit po dokončení snímku.",
+        "moveHint": "Pohybuje se, dokud držíte"
+      },
+      "tools": {
+        "title": "Další nástroje",
+        "center": "Vycentrovat zde",
+        "centerHint": "Nejprve na snímku proveďte Plate Solve.",
+        "crosshair": "Zaměřovací kříž",
+        "stats": "Statistika snímku",
+        "rotate": "Otočit snímek",
+        "download": "Stáhnout snímek"
+      }
     },
     "tppa": {
-      "title": "Tříbodové Polární Zarovnání",
       "camera_mount_required": "Kamera musí být připojena",
       "start_alignment": "Spustit Zarovnání",
-      "stop_alignment": "Zastavit Zarovnánít",
-      "altitude_error": "Chyba ve výšce:",
-      "azimuth_error": "Chyba v Azimutu:",
-      "total_error": "Celková Chyba:",
-      "error_values_missing": "Chybějící hodnoty chyby",
-      "waiting_for_values": "Čekání na první měření…",
-      "unknown_response_format": "Neznámý formát odpovědi",
       "east": "Východ",
       "west": "Západ",
-      "down": "Dolů",
-      "up": "Nahoru",
       "not_available": "Není k dispozici",
-      "running": "PROBÍHÁ",
-      "movingToStart": "Přejíždím na začátek…",
-      "plate_solve_start": "Zahájit řešení",
-      "plate_solve_ok": "Řešení úspěšné",
-      "plate_solve_error": "Chyba řešení",
-      "slewing_first_position": "Přesun na první polohun",
-      "slewing_next_position": "Přesun na další polohu",
+      "warn_huge_title": "Vypočtená chyba je obrovská",
+      "warn_huge_body": "Buď je montáž daleko od vyrovnání, nebo výpočet nedokázal určit výsledek. Zkontroluj polohu stanoviště, ověř, že montáž míří zhruba k pólu a že se mezi třemi body měření pohybovala jen osa RA.",
+      "warn_large_title": "Počáteční chyba polárního vyrovnání je velká",
+      "warn_large_body": "Fáze korekce bude méně spolehlivá. Přibliž montáž polárnímu vyrovnání a spusť TPPA znovu pro ověření.",
+      "warn_dec_spread_title": "Zjištěn rozptyl deklinace",
+      "warn_dec_spread_body": "Deklinace hlášená montáží se mezi měřeními změnila o {arcsec}\". To může ovlivnit přesnost polárního vyrovnání – zajisti, aby se během měření pohybovala jen osa RA.",
+      "warn_east_west_title": "Pole korekce do {deg}° od východu/západu",
+      "warn_east_west_body": "Aktuální pole leží do 5° od přesného východu nebo západu. Pokud je živé řešení nestabilní, přejeď na pole dál od východu/západu a spusť měření znovu.",
       "capture_running": "Expozice probíhá",
       "last_messages": "Poslední zprávy",
       "settings": {
-        "title": "Nastavení TPPAs",
-        "StartFromCurrentPosition": "Začít ze současné pozice?",
-        "DirectionEast": "Směr Východ",
+        "title": "Nastavení",
         "camera_settings": "Nastavení Kamery",
         "camera_settings_hint": "Nechte prázdné pro výchozí nastavení @:{'general.backendName'}",
         "exposure_time": "Doba Expozice (s)",
@@ -5435,22 +5705,27 @@
         "filter": "Filtr",
         "filter_default": "Výchozí",
         "binning": "Binning",
-        "nina_default": "@:{'general.backendName'} Výchozí",
-        "ManualMode": "Manuální režim"
+        "start": "Start",
+        "byHand": "Otáčet montáží ručně",
+        "byHandHint": "Pro montáže bez motoru nebo bez připojení",
+        "fromHere": "Začít tam, kam míří dalekohled",
+        "fromHereHint": "Jinak najede do blízkosti nebeského pólu",
+        "DirectionEast": "Směr Východ",
+        "finish": "Ukončení",
+        "autoFinish": "Ukončit automaticky",
+        "autoFinishHint": "Skončí při prvním měření pod limitem. Po dotažení šroubů změřte znovu.",
+        "finishBelow": "Celková chyba pod (′)",
+        "measurement": "Měření",
+        "advanced": "Pokročilé"
       },
       "pins_settings": {
-        "title": "PINS Nastavení TPPA",
-        "movement": "Pohyb",
-        "offsets": "Posuny",
-        "behavior": "Chování",
         "default_move_rate": "Maximální rychlost pohybu (°/s)",
-        "default_east_direction": "Výchozí východní směr",
+        "default_east_direction": "Otáčet na východ",
         "move_timeout_factor": "Faktor časového limitu pohybu",
-        "default_target_distance": "Výchozí vzdálenost cíle (°)",
-        "default_search_radius": "Výchozí poloměr hledání (°)",
+        "default_target_distance": "Vzdálenost mezi body (°)",
+        "default_search_radius": "Poloměr hledání (°)",
         "default_azimuth_offset": "Posun azimutu (°)",
         "default_altitude_offset": "Posun výšky (°)",
-        "alignment_tolerance": "Tolerance polárního nastavení",
         "refraction_adjustment": "Korekce atmosférické refrakce",
         "stop_tracking_when_done": "Po dokončení zastavit sledování",
         "settle_time": "Doba ustálení (s)",
@@ -5464,31 +5739,26 @@
         "help_default_search_radius": "Poloměr hledání ve stupních pro váš systém řešení destiček v průběhu TPPA. Měl by být větší než vaše počáteční chyba polárního nastavení, ale ne příliš velký, aby bylo zajištěno rychlé řešení.",
         "help_default_azimuth_offset": "Posun azimutu ve stupních od polohy pólu pro první měřicí bod.",
         "help_default_altitude_offset": "Posun výšky ve stupních od polohy pólu pro první měřicí bod.",
-        "help_alignment_tolerance": "Je-li nastavena nenulová hodnota, postup polárního nastavení se automaticky dokončí, pokud chyba klesne pod tuto toleranci (v obloukových minutách).",
         "help_refraction_adjustment": "Při zapnutí aplikace zohlední atmosférickou refrakci na základě vaší polohy, nadmořské výšky a aktuálních meteorologických podmínek. Pokud není připojen žádný zdroj počasí, použijí se standardní atmosférické parametry.",
         "help_stop_tracking_when_done": "Při zapnutí montáž zastaví sledování po dokončení polárního nastavení. Vypněte, pokud chcete, aby montáž pokračovala ve sledování.",
         "help_settle_time": "Při použití automatických úprav určuje dobu čekání v sekundách po každém pohybu.",
         "help_auto_pause": "Nastavení automatické pauzy pro proceduru polárního nastavení.",
         "help_log_error": "Při zapnutí bude vytvořen soubor protokolu s úpravami chyby polárního nastavení a průběžnými chybami po každé úpravě."
       },
-      "error_modal": {},
-      "tppa": "TPPA",
       "problem": {
         "cannotStart": "Polární zarovnání nelze spustit",
         "refused": "Sestava odmítla spustit polární zarovnání",
         "noLocation": "Sestava nezná svou polohu. Nejdřív nastavte zeměpisnou šířku a délku, výpočet na nich závisí.",
         "noDatabase": "Není nainstalována žádná hvězdná mapa, takže nelze plate solvovat snímky. Nainstalujte ji a spusťte znovu.",
         "notSent": "Start nedorazil do sestavy. Zkontrolujte připojení a klepněte znovu na Start.",
+        "notStoppedTitle": "Zarovnání možná stále běží",
+        "notStopped": "Příkaz k zastavení nedorazil. Zkontrolujte připojení a znovu klepněte na tlačítko zastavení.",
+        "failed": "Polární zarovnání selhalo",
+        "commandFailed": "Polární zarovnání příkaz neprovedlo",
         "startSlewFailed": "Dalekohled nemohl přejet do výchozí polohy. Zkontrolujte montáž a klepněte znovu na Start."
       },
       "trackingOffAfterStop": "Polární zarovnání při zastavení vypnulo sledování.",
       "resumeTracking": "Znovu zapnout sledování",
-      "goodEnoughHint": "Celková chyba pod 1′ (jedna oblouková minuta) je dobrá. Po jejím dosažení zarovnání zastavte.",
-      "tabSimple": "Polární zarovnání",
-      "simpleIntroMove": "Nejdřív montáž sama najede do výchozí polohy u nebeského pólu, pak se dvakrát kousek otočí kolem své osy a pořizuje snímky. Zkontroluj, že kabely jsou dost dlouhé a nic nepřekáží.",
-      "simpleIntroAdjust": "Potom tato stránka ukáže, kterým směrem točit šrouby výšky a azimutu. Hodnoty se po každém snímku aktualizují. Dolaďuj, dokud celková chyba neklesne pod 1′ (jednu obloukovou minutu), a pak zarovnání ručně zastav.",
-      "adjustHint": "Toč šrouby výšky a azimutu po malých krocích ve směru šipek. Hodnoty se po každém snímku aktualizují.",
-      "lastMeasurement": "Poslední měření",
       "markedDone": "Polární ustavení je pro dnešní noc označeno jako hotové.",
       "confirmStartTitle": "Spustit polární ustavení?",
       "confirmStartMessage": "Montáž teď najede do výchozí polohy u nebeského pólu a během měření se otáčí. Zkontroluj, že kabely jsou dost dlouhé a nic nepřekáží.",
@@ -5498,53 +5768,122 @@
         "captureRetry": "Snímek se nezdařil, nový pokus…",
         "solveRetry": "Plate solving se nezdařil, nový pokus…",
         "nextPoint": "Najíždí na další bod",
-        "firstPoint": "Měří první bod",
-        "secondPoint": "Měří druhý bod",
-        "finalPoint": "Měří třetí bod",
         "waitMount": "Čeká, až se montáž zastaví",
         "waitDome": "Čeká na kopuli",
         "settling": "Montáž se uklidňuje",
         "slewInitial": "Najíždí do výchozí polohy",
         "movingAxis": "Otáčí osou",
-        "solveAttempt": "Plate solving snímku…"
+        "solveAttempt": "Plate solving snímku…",
+        "turnAxis": "Otočte osu RA",
+        "turnedEnough": "Otočeno dostatečně",
+        "calculating": "Výpočet chyby…"
       },
-      "warn_dec_spread_body": "Deklinace hlášená montáží se mezi měřeními změnila o {arcsec}\". To může ovlivnit přesnost polárního vyrovnání – zajisti, aby se během měření pohybovala jen osa RA.",
-      "warn_dec_spread_title": "Zjištěn rozptyl deklinace",
-      "warn_east_west_body": "Aktuální pole leží do 5° od přesného východu nebo západu. Pokud je živé řešení nestabilní, přejeď na pole dál od východu/západu a spusť měření znovu.",
-      "warn_east_west_title": "Pole korekce do {deg}° od východu/západu",
-      "warn_huge_body": "Buď je montáž daleko od vyrovnání, nebo výpočet nedokázal určit výsledek. Zkontroluj polohu stanoviště, ověř, že montáž míří zhruba k pólu a že se mezi třemi body měření pohybovala jen osa RA.",
-      "warn_huge_title": "Vypočtená chyba je obrovská",
-      "warn_large_body": "Fáze korekce bude méně spolehlivá. Přibliž montáž polárnímu vyrovnání a spusť TPPA znovu pro ověření.",
-      "warn_large_title": "Počáteční chyba polárního vyrovnání je velká"
+      "goodEnough": "To stačí, můžete zastavit",
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "altitude": "Výška",
+      "azimuth": "Azimut",
+      "lastResult": "Poslední výsledek",
+      "intro": {
+        "measure": "Měření",
+        "measureAuto": "Montáž sama najede na tři body.",
+        "measureManual": "Dvakrát otočíte osu RA. Tato stránka ukáže, jak daleko.",
+        "adjust": "Seřízení",
+        "adjustText": "Otáčíte šrouby výšky a azimutu, dokud není bod v zeleném středu.",
+        "startsNearPole": "Začíná poblíž nebeského pólu",
+        "startsHere": "Začíná tam, kam míří dalekohled",
+        "byHand": "Montáží otáčíte ručně"
+      },
+      "measuring": "Probíhá měření",
+      "point": "Bod {number} ze 3",
+      "paused": "Pozastaveno",
+      "dontAdjust": "Šrouby zatím nechte být. Montáž se pohybuje dál sama.",
+      "manual": {
+        "turn": "Otočte osu RA",
+        "stop": "Dál neotáčejte",
+        "turnHint": "Otáčejte pomalu a stále stejným směrem. Šrouby výšky a azimutu zatím nechte být.",
+        "turnBlind": "Otáčejte stále stejným směrem, vždy o kousek. Hodnota se změní s dalším snímkem.",
+        "holdStill": "Teď montáží nehýbejte.",
+        "moveMount": "Pohyb montáže"
+      },
+      "age": "před {seconds} s",
+      "notSolved": "Snímek nevyřešen, další pokus",
+      "totalSince": "Celková chyba · na začátku {value}",
+      "turn": {
+        "up": "nahoru",
+        "down": "dolů",
+        "west": "na západ",
+        "east": "na východ",
+        "fits": "v pořádku"
+      },
+      "finish": "Hotovo",
+      "end": "Ukončit",
+      "result": {
+        "good": "Polární zarovnání je dobré",
+        "notGood": "Zatím to nestačí",
+        "notGoodHint": "Pod 1′ je dobré. Změřte znovu a pokračujte v seřízení.",
+        "before": "Předtím",
+        "finishedBelow": "Ukončeno automaticky: celková chyba pod {limit}′",
+        "again": "Změřit znovu"
+      }
     },
     "slewAndCenter": {
-      "title": "Přejet a Vycentrovat",
-      "LastSelectedImageSource_wrong": "Vyberte offline mapu oblohy jako zdroj obrázku v @:{'general.backendName'} / Snímkování",
-      "ra": "RA:",
-      "dec": "Dec:",
-      "ra_placeholder": "RA 03:47:28.2",
-      "dec_placeholder": "Dec +24:06:19",
-      "slew": "Přejet",
-      "slew_and_center": "Přejet a Vycentrovat",
-      "errors": {
-        "invalidRAInput": "Neplatný vstup RA.",
-        "invalidDECInput": "Neplatný vstup DEC.",
-        "apiResponseError": "Chyba v odpovědi API:",
-        "mountInfoError": "Chyba při získávání informací o montáži:",
-        "invalidAltInput": "Neplatný vstup alt.",
-        "invalidAzInput": "Neplatný vstup az.",
-        "invalidInputTitle": "Neplatný vstup"
+      "goToTarget": "Přejet na cíl",
+      "stop": "Stop",
+      "modeTitle": "Jak přejet na cíl?",
+      "noRotator": "Rotátor není připojen",
+      "modes": {
+        "slew": {
+          "title": "Jen přejet",
+          "short": "jen přejet",
+          "hint": "Rychlé. Cíl může být trochu mimo střed."
+        },
+        "center": {
+          "title": "Přejet a vycentrovat (doporučeno)",
+          "short": "s centrováním",
+          "hint": "Pořizuje zkušební snímky a opravuje polohu, dokud není cíl uprostřed."
+        },
+        "rotate": {
+          "title": "Vycentrovat a otočit kameru",
+          "short": "s centrováním a rotací",
+          "hint": "Navíc otočí rotátor na zvolený úhel."
+        }
       },
-      "visibleStars": "Hledání Viditelných Hvězd",
-      "alt": "Alt:",
-      "az": "Az:",
+      "steps": {
+        "slewing": "Přejíždí …",
+        "centering": "Centruje …",
+        "rotating": "Otáčí …"
+      },
+      "slew": "Přejet",
       "slew_modal": {
         "deviation_target": "Odchylka od cíle:"
       },
       "failed": "Přejezd nebo centrování selhalo",
       "centeredTitle": "Cíl vycentrován",
       "centered": "Cíl je uprostřed snímku.",
-      "centeredNamed": "{name} je uprostřed snímku."
+      "centeredNamed": "{name} je uprostřed snímku.",
+      "run": {
+        "steps": {
+          "slew": "Montáž přejíždí k cíli",
+          "check": "Kontrola zkušebního snímku {number}",
+          "correct": "Montáž opravuje polohu",
+          "rotate": "Kamera se otáčí"
+        },
+        "distance": "Odchylka",
+        "allowed": "Povolená",
+        "angle": "Úhel kamery",
+        "firstAttempt": "Odchylka se objeví po prvním zkušebním snímku",
+        "noAttempts": "Nebyl zkontrolován žádný zkušební snímek",
+        "notSolved": "Poloha nerozpoznána",
+        "positionKnown": "Poloha rozpoznána",
+        "solved": "Poloha rozpoznána",
+        "cancelled": "Zrušeno dříve, než byl cíl vycentrován.",
+        "failed": "Cíl není vycentrován",
+        "notSolvedHint": "Polohu se na snímku nepodařilo rozpoznat. Obvyklou příčinou jsou mraky, strom, špatné zaostření nebo chybná ohnisková vzdálenost.",
+        "endedEarly": "Přejezd nebo centrování skončilo dříve, než byl cíl uprostřed.",
+        "cancel": "Zrušit centrování",
+        "bySequence": "Tento cíl centruje sekvence. Ukončíte to pozastavením sekvence."
+      }
     },
     "filterwheel": {
       "title": "Filtrační Kolo",
@@ -5555,6 +5894,18 @@
       "currentFilter": "Aktuální Filtr",
       "position": "Pozice",
       "availableFilters": "Dostupné Filtry",
+      "offsets": {
+        "title": "Posuny zaostření",
+        "measure": "Změřit posuny",
+        "hint": "Několikrát zaostří s každým filtrem a z toho vypočítá posuny.",
+        "running": "Měření: {filter}, filtr {current} z {total}, iterace {loop} z {loops}",
+        "show": "Zobrazit měření",
+        "pending": "Měření je hotové. Jeho posuny ještě nejsou v profilu.",
+        "review": "Zkontrolovat výsledek",
+        "failed": "Poslední měření selhalo: {reason}",
+        "locked": "Filtry půjde znovu měnit, až měření skončí a jeho výsledek bude přijat nebo zahozen.",
+        "unavailable": "Tato verze pluginu neumí měřit posuny filtrů."
+      },
       "settings": {
         "title": "Nastavení filtru",
         "FilterWheelFilters": {
@@ -5571,7 +5922,15 @@
         "commandFailed": "Příkaz není tímto zařízením podporován",
         "deviceSpecific": "Nastavení zařízení",
         "SlotNum": "Počet slotů",
-        "slotNumDefault": "Výchozí"
+        "slotNumDefault": "Výchozí",
+        "useDefault": "Použít výchozí",
+        "offsetValue": "Offset {value}",
+        "exposureOwn": "AF {seconds} s",
+        "exposureDefault": "AF {seconds} s (výchozí)",
+        "swap": "Prohodit místa",
+        "swapQuestion": "{filter} se přesune na pozici {position}, {other} na pozici {otherPosition}. Filtry musí být takto umístěny i v kole. Otevřenou sekvenci pak načtěte znovu.",
+        "swapBinning": "Jejich binning se liší a zůstává u pozice; změňte jej v N.I.N.A.",
+        "swapLocked": "Pozici nelze změnit, když běží sekvence nebo se kolo otáčí."
       },
       "indi": {
         "settings": "Nastavení filtračního kola"
@@ -5587,19 +5946,15 @@
     },
     "rotator": {
       "title": "Rotátor",
-      "label": "Rotátor",
       "move": "Pohyb",
-      "control": "Ovládání",
       "please_connect_rotator": "Připojte rotátor",
       "connected": "Připojeno",
       "disconnected": "Odpojeno",
       "currentPosition": "Současná pozice:",
       "moving": "V pohybu",
       "stationary": "Stacionární",
-      "stepSize": "Velikost Kroku",
       "settings": {
         "title": "Nastavení Rotátoru",
-        "basic": "Základní nastavení",
         "QUARTER": "Čtvrtina (90°)",
         "HALF": "Polovina (180°)",
         "FULL": "Plný (360°)",
@@ -5609,23 +5964,34 @@
         "OvershootDirection": "Směr přestřelení",
         "OvershootAngle": "Úhel překmitu",
         "Backlash": "Vůle",
-        "ResetPosition": "Resetujte nulovou polohu"
+        "ResetPosition": "Resetujte nulovou polohu",
+        "confirmReset": "Použít aktuální polohu rotátoru jako nulovou polohu? Tuto akci nelze vrátit zpět."
       },
       "indi": {
         "settings": "Nastavení rotátoru"
       },
-      "solvedPositionAngle": "Vyřešený úhel na obloze"
+      "solvedPositionAngle": "Vyřešený úhel na obloze",
+      "target": "Otočit na (°)",
+      "reverse": "Obrátit směr",
+      "adjusted": "Mimo povolený rozsah otočí N.I.N.A. místo toho na {angle}. Výřez snímku je tam stejný.",
+      "range": "Povolený rozsah: {from} až {to}",
+      "stop": "Zastavit"
     },
     "flat": {
       "please_connect_flatDevice": "Připojte flat zařízení",
-      "device_name": "Jméno:",
-      "cover_state": "Stav Krytu:",
-      "light_state": "Stav Světla:",
-      "brightness": "Jas:",
-      "toggle_light": "Světlo:",
       "cover": {
-        "close": "zavřít kryt",
-        "open": "otevřít kryt"
+        "close": "Zavřít kryt",
+        "open": "Otevřít kryt",
+        "opening": "Kryt se otevírá …",
+        "closing": "Kryt se zavírá …",
+        "state": {
+          "open": "Kryt otevřený",
+          "closed": "Kryt zavřený",
+          "between": "Kryt není otevřený ani zavřený",
+          "error": "Kryt hlásí chybu",
+          "unknown": "Poloha krytu není známa"
+        },
+        "unanswered": "Kryt se do minuty nedostal na místo. Důvod najdete v N.I.N.A."
       },
       "title": "Flat box",
       "settings": {
@@ -5644,12 +6010,15 @@
           "brightness": "Jas",
           "time": "čas (s)",
           "confirmTitle": "Odebrat nastavení",
-          "confirmMessage": "Opravdu chcete toto naučené nastavení ploché expozice odstranit?"
+          "confirmMessage": "Opravdu chcete toto naučené nastavení ploché expozice odstranit?",
+          "add": "Přidat expozici",
+          "empty": "Zatím žádné expozice. N.I.N.A. je přidá při pořizování flatů s tímto panelem."
         }
       },
       "indi": {
         "settings": "Nastavení plochého zařízení"
-      }
+      },
+      "light": "Světlo"
     },
     "flatassistant": {
       "title": "Asistent flatu",
@@ -5665,33 +6034,13 @@
       "max_brightness": "Max jas",
       "histogram_mean_target": "Cílový průměr histogramu",
       "mean_tolerance": "Tolerance průměru",
-      "completed_recordings": "Ukončené záznamy:",
-      "start_auto_exposure": "Spustit auto expozici",
-      "start_auto_brightness": "Spustit auto jas",
-      "start_sky_flat": "Spustit flat z oblohy",
       "stop": "Zastavit",
-      "auto_exposure": "Automatická expozice",
-      "auto_brightness": "Automatický jas",
-      "skyflat": "FlatOblohy",
       "button_slew_to_zenith": "Přejet na zenit",
       "keep_closed": "Ponechat flat panel zavřený",
-      "status_adu_live": "Poslední měření ADU: {adu}",
       "status_exposure_live": "Expozice: {time} s",
-      "status_failed": "Selhalo",
-      "status_running": "Běží",
-      "status_stopped": "Zastaveno",
-      "status_success": "Hotovo",
-      "mode": "Režim",
-      "multi_mode": "Multi režim",
-      "multi_mode_no_filters": "Není připojeno žádné filtrové kolo",
-      "multi_mode_pick_filter": "Zapněte alespoň jeden filtr.",
-      "single_mode": "Jednotlivý režim",
-      "start_multi_mode": "Spusťte režim Multi",
-      "status_filter_progress": "Filtr: {completed} / {total}",
       "cover_scope_confirm": "OK",
       "cover_scope_message": "Teď zakryj dalekohled a stiskni OK, aby se začaly pořizovat darky.",
       "cover_scope_title": "Teď zakryj dalekohled",
-      "darks_to_take": "Darkflats k pořízení",
       "operation_failed": "Operace selhala",
       "status_failed_darks": "Žádné darky – nepodařilo se určit platnou expozici",
       "status_darks_taken": "Pořízeno {count} darků.",
@@ -5699,20 +6048,50 @@
       "status_darks_skipped": "Darky přeskočeny.",
       "status_waiting_cover": "Čekám na zakrytí dalekohledu před darky",
       "status_failed_flats": "Nepodařilo se určit platnou expozici",
-      "status_running_darks": "Probíhá: {completed} / {total} darků",
-      "status_running_flats": "Probíhá: {completed} / {total} flatů",
       "status_stopped_darks": "Zastaveno předčasně – pořízeno {completed} z {total} darků",
       "status_stopped_flats": "Zastaveno předčasně – pořízeno {completed} z {total} flatů",
       "status_success_darks": "Hotovo – pořízeno {count} darků",
       "status_success_flats": "Hotovo – pořízeno {count} flatů",
-      "filter_label": "Filtr",
       "result_bright": "příliš světlé",
       "result_dim": "příliš tmavé",
       "status_completed_flats": "Dokončeno",
       "status_failed_flats_multi": "Pro žádný filtr se nepodařilo určit platnou expozici",
       "status_partial_flats_multi": "Neúspěšné filtry: {filters}",
       "status_running_unknown": "Zjišťování…",
-      "target": "Cíl"
+      "darkFlats": "Dark flatů na filtr",
+      "countsDiffer": "Některé filtry mají vlastní počet. Změna zde platí pro všechny vybrané filtry.",
+      "oneFilterOnly": "Více filtrů v jednom běhu vyžaduje novější plugin Touch'N'Stars.",
+      "extras": "Dalekohled a název cíle",
+      "start": "Pořídit flaty: {count}",
+      "newRun": "Nové flaty",
+      "repeat": "Opakovat nedokončené filtry",
+      "lastFlat": "Poslední flat",
+      "levelTarget": "Cíl {low} až {high} ADU",
+      "light": {
+        "title": "Světlo",
+        "panelHint": "Sestava ovládá panel sama.",
+        "sky": "Obloha",
+        "skyHint": "Pro soumrak: expoziční čas sleduje měnící se jas oblohy.",
+        "adjust": "Co sestava upravuje",
+        "panel": "Flat panel",
+        "tablet": "Tablet nebo světelná fólie",
+        "tabletHint": "Dejte ji rovnoměrně osvětlenou před dalekohled; sestava najde expoziční dobu."
+      },
+      "values": {
+        "title": "Hodnoty",
+        "exposureRange": "{min} až {max} s",
+        "brightnessRange": "{time} s, jas {min} až {max}",
+        "target": "Cíl {mean} %",
+        "toleranceHint": "S těmito hodnotami N.I.N.A. přijme flaty mezi {low} a {high} % plného rozsahu.",
+        "copy": "Použít pro všechny vybrané filtry",
+        "copied": "Použito pro všechny vybrané filtry",
+        "notSaved": "Hodnotu se nepodařilo uložit"
+      },
+      "blocked": {
+        "sequence": "Sekvence běží. Flaty lze pořídit po jejím dokončení nebo zastavení.",
+        "panel": "Flat panel není připojen."
+      },
+      "filters": "Filtry"
     },
     "weatherModal": {
       "weatherInformation": "Informace o Počasí",
@@ -5738,6 +6117,7 @@
       }
     },
     "switch": {
+      "please_connect_switch": "Připojte přepínač",
       "gauges": "Měřící přístroje",
       "switch": "Přepínač",
       "indi": {
@@ -5745,7 +6125,9 @@
       },
       "sv241pro": {
         "preConnectDelay": "Prodleva před připojením (ms)"
-      }
+      },
+      "empty": "Zařízení nehlásí žádné porty.",
+      "value": "Hodnota"
     },
     "celestiaAtlas": {
       "editor": {
@@ -5947,22 +6329,33 @@
         "mount_center": "Vycentrovat na montáž",
         "mount_follow": "Sledovat montáž",
         "layers": "Vrstvy",
-        "mount_center_short": "Ukázat montáž",
-        "mount_follow_short": "Sledovat montáž",
+        "mount_center_short": "Montáž",
+        "mount_follow_short": "Sledovat",
         "framing": "Framing"
       },
       "target": {
         "title": "Framing",
-        "source_object": "Vybraný objekt",
         "source_view": "Střed pohledu",
         "clear_selection": "Zpět na střed pohledu",
         "camera_field": "Zorné pole kamery",
         "actions": "Akce",
-        "more": "Více"
+        "more": "Více",
+        "altitudeNow": "Výška nyní",
+        "field": "Zorné pole kamery",
+        "details": "Všechny podrobnosti",
+        "fits": "Objekt se vejde do zorného pole kamery.",
+        "larger": "Objekt je větší než zorné pole kamery. Mozaika níže ho zachytí celý."
       },
       "tonight": {
         "title": "Dnes v noci viditelné",
-        "intro": "Nejlepší cíle pro dnešní noc na vaší poloze, nejlepší první. Klepnutím cíl vyberete ve SkyAtlasu.",
+        "targets": "Cíle",
+        "stars": "Jasné hvězdy",
+        "targetsIntro": "Nejlepší cíle pro dnešní noc na vaší poloze, od nejlepšího. Klepnutím cíl vyberete ve SkyAtlasu.",
+        "starsIntro": "Právě nad obzorem, od nejvyšší.",
+        "starNow": "{alt}° vysoko, směr {direction} · {magnitude} mag",
+        "starsFailed": "Seznam hvězd se nepodařilo načíst.",
+        "fits": "vejde se do zorného pole kamery",
+        "larger": "větší než zorné pole kamery",
         "noSite": "Nejprve nastavte svou polohu v profilu, pak se tu zobrazí nejlepší cíle pro dnešní noc.",
         "noDarkNight": "Dnes v noci nebude na vaší poloze dost tma.",
         "nothing": "Dnes v noci nevystoupí žádný cíl dostatečně vysoko na oblohu.",
@@ -5977,7 +6370,6 @@
         }
       },
       "name": "SkyAtlas",
-      "open": "Otevřít SkyAtlas",
       "openInAtlas": "Otevřít ve SkyAtlasu",
       "invalidTarget": "Tento cíl nemá platné souřadnice.",
       "sequenceEdit": {
@@ -6002,6 +6394,7 @@
       "namePlaceholder": "Název profilu",
       "nameExists": "Název již existuje",
       "cannotSwitchConnected": "Nelze přepnout profil, pokud jsou zařízení připojena",
+      "cannotRenameConnected": "Pro přejmenování neaktivního profilu odpoj všechna zařízení",
       "cannotRemoveActive": "Aktivní profil nelze odebrat",
       "cannotRemoveLast": "Nelze odstranit poslední profil",
       "noProfiles": "Nejsou k dispozici žádné profily",
@@ -6172,10 +6565,15 @@
         "switch": "Spínač",
         "weather": "Počasí",
         "safety": "Bezpečnost",
-        "progress": "Průběh",
+        "progress": "Aktuální akce",
         "log": "Log",
         "power": "Napájení",
         "instance": "Instance"
+      },
+      "activity": {
+        "label": "Nyní",
+        "idle": "Nečinný",
+        "nothing": "Právě nic neběží."
       },
       "mount": {
         "parked": "Zaparkováno",
@@ -6214,11 +6612,63 @@
       "install": "Instalovat nyní",
       "windowsHint": "Nainstalujte {name} ve správci pluginů NINA a restartujte NINA."
     },
+    "rigErrors": {
+      "alreadyConnected": "{device}: již připojeno. Nejdřív zařízení odpojte.",
+      "busy": "{device}: právě se používá.",
+      "cannotMove": "Touto osou montáže nelze pohybovat ručně.",
+      "holdTimeout": "Připojení bylo příliš pomalé, proto byla montáž zastavena. Stiskněte znovu.",
+      "mountNotConnected": "Profil vyžaduje zaparkovanou montáž, ale žádná montáž není připojena.",
+      "mountNotParked": "Montáž není zaparkovaná, proto se štěrbina kopule nepohnula.",
+      "moveFailed": "Ovladač pohyb neprovedl.",
+      "noDeviceChosen": "Není vybráno žádné zařízení.",
+      "noSuchDevice": "Vybrané zařízení nebylo nalezeno. Vyhledejte zařízení znovu.",
+      "noSuchFilter": "Tento filtr v profilu neexistuje.",
+      "noSuchSwitch": "Tento spínač neexistuje.",
+      "notAvailable": "Tento systém takové zařízení nemá.",
+      "notConnected": "{device}: není připojeno.",
+      "notReached": "{device}: cíle nebylo dosaženo.",
+      "folderNotFound": "Tato složka na počítači, na kterém běží N.I.N.A., neexistuje.",
+      "notResponding": "Ovladač neodpovídá. Příkaz se možná ještě provede.",
+      "notSupported": "Zařízení nebo jeho ovladač to nepodporuje.",
+      "notSynced": "Poloha na obloze zatím není známa. Rotátor je nutné nejdřív synchronizovat pomocí plate solvingu.",
+      "parked": "Montáž je zaparkovaná.",
+      "safetyMonitorNotConnected": "Profil vyžaduje bezpečnostní monitor, ale žádný není připojen.",
+      "shutterClosing": "Štěrbina kopule se zavírá. Zkuste to znovu, až bude zavřená.",
+      "shutterNotOpen": "Štěrbina kopule není otevřená.",
+      "slewing": "Montáž se už pohybuje z jiného důvodu. Počkejte, nebo ji nejdřív zastavte.",
+      "stopFailed": "Příkaz k zastavení nebylo možné odeslat, protože ovladač neodpovídá. Zkontrolujte montáž.",
+      "stopNotConfirmed": "Není jisté, že se montáž zastavila. Zkontrolujte montáž a stiskněte zastavení.",
+      "stopNotSent": "Příkaz k zastavení nedorazil do sestavy, protože se přerušilo připojení. Zkontrolujte montáž a v případě potřeby znovu stiskněte zastavení.",
+      "timeout": "{device}: nedokončeno včas.",
+      "unsafe": "Bezpečnostní monitor hlásí nebezpečné podmínky.",
+      "storage": {
+        "busy": "Už se něco kopíruje. Počkej, až to skončí.",
+        "inUse": "USB disk ještě používá jiný program. Zavři ho a disk znovu vysuň.",
+        "noImageFolder": "Složka obrázků z profilu neexistuje.",
+        "notEjectable": "Tento disk odsud nelze vysunout. Použij ve Windows „Bezpečně odebrat hardware“.",
+        "notEnoughSpace": "Na USB disku není dost místa.",
+        "notFound": "USB disk byl odpojen. Co se zkopírovalo celé, na něm je.",
+        "notReady": "USB disk není připraven.",
+        "readOnly": "Na USB disk nelze zapisovat. Použij disk s exFAT nebo FAT32.",
+        "timeout": "USB disk neodpověděl včas."
+      },
+      "files": {
+        "busy": "Už se něco kopíruje. Počkej, až to skončí.",
+        "intoItself": "Složku nelze vložit do sebe samé.",
+        "notEnoughSpace": "V cílové složce není dost místa.",
+        "notFound": "Cílová složka už neexistuje.",
+        "readOnly": "Do této složky nelze zapisovat.",
+        "timeout": "Kopírování trvalo příliš dlouho a bylo zastaveno."
+      }
+    },
     "backendErrors": {
       "noReason": "Backend neuvedl žádný důvod.",
       "mountPark": "Parkování selhalo",
       "mountUnpark": "Odparkování selhalo",
       "mountHome": "Návrat do výchozí polohy selhal",
+      "mountSetPark": "Parkovací polohu nelze nastavit",
+      "slewStop": "Montáž nelze zastavit",
+      "sequenceSkip": "Skok na konec selhal",
       "mountTracking": "Sledování se nepodařilo změnit",
       "mountFlip": "Meridian Flip selhal",
       "mountSlew": "Najetí selhalo",
@@ -6228,6 +6678,8 @@
       "focuserStop": "Fokusér nelze zastavit",
       "phd2AlgoParam": "PHD2 odmítl parametr guidingu",
       "rotatorMove": "Pohyb rotátoru selhal",
+      "filterAdd": "Filtr se nepodařilo přidat",
+      "filterRemove": "Filtr se nepodařilo odebrat",
       "flatLight": "Světlo flat panelu nelze přepnout",
       "flatCover": "Kryt flat panelu nelze posunout",
       "flatBrightness": "Jas flat panelu nelze nastavit",
@@ -6237,13 +6689,27 @@
       "capture": "Snímek selhal",
       "captureAbort": "Expozici se nepodařilo zastavit",
       "captureStart": "Snímek nelze spustit",
+      "captureSave": "Snímek se nepodařilo uložit",
+      "cooling": "Chlazení selhalo",
+      "warming": "Ohřívání selhalo",
       "sequenceStart": "Sekvenci nelze spustit",
       "guidingStart": "Guiding nelze spustit",
       "autofocusStart": "Autofokus nelze spustit",
       "autofocusStop": "Autofokus nelze zrušit",
+      "autofocusRun": "Automatické ostření selhalo",
       "binning": "Binning nelze změnit",
+      "binningNotTaken": "Kamera nepřevzala {mode} a nyní má {actual}.",
       "readout": "Režim vyčítání nelze změnit",
-      "switchSet": "Spínač nelze nastavit"
+      "switchSet": "Spínač nelze nastavit",
+      "guidingStop": "Navádění nelze zastavit",
+      "guidingPictures": "Naváděcí kameru nelze spustit",
+      "guidingStar": "Nelze vybrat naváděcí hvězdu",
+      "rotatorStop": "Rotátor nelze zastavit",
+      "deviceSetting": "Nastavení se nepodařilo uložit",
+      "filterList": "Seznam filtrů se nepodařilo změnit",
+      "plateSolveFilter": "Vyberte znovu filtr pro plate solving, nepodařilo se jej přesunout",
+      "trainedFlats": "Zkontrolujte filtry naučených flatů, všechny se nepodařilo přesunout",
+      "usbCopy": "Kopírování na USB disk selhalo"
     },
     "about": {
       "devChannelUnlocked": "Vývojářský aktualizační kanál odemčen.",
@@ -6396,7 +6862,7 @@
           "calibrate": "Jednorázově zkalibrovat (asi 3 min)",
           "calibrateHint": "Dalekohled přejede na místo blízko nebeského rovníku, kde je kalibrace nejpřesnější, a tam se naučí, jak ho guider pohybuje. Stačí jednou: kalibrace se uchová pro všechny další noci.",
           "confirmCalibrateTitle": "Zkalibrovat guider?",
-          "confirmCalibrateMessage": "Dalekohled přejede na místo kalibrace a guider tam několik minut kalibruje. Poté se pointace zase zastaví – váš plán ji spustí na cíli.",
+          "confirmCalibrateMessage": "Dalekohled přejede na místo kalibrace a guider tam několik minut kalibruje. Poté tam pointace pokračuje, dokud váš plán nepřejede na cíl.",
           "calibrating": "Kalibruji – trvá to několik minut.",
           "slewingToCalibration": "Dalekohled přejíždí na místo kalibrace…",
           "calibratedHint": "Zkalibrováno. Kalibrace se uchová i pro další noci; váš plán spouští pointaci na každém cíli sám.",
@@ -6650,6 +7116,7 @@
         "check": "Kontrola",
         "hfr": "HFR",
         "noFrame": "zatím žádný snímek",
+        "noStars": "žádné hvězdy",
         "hfrChange": "{change} % oproti dřívějšku",
         "guidingLevel": {
           "good": "výborná",
@@ -6663,7 +7130,8 @@
           "notGuiding": "Plán běží bez pointace.",
           "guidingPoor": "Pointace ({rms}″) je větší než jeden pixel snímku ({scale}″) – hvězdy měknou. Častou příčinou je vítr, vyvážení nebo uvolněný kabel.",
           "hfrRising": "Hvězdy jsou o {change} % větší než na dřívějších snímcích. Mohlo ujet ostření, nebo přicházejí rosa či mraky.",
-          "cooling": "Senzor má {temp} °C místo {target} °C."
+          "cooling": "Senzor má {temp} °C místo {target} °C.",
+          "starless": "Na posledních snímcích ({count}) nejsou žádné hvězdy. Obvyklou příčinou jsou mraky, rosa nebo ztracené zaostření."
         },
         "hfrNoBaseline": "první snímky",
         "lastPicture": "poslední snímek",
@@ -6698,6 +7166,7 @@
             "now": "Nyní: velikost hvězd (HFR) {hfr}, {change} % oproti dřívějšku ({baseline}).",
             "nowFirst": "Ohodnoceno, jakmile je k dispozici {count} snímků jednoho filtru.",
             "nowNone": "Zatím žádný snímek.",
+            "nowStarless": "Na nejnovějším snímku nebyly nalezeny žádné hvězdy. Obvyklou příčinou jsou mraky, rosa nebo ztracené zaostření.",
             "limits": "Zelená do {good} % větší, žlutá do {ok} %, nad tím červená.",
             "fix": "Když zčervená: zaostřete znovu (autofokus). Pokud to nepomůže, zkontrolujte přední část dalekohledu, zda není orosená."
           },
@@ -6814,6 +7283,7 @@
       "endNightFirst": "Nejprve ukončit noc",
       "shutdownAnyway": "Přesto vypnout",
       "restartAnyway": "Přesto restartovat",
+      "noExposures": "Sekvence nepořizuje snímky: neobsahuje žádné expozice.",
       "unsafe": "Bezpečnostní monitor hlásí nebezpečí.",
       "mountNotConnected": "Montáž není připojena.",
       "mountParked": "Montáž je zaparkovaná a sekvence ji neodparkuje.",
@@ -6840,6 +7310,26 @@
       "appliedSeveral": "Ovladač je nastaven a našel více zařízení. Vyber to své v seznamu zařízení a klepni na „Připojit“.",
       "appliedNoDevice": "Ovladač je nastaven, ale zatím nebylo nalezeno žádné zařízení. Připoj ho kabelem, zapni, obnov seznam zařízení, vyber ho a klepni na „Připojit“.",
       "openButton": "Najít ovladač: {device}"
+    },
+    "deviceSheet": {
+      "notConnected": "Toto zařízení není připojeno.",
+      "allFunctions": "Všechny funkce"
+    },
+    "rigPage": {
+      "devices": "Zařízení",
+      "tools": "Nástroje",
+      "system": "Systém a pluginy",
+      "notConnected": "nepřipojeno",
+      "equipment": "Připojit a vybrat zařízení"
+    },
+    "equipmentPage": {
+      "inProfile": "V tomto profilu",
+      "notSetUp": "Nenastavená",
+      "device": "Zařízení",
+      "openPage": "Otevřít stránku: {device}",
+      "settings": "Nastavení připojení",
+      "locked": "Pro změnu těchto hodnot zařízení odpoj.",
+      "failed": "Nepodařilo se to. Zkus to znovu."
     }
   },
   "plugins": {
@@ -7231,13 +7721,7 @@
       "disconnectConfirmMessage": "Tím se odpojí aktuální WiFi připojení a znovu se aktivuje hotspot. Chcete pokračovat?",
       "updatesAvailable": "Dostupné aktualizace ({count})",
       "updatesModalTitle": "Dostupné aktualizace",
-      "updatesCheckedAt": "Zkontrolováno v",
       "checkUpdates": "Zkontrolujte znovu",
-      "checkingUpdates": "Kontrola...",
-      "noUpdatesAvailable": "Nejsou k dispozici žádné aktualizace",
-      "updatesPackage": "Balík",
-      "updatesInstalled": "Instalováno",
-      "updatesLatest": "Nejnovější",
       "indi3rdpartyTitle": "INDI ovladače třetích stran",
       "indi3rdpartyDescription": "Nainstalujte další ovladače INDI, které aktuálně nejsou nainstalovány.",
       "indi3rdpartySearch": "Vyhledávání",
@@ -7257,13 +7741,9 @@
       "dhcpClientsRefresh": "Obnovit seznam klientů",
       "dhcpClientsTitle": "Připojení klienti",
       "tabs": {
-        "network": "Network",
-        "services": "Services",
-        "pictures": "Snímky",
-        "system": "Systém",
-        "indi": "INDI",
-        "software": "Software",
-        "upgrade": "Upgrade"
+        "network": "Síť",
+        "services": "Služby",
+        "pictures": "Snímky"
       },
       "wifiAdapterRefresh": "Obnovit seznam adaptérů",
       "wifiAdapterSave": "Uložit výběr adaptérů",
@@ -8174,31 +8654,20 @@
       }
     },
     "livestack": {
-      "beta_note": "Tento plugin je stále ve vývoji a může obsahovat některé chyby!",
       "target": "Cíl",
       "available_filters": "Dostupné Filtry",
-      "no_image_available": "Žádný snímek není k dispozici.",
-      "start_and_select_filter": "Spusťte livestack a vyberte filtr pro zobrazení snímků",
-      "no_filter": "Bez filtru",
-      "no_filters_available": "Pro tento cíl nejsou k dispozici žádné filtry.",
       "no_target": "Bez cíle",
       "configuration_title": "Nastavení Livestack",
-      "drag_hint": "Přetáhnout",
       "show_rgb_only": "Zobrazit pouze složení RGB",
       "track_stack_updates": "Vždy zobrazovat nejnovější stack",
-      "empty_option": "Prázdné",
       "image_alt": "Snímek Livestack – {filter}",
-      "loading_image": "Načítání živého snímku...",
       "errors": {
         "start_failed": "Nepodařilo se spustit livestack",
-        "start_exception": "Chyba při spuštění livestack: {message}",
         "stop_failed": "Nepodařilo se zastavit livestack",
-        "stop_exception": "Chyba při zastavení livestacku: {message}",
-        "loading_image": "Chyba při načítání snímku: {message}",
-        "failed_to_load": "Nepodařilo se načíst obrázek livestack",
+        "failed_to_load": "Snímek {filter} se nepodařilo načíst",
         "api_version_required": "Vyžadována verze API {version} nebo vyšší",
-        "reset_exception": "Error resetting livestack: {message}",
-        "reset_failed": "Failed to reset livestack"
+        "reset_failed": "Failed to reset livestack",
+        "reset_unsupported": "Nainstalované Advanced API neumí stack smazat"
       },
       "reset": "Reset stack",
       "rgb": {
@@ -8214,7 +8683,6 @@
       },
       "settings": {
         "tabs": {
-          "display": "Zobrazení",
           "defaults": "Výchozí"
         },
         "loading": "Načítání nastavení Livestack...",
@@ -8316,6 +8784,32 @@
           "path_not_responding": "Složka neodpovídá (nedostupný síťový disk?)",
           "profile_changed": "Profil byl mezitím přepnut. Přidejte master znovu."
         }
+      },
+      "status": {
+        "running": "Běží",
+        "stopped": "Zastaveno",
+        "waiting": "Okamžik…"
+      },
+      "frames": "Snímky: {count}",
+      "start": "Spustit",
+      "stop": "Zastavit",
+      "latest": "Nejnovější",
+      "menu": {
+        "title": "Více"
+      },
+      "empty": {
+        "stopped": "Zatím žádný stack",
+        "stopped_hint": "Livestack sčítá snímky během pořizování. Spusťte jej zde a poté spusťte sekvenci.",
+        "waiting": "Čeká se na první snímek",
+        "waiting_hint": "Stack se objeví, jakmile sekvence uloží první light snímek.",
+        "to_sequence": "K sekvenci",
+        "no_rgb": "Zatím žádný RGB stack",
+        "no_rgb_hint": "Nyní se zobrazuje jen RGB kompozice. Jednotlivé filtry už stacky mají.",
+        "show_all": "Zobrazit všechny filtry"
+      },
+      "reset_confirm": {
+        "title": "Smazat stack?",
+        "message": "Všechny dosud nasbírané stacky budou zahozeny, pro každý cíl a filtr. Uložené snímky zůstanou."
       }
     },
     "narrowband": {
@@ -9400,34 +9894,31 @@
       "loopShort": "#{n}"
     },
     "filebrowser": {
-      "title": "File Browser",
-      "subtitle": "Browse image folders and manage captured files.",
-      "jumpToImagePath": "Image Save Path",
-      "goUp": "Up",
-      "refresh": "Refresh",
-      "imagesOnly": "Images/FITS only",
-      "directoriesCount": "Directories: {count}",
-      "filesCount": "Files: {count}",
-      "newFolderPlaceholder": "New folder name",
-      "createFolder": "Create Folder",
-      "loading": "Loading files...",
-      "empty": "This folder is empty.",
-      "openFolder": "Open",
-      "details": "Selection Details",
-      "type": "Type",
-      "directory": "Directory",
-      "file": "File",
-      "size": "Size",
-      "modified": "Modified",
-      "isImage": "Image/FITS",
-      "selectEntryHint": "Select a file or directory to see details.",
-      "loadError": "Failed to load directory contents.",
-      "createError": "Failed to create directory.",
-      "deleteError": "Failed to delete entry.",
-      "deleteDirectoryTitle": "Delete Directory",
-      "deleteDirectoryMessage": "Delete directory \"{name}\" recursively?",
-      "deleteFileTitle": "Delete File",
-      "deleteFileMessage": "Delete file \"{name}\"?",
+      "title": "Prohlížeč souborů",
+      "jumpToImagePath": "Složka obrázků",
+      "goUp": "Nahoru",
+      "refresh": "Obnovit",
+      "imagesOnly": "Jen obrázky/FITS",
+      "newFolderPlaceholder": "Název nové složky",
+      "createFolder": "Vytvořit složku",
+      "loading": "Načítání souborů…",
+      "empty": "Tato složka je prázdná.",
+      "openFolder": "Otevřít",
+      "details": "Podrobnosti výběru",
+      "type": "Typ",
+      "directory": "Složka",
+      "file": "Soubor",
+      "size": "Velikost",
+      "modified": "Změněno",
+      "isImage": "Obrázek/FITS",
+      "selectEntryHint": "Vyber soubor nebo složku a uvidíš podrobnosti.",
+      "loadError": "Obsah složky se nepodařilo načíst.",
+      "createError": "Složku se nepodařilo vytvořit.",
+      "deleteError": "Položku se nepodařilo smazat.",
+      "deleteDirectoryTitle": "Smazat složku",
+      "deleteDirectoryMessage": "Smazat složku „{name}“ s celým obsahem?",
+      "deleteFileTitle": "Smazat soubor",
+      "deleteFileMessage": "Smazat soubor „{name}“?",
       "searchPlaceholder": "Hledat v této složce…",
       "noMatches": "Filtru neodpovídají žádné položky.",
       "sortBy": "Řadit podle",
@@ -9465,6 +9956,57 @@
         "header": "Hlavička (hlavní klíče)",
         "unsupportedFile": "Tento typ souboru nelze zobrazit v náhledu, místo toho bude uložen do zařízení.",
         "previewFailed": "Náhled se nepodařilo vykreslit. Soubor uložte pomocí tlačítka ke stažení."
+      },
+      "contents": "Složky: {directories}, soubory: {files}",
+      "options": "Zobrazení a nová složka",
+      "rename": "Přejmenovat",
+      "toUsb": "Na USB",
+      "copyTo": "Kopírovat",
+      "moveTo": "Přesunout",
+      "usb": {
+        "title": "USB disk {name}",
+        "free": "Volné: {free} z {total}",
+        "preparing": "Disk se připravuje…",
+        "readOnly": "Na tento disk nelze nic kopírovat: je chráněn proti zápisu, nebo má formát, na který zde nelze zapisovat, například z Macu či Linuxu. Použij disk s exFAT nebo FAT32.",
+        "unreadable": "Tento disk nelze přečíst. Možná je nutné ho naformátovat v počítači (exFAT nebo FAT32), čímž se z něj vše smaže.",
+        "ejected": "Teď můžeš disk odpojit.",
+        "counting": "Hledají se nové obrázky…",
+        "newImages": "Nové obrázky: {count} ({size})",
+        "allPresent": "Všechny obrázky už na disku jsou.",
+        "noImages": "Zatím nejsou žádné obrázky ke kopírování.",
+        "tooLarge": "Příliš velké pro tento disk, FAT32 dovoluje 4 GB na soubor: {count}",
+        "notAll": "Pro všechny nové obrázky není dost místa: {count} ({size}).",
+        "newestFit": "Nejnovější se vejdou: {count} ({size}).",
+        "full": "Disk je plný.",
+        "copy": "Kopírovat na USB disk",
+        "copyNewest": "Kopírovat nejnovější",
+        "eject": "Vysunout",
+        "ejecting": "Dokončování…",
+        "checking": "Zjišťuje se, co je nové…",
+        "progress": "Soubory: {files} z {totalFiles}, {done} z {total}",
+        "doNotUnplug": "Disk ještě neodpojuj. Kopírování pokračuje, i když aplikaci zavřeš.",
+        "done": "Zkopírováno: {count} ({size})",
+        "failed": "Nelze přečíst: {count}",
+        "noRoom": "Nevešlo se: {count}",
+        "stillInUse": "Disk se zatím nepodařilo vysunout. Než ho odpojíš, klepni na „Vysunout“.",
+        "canceled": "Kopírování bylo zrušeno. Co se zkopírovalo celé, zůstává na disku.",
+        "lastDone": "Poslední kopírování je hotové a disk byl vysunut. Můžeš ho odpojit.",
+        "chooseDrive": "Který USB disk?",
+        "hintTitle": "Rozpoznán USB disk {name}",
+        "hintText": "Chceš na něj zkopírovat své obrázky?",
+        "hintAction": "Zobrazit",
+        "finishedTitle": "Obrázky zkopírovány"
+      },
+      "transfer": {
+        "copyTitle": "Kopírovat do složky",
+        "moveTitle": "Přesunout do složky",
+        "copyHere": "Kopírovat sem",
+        "moveHere": "Přesunout sem",
+        "noFolders": "Žádné složky.",
+        "copying": "Kopírování…",
+        "moving": "Přesouvání…",
+        "failedTitle": "Něco se nepodařilo",
+        "someFailed": "Nepodařilo se zkopírovat nebo přesunout: {count}. Originály zůstaly na místě."
       }
     },
     "phd2logviewer": {
@@ -10557,12 +11099,6 @@
     }
   },
   "dialogs": {
-    "plateSolving": {
-      "time": "Čas",
-      "status": "Stav",
-      "error": "Chyba Vzdálenosti",
-      "rotation": "Rotace"
-    },
     "manualRotator": {
       "currentPosition": "Současná pozice",
       "targetPosition": "Cílová pozice"
@@ -10723,16 +11259,20 @@
     "rotator": "Rotat.",
     "guider": "Guider",
     "sequence": "Sekv.",
-    "monitoring": "Monitor",
     "flatWizard": "Flaty",
-    "framing": "Framing",
     "skyView": "SkyAtlas",
     "pins": "PINS",
     "settings": "Nastav.",
     "about": "Info",
     "home": "Start",
     "plan": "Plán",
-    "target": "Cíl"
+    "target": "Cíl",
+    "more": "Více",
+    "overview": "Přehled",
+    "today": "Dnes",
+    "sky": "Obloha",
+    "rig": "Technika",
+    "polar": "Pól (TPPA)"
   },
   "nightsummary": {
     "tnsPluginToOld": "Plugin Touch N Stars je příliš starý pro tuto funkci. Aktualizujte na verzi 1.2.8.0 nebo novější.",

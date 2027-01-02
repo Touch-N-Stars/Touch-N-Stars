@@ -92,3 +92,31 @@ export function toManualRotatorView(content, t) {
     direction: c.Direction || 'Clockwise',
   };
 }
+
+const DIAL_CENTER = 100;
+const ARC_RADIUS = 50;
+
+/**
+ * A point on the dial, 0° at the top. With a reversed rotator growing angles run counterclockwise:
+ * N.I.N.A. mirrors its dial then, and its direction text is meant for the mirrored one.
+ */
+export function dialPoint(angle, radius, reverse = false) {
+  const rad = ((reverse ? -angle : angle) * Math.PI) / 180;
+  return {
+    x: DIAL_CENTER + radius * Math.sin(rad),
+    y: DIAL_CENTER - radius * Math.cos(rad),
+  };
+}
+
+/** SVG path of the shorter way from the current to the target angle, empty if there is none to go. */
+export function rotationArc(currentAngle, targetAngle, reverse = false) {
+  let difference = targetAngle - currentAngle;
+  if (difference > 180) difference -= 360;
+  if (difference < -180) difference += 360;
+  if (difference === 0) return '';
+
+  const start = dialPoint(currentAngle, ARC_RADIUS, reverse);
+  const end = dialPoint(targetAngle, ARC_RADIUS, reverse);
+  const clockwise = difference > 0 !== reverse;
+  return `M ${start.x} ${start.y} A ${ARC_RADIUS} ${ARC_RADIUS} 0 0 ${clockwise ? 1 : 0} ${end.x} ${end.y}`;
+}

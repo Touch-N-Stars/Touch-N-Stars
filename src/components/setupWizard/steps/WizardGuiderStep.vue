@@ -95,7 +95,7 @@
 
     <!-- 2. Guider device, for PHD2 (NINA, PINS without the built-in guider). PHD2 stays locked
          until the mount is connected and a guide camera is picked - same gating as
-         connectEquipment.vue. -->
+         EquipmentPage.vue. -->
     <div v-if="showGuiderList" class="flex flex-col gap-1">
       <span class="text-xs font-semibold uppercase text-content-muted">
         {{ t('components.setupWizard.guider.connectDevice') }}

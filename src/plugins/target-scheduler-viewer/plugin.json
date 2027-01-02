@@ -1,6 +1,7 @@
 {
   "id": "target-scheduler-viewer",
   "name": "Target Scheduler Viewer",
+  "navGroup": "plan",
   "description": "View NINA Target Scheduler (tcpalmer) projects, targets and imaging progress",
   "version": "1.0.0",
   "author": "anelissen",

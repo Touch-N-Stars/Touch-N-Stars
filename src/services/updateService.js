@@ -1,3 +1,4 @@
+import { ref } from 'vue';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import appVersion from '@/version';
@@ -13,6 +14,9 @@ function getGithubApiBase(channel = getPreferredUpdateChannel()) {
   const repo = channel === 'dev' ? DEV_REPO : UPSTREAM_REPO;
   return `https://api.github.com/repos/${repo}`;
 }
+
+/** What the last check found: { status: 'current' | 'available' | 'failed', version }, null before. */
+export const appUpdateState = ref(null);
 
 export function getPreferredUpdateChannel() {
   try {
@@ -292,6 +296,7 @@ export async function checkForManualUpdate(currentVersion = appVersion, options 
 
   const latestRelease = await fetchLatestRelease();
   if (!latestRelease) {
+    appUpdateState.value = { status: 'failed' };
     return { available: false, reason: 'no-release' };
   }
 
@@ -303,6 +308,11 @@ export async function checkForManualUpdate(currentVersion = appVersion, options 
 
   const versionComparison = compareVersions(latestRelease.version, normalizedCurrentVersion);
   console.log('[Updater] Version comparison:', versionComparison);
+
+  appUpdateState.value = {
+    status: versionComparison > 0 ? 'available' : 'current',
+    version: latestRelease.version,
+  };
 
   if (!allowDowngrade && versionComparison <= 0) {
     return { available: false, reason: 'no-newer-version' };

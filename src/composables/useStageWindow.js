@@ -22,7 +22,7 @@ export function useStageWindow() {
             'calc(var(--statusbar-height) + env(safe-area-inset-bottom) + var(--status-panel-height) + var(--stage-inset))',
         }
       : {
-          top: 'calc(82px + var(--subnav-offset))',
+          top: 'calc(var(--nav-top) + var(--subnav-offset))',
           left: 'var(--stage-inset)',
           right: 'var(--stage-inset)',
           bottom:

@@ -1,6 +1,7 @@
 {
   "id": "observationplaner",
   "name": "ObservationPlaner",
+  "navGroup": "plan",
   "description": "Find the best targets for tonight based on altitude, visibility window, and moon conditions.",
   "version": "1.3.0",
   "author": "Flashy_DE (Alex) and Johannes",

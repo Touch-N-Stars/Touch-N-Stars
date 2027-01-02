@@ -1,10 +1,14 @@
 <template>
-  <div v-if="binningOptions.length > 1">
-    <label for="tppa-binning" class="tns-label mb-1 block">
+  <div v-if="binningOptions.length > 1" class="tns-field-row">
+    <label for="tppa-binning" class="text-sm text-content">
       {{ $t('components.tppa.settings.binning') }}
     </label>
-    <select id="tppa-binning" v-model="tppaStore.settings.Binning" class="tns-select w-full">
-      <option :value="null">{{ $t('components.tppa.settings.nina_default') }}</option>
+    <select
+      id="tppa-binning"
+      v-model="tppaStore.settings.Binning"
+      class="tns-select w-36! md:w-40!"
+    >
+      <option :value="null">{{ $t('components.tppa.settings.filter_default') }}</option>
       <option v-for="bin in binningOptions" :key="bin" :value="bin">{{ bin }}x{{ bin }}</option>
     </select>
   </div>

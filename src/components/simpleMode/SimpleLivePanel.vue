@@ -286,6 +286,7 @@
       <!-- Opaque, so text scrolling under it cannot be mistaken for part of the action -->
       <div
         v-if="$slots.footer"
+        ref="footerEl"
         class="shrink-0 border-t border-line bg-ground first:border-t-0"
         :class="compactFocus ? 'p-1' : 'p-3'"
       >
@@ -311,6 +312,7 @@ import Spinner from '@/components/helpers/Spinner.vue';
 import ZoomableImage from '@/components/helpers/ZoomableImage.vue';
 import SimpleHfrTrend from '@/components/simpleMode/SimpleHfrTrend.vue';
 import SimpleCameraSettings from '@/components/simpleMode/SimpleCameraSettings.vue';
+import { useControlsClearance } from '@/composables/useControlsClearance';
 import { useStageWindow } from '@/composables/useStageWindow';
 import { histogramSummary, latestPicture } from '@/utils/simpleMode';
 import {
@@ -351,6 +353,9 @@ const stageEl = ref(null);
 const topEl = ref(null);
 const panelEl = ref(null);
 const scrollEl = ref(null);
+// The main action and the stop stand here, clear of the button of a minimized window
+const footerEl = ref(null);
+useControlsClearance(footerEl, ref(false));
 const stageHeight = ref(0);
 const topHeight = ref(0);
 const panelHeight = ref(0);
@@ -689,14 +694,18 @@ const showTestPicture = computed(
 function takeTestPicture({ loop = cameraStore.isLooping } = {}) {
   if (store.cameraInfo.IsExposing || cameraStore.loading) return;
   cameraStore.isLooping = loop;
-  ownCapture.value = { atMs: Date.now(), exposure: exposureTime.value };
+  const startedAtMs = Date.now();
   // The camera's default gain (set below the button), the one the plan's exposures use too.
   // -1 leaves it to N.I.N.A., which falls back to the same profile default.
-  cameraStore.capturePhoto(
-    apiService,
-    exposureTime.value,
-    store.profileInfo?.CameraSettings?.Gain ?? -1
-  );
+  const readSettings = () => {
+    ownCapture.value = { atMs: startedAtMs, exposure: exposureTime.value };
+    return {
+      exposureTime: exposureTime.value,
+      gain: store.profileInfo?.CameraSettings?.Gain ?? -1,
+    };
+  };
+  const { exposureTime: exposure, gain } = readSettings();
+  cameraStore.capturePhoto(apiService, exposure, gain, false, { readSettings });
 }
 
 function stopTestPictures() {

@@ -40,7 +40,11 @@
        the taps meant for it, and the next tap after closing it hit the bar instead. -->
   <div
     class="fixed right-4 z-toast space-y-3 max-w-sm pointer-events-none"
-    :class="isLandscape ? 'top-4' : 'top-[calc(82px+var(--subnav-offset)+0.5rem)] left-4 ml-auto'"
+    :class="
+      isLandscape
+        ? 'top-4'
+        : 'top-[calc(var(--nav-top)+var(--subnav-offset)+0.5rem)] left-4 ml-auto'
+    "
   >
     <transition-group name="toast-slide">
       <div

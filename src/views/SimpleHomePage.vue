@@ -90,6 +90,7 @@
         </button>
       </div>
 
+      <PinsUpdateNotice v-if="phase === 'prepare' && !manualFocus.active && panelOpen" />
       <SimpleSetupChecks
         v-if="phase === 'prepare' && !profileLoading && !manualFocus.active"
         :key="`checks-${panelOpen}`"
@@ -183,6 +184,7 @@
           <DeviceNotConnected
             v-if="!store.cameraInfo.Connected"
             messageKey="components.simpleMode.needsCamera"
+            device="camera"
           />
           <SimpleCoolingSetup
             v-else-if="step.status !== 'done' && coolingSetupMissing"
@@ -418,7 +420,11 @@
             {{ $t('components.simpleMode.steps.capture.editPlan') }}
           </router-link>
           <!-- Only after "End the night" with the plan still running: else the cockpit stands here -->
-          <router-link v-if="sequenceStore.sequenceRunning" to="/seq-mon" class="tns-btn-secondary">
+          <router-link
+            v-if="sequenceStore.sequenceRunning"
+            to="/overview?tab=history"
+            class="tns-btn-secondary"
+          >
             {{ $t('components.simpleMode.steps.capture.watch') }}
           </router-link>
         </template>
@@ -492,7 +498,7 @@
     <HfSetupAssistant
       v-if="hfStore.available"
       :show="showAfSetup"
-      @finished="settingsStore.markAutofocusSetUp(store.profileInfo?.Id)"
+      @finished="markAfSetUp"
       @close="showAfSetup = false"
     />
 
@@ -529,6 +535,7 @@ import { useSimpleMode } from '@/composables/useSimpleMode';
 import { useLogCollector } from '@/composables/useLogCollector';
 import { useConnectAction } from '@/composables/useConnectAction';
 import { useEquipmentConnection } from '@/composables/useEquipmentConnection';
+import { useLastAutofocus } from '@/composables/useLastAutofocus';
 import { usePolling } from '@/composables/usePolling';
 import { waitForState } from '@/utils/waitForState';
 import Spinner from '@/components/helpers/Spinner.vue';
@@ -541,8 +548,10 @@ import SimpleGuideCameraSelect from '@/components/simpleMode/SimpleGuideCameraSe
 import SimpleStepCard from '@/components/simpleMode/SimpleStepCard.vue';
 import SimpleEndNightModal from '@/components/simpleMode/SimpleEndNightModal.vue';
 import SimpleFlatsStep from '@/components/simpleMode/SimpleFlatsStep.vue';
+import { useAutofocusSetup } from '@/composables/useAutofocusSetup';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { flatsRunState } from '@/utils/simpleFlats';
+import PinsUpdateNotice from '@/components/pins/PinsUpdateNotice.vue';
 import SimpleSetupChecks from '@/components/simpleMode/SimpleSetupChecks.vue';
 import SimpleImagingCockpit from '@/components/simpleMode/SimpleImagingCockpit.vue';
 import SimpleNightSummary from '@/components/simpleMode/SimpleNightSummary.vue';
@@ -654,45 +663,18 @@ const coolTemp = computed(() => {
 });
 
 // --- Last autofocus --------------------------------------------------------------------
-// Read from the backend, so an autofocus run from the focus page or by the sequence counts too.
-const lastAfTimestamp = ref(null);
-async function refreshLastAutofocus() {
-  if (!store.focuserInfo.Connected) return;
-  try {
-    const response = await apiService.focuserLastAf();
-    lastAfTimestamp.value = response?.Success ? (response.Response?.Timestamp ?? null) : null;
-  } catch {
-    lastAfTimestamp.value = null;
-  }
-}
-watch(
-  () => store.focuserAfInfo?.autofocus_running,
-  (running, wasRunning) => {
-    if (wasRunning && !running) refreshLastAutofocus();
-  }
-);
-watch(() => store.focuserInfo.Connected, refreshLastAutofocus);
+const { timestamp: lastAfTimestamp, failed: lastAfFailed } = useLastAutofocus();
 
 // --- Autofocus setup ---------------------------------------------------------------------
-// Offered until the assistant was finished for this profile on this device. Only with Hocus
-// Focus, which brings the assistant; same availability probe as the focus page.
+// Same availability probe as the focus page.
+const { setupNeeded: afSetupNeeded, markSetUp: markAfSetUp } = useAutofocusSetup();
 const showAfSetup = ref(false);
 watch(
   () => [store.isPINS, store.connectionEpoch],
   () => hfStore.checkAvailability(),
   { immediate: true }
 );
-const afSetupNeeded = computed(
-  () =>
-    hfStore.available === true &&
-    store.focuserInfo.Connected &&
-    !settingsStore.simpleMode?.afSetupProfiles?.includes(store.profileInfo?.Id)
-);
 
-// The last-af report carries no outcome: a failed run is written too (seen with Hocus Focus).
-// The plugin's autofocus info knows how the last run ended. A run the user cancelled counts as
-// an error there, but it writes no report: the last report and its focus still hold.
-const lastAfFailed = computed(() => store.focuserAfInfo?.afError === true && !store.afCancelled);
 const lastAfSucceededTonight = computed(
   () => isInNight(lastAfTimestamp.value, night.value) && !lastAfFailed.value
 );
@@ -909,8 +891,7 @@ const calibrationRiskKey = computed(() => {
   return calibrationRisk({ decDeg: dec, altitudeDeg: altitude });
 });
 
-// What the camera was last told to cool to; the profile's temperature before the first run.
-const coolingTarget = computed(() => store.cameraInfo.TargetTemp ?? cameraStore.targetTemp);
+const coolingTarget = computed(() => cameraStore.targetTemp);
 const cameraWarming = computed(
   () =>
     Boolean(store.cameraInfo.Connected) &&
@@ -1179,8 +1160,7 @@ async function endTestPictures() {
 
 async function openPolarAlignment() {
   if (!(await endTestPictures())) return;
-  store.mount.currentTab = 'showTppa';
-  router.push('/mount');
+  router.push('/polar-alignment');
 }
 
 function openAtlas() {
@@ -1247,10 +1227,9 @@ async function switchToNativeGuider() {
 }
 
 // One-time calibration the calibration assistant's way: slew to the best spot on the mount's
-// current side (celestial equator, 5° from the meridian; no flip), calibrate there, then stop
-// guiding again - guiding is the plan's job, at the target. PINS keeps the calibration and
-// adapts it to every later pointing.
-let calibrationRun = null;
+// current side (celestial equator, 5° from the meridian; no flip) and calibrate there. Guiding
+// goes on afterwards: N.I.N.A. stops it by itself before the plan slews. PINS keeps the
+// calibration and adapts it to every later pointing.
 function calibrateGuider() {
   return withBusy('guide', async () => {
     const confirmed = await toastStore.showConfirmation(
@@ -1260,32 +1239,13 @@ function calibrateGuider() {
       t('common.cancel')
     );
     if (!confirmed) return;
-    const started = await nativeGuiderStore.runAction(
+    await nativeGuiderStore.runAction(
       'start-guiding',
       { calibrate: true, slew: 'stay' },
       { title: t('components.backendErrors.guidingStart') }
     );
-    if (started) calibrationRun = { sawCalibrating: false };
   });
 }
-watch(
-  () => [guiderState.value, nativeGuiderStore.isCalibrated, calibrating.value],
-  ([state, calibrated, busyCalibrating]) => {
-    if (!calibrationRun) return;
-    if (state === 'Calibrating') calibrationRun.sawCalibrating = true;
-    if (!calibrationRun.sawCalibrating) {
-      if (state === 'Failed') calibrationRun = null;
-      return;
-    }
-    if (calibrated && ['Guiding', 'Settling'].includes(state)) {
-      calibrationRun = null;
-      nativeGuiderStore.runAction('stop');
-    } else if (!busyCalibrating && ['Stopped', 'Failed'].includes(state)) {
-      // Stopped or failed on the way: nothing left to stop
-      calibrationRun = null;
-    }
-  }
-);
 
 // Older plans, or a step switched off: the plan gets the simple mode's steps for every target.
 function fixMissingSteps() {
@@ -1379,6 +1339,8 @@ function startCapture() {
       sequenceStore.setSequenceRunning(false);
       return;
     }
+    // Stopped before it ran, or nobody knows
+    if (response?.Success === false) sequenceStore.setSequenceRunning(false);
     await sequenceStore.getSequenceInfo();
   });
 }
@@ -1440,7 +1402,7 @@ const setupFix = computed(() => {
     to: { path: '/settings', query: { tab } },
     warning: t(`${C}.blockedPolar`),
   });
-  if (locationMissing.value) return fix('locationAction', 'connection');
+  if (locationMissing.value) return fix('locationAction', 'location');
   if (databaseMissing.value) return fix('databaseAction', 'plateSolver');
   return null;
 });
@@ -1524,7 +1486,7 @@ const guideAction = computed(() => {
       return { label: t(`${STEPS}.guide.useNative`), run: switchToNativeGuider, busy: busy.guide };
     }
     return nativeGuiderOffered.value === false
-      ? { label: t(`${STEPS}.guide.openUpdates`), to: '/pins' }
+      ? { label: t(`${STEPS}.guide.openUpdates`), to: '/settings?tab=upgrade' }
       : null;
   }
   if (!guideCameraChosen.value) return null;
@@ -1679,7 +1641,7 @@ function switchMode(on) {
 }
 
 const moreLinks = [
-  { to: '/seq-mon?tab=images', labelKey: 'components.simpleMode.more.pictures' },
+  { to: '/overview?tab=images', labelKey: 'components.simpleMode.more.pictures' },
   { to: '/equipment', labelKey: 'components.simpleMode.more.equipment' },
   { to: '/mount', labelKey: 'components.simpleMode.more.mount' },
   { to: '/autofocus', labelKey: 'components.simpleMode.more.focus' },
@@ -1701,7 +1663,6 @@ watch(
 onMounted(() => {
   sequenceV2Store.startPolling();
   refreshGuiderOptions();
-  refreshLastAutofocus();
 });
 
 onUnmounted(() => sequenceV2Store.stopPolling());

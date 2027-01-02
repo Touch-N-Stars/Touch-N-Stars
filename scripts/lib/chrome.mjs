@@ -86,6 +86,8 @@ export async function launchChrome() {
       '--no-default-browser-check',
       '--disable-gpu',
       '--hide-scrollbars',
+      // The app starts in the language of the device, the checks look for English texts
+      '--accept-lang=en-US',
       // CI runners do not provide the user namespaces Chrome's sandbox needs.
       ...(process.env.CI ? ['--no-sandbox'] : []),
       'about:blank',
@@ -98,10 +100,13 @@ export async function launchChrome() {
   return {
     devTools,
     async close() {
-      devTools.close();
       const exited = new Promise((resolve) => chrome.once('exit', resolve));
-      chrome.kill();
+      // Not a kill: the helper processes would go on writing into the profile that is deleted next
+      devTools.send('Browser.close').catch(() => {});
+      const killTimer = setTimeout(() => chrome.kill('SIGKILL'), 5000);
       await exited;
+      clearTimeout(killTimer);
+      devTools.close();
       fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
     },
   };

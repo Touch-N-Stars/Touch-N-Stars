@@ -3,53 +3,6 @@
     <div
       class="flex flex-row items-center justify-between w-full border border-line p-2 rounded-control"
     >
-      <label for="showImage" class="text-content-muted">
-        {{ $t('components.sequence.monitor.settings.showImage') }}
-      </label>
-      <div>
-        <toggleButton
-          @click="
-            settingsStore.monitorViewSetting.showImage = !settingsStore.monitorViewSetting.showImage
-          "
-          :status-value="settingsStore.monitorViewSetting.showImage"
-        />
-      </div>
-    </div>
-
-    <div class="flex flex-col gap-2 border border-line p-2 rounded-control">
-      <div class="flex items-center justify-between w-full">
-        <label for="showImageStats" class="text-content-muted">
-          {{ $t('components.sequence.monitor.settings.showImageStats') }}
-        </label>
-        <div>
-          <toggleButton
-            @click="
-              settingsStore.monitorViewSetting.showImageStats =
-                !settingsStore.monitorViewSetting.showImageStats
-            "
-            :status-value="settingsStore.monitorViewSetting.showImageStats"
-          />
-        </div>
-      </div>
-      <div class="flex items-center justify-between w-full">
-        <label for="showImageStats" class="text-content-muted">
-          {{ $t('components.sequence.monitor.settings.display_status_under_image') }}
-        </label>
-        <div>
-          <toggleButton
-            @click="
-              settingsStore.monitorViewSetting.displayStatusUnderImage =
-                !settingsStore.monitorViewSetting.displayStatusUnderImage
-            "
-            :status-value="settingsStore.monitorViewSetting.displayStatusUnderImage"
-          />
-        </div>
-      </div>
-    </div>
-
-    <div
-      class="flex flex-row items-center justify-between w-full border border-line p-2 rounded-control"
-    >
       <label for="showImgStatsGraph" class="text-content-muted">
         {{
           store.isPINS
@@ -64,23 +17,6 @@
               !settingsStore.monitorViewSetting.showImgStatsGraph
           "
           :status-value="settingsStore.monitorViewSetting.showImgStatsGraph"
-        />
-      </div>
-    </div>
-
-    <div
-      class="flex flex-row items-center justify-between w-full border border-line p-2 rounded-control"
-    >
-      <label for="showSequenceCurrentState" class="text-content-muted">
-        {{ $t('components.sequence.monitor.settings.sequenceCurrentState') }}
-      </label>
-      <div>
-        <toggleButton
-          @click="
-            settingsStore.monitorViewSetting.showSequenceCurrentState =
-              !settingsStore.monitorViewSetting.showSequenceCurrentState
-          "
-          :status-value="settingsStore.monitorViewSetting.showSequenceCurrentState"
         />
       </div>
     </div>

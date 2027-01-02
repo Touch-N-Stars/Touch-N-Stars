@@ -1,12 +1,5 @@
 <template>
-  <div
-    class="focus-page min-h-screen"
-    :style="
-      (imageStore.imageData && store.focuserAfInfo.autofocus_running) || !delayShowGraph
-        ? `background-image: url(${imageStore.imageData}); background-size: cover; background-position: center; background-repeat: no-repeat;`
-        : ''
-    "
-  >
+  <div class="focus-page min-h-screen">
     <SubNav :items="navItems" v-model:activeItem="currentTab">
       <template #icon-showFocus>
         <EyeIcon class="w-4 h-4" />
@@ -40,24 +33,12 @@
         <DeviceNotConnected
           v-if="currentTab === 'showFocus' && !store.focuserInfo.Connected"
           messageKey="components.focuser.please_connect_focuser"
-          offerEquipment
+          device="focuser"
           class="mt-4"
         />
         <Transition name="slide-in" mode="out-in">
-          <div
-            v-if="currentTab === 'showFocus' && store.focuserInfo.Connected"
-            class="mt-4"
-            key="focus"
-          >
-            <infoFocuser
-              v-model="store.focuserInfo.Connected"
-              compact
-              class="p-3 bg-surface-1 rounded-card border border-line"
-            />
-            <HfRunAdvice v-if="hfStore.available" class="mt-4" />
-            <div class="mt-4">
-              <FocusMainPanel />
-            </div>
+          <div v-if="currentTab === 'showFocus' && store.focuserInfo.Connected" key="focus">
+            <FocusMainPanel />
           </div>
         </Transition>
 
@@ -85,7 +66,6 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { EyeIcon, Cog6ToothIcon } from '@heroicons/vue/24/outline';
-import infoFocuser from '@/components/focuser/infoFocuser.vue';
 import PredictiveFocusPanel from '@/components/focuser/PredictiveFocusPanel.vue';
 import { usePredictiveFocus } from '@/composables/usePredictiveFocus';
 import FocusMainPanel from '@/components/focuser/FocusMainPanel.vue';
@@ -93,19 +73,16 @@ import FocusSettingsPanel from '@/components/focuser/FocusSettingsPanel.vue';
 import SubNav from '@/components/SubNav.vue';
 import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import { apiStore } from '@/store/store';
-import { useImagetStore } from '@/store/imageStore';
 import { useFocuserStore } from '@/store/focuserStore';
 import { usePolling } from '@/composables/usePolling';
 import { useHocusFocusStore } from '@/store/hocusFocusStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import HfRunAdvice from '@/components/focuser/hocus/HfRunAdvice.vue';
 import HfSetupAssistant from '@/components/focuser/hocus/HfSetupAssistant.vue';
 import HfInspectorPanel from '@/components/focuser/hocus/HfInspectorPanel.vue';
 import HocusFocusTilterPanel from '@/components/focuser/hocus/HocusFocusTilterPanel.vue';
 
 const { t } = useI18n();
 const store = apiStore();
-const imageStore = useImagetStore();
 const focuserStore = useFocuserStore();
 const hfStore = useHocusFocusStore();
 const settingsStore = useSettingsStore();
@@ -122,7 +99,6 @@ watch(predictiveAvailable, (available) => {
     currentTab.value = store.focuserInfo.Connected ? 'showFocus' : 'showSettings';
   }
 });
-const delayShowGraph = ref(false);
 const showAssistant = ref(false);
 
 // Hocus Focus tools, each a tab of its own next to the shared settings

@@ -6,7 +6,7 @@ import { watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 
-const LANDING_PATHS = ['/', '/equipment'];
+const LANDING_PATHS = ['/', '/overview', '/equipment'];
 
 export function useSimpleModeLanding() {
   const route = useRoute();
@@ -23,7 +23,8 @@ export function useSimpleModeLanding() {
     (isActive) => {
       // The initial navigation counts as one; anything beyond it was the user.
       if (!isActive || navigations > 1) return;
-      if (LANDING_PATHS.includes(route.path)) router.replace('/start');
+      // A tab in the address was asked for, for example the pictures
+      if (LANDING_PATHS.includes(route.path) && !route.query.tab) router.replace('/start');
     },
     { immediate: true }
   );

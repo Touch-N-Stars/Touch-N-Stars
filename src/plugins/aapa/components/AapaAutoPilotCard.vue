@@ -29,9 +29,10 @@
     <p v-if="!api.isTnsPluginConnected" class="text-xs text-status-warn">
       {{ $t('plugins.aapa.assist.tnsPluginRequired') }}
     </p>
-    <p v-if="!api.cameraInfo.Connected" class="text-xs text-status-warn">
-      {{ $t('components.tppa.camera_mount_required') }}
-    </p>
+    <template v-if="!api.cameraInfo.Connected">
+      <p class="text-xs text-status-warn">{{ $t('components.tppa.camera_mount_required') }}</p>
+      <ConnectDevice device="camera" compact />
+    </template>
     <p v-if="store.assistError" class="text-sm text-status-danger">
       {{ $t(`plugins.aapa.assist.errors.${store.assistError}`) }}
     </p>
@@ -58,8 +59,7 @@
         <h2 class="text-xl font-bold">{{ $t('plugins.aapa.assist.tppaSettings') }}</h2>
       </template>
       <template #body>
-        <PinsTppaSettings v-if="api.isPINS" />
-        <TppaSettings v-else />
+        <TppaSettings />
       </template>
     </Modal>
 
@@ -84,12 +84,12 @@
 </template>
 
 <script setup>
+import ConnectDevice from '@/components/equipment/ConnectDevice.vue';
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Cog6ToothIcon } from '@heroicons/vue/24/outline';
 import Modal from '@/components/helpers/Modal.vue';
 import TppaSettings from '@/components/tppa/TppaSettings.vue';
-import PinsTppaSettings from '@/components/tppa/PinsTppaSettings.vue';
 import { apiStore } from '@/store/store';
 import { useTppaStore } from '@/store/tppaStore';
 import { useAapaStore } from '../store/aapaStore';

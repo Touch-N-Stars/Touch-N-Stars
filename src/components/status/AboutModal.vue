@@ -311,8 +311,8 @@ function showInfo(messageKey) {
   toastStore.showToast({ type: 'info', title: t('nav.about'), message: t(messageKey) });
 }
 
-// Hidden toggle for the dev update channel: 7 taps on the version reveal the setting,
-// 3 more hide it again (and leave the dev channel, so nobody stays on it unknowingly).
+// Hidden toggle for the dev update channel and the connection mode: 7 taps on the version reveal
+// the settings, 3 more hide them again (and reset both, so nobody stays on them unknowingly).
 function handleVersionTap() {
   devTapCount.value++;
   if (devTapCount.value === 7) {
@@ -323,6 +323,7 @@ function handleVersionTap() {
     const wasOnDevChannel = settingsStore.useDevUpdateChannel;
     settingsStore.devChannelUnlocked = false;
     settingsStore.useDevUpdateChannel = false;
+    settingsStore.rigConnectionMode = null;
     showInfo('components.about.devChannelHidden');
     if (wasOnDevChannel) {
       window.dispatchEvent(

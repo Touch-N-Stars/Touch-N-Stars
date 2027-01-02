@@ -1,17 +1,26 @@
 <template>
   <!-- Chart -->
-  <div class="h-72 w-full">
+  <div class="h-[var(--af-chart-height,18rem)] w-full">
     <canvas ref="chartRef"></canvas>
   </div>
 </template>
 
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { useAutofocusStore } from '@/store/autofocusStore';
 import { Chart, registerables } from 'chart.js';
+import { positionMarker } from '@/utils/chartPositionMarker';
 
 Chart.register(...registerables);
 
+const props = defineProps({
+  // Where the focuser stands during the run, drawn as a line
+  position: { type: Number, default: null },
+});
+
+const L = 'components.focuser.hf.chart';
+const { t } = useI18n();
 const chartRef = ref(null);
 let chartInstance = null;
 
@@ -30,24 +39,26 @@ function updateChart() {
   if (!chartInstance) {
     chartInstance = new Chart(chartRef.value, {
       type: 'line',
+      plugins: [positionMarker],
       data: {
         datasets: [
           {
-            label: 'Autofocus Graph',
+            label: t(`${L}.measured`),
             data: hfrData,
             tension: 0.3,
             cubicInterpolationMode: 'default',
             pointRadius: 4,
             pointStyle: 'circle',
-            borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgb(59, 130, 246)',
-            pointBackgroundColor: 'rgb(59, 130, 246)',
-            pointBorderColor: 'rgb(59, 130, 246)',
+            borderColor: 'rgb(34, 211, 238)',
+            backgroundColor: 'rgb(34, 211, 238)',
+            pointBackgroundColor: 'rgb(34, 211, 238)',
+            pointBorderColor: 'rgb(34, 211, 238)',
           },
         ],
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: {
             labels: {
@@ -60,7 +71,7 @@ function updateChart() {
             type: 'linear',
             title: {
               display: true,
-              text: 'Focuser Position',
+              text: t(`${L}.focuserPosition`),
               color: '#f3f4f6',
             },
             ticks: {
@@ -73,7 +84,7 @@ function updateChart() {
           y: {
             title: {
               display: true,
-              text: 'HFR (Half Flux Radius)',
+              text: t(`${L}.hfr`),
               color: '#f3f4f6',
             },
             ticks: {
@@ -88,6 +99,10 @@ function updateChart() {
       },
     });
   } else {
+    chartInstance.$position = props.position;
+    // Keep the line in the picture when it is past the last point
+    chartInstance.options.scales.x.suggestedMin = props.position ?? undefined;
+    chartInstance.options.scales.x.suggestedMax = props.position ?? undefined;
     chartInstance.data.datasets[0].data = hfrData;
     chartInstance.update();
   }
@@ -95,7 +110,7 @@ function updateChart() {
 
 // Watch autofocus points for real-time updates
 watch(
-  () => autofocusStore.points,
+  () => [autofocusStore.points, props.position],
   () => {
     updateChart();
   },

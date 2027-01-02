@@ -83,8 +83,11 @@
       </div>
     </div>
 
+    <!-- A device over the page -->
+    <DeviceSheet v-if="settingsStore.setupCompleted && !shouldShowConnectionSplash" />
+
     <!-- Tutorial Modal -->
-    <TutorialModal v-if="showTutorial" :steps="tutorialSteps" @close="closeTutorial" />
+    <TutorialModal v-if="showTutorial && settingsStore.setupCompleted" @close="closeTutorial" />
     <!-- First-run setup wizard (cancellable) -->
     <SetupWizard v-if="showSetupWizard" @close="closeSetupWizard" />
     <!-- Error Modal -->
@@ -307,7 +310,7 @@
         <h2 class="text-xl font-bold text-white">{{ $t('components.settings.title') }}</h2>
       </template>
       <template #body>
-        <SettingsComp @navigate="showSettingsModal = false" />
+        <SettingsComp />
       </template>
     </Modal>
 
@@ -338,22 +341,24 @@ import { useHead } from '@unhead/vue';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
-import { KeepAwake } from '@capacitor-community/keep-awake';
+import { useKeepAwake, useKeepAwakeWhile } from '@/composables/useKeepAwake';
+import { useRedLightClass } from '@/composables/useRedLight';
 import NavigationComp from '@/components/NavigationComp.vue';
 import { useLogStore } from '@/store/logStore';
 import { useSequenceStore } from './store/sequenceStore';
 import { useCameraStore } from './store/cameraStore';
 import { useDialogStore } from './store/dialogStore';
-import { useMessageboxStore } from './store/messageboxStore';
 import { usePickerStore } from '@/store/pickerStore';
 import { useI18n } from 'vue-i18n';
 import ToastModal from '@/components/app/ToastModal.vue';
 import StatusBar from '@/components/status/StatusBar.vue';
+import DeviceSheet from '@/components/devices/DeviceSheet.vue';
 import ConnectionHelp from '@/components/app/ConnectionHelp.vue';
 import Spinner from '@/components/helpers/Spinner.vue';
 import LocationSyncModal from '@/components/app/LocationSyncModal.vue';
 import { useOrientation } from '@/composables/useOrientation';
 import { useStageWindow } from '@/composables/useStageWindow';
+import { useUsbDriveHint } from '@/composables/useUsbDriveHint';
 import { useSimpleModeLanding } from '@/composables/useSimpleModeLanding';
 import { useSimpleMode } from '@/composables/useSimpleMode';
 import { useBackendKindMemory } from '@/composables/useConnectionHelp';
@@ -366,6 +371,7 @@ import PickerOverlay from '@/components/helpers/PickerOverlay.vue';
 import Modal from '@/components/helpers/Modal.vue';
 import { usePinsStore } from '@/store/pinsStore';
 import { clearStoredUpgradeTracking } from '@/components/pins/composables/usePinsUpgradeTracker';
+import { usePinsUpdateReminder } from '@/components/pins/composables/usePinsUpdateReminder';
 import { useUpgradeRecoveryOnPins } from '@/components/pins/composables/useUpgradeRecoveryOnPins';
 import { useFlatassistantStore } from '@/store/flatassistantStore';
 import { useGuiderStore } from '@/store/guiderStore';
@@ -374,9 +380,7 @@ import { usePinsDeviceStore } from '@/plugins/pinsDevices/store/pinsDevicesStore
 import { useImageMonitorStore } from '@/plugins/multi-image-monitor/store/imageMonitorStore';
 import { usePinsAllSkyStore } from '@/plugins/pins-allsky/store/pinsAllskyStore';
 import { useNightSummaryStore } from '@/plugins/nightsummary/store/nightsummaryStore';
-import websocketChannelService from '@/services/websocketChannelSocket';
-import websocketTppaService from '@/services/websocketTppa';
-import websocketMountControlService from '@/services/websocketMountControl';
+import * as rigConnections from '@/services/rig/rigConnections';
 import {
   checkForManualUpdate,
   downloadAndApplyUpdate,
@@ -427,6 +431,7 @@ const flipTestStore = useMeridianFlipTestStore();
 const statusBarStore = useStatusBarStore();
 const route = useRoute();
 useSimpleModeLanding();
+useUsbDriveHint();
 const { active: simpleModeActive } = useSimpleMode();
 useBackendKindMemory();
 
@@ -546,7 +551,7 @@ const sequenceV2Store = useSequenceV2Store();
 const pinsAllSkyStore = usePinsAllSkyStore();
 // PINS native guider: its live feed (/ws/internal-guider) runs app-wide while it is the
 // connected guider, so critical guiding alerts toast on every page, not only on the guider page.
-// The store (with its socket and helpers) is loaded on the first native connect, so NINA and
+// The store (with its helpers) is loaded on the first native connect, so NINA and
 // PHD2 users don't carry it in the main chunk.
 let nativeGuiderStore = null;
 const isNativeGuiderConnected = () =>
@@ -577,8 +582,11 @@ watch(
   }
 );
 const cameraStore = useCameraStore();
+useKeepAwake();
+useRedLightClass();
+// Focusing: the app takes picture after picture, and the loop ends with the screen
+useKeepAwakeWhile(() => cameraStore.isLooping);
 const dialogStore = useDialogStore();
-const messageboxStore = useMessageboxStore();
 const imageStore = useImagetStore();
 const showTutorial = ref(false);
 const showSplashScreen = ref(true);
@@ -594,6 +602,7 @@ const connectionCheckCompleted = ref(false);
 const { t } = useI18n();
 // An upgrade that outlived an app restart brings its blocking overlay back on any page.
 useUpgradeRecoveryOnPins({ t });
+usePinsUpdateReminder({ t });
 const PINS_POWER_STATUS_INTERVAL_MS = 30 * 1000;
 const pinsPowerMonitoringActive = computed(() => store.isPINS && store.closeErrorModal);
 const notifyUnderVoltage = createUnderVoltageNotifier({
@@ -654,8 +663,6 @@ const connectionElapsedSeconds = ref(0);
 const showReconnectOverlay = ref(false);
 let connectionElapsedIntervalId = null;
 let reconnectSplashGraceTimer = null;
-const tutorialSteps = computed(() => settingsStore.tutorial.steps);
-const orientation = ref(window.innerWidth > window.innerHeight ? 'landscape' : 'portrait');
 const routerViewKey = ref(Date.now());
 const showUpdateModal = ref(false);
 const updateInfo = ref(null);
@@ -670,6 +677,7 @@ let pinsUpgradeRecoveryTimer = null;
 
 // Orientation tracking
 const { isLandscape } = useOrientation();
+let renderedLandscape = isLandscape.value;
 
 useHead({
   title: 'TouchNStars',
@@ -681,12 +689,10 @@ function updateOrientation() {
 
   // Check if width and height changed significantly
   if (Math.abs(width - initialWidth) > 100 && Math.abs(height - initialHeight) > 100) {
-    const newOrientation = window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
-
-    if (newOrientation !== orientation.value) {
-      orientation.value = newOrientation;
+    if (isLandscape.value !== renderedLandscape) {
+      renderedLandscape = isLandscape.value;
       routerViewKey.value = Date.now();
-      console.log('Orientation changed, re-rendering router-view:', newOrientation);
+      console.log('Orientation changed, re-rendering router-view');
     }
 
     initialWidth = width;
@@ -716,7 +722,7 @@ const navContainerClasses = computed(() => ({
 // .stage-frame mask so the corners stay pinned while the sheet scrolls.
 const stageClasses = computed(() => ({
   'stage-sheet bg-ground transition-all': true,
-  'mt-[calc(82px+var(--subnav-offset))] mx-[var(--stage-inset)] mb-[calc(var(--statusbar-height)+env(safe-area-inset-bottom)+var(--stage-inset))]':
+  'mt-[calc(var(--nav-top)+var(--subnav-offset))] mx-[var(--stage-inset)] mb-[calc(var(--statusbar-height)+env(safe-area-inset-bottom)+var(--stage-inset))]':
     !isLandscape.value,
   'ml-[calc(var(--nav-width)+var(--stage-inset))] mr-(--stage-right) mt-[calc(var(--stage-inset)+var(--subnav-offset))] mb-[calc(var(--statusbar-height)+env(safe-area-inset-bottom)+var(--stage-inset))]':
     isLandscape.value,
@@ -725,7 +731,7 @@ const stageClasses = computed(() => ({
 const stageStyle = computed(() => ({
   minHeight: isLandscape.value
     ? 'calc(100dvh - var(--stage-inset) - var(--subnav-offset) - var(--statusbar-height) - env(safe-area-inset-bottom) - var(--stage-inset))'
-    : 'calc(100dvh - 82px - var(--subnav-offset) - var(--statusbar-height) - env(safe-area-inset-bottom) - var(--stage-inset))',
+    : 'calc(100dvh - var(--nav-top) - var(--subnav-offset) - var(--statusbar-height) - env(safe-area-inset-bottom) - var(--stage-inset))',
 }));
 
 // Viewport rect of the frame mask. The panels sit above the mask (they are
@@ -751,6 +757,7 @@ function updateFrameColor() {
 watch(frameColor, updateFrameColor);
 
 const statusBarClasses = computed(() => ({
+  // Above the four areas, if they are at the bottom edge
   'fixed bottom-(--keyboard-inset) w-full z-20': !isLandscape.value,
   'fixed bottom-(--keyboard-inset) left-(--nav-width) right-0 z-20': isLandscape.value,
 }));
@@ -998,20 +1005,7 @@ async function performResume() {
     // Set flag for recently returned from background
     store.setPageReturnedFromBackground();
 
-    // Force-close any channel socket that may have been silently killed by the OS
-    // while backgrounded (a half-open "zombie" socket can still report readyState
-    // OPEN, which would make fetchAllInfos skip the reconnect). disconnect() clears
-    // shouldReconnect, so we re-enable it right after to allow a fresh connect.
-    websocketChannelService.disconnect();
-    websocketChannelService.shouldReconnect = true;
-
-    // Same for the TPPA/mount sockets, which reconnect via their internal loop
-    // instead of fetchAllInfos: drop any backoff built up while backgrounded
-    // (every dial failed -> maxed out at 10s) and redial now. No-op when the
-    // respective socket was disconnected on purpose.
-    websocketTppaService.resumeAfterBackground();
-    websocketMountControlService.resumeAfterBackground();
-    nativeGuiderStore?.resumeAfterBackground();
+    rigConnections.resume();
 
     // Kill all HTTP requests still in flight from before the background phase.
     // Their TCP connections are likely dead (Android cuts them), but they hog
@@ -1055,15 +1049,7 @@ async function performResume() {
       imageMonitorStore.resumeAllAutoRefresh();
     }
 
-    // Initialize dialog updates based on mode
-    if (store.isPINS) {
-      // PINS/Headless mode: Use SignalR for real-time updates
-      await dialogStore.initializeDialogSignalR();
-      await messageboxStore.initializeMessageboxSignalR();
-    } else {
-      // WPF mode: Use polling
-      dialogStore.startPolling();
-    }
+    await rigConnections.openDialogs();
     // Flat runs execute in the plugin under NINA and PINS alike; the poller picks up
     // a run that progressed or finished while the app was in the background.
     if (isPaused) return;
@@ -1335,25 +1321,21 @@ onMounted(async () => {
   connectionCheckCompleted.value = true;
   clearTimeout(connectionTimeout);
 
-  store.startFetchingInfo();
-  logStore.startFetchingLog();
+  // The app may have gone to the background meanwhile: then performResume() starts all of this.
+  if (!isPaused) {
+    store.startFetchingInfo();
+    logStore.startFetchingLog();
 
-  // PINS detection already ran inside fetchAllInfos() above; see the resume
-  // path's comment for why calling it again here is unsafe.
+    // PINS detection already ran inside fetchAllInfos() above; see the resume
+    // path's comment for why calling it again here is unsafe.
 
-  // Initialize dialog updates based on mode
-  if (store.isPINS) {
-    // PINS/Headless mode: Use SignalR for real-time updates
-    await dialogStore.initializeDialogSignalR();
-    await messageboxStore.initializeMessageboxSignalR();
-  } else {
-    // WPF mode: Use polling
-    dialogStore.startPolling();
+    await rigConnections.openDialogs();
   }
-  flatsStore.startFetchingFlats();
-
-  if (!sequenceStore.sequenceEdit) {
-    sequenceStore.startFetching();
+  if (!isPaused) {
+    flatsStore.startFetchingFlats();
+    if (!sequenceStore.sequenceEdit) {
+      sequenceStore.startFetching();
+    }
   }
 
   // Initialize language from settings store
@@ -1362,26 +1344,6 @@ onMounted(async () => {
   // Show tutorial on first visit
   if (!settingsStore.tutorial.completed) {
     showTutorial.value = true;
-  }
-
-  // Initialize Keep Screen Awake for mobile platforms
-  if (['android', 'ios'].includes(Capacitor.getPlatform())) {
-    try {
-      const res = await KeepAwake.isSupported();
-      if (res?.isSupported && settingsStore.keepAwakeEnabled) {
-        setTimeout(async () => {
-          if (!settingsStore.keepAwakeEnabled) return;
-          try {
-            await KeepAwake.keepAwake();
-            console.log('Keep Awake activated on app start');
-          } catch (e) {
-            console.warn('KeepAwake activation error:', e);
-          }
-        }, 1000);
-      }
-    } catch (e) {
-      console.warn('KeepAwake support check failed:', e);
-    }
   }
 
   // Load What's New content generated at build-time
@@ -1478,17 +1440,11 @@ watch(
 // it and it does not reconnect on its own).
 watch(
   () => [store.isBackendReachable, store.isPINS],
-  async ([isReachable, isPINS]) => {
+  async ([isReachable]) => {
     // pauseApp() stopped everything; performResume() restarts it.
     if (!isReachable || isPaused) return;
     flatsStore.startFetchingFlats();
-    if (isPINS) {
-      dialogStore.stopPolling();
-      await dialogStore.initializeDialogSignalR();
-      await messageboxStore.initializeMessageboxSignalR();
-    } else {
-      dialogStore.startPolling();
-    }
+    await rigConnections.openDialogs();
   }
 );
 
@@ -1508,7 +1464,7 @@ watch(
 );
 
 // Onboarding overlays run one at a time: setup wizard -> tutorial -> What's New.
-// The wizard comes first because TutorialModal only renders once setupCompleted
+// The wizard comes first because the tutorial only renders once setupCompleted
 // is true - and that is exactly what finishing or cancelling the wizard sets.
 function releaseWhatsNew() {
   if (whatsNewPending.value && whatsNewData.value) {
@@ -1523,9 +1479,8 @@ function closeTutorial() {
   releaseWhatsNew();
 }
 
-// The tutorial tours equipment, dome, flat panel, guiding, sequence and monitoring - pages the
-// simple mode does not even show in its navigation. Its home page guides by itself, so the
-// tour is skipped there (it stays available in Settings).
+// The home page of the simple mode guides by itself, so the tour does not open there on its own.
+// The settings still offer it, with steps for that mode.
 watch(
   () => showTutorial.value && simpleModeActive.value && settingsStore.setupCompleted,
   (skip) => {
@@ -1609,15 +1564,7 @@ onBeforeUnmount(async () => {
     pinsUpgradeRecoveryTimer = null;
   }
 
-  // Stop dialog updates based on mode
-  if (store.isPINS) {
-    // Disconnect SignalR in PINS mode
-    await dialogStore.disconnectDialogSignalR();
-    await messageboxStore.disconnectMessageboxSignalR();
-  } else {
-    // Stop polling in WPF mode
-    dialogStore.stopPolling();
-  }
+  await rigConnections.closeDialogs();
 
   store.clearAllStates();
   store.isApiConnected = false;

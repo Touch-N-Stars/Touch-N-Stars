@@ -1,101 +1,112 @@
 <template>
-  <div class="border-b border-line p-3 sm:p-4 flex flex-col gap-3">
-    <div
-      class="overflow-x-auto scrollbar-thin px-3 py-2 rounded-control border border-line bg-surface-2"
-    >
-      <span
-        class="text-sm font-mono whitespace-nowrap"
-        :class="currentPath ? 'text-content' : 'text-content-faint italic'"
-      >
-        {{ currentPath || $t('components.settings.imageSavePath.placeholder') }}
-      </span>
-    </div>
-
-    <div v-if="breadcrumbs.length" class="flex flex-wrap items-center gap-1 text-xs sm:text-sm">
-      <button
-        v-for="(crumb, idx) in breadcrumbs"
-        :key="crumb.path"
-        type="button"
-        class="rounded-chip px-2 py-1 transition-colors"
-        :class="
-          idx === breadcrumbs.length - 1
-            ? 'bg-surface-3 text-content cursor-default'
-            : 'text-accent hover:bg-surface-2'
-        "
-        :disabled="idx === breadcrumbs.length - 1"
-        @click="$emit('browse', crumb.path)"
-      >
-        {{ crumb.label }}
-      </button>
-    </div>
-
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+  <div class="border-b border-line p-3 flex flex-col gap-2">
+    <div class="flex items-center gap-2">
       <button
         type="button"
-        class="tns-btn-secondary"
+        class="tns-btn-secondary w-auto! shrink-0 px-3!"
         :disabled="isLoading"
+        :title="$t('plugins.filebrowser.jumpToImagePath')"
+        :aria-label="$t('plugins.filebrowser.jumpToImagePath')"
         @click="$emit('jump-to-image-path')"
       >
-        {{ $t('plugins.filebrowser.jumpToImagePath') }}
+        <PhotoIcon class="h-5 w-5" />
       </button>
       <button
         type="button"
-        class="tns-btn-secondary"
+        class="tns-btn-secondary w-auto! shrink-0 px-3!"
         :disabled="!canGoUp || isLoading"
+        :title="$t('plugins.filebrowser.goUp')"
+        :aria-label="$t('plugins.filebrowser.goUp')"
         @click="$emit('go-up')"
       >
-        {{ $t('plugins.filebrowser.goUp') }}
+        <ArrowUpIcon class="h-5 w-5" />
       </button>
-      <button
-        type="button"
-        class="tns-btn-secondary col-span-2 sm:col-span-1"
-        :disabled="isLoading"
-        @click="$emit('refresh')"
-      >
-        {{ $t('plugins.filebrowser.refresh') }}
-      </button>
+      <!-- One line; the end of the path is what matters. -->
+      <nav ref="path" class="min-w-0 flex-1 overflow-x-auto scrollbar-thin">
+        <ol class="flex items-center whitespace-nowrap text-sm">
+          <li v-for="(crumb, idx) in breadcrumbs" :key="crumb.path" class="flex items-center">
+            <span v-if="idx > 0" class="text-content-faint" aria-hidden="true">/</span>
+            <span
+              v-if="idx === breadcrumbs.length - 1"
+              class="px-2 font-semibold text-content"
+              aria-current="page"
+            >
+              {{ crumb.label }}
+            </span>
+            <button
+              v-else
+              type="button"
+              class="min-h-touch px-2 text-accent"
+              @click="$emit('browse', crumb.path)"
+            >
+              {{ crumb.label }}
+            </button>
+          </li>
+        </ol>
+      </nav>
     </div>
 
-    <div class="flex flex-col sm:flex-row gap-2">
+    <div class="flex gap-2">
       <input
         v-model="searchModel"
         type="search"
-        class="tns-input flex-1"
+        class="tns-input min-w-0 flex-1"
         :placeholder="$t('plugins.filebrowser.searchPlaceholder')"
       />
-      <div class="flex gap-2">
-        <select v-model="sortKeyModel" class="tns-select flex-1 sm:w-44" :aria-label="sortByLabel">
+      <button
+        type="button"
+        class="tns-btn-secondary w-auto! shrink-0 px-3!"
+        :disabled="isLoading"
+        :title="$t('plugins.filebrowser.refresh')"
+        :aria-label="$t('plugins.filebrowser.refresh')"
+        @click="$emit('refresh')"
+      >
+        <ArrowPathIcon class="h-5 w-5" />
+      </button>
+      <button
+        type="button"
+        class="tns-btn-secondary w-auto! shrink-0 px-3!"
+        :class="{ 'text-accent!': areOptionsOpen }"
+        :title="$t('plugins.filebrowser.options')"
+        :aria-label="$t('plugins.filebrowser.options')"
+        :aria-expanded="areOptionsOpen"
+        @click="areOptionsOpen = !areOptionsOpen"
+      >
+        <AdjustmentsHorizontalIcon class="h-5 w-5" />
+      </button>
+    </div>
+
+    <div
+      v-if="areOptionsOpen"
+      class="flex flex-col gap-2 rounded-control border border-line bg-surface-2/50 p-3"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="tns-label" for="filebrowser-sort">
+          {{ $t('plugins.filebrowser.sortBy') }}
+        </label>
+        <select
+          id="filebrowser-sort"
+          v-model="sortKeyModel"
+          class="tns-select w-auto! min-w-0 flex-1"
+        >
           <option value="name">{{ $t('plugins.filebrowser.sortName') }}</option>
           <option value="modified">{{ $t('plugins.filebrowser.sortModified') }}</option>
           <option value="size">{{ $t('plugins.filebrowser.sortSize') }}</option>
         </select>
         <button
           type="button"
-          class="tns-btn-secondary w-auto px-3 shrink-0"
-          :title="
-            sortDir === 'asc'
-              ? $t('plugins.filebrowser.sortAsc')
-              : $t('plugins.filebrowser.sortDesc')
-          "
+          class="tns-btn-secondary w-auto! shrink-0 px-3!"
+          :title="sortDirLabel"
+          :aria-label="sortDirLabel"
           @click="$emit('toggle-sort-dir')"
         >
-          <svg
-            class="w-5 h-5 transition-transform"
-            :class="sortDir === 'desc' ? 'rotate-180' : ''"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M12 20V4" />
-            <path d="M6 10l6-6 6 6" />
-          </svg>
+          <ArrowUpIcon
+            class="h-5 w-5 transition-transform"
+            :class="{ 'rotate-180': sortDir === 'desc' }"
+          />
         </button>
       </div>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-3">
-      <label class="flex items-center gap-2 text-sm text-content-muted min-h-touch cursor-pointer">
+      <label class="flex min-h-touch cursor-pointer items-center gap-2 text-sm text-content">
         <input
           v-model="imagesOnlyModel"
           type="checkbox"
@@ -103,51 +114,56 @@
         />
         <span>{{ $t('plugins.filebrowser.imagesOnly') }}</span>
       </label>
+      <div class="flex flex-wrap gap-2">
+        <input
+          v-model="newFolderNameModel"
+          class="tns-input min-w-40 flex-1"
+          :placeholder="$t('plugins.filebrowser.newFolderPlaceholder')"
+          @keydown.enter="$emit('create-directory')"
+        />
+        <button
+          type="button"
+          class="tns-btn-secondary w-auto! grow sm:grow-0"
+          :disabled="isLoading || !hasPath || !newFolderName.trim()"
+          @click="$emit('create-directory')"
+        >
+          <FolderPlusIcon class="h-5 w-5" />
+          {{ $t('plugins.filebrowser.createFolder') }}
+        </button>
+      </div>
+    </div>
 
+    <div class="flex items-center justify-between gap-2 text-xs text-content-muted">
+      <span>
+        {{
+          $t('plugins.filebrowser.contents', { directories: directoriesCount, files: filesCount })
+        }}
+      </span>
       <button
         type="button"
-        class="ml-auto text-sm text-accent px-2 min-h-touch"
+        class="min-h-touch px-2 text-sm text-accent disabled:opacity-50"
         :disabled="isLoading || (!directoriesCount && !filesCount)"
         @click="$emit('select-all')"
       >
         {{ $t('plugins.filebrowser.selectAll') }}
       </button>
     </div>
-
-    <div class="flex flex-wrap items-center gap-2 text-xs">
-      <span class="px-2 py-1 rounded-chip bg-surface-3 text-content-muted">
-        {{ $t('plugins.filebrowser.directoriesCount', { count: directoriesCount }) }}
-      </span>
-      <span class="px-2 py-1 rounded-chip bg-surface-3 text-content-muted">
-        {{ $t('plugins.filebrowser.filesCount', { count: filesCount }) }}
-      </span>
-    </div>
-
-    <div class="flex flex-col sm:flex-row gap-2">
-      <input
-        v-model="newFolderNameModel"
-        class="tns-input flex-1"
-        :placeholder="$t('plugins.filebrowser.newFolderPlaceholder')"
-        @keydown.enter="$emit('create-directory')"
-      />
-      <button
-        type="button"
-        class="tns-btn-secondary sm:w-auto sm:px-4 shrink-0"
-        :disabled="isLoading || !newFolderName.trim()"
-        @click="$emit('create-directory')"
-      >
-        {{ $t('plugins.filebrowser.createFolder') }}
-      </button>
-    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import {
+  AdjustmentsHorizontalIcon,
+  ArrowPathIcon,
+  ArrowUpIcon,
+  FolderPlusIcon,
+  PhotoIcon,
+} from '@heroicons/vue/24/outline';
 
 const props = defineProps({
-  currentPath: { type: String, default: '' },
+  hasPath: { type: Boolean, default: false },
   canGoUp: { type: Boolean, default: false },
   isLoading: { type: Boolean, default: false },
   showImagesOnly: { type: Boolean, default: true },
@@ -176,7 +192,12 @@ const emit = defineEmits([
 
 const { t } = useI18n();
 
-const sortByLabel = computed(() => t('plugins.filebrowser.sortBy'));
+const path = ref(null);
+const areOptionsOpen = ref(false);
+
+const sortDirLabel = computed(() =>
+  props.sortDir === 'asc' ? t('plugins.filebrowser.sortAsc') : t('plugins.filebrowser.sortDesc')
+);
 
 function model(prop, event) {
   return computed({
@@ -189,4 +210,12 @@ const imagesOnlyModel = model('showImagesOnly', 'update:showImagesOnly');
 const newFolderNameModel = model('newFolderName', 'update:newFolderName');
 const searchModel = model('searchQuery', 'update:searchQuery');
 const sortKeyModel = model('sortKey', 'update:sortKey');
+
+watch(
+  () => props.breadcrumbs,
+  async () => {
+    await nextTick();
+    if (path.value) path.value.scrollLeft = path.value.scrollWidth;
+  }
+);
 </script>

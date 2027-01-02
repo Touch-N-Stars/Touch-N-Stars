@@ -13,6 +13,7 @@ import {
   getIndiDriver,
   isIndiDevice,
   isOfflineDevice,
+  phd2ConnectBlockers,
   redirectManualFilterWheel,
   reloadIndiDriver,
   resolveReloadedDevice,
@@ -21,6 +22,7 @@ import {
 import { connectDevice, connectProfileDevice } from '@/utils/deviceConnection';
 import { slotForApiName } from '@/utils/deviceSlots';
 import { useDeviceProblemStore } from '@/store/deviceProblemStore';
+import { useToastStore } from '@/store/toastStore';
 import { equipmentInUse, isNativeGuiderInUse, usesGuideCameraSlot } from '@/utils/nativeGuider';
 
 // Module level, so a connect started on one page still shows as running on the other.
@@ -62,6 +64,17 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   const hasAnyConnection = computed(() =>
     store.existingEquipmentList.some((device) => isDeviceConnected(device.apiName))
   );
+
+  /** Locale keys of what a device still needs before it can connect: PHD2 on PINS only. */
+  function connectBlockers(apiName) {
+    const chosen = store.existingEquipmentList.find((device) => device.apiName === apiName);
+    return phd2ConnectBlockers({
+      selectedGuider: apiName === 'guider' && chosen?.id === 'PHD2_Single' ? 'PHD2' : '',
+      isPINS: store.isPINS,
+      mountConnected: store.mountInfo.Connected,
+      guidecamOk: guiderStore.guidecamOk,
+    });
+  }
 
   /**
    * The devices in use that have a problem, in the order of the profile. The outcome comes from
@@ -246,13 +259,14 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
   /**
    * Connects one device of the profile again, for pages without a device dropdown. Goes by the
    * device list, so an OFFLINE device is looked for again as the dropdown's connect does.
+   * @returns {Promise<boolean>} whether the device is connected now
    */
   async function retryDevice(apiName) {
     const apiAction = apiActionForApiName(apiName);
-    if (!apiAction || isConnecting.value || problemStore.isAttemptRunning(apiAction)) return;
+    if (!apiAction || isConnecting.value || problemStore.isAttemptRunning(apiAction)) return false;
     if (await isReallyConnected(apiName)) {
       problemStore.clear(apiAction);
-      return;
+      return true;
     }
     const listDevices = async () => {
       const response = await apiService[apiAction]('list-devices');
@@ -260,15 +274,31 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
     };
     const { id } = store.existingEquipmentList.find((d) => d.apiName === apiName) ?? {};
     const entry = (await listDevices()).find((device) => String(device.Id) === String(id));
-    if (!entry) return connectProfileSlot(apiName);
     try {
-      await connectDevice(apiAction, entry, { t, refreshDevices: listDevices });
+      if (entry) {
+        const { status } = await connectDevice(apiAction, entry, {
+          t,
+          refreshDevices: listDevices,
+        });
+        return status === 'connected';
+      }
+      if (apiName === 'mount' && !(await checkMountConnectionPermission(t))) return false;
+      return (await connectProfileDevice(apiAction)).status === 'connected';
     } catch (error) {
       console.warn(`[Connect Equipment] ${apiName} did not connect:`, error.message);
+      return false;
     }
   }
 
   async function disconnectAll() {
+    const confirmed = await useToastStore().showConfirmation(
+      t('components.connectEquipment.disconnectAll'),
+      t('components.connectEquipment.disconnectAllConfirmation'),
+      t('components.connectEquipment.disconnectAll'),
+      t('common.cancel')
+    );
+    if (!confirmed) return;
+
     isDisconnecting.value = true;
     try {
       // The guider stops before its camera goes away, so the guide camera is disconnected after the loop.
@@ -342,6 +372,7 @@ export function useEquipmentConnection({ selectedGuiderDevice = '' } = {}) {
     hasAnyConnection,
     isDeviceConnected,
     isReallyConnected,
+    connectBlockers,
     connectAll,
     retryDevice,
     disconnectAll,

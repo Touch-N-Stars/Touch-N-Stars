@@ -1,12 +1,13 @@
 // Plays the framing of a sequence target in the sky atlas through against the simulated rig:
 // open, rotate, move, apply, cancel, and everything that may go wrong in between. The rig writes
 // down what reaches the sequence, so each step can also tell that nothing else was changed.
-// Also covers the note on the framing assistant that sends users to the atlas.
+// Also covers the way from the mount page into the atlas.
 import fs from 'node:fs';
 import path from 'node:path';
 import { ACTION_VIEWPORTS, READ_REACH, STORE, WAIT, openRigPage } from './mainActionChecks.mjs';
 import { planTree, targetText } from './rigFixtures.mjs';
 
+const CHOOSE_TARGET = `document.querySelector('[data-testid="mount-choose-target"]')`;
 const EDITOR = `document.querySelector('.editor-actions')`;
 const buttonIn = (root, label) =>
   `[...(${root}?.querySelectorAll('button') ?? [])].find((button) => button.offsetParent && button.innerText.trim() === ${JSON.stringify(label)})`;
@@ -60,15 +61,13 @@ const READ_OVERFLOW = (root) => `(() => {
 const near = (value, expected, tolerance) => Math.abs(value - expected) <= tolerance;
 
 // Every language at the sizes with the least room: the way into the edit, the editor with its
-// longest message, the target sheet and the note on the framing assistant.
-async function checkLanguages(options, { screenshotDir, changes, expect }) {
-  const languages = fs.readdirSync('src/locales').map((name) => path.basename(name, '.json'));
+// longest message and the target sheet.
+async function checkLanguages(options, { languages, screenshotDir, changes, expect }) {
   for (const language of languages) {
     const { components, common, nav } = JSON.parse(
       fs.readFileSync(`src/locales/${language}.json`, 'utf8')
     );
-    const { editor, sequenceEdit, open } = components.celestiaAtlas;
-    const NOTE = `document.querySelector('[data-testid="framing-deprecation"]')`;
+    const { editor, sequenceEdit, openInAtlas } = components.celestiaAtlas;
     const page = await openRigPage(options, {
       scenario: 'plan-ready',
       changes: changes(),
@@ -107,7 +106,7 @@ async function checkLanguages(options, { screenshotDir, changes, expect }) {
     };
 
     expect(
-      nav.skyView === 'SkyAtlas' && open.includes('SkyAtlas'),
+      nav.skyView === 'SkyAtlas' && openInAtlas.includes('SkyAtlas'),
       `${language} calls it SkyAtlas everywhere`
     );
     await page.evaluate(`${STORE('settings')}.setSequenceViewMode('simple')`);
@@ -137,16 +136,15 @@ async function checkLanguages(options, { screenshotDir, changes, expect }) {
     await page.evaluate(`${buttonIn(EDITOR, common.cancel)}.click()`);
     await page.waitFor(`!${STORE('store')}.showSkyAtlas`, 'the atlas to close');
 
-    await go('/framing');
-    await page.waitFor(`!!${NOTE}`, 'the note');
-    await eachSize('note', NOTE, [open]);
+    await go('/mount');
+    await page.waitFor(`!!${CHOOSE_TARGET}`, 'the mount page');
     await page.evaluate(`Object.assign(${STORE('FramingStore')}, {
       RAangle: 83.822, DECangle: -5.391, selectedItem: { Name: 'M 42' },
     })`);
     await page.setViewport(ACTION_VIEWPORTS['360x740']);
-    await page.evaluate(`${buttonIn(NOTE, open)}.click()`);
+    await page.evaluate(`${CHOOSE_TARGET}.click()`);
     await page.waitFor(
-      `document.querySelector('.atlas-sheet')?.innerText.includes('M 42')`,
+      `/M ?42/.test(document.querySelector('.atlas-sheet')?.innerText)`,
       'the target'
     );
     await page.evaluate(WAIT(500));
@@ -175,7 +173,11 @@ const PAGE_ROUTE = (page, route) =>
     `document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('${route}')`
   );
 
-export async function checkAtlasFraming({ screenshotDir, ...options }) {
+/**
+ * Takes the options of checkMainActions() in mainActionChecks.mjs.
+ * @param {string[]|null} options.languages checks only the texts in these, null only the behaviour
+ */
+export async function checkAtlasFraming({ screenshotDir, languages, ...options }) {
   const failures = [];
   const { rig, backend } = options;
   let title = '';
@@ -429,29 +431,46 @@ export async function checkAtlasFraming({ screenshotDir, ...options }) {
     );
     await page.evaluate(`${SLEW}.click()`);
 
-    // The target search: rotation and mosaic of the target before are gone
+    // From the mount page into the atlas: a bright star, then a place given as altitude and azimuth
     await PAGE_ROUTE(page, '/mount');
-    await page.evaluate(`${STORE('store')}.mount.currentTab = 'showSlew'`);
-    await page.waitFor(`!!document.querySelector('#visibleStars')`, 'the target search');
-    await page.waitFor(`document.querySelector('#visibleStars').options.length > 0`, 'the stars');
-    await page.evaluate(`Object.assign(${STORE('FramingStore')}, {
-      rotationAngle: 57, isMosaicMode: true, mosaicCols: 3, mosaicRows: 2,
-    })`);
-    await search(
-      `document.querySelector('#visibleStars').closest('.max-w-md').querySelector('input')`,
-      'Achernar',
-      'li'
-    );
-    await page.evaluate(`${buttonIn('document', 'Open in SkyAtlas')}.click()`);
+    await page.waitFor(`!!${CHOOSE_TARGET}`, 'the mount page');
+    await page.evaluate(`${CHOOSE_TARGET}.click()`);
     await page.waitFor(`!!document.querySelector('#atlas-search')`, 'the atlas');
-    await page.evaluate(WAIT(800));
-    expect(
-      await page.evaluate(
-        `(({ rotationAngle, isMosaicMode }) => rotationAngle === 0 && !isMosaicMode)(${STORE('FramingStore')})`
-      ),
-      'a newly searched object starts without rotation and mosaic'
+    const TONIGHT = `document.querySelector('[data-testid="atlas-tonight-panel"]')`;
+    await page.evaluate(`document.querySelector('[data-testid="atlas-tonight-toggle"]').click()`);
+    await page.waitFor(`!!${TONIGHT}`, 'the list of tonight');
+    await page.evaluate(`${TONIGHT}.querySelectorAll('[role="tab"]')[1].click()`);
+    await page.waitFor(`!!${TONIGHT}.querySelector('.atlas-tonight-row')`, 'the bright stars');
+    const star = await page.evaluate(`(() => {
+      const row = ${TONIGHT}.querySelector('.atlas-tonight-row');
+      const name = row.querySelector('.atlas-tonight-name').innerText;
+      row.click();
+      return name;
+    })()`);
+    await page.evaluate(WAIT(500));
+    expect((await chosen())?.name === star, `a bright star is the target (${star})`);
+
+    await page.evaluate(`document.querySelector('[aria-controls="atlas-coordinates"]').click()`);
+    await page.evaluate(WAIT(200));
+    await page.evaluate(`document.querySelectorAll('#atlas-coordinates [role="tab"]')[1].click()`);
+    await page.evaluate(WAIT(200));
+    await page.evaluate(`(async () => {
+      for (const [axis, value] of [['alt', '89,9'], ['az', '180']]) {
+        const input = document.querySelector('[data-testid="atlas-' + axis + '"]');
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      document.querySelector('#atlas-coordinates button[type="submit"]').click();
+    })()`);
+    await page.evaluate(WAIT(500));
+    const latitude = await page.evaluate(
+      `${STORE('store')}.profileInfo.AstrometrySettings.Latitude`
     );
-    expect((await chosen())?.name === 'Achernar', 'a searched object is the target');
+    expect(
+      near((await chosen())?.decDeg, latitude, 0.5),
+      `straight up is at the declination of the latitude (${JSON.stringify(await chosen())})`
+    );
 
     // A pick in the atlas takes its place
     await search(`document.querySelector('#atlas-search')`, 'M42', '.celestia-atlas-result');
@@ -493,6 +512,25 @@ export async function checkAtlasFraming({ screenshotDir, ...options }) {
     expect((await chosen()) === null, 'a dropped selection is no target any more');
     expect(page.exceptions.length === 0, `no exceptions (${page.exceptions})`);
     await page.close();
+  }
+
+  function checkNoCommands() {
+    title = 'atlas framing';
+    const commands = [...backend.unhandled].filter(
+      (request) =>
+        /slew|rotat|move|capture|center|track|sync|\/framing\//i.test(request) &&
+        // Reads of the mount page
+        !/\/info$|\/slew-rates$/.test(request)
+    );
+    expect(commands.length === 0, `sends no hardware command (${commands})`);
+  }
+
+  if (languages) {
+    title = 'atlas framing languages';
+    await checkLanguages(options, { languages, screenshotDir, changes, expect });
+    checkNoCommands();
+    rig.useScenario(null);
+    return failures;
   }
 
   for (const simpleMode of [false, true]) {
@@ -684,54 +722,94 @@ export async function checkAtlasFraming({ screenshotDir, ...options }) {
     await page.close();
   }
 
+  // The entry links to '/', which also is the way to the start page
+  async function checkNavigationEntry() {
+    title = 'atlas navigation entry';
+    const page = await openRigPage(options, {
+      scenario: 'target',
+      route: '/sequence',
+      simpleMode: false,
+    });
+    for (const areas of [false, true]) {
+      const name = areas ? 'four areas' : 'bar';
+      await page.evaluate(`${STORE('settings')}.areaNavigation = ${areas}`);
+      await page.evaluate(WAIT(300));
+      const tapLink = (href) =>
+        page.evaluate(`document.querySelector('a[href="${href}"]').click()`);
+      const state = () =>
+        page.evaluate(`[${STORE('store')}.showSkyAtlas, location.pathname].join(' ')`);
+      await tapLink('/');
+      await page.evaluate(WAIT(600));
+      expect((await state()) === 'true /sequence', `${name}: opens over the current page`);
+      await tapLink('/sequence');
+      await page.evaluate(WAIT(600));
+      expect((await state()) === 'false /sequence', `${name}: the entry of the page closes it`);
+    }
+    await page.close();
+  }
+
+  // A phone and a tablet held sideways: the sheet lies beside the sky, not over its centre
+  async function checkTargetInView() {
+    title = 'atlas target beside the sheet';
+    const page = await openRigPage(options, {
+      scenario: 'target',
+      changes: { optics: true },
+      route: '/overview',
+      simpleMode: false,
+    });
+    await page.evaluate(`${STORE('store')}.showSkyAtlas = true`);
+    for (const size of ['844x390', '1024x768']) {
+      await page.setViewport(ACTION_VIEWPORTS[size]);
+      await page.waitFor(`!!document.querySelector('#atlas-search')`, 'the search');
+      await page.evaluate(`(() => {
+        const search = document.querySelector('#atlas-search');
+        search.value = 'M31';
+        search.dispatchEvent(new Event('input'));
+      })()`);
+      await page.waitFor(`!!document.querySelector('.celestia-atlas-result')`, 'the result');
+      await page.evaluate(`document.querySelector('.celestia-atlas-result').click()`);
+      await page.waitFor(`!!document.querySelector('.atlas-sheet')`, 'the target card');
+      await page.evaluate(WAIT(500));
+      const free = await page.evaluate(`(() => {
+        const sky = document.querySelector('.celestia-atlas-viewer');
+        const { left, top, width, height } = sky.getBoundingClientRect();
+        return [-40, 0, 40].every((dx) =>
+          sky.contains(document.elementFromPoint(left + width / 2 + dx, top + height / 2)));
+      })()`);
+      expect(free, `${size} nothing covers the middle of the sky`);
+      await page.evaluate(`document.querySelector('.atlas-sheet [aria-label="Close"]').click()`);
+      await page.evaluate(WAIT(300));
+    }
+    await page.close();
+  }
+
+  await checkNavigationEntry();
+  await checkTargetInView();
   await checkFrameSize();
   await checkSaving();
   await checkChosenTarget();
 
-  title = 'atlas framing languages';
-  await checkLanguages(options, { screenshotDir, changes, expect });
-
-  title = 'framing assistant';
+  title = 'mount page';
   const page = await openRigPage(options, {
     scenario: 'target',
     changes: { optics: true },
-    route: '/framing',
+    route: '/mount',
     simpleMode: false,
   });
-  const NOTE = `document.querySelector('[data-testid="framing-deprecation"]')`;
-  for (const [size, viewport] of Object.entries(ACTION_VIEWPORTS)) {
-    await page.setViewport(viewport);
-    await page.evaluate(WAIT(300));
-    const [button] = await page.evaluate(
-      READ_REACH(`[${buttonIn(NOTE, 'Open SkyAtlas')}].filter(Boolean)`)
-    );
-    expect(button?.reach === 5 && button.height >= 48, `${size} the note offers the atlas`);
-    await page.screenshot(path.join(screenshotDir, size, 'framing-note.png'));
-  }
   await page.setViewport(ACTION_VIEWPORTS['390x844']);
-  // Turning to portrait rebuilds the page, which would bring a note closed too early back
-  await page.evaluate(WAIT(300));
-  await page.evaluate(`${NOTE}.querySelector('[aria-label="Close"]').click()`);
-  await page.waitFor(`!${NOTE}`, 'the note to close');
-  expect(true, 'the note can be closed');
-  await page.evaluate(
-    `document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/mount')`
-  );
-  await page.evaluate(WAIT(500));
+  await page.waitFor(`!!${CHOOSE_TARGET}`, 'the mount page');
   await page.evaluate(`Object.assign(${STORE('FramingStore')}, {
     RAangle: 83.822, DECangle: -5.391, rotationAngle: 25, selectedItem: { Name: 'M 42' },
     isMosaicMode: true, mosaicCols: 2, mosaicRows: 1, mosaicOverlap: 15,
   })`);
-  await page.evaluate(
-    `document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/framing')`
-  );
-  await page.waitFor(`!!${NOTE}`, 'the note to come back');
-  await page.evaluate(`${buttonIn(NOTE, 'Open SkyAtlas')}.click()`);
+  await page.evaluate(`${CHOOSE_TARGET}.click()`);
   await page.waitFor(
-    `document.querySelector('.atlas-sheet, .celestia-atlas-container')?.innerText.includes('M 42')`,
+    `/M ?42/.test(document.querySelector('.atlas-sheet')?.innerText)`,
     'the target'
   );
   await page.evaluate(WAIT(800));
+  await page.evaluate(`document.querySelector('[data-testid="atlas-target-details"]').click()`);
+  await page.evaluate(WAIT(200));
   const text = await page.evaluate(`document.querySelector('.celestia-atlas-container').innerText`);
   expect(/5:35:17/.test(text) && /-0?5:23:27/.test(text), 'the atlas shows its coordinates');
   expect(
@@ -742,24 +820,20 @@ export async function checkAtlasFraming({ screenshotDir, ...options }) {
     ),
     'rotation and mosaic come along'
   );
-  await page.screenshot(path.join(screenshotDir, 'framing-to-atlas.png'));
-  await page.evaluate(`document.querySelector('a[href="/framing"]').click()`);
+  await page.screenshot(path.join(screenshotDir, 'mount-to-atlas.png'));
+  // On a phone the entry is in the "More" menu
+  await page.evaluate(`document.querySelector('nav button[aria-haspopup="dialog"]').click()`);
+  await page.waitFor(`!!document.querySelector('a[href="/mount"]')`, 'the entry of the page');
+  await page.evaluate(`document.querySelector('a[href="/mount"]').click()`);
   await page.evaluate(WAIT(300));
   expect(
-    await page.evaluate(`!${STORE('store')}.showSkyAtlas && location.pathname === '/framing'`),
+    await page.evaluate(`!${STORE('store')}.showSkyAtlas && location.pathname === '/mount'`),
     'tapping the entry of the page below leads back to it'
   );
   expect(page.exceptions.length === 0, `no exceptions (${page.exceptions})`);
   await page.close();
 
-  title = 'atlas framing';
-  const commands = [...backend.unhandled].filter(
-    (request) =>
-      /slew|rotat|move|capture|center|track|sync|\/framing\//i.test(request) &&
-      // Reads of the mount page
-      !/\/info$|\/slew-rates$/.test(request)
-  );
-  expect(commands.length === 0, `sends no hardware command (${commands})`);
+  checkNoCommands();
   rig.useScenario(null);
   return failures;
 }

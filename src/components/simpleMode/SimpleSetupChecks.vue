@@ -38,7 +38,7 @@
           {{ $t('components.simpleMode.setupChecks.locationText') }}
         </p>
         <router-link
-          :to="{ path: '/settings', query: { tab: 'connection' } }"
+          :to="{ path: '/settings', query: { tab: 'location' } }"
           class="tns-btn-secondary"
         >
           {{ $t('components.simpleMode.setupChecks.locationAction') }}

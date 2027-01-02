@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "guidecamera.readFailed",
+    "message": "driver gone"
+  }
+}

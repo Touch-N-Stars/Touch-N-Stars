@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import apiService from '@/services/apiService';
+import { hasNoAnswer, reportBackendRefusal } from '@/utils/backendErrors';
 import { apiStore } from '@/store/store';
 import { useCameraStore } from '@/store/cameraStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -60,7 +61,14 @@ export function useProbeSession(logTag) {
   // Waits for two settled readings in a row: NINA's backlash compensation moves in legs, and
   // IsMoving can drop between them.
   async function moveTo(position) {
-    await apiService.moveFocuser(position);
+    const response = await apiService.moveFocuser(position);
+    // Without an answer the focuser may be on its way: its position tells
+    if (
+      !hasNoAnswer(response) &&
+      reportBackendRefusal(response, 'components.backendErrors.focuserMove')
+    ) {
+      throw new Error('refused');
+    }
     const deadline = Date.now() + MOVE_TIMEOUT_MS;
     let settled = 0;
     while (settled < 2) {

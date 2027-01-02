@@ -8,8 +8,11 @@ These instructions apply throughout the repository.
    [the project guide](CLAUDE.md). The shared guidelines take precedence if they differ.
    Follow the reading list and use the [skill table](CLAUDE.md#skills-the-deep-procedures-live-outside-this-file)
    to find and read the relevant `.claude/skills/<name>/SKILL.md` files.
-2. Run `git status --short`. Preserve existing work, including untracked files.
-3. Identify acceptance criteria, affected runtime modes and safety risks. Inspect
+2. Read [the rules of the connection rebuild](docs/rebuild/GUIDELINES.md). They bind every task, and
+   for connections, backend calls, polling and live state they take precedence over the documents
+   above. Before work in these areas also read [the current status](docs/rebuild/STATUS.md).
+3. Run `git status --short`. Preserve existing work, including untracked files.
+4. Identify acceptance criteria, affected runtime modes and safety risks. Inspect
    existing implementations, shared components and design tokens before adding code.
    Use mocks or fixtures for tests. Keep live equipment out of routine verification.
 

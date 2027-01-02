@@ -14,6 +14,8 @@ test('normalizes aliases and creates one proven J2000 action model', () => {
   });
 
   assert.deepEqual(model.names, ['M31 · Andromeda Galaxy', 'M 31', 'Andromeda Galaxy']);
+  // ASCII, for the FITS header
+  assert.equal(model.targetName, 'M31 Andromeda Galaxy');
   assert.equal(model.raString, '0:42:44.3');
   assert.equal(model.decString, '+41:16:08.4');
   assert.ok(Math.abs(model.raDeg - 10.684711539261059) < 1e-12);
@@ -43,6 +45,7 @@ test('clears every command value when a selection lacks an explicit coordinate f
     }),
     {
       names: ['Unsafe target', 'Legacy alias'],
+      targetName: 'Unsafe target',
       info: { typeKey: null, magnitude: null, sizeArcmin: null, constellation: null },
       raDeg: null,
       decDeg: null,

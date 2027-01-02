@@ -58,7 +58,7 @@
           :class="readoutGlow"
           :value="readoutValue"
           :disabled="readoutSaving || store.cameraInfo.IsExposing"
-          @change="saveReadoutMode($event.target)"
+          @change="saveReadoutMode($event.target, ['image', 'snapshot'])"
         >
           <option v-for="(mode, index) in readoutModes" :key="index" :value="index">
             {{ mode }}
@@ -77,57 +77,38 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ChevronRightIcon } from '@heroicons/vue/24/outline';
-import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
-import { useProfileSetting } from '@/composables/useProfileSetting';
+import { useCameraDefaults } from '@/composables/useCameraDefaults';
 import GainInput from '@/components/helpers/GainInput.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
-import { reportBackendRefusal } from '@/utils/backendErrors';
 
 /**
- * The camera's default gain, offset and readout mode on the simple mode home page.
- *
- * Gain and offset are the profile defaults (CameraSettings-Gain/-Offset): N.I.N.A. uses them for
- * every exposure whose gain or offset is -1 ("camera default"), which is how the simple mode's
- * plan exposures are created; an exposure can still carry its own values. The readout mode only
- * takes effect when the connected camera is told as well, so it goes to the camera first and
- * then into the profile. Snapshots get the same mode - a beginner should not have to tell the
- * two apart; the camera page keeps them apart.
+ * The camera's default gain, offset and readout mode on the simple mode home page. Snapshots get
+ * the same readout mode as the plan - a beginner should not have to tell the two apart; the camera
+ * page and the camera sheet keep them apart.
  */
 const { t } = useI18n();
 const store = apiStore();
+const {
+  camera,
+  gain,
+  gainValue,
+  offset,
+  offsetValue,
+  readout,
+  readoutModes,
+  readoutValues,
+  saveReadoutMode,
+  saving: readoutSaving,
+  cameraError: readoutError,
+  error: errorMessage,
+} = useCameraDefaults();
 
-const camera = computed(() => store.cameraInfo ?? {});
-const settings = computed(() => store.profileInfo?.CameraSettings ?? {});
-
-// A profile that never stored a value shows what the camera is set to right now
-const gain = useProfileSetting('CameraSettings-Gain', {
-  source: () => settings.value.Gain ?? camera.value.Gain,
-});
-const offset = useProfileSetting('CameraSettings-Offset', {
-  source: () => settings.value.Offset ?? camera.value.Offset,
-});
-const readoutNormal = useProfileSetting('CameraSettings-ReadoutModeForNormalImages', {
-  source: () =>
-    settings.value.ReadoutModeForNormalImages ?? camera.value.ReadoutModeForNormalImages,
-  fallback: 0,
-});
-const readoutSnap = useProfileSetting('CameraSettings-ReadoutModeForSnapImages', {
-  source: () => settings.value.ReadoutModeForSnapImages ?? camera.value.ReadoutModeForSnapImages,
-  fallback: 0,
-});
-
-const readoutModes = computed(() => camera.value.ReadoutModes ?? []);
 const open = ref(false);
-
+const readoutValue = computed(() => readoutValues.value.image);
 const hasAnySetting = computed(
   () => camera.value.CanSetGain || camera.value.CanSetOffset || readoutModes.value.length > 1
 );
-
-// NumberInputPicker needs a number to show; a camera that reports nothing starts at the minimum
-const gainValue = computed(() => numberOr(gain.value.value, camera.value.GainMin ?? 0));
-const offsetValue = computed(() => numberOr(offset.value.value, camera.value.OffsetMin ?? 0));
-const readoutValue = computed(() => numberOr(readoutNormal.value.value, 0));
 
 const summary = computed(() =>
   [
@@ -140,56 +121,7 @@ const summary = computed(() =>
     .join(' · ')
 );
 
-const readoutSaving = ref(false);
-const readoutError = ref('');
 const readoutGlow = computed(
-  () => readoutNormal.glowClass.value || (readoutError.value ? 'glow-red' : '')
+  () => readout.image.glowClass.value || (readoutError.value ? 'glow-red' : '')
 );
-
-const errorMessage = computed(
-  () => gain.error.value || offset.error.value || readoutError.value || ''
-);
-
-function numberOr(value, fallback) {
-  const n = Number(value);
-  return value === null || value === undefined || !Number.isFinite(n) ? fallback : n;
-}
-
-// Sets one readout mode on the connected camera. PINS takes it through its camera setting
-// route, N.I.N.A. through the Advanced API (per image type since ninaAPI 2.2.14.4).
-async function setCameraReadout(type, mode) {
-  if (store.isPINS) {
-    const settingName =
-      type === 'image' ? 'ReadoutModeForNormalImages' : 'ReadoutModeForSnapImages';
-    return apiService.cameraAction(`set-setting?settingName=${settingName}&newValue=${mode}`);
-  }
-  if (store.checkVersionNewerOrEqual(store.currentApiVersion, '2.2.14.4')) {
-    return apiService.setReadoutModeType(type, mode);
-  }
-  // Older API: one mode for both image types
-  return type === 'image' ? apiService.setReadoutMode(mode) : { Success: true };
-}
-
-async function saveReadoutMode(select) {
-  const mode = Number(select.value);
-  readoutSaving.value = true;
-  readoutError.value = '';
-  let applied = false;
-  try {
-    for (const type of ['image', 'snapshot']) {
-      const response = await setCameraReadout(type, mode);
-      // Refused (e.g. while the camera is exposing): toasted, the profile stays as it was
-      reportBackendRefusal(response, 'components.backendErrors.readout');
-      if (response?.Success === false) return;
-    }
-    applied = (await readoutNormal.save(mode)) && (await readoutSnap.save(mode));
-  } catch (error) {
-    console.error('[CameraDefaultSettings] Error setting readout mode:', error);
-    readoutError.value = error?.message || String(error);
-  } finally {
-    readoutSaving.value = false;
-    // The select keeps the picked option even when the bound value did not change
-    if (!applied) select.value = String(readoutValue.value);
-  }
-}
 </script>

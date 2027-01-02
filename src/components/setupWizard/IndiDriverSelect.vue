@@ -1,38 +1,45 @@
 <template>
-  <label class="flex flex-col gap-1">
-    <span class="text-xs font-semibold uppercase text-content-muted">{{ label }}</span>
-    <select
-      v-model="selectedDriver"
-      class="tns-select"
-      :disabled="loading || saving || connected"
-      @change="applyDriver"
-    >
-      <option value="None">{{ t('components.setupWizard.driver.none') }}</option>
-      <option v-for="driver in drivers" :key="driver.Name" :value="driver.Name">
-        {{ driverLabel(driver) }}
-      </option>
-      <!-- Set by the brand finder, but filed under another type in PINS' driver list -->
-      <option v-if="unlistedDriver" :value="unlistedDriver">{{ unlistedDriver }}</option>
-    </select>
-    <span v-if="loading" class="text-xs text-content-faint">
-      {{ t('components.setupWizard.driver.loading') }}
-    </span>
-    <span v-else-if="saving" class="text-xs text-content-faint">
-      {{ t('components.setupWizard.driver.applying') }}
-    </span>
-    <span v-else-if="connected" class="text-xs text-content-faint">
-      {{ t('components.deviceDriverFinder.disconnectFirst') }}
-    </span>
-    <span v-else-if="resultText" class="text-xs text-status-ok break-words">{{ resultText }}</span>
-    <span v-if="errorMessage" class="text-xs text-status-danger break-words">{{
-      errorMessage
-    }}</span>
-  </label>
+  <div class="flex flex-col gap-2">
+    <label class="flex flex-col gap-1">
+      <span class="text-xs font-semibold uppercase text-content-muted">{{ label }}</span>
+      <select
+        v-model="selectedDriver"
+        class="tns-select"
+        :disabled="loading || saving || connected"
+        @change="applyDriver"
+      >
+        <option value="None">{{ t('components.setupWizard.driver.none') }}</option>
+        <option v-for="driver in drivers" :key="driver.Name" :value="driver.Name">
+          {{ driverLabel(driver) }}
+        </option>
+        <!-- Set by the brand finder, but filed under another type in PINS' driver list -->
+        <option v-if="unlistedDriver" :value="unlistedDriver">{{ unlistedDriver }}</option>
+      </select>
+      <span v-if="loading" class="text-xs text-content-faint">
+        {{ t('components.setupWizard.driver.loading') }}
+      </span>
+      <span v-else-if="saving" class="text-xs text-content-faint">
+        {{ t('components.setupWizard.driver.applying') }}
+      </span>
+      <span v-else-if="connected" class="text-xs text-content-faint">
+        {{ t('components.deviceDriverFinder.disconnectFirst') }}
+      </span>
+      <span v-else-if="resultText" class="text-xs text-status-ok break-words">{{
+        resultText
+      }}</span>
+    </label>
+    <!-- Outside the label: a tap there would go to the dropdown -->
+    <FailureNotice v-if="failure" v-bind="failure" />
+    <button v-if="listFailed" type="button" class="tns-btn-secondary" @click="loadDrivers">
+      {{ t('components.indiSetup.retryList') }}
+    </button>
+  </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import FailureNotice from '@/components/helpers/FailureNotice.vue';
 import { apiStore } from '@/store/store';
 import { applyIndiDriver, isUnlistedIndiDriver } from '@/utils/equipmentDevices';
 import { fetchIndiDriverList } from '@/utils/indiDriverList';
@@ -63,7 +70,9 @@ const drivers = ref([]);
 const selectedDriver = ref('None');
 const loading = ref(false);
 const saving = ref(false);
-const errorMessage = ref('');
+// { message, detail } of the last failure, see FailureNotice
+const failure = ref(null);
+const listFailed = ref(false);
 const resultText = ref('');
 
 const unlistedDriver = computed(() => {
@@ -74,7 +83,8 @@ const unlistedDriver = computed(() => {
 
 async function loadDrivers() {
   loading.value = true;
-  errorMessage.value = '';
+  failure.value = null;
+  listFailed.value = false;
   // A driver set elsewhere (brand or mount finder) makes the last result outdated
   resultText.value = '';
   try {
@@ -88,9 +98,11 @@ async function loadDrivers() {
     console.error('[PinsWizard] INDI driver list failed:', error);
     // An older list could offer drivers that are gone by now
     drivers.value = [];
-    errorMessage.value = t('components.setupWizard.driver.listFailed', {
-      message: error.message,
-    });
+    listFailed.value = true;
+    failure.value = {
+      message: t('components.setupWizard.driver.listFailed'),
+      detail: error.message,
+    };
   } finally {
     // Read after the request, so a profile change made meanwhile wins, and also when the list
     // failed: the dropdown must not claim "None" or keep an outdated driver. unlistedDriver
@@ -102,7 +114,7 @@ async function loadDrivers() {
 
 async function applyDriver() {
   saving.value = true;
-  errorMessage.value = '';
+  failure.value = null;
   resultText.value = '';
   try {
     // Also selects the driver's device in the list above: before, it only showed up there and
@@ -114,9 +126,10 @@ async function applyDriver() {
     emit('driver-applied', selectedDriver.value);
   } catch (error) {
     console.error('[PinsWizard] INDI driver change failed:', error);
-    errorMessage.value = t('components.setupWizard.driver.changeFailed', {
-      message: error.message,
-    });
+    failure.value = {
+      message: t('components.setupWizard.driver.changeFailed'),
+      detail: error.message,
+    };
   } finally {
     saving.value = false;
   }

@@ -1,56 +1,52 @@
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed } from 'vue';
 
-const orientation = ref({
-  width: window.innerWidth,
-  height: window.innerHeight,
-});
+const readSize = () => ({ width: window.innerWidth, height: window.innerHeight });
 
-const isLandscape = computed(() => orientation.value.width > orientation.value.height);
+const orientation = ref(readSize());
+const isLandscape = ref(orientation.value.width > orientation.value.height);
 
-let listeners = [];
+/**
+ * Whether the layout is landscape after a resize. The on-screen keyboard takes height only and
+ * can leave a phone held upright wider than high, so while typing the width decides: unchanged it
+ * is the keyboard, otherwise the device was turned.
+ */
+export function landscapeAfterResize(wasLandscape, from, to, typing) {
+  if (!typing) return to.width > to.height;
+  if (to.width === from.width) return wasLandscape;
+  return to.width > from.width && to.width > to.height;
+}
 
-const updateOrientation = () => {
-  const newOrientation = {
-    width: window.innerWidth,
-    height: window.innerHeight,
-  };
+// The keyboard is open, opening or closing. A mouse-only computer has none.
+function isTyping() {
+  if (!window.matchMedia?.('(any-pointer: coarse)').matches) return false;
+  return (
+    document.documentElement.classList.contains('keyboard-open') ||
+    Boolean(document.activeElement?.matches?.('input, textarea, [contenteditable="true"]'))
+  );
+}
 
-  if (
-    newOrientation.width !== orientation.value.width ||
-    newOrientation.height !== orientation.value.height
-  ) {
-    orientation.value = newOrientation;
-  }
-};
+// For the stylesheets: @media (orientation) would follow the keyboard (see tailwind.css).
+function publish() {
+  const root = document.documentElement;
+  if (root?.dataset) root.dataset.orientation = isLandscape.value ? 'landscape' : 'portrait';
+}
 
-const addResizeListener = () => {
-  window.addEventListener('resize', updateOrientation);
-  window.addEventListener('orientationchange', updateOrientation);
-};
+function updateOrientation() {
+  const from = orientation.value;
+  const to = readSize();
+  if (to.width === from.width && to.height === from.height) return;
+  isLandscape.value = landscapeAfterResize(isLandscape.value, from, to, isTyping());
+  orientation.value = to;
+  publish();
+}
 
-const removeResizeListener = () => {
-  window.removeEventListener('resize', updateOrientation);
-  window.removeEventListener('orientationchange', updateOrientation);
-};
+publish();
+window.addEventListener('resize', updateOrientation);
+window.addEventListener('orientationchange', updateOrientation);
 
 export function useOrientation() {
-  onMounted(() => {
-    if (listeners.length === 0) {
-      addResizeListener();
-    }
-    listeners.push(true);
-    updateOrientation();
-  });
-
-  onUnmounted(() => {
-    listeners.pop();
-    if (listeners.length === 0) {
-      removeResizeListener();
-    }
-  });
-
   return {
-    isLandscape,
+    isLandscape: computed(() => isLandscape.value),
     orientation: computed(() => orientation.value),
   };
 }

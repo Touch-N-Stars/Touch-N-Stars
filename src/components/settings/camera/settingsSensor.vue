@@ -1,10 +1,10 @@
 <template>
-  <div class="tns-card flex flex-col gap-2 sm:gap-3">
+  <div class="tns-card @container flex flex-col gap-2 sm:gap-3">
     <h3 class="tns-section-title">
       {{ $t('components.camera.chip_settings.title') }}
     </h3>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <div class="grid grid-cols-1 @xl:grid-cols-2 gap-2">
       <NumberInputPicker
         v-model="pixelSize"
         :label="$t('components.camera.chip_settings.pixel_size')"

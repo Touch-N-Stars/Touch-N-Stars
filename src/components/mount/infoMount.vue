@@ -2,7 +2,7 @@
   <div v-if="!store.mountInfo.Connected" class="flex justify-center items-center pb-2">
     <DeviceNotConnected
       messageKey="components.mount.info.notConnected"
-      :offerEquipment="compact"
+      device="mount"
       class="w-full"
     />
   </div>

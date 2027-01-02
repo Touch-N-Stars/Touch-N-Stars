@@ -5,6 +5,11 @@
    whose window shrank above the on-screen keyboard, hence the width. */
 @custom-variant short (@media (min-width: 560px) and (max-height: 480px));
 
+/* landscape:/portrait: follow useOrientation.js, not the media query, which takes a phone held
+   upright for landscape while the on-screen keyboard is open. */
+@custom-variant landscape (&:where([data-orientation='landscape'] *));
+@custom-variant portrait (&:where([data-orientation='portrait'] *));
+
 @theme {
   /* Surfaces — one neutral ramp (slate-based, slightly blue like the night sky) */
   --color-ground: #0a0f1c;
@@ -83,6 +88,10 @@
      to 3rem while mounted so the stage (and its rounded top corners) starts
      below the SubNav instead of being covered by it; 0 on pages without one. */
   --subnav-offset: 0px;
+
+  /* Held upright: where the page begins, below the navigation at the top */
+  --nav-top: 82px;
+  --nav-bar-top: 5rem; /* the bar itself, for what lies right below or beneath it */
 }
 
 /* Dark-only app: declare it to the browser so scrollbars and native form
@@ -119,6 +128,36 @@
   }
 }
 
+/* Red light mode (composables/useRedLight.js): two layers over everything take the colors away and
+   let only the red part through, so pictures, charts, the atlas canvas and pages with raw colors
+   turn red without knowing about it. Gray first, because cyan has hardly any red and would be
+   nearly black. Not a filter on the root element: that would move everything position: fixed.
+   What the system draws itself stays as it is (keyboard, system bars, open select lists). */
+/* Red alone is much darker than the same gray: lift what is faint already */
+:root.red-light {
+  --color-content-muted: #cbd5e1;
+  --color-content-faint: #a9b8cc;
+  --color-line: rgba(203, 213, 225, 0.3);
+  --color-line-strong: rgba(203, 213, 225, 0.5);
+}
+:root.red-light body::before,
+:root.red-light body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+:root.red-light body::before {
+  z-index: 10001;
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+}
+:root.red-light body::after {
+  z-index: 10002;
+  background: #f00;
+  mix-blend-mode: multiply;
+}
+
 /* The on-screen keyboard is open for a field on a page (services/keyboardInset.js). The status bar
    and its panel give up their room. Everything that ends above the status bar ends above the
    keyboard instead, so the page can scroll its last field clear of it. !important beats the values
@@ -126,7 +165,7 @@
 :root.keyboard-open {
   --statusbar-height: var(--keyboard-inset);
   --status-panel-height: 0px !important;
-  scroll-padding-top: calc(82px + var(--subnav-offset));
+  scroll-padding-top: calc(var(--nav-top) + var(--subnav-offset));
   scroll-padding-bottom: calc(var(--statusbar-height) + env(safe-area-inset-bottom, 0px));
 
   [data-status-bar] {
@@ -139,16 +178,18 @@
     transition: none;
   }
 
-  @media (orientation: landscape) {
+  &[data-orientation='landscape'] {
     scroll-padding-top: var(--subnav-offset);
   }
 
   /* A phone held sideways: the tabs go as well */
-  @media (orientation: landscape) and (max-height: 500px) {
-    --subnav-offset: 0px !important;
+  @media (max-height: 500px) {
+    &[data-orientation='landscape'] {
+      --subnav-offset: 0px !important;
 
-    .subnav {
-      display: none;
+      .subnav {
+        display: none;
+      }
     }
   }
 }
@@ -184,7 +225,7 @@
 
   /* Bottom anchor for floating page elements above the StatusBar, including an
      open status panel. Class variant of the inline style already used in
-     SequencePage.vue, controlSequence.vue and CaptureButton.vue — needed where
+     SequencePage.vue and controlSequence.vue — needed where
      only a class name can be passed (e.g. ZoomableImage's controlsClass). */
   .bottom-above-statusbar {
     bottom: calc(var(--above-statusbar) + var(--status-panel-height));
@@ -241,7 +282,7 @@
     hover:bg-surface-2 disabled:hover:bg-surface-3;
 }
 
-/* Danger: destructive/stopping actions ONLY (park, stop, abort) — solid backing so the
+/* Danger: destructive/stopping actions ONLY (stop, abort, delete), not parking or pausing — solid backing so the
    red border/text stays legible over any page background, image, or overlay. */
 @utility tns-btn-danger {
   @apply tns-btn bg-surface-3 border border-status-danger/50 text-status-danger

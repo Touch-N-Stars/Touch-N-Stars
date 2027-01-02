@@ -38,7 +38,7 @@
         <CheckIcon v-if="selected" class="w-5 h-5" />
       </span>
     </button>
-    <!-- .stop: the tile itself opens the full-size modal; the delete button must not.
+    <!-- .stop: the tile itself opens the full-size view; the delete button must not.
          Hidden in selection mode, where the batch action bar owns deleting. -->
     <button
       v-if="deletable && !selectable"
@@ -53,10 +53,7 @@
     </button>
     <div
       v-if="showStats"
-      :class="[
-        'flex flex-col w-full bottom-0 rounded-card p-2 text-xs text-content bg-black/10',
-        { absolute: !displayStatusUnderImage },
-      ]"
+      class="absolute flex flex-col w-full bottom-0 rounded-card p-2 text-xs text-content bg-black/10"
     >
       <div class="grid grid-cols-2 gap-x-1 gap-y-0.5">
         <div v-if="targetName" class="flex gap-1 col-span-2 min-w-0">
@@ -140,38 +137,16 @@
       </div>
     </div>
   </div>
-
-  <!-- Teleported, so no stacking context around the tile can trap the fullscreen
-       modal below the fixed SubNav. Browsable tiles (the history grid) leave the
-       full-size view to the parent. -->
-  <Teleport v-if="!browsable" to="body">
-    <ImageModal
-      :showModal="showModal"
-      :imageData="fullResImage"
-      :imageDate="stats.Date"
-      :isLoading="isLoadingModal"
-      :index="index"
-      :statistics="stats"
-      :deletable="deletable"
-      :rawSource="rawSource"
-      @close="closeModal"
-      @delete="onModalDelete"
-    />
-  </Teleport>
 </template>
 
 <script setup>
-import { ref, computed, watch, onBeforeUnmount } from 'vue';
+import { computed, watch, onBeforeUnmount } from 'vue';
 import { TrashIcon, CheckIcon } from '@heroicons/vue/24/outline';
 import { createHoldTimer } from '@/utils/holdTimer';
-import { historyRawSource } from '@/utils/imageHistoryUtils';
-import ImageModal from '@/components/helpers/imageModal.vue';
 import { useSequenceStore } from '@/store/sequenceStore';
-import { useImagetStore } from '@/store/imageStore';
 import { useSettingsStore } from '@/store/settingsStore';
 
 const sequenceStore = useSequenceStore();
-const imageStore = useImagetStore();
 const settingsStore = useSettingsStore();
 
 const props = defineProps({
@@ -192,11 +167,6 @@ const props = defineProps({
     required: false,
     default: false,
   },
-  displayStatusUnderImage: {
-    type: Boolean,
-    required: false,
-    default: false,
-  },
   // Shows the delete overlay. The parent owns confirmation and the API call.
   deletable: {
     type: Boolean,
@@ -204,7 +174,7 @@ const props = defineProps({
     default: false,
   },
   // Selection mode: a checkbox replaces the delete overlay and tapping the tile
-  // toggles the selection instead of opening the full-size modal.
+  // toggles the selection instead of opening the picture.
   selectable: {
     type: Boolean,
     required: false,
@@ -217,13 +187,6 @@ const props = defineProps({
   },
   // Long-pressing the tile emits `hold` (used to enter selection mode).
   holdToSelect: {
-    type: Boolean,
-    required: false,
-    default: false,
-  },
-  // The parent shows the full-size view so it can browse between tiles; a tap only
-  // emits `open`.
-  browsable: {
     type: Boolean,
     required: false,
     default: false,
@@ -272,23 +235,8 @@ function onTileClick() {
     emit('toggle-select');
     return;
   }
-  if (props.browsable) {
-    emit('open');
-    return;
-  }
-  openModal();
+  emit('open');
 }
-
-function onModalDelete() {
-  // The confirmation belongs to the parent; close the full-size view first so
-  // the dialog is not shown over an image that is about to disappear.
-  closeModal();
-  emit('delete');
-}
-
-const isLoadingModal = ref(false);
-const showModal = ref(false);
-const fullResImage = ref(props.image);
 
 watch(
   () => [props.index, props.stats],
@@ -348,30 +296,9 @@ function extractTargetNameFromStats(stats) {
   return '';
 }
 
-function openModal() {
-  isLoadingModal.value = true;
-  showModal.value = true;
-
-  imageStore
-    .getImageByIndex(props.index)
-    .then((image) => {
-      fullResImage.value = image;
-    })
-    .finally(() => {
-      isLoadingModal.value = false;
-    });
-}
-
-function closeModal() {
-  showModal.value = false;
-}
-
 function isValidNumber(value) {
   return typeof value === 'number' && !isNaN(value);
 }
-
-// Raw data for histogram and stretch.
-const rawSource = computed(() => historyRawSource(props.index, props.stats));
 
 function formatDate(dateStr) {
   const dateObject = new Date(dateStr);

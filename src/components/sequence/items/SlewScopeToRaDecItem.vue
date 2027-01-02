@@ -54,13 +54,14 @@
         <NumberInputPicker
           :modelValue="decDeg"
           label="°"
+          signedZero
           labelKey="slew-dec-d"
           :min="-90"
           :max="90"
           :step="1"
           labelPosition="top"
           wrapperClass="w-full"
-          @change="saveDecDeg($event)"
+          @change="saveDecDegrees"
         />
         <NumberInputPicker
           :modelValue="c.DecMinutes"
@@ -71,7 +72,7 @@
           :step="1"
           labelPosition="top"
           wrapperClass="w-full"
-          @change="saveCoords({ DecMinutes: $event })"
+          @change="saveDecMinutes"
         />
         <NumberInputPicker
           :modelValue="c.DecSeconds"
@@ -83,7 +84,7 @@
           :decimalPlaces="1"
           labelPosition="top"
           wrapperClass="w-full"
-          @change="saveCoords({ DecSeconds: $event })"
+          @change="saveDecSeconds"
         />
       </div>
     </template>
@@ -94,6 +95,7 @@
 import { computed } from 'vue';
 import ItemShell from './ItemShell.vue';
 import NumberInputPicker from '@/components/helpers/NumberInputPicker.vue';
+import { useDeclination } from '@/composables/useDeclination';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
 
 const props = defineProps({
@@ -135,19 +137,13 @@ const decStr = computed(() => {
   return `${sign}${String(absDeg).padStart(2, '0')}°${String(co.DecMinutes).padStart(2, '0')}'${String(Math.round(co.DecSeconds)).padStart(2, '0')}"`;
 });
 
-const decDeg = computed(() => {
-  const co = c.value;
-  const isNegative = co.NegativeDec || (co.DecDegrees ?? 0) < 0;
-  const absDeg = Math.abs(co.DecDegrees ?? 0);
-  return isNegative ? -absDeg : absDeg;
-});
+const { decDeg, saveDecDegrees, saveDecMinutes, saveDecSeconds } = useDeclination(
+  () => c.value,
+  (degrees, parts) => saveCoords(parts)
+);
 
 function saveCoords(patch) {
   const coords = { ...c.value, ...patch };
   store.setProperty(props.item.Id, 'Coordinates', JSON.stringify(coords));
-}
-
-function saveDecDeg(d) {
-  saveCoords({ NegativeDec: Number(d) < 0, DecDegrees: Math.abs(Number(d)) });
 }
 </script>

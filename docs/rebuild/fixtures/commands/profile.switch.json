@@ -1,0 +1,12 @@
+{
+  "method": "PUT",
+  "path": "/api/v3/profile/active",
+  "body": {
+    "requestId": "0d4b7c1e-52a6-4f3e-9b1d-000000000061",
+    "id": "00000002-0000-0000-0000-000000000000"
+  },
+  "status": 202,
+  "answer": {
+    "jobId": "b1f0c2d4e6a8-1"
+  }
+}

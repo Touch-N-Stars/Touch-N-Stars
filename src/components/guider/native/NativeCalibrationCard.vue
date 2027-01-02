@@ -353,6 +353,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ExclamationTriangleIcon } from '@heroicons/vue/24/outline';
 import { useNativeGuiderStore } from '@/store/nativeGuiderStore';
+import { guiderStatusText } from '@/utils/guiderStatusText';
 import { pierSideText as pierSideText_, textOr, fmt } from '@/utils/nativeGuider';
 
 const { t, te } = useI18n();
@@ -375,7 +376,7 @@ const isCalibrating = computed(
   () => store.state === 'Calibrating' || Boolean(store.status?.calibrationStep)
 );
 
-const stepLabel = computed(() => store.status?.calibrationStep || '');
+const stepLabel = computed(() => guiderStatusText(t, store.status?.calibrationStep));
 
 const progressPercent = computed(() => {
   const raw = Number(store.status?.calibrationProgress);

@@ -14,7 +14,10 @@
       :message="$t('components.sequence.loadingSequence')"
     />
 
-    <div class="fixed right-3 z-10" style="bottom: var(--above-statusbar)">
+    <div
+      class="fixed right-3 z-10"
+      style="bottom: calc(var(--above-statusbar) + var(--status-panel-height))"
+    >
       <button
         @click="toggleEdit"
         class="p-2 min-h-touch min-w-touch flex items-center justify-center bg-surface-3 border border-line-strong rounded-full shadow-md"
@@ -33,7 +36,7 @@
     <FavTargets
       :show-framning="false"
       class="fixed right-16 z-10"
-      style="bottom: var(--above-statusbar)"
+      style="bottom: calc(var(--above-statusbar) + var(--status-panel-height))"
     />
     <FitsPlateSolve
       v-if="
@@ -42,7 +45,7 @@
       :showFraming="false"
       :showSeqTarget="true"
       class="fixed right-28 z-10"
-      style="bottom: var(--above-statusbar)"
+      style="bottom: calc(var(--above-statusbar) + var(--status-panel-height))"
     />
 
     <controlSequence v-if="sequenceStore.sequenceIsLoaded" />

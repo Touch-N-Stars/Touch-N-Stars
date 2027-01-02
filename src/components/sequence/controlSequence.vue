@@ -3,87 +3,72 @@
        them and half-covered lines ("This sequence has no targets yet") were hard to read. -->
   <div
     ref="stripRef"
+    data-sequence-controls
     :class="[
-      'fixed flex flex-wrap gap-2 z-10 transition-[bottom] duration-300 p-1.5 rounded-card bg-ground/90 backdrop-blur-sm shadow-lg',
-      isLandscape
-        ? 'left-(--nav-offset) max-w-[calc(100vw-var(--nav-offset))]'
-        : 'left-3 max-w-[calc(100vw-0.75rem)]',
+      'fixed flex gap-1.5 z-10 transition-[bottom] duration-300 p-1.5 rounded-card bg-ground/90 backdrop-blur-sm shadow-lg',
+      isLandscape ? 'left-(--nav-offset) w-86' : 'left-3 right-3 max-w-md',
     ]"
     style="bottom: calc(var(--above-statusbar) + var(--status-panel-height))"
   >
-    <button
-      :class="[
-        'tns-btn-primary h-16 w-14 flex-col gap-0.5',
-        { 'opacity-75 cursor-not-allowed': sequenceStore.sequenceRunning },
-      ]"
-      @click="startSequence"
-      :disabled="sequenceStore.sequenceRunning"
-    >
-      <span v-if="sequenceStore.sequenceRunning" class="animate-spin text-lg">&#9696;</span>
-      <svg
-        v-else
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-7 w-7"
-        viewBox="0 0 20 20"
-        fill="currentColor"
+    <!-- One row of four: what the night needs. Everything else sits behind "More". -->
+    <template v-if="sequenceStore.sequenceRunning">
+      <button
+        type="button"
+        class="tns-btn-secondary"
+        :class="STRIP_BUTTON"
+        @click="sequenceStore.stopSequence()"
       >
-        <path
-          fill-rule="evenodd"
-          d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
-          clip-rule="evenodd"
-        />
-      </svg>
-      <span class="text-[9px] leading-none font-medium">{{ seqT('startSequence') }}</span>
-    </button>
+        <PauseIcon class="h-6 w-6 shrink-0" />
+        <span :class="STRIP_LABEL">{{ $t('components.sequence.pauseSequence') }}</span>
+      </button>
+      <button
+        type="button"
+        class="tns-btn-secondary"
+        :class="STRIP_BUTTON"
+        :title="$t('components.sequence.skipCurrentItem')"
+        @click="skipCurrentItem"
+      >
+        <ForwardIcon class="h-6 w-6 shrink-0" />
+        <span :class="STRIP_LABEL">{{ $t('components.sequence.skipShort') }}</span>
+      </button>
+    </template>
+    <template v-else>
+      <button
+        type="button"
+        class="tns-btn-primary"
+        :class="STRIP_BUTTON"
+        :disabled="starting"
+        :aria-busy="starting"
+        @click="startSequence"
+      >
+        <Spinner v-if="starting" size="sm" class="m-1" />
+        <PlayIcon v-else class="h-6 w-6 shrink-0" />
+        <span :class="STRIP_LABEL">{{ seqT('startSequence') }}</span>
+      </button>
+      <button
+        v-if="store.sequenceEditorAvailable"
+        type="button"
+        class="tns-btn-secondary"
+        :class="STRIP_BUTTON"
+        :title="seqT('manageSequences')"
+        @click="openFileManager"
+      >
+        <FolderOpenIcon class="h-6 w-6 shrink-0" />
+        <span :class="STRIP_LABEL">{{ $t('components.sequence.filesShort') }}</span>
+      </button>
+    </template>
 
     <button
-      v-if="sequenceStore.sequenceRunning"
-      class="tns-btn-secondary h-16 w-14 flex-col gap-0.5"
-      @click="stopSequence"
-    >
-      <PauseIcon class="h-7 w-7" />
-      <span class="text-[9px] leading-none font-medium">{{
-        $t('components.sequence.pauseSequence')
-      }}</span>
-    </button>
-
-    <button
-      v-if="sequenceStore.sequenceRunning"
-      class="tns-btn-secondary h-16 w-14 flex-col gap-0.5"
-      @click="skipCurrentItem"
-    >
-      <ForwardIcon class="h-6 w-6" />
-      <span class="text-[9px] leading-none font-medium">{{
-        $t('components.sequence.skipCurrentItem')
-      }}</span>
-    </button>
-
-    <button
-      v-if="sequenceStore.sequenceRunning"
-      class="tns-btn-danger h-16 w-14 flex-col gap-0.5"
-      @click="skipToEnd"
-    >
-      <FlagIcon class="h-6 w-6" />
-      <span class="text-[9px] leading-none font-medium">{{
-        $t('components.sequence.skipToEnd')
-      }}</span>
-    </button>
-
-    <button
-      class="h-16 w-14 flex-col gap-0.5"
-      :class="
-        sequenceStore.sequenceControlsLocked ? 'tns-btn-danger' : 'tns-btn-secondary border-accent'
-      "
-      :title="
-        sequenceStore.sequenceControlsLocked
-          ? $t('components.sequence.unlockControls')
-          : $t('components.sequence.lockControls')
-      "
+      type="button"
+      :class="[
+        STRIP_BUTTON,
+        sequenceStore.sequenceControlsLocked ? 'tns-btn-danger' : 'tns-btn-secondary border-accent',
+      ]"
       @click="toggleControlsLock"
     >
-      <LockClosedIcon v-if="sequenceStore.sequenceControlsLocked" class="h-6 w-6" />
-      <LockOpenIcon v-else class="h-6 w-6" />
-      <span class="text-[9px] leading-none font-medium">{{
+      <LockClosedIcon v-if="sequenceStore.sequenceControlsLocked" class="h-6 w-6 shrink-0" />
+      <LockOpenIcon v-else class="h-6 w-6 shrink-0" />
+      <span :class="STRIP_LABEL">{{
         sequenceStore.sequenceControlsLocked
           ? $t('components.sequence.unlockControls')
           : $t('components.sequence.lockControls')
@@ -91,60 +76,44 @@
     </button>
 
     <button
-      v-if="!sequenceStore.sequenceRunning"
-      class="tns-btn-secondary h-16 w-14 flex-col gap-0.5"
-      @click="showResetConfirmation = true"
+      type="button"
+      class="tns-btn-secondary"
+      :class="STRIP_BUTTON"
+      aria-haspopup="dialog"
+      data-testid="sequence-more"
+      @click="showMore = true"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class="h-7 w-7"
-        viewBox="0 0 20 20"
-        fill="currentColor"
-      >
-        <path
-          fill-rule="evenodd"
-          d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
-          clip-rule="evenodd"
-        />
-      </svg>
-      <span class="text-[9px] leading-none font-medium">{{ seqT('resetSequence') }}</span>
+      <EllipsisHorizontalIcon class="h-6 w-6 shrink-0" />
+      <span :class="STRIP_LABEL" class="min-w-11">{{ $t('components.sequence.more') }}</span>
     </button>
 
-    <button
-      v-if="!sequenceStore.sequenceRunning && store.sequenceEditorAvailable"
-      class="tns-btn-danger h-16 w-14 flex-col gap-0.5"
-      @click="clearSequence"
+    <Modal
+      :show="showMore"
+      sheet
+      max-width="max-w-md"
+      :title="$t('components.sequence.more')"
+      @close="showMore = false"
     >
-      <TrashIcon class="h-7 w-7" />
-      <span class="text-[9px] leading-none font-medium">{{
-        $t('components.sequence.clearSequence')
-      }}</span>
-    </button>
-
-    <button
-      v-if="sequenceStore.lastSequenceFilePath && store.sequenceEditorAvailable"
-      class="tns-btn-secondary h-16 w-14 flex-col gap-0.5"
-      :disabled="saveLoading"
-      @click="saveCurrentFile"
-    >
-      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-        <path
-          d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7.414L16.586 3H5zm9 0v5H8V3h6zm-6 9h8v7H8v-7zm2 1v5h4v-5h-4z"
-        />
-      </svg>
-      <span class="text-[9px] leading-none font-medium">{{
-        $t('components.sequence.sequenceSave')
-      }}</span>
-    </button>
-
-    <button
-      v-if="store.sequenceEditorAvailable"
-      class="tns-btn-secondary h-16 w-14 flex-col gap-0.5"
-      @click="openFileManager"
-    >
-      <FolderOpenIcon class="h-6 w-6" />
-      <span class="text-[9px] leading-none font-medium">{{ seqT('manageSequences') }}</span>
-    </button>
+      <template #header>
+        <h2 class="text-lg font-bold">{{ $t('components.sequence.more') }}</h2>
+      </template>
+      <template #body>
+        <div class="w-full flex flex-col gap-2">
+          <button
+            v-for="action in moreActions"
+            :key="action.key"
+            type="button"
+            class="justify-start!"
+            :class="action.danger ? 'tns-btn-danger' : 'tns-btn-secondary'"
+            :disabled="action.disabled"
+            @click="runMoreAction(action)"
+          >
+            <component :is="action.icon" class="h-5 w-5 shrink-0" />
+            {{ action.label }}
+          </button>
+        </div>
+      </template>
+    </Modal>
 
     <!-- File Manager Modal -->
     <Modal :show="showFileManager" max-width="max-w-lg" @close="showFileManager = false">
@@ -356,16 +325,19 @@ import { useElementSize } from '@vueuse/core';
 import apiService from '@/services/apiService';
 import { useSequenceStore } from '@/store/sequenceStore';
 import { useSequenceV2Store } from '@/store/sequenceV2Store';
+import { useControlsClearance } from '@/composables/useControlsClearance';
 import { useOrientation } from '@/composables/useOrientation';
 import { apiStore } from '@/store/store';
 import { useToastStore } from '@/store/toastStore';
-import { reportBackendRefusal, toastBackendError } from '@/utils/backendErrors';
-import { useSimpleMode } from '@/composables/useSimpleMode';
-import { useSequencePreflight } from '@/composables/useSequencePreflight';
+import { reportBackendRefusal } from '@/utils/backendErrors';
+import { useSequenceStart } from '@/composables/useSequenceStart';
 import { useI18n } from 'vue-i18n';
 import { useProfileSetting } from '@/composables/useProfileSetting';
 import { joinSequenceFilePath, isRelativeFolder } from '@/utils/sequenceFilePath';
 import {
+  ArrowDownTrayIcon,
+  ArrowPathIcon,
+  EllipsisHorizontalIcon,
   FolderIcon,
   FolderOpenIcon,
   FlagIcon,
@@ -373,21 +345,26 @@ import {
   LockClosedIcon,
   LockOpenIcon,
   PauseIcon,
+  PlayIcon,
   TrashIcon,
 } from '@heroicons/vue/24/outline';
 import Modal from '@/components/helpers/Modal.vue';
 import FileBrowser from '@/components/helpers/fileBrowser.vue';
+import Spinner from '@/components/helpers/Spinner.vue';
 import SequencePreflightDialog from '@/components/sequence/SequencePreflightDialog.vue';
 
 const { seqT } = usePlanTerms();
-const { active: simpleModeActive } = useSimpleMode();
 const sequenceStore = useSequenceStore();
 const sequenceV2Store = useSequenceV2Store();
 const store = apiStore();
 
-// The strip wraps to a second row on narrow phones (six or seven buttons do not fit 360px).
-// Publish its real height so overlays docked above it (the flow view's folded sheet bar)
-// never cover the buttons.
+// tns-btn brings w-full and px-4; the four buttons share the strip's width instead, a long
+// label getting more of it and none getting narrower than its longest word.
+const STRIP_BUTTON = 'flex-auto w-auto! min-w-min h-14 flex-col gap-0.5 px-0.5!';
+const STRIP_LABEL = 'max-w-full text-xs leading-tight font-medium text-center wrap-break-word';
+
+// Publish the strip's real height so overlays docked above it (the flow view's folded sheet
+// bar, the jump to the running step) never cover the buttons.
 const stripRef = ref(null);
 const { height: stripHeight } = useElementSize(stripRef, undefined, { box: 'border-box' });
 watchEffect(() => {
@@ -399,7 +376,61 @@ const { t } = useI18n();
 const showResetConfirmation = ref(false);
 const isLoading = computed(() => sequenceStore.sequenceRunning);
 const { isLandscape } = useOrientation();
-const { preflightWarnings, answerPreflight, confirmPreflight } = useSequencePreflight();
+// Upright the strip spans a phone's width; sideways it stands at the left, out of the way
+useControlsClearance(
+  computed(() => (isLandscape.value ? null : stripRef.value)),
+  ref(false)
+);
+const { preflightWarnings, answerPreflight, starting, startSequence } = useSequenceStart();
+
+const showMore = ref(false);
+const moreActions = computed(() => {
+  const running = sequenceStore.sequenceRunning;
+  const editor = store.sequenceEditorAvailable;
+  return [
+    editor &&
+      sequenceStore.lastSequenceFilePath && {
+        key: 'save',
+        icon: ArrowDownTrayIcon,
+        label: t('components.sequence.sequenceSave'),
+        disabled: saveLoading.value,
+        run: saveCurrentFile,
+      },
+    running &&
+      editor && {
+        key: 'files',
+        icon: FolderOpenIcon,
+        label: seqT('manageSequences'),
+        run: openFileManager,
+      },
+    !running && {
+      key: 'reset',
+      icon: ArrowPathIcon,
+      label: seqT('resetSequence'),
+      run: () => (showResetConfirmation.value = true),
+    },
+    running && {
+      key: 'skipToEnd',
+      icon: FlagIcon,
+      label: t('components.sequence.skipToEnd'),
+      danger: true,
+      run: skipToEnd,
+    },
+    !running &&
+      editor && {
+        key: 'clear',
+        icon: TrashIcon,
+        label: t('components.sequence.clearSequence'),
+        danger: true,
+        run: clearSequence,
+      },
+  ].filter(Boolean);
+});
+
+function runMoreAction(action) {
+  showMore.value = false;
+  action.run();
+}
 
 // File manager state
 const showFileManager = ref(false);
@@ -449,11 +480,17 @@ async function onFolderSelected(path) {
 }
 
 async function skipToEnd() {
-  try {
-    await apiService.sequenceSkipToEnd();
-  } catch (e) {
-    console.error('Error skipping to end:', e);
-  }
+  // Drops every remaining step.
+  const confirmed = await toastStore.showConfirmation(
+    t('components.sequence.skipToEnd'),
+    t('components.sequence.skipToEndConfirmation'),
+    t('components.sequence.skipToEnd'),
+    t('general.cancel')
+  );
+  if (!confirmed) return;
+
+  const response = await apiService.sequenceSkipToEnd();
+  reportBackendRefusal(response, 'components.backendErrors.sequenceSkip');
 }
 
 async function skipCurrentItem() {
@@ -595,64 +632,6 @@ async function saveCurrentFile() {
     });
   } finally {
     saveLoading.value = false;
-  }
-}
-
-async function startSequence() {
-  // sequence/json (sequenceInfo) carries no FullTypeName, so the preflight could not see a
-  // Cool Camera / Unpark / Start Guiding item there. The plugin's V2 tree carries the types.
-  if (!sequenceV2Store.isFetching()) await sequenceV2Store.fetchStatusUpdate().catch(() => {});
-  const preflightTree = sequenceV2Store.loaded ? sequenceV2Store.data : sequenceStore.sequenceInfo;
-  if (!(await confirmPreflight(preflightTree))) return;
-  // The simple mode's plan has to slew, guide and park again on a second start
-  if (simpleModeActive.value && !(await sequenceV2Store.rearmPlan())) {
-    toastBackendError(null, 'components.backendErrors.sequenceStart');
-    return;
-  }
-  console.log('Starting sequence');
-  sequenceStore.setSequenceRunning(true);
-  try {
-    const data = await apiService.sequenceAction('start');
-    console.log('Response:', data);
-    // The status poll corrects the optimistic flag either way; reset it at once on a refusal.
-    if (reportBackendRefusal(data, 'components.backendErrors.sequenceStart')) {
-      sequenceStore.setSequenceRunning(false);
-      return;
-    }
-    await sequenceStore.getSequenceInfo();
-  } catch (error) {
-    console.log('Error:', error);
-    sequenceStore.setSequenceRunning(false);
-    toastStore.showToast({
-      type: 'error',
-      title: t('components.rigChecks.startFailed'),
-      message: String(error?.message || error),
-    });
-  }
-}
-
-async function stopSequence() {
-  try {
-    const data = await apiService.sequenceAction('stop');
-    console.log('Response:', data);
-
-    // Only stop if the API confirms success
-    if (data.Success) {
-      await sequenceStore.getSequenceInfo();
-      sequenceStore.setSequenceRunning(false);
-    } else {
-      // The user believes the rig has stopped: say so loudly when it has not.
-      console.error('Failed to stop sequence:', data.Error);
-      toastStore.showToast({
-        type: 'error',
-        title: t('components.rigChecks.stopFailed'),
-        message: data.Error || '',
-        autoClose: false,
-      });
-    }
-  } catch (error) {
-    console.log('Error:', error);
-    sequenceStore.setSequenceRunning(false);
   }
 }
 

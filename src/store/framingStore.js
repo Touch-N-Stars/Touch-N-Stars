@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import apiService from '@/services/apiService';
 import { apiStore } from '@/store/store';
 import { degreesToDMS, degreesToHMS, raDecToAltAz, wait } from '@/utils/utils';
+import { isBackendRefusal, toastBackendError } from '@/utils/backendErrors';
 
 // Advanced API ids for /equipment/mount/tracking. Custom cannot be set there, so a mount
 // tracking at a custom rate falls back to sidereal.
@@ -52,27 +53,15 @@ function applyPosition(framingStore, raDeg, decDeg) {
 
 export const useFramingStore = defineStore('FramingStore', {
   state: () => ({
-    framingInfo: [],
-    searchQuery: '',
-    targetSearchResult: [],
     selectedItem: null,
     RAangle: START_RA,
     DECangle: START_DEC,
-    // RAangle/DECangle were typed in (or given as Alt/Az), see setManualPosition()
-    positionTyped: false,
     RAangleString: '',
     DECangleString: '',
     ALTangle: 0,
     AZangle: 0,
     ALTangleString: '',
     AZangleString: '',
-    useNinaCache: true,
-    fov: 5,
-    camWidth: 100,
-    camHeight: 100,
-    containerSize: 500,
-    containerWidth: 500,
-    containerHeight: 500,
     rotationAngle: 0,
     // The target of the last slew from the app ({ name, ra, dec, atMs }), so a new plan target
     // can start with what the mount was just sent to instead of 00:00:00 / +00°.
@@ -85,16 +74,9 @@ export const useFramingStore = defineStore('FramingStore', {
     solvedRotationAngle: null,
     solvedRotationTime: null,
     framingReloadKey: 0,
-    cameraX: 0, // Kamera-Position X (absolut in Pixeln)
-    cameraY: 0, // Kamera-Position Y (absolut in Pixeln)
-    cameraRelativeX: 0.5, // Kamera-Position relativ zum Container (0-1)
-    cameraRelativeY: 0.5, // Kamera-Position relativ zum Container (0-1)
-    initialFovSet: false, // Flag um zu verhindern, dass FOV mehrfach angepasst wird
     isSlewing: false,
     isSlewingAndCentering: false,
     isRotating: false,
-    width: 200,
-    height: 200,
     slewIsStopt: false,
     // Set by cancelSlewAndCenter until the next slew starts, so the answer of the cancelled
     // request ("Slew cancelled") is not reported as a failure.
@@ -107,11 +89,6 @@ export const useFramingStore = defineStore('FramingStore', {
     mosaicRows: 2,
     mosaicOverlap: 10,
     mosaicPreserveAlignment: true,
-    // Sky-Koordinaten der einzelnen Mosaik-Panels, berechnet aus den tatsächlich
-    // gerenderten Pixelpositionen (inkl. Rotation + Drag). Quelle der Wahrheit
-    // beim Speichern als Favorit, damit gespeicherte Panels exakt dem Overlay
-    // entsprechen. Format: [{ label, ra, dec, rotation }]
-    mosaicPanelCoords: [],
   }),
   getters: {
     // Single definition of "a solve has arrived", so the framing overlay and
@@ -128,10 +105,10 @@ export const useFramingStore = defineStore('FramingStore', {
         : null,
 
     // Whether RAangle/DECangle are a position someone gave: a target, the centre of a moved
-    // frame or typed coordinates, not the values the store starts with.
-    hasPosition: ({ selectedItem, positionTyped, RAangle, DECangle }) =>
+    // frame, not the values the store starts with.
+    hasPosition: ({ selectedItem, RAangle, DECangle }) =>
       isSkyPosition(RAangle, DECangle) &&
-      (Boolean(selectedItem) || positionTyped || RAangle !== START_RA || DECangle !== START_DEC),
+      (Boolean(selectedItem) || RAangle !== START_RA || DECangle !== START_DEC),
   },
   actions: {
     // Makes an object ({ Name, RA, Dec } in J2000 degrees) the target. Without a usable position
@@ -142,42 +119,7 @@ export const useFramingStore = defineStore('FramingStore', {
         return;
       }
       this.selectedItem = item;
-      this.positionTyped = false;
       applyPosition(this, item.RA, item.Dec);
-    },
-
-    // Like chooseTarget(), for an object that was just looked up: rotation and mosaic belong to
-    // the target before it.
-    chooseNewTarget(item) {
-      this.rotationAngle = 0;
-      this.isMosaicMode = false;
-      this.chooseTarget(item);
-    },
-
-    // Coordinates given by hand (J2000 degrees). They are another place than the object chosen
-    // before, so that one is dropped together with its rotation and mosaic. There is no
-    // chosenTarget until they are opened in the atlas.
-    setManualPosition(raDeg, decDeg) {
-      this.clearTarget();
-      if (!isSkyPosition(raDeg, decDeg)) return;
-      this.positionTyped = true;
-      applyPosition(this, raDeg, decDeg);
-    },
-
-    // Back to no target and no position, e.g. while coordinates are only half typed in.
-    clearTarget() {
-      if (this.selectedItem) {
-        this.selectedItem = null;
-        this.rotationAngle = 0;
-        this.isMosaicMode = false;
-      }
-      this.positionTyped = false;
-      this.RAangle = START_RA;
-      this.DECangle = START_DEC;
-      this.RAangleString = '';
-      this.DECangleString = '';
-      this.ALTangleString = '';
-      this.AZangleString = '';
     },
 
     // "Last value wins": a new solve overwrites the target angle too, so the
@@ -266,6 +208,10 @@ export const useFramingStore = defineStore('FramingStore', {
       try {
         const response = await apiService.slewStop();
         console.log('slewStop', response);
+        // The user believes the mount has stopped: say so until dismissed when it has not.
+        if (isBackendRefusal(response)) {
+          toastBackendError(response, 'components.backendErrors.slewStop', { autoClose: false });
+        }
       } catch (error) {
         console.error('SlewAndCenter Error', error);
       } finally {

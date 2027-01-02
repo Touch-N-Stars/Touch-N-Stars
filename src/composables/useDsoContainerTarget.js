@@ -28,13 +28,6 @@ export function useDsoContainerTarget(getItem) {
   const raStr = computed(() => dsoContainerRaString(getItem()));
   const decStr = computed(() => dsoContainerDecString(getItem()));
 
-  const decDeg = computed(() => {
-    const co = coords.value;
-    const isNegative = co.NegativeDec || (co.DecDegrees ?? 0) < 0;
-    const absDeg = Math.abs(co.DecDegrees ?? 0);
-    return isNegative ? -absDeg : absDeg;
-  });
-
   const positionAngle = computed(
     () => parsedTarget.value?.PositionAngle ?? getItem().Target?.PositionAngle ?? 0
   );
@@ -106,7 +99,6 @@ export function useDsoContainerTarget(getItem) {
     coords,
     raStr,
     decStr,
-    decDeg,
     positionAngle,
     displayPositionAngle,
     targetName,

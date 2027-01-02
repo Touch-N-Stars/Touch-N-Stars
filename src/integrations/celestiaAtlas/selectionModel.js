@@ -13,6 +13,12 @@ function uniqueNames(target) {
     .filter((value, index, values) => value && values.indexOf(value) === index);
 }
 
+// The name a target gets in the sequence. It ends up in the FITS header, which knows ASCII only,
+// so the separator of the atlas labels ("M42 · Great Orion Nebula") would arrive there as "?".
+function sequenceName(names) {
+  return names[0]?.replace(/\s*·\s*/g, ' ') ?? '';
+}
+
 function finiteOrNull(value) {
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
@@ -48,11 +54,13 @@ export function atlasSelectionToCommandModel(target) {
   if (!target) return null;
 
   const names = uniqueNames(target);
+  const targetName = sequenceName(names);
   const info = selectionInfo(target);
   try {
     const commandTarget = atlasSelectionToFraming(target);
     return {
       names,
+      targetName,
       info,
       raDeg: commandTarget.RA,
       decDeg: commandTarget.Dec,
@@ -63,6 +71,7 @@ export function atlasSelectionToCommandModel(target) {
   } catch {
     return {
       names,
+      targetName,
       info,
       raDeg: null,
       decDeg: null,

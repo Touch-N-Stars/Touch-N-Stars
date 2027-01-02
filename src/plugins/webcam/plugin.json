@@ -1,6 +1,7 @@
 {
   "id": "webcam",
   "name": "webcam",
+  "navGroup": "capture",
   "description": "Used to display an image from a webcam",
   "version": "1.0.2",
   "author": "Johannes Maier",

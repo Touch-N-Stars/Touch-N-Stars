@@ -1,0 +1,15 @@
+[
+  {
+    "id": "b1f0c2d4e6a8-1",
+    "type": "files.move",
+    "state": "running",
+    "startedAt": "2026-12-25T21:30:00Z",
+    "progress": {
+      "files": 12,
+      "totalFiles": 140,
+      "bytes": 600000000,
+      "totalBytes": 7000000000,
+      "name": "M31_Ha_300s_0012.fits"
+    }
+  }
+]

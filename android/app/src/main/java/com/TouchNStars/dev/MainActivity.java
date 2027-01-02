@@ -24,6 +24,12 @@ public class MainActivity extends BridgeActivity {
 
         super.onCreate(savedInstanceState);
 
+        // With three navigation buttons Android lays the window color over that bar for contrast,
+        // which would keep it blue in red light. The app colors it itself (services/systemBars.js).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+
         shrinkWebViewAboveKeyboard();
     }
 
