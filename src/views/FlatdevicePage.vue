@@ -8,7 +8,10 @@
     />
     <div v-else class="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @2xl:items-start">
       <div class="flex min-w-0 flex-col gap-3"><FlatdevicePanel /></div>
-      <div class="flex min-w-0 flex-col gap-3"><FlatdeviceSettingsPanel /></div>
+      <div class="flex min-w-0 flex-col gap-3">
+        <FlatdeviceSettingsPanel />
+        <DriverVersion :info="store.flatdeviceInfo" />
+      </div>
     </div>
   </div>
 </template>
@@ -16,6 +19,7 @@
 <script setup>
 import FlatdevicePanel from '@/components/devices/FlatdevicePanel.vue';
 import FlatdeviceSettingsPanel from '@/components/flatdevice/FlatdeviceSettingsPanel.vue';
+import DriverVersion from '@/components/helpers/DriverVersion.vue';
 import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import { apiStore } from '@/store/store';
 

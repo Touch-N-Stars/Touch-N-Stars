@@ -311,6 +311,7 @@
   "postProfileHorizon": "function",
   "postTppaOptions": "function",
   "postTppaReset": "function",
+  "predictiveFocusStatus": "function",
   "probeSequenceEditorSupport": "function",
   "profileAction": "function",
   "profileAdd": "function",

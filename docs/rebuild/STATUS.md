@@ -1,6 +1,6 @@
 # Rebuild status
 
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 
 **Current phase: 2 and the first part of 3.** Phase 0 has met its exit criteria on NINA and on the test Pi. Phase 1 is finished on
 the branch; merging and releasing it waits for the agreement with the maintainer of PINS ([NICO.md](NICO.md)). The
@@ -158,7 +158,7 @@ old one overwrites the target temperature ([FEHLERLISTE.md](FEHLERLISTE.md) no. 
 commit of the NINA `develop`. Needed before it replaces the two of today: agreement with the maintainer
 of the PINS fork (repository, branches, releases) and a check of every existing feature on both hosts.
 
-Last taken over on 2026-12-30: NINA `develop` up to 1.6.4.1 and `nitr57/unstable` up to #28. Checked with unit tests on PINS sources
+Last taken over on 2027-01-02: `nitr57/unstable` up to #33 (#30 to #33 with unit tests on PINS sources and a build for NINA, not yet run on NINA or the test Pi); on 2026-12-30: NINA `develop` up to 1.6.4.1 and `nitr57/unstable` up to #28. Checked with unit tests on PINS sources
 and a Windows build only, not on a running NINA or PINS host.
 
 ## Open questions (maintainer decides)

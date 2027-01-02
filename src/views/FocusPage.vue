@@ -18,6 +18,15 @@
       </div>
     </div>
 
+    <div v-else-if="currentTab === 'predictive' && predictiveAvailable" class="container">
+      <PredictiveFocusPanel
+        class="max-w-3xl mx-auto"
+        :status="predictiveStatus"
+        :loading="predictiveLoading"
+        :refresh-failed="predictiveRefreshFailed"
+      />
+    </div>
+
     <div v-else class="container flex items-center justify-center">
       <div class="w-full max-w-6xl mx-auto">
         <!-- Focus Tab: the only one that needs the focuser; the settings are profile values -->
@@ -57,6 +66,8 @@
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { EyeIcon, Cog6ToothIcon } from '@heroicons/vue/24/outline';
+import PredictiveFocusPanel from '@/components/focuser/PredictiveFocusPanel.vue';
+import { usePredictiveFocus } from '@/composables/usePredictiveFocus';
 import FocusMainPanel from '@/components/focuser/FocusMainPanel.vue';
 import FocusSettingsPanel from '@/components/focuser/FocusSettingsPanel.vue';
 import SubNav from '@/components/SubNav.vue';
@@ -77,6 +88,17 @@ const hfStore = useHocusFocusStore();
 const settingsStore = useSettingsStore();
 // Without a focuser the focus tab has nothing to offer: start on the settings instead
 const currentTab = ref(store.focuserInfo.Connected ? 'showFocus' : 'showSettings');
+const {
+  available: predictiveAvailable,
+  status: predictiveStatus,
+  loading: predictiveLoading,
+  refreshFailed: predictiveRefreshFailed,
+} = usePredictiveFocus(currentTab);
+watch(predictiveAvailable, (available) => {
+  if (!available && currentTab.value === 'predictive') {
+    currentTab.value = store.focuserInfo.Connected ? 'showFocus' : 'showSettings';
+  }
+});
 const showAssistant = ref(false);
 
 // Hocus Focus tools, each a tab of its own next to the shared settings
@@ -88,6 +110,9 @@ const HF_TABS = [
 const navItems = computed(() => [
   { name: t('components.focuser.title'), value: 'showFocus' },
   { name: t('components.focuser.settings.title'), value: 'showSettings' },
+  ...(predictiveAvailable.value
+    ? [{ name: t('components.focuser.predictive.title'), value: 'predictive' }]
+    : []),
   ...(hfStore.available
     ? HF_TABS.map((tab) => ({
         name: t(`components.focuser.hocus.tabs.${tab.labelKey}`),

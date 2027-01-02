@@ -8,7 +8,10 @@
     />
     <div v-else class="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @2xl:items-start">
       <div class="flex min-w-0 flex-col gap-3"><RotatorPanel /></div>
-      <div class="flex min-w-0 flex-col gap-3"><RotatorSettingsPanel /></div>
+      <div class="flex min-w-0 flex-col gap-3">
+        <RotatorSettingsPanel />
+        <DriverVersion :info="store.rotatorInfo" />
+      </div>
     </div>
   </div>
 </template>
@@ -16,6 +19,7 @@
 <script setup>
 import RotatorPanel from '@/components/devices/RotatorPanel.vue';
 import RotatorSettingsPanel from '@/components/rotator/RotatorSettingsPanel.vue';
+import DriverVersion from '@/components/helpers/DriverVersion.vue';
 import DeviceNotConnected from '@/components/helpers/DeviceNotConnected.vue';
 import { apiStore } from '@/store/store';
 

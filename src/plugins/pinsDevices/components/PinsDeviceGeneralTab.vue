@@ -36,7 +36,7 @@
               <span class="text-gray-200">{{ store.powerboxInfo.Firmware }}</span>
             </div>
             <div class="flex justify-between text-sm">
-              <span class="text-gray-400">{{ $t('plugins.pinsDevices.info.driverVersion') }}</span>
+              <span class="text-gray-400">{{ $t('plugins.pinsDevices.lensControl.driver') }}</span>
               <span class="text-gray-200">{{ store.powerboxInfo.DriverVersion }}</span>
             </div>
             <div class="flex justify-between text-sm">
@@ -185,7 +185,7 @@
               <span class="text-gray-200">{{ store.meteoStationInfo.Firmware }}</span>
             </div>
             <div class="flex justify-between text-sm">
-              <span class="text-gray-400">{{ $t('plugins.pinsDevices.info.driverVersion') }}</span>
+              <span class="text-gray-400">{{ $t('plugins.pinsDevices.lensControl.driver') }}</span>
               <span class="text-gray-200">{{ store.meteoStationInfo.DriverVersion }}</span>
             </div>
             <div class="flex justify-between text-sm">
@@ -200,19 +200,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted } from 'vue';
 import { usePinsDeviceStore } from '../store/pinsDevicesStore.js';
 
 const store = usePinsDeviceStore();
-
-onMounted(async () => {
-  await store.loadAllData();
-  // Start polling for real-time updates (1 second interval)
-  store.startPolling(1000);
-});
-
-onUnmounted(() => {
-  // Stop polling when component is unmounted
-  store.stopPolling();
-});
 </script>

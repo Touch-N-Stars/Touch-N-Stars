@@ -165,13 +165,14 @@ export default {
     // Star Detection Optimization Wizard, driven headlessly (one session at a time). Every call returns the
     // session state; errors carry the backend's message.
     optimizer: {
-      async request(method, path, body) {
+      async request(method, path, body, revision) {
         const { API_URL } = getUrls();
         try {
           const response = await axios({
             method,
             url: `${API_URL}hocusfocus/optimizer${path}`,
             data: body,
+            params: revision ? { revision } : undefined,
           });
           return response.data;
         } catch (error) {
@@ -184,21 +185,21 @@ export default {
       start() {
         return this.request('post', '/start');
       },
-      end() {
-        return this.request('post', '/end');
+      end(revision) {
+        return this.request('post', '/end', undefined, revision);
       },
-      setProperty(name, value) {
-        return this.request('post', `/property/${name}`, { value });
+      setProperty(name, value, revision) {
+        return this.request('post', `/property/${name}`, { value }, revision);
       },
       // relativePath as listed by listAutoFocusDirectories (run folder / attempt folder)
-      setSource(index, relativePath) {
-        return this.request('post', `/source/${index}`, { value: relativePath });
+      setSource(index, relativePath, revision) {
+        return this.request('post', `/source/${index}`, { value: relativePath }, revision);
       },
-      runCommand(name) {
-        return this.request('post', `/command/${name}`);
+      runCommand(name, revision) {
+        return this.request('post', `/command/${name}`, undefined, revision);
       },
-      confirm(id, value) {
-        return this.request('post', '/confirm', { id, value });
+      confirm(id, value, revision) {
+        return this.request('post', '/confirm', { id, value }, revision);
       },
     },
 

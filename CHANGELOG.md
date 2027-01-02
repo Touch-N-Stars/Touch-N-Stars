@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Filter wheel: The filter offset calculator is now part of the filter page and works with N.I.N.A. too, not only with PINS. The page shows how far a measurement is and when its result waits.
 - File browser: Plug a USB stick into the N.I.N.A. computer or the Raspberry Pi and copy all new images to it with one tap. Needs the new Touch'N'Stars plugin.
 - File browser: FITS and XISF files show a small preview, and files and folders can be copied and moved to other folders.
+- Focus: With the Predictive Focus plugin installed, the new tab shows temperature samples, the learned cooling time constant and the estimated focus with its uncertainty. Compare predictions with actual autofocus results. If the connection drops, the tab stays open and shows the last known values with a warning. Learning mode never moves the focuser.
+- Hocus Focus can now tune star detection across several saved autofocus runs at once. Choose runs with the same equipment, filter and binning. With the updated plugins, compare star totals and focus precision before and after tuning. Tap a run to see its curve, star counts and how many detections recur at another focus position. The optimizer slightly favors settings that find the same stars across images.
+- Flat panel, rotator and tilter: The page of a connected flat panel or rotator now shows the version of its driver, or of the SDK when the driver uses one, as for Wanderer devices. The tilter tab shows the SDK version of a connected Wanderer ETA with an updated plugin.
 
 ### Changed
 
@@ -82,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - App: On the first start the app speaks the language of the device.
 - Sequence: The "Start live stacking" step now says when the Livestack page of the app is off and turns it on with one tap.
 - App: The German texts now address you informally ("du") everywhere.
+- PI'N'Stars devices: The version below the firmware of the PowerBox and the MeteoStation is now labeled SDK Version, as for LensControl. It was labeled Driver Version.
 
 ### Fixed
 
