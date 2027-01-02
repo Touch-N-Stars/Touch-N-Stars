@@ -177,6 +177,8 @@ export const PAGE_ACTIONS = [
     route: '/flats',
     scenario: 'finished-flats',
     changes: { flatRun: FLAT_RUN_FAILED },
+    // The result only shows on a device that saw the run
+    settings: { openFlatRunIds: [FLAT_RUN_FAILED.RunId] },
     action: 'Repeat unfinished filters',
   },
   { name: 'guider', route: '/guider', scenario: 'target', action: 'Start guiding' },
@@ -293,7 +295,7 @@ export const PAGE_ACTIONS = [
  */
 export async function openRigPage(
   { chrome, backend, rig, initScript },
-  { scenario, changes, route, simpleMode, language = 'en', waitForRig = true }
+  { scenario, changes, route, simpleMode, language = 'en', settings = {}, waitForRig = true }
 ) {
   const { marks, connected, devices } = rig.useScenario(scenario, changes);
   const page = await openPage(chrome.devTools, {
@@ -302,7 +304,7 @@ export async function openRigPage(
     // Pages share their storage: the marks of one scenario must not reach the next, and the setup
     // assistant must not open over a profile without devices.
     initScript: `localStorage.clear(); ${initScript}
-      localStorage.setItem('settings', '${JSON.stringify({ language })}');
+      localStorage.setItem('settings', '${JSON.stringify({ language, ...settings })}');
       localStorage.setItem('setupWizardSeenProfiles', '${JSON.stringify([RIG_PROFILE_ID])}');`,
   });
   await page.navigate(`${backend.origin}${route}`);

@@ -691,7 +691,7 @@ async function checkNinaDialog(page, viewportName, backend) {
   expect(await page.evaluate(`!!${DIALOG}`), 'stays open on Escape');
   expect(ninaActions(backend).length === 0, 'sends nothing to NINA on either');
 
-  await page.evaluate(`document.querySelector('[title="Minimize"]').click()`);
+  await page.evaluate(`document.querySelector('[title="Collapse"]').click()`);
   await page.waitFor(`!${DIALOG}`, 'the NINA dialog to minimize');
 
   await closeWithoutButton(() => page.evaluate(`${DIALOG_BACKDROP}.click()`));

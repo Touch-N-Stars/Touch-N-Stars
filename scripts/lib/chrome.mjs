@@ -86,6 +86,8 @@ export async function launchChrome() {
       '--no-default-browser-check',
       '--disable-gpu',
       '--hide-scrollbars',
+      // The app starts in the language of the device, the checks look for English texts
+      '--accept-lang=en-US',
       // CI runners do not provide the user namespaces Chrome's sandbox needs.
       ...(process.env.CI ? ['--no-sandbox'] : []),
       'about:blank',
